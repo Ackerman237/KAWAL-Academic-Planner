@@ -1,6 +1,8 @@
 import type { Course, Task, TaskPriority, TaskType, TaskStatus } from '../../domain/types.ts';
 import { urgencyScore } from '../../domain/urgency.ts';
 import { createCourseMap } from './coursesRepo.ts';
+import { getDb } from '../db/client.ts';
+import { MOCK_TASKS } from '../mockData.ts';
 
 export interface CreateTaskInput {
   id: string;
@@ -12,6 +14,104 @@ export interface CreateTaskInput {
   dueAt: number;
   dueHasTime?: boolean;
   priority?: TaskPriority;
+}
+
+/**
+ * Mengambil seluruh tugas dari SQLite lokal (atau fallback mock).
+ */
+export function getTasksFromDb(semesterId: string = 'sem-5'): Task[] {
+  const db = getDb();
+  if (!db) return MOCK_TASKS;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    const rows = expoDb.getAllSync(
+      `SELECT * FROM tasks WHERE semester_id = ? AND deleted_at IS NULL;`,
+      [semesterId]
+    ) as any[];
+
+    if (!rows || rows.length === 0) return MOCK_TASKS;
+
+    return rows.map((r: any) => ({
+      id: r.id,
+      semesterId: r.semester_id,
+      courseId: r.course_id ?? undefined,
+      title: r.title,
+      notes: r.notes ?? undefined,
+      type: r.type,
+      dueAt: r.due_at,
+      dueHasTime: Boolean(r.due_has_time),
+      priority: r.priority,
+      status: r.status,
+      completedAt: r.completed_at ?? undefined,
+      deletedAt: r.deleted_at ?? undefined,
+      createdAt: r.created_at,
+      updatedAt: r.updated_at,
+    }));
+  } catch {
+    return MOCK_TASKS;
+  }
+}
+
+/**
+ * Menyimpan tugas baru ke dalam database SQLite.
+ */
+export function insertTaskToDb(task: Task): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(
+      `INSERT INTO tasks (id, semester_id, course_id, title, notes, type, due_at, due_has_time, priority, status, completed_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      [
+        task.id,
+        task.semesterId,
+        task.courseId ?? null,
+        task.title,
+        task.notes ?? null,
+        task.type,
+        task.dueAt,
+        task.dueHasTime ? 1 : 0,
+        task.priority,
+        task.status,
+        task.completedAt ?? null,
+        task.createdAt,
+        task.updatedAt,
+      ]
+    );
+  } catch (err) {
+    console.error('Failed to insert task to SQLite:', err);
+  }
+}
+
+/**
+ * Mengubah status centang tugas (TODO <-> DONE) di SQLite.
+ */
+export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    const now = Date.now();
+    const status = isDone ? 'DONE' : 'TODO';
+    const completedAt = isDone ? now : null;
+
+    expoDb.runSync(
+      `UPDATE tasks SET status = ?, completed_at = ?, updated_at = ? WHERE id = ?;`,
+      [status, completedAt, now, taskId]
+    );
+  } catch (err) {
+    console.error('Failed to toggle task status in SQLite:', err);
+  }
 }
 
 export interface EnrichedTaskItem extends Task {

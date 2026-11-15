@@ -1,5 +1,7 @@
 import type { Course, Event, Task } from '../../domain/types.ts';
 import { formatMinutesToTime } from './calendarRepo.ts';
+import { getDb } from '../db/client.ts';
+import { MOCK_COURSES } from '../mockData.ts';
 
 export interface EnrichedCourseItem extends Course {
   activeTaskCount: number;
@@ -22,6 +24,43 @@ const WEEKDAY_NAMES: Record<number, string> = {
   6: 'Sab',
   7: 'Min',
 };
+
+/**
+ * Mengambil daftar mata kuliah dari database SQLite (atau mock fallback).
+ */
+export function getCoursesFromDb(semesterId: string = 'sem-5'): Course[] {
+  const db = getDb();
+  if (!db) return MOCK_COURSES;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    const rows = expoDb.getAllSync(
+      `SELECT * FROM courses WHERE semester_id = ? AND deleted_at IS NULL ORDER BY sort_order ASC;`,
+      [semesterId]
+    ) as any[];
+
+    if (!rows || rows.length === 0) return MOCK_COURSES;
+
+    return rows.map((r: any) => ({
+      id: r.id,
+      semesterId: r.semester_id,
+      name: r.name,
+      code: r.code ?? undefined,
+      lecturer: r.lecturer ?? undefined,
+      className: r.class_name ?? undefined,
+      credits: r.credits,
+      colorKey: r.color_key,
+      sortOrder: r.sort_order,
+      deletedAt: r.deleted_at ?? undefined,
+      createdAt: r.created_at,
+      updatedAt: r.updated_at,
+    }));
+  } catch {
+    return MOCK_COURSES;
+  }
+}
 
 /**
  * Filter mata kuliah aktif untuk satu semester (belum dihapus), terurut sortOrder ASC.

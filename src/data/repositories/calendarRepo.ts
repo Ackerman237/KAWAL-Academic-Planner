@@ -3,6 +3,85 @@ import { expandOccurrences } from '../../domain/occurrences.ts';
 import { overlaps } from '../../domain/conflicts.ts';
 import { eachDate, isoWeekday, mondayOf } from '../../domain/time.ts';
 import { createCourseMap } from './coursesRepo.ts';
+import { getDb } from '../db/client.ts';
+import { MOCK_EVENTS, MOCK_EXCEPTIONS } from '../mockData.ts';
+
+/**
+ * Mengambil daftar events dari database SQLite (atau mock fallback).
+ */
+export function getEventsFromDb(semesterId: string = 'sem-5'): Event[] {
+  const db = getDb();
+  if (!db) return MOCK_EVENTS;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    const rows = expoDb.getAllSync(
+      `SELECT * FROM events WHERE semester_id = ? AND deleted_at IS NULL;`,
+      [semesterId]
+    ) as any[];
+
+    if (!rows || rows.length === 0) return MOCK_EVENTS;
+
+    return rows.map((r: any) => ({
+      id: r.id,
+      semesterId: r.semester_id,
+      courseId: r.course_id ?? undefined,
+      kind: r.kind,
+      title: r.title,
+      room: r.room ?? undefined,
+      notes: r.notes ?? undefined,
+      repeat: r.repeat,
+      weekday: r.weekday ?? undefined,
+      intervalWeeks: r.interval_weeks,
+      date: r.date ?? undefined,
+      validFrom: r.valid_from ?? undefined,
+      validUntil: r.valid_until ?? undefined,
+      startMin: r.start_min,
+      endMin: r.end_min,
+      deletedAt: r.deleted_at ?? undefined,
+      createdAt: r.created_at,
+      updatedAt: r.updated_at,
+    }));
+  } catch {
+    return MOCK_EVENTS;
+  }
+}
+
+/**
+ * Mengambil seluruh event exceptions dari SQLite (atau mock fallback).
+ */
+export function getExceptionsFromDb(): EventException[] {
+  const db = getDb();
+  if (!db) return MOCK_EXCEPTIONS;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    const rows = expoDb.getAllSync(
+      `SELECT * FROM event_exceptions;`
+    ) as any[];
+
+    if (!rows || rows.length === 0) return MOCK_EXCEPTIONS;
+
+    return rows.map((r: any) => ({
+      id: r.id,
+      eventId: r.event_id,
+      date: r.date,
+      type: r.type,
+      newDate: r.new_date ?? undefined,
+      newStartMin: r.new_start_min ?? undefined,
+      newEndMin: r.new_end_min ?? undefined,
+      newRoom: r.new_room ?? undefined,
+      note: r.note ?? undefined,
+      createdAt: r.created_at,
+    }));
+  } catch {
+    return MOCK_EXCEPTIONS;
+  }
+}
 
 export interface CalendarOccurrence extends Occurrence {
   id: string;
