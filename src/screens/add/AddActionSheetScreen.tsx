@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,9 +6,11 @@ import {
   Pressable,
   TextInput,
   Alert,
+  BackHandler,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import {
   X,
   CheckSquare,
@@ -50,6 +52,22 @@ export default function AddActionSheetScreen() {
   const handleClose = () => {
     router.replace('/(tabs)');
   };
+
+  // Back button handler untuk in-screen sheet (mode 'SHEET')
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return;
+      if (mode !== 'SHEET') return;
+
+      const onBackPress = () => {
+        handleClose();
+        return true;
+      };
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [mode])
+  );
 
   const handleReset = () => {
     setTitle('');
