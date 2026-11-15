@@ -15,7 +15,8 @@ export function expandOccurrences(
   events: Event[],
   exceptions: EventException[],
   from: string,
-  to: string
+  to: string,
+  options?: { includeCancelled?: boolean }
 ): Occurrence[] {
   const exMap = new Map<string, EventException>();
   for (const x of exceptions) {
@@ -33,6 +34,21 @@ export function expandOccurrences(
     // 1. Jadwal Sekali Jalan (NONE)
     if (e.repeat === 'NONE') {
       if (e.date && e.date >= from && e.date <= to) {
+        const ex = exMap.get(`${e.id}|${e.date}`);
+        if (ex?.type === 'CANCELLED') {
+          if (options?.includeCancelled) {
+            out.push({
+              eventId: e.id,
+              date: e.date,
+              startMin: e.startMin,
+              endMin: e.endMin,
+              room: e.room,
+              isCancelled: true,
+            });
+          }
+          continue;
+        }
+
         out.push({
           eventId: e.id,
           date: e.date,
@@ -60,7 +76,20 @@ export function expandOccurrences(
       if (weekDiff < 0 || weekDiff % interval !== 0) continue;
 
       // Cek apakah ada pengecualian (CANCELLED atau MOVED) pada tanggal ini
-      if (exMap.has(`${e.id}|${d}`)) continue;
+      const ex = exMap.get(`${e.id}|${d}`);
+      if (ex) {
+        if (ex.type === 'CANCELLED' && options?.includeCancelled) {
+          out.push({
+            eventId: e.id,
+            date: d,
+            startMin: e.startMin,
+            endMin: e.endMin,
+            room: e.room,
+            isCancelled: true,
+          });
+        }
+        continue;
+      }
 
       out.push({
         eventId: e.id,

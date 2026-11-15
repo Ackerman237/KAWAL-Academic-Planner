@@ -107,6 +107,7 @@ export interface Occurrence {
   endMin: number;
   room?: string;
   isMoved?: boolean;
+  isCancelled?: boolean;
 }
 
 export type ReminderTargetType = 'EVENT' | 'TASK' | 'STANDALONE';
