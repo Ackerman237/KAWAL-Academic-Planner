@@ -135,7 +135,7 @@ export function createTestAlarm(
   insertReminderToDb({
     id: testReminderId,
     targetType: 'TASK',
-    title: 'Tes Pengingat Kura',
+    title: `Tes Pengingat ${BRAND.appName}`,
     channel,
     offsetMin: 0,
     isEnabled: true,
