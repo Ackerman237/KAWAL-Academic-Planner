@@ -1,181 +1,142 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <title>KAWAL Splashscreen</title>
+  <desc>Kalender &amp; Jadwal Akademik - Kawal studimu, tuntas tepat waktu.</desc>
   <style>
-    /* Neo-Brutalist Kinetic Physics for Mobile Splash (Total duration ~0.95s) */
-    :root {
-      --spring-heavy: cubic-bezier(0.18, 0.89, 0.32, 1.28);
-      --snap-fast: cubic-bezier(0.16, 1, 0.3, 1);
-      --elastic-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
+    /*
+      KAWAL splash (~1.25s). Cerita: stempel logo -> mistar mengukur -> lengan masuk
+      -> deadline jatuh (titik coral) -> alarm ring -> nama dan tagline.
+      PRINSIP TEKNIS DAN AKSESIBILITAS:
+        - fill-mode "both" pada setiap shorthand.
+        - 0% eksplisit pada semua keyframes (mencegah flash saat delay).
+        - Transform statis pada grup pembungkus; animasi pada grup dalam.
+        - Kompatibel 100% dengan renderer SVG mobile (letter-spacing statis di SVG attribute).
+        - WCAG 2.3.3 dan C39: prefers-reduced-motion Tier-2 gentle fade (tidak memicu vertigo).
+    */
+    .guide  { animation: fadeIn 0.6s ease-out 0.00s both; }
+    .stamp  { transform-box: fill-box; transform-origin: center;
+              animation: stamp 0.36s cubic-bezier(0.25, 0.8, 0.35, 1) 0.00s both; }
+    .shadow { animation: kick 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) 0.28s both; }
+    .ruler  { transform-box: fill-box; transform-origin: 50% 0;
+              animation: unroll 0.30s cubic-bezier(0.16, 1, 0.3, 1) 0.30s both; }
+    .tick   { transform-box: fill-box; transform-origin: 0 50%;
+              animation: tick 0.14s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .t1 { animation-delay: 0.46s; } .t2 { animation-delay: 0.52s; }
+    .t3 { animation-delay: 0.58s; } .t4 { animation-delay: 0.64s; }
+    .chev   { animation: slideIn 0.36s cubic-bezier(0.25, 0.8, 0.35, 1) 0.46s both; }
+    .dot    { transform-box: fill-box; transform-origin: 50% 100%;
+              animation: drop 0.50s linear 0.56s both; }
+    .ring   { transform-box: fill-box; transform-origin: center;
+              animation: ring 0.40s cubic-bezier(0.16, 1, 0.3, 1) 0.84s both; }
+    .word   { animation: wordIn 0.40s cubic-bezier(0.16, 1, 0.3, 1) 0.72s both; }
+    .pillS  { transform-box: fill-box; transform-origin: 0 50%;
+              animation: wipe 0.30s cubic-bezier(0.16, 1, 0.3, 1) 0.90s both; }
+    .pillB  { transform-box: fill-box; transform-origin: 0 50%;
+              animation: wipe 0.30s cubic-bezier(0.16, 1, 0.3, 1) 0.90s both; }
+    .pillT  { animation: fadeIn 0.16s ease-out 1.04s both; }
+    .tag    { animation: tagIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.98s both; }
 
-    #emblem-group {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: settlePulse 0.4s ease-out 0.85s forwards;
+    @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes stamp {
+      0%   { opacity: 0; transform: scale(1.18); }
+      30%  { opacity: 1; }
+      68%  { opacity: 1; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
     }
-
-    .pop {
-      transform-box: fill-box;
-      transform-origin: center;
-      opacity: 0;
-      animation: stampDrop 0.4s var(--spring-heavy) 0.05s forwards;
+    @keyframes kick   { 0% { transform: translate(-24px, -24px); } 100% { transform: translate(0, 0); } }
+    @keyframes unroll { 0% { opacity: 1; transform: scaleY(0); } 100% { opacity: 1; transform: scaleY(1); } }
+    @keyframes tick   { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+    @keyframes slideIn {
+      0%   { opacity: 0; transform: translateX(260px); }
+      12%  { opacity: 1; }
+      72%  { opacity: 1; transform: translateX(-14px); }
+      100% { opacity: 1; transform: translateX(0); }
     }
-
-    #bar {
-      transform-box: fill-box;
-      transform-origin: 50% 0;
-      opacity: 0;
-      animation: barSlam 0.38s var(--snap-fast) 0.25s forwards;
+    @keyframes drop {
+      0%   { transform: translateY(-300px) scale(1, 1);       animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+      52%  { transform: translateY(0) scale(1, 1);            animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+      64%  { transform: translateY(0) scale(1.32, 0.68);      animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+      82%  { transform: translateY(-16px) scale(0.92, 1.1);   animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4); }
+      100% { transform: translateY(0) scale(1, 1); }
     }
-
-    #chev {
-      transform-box: fill-box;
-      transform-origin: center;
-      opacity: 0;
-      animation: chevronSnap 0.42s var(--spring-heavy) 0.38s forwards;
-    }
-
-    #dot {
-      transform-box: fill-box;
-      transform-origin: center;
-      opacity: 0;
-      animation: dotBounce 0.48s var(--elastic-bounce) 0.52s forwards;
-    }
-
-    /* Typography Reveal */
-    .title-anim {
-      opacity: 0;
-      animation: textSlideUp 0.45s var(--snap-fast) 0.62s forwards;
-    }
-
-    .tagline-anim {
-      opacity: 0;
-      animation: textSlideUp 0.45s var(--snap-fast) 0.72s forwards;
-    }
-
-    .footer-anim {
-      opacity: 0;
-      animation: textSlideUp 0.45s var(--snap-fast) 0.82s forwards;
-    }
-
-    /* Keyframe Physics */
-    @keyframes stampDrop {
-      0% { opacity: 0; transform: scale(0.7) translateY(-30px); }
-      70% { opacity: 1; transform: scale(1.03) translateY(4px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    @keyframes barSlam {
-      0% { opacity: 0; transform: translateY(-70px) scaleY(0.4); }
-      75% { opacity: 1; transform: translateY(6px) scaleY(1.04); }
-      100% { opacity: 1; transform: translateY(0) scaleY(1); }
-    }
-
-    @keyframes chevronSnap {
-      0% { opacity: 0; transform: translateX(80px) scaleX(0.85); }
-      70% { opacity: 1; transform: translateX(-8px) scaleX(1.03); }
-      100% { opacity: 1; transform: translateX(0) scaleX(1); }
-    }
-
-    @keyframes dotBounce {
-      0% { opacity: 0; transform: translateY(-90px) scale(0.3); }
-      60% { opacity: 1; transform: translateY(10px) scale(1.28, 0.78); }
-      80% { transform: translateY(-5px) scale(0.9, 1.12); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes settlePulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.02); }
-      100% { transform: scale(1); }
-    }
-
-    @keyframes textSlideUp {
-      0% { opacity: 0; transform: translateY(20px); }
+    @keyframes ring { 0% { opacity: 0; transform: scale(1); } 6% { opacity: 0.9; transform: scale(1.1); } 100% { opacity: 0; transform: scale(3); } }
+    @keyframes wordIn {
+      0%   { opacity: 0; transform: translateY(110px); }
       100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes wipe  { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+    @keyframes tagIn { 0% { opacity: 0; transform: translateY(18px); } 100% { opacity: 1; transform: translateY(0); } }
+
+    /* Tier-2 Accessible Reduced Motion: Gentle fade, no sudden teleportation, no vestibular shock */
+    @media (prefers-reduced-motion: reduce) {
+      .guide, .stamp, .shadow, .ruler, .tick, .chev, .dot, .word,
+      .pillS, .pillB, .pillT, .tag {
+        animation: gentleFade 0.2s ease-out both !important;
+        transform: none !important;
+      }
+      .ring {
+        display: none !important;
+      }
+      @keyframes gentleFade {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+      }
     }
   </style>
 
-  <!-- Background Canvas: Warm Academic Paper (#F5F0E6) -->
+  <defs>
+    <!-- Klip squircle: chevron masuk rapi dari batas dalam squircle -->
+    <clipPath id="sq"><rect x="74" y="74" width="844" height="844" rx="182"/></clipPath>
+    <!-- Klip wordmark: teks terbit dari balik garis batas -->
+    <clipPath id="wclip"><rect x="0" y="1130" width="1080" height="150"/></clipPath>
+  </defs>
+
+  <!-- Kanvas Kertas Akademik Hangat -->
   <rect width="1080" height="1920" fill="#F5F0E6"/>
 
-  <!-- Subtle Academic Blueprint Grid Accent -->
-  <g opacity="0.18">
-    <line x1="80" y1="0" x2="80" y2="1920" stroke="#171717" stroke-width="1.5" stroke-dasharray="6,6"/>
-    <line x1="1000" y1="0" x2="1000" y2="1920" stroke="#171717" stroke-width="1.5" stroke-dasharray="6,6"/>
-    <line x1="0" y1="1720" x2="1080" y2="1720" stroke="#171717" stroke-width="1.5" stroke-dasharray="6,6"/>
-  </g>
+  <!-- Garis Panduan Blueprint Arsitektur -->
+  <g opacity="0.18"><g class="guide" stroke="#171717" stroke-width="1.5" stroke-dasharray="6,6">
+    <line x1="80" y1="0" x2="80" y2="1920"/>
+    <line x1="1000" y1="0" x2="1000" y2="1920"/>
+    <line x1="0" y1="1720" x2="1080" y2="1720"/>
+  </g></g>
 
-  <!-- Centered Kinetic Emblem Group -->
-  <g id="emblem-group" transform="translate(540, 780) scale(0.58) translate(-500, -500)">
-    <!-- Base Squircle with Hard Mechanical Shadow -->
-    <g class="pop">
-      <rect x="98" y="98" width="844" height="844" rx="182" fill="#171717"/>
-      <rect id="base" x="74" y="74" width="844" height="844" rx="182" fill="#B8C9FF" stroke="#171717" stroke-width="20"/>
-    </g>
+  <!-- Hero Emblem (Grup Luar Memegang Transform Statis) -->
+  <g transform="translate(540, 760) scale(0.72) translate(-508, -508)">
+    <rect class="shadow" x="98" y="98" width="844" height="844" rx="182" fill="#171717"/>
+    <rect class="stamp" x="74" y="74" width="844" height="844" rx="182" fill="#B8C9FF" stroke="#171717" stroke-width="20"/>
 
-    <!-- Yellow Ruler Bar -->
-    <g id="bar">
-      <rect x="240" y="206" width="140" height="580" rx="16" fill="#FFD84D" stroke="#171717" stroke-width="20"/>
-      <g stroke="#171717" stroke-width="14">
-        <line x1="274" y1="316" x2="346" y2="316"/>
-        <line x1="274" y1="436" x2="346" y2="436"/>
-        <line x1="274" y1="556" x2="346" y2="556"/>
-        <line x1="274" y1="676" x2="346" y2="676"/>
+    <g clip-path="url(#sq)">
+      <!-- Mistar Jadwal Kuning -->
+      <rect class="ruler" x="240" y="206" width="140" height="580" rx="16" fill="#FFD84D" stroke="#171717" stroke-width="20"/>
+      <g stroke="#171717" stroke-width="14" stroke-linecap="round">
+        <line class="tick t1" x1="274" y1="316" x2="346" y2="316"/>
+        <line class="tick t2" x1="274" y1="436" x2="346" y2="436"/>
+        <line class="tick t3" x1="274" y1="556" x2="346" y2="556"/>
+        <line class="tick t4" x1="274" y1="676" x2="346" y2="676"/>
       </g>
+      <!-- Lengan Chevron Huruf K -->
+      <polygon class="chev" points="440,497 554,322 704,322 590,497 778,786 628,786" fill="#FFFFFF" stroke="#171717" stroke-width="20" stroke-linejoin="round"/>
+      <!-- Gelombang Alarm & Titik Coral -->
+      <circle class="ring" cx="662" cy="226" r="42" fill="none" stroke="#FF705D" stroke-width="10" opacity="0"/>
+      <circle class="dot" cx="662" cy="226" r="42" fill="#FF705D" stroke="#171717" stroke-width="20"/>
     </g>
-
-    <!-- White Chevron Arm -->
-    <polygon id="chev" points="440,497 554,322 704,322 590,497 778,786 628,786" fill="#FFFFFF" stroke="#171717" stroke-width="20" stroke-linejoin="miter" stroke-miterlimit="10"/>
-
-    <!-- Coral Alert Dot -->
-    <circle id="dot" cx="662" cy="226" r="42" fill="#FF705D" stroke="#171717" stroke-width="20"/>
   </g>
 
-  <!-- Wordmark & Typography: KAWAL -->
-  <g class="title-anim">
-    <text x="540" y="1170" 
-          font-family="system-ui, -apple-system, 'Space Grotesk', sans-serif" 
-          font-size="64" 
-          font-weight="900" 
-          letter-spacing="10" 
-          fill="#171717" 
-          text-anchor="middle">KAWAL</text>
+  <!-- Wordmark KAWAL -->
+  <g clip-path="url(#wclip)">
+    <text class="word" x="540" y="1250" font-family="'Space Grotesk', system-ui, -apple-system, sans-serif"
+          font-size="128" font-weight="900" letter-spacing="14" fill="#171717" text-anchor="middle">KAWAL</text>
   </g>
 
-  <!-- Tagline Pill Badge -->
-  <g class="tagline-anim" transform="translate(540, 1240)">
-    <!-- Shadow -->
-    <rect x="-186" y="-20" width="376" height="46" rx="6" fill="#171717"/>
-    <!-- Pill Surface -->
-    <rect x="-188" y="-23" width="376" height="46" rx="6" fill="#FFD84D" stroke="#171717" stroke-width="2.5"/>
-    <text x="0" y="6" 
-          font-family="system-ui, -apple-system, 'Inter', sans-serif" 
-          font-size="16" 
-          font-weight="700" 
-          letter-spacing="1" 
-          fill="#171717" 
-          text-anchor="middle">KALENDER &amp; JADWAL AKADEMIK</text>
+  <!-- Pill Badge: Kalender & Jadwal Akademik -->
+  <g transform="translate(540, 1365)">
+    <rect class="pillS" x="-312" y="-30" width="640" height="76" rx="8" fill="#171717"/>
+    <rect class="pillB" x="-320" y="-38" width="640" height="76" rx="8" fill="#FFD84D" stroke="#171717" stroke-width="4"/>
+    <text class="pillT" x="0" y="12" font-family="'Inter', system-ui, -apple-system, sans-serif"
+          font-size="32" font-weight="800" letter-spacing="2" fill="#171717" text-anchor="middle">KALENDER &amp; JADWAL AKADEMIK</text>
   </g>
 
-  <!-- Subtitle Tagline -->
-  <g class="tagline-anim">
-    <text x="540" y="1325" 
-          font-family="system-ui, -apple-system, 'Inter', sans-serif" 
-          font-size="20" 
-          font-weight="500" 
-          letter-spacing="0.5" 
-          fill="#555555" 
-          text-anchor="middle">Kawal studimu, tuntas tepat waktu.</text>
-  </g>
-
-  <!-- Footer Technical Badge -->
-  <g class="footer-anim">
-    <text x="540" y="1800" 
-          font-family="system-ui, -apple-system, monospace" 
-          font-size="14" 
-          font-weight="700" 
-          letter-spacing="3" 
-          fill="#78716C" 
-          text-anchor="middle">OFFLINE-FIRST • SQLITE ENGINE</text>
-  </g>
+  <!-- Tagline Resmi -->
+  <text class="tag" x="540" y="1500" font-family="'Inter', system-ui, -apple-system, sans-serif"
+        font-size="40" font-weight="500" fill="#3D3D3D" text-anchor="middle">Kawal studimu, tuntas tepat waktu.</text>
 </svg>
