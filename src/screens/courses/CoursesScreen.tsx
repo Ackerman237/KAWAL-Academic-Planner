@@ -179,11 +179,13 @@ export default function CoursesScreen() {
       <Pressable
         key={item.id}
         onPress={() => router.push(`/course/${item.id}`)}
+        accessibilityRole="button"
+        accessibilityLabel={`Mata kuliah ${item.name}, ${item.credits} SKS${item.className ? `, ${item.className}` : ''}`}
+        accessibilityHint="Tekan untuk melihat detail jadwal dan tugas mata kuliah"
         style={({ pressed }) => [
           styles.courseCard,
           pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
         ]}
-        accessibilityLabel={`Mata kuliah ${item.name}`}
       >
         {/* Pita Warna Vertikal Kiri */}
         <View style={[styles.colorStrip, { backgroundColor: courseColor }]} />
@@ -263,6 +265,8 @@ export default function CoursesScreen() {
                   styles.iconButton,
                   pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
+                hitSlop={8}
+                accessibilityRole="button"
                 accessibilityLabel="Cari Mata Kuliah"
               >
                 <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -272,6 +276,8 @@ export default function CoursesScreen() {
                   styles.iconButton,
                   pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
+                hitSlop={8}
+                accessibilityRole="button"
                 accessibilityLabel="Pengaturan Mata Kuliah"
               >
                 <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -286,6 +292,7 @@ export default function CoursesScreen() {
                 styles.semesterButton,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
+              accessibilityRole="button"
               accessibilityLabel="Pilih Semester"
             >
               <Text style={styles.semesterButtonText}>
@@ -310,7 +317,9 @@ export default function CoursesScreen() {
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => setIsAddModalOpen(true)}
+              accessibilityRole="button"
               accessibilityLabel="Tambah Mata Kuliah Baru"
+              accessibilityHint="Membuka formulir pembuatan mata kuliah baru"
             >
               <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
               <Text style={styles.addCourseButtonText}>Tambah MK</Text>

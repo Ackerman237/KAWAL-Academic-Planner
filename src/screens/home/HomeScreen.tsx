@@ -82,13 +82,17 @@ export default function HomeScreen() {
           <View style={styles.headerActions}>
             <Pressable
               style={styles.iconButton}
+              hitSlop={8}
+              accessibilityRole="button"
               accessibilityLabel="Cari jadwal atau tugas"
             >
               <Search size={20} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
             <Pressable
               style={styles.iconButton}
-              accessibilityLabel="Pengaturan"
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Buka Pengaturan"
               onPress={() => router.push('/settings')}
             >
               <Settings size={20} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -101,13 +105,18 @@ export default function HomeScreen() {
           backgroundColor={THEME.colors.coral}
           style={styles.overdueCard}
         >
-          <View style={styles.overdueContent}>
+          <Pressable
+            style={styles.overdueContent}
+            accessibilityRole="button"
+            accessibilityLabel="2 tugas terlambat, tekan untuk melihat rincian"
+            onPress={() => router.push('/(tabs)/tasks')}
+          >
             <View style={styles.overdueLeft}>
               <AlertTriangle size={20} color={THEME.colors.ink} strokeWidth={2.5} />
               <Text style={styles.overdueText}>2 tugas terlambat</Text>
             </View>
             <ChevronDown size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-          </View>
+          </Pressable>
         </Card>
 
         {/* 3. Section: Hari ini */}

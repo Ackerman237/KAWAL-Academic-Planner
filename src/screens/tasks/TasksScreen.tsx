@@ -257,6 +257,8 @@ export default function TasksScreen() {
                 styles.iconButton,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
+              hitSlop={8}
+              accessibilityRole="button"
               accessibilityLabel="Cari tugas"
             >
               <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -266,6 +268,8 @@ export default function TasksScreen() {
                 styles.iconButton,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
+              hitSlop={8}
+              accessibilityRole="button"
               accessibilityLabel="Filter tugas"
             >
               <SlidersHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -274,9 +278,12 @@ export default function TasksScreen() {
         </View>
 
         {/* 2. Segmented Control Tabs */}
-        <View style={styles.tabsContainer}>
+        <View style={styles.tabsContainer} accessibilityRole="tablist">
           <Pressable
             onPress={() => setActiveTab('ALL')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'ALL' }}
+            accessibilityLabel={`Semua tugas, ${viewData.totalActiveCount} aktif`}
             style={({ pressed }) => [
               styles.tabButton,
               activeTab === 'ALL' && styles.tabButtonActive,
@@ -295,6 +302,9 @@ export default function TasksScreen() {
           </Pressable>
           <Pressable
             onPress={() => setActiveTab('URGENT')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'URGENT' }}
+            accessibilityLabel={`Tugas mendesak, ${viewData.urgentCount} tugas`}
             style={({ pressed }) => [
               styles.tabButton,
               activeTab === 'URGENT' && styles.tabButtonActive,
@@ -313,6 +323,9 @@ export default function TasksScreen() {
           </Pressable>
           <Pressable
             onPress={() => setActiveTab('DONE')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'DONE' }}
+            accessibilityLabel={`Tugas selesai, ${viewData.doneCount} tugas`}
             style={({ pressed }) => [
               styles.tabButton,
               activeTab === 'DONE' && styles.tabButtonActive,

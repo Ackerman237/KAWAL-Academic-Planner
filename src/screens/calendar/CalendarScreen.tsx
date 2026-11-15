@@ -203,12 +203,14 @@ export default function CalendarScreen() {
                 <Pressable
                   key={day.isoDate}
                   onPress={() => setSelectedDate(day.isoDate)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  accessibilityLabel={`${day.dayName}, tanggal ${day.dayNumber}${day.hasConflict ? ', ada jadwal bentrok' : day.dotCount > 0 ? `, ${day.dotCount} agenda` : ', tidak ada agenda'}`}
                   style={({ pressed }) => [
                     styles.dayStripCell,
                     isSelected ? styles.dayStripCellSelected : styles.dayStripCellInactive,
                     pressed && !isSelected && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
-                  accessibilityLabel={`Pilih tanggal ${day.dayName} ${day.dayNumber}`}
                 >
                   <Text
                     style={[
@@ -272,12 +274,14 @@ export default function CalendarScreen() {
               <Pressable
                 key={item.key}
                 onPress={() => setFilterKind(item.key)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                accessibilityLabel={`Filter ${label}`}
                 style={({ pressed }) => [
                   styles.filterChip,
                   isActive ? styles.filterChipActive : styles.filterChipInactive,
                   pressed && !isActive && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
-                accessibilityLabel={`Filter ${label}`}
               >
                 <Text
                   style={[

@@ -7,6 +7,7 @@ export interface CheckboxProps {
   onToggle: () => void;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
 }
 
 /**
@@ -20,6 +21,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   onToggle,
   disabled = false,
   style,
+  accessibilityLabel = 'Tandai selesai',
 }) => {
   const [isPressed, setIsPressed] = useState(false);
 
@@ -43,6 +45,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
       ]}
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
+      accessibilityLabel={accessibilityLabel}
     >
       {checked && (
         <View style={styles.checkMarkContainer}>
