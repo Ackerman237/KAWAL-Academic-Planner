@@ -2,7 +2,7 @@
 
   <img src="docs/assets/logo.svg" alt="KAWAL Logo" width="128" height="128" />
 
-  # 🛡️ KAWAL
+  # KAWAL: Academic Planner (Kalender & Jadwal Akademik)
   ### **Kalender & Jadwal Akademik**
   *Kawal studimu, tuntas tepat waktu.*
 
