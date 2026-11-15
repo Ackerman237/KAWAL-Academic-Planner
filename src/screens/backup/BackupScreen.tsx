@@ -30,12 +30,15 @@ import {
 import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
 import { validatePassword } from '../../domain/validation.ts';
+import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { styles } from './backup.styles.ts';
 
 type BackupStatus = 'idle' | 'syncing' | 'success';
 
 export default function BackupScreen() {
   const router = useRouter();
+
+  const { capabilities } = useDeviceTier();
 
   const [backupStatus, setBackupStatus] = useState<BackupStatus>('idle');
   const [encryptionEnabled, setEncryptionEnabled] = useState<boolean>(true);
@@ -49,7 +52,7 @@ export default function BackupScreen() {
   const passwordValidation = validatePassword(newPassword, confirmPassword);
   const isPasswordDirty = newPassword.length > 0 || confirmPassword.length > 0;
 
-  // Animasi transisi bottom sheet 200ms & backdrop fade sesuai design-refs
+  // Animasi transisi bottom sheet & backdrop fade sesuai capabilities device tier
   const slideAnim = useRef(new Animated.Value(320)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -58,28 +61,28 @@ export default function BackupScreen() {
       Animated.parallel([
         Animated.timing(slideAnim, {
           toValue: 0,
-          duration: 200,
+          duration: capabilities.sheetDuration.in,
           useNativeDriver: true,
         }),
         Animated.timing(fadeAnim, {
           toValue: 1,
-          duration: 200,
+          duration: capabilities.sheetDuration.in,
           useNativeDriver: true,
         }),
       ]).start();
     }
-  }, [isPasswordModalOpen]);
+  }, [isPasswordModalOpen, capabilities.sheetDuration.in]);
 
   const closePasswordModal = (onDone?: () => void) => {
     Animated.parallel([
       Animated.timing(slideAnim, {
         toValue: 320,
-        duration: 150,
+        duration: capabilities.sheetDuration.out,
         useNativeDriver: true,
       }),
       Animated.timing(fadeAnim, {
         toValue: 0,
-        duration: 150,
+        duration: capabilities.sheetDuration.out,
         useNativeDriver: true,
       }),
     ]).start(() => {

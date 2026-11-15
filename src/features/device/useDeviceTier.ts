@@ -1,0 +1,28 @@
+import { useState, useCallback } from 'react';
+import { deviceTierRepo } from '../../data/repositories/deviceTierRepo.ts';
+import type { DeviceCapabilities, DeviceTierPreference } from '../../domain/deviceTier.ts';
+
+export function useDeviceTier(): {
+  capabilities: DeviceCapabilities;
+  preference: DeviceTierPreference;
+  setPreference: (pref: DeviceTierPreference) => void;
+} {
+  const [preference, setPreferenceState] = useState<DeviceTierPreference>(() =>
+    deviceTierRepo.getPreference()
+  );
+  const [capabilities, setCapabilities] = useState<DeviceCapabilities>(() =>
+    deviceTierRepo.getCapabilities()
+  );
+
+  const updatePreference = useCallback((newPref: DeviceTierPreference) => {
+    deviceTierRepo.setPreference(newPref);
+    setPreferenceState(newPref);
+    setCapabilities(deviceTierRepo.getCapabilities());
+  }, []);
+
+  return {
+    capabilities,
+    preference,
+    setPreference: updatePreference,
+  };
+}

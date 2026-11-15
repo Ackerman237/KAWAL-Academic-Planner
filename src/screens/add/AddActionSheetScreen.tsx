@@ -35,6 +35,7 @@ import type { Task, TaskPriority } from '../../domain/types.ts';
 import { MOCK_COURSES } from '../../data/mockData.ts';
 import { insertTaskToDb } from '../../data/repositories/tasksRepo.ts';
 import { isTaskFormDirty } from '../../domain/validation.ts';
+import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { styles } from './add.styles.ts';
 
 type ScreenMode = 'SHEET' | 'FORM_TASK';
@@ -56,7 +57,9 @@ export default function AddActionSheetScreen() {
 
   const selectedCourse = MOCK_COURSES[selectedCourseIndex] ?? MOCK_COURSES[0]!;
 
-  // Animasi transisi bottom sheet 200ms sesuai design-refs/code/action-sheet-tambah-baru.html
+  const { capabilities } = useDeviceTier();
+
+  // Animasi transisi bottom sheet yang beradaptasi dengan device tier
   const slideAnim = useRef(new Animated.Value(320)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -65,28 +68,28 @@ export default function AddActionSheetScreen() {
       Animated.parallel([
         Animated.timing(slideAnim, {
           toValue: 0,
-          duration: 200,
+          duration: capabilities.sheetDuration.in,
           useNativeDriver: true,
         }),
         Animated.timing(fadeAnim, {
           toValue: 1,
-          duration: 200,
+          duration: capabilities.sheetDuration.in,
           useNativeDriver: true,
         }),
       ]).start();
     }
-  }, [mode]);
+  }, [mode, capabilities.sheetDuration.in]);
 
   const handleClose = () => {
     Animated.parallel([
       Animated.timing(slideAnim, {
         toValue: 320,
-        duration: 150,
+        duration: capabilities.sheetDuration.out,
         useNativeDriver: true,
       }),
       Animated.timing(fadeAnim, {
         toValue: 0,
-        duration: 150,
+        duration: capabilities.sheetDuration.out,
         useNativeDriver: true,
       }),
     ]).start(() => {

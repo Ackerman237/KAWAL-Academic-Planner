@@ -16,10 +16,13 @@ import {
   Cloud,
   Info,
   ChevronRight,
+  Cpu,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { PressableCard } from '../../components/ui/Card.tsx';
 import { BRAND } from '../../config/brand.ts';
+import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
+import type { DeviceTierPreference } from '../../domain/deviceTier.ts';
 import { styles } from './settings.styles.ts';
 
 interface SettingsMenuItem {
@@ -32,8 +35,38 @@ interface SettingsMenuItem {
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const { preference, setPreference } = useDeviceTier();
+
+  const getTierLabel = (pref: DeviceTierPreference): string => {
+    switch (pref) {
+      case 'LOW_END':
+        return 'Hemat Daya (HP Spek Ringan)';
+      case 'STANDARD':
+        return 'Standar (Seimbang)';
+      case 'HIGH_END':
+        return 'Maksimal (90/120Hz)';
+      case 'AUTO':
+      default:
+        return 'Otomatis (Menyesuaikan HP)';
+    }
+  };
+
+  const handleSelectTier = () => {
+    // Siklus preferensi performa secara berurutan
+    const order: DeviceTierPreference[] = ['AUTO', 'LOW_END', 'STANDARD', 'HIGH_END'];
+    const currentIdx = order.indexOf(preference);
+    const nextPref = order[(currentIdx + 1) % order.length] ?? 'AUTO';
+    setPreference(nextPref);
+  };
 
   const menuItems: SettingsMenuItem[] = [
+    {
+      id: 'performance',
+      title: 'Mode Performa HP',
+      subtitle: getTierLabel(preference),
+      icon: <Cpu size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
+      onPress: handleSelectTier,
+    },
     {
       id: 'appearance',
       title: 'Tampilan',

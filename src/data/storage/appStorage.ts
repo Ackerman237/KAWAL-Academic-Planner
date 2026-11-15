@@ -5,6 +5,8 @@
 export interface StorageAdapter {
   getBoolean(key: string): boolean | undefined;
   setBoolean(key: string, value: boolean): void;
+  getString(key: string): string | undefined;
+  setString(key: string, value: string): void;
   delete(key: string): void;
   clear(): void;
 }
@@ -18,6 +20,8 @@ try {
   storage = {
     getBoolean: (key: string) => mmkv.getBoolean(key),
     setBoolean: (key: string, value: boolean) => mmkv.set(key, value),
+    getString: (key: string) => mmkv.getString(key),
+    setString: (key: string, value: string) => mmkv.set(key, value),
     delete: (key: string) => mmkv.delete(key),
     clear: () => mmkv.clearAll(),
   };
@@ -26,6 +30,8 @@ try {
   storage = {
     getBoolean: (key: string) => mem.get(key),
     setBoolean: (key: string, value: boolean) => mem.set(key, value),
+    getString: (key: string) => mem.get(key),
+    setString: (key: string, value: string) => mem.set(key, value),
     delete: (key: string) => mem.delete(key),
     clear: () => mem.clear(),
   };

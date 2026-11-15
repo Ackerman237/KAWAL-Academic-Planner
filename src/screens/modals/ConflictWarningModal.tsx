@@ -3,10 +3,12 @@ import { View, Text, Pressable, Animated, StyleSheet } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { AlertTriangle, X, Clock, MapPin } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { styles } from './conflictWarning.styles.ts';
 
 export default function ConflictWarningModal() {
   const router = useRouter();
+  const { capabilities } = useDeviceTier();
   const params = useLocalSearchParams<{
     courseName?: string;
     existingTime?: string;
@@ -25,7 +27,7 @@ export default function ConflictWarningModal() {
   const incomingRoom = params.incomingRoom ?? 'Gedung B 1.12';
   const overlapMinutes = params.overlapMinutes ?? '40';
 
-  // Animasi slide-in 200ms & fade-in sesuai action-sheet-peringatan-bentrok.html
+  // Animasi slide-in & fade-in sesuai capabilities device tier
   const slideAnim = useRef(new Animated.Value(320)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -33,27 +35,27 @@ export default function ConflictWarningModal() {
     Animated.parallel([
       Animated.timing(slideAnim, {
         toValue: 0,
-        duration: 200,
+        duration: capabilities.sheetDuration.in,
         useNativeDriver: true,
       }),
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 200,
+        duration: capabilities.sheetDuration.in,
         useNativeDriver: true,
       }),
     ]).start();
-  }, []);
+  }, [capabilities.sheetDuration.in]);
 
   const handleDismiss = () => {
     Animated.parallel([
       Animated.timing(slideAnim, {
         toValue: 320,
-        duration: 150,
+        duration: capabilities.sheetDuration.out,
         useNativeDriver: true,
       }),
       Animated.timing(fadeAnim, {
         toValue: 0,
-        duration: 150,
+        duration: capabilities.sheetDuration.out,
         useNativeDriver: true,
       }),
     ]).start(() => {
