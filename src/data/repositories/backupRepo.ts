@@ -6,26 +6,22 @@ import {
 } from '../../domain/backup.ts';
 import { getDb } from '../db/client.ts';
 import { getCoursesFromDb, insertCourseToDb } from './coursesRepo.ts';
-import { getEventsFromDb, insertEventToDb } from './calendarRepo.ts';
+import { getEventsFromDb, getExceptionsFromDb, insertEventToDb, insertEventExceptionToDb } from './calendarRepo.ts';
 import { getTasksFromDb, insertTaskToDb } from './tasksRepo.ts';
 import { getRemindersFromDb, insertReminderToDb } from './remindersRepo.ts';
 import { reconcileAlarmQueue } from './alarmQueueRepo.ts';
-import { MOCK_SEMESTER, MOCK_EXCEPTIONS } from '../mockData.ts';
-import type { Semester } from '../../domain/types.ts';
+import { getThemePreference } from './themeRepo.ts';
+import { deviceTierRepo } from './deviceTierRepo.ts';
+import { getSemestersFromDb, upsertSemesterToDb } from './semestersRepo.ts';
 
-let cachedLastBackupMeta: { timestamp: number; sizeBytes: number } | null = {
-  timestamp: 1794614400000, // 12 Nov 2026 default seed
-  sizeBytes: 2.1 * 1024 * 1024,
-};
+let cachedLastBackupMeta: { timestamp: number; sizeBytes: number } | null = null;
 
 /**
  * Mengambil metadata tanggal dan ukuran berkas backup terakhir.
+ * timestamp = 0 berarti belum pernah backup.
  */
 export function getLastBackupMetadata(): { timestamp: number; sizeBytes: number; formattedSize: string } {
-  const meta = cachedLastBackupMeta ?? {
-    timestamp: Date.now(),
-    sizeBytes: 15 * 1024,
-  };
+  const meta = cachedLastBackupMeta ?? { timestamp: 0, sizeBytes: 0 };
 
   const sizeKb = meta.sizeBytes / 1024;
   const formattedSize =
@@ -46,22 +42,23 @@ export function exportBackupToJson(appVersion: string = '0.1.0'): {
   rawJson: string;
   summary: BackupSummary;
 } {
-  const semesters: Semester[] = [MOCK_SEMESTER];
+  const semesters = getSemestersFromDb();
   const courses = getCoursesFromDb();
   const events = getEventsFromDb();
   const tasks = getTasksFromDb();
   const reminders = getRemindersFromDb();
+  const eventExceptions = getExceptionsFromDb();
 
   const backupData: BackupData = {
     semesters,
     courses,
     events,
-    eventExceptions: MOCK_EXCEPTIONS,
+    eventExceptions,
     tasks,
     reminders,
     prefs: {
-      deviceTier: 'AUTO',
-      theme: 'LIGHT',
+      theme: getThemePreference(),
+      deviceTier: deviceTierRepo.getPreference(),
     },
   };
 
@@ -107,24 +104,40 @@ export function restoreBackupFromJson(rawJson: string): {
   const db = getDb();
 
   if (db) {
+    let expoDb: any = null;
     try {
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       const { openDatabaseSync } = require('expo-sqlite');
-      const expoDb = openDatabaseSync('app.db');
+      expoDb = openDatabaseSync('app.db');
 
-      // Transaksi atomik SQLite: bersihkan lalu sisipkan ulang data baru
+      // FK per-koneksi (pragmas.ts hanya diterapkan pada koneksi getDb)
+      expoDb.execSync('PRAGMA foreign_keys = ON;');
+
+      // Transaksi atomik SQLite: bersihkan lalu sisipkan ulang data baru.
+      // ROLLBACK di catch mencegah database kosong bila ada insert yang gagal.
+      expoDb.execSync('BEGIN IMMEDIATE;');
+
       expoDb.execSync(`
+        DELETE FROM alarm_queue;
+        DELETE FROM event_exceptions;
         DELETE FROM reminders;
         DELETE FROM tasks;
         DELETE FROM events;
         DELETE FROM courses;
+        DELETE FROM semesters;
       `);
 
+      for (const s of envelope.data.semesters) {
+        upsertSemesterToDb(s);
+      }
       for (const c of envelope.data.courses) {
         insertCourseToDb(c);
       }
       for (const e of envelope.data.events) {
         insertEventToDb(e);
+      }
+      for (const ex of envelope.data.eventExceptions) {
+        insertEventExceptionToDb(ex);
       }
       for (const t of envelope.data.tasks) {
         insertTaskToDb(t);
@@ -132,7 +145,14 @@ export function restoreBackupFromJson(rawJson: string): {
       for (const r of envelope.data.reminders) {
         insertReminderToDb(r);
       }
+
+      expoDb.execSync('COMMIT;');
     } catch (err: any) {
+      try {
+        if (expoDb) expoDb.execSync('ROLLBACK;');
+      } catch {
+        // Koneksi sudah tidak valid; database kembali ke state sebelum BEGIN
+      }
       return {
         success: false,
         message: `Gagal memulihkan ke database SQLite: ${err?.message || 'Kesalahan sistem'}`,

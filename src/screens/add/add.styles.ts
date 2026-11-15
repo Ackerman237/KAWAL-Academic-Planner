@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
   },
   backdropDim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(23, 23, 23, 0.5)',
+    backgroundColor: 'THEME.overlay.ink(0.5)',
   },
 
   // 1. Action Sheet Container
@@ -49,7 +49,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(23, 23, 23, 0.1)',
+    borderBottomColor: 'THEME.overlay.ink(0.1)',
   },
   sheetTitle: {
     fontFamily: THEME.typography.fonts.headline,
@@ -60,7 +60,7 @@ export const styles = StyleSheet.create({
   sheetSubtitle: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: '#666',
+    color: 'THEME.colors.muted',
     marginTop: 2,
   },
   closeButton: {
@@ -132,7 +132,7 @@ export const styles = StyleSheet.create({
   actionSubtitle: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 11,
-    color: '#555',
+    color: 'THEME.colors.mutedStrong',
     marginTop: 2,
   },
 
@@ -324,7 +324,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 9,
     fontWeight: '700',
-    color: '#666',
+    color: 'THEME.colors.muted',
     textTransform: 'uppercase',
   },
   pickerValueText: {
@@ -370,13 +370,13 @@ export const styles = StyleSheet.create({
     elevation: 2,
   },
   priorityBtnActiveRendah: {
-    backgroundColor: '#DAE2FF',
+    backgroundColor: 'THEME.colors.tintPeriwinkle',
   },
   priorityBtnActiveSedang: {
     backgroundColor: THEME.colors.primary,
   },
   priorityBtnActiveTinggi: {
-    backgroundColor: '#FFDAD5',
+    backgroundColor: 'THEME.colors.tintCoralSoft',
   },
   priorityDot: {
     width: 8,
@@ -414,7 +414,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1.5,
-    borderBottomColor: 'rgba(23, 23, 23, 0.15)',
+    borderBottomColor: 'THEME.overlay.ink(0.15)',
     paddingBottom: 8,
   },
   reminderTitleRow: {
@@ -560,7 +560,7 @@ export const styles = StyleSheet.create({
   },
 
   conflictWarningBox: {
-    backgroundColor: '#FFE5E0',
+    backgroundColor: 'THEME.colors.tintCoralPale',
     borderWidth: 2,
     borderColor: THEME.colors.coral,
     borderRadius: 8,
@@ -585,7 +585,7 @@ export const styles = StyleSheet.create({
 
   intervalSegment: {
     flexDirection: 'row',
-    backgroundColor: '#EAE6DB',
+    backgroundColor: 'THEME.colors.lineSand',
     borderWidth: 2,
     borderColor: THEME.colors.ink,
     borderRadius: 8,

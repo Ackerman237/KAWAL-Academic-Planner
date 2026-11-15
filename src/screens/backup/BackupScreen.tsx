@@ -41,6 +41,8 @@ import {
   connectGoogleDrive,
   disconnectGoogleDrive,
   uploadBackupToDrive,
+  listDriveBackups,
+  getDriveBackupContent,
 } from '../../services/driveService.ts';
 import { styles } from './backup.styles.ts';
 
@@ -247,13 +249,38 @@ export default function BackupScreen() {
                   text: 'Ya, Timpa Data',
                   style: 'destructive',
                   onPress: () => {
-                    const { rawJson } = exportBackupToJson();
-                    const result = restoreBackupFromJson(rawJson);
-                    if (result.success) {
-                      Alert.alert('Pemulihan Sukses', result.message, [{ text: 'Selesai' }]);
-                    } else {
-                      Alert.alert('Pemulihan Gagal', result.message);
-                    }
+                    void (async () => {
+                      try {
+                        const files = await listDriveBackups();
+                        const latest = files[0];
+                        if (!latest) {
+                          Alert.alert(
+                            'Tidak Ada Cadangan',
+                            'Belum ada berkas cadangan di Google Drive. Buat cadangan terlebih dahulu.'
+                          );
+                          return;
+                        }
+                        const content = await getDriveBackupContent(latest.id);
+                        if (!content) {
+                          Alert.alert(
+                            'Gagal Memulihkan',
+                            'Isi berkas cadangan tidak dapat dibaca dari penyimpanan.'
+                          );
+                          return;
+                        }
+                        const result = restoreBackupFromJson(content);
+                        if (result.success) {
+                          Alert.alert('Pemulihan Sukses', result.message, [{ text: 'Selesai' }]);
+                        } else {
+                          Alert.alert('Pemulihan Gagal', result.message);
+                        }
+                      } catch (err: any) {
+                        Alert.alert(
+                          'Pemulihan Gagal',
+                          err?.message || 'Terjadi kesalahan saat mengambil cadangan dari Google Drive.'
+                        );
+                      }
+                    })();
                   },
                 },
               ]
@@ -333,12 +360,13 @@ export default function BackupScreen() {
                 <Clock size={16} color={THEME.colors.ink} strokeWidth={2} />
                 <Text style={styles.lastBackupTitle}>
                   Terakhir:{' '}
-                  {new Date(lastBackupMeta.timestamp).toLocaleDateString('id-ID', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  })}
-                  , {lastBackupMeta.formattedSize}
+                  {lastBackupMeta.timestamp === 0
+                    ? 'Belum ada cadangan'
+                    : `${new Date(lastBackupMeta.timestamp).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}, ${lastBackupMeta.formattedSize}`}
                 </Text>
               </View>
               <Text style={styles.lastBackupNote}>
@@ -450,7 +478,7 @@ export default function BackupScreen() {
 
           {/* Storage Notice Line */}
           <View style={styles.storageNotice}>
-            <Info size={16} color="#57534E" strokeWidth={2} />
+            <Info size={16} color="THEME.colors.stoneDeep" strokeWidth={2} />
             <Text style={styles.storageNoticeText}>
               Biasanya 1-5 MB. Maksimal 25 MB per berkas.
             </Text>
@@ -507,7 +535,7 @@ export default function BackupScreen() {
                 value={newPassword}
                 onChangeText={setNewPassword}
                 placeholder="Minimal 8 karakter"
-                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                placeholderTextColor="THEME.overlay.ink(0.4)"
                 secureTextEntry
                 autoCapitalize="none"
               />
@@ -520,7 +548,7 @@ export default function BackupScreen() {
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 placeholder="Ulangi kata sandi baru"
-                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                placeholderTextColor="THEME.overlay.ink(0.4)"
                 secureTextEntry
                 autoCapitalize="none"
               />

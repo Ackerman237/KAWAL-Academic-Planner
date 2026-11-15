@@ -58,7 +58,7 @@ export const styles = StyleSheet.create({
   deleteButton: {
     width: 44,
     height: 44,
-    backgroundColor: '#FFE5E0',
+    backgroundColor: 'THEME.colors.tintCoralPale',
     borderRadius: THEME.shapes.radius.card,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
@@ -137,7 +137,7 @@ export const styles = StyleSheet.create({
     gap: 8,
     paddingTop: 10,
     borderTopWidth: 1.5,
-    borderTopColor: 'rgba(23, 23, 23, 0.1)',
+    borderTopColor: 'THEME.overlay.ink(0.1)',
   },
   metaRow: {
     flexDirection: 'row',
@@ -272,7 +272,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
     fontWeight: '700',
-    color: '#888',
+    color: 'THEME.colors.mutedFaint',
     textDecorationLine: 'line-through',
     marginBottom: 2,
   },
@@ -284,7 +284,7 @@ export const styles = StyleSheet.create({
   taskDueText: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 11,
-    color: '#666',
+    color: 'THEME.colors.muted',
   },
 
   // 6. Empty States
@@ -292,7 +292,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfacePure,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: 'rgba(23, 23, 23, 0.4)',
+    borderColor: 'THEME.overlay.ink(0.4)',
     borderRadius: THEME.shapes.radius.card,
     padding: 20,
     alignItems: 'center',
@@ -302,7 +302,7 @@ export const styles = StyleSheet.create({
   emptyText: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 13,
-    color: '#666',
+    color: 'THEME.colors.muted',
     marginBottom: 10,
     textAlign: 'center',
   },

@@ -41,7 +41,7 @@ export function getCoursesFromDb(semesterId: string = 'sem-5'): Course[] {
       [semesterId]
     ) as any[];
 
-    if (!rows || rows.length === 0) return MOCK_COURSES;
+    if (!rows || rows.length === 0) return [];
 
     return rows.map((r: any) => ({
       id: r.id,
@@ -57,8 +57,9 @@ export function getCoursesFromDb(semesterId: string = 'sem-5'): Course[] {
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     }));
-  } catch {
-    return MOCK_COURSES;
+  } catch (err) {
+    console.error('Failed to load courses from SQLite:', err);
+    return [];
   }
 }
 
@@ -92,6 +93,7 @@ export function insertCourseToDb(course: Course): void {
     );
   } catch (err) {
     console.error('Failed to insert course to SQLite:', err);
+    throw err;
   }
 }
 

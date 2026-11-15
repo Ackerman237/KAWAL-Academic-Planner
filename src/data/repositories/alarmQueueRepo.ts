@@ -1,10 +1,10 @@
 import type { AlarmDraft, AlarmQueueItem } from '../../domain/types.ts';
 import { planAlarms } from '../../domain/alarmPlan.ts';
+import { localTodayStr } from '../../domain/time.ts';
 import { getDb } from '../db/client.ts';
 import { getRemindersFromDb, insertReminderToDb } from './remindersRepo.ts';
-import { getEventsFromDb } from './calendarRepo.ts';
+import { getEventsFromDb, getExceptionsFromDb } from './calendarRepo.ts';
 import { getTasksFromDb } from './tasksRepo.ts';
-import { MOCK_EXCEPTIONS } from '../mockData.ts';
 import { BRAND } from '../../config/brand.ts';
 
 /**
@@ -16,12 +16,12 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
   const reminders = getRemindersFromDb();
   const events = getEventsFromDb();
   const tasks = getTasksFromDb();
-  const todayStr = new Date(now).toISOString().split('T')[0] ?? '2026-11-19';
+  const todayStr = localTodayStr(now);
 
   const drafts = planAlarms({
     reminders,
     events,
-    exceptions: MOCK_EXCEPTIONS,
+    exceptions: getExceptionsFromDb(),
     tasks,
     now,
     todayStr,
@@ -37,16 +37,21 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
 
+    // Transaksi: DELETE + INSERT ulang harus atomik, agar crash di tengah
+    // rekonsiliasi tidak menghilangkan seluruh alarm terjadwal.
+    expoDb.execSync('BEGIN IMMEDIATE;');
+
     // 1. Bersihkan antrean yang belum fired dan fire_at > now agar idempoten
     expoDb.runSync(
       `DELETE FROM alarm_queue WHERE fire_at > ? AND fired_at IS NULL;`,
       [now]
     );
 
-    // 2. Masukkan ulang seluruh draft alarm aktif
+    // 2. Masukkan ulang seluruh draft alarm aktif.
+    // OR IGNORE: baris lama yang sudah fired tidak di-replace (fired_at tidak hilang).
     for (const d of drafts) {
       expoDb.runSync(
-        `INSERT OR REPLACE INTO alarm_queue (
+        `INSERT OR IGNORE INTO alarm_queue (
           reminder_id, occurrence_key, fire_at, channel, title, body, deep_link
         ) VALUES (?, ?, ?, ?, ?, ?, ?);`,
         [
@@ -60,8 +65,10 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
         ]
       );
     }
-  } catch {
-    // Fallback jika database belum siap
+
+    expoDb.execSync('COMMIT;');
+  } catch (err) {
+    console.error('Failed to reconcile alarm queue:', err);
   }
 
   return drafts;
@@ -132,16 +139,20 @@ export function createTestAlarm(
   const fireAt = now + fireAfterMs;
 
   const testReminderId = `rem-test-${now}`;
-  insertReminderToDb({
-    id: testReminderId,
-    targetType: 'TASK',
-    title: `Tes Pengingat ${BRAND.appName}`,
-    channel,
-    offsetMin: 0,
-    isEnabled: true,
-    createdAt: now,
-    updatedAt: now,
-  });
+  try {
+    insertReminderToDb({
+      id: testReminderId,
+      targetType: 'TASK',
+      title: `Tes Pengingat ${BRAND.appName}`,
+      channel,
+      offsetMin: 0,
+      isEnabled: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  } catch {
+    // Alarm uji tetap masuk antrean meski reminder diagnostik gagal disimpan
+  }
 
   const draft: AlarmDraft = {
     reminderId: testReminderId,

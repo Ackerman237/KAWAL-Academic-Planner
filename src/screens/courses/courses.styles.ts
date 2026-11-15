@@ -107,7 +107,7 @@ export const styles = StyleSheet.create({
     color: THEME.colors.ink,
   },
   summaryDot: {
-    color: '#888',
+    color: 'THEME.colors.mutedFaint',
   },
   addCourseButton: {
     flexDirection: 'row',
@@ -187,7 +187,7 @@ export const styles = StyleSheet.create({
   classSksText: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 11,
-    color: '#555',
+    color: 'THEME.colors.mutedStrong',
     fontWeight: '500',
   },
   taskPill: {
@@ -227,7 +227,7 @@ export const styles = StyleSheet.create({
   dividerLine: {
     width: '100%',
     height: 1.5,
-    backgroundColor: 'rgba(23, 23, 23, 0.12)',
+    backgroundColor: 'THEME.overlay.ink(0.12)',
   },
 
   detailsCol: {
@@ -271,7 +271,7 @@ export const styles = StyleSheet.create({
   },
   modalBackdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(23, 23, 23, 0.5)',
+    backgroundColor: 'THEME.overlay.ink(0.5)',
   },
   modalSheet: {
     backgroundColor: THEME.colors.paper,
@@ -343,7 +343,7 @@ export const styles = StyleSheet.create({
     marginBottom: 6,
   },
   modalInput: {
-    backgroundColor: '#FFFDF7',
+    backgroundColor: 'THEME.colors.surface',
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
     borderRadius: THEME.shapes.radius.input,
@@ -419,8 +419,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalSaveButtonDisabled: {
-    backgroundColor: '#D9D4C7',
-    borderColor: 'rgba(23, 23, 23, 0.4)',
+    backgroundColor: 'THEME.colors.course.stone',
+    borderColor: 'THEME.overlay.ink(0.4)',
   },
   modalSaveButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -431,6 +431,6 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   modalSaveButtonTextDisabled: {
-    color: 'rgba(23, 23, 23, 0.4)',
+    color: 'THEME.overlay.ink(0.4)',
   },
 });

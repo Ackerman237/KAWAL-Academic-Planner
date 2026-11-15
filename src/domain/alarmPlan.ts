@@ -11,6 +11,18 @@ import { BRAND } from '../config/brand.ts';
 const MS_PER_MINUTE = 60_000;
 const MS_PER_DAY = 86_400_000;
 
+/**
+ * Epoch midnight LOKAL (perangkat) untuk tanggal 'YYYY-MM-DD'.
+ * startMin adalah jam-dinding lokal (mis. 420 = 07:00 WIB), sehingga epoch
+ * occurrence harus dihitung dari midnight lokal, bukan UTC.
+ */
+function localMidnightEpoch(dateStr: string): number {
+  const y = Number(dateStr.split('-')[0]);
+  const m = Number(dateStr.split('-')[1]);
+  const d = Number(dateStr.split('-')[2]);
+  return new Date(y, m - 1, d).getTime();
+}
+
 export interface PlanAlarmsParams {
   reminders: Reminder[];
   events: Event[];
@@ -88,8 +100,7 @@ export function planAlarms(params: PlanAlarmsParams): AlarmDraft[] {
       const occurrences = expandOccurrences([event], exceptions, todayStr, horizonEndStr);
 
       for (const occ of occurrences) {
-        const occDateStartEpoch = Date.parse(`${occ.date}T00:00:00Z`);
-        const targetStartEpoch = occDateStartEpoch + occ.startMin * MS_PER_MINUTE;
+        const targetStartEpoch = localMidnightEpoch(occ.date) + occ.startMin * MS_PER_MINUTE;
         const fireAt = targetStartEpoch - reminder.offsetMin * MS_PER_MINUTE;
 
         if (fireAt > now) {

@@ -274,7 +274,7 @@ export default function CourseDetailScreen() {
                       {t.title}
                     </Text>
                     <View style={styles.taskDueRow}>
-                      <Clock size={12} color="#666" strokeWidth={2} />
+                      <Clock size={12} color="THEME.colors.muted" strokeWidth={2} />
                       <Text style={styles.taskDueText}>
                         {formatTaskDueDate(t.dueAt, t.dueHasTime)}
                       </Text>

@@ -30,6 +30,10 @@ export function copySemesterPlan(params: CopySemesterParams): ClonedSemesterData
     now = Date.now(),
   } = params;
 
+  // Suffix unik per eksekusi copy: mencegah INSERT OR REPLACE menimpa hasil
+  // copy sebelumnya ke semester target yang sama (silent data loss).
+  const runSuffix = now.toString(36);
+
   const courseIdMap: Record<string, string> = {};
   const clonedCourses: Course[] = [];
 
@@ -37,7 +41,10 @@ export function copySemesterPlan(params: CopySemesterParams): ClonedSemesterData
   for (const src of sourceCourses) {
     if (src.deletedAt) continue;
 
-    const newCourseId = `c-${targetSemesterId}-${src.code ? src.code.toLowerCase().replace(/[^a-z0-9]/g, '') : src.id.replace(/^c-/, '')}`;
+    const base = src.code
+      ? src.code.toLowerCase().replace(/[^a-z0-9]/g, '')
+      : src.id.replace(/^c-/, '');
+    const newCourseId = `c-${targetSemesterId}-${base}-${runSuffix}${clonedCourses.length}`;
     courseIdMap[src.id] = newCourseId;
 
     clonedCourses.push({
@@ -58,7 +65,7 @@ export function copySemesterPlan(params: CopySemesterParams): ClonedSemesterData
     if (ev.repeat !== 'WEEKLY') continue;
 
     const mappedCourseId = ev.courseId ? courseIdMap[ev.courseId] : undefined;
-    const newEventId = `ev-${targetSemesterId}-${ev.id.replace(/^ev-/, '')}`;
+    const newEventId = `ev-${targetSemesterId}-${ev.id.replace(/^ev-/, '')}-${runSuffix}`;
 
     clonedEvents.push({
       ...ev,

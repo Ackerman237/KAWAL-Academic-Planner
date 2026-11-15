@@ -28,6 +28,7 @@ import { ThemeSettingsModal } from './components/ThemeSettingsModal.tsx';
 import { LanguageSettingsModal } from './components/LanguageSettingsModal.tsx';
 import { getThemePreference, setThemePreference } from '../../data/repositories/themeRepo.ts';
 import { getLanguagePreference } from '../../data/repositories/languageRepo.ts';
+import { getLastBackupMetadata } from '../../data/repositories/backupRepo.ts';
 import { changeAppLanguage } from '../../i18n/index.ts';
 import type { ThemePreference } from '../../domain/theme.ts';
 import type { SupportedLanguage } from '../../domain/language.ts';
@@ -49,6 +50,7 @@ export default function SettingsScreen() {
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [themePref, setThemePref] = useState<ThemePreference>(() => getThemePreference());
   const [currentLang, setCurrentLang] = useState<SupportedLanguage>(() => getLanguagePreference());
+  const lastBackupMeta = getLastBackupMetadata();
 
   const getThemeLabel = (pref: ThemePreference): string => {
     switch (pref) {
@@ -122,7 +124,14 @@ export default function SettingsScreen() {
     {
       id: 'backup',
       title: 'Backup & Penyimpanan',
-      subtitle: 'Terakhir: 12 Nov 2026',
+      subtitle:
+        lastBackupMeta.timestamp === 0
+          ? 'Belum ada cadangan'
+          : `Terakhir: ${new Date(lastBackupMeta.timestamp).toLocaleDateString('id-ID', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })}`,
       icon: <Cloud size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
       onPress: () => router.push('/settings/backup'),
     },

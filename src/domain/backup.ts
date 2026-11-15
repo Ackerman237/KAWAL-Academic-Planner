@@ -123,7 +123,9 @@ export function validateBackupEnvelope(rawContent: string): ValidateBackupResult
     !Array.isArray(data.semesters) ||
     !Array.isArray(data.courses) ||
     !Array.isArray(data.events) ||
-    !Array.isArray(data.tasks)
+    !Array.isArray(data.eventExceptions) ||
+    !Array.isArray(data.tasks) ||
+    !Array.isArray(data.reminders)
   ) {
     return { isValid: false, error: 'Struktur tabel data akademik di dalam cadangan tidak lengkap.' };
   }

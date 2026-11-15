@@ -71,7 +71,7 @@ export const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: THEME.shapes.radius.micro,
-    backgroundColor: '#F6F3F2',
+    backgroundColor: 'THEME.colors.surfaceAlt',
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
     alignItems: 'center',
@@ -90,7 +90,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
     lineHeight: 16,
-    color: '#57534E',
+    color: 'THEME.colors.stoneDeep',
     marginTop: 2,
   },
   versionContainer: {
@@ -100,7 +100,7 @@ export const styles = StyleSheet.create({
   versionText: {
     fontFamily: THEME.typography.fonts.headlineMedium,
     fontSize: 12,
-    color: '#78716C',
+    color: 'THEME.colors.stoneMid',
     letterSpacing: 1,
   },
 });

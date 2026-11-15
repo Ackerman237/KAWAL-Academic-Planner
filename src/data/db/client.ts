@@ -17,8 +17,16 @@ let dbInstance: AppDatabase | null = null;
 let isInitialized = false;
 
 /**
+ * Versi skema database (PRAGMA user_version).
+ * Naikkan + tambahkan blok migrasi di bawah setiap perubahan DDL.
+ * v1: 7 tabel inti + indeks (CREATE_TABLES_SQL)
+ * v2: tasks.prev_status (status sebelum DONE, untuk un-toggle)
+ */
+const SCHEMA_VERSION = 2;
+
+/**
  * Menginisialisasi koneksi SQLite lokal, menerapkan PRAGMA, membuat tabel,
- * dan melakukan seeding data awal jika database masih kosong.
+ * menjalankan migrasi inkremental, dan seeding data awal jika database kosong.
  */
 export function getDb(): AppDatabase | null {
   if (dbInstance) {
@@ -39,16 +47,49 @@ export function getDb(): AppDatabase | null {
         expoDb.execSync(pragma);
       }
 
-      // 2. Buat seluruh tabel & indeks jika belum ada
-      expoDb.execSync(CREATE_TABLES_SQL);
+      // 2. DDL + migrasi + seed dalam SATU transaksi agar tidak ada state setengah jadi
+      const versionRow = expoDb.getFirstSync('PRAGMA user_version;') as
+        | { user_version: number }
+        | null;
+      const userVersion = versionRow?.user_version ?? 0;
 
-      // 3. Cek apakah perlu seeding data awal
-      const countResult = expoDb.getFirstSync(
-        'SELECT COUNT(*) as count FROM semesters;'
-      ) as { count: number } | null;
+      expoDb.execSync('BEGIN IMMEDIATE;');
+      try {
+        if (userVersion < 1) {
+          expoDb.execSync(CREATE_TABLES_SQL);
+        }
 
-      if (!countResult || countResult.count === 0) {
-        seedInitialData(expoDb);
+        if (userVersion < 2) {
+          try {
+            expoDb.execSync('ALTER TABLE tasks ADD COLUMN prev_status TEXT;');
+          } catch (migrateErr) {
+            // Kolom sudah ada (mis. DB dibuat lewat jalur lain) — aman diabaikan
+            if (!String(migrateErr).includes('duplicate column')) {
+              throw migrateErr;
+            }
+          }
+        }
+
+        // 3. Seed data awal hanya untuk database kosong (fresh install)
+        if (userVersion < 1) {
+          const countResult = expoDb.getFirstSync(
+            'SELECT COUNT(*) as count FROM semesters;'
+          ) as { count: number } | null;
+
+          if (!countResult || countResult.count === 0) {
+            seedInitialData(expoDb);
+          }
+        }
+
+        expoDb.execSync(`PRAGMA user_version = ${SCHEMA_VERSION};`);
+        expoDb.execSync('COMMIT;');
+      } catch (txErr) {
+        try {
+          expoDb.execSync('ROLLBACK;');
+        } catch {
+          // transaksi sudah tidak valid
+        }
+        throw txErr;
       }
 
       isInitialized = true;
@@ -56,8 +97,10 @@ export function getDb(): AppDatabase | null {
 
     dbInstance = drizzle(expoDb, { schema });
     return dbInstance;
-  } catch {
-    // Fallback aman untuk lingkungan Node test runner
+  } catch (err) {
+    // Fallback aman untuk lingkungan Node test runner.
+    // Di production, ini berarti SQLite gagal init — wajib terlihat di log.
+    console.error('Failed to initialize SQLite (falling back to mock mode):', err);
     return null;
   }
 }

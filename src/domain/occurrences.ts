@@ -35,8 +35,10 @@ export function expandOccurrences(
     if (e.repeat === 'NONE') {
       if (e.date && e.date >= from && e.date <= to) {
         const ex = exMap.get(`${e.id}|${e.date}`);
-        if (ex?.type === 'CANCELLED') {
-          if (options?.includeCancelled) {
+        if (ex) {
+          // CANCELLED: tampilkan bila diminta; MOVED: skip slot asli
+          // (slot baru di-push di bagian 3)
+          if (ex.type === 'CANCELLED' && options?.includeCancelled) {
             out.push({
               eventId: e.id,
               date: e.date,

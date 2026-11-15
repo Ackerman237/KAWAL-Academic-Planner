@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ArrowLeft,
   Save,
@@ -28,6 +28,7 @@ import {
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { overlaps } from '../../../domain/conflicts.ts';
+import { setConflictResolver } from '../conflictGate.ts';
 import { styles } from '../add.styles.ts';
 
 interface ScheduleFormViewProps {
@@ -51,6 +52,9 @@ export function ScheduleFormView({
   onBack,
   onSaved,
 }: ScheduleFormViewProps) {
+  const router = useRouter();
+  const forceSaveRef = useRef(false);
+
   // Form State
   const [scheduleCourseIndex, setScheduleCourseIndex] = useState(0);
   const [scheduleWeekday, setScheduleWeekday] = useState<number>(1); // 1 = Senin
@@ -109,6 +113,33 @@ export function ScheduleFormView({
       return;
     }
 
+    // Jadwal bentrok: minta konfirmasi eksplisit lewat modal sebelum menyimpan
+    if (conflictSchedule && !forceSaveRef.current) {
+      const overlapMinutes =
+        Math.min(eMin, conflictSchedule.endMin) - Math.max(sMin, conflictSchedule.startMin);
+      setConflictResolver((saveAnyway) => {
+        if (saveAnyway) {
+          forceSaveRef.current = true;
+          handleSaveSchedule();
+          forceSaveRef.current = false;
+        }
+      });
+      router.push({
+        pathname: '/modals/conflict-warning',
+        params: {
+          mode: 'confirm',
+          courseName: conflictSchedule.title,
+          existingTime: `${formatMinutesToTime(conflictSchedule.startMin)}–${formatMinutesToTime(conflictSchedule.endMin)}`,
+          existingRoom: conflictSchedule.room ?? 'Ruang belum ditentukan',
+          incomingName: activeCourse?.name ?? 'Jadwal baru',
+          incomingTime: `${formatMinutesToTime(sMin)}–${formatMinutesToTime(eMin)}`,
+          incomingRoom: scheduleRoom.trim() || activeCourse?.className || 'Ruang belum ditentukan',
+          overlapMinutes: String(overlapMinutes),
+        },
+      });
+      return;
+    }
+
     const newEvent: Event = {
       id: `ev-${Date.now()}`,
       semesterId: activeCourse?.semesterId ?? 'sem-5',
@@ -125,7 +156,12 @@ export function ScheduleFormView({
       updatedAt: Date.now(),
     };
 
-    insertEventToDb(newEvent);
+    try {
+      insertEventToDb(newEvent);
+    } catch (err: any) {
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan jadwal.');
+      return;
+    }
 
     // Pengingat kuliah mingguan (30 menit sebelum mulai)
     const scheduleReminder: Reminder = {
@@ -184,6 +220,7 @@ export function ScheduleFormView({
           <Pressable
             style={styles.courseSelector}
             onPress={() => {
+              if (availableCourses.length === 0) return;
               setScheduleCourseIndex((prev) => (prev + 1) % availableCourses.length);
             }}
           >
@@ -249,7 +286,7 @@ export function ScheduleFormView({
                 value={scheduleStartTime}
                 onChangeText={setScheduleStartTime}
                 placeholder="08:00"
-                placeholderTextColor="#888"
+                placeholderTextColor="THEME.colors.mutedFaint"
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
               />
@@ -261,7 +298,7 @@ export function ScheduleFormView({
                 value={scheduleEndTime}
                 onChangeText={setScheduleEndTime}
                 placeholder="09:40"
-                placeholderTextColor="#888"
+                placeholderTextColor="THEME.colors.mutedFaint"
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
               />
@@ -292,7 +329,7 @@ export function ScheduleFormView({
           <TextInput
             style={styles.textInput}
             placeholder={activeCourse?.className || 'Contoh: Lab Komputer 3, Gedung C'}
-            placeholderTextColor="#888"
+            placeholderTextColor="THEME.colors.mutedFaint"
             value={scheduleRoom}
             onChangeText={setScheduleRoom}
           />

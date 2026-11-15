@@ -97,10 +97,11 @@ test('planAlarms: schedules task reminder with offset and excludes done/past tas
 });
 
 test('planAlarms: schedules weekly event reminders and respects CANCELLED exceptions', () => {
-  // Misalkan today adalah 2026-11-16 (Senin) jam 06:00 UTC (now = 1763272800000)
+  // Misalkan today adalah 2026-11-16 (Senin) jam 06:00 waktu LOKAL perangkat.
+  // startMin adalah jam-dinding lokal, jadi fireAt dihitung dari midnight lokal.
   const todayStr = '2026-11-16';
-  const todayStartEpoch = Date.parse(`${todayStr}T00:00:00Z`);
-  const now = todayStartEpoch + 6 * 3_600_000; // jam 06:00
+  const todayLocalMidnight = new Date(2026, 10, 16).getTime();
+  const now = todayLocalMidnight + 6 * 3_600_000; // jam 06:00 lokal
 
   const lecture: Event = {
     id: 'evt-algo',
@@ -160,8 +161,8 @@ test('planAlarms: schedules weekly event reminders and respects CANCELLED except
   assert.equal(drafts.length, 2);
   assert.equal(drafts[0]?.occurrenceKey, '2026-11-16');
   assert.equal(drafts[0]?.channel, 'ALARM');
-  // 07:30 (450 min) - 30 min = 07:00 (420 min = 25_200_000 ms)
-  assert.equal(drafts[0]?.fireAt, todayStartEpoch + 420 * 60_000);
+  // 07:30 (450 min) - 30 min = 07:00 lokal (420 min = 25_200_000 ms)
+  assert.equal(drafts[0]?.fireAt, todayLocalMidnight + 420 * 60_000);
 
   // Kemunculan kedua: 30 Nov
   assert.equal(drafts[1]?.occurrenceKey, '2026-11-30');

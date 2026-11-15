@@ -300,7 +300,7 @@ export const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: '#FFDAD5',
+    backgroundColor: 'THEME.colors.tintCoralSoft',
     borderWidth: 2,
     borderColor: THEME.colors.ink,
     alignItems: 'center',
@@ -318,11 +318,11 @@ export const styles = StyleSheet.create({
   alertSubtitle: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 11,
-    color: '#666',
+    color: 'THEME.colors.muted',
     marginTop: 2,
   },
   alertBadge: {
-    backgroundColor: '#FFDAD5',
+    backgroundColor: 'THEME.colors.tintCoralSoft',
     borderWidth: 1.5,
     borderColor: THEME.colors.ink,
     borderRadius: 4,
@@ -362,7 +362,7 @@ export const styles = StyleSheet.create({
   },
   hourDividerLine: {
     height: 2,
-    backgroundColor: 'rgba(23, 23, 23, 0.15)',
+    backgroundColor: 'THEME.overlay.ink(0.15)',
     marginTop: 8,
     marginBottom: 8,
   },
@@ -410,17 +410,17 @@ export const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 6,
     paddingHorizontal: 12,
-    backgroundColor: '#EAE6DB',
+    backgroundColor: 'THEME.colors.lineSand',
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(23, 23, 23, 0.3)',
+    borderColor: 'THEME.overlay.ink(0.3)',
     marginVertical: 6,
   },
   ishomaText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
     fontWeight: '700',
-    color: '#666',
+    color: 'THEME.colors.muted',
     letterSpacing: 0.5,
   },
 
@@ -440,7 +440,7 @@ export const styles = StyleSheet.create({
     elevation: 3,
   },
   conflictedCard: {
-    backgroundColor: '#FFF2F0',
+    backgroundColor: 'THEME.colors.tintCoralWash',
     borderWidth: 2,
     borderColor: THEME.colors.coral,
     borderRadius: 12,
@@ -529,7 +529,7 @@ export const styles = StyleSheet.create({
     color: THEME.colors.surface,
   },
   overlapPill: {
-    backgroundColor: '#FFDAD5',
+    backgroundColor: 'THEME.colors.tintCoralSoft',
     borderWidth: 1,
     borderColor: THEME.colors.coral,
     borderRadius: 4,
@@ -547,7 +547,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#EAE6DB',
+    backgroundColor: 'THEME.colors.lineSand',
     borderWidth: 1,
     borderColor: THEME.colors.ink,
     borderRadius: 4,
@@ -578,7 +578,7 @@ export const styles = StyleSheet.create({
   conflictDetailsText: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: '#8A1B12',
+    color: 'THEME.colors.coralInk',
     marginBottom: 8,
     lineHeight: 16,
   },
@@ -593,7 +593,7 @@ export const styles = StyleSheet.create({
   cancelledNote: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: '#666',
+    color: 'THEME.colors.muted',
     marginBottom: 8,
     lineHeight: 16,
   },
@@ -605,7 +605,7 @@ export const styles = StyleSheet.create({
     gap: 12,
     paddingTop: 8,
     borderTopWidth: 1.5,
-    borderTopColor: 'rgba(23, 23, 23, 0.15)',
+    borderTopColor: 'THEME.overlay.ink(0.15)',
   },
   cardFooterConflict: {
     flexDirection: 'row',
@@ -614,7 +614,7 @@ export const styles = StyleSheet.create({
     gap: 12,
     paddingTop: 8,
     borderTopWidth: 1.5,
-    borderTopColor: 'rgba(255, 112, 93, 0.3)',
+    borderTopColor: 'THEME.overlay.coral(0.3)',
   },
   footerItem: {
     flexDirection: 'row',
@@ -635,7 +635,7 @@ export const styles = StyleSheet.create({
   footerTextCancelled: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    color: '#666',
+    color: 'THEME.colors.muted',
     textDecorationLine: 'line-through',
   },
 
@@ -659,7 +659,7 @@ export const styles = StyleSheet.create({
   emptySubtitle: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 13,
-    color: '#666',
+    color: 'THEME.colors.muted',
     textAlign: 'center',
     lineHeight: 18,
   },

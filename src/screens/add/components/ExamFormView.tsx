@@ -93,7 +93,12 @@ export function ExamFormView({
       updatedAt: Date.now(),
     };
 
-    insertEventToDb(newEvent);
+    try {
+      insertEventToDb(newEvent);
+    } catch (err: any) {
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan agenda ujian.');
+      return;
+    }
 
     // Pengingat ujian (ALARM channel, 1 jam sebelum ujian)
     const examReminder: Reminder = {
@@ -152,6 +157,7 @@ export function ExamFormView({
           <Pressable
             style={styles.courseSelector}
             onPress={() => {
+              if (availableCourses.length === 0) return;
               setExamCourseIndex((prev) => (prev + 1) % availableCourses.length);
             }}
           >
@@ -184,7 +190,7 @@ export function ExamFormView({
           <TextInput
             style={styles.textInput}
             placeholder="Contoh: UTS Rekayasa Perangkat Lunak"
-            placeholderTextColor="#888"
+            placeholderTextColor="THEME.colors.mutedFaint"
             value={examTitle}
             onChangeText={setExamTitle}
           />
@@ -198,7 +204,7 @@ export function ExamFormView({
           <TextInput
             style={styles.textInput}
             placeholder="2026-11-25"
-            placeholderTextColor="#888"
+            placeholderTextColor="THEME.colors.mutedFaint"
             value={examDate}
             onChangeText={setExamDate}
           />
@@ -217,7 +223,7 @@ export function ExamFormView({
                 value={examStartTime}
                 onChangeText={setExamStartTime}
                 placeholder="08:00"
-                placeholderTextColor="#888"
+                placeholderTextColor="THEME.colors.mutedFaint"
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
               />
@@ -229,7 +235,7 @@ export function ExamFormView({
                 value={examEndTime}
                 onChangeText={setExamEndTime}
                 placeholder="10:00"
-                placeholderTextColor="#888"
+                placeholderTextColor="THEME.colors.mutedFaint"
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
               />
@@ -243,7 +249,7 @@ export function ExamFormView({
           <TextInput
             style={styles.textInput}
             placeholder="Contoh: Ruang Ujian 2.04"
-            placeholderTextColor="#888"
+            placeholderTextColor="THEME.colors.mutedFaint"
             value={examRoom}
             onChangeText={setExamRoom}
           />

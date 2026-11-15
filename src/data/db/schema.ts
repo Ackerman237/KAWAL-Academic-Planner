@@ -108,6 +108,7 @@ export const tasks = sqliteTable('tasks', {
   dueHasTime: integer('due_has_time').notNull().default(1), // 0 | 1
   priority: integer('priority').notNull().default(1), // 0: Rendah, 1: Sedang, 2: Tinggi
   status: text('status').notNull().default('TODO'), // 'TODO' | 'DOING' | 'DONE'
+  prevStatus: text('prev_status'), // Status non-DONE sebelum DONE (untuk un-toggle)
   completedAt: integer('completed_at'),
   deletedAt: integer('deleted_at'),
   createdAt: integer('created_at').notNull(),

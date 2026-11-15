@@ -22,6 +22,7 @@ import {
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
+import { localTodayStr } from '../../domain/time.ts';
 import type { EventKind } from '../../domain/types.ts';
 import {
   buildCalendarViewData,
@@ -46,8 +47,8 @@ const FILTER_ITEMS: { key: EventKind | 'ALL'; label: string }[] = [
 
 export default function CalendarScreen() {
   const router = useRouter();
-  // Default tanggal: Kamis 19 Nov 2026 (sesuai Stitch spec kamis bentrok)
-  const [selectedDate, setSelectedDate] = useState<string>('2026-11-19');
+  // Default tanggal: hari ini menurut perangkat
+  const [selectedDate, setSelectedDate] = useState<string>(() => localTodayStr(Date.now()));
   const [filterKind, setFilterKind] = useState<EventKind | 'ALL'>('ALL');
   const [refreshKey, setRefreshKey] = useState<number>(0);
 
@@ -93,7 +94,7 @@ export default function CalendarScreen() {
   };
 
   const jumpToToday = () => {
-    setSelectedDate('2026-11-19');
+    setSelectedDate(localTodayStr(Date.now()));
   };
 
   // Group occurrences berdasarkan jam mulai (07:00, 08:00, dst.)
@@ -332,7 +333,7 @@ export default function CalendarScreen() {
           {TIMELINE_HOURS.map((hour) => {
             const hourFormatted = `${hour.toString().padStart(2, '0')}:00`;
             const occsInHour = occurrencesByHour.get(hour) ?? [];
-            const isElevenHour = hour === 11 && selectedDate === '2026-11-19';
+            const isElevenHour = hour === new Date().getHours() && selectedDate === localTodayStr(Date.now());
             const isNoon = hour === 12;
 
             return (
@@ -352,7 +353,7 @@ export default function CalendarScreen() {
                       <View style={styles.nowDot} />
                       <View style={styles.nowLine} />
                       <View style={styles.nowBadge}>
-                        <Text style={styles.nowBadgeText}>11:00 SEKARANG</Text>
+                        <Text style={styles.nowBadgeText}>{hourFormatted} SEKARANG</Text>
                       </View>
                     </View>
                   )}
@@ -436,7 +437,9 @@ export default function CalendarScreen() {
                                   <Text style={styles.conflictBadgeText}>BENTROK</Text>
                                 </View>
                                 <View style={styles.overlapPill}>
-                                  <Text style={styles.overlapPillText}>Tumpang tindih 40 menit</Text>
+                                  <Text style={styles.overlapPillText}>
+                                    Tumpang tindih {viewData.conflicts.find((c) => c.occA.id === occ.id || c.occB.id === occ.id)?.overlapMinutes ?? 0} menit
+                                  </Text>
                                 </View>
                               </View>
                               <View style={styles.timeTag}>

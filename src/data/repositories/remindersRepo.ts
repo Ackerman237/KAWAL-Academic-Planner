@@ -17,7 +17,7 @@ export function getRemindersFromDb(): Reminder[] {
       `SELECT * FROM reminders WHERE deleted_at IS NULL;`
     ) as any[];
 
-    if (!rows || rows.length === 0) return MOCK_REMINDERS;
+    if (!rows || rows.length === 0) return [];
 
     return rows.map((r: any) => ({
       id: r.id,
@@ -34,8 +34,9 @@ export function getRemindersFromDb(): Reminder[] {
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     }));
-  } catch {
-    return MOCK_REMINDERS;
+  } catch (err) {
+    console.error('Failed to load reminders from SQLite:', err);
+    return [];
   }
 }
 
@@ -72,8 +73,9 @@ export function insertReminderToDb(reminder: Reminder): void {
         reminder.updatedAt,
       ]
     );
-  } catch {
-    // Silent fallback di environment non-native
+  } catch (err) {
+    console.error('Failed to insert reminder to SQLite:', err);
+    throw err;
   }
 }
 

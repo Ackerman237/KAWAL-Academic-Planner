@@ -162,7 +162,12 @@ export default function CoursesScreen() {
       updatedAt: Date.now(),
     };
 
-    insertCourseToDb(newCourse);
+    try {
+      insertCourseToDb(newCourse);
+    } catch (err: any) {
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan mata kuliah.');
+      return;
+    }
     closeModal(() => {
       resetForm();
       setRefreshKey((k) => k + 1);
@@ -381,7 +386,7 @@ export default function CoursesScreen() {
                 value={courseName}
                 onChangeText={setCourseName}
                 placeholder="Contoh: Pemrograman Web"
-                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                placeholderTextColor="THEME.overlay.ink(0.4)"
               />
             </View>
 
@@ -392,7 +397,7 @@ export default function CoursesScreen() {
                 value={courseCode}
                 onChangeText={setCourseCode}
                 placeholder="Contoh: IF2105"
-                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                placeholderTextColor="THEME.overlay.ink(0.4)"
                 autoCapitalize="characters"
               />
             </View>
@@ -431,7 +436,7 @@ export default function CoursesScreen() {
                 value={lecturer}
                 onChangeText={setLecturer}
                 placeholder="Contoh: Dr. Bambang, M.Kom."
-                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                placeholderTextColor="THEME.overlay.ink(0.4)"
               />
             </View>
 
@@ -442,7 +447,7 @@ export default function CoursesScreen() {
                 value={className}
                 onChangeText={setClassName}
                 placeholder="Contoh: Kelas B · Lab 2"
-                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                placeholderTextColor="THEME.overlay.ink(0.4)"
               />
             </View>
 

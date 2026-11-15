@@ -49,7 +49,7 @@ export const Input: React.FC<InputProps> = ({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={'rgba(23, 23, 23, 0.5)'}
+        placeholderTextColor={'THEME.overlay.ink(0.5)'}
         accessibilityLabel={accessibilityLabel ?? placeholder}
         {...rest}
       />
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: 'rgba(23, 23, 23, 0.08)',
+    backgroundColor: 'THEME.overlay.ink(0.08)',
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 6,

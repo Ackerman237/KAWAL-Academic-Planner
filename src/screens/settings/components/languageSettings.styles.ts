@@ -4,7 +4,7 @@ import { THEME } from '../../../theme/tokens.ts';
 export const styles = StyleSheet.create({
   overlayBackdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: 'THEME.overlay.black(0.45)',
     justifyContent: 'flex-end',
     zIndex: 999,
   },
@@ -75,7 +75,7 @@ export const styles = StyleSheet.create({
     elevation: 2,
   },
   optionCardActive: {
-    backgroundColor: '#FFF8DB',
+    backgroundColor: 'THEME.colors.tintYellow',
     borderColor: THEME.colors.ink,
   },
   optionLeft: {
@@ -89,7 +89,7 @@ export const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1.5,
     borderColor: THEME.colors.ink,
-    backgroundColor: '#F6F3F2',
+    backgroundColor: 'THEME.colors.surfaceAlt',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -105,7 +105,7 @@ export const styles = StyleSheet.create({
   optionSubtitle: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: '#666',
+    color: 'THEME.colors.muted',
   },
   radioOuter: {
     width: 20,

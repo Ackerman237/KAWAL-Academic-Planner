@@ -1,5 +1,5 @@
 import { ExpoConfig, ConfigContext } from 'expo/config';
-import { BRAND } from './src/config/brand';
+import { BRAND } from './src/config/brand.ts';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,

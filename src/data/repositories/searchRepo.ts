@@ -27,17 +27,19 @@ export function searchAcademicEntities(
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       const { openDatabaseSync } = require('expo-sqlite');
       const expoDb = openDatabaseSync('app.db');
-      const likePattern = `%${cleanQuery}%`;
+      // Escape wildcard LIKE agar query literal (mis. "100%") tidak match semua baris
+      const likePattern = `%${cleanQuery.replace(/[\\%_]/g, '\\$&')}%`;
 
       const sql = `
         SELECT 'task' AS type, id, title, notes AS subtitle FROM tasks
-          WHERE semester_id = ? AND deleted_at IS NULL AND (title LIKE ? OR notes LIKE ?)
+          WHERE semester_id = ? AND deleted_at IS NULL AND (title LIKE ? ESCAPE '\\' OR notes LIKE ? ESCAPE '\\')
         UNION ALL
         SELECT 'course' AS type, id, name AS title, (code || ' • ' || lecturer) AS subtitle FROM courses
-          WHERE semester_id = ? AND deleted_at IS NULL AND (name LIKE ? OR code LIKE ? OR lecturer LIKE ?)
+          WHERE semester_id = ? AND deleted_at IS NULL AND (name LIKE ? ESCAPE '\\' OR code LIKE ? ESCAPE '\\' OR lecturer LIKE ? ESCAPE '\\')
         UNION ALL
         SELECT 'event' AS type, id, title, room AS subtitle FROM events
-          WHERE semester_id = ? AND deleted_at IS NULL AND (title LIKE ? OR room LIKE ?)
+          WHERE semester_id = ? AND deleted_at IS NULL AND (title LIKE ? ESCAPE '\\' OR room LIKE ? ESCAPE '\\')
+        ORDER BY type, title
         LIMIT ?;
       `;
 
@@ -56,8 +58,11 @@ export function searchAcademicEntities(
           subtitle: r.subtitle ?? undefined,
         }));
       }
-    } catch {
-      // Fallback ke in-memory jika query native belum siap
+      // DB siap tapi tidak ada hasil: benar-benar kosong, jangan pakai mock
+      return [];
+    } catch (err) {
+      console.error('Failed to search SQLite:', err);
+      return [];
     }
   }
 

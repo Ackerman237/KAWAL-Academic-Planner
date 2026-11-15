@@ -23,6 +23,7 @@ import {
   buildTasksViewData,
   getTasksFromDb,
   toggleTaskDoneInDb,
+  updateTaskDueAtInDb,
   type EnrichedTaskItem,
   type TasksTab,
 } from '../../data/repositories/tasksRepo.ts';
@@ -143,7 +144,7 @@ export default function TasksScreen() {
                 </>
               ) : (
                 <>
-                  <Clock size={14} color="#666" strokeWidth={2} />
+                  <Clock size={14} color="THEME.colors.muted" strokeWidth={2} />
                   <Text style={styles.dueTextNormal}>{task.formattedDue}</Text>
                 </>
               )}
@@ -169,9 +170,14 @@ export default function TasksScreen() {
                       text: '+1 Hari',
                       onPress: () => {
                         const newDue = task.dueAt + 86_400_000;
-                        setTasks((prev) =>
-                          prev.map((t) => (t.id === task.id ? { ...t, dueAt: newDue } : t))
-                        );
+                        try {
+                          updateTaskDueAtInDb(task.id, newDue);
+                          setTasks((prev) =>
+                            prev.map((t) => (t.id === task.id ? { ...t, dueAt: newDue } : t))
+                          );
+                        } catch (err: any) {
+                          Alert.alert('Gagal Jadwal Ulang', err?.message || 'Tidak dapat memperbarui tenggat tugas.');
+                        }
                       },
                     },
                   ]
@@ -406,7 +412,7 @@ export default function TasksScreen() {
                     <Text style={styles.completedHeaderText}>
                       Telah Selesai ({viewData.doneTasks.length})
                     </Text>
-                    <CheckCircle size={16} color="#666" strokeWidth={2.5} />
+                    <CheckCircle size={16} color="THEME.colors.muted" strokeWidth={2.5} />
                   </View>
                   <Pressable onPress={() => setHideCompleted((prev) => !prev)}>
                     <Text style={styles.toggleHideText}>

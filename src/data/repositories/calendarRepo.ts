@@ -22,7 +22,7 @@ export function getEventsFromDb(semesterId: string = 'sem-5'): Event[] {
       [semesterId]
     ) as any[];
 
-    if (!rows || rows.length === 0) return MOCK_EVENTS;
+    if (!rows || rows.length === 0) return [];
 
     return rows.map((r: any) => ({
       id: r.id,
@@ -44,8 +44,9 @@ export function getEventsFromDb(semesterId: string = 'sem-5'): Event[] {
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     }));
-  } catch {
-    return MOCK_EVENTS;
+  } catch (err) {
+    console.error('Failed to load events from SQLite:', err);
+    return [];
   }
 }
 
@@ -64,7 +65,7 @@ export function getExceptionsFromDb(): EventException[] {
       `SELECT * FROM event_exceptions;`
     ) as any[];
 
-    if (!rows || rows.length === 0) return MOCK_EXCEPTIONS;
+    if (!rows || rows.length === 0) return [];
 
     return rows.map((r: any) => ({
       id: r.id,
@@ -78,8 +79,9 @@ export function getExceptionsFromDb(): EventException[] {
       note: r.note ?? undefined,
       createdAt: r.created_at,
     }));
-  } catch {
-    return MOCK_EXCEPTIONS;
+  } catch (err) {
+    console.error('Failed to load event exceptions from SQLite:', err);
+    return [];
   }
 }
 
@@ -191,6 +193,40 @@ export function insertEventToDb(event: Event): void {
     );
   } catch (err) {
     console.error('Failed to insert event to SQLite:', err);
+    throw err;
+  }
+}
+
+/**
+ * Menyimpan pengecualian event (CANCELLED/MOVED) ke database SQLite.
+ */
+export function insertEventExceptionToDb(exc: EventException): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(
+      `INSERT OR REPLACE INTO event_exceptions (id, event_id, date, type, new_date, new_start_min, new_end_min, new_room, note, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      [
+        exc.id,
+        exc.eventId,
+        exc.date,
+        exc.type,
+        exc.newDate ?? null,
+        exc.newStartMin ?? null,
+        exc.newEndMin ?? null,
+        exc.newRoom ?? null,
+        exc.note ?? null,
+        exc.createdAt,
+      ]
+    );
+  } catch (err) {
+    console.error('Failed to insert event exception to SQLite:', err);
+    throw err;
   }
 }
 

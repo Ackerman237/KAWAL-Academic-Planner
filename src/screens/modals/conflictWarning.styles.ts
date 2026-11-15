@@ -4,7 +4,7 @@ import { THEME } from '../../theme/tokens.ts';
 export const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(23, 23, 23, 0.5)',
+    backgroundColor: 'THEME.overlay.ink(0.5)',
     justifyContent: 'flex-end',
   },
   backdrop: {
@@ -97,7 +97,7 @@ export const styles = StyleSheet.create({
   existingSection: {
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(23, 23, 23, 0.15)',
+    borderBottomColor: 'THEME.overlay.ink(0.15)',
   },
   courseHeaderRow: {
     flexDirection: 'row',
@@ -153,10 +153,10 @@ export const styles = StyleSheet.create({
   metaText: {
     fontFamily: THEME.typography.fonts.bodyMedium,
     fontSize: 12,
-    color: 'rgba(23, 23, 23, 0.8)',
+    color: 'THEME.overlay.ink(0.8)',
   },
   metaSeparator: {
-    color: 'rgba(23, 23, 23, 0.5)',
+    color: 'THEME.overlay.ink(0.5)',
     fontSize: 12,
   },
   incomingSection: {
@@ -183,7 +183,7 @@ export const styles = StyleSheet.create({
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: 1,
     borderColor: THEME.colors.coral,
-    backgroundColor: 'rgba(255, 112, 93, 0.1)',
+    backgroundColor: 'THEME.overlay.coral(0.1)',
   },
   overlapBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -193,7 +193,7 @@ export const styles = StyleSheet.create({
   noteText: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: 'rgba(23, 23, 23, 0.75)',
+    color: 'THEME.overlay.ink(0.75)',
     marginBottom: 16,
   },
   actionButtonGroup: {

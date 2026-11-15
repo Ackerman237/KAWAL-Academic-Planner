@@ -55,6 +55,16 @@ export function mondayOf(dateStr: string): string {
 }
 
 /**
+ * Mengembalikan tanggal 'YYYY-MM-DD' menurut zona waktu perangkat (bukan UTC).
+ */
+export function localTodayStr(now: number): string {
+  const d = new Date(now);
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
+/**
  * Menghitung selisih minggu penuh dari Senin referensi ke tanggal target.
  */
 export function weeksSince(mondayRef: string, targetDate: string): number {

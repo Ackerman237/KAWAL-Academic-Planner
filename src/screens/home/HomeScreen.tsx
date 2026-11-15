@@ -24,7 +24,7 @@ import { Badge } from '../../components/ui/Badge.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { toggleTaskDoneInDb } from '../../data/repositories/tasksRepo.ts';
-import { searchAcademicEntities, SearchResultItem } from '../../data/repositories/searchRepo.ts';
+import { searchAcademicEntities } from '../../data/repositories/searchRepo.ts';
 import {
   buildHomeViewData,
   formatHomeDateHeader,
@@ -207,15 +207,15 @@ export default function HomeScreen() {
                           item.type === 'task'
                             ? 'TUGAS'
                             : item.type === 'course'
-                            ? 'MATKUL'
-                            : 'JADWAL'
+                              ? 'MATKUL'
+                              : 'JADWAL'
                         }
                         variant={
                           item.type === 'task'
                             ? 'mint'
                             : item.type === 'course'
-                            ? 'periwinkle'
-                            : 'peach'
+                              ? 'periwinkle'
+                              : 'peach'
                         }
                         size="sm"
                       />

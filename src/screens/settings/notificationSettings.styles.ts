@@ -4,7 +4,7 @@ import { THEME } from '../../theme/tokens.ts';
 export const styles = StyleSheet.create({
   overlayBackdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: 'THEME.overlay.black(0.45)',
     justifyContent: 'flex-end',
     zIndex: 999,
   },
@@ -80,7 +80,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
     lineHeight: 18,
-    color: '#444',
+    color: 'THEME.colors.inkSoft',
     marginBottom: 10,
   },
   testButton: {
@@ -115,7 +115,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: '#F9F7F2',
+    backgroundColor: 'THEME.colors.surfaceCreamNote',
     borderWidth: 1.5,
     borderColor: THEME.colors.ink,
     borderRadius: 6,
@@ -140,7 +140,7 @@ export const styles = StyleSheet.create({
   brandTip: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 11,
-    color: '#555',
+    color: 'THEME.colors.mutedStrong',
     marginTop: 2,
     lineHeight: 15,
   },
@@ -148,7 +148,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#EAE6DB',
+    backgroundColor: 'THEME.colors.lineSand',
     borderWidth: 1.5,
     borderColor: THEME.colors.ink,
     borderRadius: 6,

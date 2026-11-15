@@ -53,7 +53,7 @@ export function TaskFormView({
   const [reminderTiming, setReminderTiming] = useState<'1hari' | '3jam' | '30menit'>('3jam');
   const [isSaved, setIsSaved] = useState(false);
 
-  const selectedCourse = availableCourses[selectedCourseIndex] ?? availableCourses[0]!;
+  const selectedCourse = availableCourses[selectedCourseIndex] ?? availableCourses[0];
 
   const isDirty = !isSaved && isTaskFormDirty({
     title,
@@ -122,6 +122,10 @@ export function TaskFormView({
   };
 
   const handleSaveTask = () => {
+    if (!selectedCourse) {
+      Alert.alert('Perhatian', 'Belum ada mata kuliah. Tambahkan mata kuliah terlebih dahulu.');
+      return;
+    }
     if (!title.trim()) {
       Alert.alert('Perhatian', 'Judul tugas wajib diisi!');
       return;
@@ -142,7 +146,12 @@ export function TaskFormView({
       updatedAt: Date.now(),
     };
 
-    insertTaskToDb(newTask);
+    try {
+      insertTaskToDb(newTask);
+    } catch (err: any) {
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan tugas.');
+      return;
+    }
 
     // Pengingat tugas terjadwal
     const offsetMin = reminderTiming === '1hari' ? 1440 : reminderTiming === '3jam' ? 180 : 30;
@@ -224,7 +233,7 @@ export function TaskFormView({
           <TextInput
             style={styles.textInput}
             placeholder="Contoh: Laporan Praktikum Modul 5"
-            placeholderTextColor="#888"
+            placeholderTextColor="THEME.colors.mutedFaint"
             value={title}
             onChangeText={setTitle}
           />
@@ -238,6 +247,7 @@ export function TaskFormView({
           <Pressable
             style={styles.courseSelector}
             onPress={() => {
+              if (availableCourses.length === 0) return;
               setSelectedCourseIndex((prev) => (prev + 1) % availableCourses.length);
             }}
           >
@@ -248,14 +258,14 @@ export function TaskFormView({
                   {
                     backgroundColor:
                       THEME.colors.course[
-                        (selectedCourse.colorKey as keyof typeof THEME.colors.course) ??
+                        (selectedCourse?.colorKey as keyof typeof THEME.colors.course) ??
                           'periwinkle'
                       ] ?? THEME.colors.periwinkle,
                   },
                 ]}
               />
               <Text style={styles.courseSelectorText} numberOfLines={1}>
-                {selectedCourse.code} - {selectedCourse.name}
+                {selectedCourse?.code} - {selectedCourse?.name}
               </Text>
             </View>
             <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -282,7 +292,7 @@ export function TaskFormView({
             >
               <Clock
                 size={18}
-                color={allDay ? '#888' : THEME.colors.ink}
+                color={allDay ? 'THEME.colors.mutedFaint' : THEME.colors.ink}
                 strokeWidth={2}
               />
               <View style={styles.pickerTextGroup}>
@@ -290,7 +300,7 @@ export function TaskFormView({
                 <Text
                   style={[
                     styles.pickerValueText,
-                    allDay && { color: '#888' },
+                    allDay && { color: 'THEME.colors.mutedFaint' },
                   ]}
                 >
                   {allDay ? '-- : --' : '23:59 WIB'}
@@ -366,7 +376,7 @@ export function TaskFormView({
           <TextInput
             style={styles.textAreaInput}
             placeholder="Tuliskan instruksi tugas atau tautan materi..."
-            placeholderTextColor="#888"
+            placeholderTextColor="THEME.colors.mutedFaint"
             multiline
             numberOfLines={3}
             value={notes}

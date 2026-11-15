@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <style>
+    /* Neo-Brutalist Kinetic Physics for Mobile Splash (Total duration ~0.95s) */
+    :root {
+      --spring-heavy: cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      --snap-fast: cubic-bezier(0.16, 1, 0.3, 1);
+      --elastic-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #emblem-group {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: settlePulse 0.4s ease-out 0.85s forwards;
+    }
+
+    .pop {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0;
+      animation: stampDrop 0.4s var(--spring-heavy) 0.05s forwards;
+    }
+
+    #bar {
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+      opacity: 0;
+      animation: barSlam 0.38s var(--snap-fast) 0.25s forwards;
+    }
+
+    #chev {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0;
+      animation: chevronSnap 0.42s var(--spring-heavy) 0.38s forwards;
+    }
+
+    #dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0;
+      animation: dotBounce 0.48s var(--elastic-bounce) 0.52s forwards;
+    }
+
+    /* Typography Reveal */
+    .title-anim {
+      opacity: 0;
+      animation: textSlideUp 0.45s var(--snap-fast) 0.62s forwards;
+    }
+
+    .tagline-anim {
+      opacity: 0;
+      animation: textSlideUp 0.45s var(--snap-fast) 0.72s forwards;
+    }
+
+    .footer-anim {
+      opacity: 0;
+      animation: textSlideUp 0.45s var(--snap-fast) 0.82s forwards;
+    }
+
+    /* Keyframe Physics */
+    @keyframes stampDrop {
+      0% { opacity: 0; transform: scale(0.7) translateY(-30px); }
+      70% { opacity: 1; transform: scale(1.03) translateY(4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes barSlam {
+      0% { opacity: 0; transform: translateY(-70px) scaleY(0.4); }
+      75% { opacity: 1; transform: translateY(6px) scaleY(1.04); }
+      100% { opacity: 1; transform: translateY(0) scaleY(1); }
+    }
+
+    @keyframes chevronSnap {
+      0% { opacity: 0; transform: translateX(80px) scaleX(0.85); }
+      70% { opacity: 1; transform: translateX(-8px) scaleX(1.03); }
+      100% { opacity: 1; transform: translateX(0) scaleX(1); }
+    }
+
+    @keyframes dotBounce {
+      0% { opacity: 0; transform: translateY(-90px) scale(0.3); }
+      60% { opacity: 1; transform: translateY(10px) scale(1.28, 0.78); }
+      80% { transform: translateY(-5px) scale(0.9, 1.12); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes settlePulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes textSlideUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+  <!-- Background Canvas: Warm Academic Paper (#F5F0E6) -->
+  <rect width="1080" height="1920" fill="#F5F0E6"/>
+
+  <!-- Subtle Academic Blueprint Grid Accent -->
+  <g opacity="0.18">
+    <line x1="80" y1="0" x2="80" y2="1920" stroke="#171717" stroke-width="1.5" stroke-dasharray="6,6"/>
+    <line x1="1000" y1="0" x2="1000" y2="1920" stroke="#171717" stroke-width="1.5" stroke-dasharray="6,6"/>
+    <line x1="0" y1="1720" x2="1080" y2="1720" stroke="#171717" stroke-width="1.5" stroke-dasharray="6,6"/>
+  </g>
+
+  <!-- Centered Kinetic Emblem Group -->
+  <g id="emblem-group" transform="translate(540, 780) scale(0.58) translate(-500, -500)">
+    <!-- Base Squircle with Hard Mechanical Shadow -->
+    <g class="pop">
+      <rect x="98" y="98" width="844" height="844" rx="182" fill="#171717"/>
+      <rect id="base" x="74" y="74" width="844" height="844" rx="182" fill="#B8C9FF" stroke="#171717" stroke-width="20"/>
+    </g>
+
+    <!-- Yellow Ruler Bar -->
+    <g id="bar">
+      <rect x="240" y="206" width="140" height="580" rx="16" fill="#FFD84D" stroke="#171717" stroke-width="20"/>
+      <g stroke="#171717" stroke-width="14">
+        <line x1="274" y1="316" x2="346" y2="316"/>
+        <line x1="274" y1="436" x2="346" y2="436"/>
+        <line x1="274" y1="556" x2="346" y2="556"/>
+        <line x1="274" y1="676" x2="346" y2="676"/>
+      </g>
+    </g>
+
+    <!-- White Chevron Arm -->
+    <polygon id="chev" points="440,497 554,322 704,322 590,497 778,786 628,786" fill="#FFFFFF" stroke="#171717" stroke-width="20" stroke-linejoin="miter" stroke-miterlimit="10"/>
+
+    <!-- Coral Alert Dot -->
+    <circle id="dot" cx="662" cy="226" r="42" fill="#FF705D" stroke="#171717" stroke-width="20"/>
+  </g>
+
+  <!-- Wordmark & Typography: KAWAL -->
+  <g class="title-anim">
+    <text x="540" y="1170" 
+          font-family="system-ui, -apple-system, 'Space Grotesk', sans-serif" 
+          font-size="64" 
+          font-weight="900" 
+          letter-spacing="10" 
+          fill="#171717" 
+          text-anchor="middle">KAWAL</text>
+  </g>
+
+  <!-- Tagline Pill Badge -->
+  <g class="tagline-anim" transform="translate(540, 1240)">
+    <!-- Shadow -->
+    <rect x="-186" y="-20" width="376" height="46" rx="6" fill="#171717"/>
+    <!-- Pill Surface -->
+    <rect x="-188" y="-23" width="376" height="46" rx="6" fill="#FFD84D" stroke="#171717" stroke-width="2.5"/>
+    <text x="0" y="6" 
+          font-family="system-ui, -apple-system, 'Inter', sans-serif" 
+          font-size="16" 
+          font-weight="700" 
+          letter-spacing="1" 
+          fill="#171717" 
+          text-anchor="middle">KALENDER &amp; JADWAL AKADEMIK</text>
+  </g>
+
+  <!-- Subtitle Tagline -->
+  <g class="tagline-anim">
+    <text x="540" y="1325" 
+          font-family="system-ui, -apple-system, 'Inter', sans-serif" 
+          font-size="20" 
+          font-weight="500" 
+          letter-spacing="0.5" 
+          fill="#555555" 
+          text-anchor="middle">Kawal studimu, tuntas tepat waktu.</text>
+  </g>
+
+  <!-- Footer Technical Badge -->
+  <g class="footer-anim">
+    <text x="540" y="1800" 
+          font-family="system-ui, -apple-system, monospace" 
+          font-size="14" 
+          font-weight="700" 
+          letter-spacing="3" 
+          fill="#78716C" 
+          text-anchor="middle">OFFLINE-FIRST • SQLITE ENGINE</text>
+  </g>
+</svg>

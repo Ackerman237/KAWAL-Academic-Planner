@@ -1,4 +1,4 @@
-import type { Course, Task, TaskPriority, TaskType, TaskStatus } from '../../domain/types.ts';
+import type { Course, Task, TaskPriority, TaskType } from '../../domain/types.ts';
 import { urgencyScore } from '../../domain/urgency.ts';
 import { createCourseMap } from './coursesRepo.ts';
 import { getDb } from '../db/client.ts';
@@ -32,7 +32,7 @@ export function getTasksFromDb(semesterId: string = 'sem-5'): Task[] {
       [semesterId]
     ) as any[];
 
-    if (!rows || rows.length === 0) return MOCK_TASKS;
+    if (!rows || rows.length === 0) return [];
 
     return rows.map((r: any) => ({
       id: r.id,
@@ -50,8 +50,9 @@ export function getTasksFromDb(semesterId: string = 'sem-5'): Task[] {
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     }));
-  } catch {
-    return MOCK_TASKS;
+  } catch (err) {
+    console.error('Failed to load tasks from SQLite:', err);
+    return [];
   }
 }
 
@@ -87,11 +88,35 @@ export function insertTaskToDb(task: Task): void {
     );
   } catch (err) {
     console.error('Failed to insert task to SQLite:', err);
+    throw err;
+  }
+}
+
+/**
+ * Memperbarui tenggat (due_at) sebuah tugas di SQLite.
+ */
+export function updateTaskDueAtInDb(taskId: string, dueAt: number): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(
+      `UPDATE tasks SET due_at = ?, updated_at = ? WHERE id = ?;`,
+      [dueAt, Date.now(), taskId]
+    );
+  } catch (err) {
+    console.error('Failed to update task due date in SQLite:', err);
+    throw err;
   }
 }
 
 /**
  * Mengubah status centang tugas (TODO <-> DONE) di SQLite.
+ * Status non-DONE sebelumnya disimpan di kolom `prev_status` sehingga
+ * un-toggle mengembalikan status asli (mis. DOING), bukan selalu TODO.
  */
 export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
   const db = getDb();
@@ -102,12 +127,20 @@ export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const now = Date.now();
-    const status = isDone ? 'DONE' : 'TODO';
+
+    const row = expoDb.getFirstSync(
+      'SELECT status, prev_status FROM tasks WHERE id = ?;',
+      [taskId]
+    ) as { status: string; prev_status: string | null } | null;
+
+    const current = row?.status ?? 'TODO';
+    const status = isDone ? 'DONE' : row?.prev_status ?? 'TODO';
+    const prevStatus = isDone ? (current !== 'DONE' ? current : row?.prev_status ?? null) : null;
     const completedAt = isDone ? now : null;
 
     expoDb.runSync(
-      `UPDATE tasks SET status = ?, completed_at = ?, updated_at = ? WHERE id = ?;`,
-      [status, completedAt, now, taskId]
+      'UPDATE tasks SET status = ?, prev_status = ?, completed_at = ?, updated_at = ? WHERE id = ?;',
+      [status, prevStatus, completedAt, now, taskId]
     );
   } catch (err) {
     console.error('Failed to toggle task status in SQLite:', err);
@@ -146,11 +179,11 @@ const INDONESIAN_MONTHS = [
  */
 export function formatTaskDueDate(epochMs: number, dueHasTime: boolean = true): string {
   const d = new Date(epochMs);
-  const dayName = INDONESIAN_DAYS[d.getUTCDay()] ?? '';
-  const dateNum = d.getUTCDate();
-  const monthName = INDONESIAN_MONTHS[d.getUTCMonth()] ?? '';
-  const hours = d.getUTCHours().toString().padStart(2, '0');
-  const minutes = d.getUTCMinutes().toString().padStart(2, '0');
+  const dayName = INDONESIAN_DAYS[d.getDay()] ?? '';
+  const dateNum = d.getDate();
+  const monthName = INDONESIAN_MONTHS[d.getMonth()] ?? '';
+  const hours = d.getHours().toString().padStart(2, '0');
+  const minutes = d.getMinutes().toString().padStart(2, '0');
 
   if (!dueHasTime) {
     return `${dayName}, ${dateNum} ${monthName}`;

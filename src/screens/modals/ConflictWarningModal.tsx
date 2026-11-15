@@ -4,6 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { AlertTriangle, X, Clock, MapPin } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
+import { resolveConflict } from '../add/conflictGate.ts';
 import { styles } from './conflictWarning.styles.ts';
 
 export default function ConflictWarningModal() {
@@ -17,8 +18,12 @@ export default function ConflictWarningModal() {
     incomingTime?: string;
     incomingRoom?: string;
     overlapMinutes?: string;
+    mode?: string;
   }>();
 
+  const isConfirmMode = params.mode === 'confirm';
+
+  // Mode info (dari kalender): tanpa konteks pemanggil — label informatif saja
   const courseName = params.courseName ?? 'Struktur Data & Algoritma';
   const existingTime = params.existingTime ?? '10:00–11:40';
   const existingRoom = params.existingRoom ?? 'Gedung C 2.04';
@@ -46,7 +51,7 @@ export default function ConflictWarningModal() {
     ]).start();
   }, [capabilities.sheetDuration.in]);
 
-  const handleDismiss = () => {
+  const animateDismiss = (afterDismiss?: () => void) => {
     Animated.parallel([
       Animated.timing(slideAnim, {
         toValue: 320,
@@ -60,7 +65,21 @@ export default function ConflictWarningModal() {
       }),
     ]).start(() => {
       router.back();
+      afterDismiss?.();
     });
+  };
+
+  const handleDismiss = () => {
+    animateDismiss();
+  };
+
+  // Mode confirm: keputusan dikirim balik ke form pemanggil
+  const handleDecision = (saveAnyway: boolean) => {
+    if (isConfirmMode) {
+      animateDismiss(() => resolveConflict(saveAnyway));
+    } else {
+      animateDismiss();
+    }
   };
 
   return (
@@ -165,7 +184,7 @@ export default function ConflictWarningModal() {
             <View style={styles.buttonShadowSecondary} />
             <Pressable
               style={styles.buttonSecondary}
-              onPress={handleDismiss}
+              onPress={() => handleDecision(false)}
               accessibilityLabel="Ubah jam"
             >
               <Text style={styles.buttonSecondaryText}>Ubah jam</Text>
@@ -176,7 +195,7 @@ export default function ConflictWarningModal() {
             <View style={styles.buttonShadowPrimary} />
             <Pressable
               style={styles.buttonPrimary}
-              onPress={handleDismiss}
+              onPress={() => handleDecision(true)}
               accessibilityLabel="Simpan tetap"
             >
               <Text style={styles.buttonPrimaryText}>Simpan tetap</Text>

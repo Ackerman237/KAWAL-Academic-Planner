@@ -148,7 +148,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 14,
     lineHeight: 20,
-    color: 'rgba(23, 23, 23, 0.8)',
+    color: 'THEME.overlay.ink(0.8)',
   },
   // Feature Preview Cards
   featureCardsList: {
@@ -179,7 +179,7 @@ export const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 6,
-    backgroundColor: '#FFD1CA',
+    backgroundColor: 'THEME.colors.tintCoralShadow',
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
     alignItems: 'center',
@@ -213,7 +213,7 @@ export const styles = StyleSheet.create({
   featureCategoryBadgePink: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    backgroundColor: '#FFD1CA',
+    backgroundColor: 'THEME.colors.tintCoralShadow',
     borderWidth: 1,
     borderColor: THEME.colors.ink,
     borderRadius: 4,
@@ -228,7 +228,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
     lineHeight: 16,
-    color: 'rgba(23, 23, 23, 0.7)',
+    color: 'THEME.overlay.ink(0.7)',
   },
   // Actions
   actionContainer: {
