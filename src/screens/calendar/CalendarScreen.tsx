@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,7 @@ import {
   Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
@@ -29,6 +29,7 @@ import {
   getEventsFromDb,
   getExceptionsFromDb,
   type CalendarOccurrence,
+  type ConflictPair,
 } from '../../data/repositories/calendarRepo.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { styles } from './calendar.styles.ts';
@@ -48,6 +49,14 @@ export default function CalendarScreen() {
   // Default tanggal: Kamis 19 Nov 2026 (sesuai Stitch spec kamis bentrok)
   const [selectedDate, setSelectedDate] = useState<string>('2026-11-19');
   const [filterKind, setFilterKind] = useState<EventKind | 'ALL'>('ALL');
+  const [refreshKey, setRefreshKey] = useState<number>(0);
+
+  // Re-query database saat layar kalender difokuskan
+  useFocusEffect(
+    useCallback(() => {
+      setRefreshKey((k) => k + 1);
+    }, [])
+  );
 
   // Build reactive calendar view data via repository
   const viewData = useMemo(() => {
@@ -58,7 +67,23 @@ export default function CalendarScreen() {
       selectedDate,
       filterKind,
     });
-  }, [selectedDate, filterKind]);
+  }, [selectedDate, filterKind, refreshKey]);
+
+  // Handler buka modal bentrok
+  const openConflictModal = (conflict: ConflictPair) => {
+    router.push({
+      pathname: '/modals/conflict-warning',
+      params: {
+        courseName: conflict.occA.courseName ?? conflict.occA.title,
+        existingTime: `${formatMinutesToTime(conflict.occA.startMin)}–${formatMinutesToTime(conflict.occA.endMin)}`,
+        existingRoom: conflict.occA.room ?? 'Gedung C 2.04',
+        incomingName: conflict.occB.courseName ?? conflict.occB.title,
+        incomingTime: `${formatMinutesToTime(conflict.occB.startMin)}–${formatMinutesToTime(conflict.occB.endMin)}`,
+        incomingRoom: conflict.occB.room ?? 'Gedung B 1.12',
+        overlapMinutes: conflict.overlapMinutes.toString(),
+      },
+    });
+  };
 
   // Handler navigasi minggu
   const navigateWeek = (offsetDays: number) => {
@@ -124,14 +149,20 @@ export default function CalendarScreen() {
             </View>
             <View style={styles.navButtonGroup}>
               <Pressable
-                style={styles.navButton}
+                style={({ pressed }) => [
+                  styles.navButton,
+                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                ]}
                 onPress={() => navigateWeek(-7)}
                 accessibilityLabel="Minggu Sebelumnya"
               >
                 <ChevronLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               </Pressable>
               <Pressable
-                style={styles.navButton}
+                style={({ pressed }) => [
+                  styles.navButton,
+                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                ]}
                 onPress={() => navigateWeek(7)}
                 accessibilityLabel="Minggu Berikutnya"
               >
@@ -142,14 +173,20 @@ export default function CalendarScreen() {
 
           <View style={styles.monthRight}>
             <Pressable
-              style={styles.todayButton}
+              style={({ pressed }) => [
+                styles.todayButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
               onPress={jumpToToday}
               accessibilityLabel="Kembali ke Hari Ini"
             >
               <Text style={styles.todayButtonText}>Hari ini</Text>
             </Pressable>
             <Pressable
-              style={styles.tuneButton}
+              style={({ pressed }) => [
+                styles.tuneButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
               accessibilityLabel="Opsi Tampilan"
             >
               <SlidersHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -166,10 +203,12 @@ export default function CalendarScreen() {
                 <Pressable
                   key={day.isoDate}
                   onPress={() => setSelectedDate(day.isoDate)}
-                  style={[
+                  style={({ pressed }) => [
                     styles.dayStripCell,
                     isSelected ? styles.dayStripCellSelected : styles.dayStripCellInactive,
+                    pressed && !isSelected && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
+                  accessibilityLabel={`Pilih tanggal ${day.dayName} ${day.dayNumber}`}
                 >
                   <Text
                     style={[
@@ -233,10 +272,12 @@ export default function CalendarScreen() {
               <Pressable
                 key={item.key}
                 onPress={() => setFilterKind(item.key)}
-                style={[
+                style={({ pressed }) => [
                   styles.filterChip,
                   isActive ? styles.filterChipActive : styles.filterChipInactive,
+                  pressed && !isActive && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
+                accessibilityLabel={`Filter ${label}`}
               >
                 <Text
                   style={[
@@ -254,22 +295,11 @@ export default function CalendarScreen() {
         {/* 5. Agenda Conflict Warning Card (Hanya muncul jika ada bentrok) */}
         {viewData.conflicts.length > 0 && (
           <Pressable
-            style={styles.alertContainer}
-            onPress={() => {
-              const firstConflict = viewData.conflicts[0]!;
-              router.push({
-                pathname: '/modals/conflict-warning',
-                params: {
-                  courseName: firstConflict.occA.courseName,
-                  existingTime: `${formatMinutesToTime(firstConflict.occA.startMin)}–${formatMinutesToTime(firstConflict.occA.endMin)}`,
-                  existingRoom: firstConflict.occA.room ?? 'Gedung C 2.04',
-                  incomingName: firstConflict.occB.courseName,
-                  incomingTime: `${formatMinutesToTime(firstConflict.occB.startMin)}–${formatMinutesToTime(firstConflict.occB.endMin)}`,
-                  incomingRoom: firstConflict.occB.room ?? 'Gedung B 1.12',
-                  overlapMinutes: firstConflict.overlapMinutes.toString(),
-                },
-              });
-            }}
+            style={({ pressed }) => [
+              styles.alertContainer,
+              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+            ]}
+            onPress={() => openConflictModal(viewData.conflicts[0]!)}
             accessibilityLabel="Peringatan jadwal bentrok"
           >
             <View style={styles.alertCard}>
@@ -379,8 +409,22 @@ export default function CalendarScreen() {
                             </View>
                           </View>
                         ) : occ.isConflicted ? (
-                          // Card Bentrok (Coral Tinted)
-                          <View style={styles.conflictedCard}>
+                          // Card Bentrok (Coral Tinted) - Tekan untuk membuka modal bentrok
+                          <Pressable
+                            style={({ pressed }) => [
+                              styles.conflictedCard,
+                              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+                            ]}
+                            onPress={() => {
+                              const pair = viewData.conflicts.find(
+                                (c) => c.occA.id === occ.id || c.occB.id === occ.id
+                              );
+                              if (pair) {
+                                openConflictModal(pair);
+                              }
+                            }}
+                            accessibilityLabel={`Jadwal bentrok ${occ.title}`}
+                          >
                             <View style={styles.cardHeader}>
                               <View style={styles.conflictBadgeRow}>
                                 <View style={styles.conflictBadge}>
@@ -425,7 +469,7 @@ export default function CalendarScreen() {
                                 </View>
                               )}
                             </View>
-                          </View>
+                          </Pressable>
                         ) : (
                           // Normal Schedule Card
                           <View

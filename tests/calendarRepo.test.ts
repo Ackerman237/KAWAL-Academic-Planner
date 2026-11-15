@@ -47,6 +47,22 @@ test('calendarRepo: detectDayConflicts finds overlapping schedule pairs', () => 
   assert.ok(conflictedIds.has('occ2'));
   assert.ok(summary?.includes('11:00 - 11:40 WIB'));
   assert.ok(summary?.includes('Tumpang tindih 40 menit'));
+
+  // Uji kasus jadwal bersambung tepat (back-to-back: tidak boleh dianggap bentrok)
+  const occBackToBack = {
+    id: 'occ3',
+    eventId: 'e3',
+    date: '2026-11-19',
+    startMin: 700, // 11:40 (tepat saat occ1 selesai)
+    endMin: 760, // 12:40
+    isCancelled: false,
+    isMoved: false,
+    title: 'Kelas Berikutnya',
+    kind: 'LECTURE' as const,
+  };
+  const b2bResult = detectDayConflicts([occ1, occBackToBack]);
+  assert.equal(b2bResult.conflicts.length, 0);
+  assert.equal(b2bResult.conflictedIds.size, 0);
 });
 
 test('buildCalendarViewData: creates week strip, counts, and flags conflicts', () => {
