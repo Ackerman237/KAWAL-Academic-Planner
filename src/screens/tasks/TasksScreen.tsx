@@ -19,12 +19,13 @@ import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import type { Task, TaskPriority } from '../../domain/types.ts';
 import {
   buildTasksViewData,
+  getTasksFromDb,
+  toggleTaskDoneInDb,
   type EnrichedTaskItem,
   type TasksTab,
 } from '../../data/repositories/tasksRepo.ts';
 import {
   MOCK_COURSES,
-  MOCK_TASKS,
   MOCK_NOW_TIME,
   MOCK_SEMESTER,
 } from '../../data/mockData.ts';
@@ -59,7 +60,7 @@ function PriorityIndicator({ priority }: { priority: TaskPriority }) {
 export default function TasksScreen() {
   const [activeTab, setActiveTab] = useState<TasksTab>('ALL');
   const [hideCompleted, setHideCompleted] = useState<boolean>(false);
-  const [tasks, setTasks] = useState<Task[]>(MOCK_TASKS);
+  const [tasks, setTasks] = useState<Task[]>(() => getTasksFromDb());
 
   // Toggle status selesai tugas
   const toggleTaskStatus = (taskId: string) => {
@@ -67,6 +68,7 @@ export default function TasksScreen() {
       prev.map((t) => {
         if (t.id === taskId) {
           const isNowDone = t.status !== 'DONE';
+          toggleTaskDoneInDb(taskId, isNowDone);
           return {
             ...t,
             status: isNowDone ? 'DONE' : 'TODO',

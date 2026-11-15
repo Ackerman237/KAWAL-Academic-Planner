@@ -26,13 +26,11 @@ import type { EventKind } from '../../domain/types.ts';
 import {
   buildCalendarViewData,
   formatMinutesToTime,
+  getEventsFromDb,
+  getExceptionsFromDb,
   type CalendarOccurrence,
 } from '../../data/repositories/calendarRepo.ts';
-import {
-  MOCK_COURSES,
-  MOCK_EVENTS,
-  MOCK_EXCEPTIONS,
-} from '../../data/mockData.ts';
+import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { styles } from './calendar.styles.ts';
 
 const TIMELINE_HOURS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
@@ -54,9 +52,9 @@ export default function CalendarScreen() {
   // Build reactive calendar view data via repository
   const viewData = useMemo(() => {
     return buildCalendarViewData({
-      allEvents: MOCK_EVENTS,
-      allExceptions: MOCK_EXCEPTIONS,
-      allCourses: MOCK_COURSES,
+      allEvents: getEventsFromDb(),
+      allExceptions: getExceptionsFromDb(),
+      allCourses: getCoursesFromDb(),
       selectedDate,
       filterKind,
     });

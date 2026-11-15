@@ -19,12 +19,12 @@ import {
 import { THEME } from '../../theme/tokens.ts';
 import {
   buildCoursesViewData,
+  getCoursesFromDb,
   type EnrichedCourseItem,
 } from '../../data/repositories/coursesRepo.ts';
+import { getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
 import {
-  MOCK_COURSES,
   MOCK_EVENTS,
-  MOCK_TASKS,
   MOCK_SEMESTER,
 } from '../../data/mockData.ts';
 import { styles } from './courses.styles.ts';
@@ -32,9 +32,9 @@ import { styles } from './courses.styles.ts';
 export default function CoursesScreen() {
   const viewData = useMemo(() => {
     return buildCoursesViewData({
-      allCourses: MOCK_COURSES,
+      allCourses: getCoursesFromDb(),
       allEvents: MOCK_EVENTS,
-      allTasks: MOCK_TASKS,
+      allTasks: getTasksFromDb(),
       semesterId: MOCK_SEMESTER.id,
     });
   }, []);

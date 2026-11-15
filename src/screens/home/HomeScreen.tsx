@@ -22,6 +22,7 @@ import { THEME } from '../../theme/tokens.ts';
 import { Card, PressableCard } from '../../components/ui/Card.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
+import { toggleTaskDoneInDb } from '../../data/repositories/tasksRepo.ts';
 import { styles } from './home.styles.ts';
 
 export default function HomeScreen() {
@@ -56,7 +57,11 @@ export default function HomeScreen() {
   });
 
   const toggleTask = (id: string) => {
-    setTasksChecked((prev) => ({ ...prev, [id]: !prev[id] }));
+    setTasksChecked((prev) => {
+      const nextChecked = !prev[id];
+      toggleTaskDoneInDb(id, nextChecked);
+      return { ...prev, [id]: nextChecked };
+    });
   };
 
   return (

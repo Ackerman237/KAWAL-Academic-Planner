@@ -29,8 +29,9 @@ import {
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
-import type { TaskPriority } from '../../domain/types.ts';
+import type { Task, TaskPriority } from '../../domain/types.ts';
 import { MOCK_COURSES } from '../../data/mockData.ts';
+import { insertTaskToDb } from '../../data/repositories/tasksRepo.ts';
 import { isTaskFormDirty } from '../../domain/validation.ts';
 import { styles } from './add.styles.ts';
 
@@ -146,7 +147,24 @@ export default function AddActionSheetScreen() {
       return;
     }
 
+    const newTask: Task = {
+      id: `task-${Date.now()}`,
+      semesterId: selectedCourse.semesterId,
+      courseId: selectedCourse.id,
+      title: title.trim(),
+      notes: notes.trim() || undefined,
+      type: 'ASSIGNMENT',
+      dueAt: Date.now() + 86400000 * 2,
+      dueHasTime: !allDay,
+      priority,
+      status: 'TODO',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    insertTaskToDb(newTask);
     setIsSaved(true);
+
     Alert.alert(
       'Sukses',
       `Tugas "${title.trim()}" untuk ${selectedCourse.name} berhasil disimpan!`,
