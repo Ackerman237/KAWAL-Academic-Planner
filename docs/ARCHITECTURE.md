@@ -1,10 +1,25 @@
 # 🏛️ Arsitektur Sistem KAWAL
 
-Dokumentasi arsitektur perangkat lunak **KAWAL: Academic Planner** dirancang menggunakan standar **C4 Model** (Context, Containers, Components) dan prinsip *Clean Architecture* berlapis untuk menjamin sistem yang modular, aman, dan berorientasi *Offline-First*.
+Aplikasi **KAWAL: Academic Planner** dibangun dengan prinsip *Clean Architecture* berlapis untuk menjamin sistem yang modular, mudah diuji, dan tangguh secara *Offline-First*.
 
 ---
 
-## 1. C4 Level 1: System Context Diagram
+## 1. Ikhtisar Arsitektur Berlapis (Layered Clean Architecture)
+
+Diagram alur berikut memperlihatkan pemisahan tanggung jawab (*separation of concerns*) di dalam aplikasi:
+
+```mermaid
+graph TD
+    UI[📱 Presentation Layer: Screens & Components] --> Domain[🧠 Domain Logic: AlarmPlan, Backup, Recurrence]
+    Domain --> Repo[🗄️ Repository Layer: Transactions & Queries]
+    Repo --> SQLite[(💾 Local SQLite Database: 7 Tables)]
+    Repo --> MMKV[(⚡ MMKV Storage: Theme & App State)]
+    Repo --> Drive[(☁️ Google Drive REST API: Cloud Backup)]
+```
+
+---
+
+## 2. C4 Level 1: System Context Diagram
 
 Diagram ini mengilustrasikan posisi aplikasi **KAWAL** terhadap pengguna utama (Mahasiswa) dan sistem eksternal yang berinteraksi dengannya.
 
@@ -26,7 +41,7 @@ C4Context
 
 ---
 
-## 2. C4 Level 2: Container Diagram
+## 3. C4 Level 2: Container Diagram
 
 Diagram ini memperlihatkan batas runtime internal aplikasi KAWAL, teknologi yang digunakan, serta bagaimana data mengalir di dalam perangkat secara terisolasi.
 
@@ -56,9 +71,9 @@ C4Container
 
 ---
 
-## 3. C4 Level 3: Component Deep-Dive
+## 4. C4 Level 3: Component Deep-Dive
 
-### 3.1. Mesin Antrean Alarm Lokal (Rolling Window 14-Hari)
+### 4.1. Mesin Antrean Alarm Lokal (Rolling Window 14-Hari)
 Untuk mencegah kehabisan kuota sistem operasi Android (*OS Alarm Quota Limitation*), KAWAL menerapkan pola **Rolling Window 14-Hari**:
 
 ```mermaid
@@ -82,7 +97,7 @@ sequenceDiagram
 1. **Idempoten:** Entri diidentifikasi melalui `occurrenceKey` unik (`{targetId}_{date}_{offsetMin}`).
 2. **Kompensasi Booting:** Layanan mendengarkan `RECEIVE_BOOT_COMPLETED` untuk menjadwalkan ulang antrean dari database lokal saat perangkat dinyalakan kembali.
 
-### 3.2. Integritas Transaksional Offline-First
+### 4.2. Integritas Transaksional Offline-First
 Seluruh manipulasi data jadwal dan tugas dieksekusi secara lokal menggunakan jaminan ACID:
 - **`PRAGMA foreign_keys = ON;`**: Mencegah data yatim (*orphan records*) saat semester atau mata kuliah dihapus.
 - **`PRAGMA journal_mode = WAL;`**: Mengaktifkan *Write-Ahead Logging* agar pembacaan antarmuka UI tidak terblokir oleh operasi penulisan latar belakang.
@@ -90,7 +105,7 @@ Seluruh manipulasi data jadwal dan tugas dieksekusi secara lokal menggunakan jam
 
 ---
 
-## 4. Model Keamanan & Privasi
+## 5. Model Keamanan & Privasi
 
 1. **Zero External Tracking:** Aplikasi tidak menyematkan pustaka analitik pihak ketiga atau pelacak iklan.
 2. **Isolasi Berkas Cadangan:** Cadangan Google Drive disimpan di direktori terisolasi `appDataFolder` milik aplikasi, sehingga tidak dapat diakses atau diubah sembarangan oleh aplikasi lain di Google Drive pengguna.

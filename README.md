@@ -99,20 +99,15 @@ KAWAL tidak menggunakan gradien warna lembut atau animasi mengambang yang memper
 
 ## 🛠️ Arsitektur & Teknologi
 
-Proyek ini dibangun menggunakan arsitektur bersih (*Clean Architecture*) berlapis yang terdokumentasi dalam **C4 Model**:
+Proyek ini dibangun menggunakan arsitektur bersih (*Clean Architecture*) berlapis:
 
 ```mermaid
-C4Context
-    title Diagram Konteks Sistem - KAWAL
-
-    Person(user, "Mahasiswa", "Mengelola jadwal perkuliahan & tugas harian")
-    System(app, "KAWAL App", "Aplikasi Android Offline-First dengan Local SQLite & Exact Alarm")
-    System_Ext(os, "Android OS", "AlarmManager (SCHEDULE_EXACT_ALARM) & Notifikasi")
-    System_Ext(drive, "Google Drive", "Penyimpanan privat untuk cadangan database (.kbk)")
-
-    Rel(user, app, "Interaksi UI Jadwal & Tugas")
-    Rel(app, os, "Pendaftaran Alarm & Notifikasi")
-    Rel(app, drive, "Ekspor / Impor Cadangan Terenkripsi")
+graph TD
+    UI[📱 Presentation Layer: Screens & Components] --> Domain[🧠 Domain Logic: AlarmPlan, Backup, Recurrence]
+    Domain --> Repo[🗄️ Repository Layer: Transactions & Queries]
+    Repo --> SQLite[(💾 Local SQLite Database: 7 Tables)]
+    Repo --> MMKV[(⚡ MMKV Storage: Theme & App State)]
+    Repo --> Drive[(☁️ Google Drive REST API: Cloud Backup)]
 ```
 
 ### Stack Teknologi:
