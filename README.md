@@ -1,7 +1,5 @@
 <div align="center">
 
-  <!-- ==================== LOGO PLACEHOLDER ==================== -->
-  <!-- Letakkan file logo Anda di folder docs/assets/logo.png -->
   <img src="docs/assets/logo.svg" alt="KAWAL Logo" width="128" height="128" />
 
   # 🛡️ KAWAL
@@ -12,7 +10,6 @@
     <b>Aplikasi manajemen jadwal perkuliahan, agenda akademik, dan pelacak tugas berbasis <i>Academic Neo-Brutalism</i> & arsitektur <i>Offline-First</i> yang tangguh.</b>
   </p>
 
-  <!-- ==================== BADGES ==================== -->
   <p align="center">
     <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android" />
     <img src="https://img.shields.io/badge/React_Native-0.76.6-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React Native" />
@@ -28,7 +25,8 @@
     <a href="#-fitur-utama">Fitur</a> •
     <a href="#-filosofi-desain">Desain</a> •
     <a href="#-arsitektur--teknologi">Arsitektur</a> •
-    <a href="#-panduan-instalasi--menjalankan">Instalasi</a>
+    <a href="#-panduan-instalasi--menjalankan">Instalasi</a> •
+    <a href="#-dokumentasi-lengkap">Dokumentasi</a>
   </p>
 </div>
 
@@ -69,11 +67,11 @@ Aplikasi ini dibangun untuk mahasiswa yang lelah dengan aplikasi jadwal yang ter
 
 - 🗓️ **Kalender Akademik & Deteksi Bentrok Otomatis**
   - Grid jadwal mingguan & harian dengan visualisasi bentrok (*conflict detection*) secara instan.
-  - Penanganan dispensasi, libur nasional, dan sesi kuliah pengganti (*event exceptions*).
+  - Penanganan kelas pengganti, libur nasional, dan kuliah ditiadakan (*event exceptions*).
 
 - 🔔 **Mesin Alarm Presisi (Local Alarm Engine)**
   - Penjadwalan alarm independen yang diselaraskan dengan zona waktu lokal (WIB/WITA/WIT).
-  - Algoritma rekonsiliasi otomatis untuk memastikan kuota alarm sistem operasi tetap aman dan tepat waktu.
+  - Algoritma rekonsiliasi otomatis *rolling window 14-hari* untuk memastikan kuota alarm sistem operasi tetap aman dan tepat waktu.
 
 - 📝 **Pelacak Tugas & Praktikum (Deadline Guard)**
   - Pengelompokan tugas berdasarkan urgensi waktu (*Hari ini*, *Besok*, *Minggu ini*, *Mendatang*).
@@ -95,29 +93,34 @@ KAWAL tidak menggunakan gradien warna lembut atau animasi mengambang yang memper
 - ⬛ **Borders & Outlines:** Garis tepi tegas (`1.5px` - `2px` Solid Black `#000000`).
 - 📐 **Mechanical Shadows:** Bayangan keras tanpa blur (`offset-x: 2px - 4px, offset-y: 2px - 4px`).
 - 🗂️ **Information Density:** Hierarki tipografi grotesk yang dirancang agar mata mahasiswa dapat menangkap ruangan kuliah, jam, dan dosen dalam 1 detik.
-- 🌓 **Tema Adaptif:** Mendukung mode Terang (*Light*), Gelap (*Dark*), dan Sistem.
+- 🌓 **Aksesibilitas & Motion:** Mendukung mode Terang, Gelap, serta kepatuhan **WCAG 2.3.3 Tier-2 Gentle Fade** pada preferensi *reduced-motion*.
 
 ---
 
 ## 🛠️ Arsitektur & Teknologi
 
-Proyek ini dibangun menggunakan arsitektur bersih (*Clean Architecture*) berlapis:
+Proyek ini dibangun menggunakan arsitektur bersih (*Clean Architecture*) berlapis yang terdokumentasi dalam **C4 Model**:
 
 ```mermaid
-graph TD
-    UI[📱 Presentation Layer: Screens & Components] --> Domain[🧠 Domain Logic: AlarmPlan, Backup, Recurrence]
-    Domain --> Repo[🗄️ Repository Layer: Transactions & Queries]
-    Repo --> SQLite[(💾 Local SQLite Database: 7 Tables)]
-    Repo --> MMKV[(⚡ MMKV Storage: Theme & App State)]
-    Repo --> Drive[(☁️ Google Drive REST API: Cloud Backup)]
+C4Context
+    title Diagram Konteks Sistem - KAWAL
+
+    Person(user, "Mahasiswa", "Mengelola jadwal perkuliahan & tugas harian")
+    System(app, "KAWAL App", "Aplikasi Android Offline-First dengan Local SQLite & Exact Alarm")
+    System_Ext(os, "Android OS", "AlarmManager (SCHEDULE_EXACT_ALARM) & Notifikasi")
+    System_Ext(drive, "Google Drive", "Penyimpanan privat untuk cadangan database (.kbk)")
+
+    Rel(user, app, "Interaksi UI Jadwal & Tugas")
+    Rel(app, os, "Pendaftaran Alarm & Notifikasi")
+    Rel(app, drive, "Ekspor / Impor Cadangan Terenkripsi")
 ```
 
 ### Stack Teknologi:
 | Komponen | Teknologi | Keterangan |
 |---|---|---|
 | **Framework** | [React Native](https://reactnative.dev/) `0.76.6` | Arsitektur native modern |
-| **Tooling** | [Expo](https://expo.dev/) `SDK 52` | Prebuild bare workflow |
-| **Bahasa** | [TypeScript](https://www.typescriptlang.org/) `5.3` | Type safety ketat (0 errors) |
+| **Tooling** | [Expo](https://expo.dev/) `SDK 52` | Bare workflow prebuild |
+| **Bahasa** | [TypeScript](https://www.typescriptlang.org/) `5.3` | Type safety ketat |
 | **Local Database** | [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) | SQLite native dengan PRAGMA WAL |
 | **Fast Storage** | [react-native-mmkv](https://github.com/mrousavy/react-native-mmkv) | Penyimpanan preferensi instan C++ |
 | **Compiler Native** | Kotlin `1.9.25` / AGP `8.6.0` | Kompatibel dengan Compose Compiler 1.5.15 |
@@ -128,36 +131,43 @@ graph TD
 ## 🚀 Panduan Instalasi & Menjalankan
 
 ### 1. Prasyarat Sistem
-- **Node.js:** Versi `>= 20.x` (Disarankan Node LTS / `22.x` / `24.x`)
+- **Node.js:** Versi `>= 20.x` (Direkomendasikan Node LTS `20.x` / `22.x` / `24.x`)
 - **Android Studio & SDK:** Android SDK Platform API 34+
 - **JDK:** JBR / OpenJDK 17
 
 ### 2. Kloning & Instalasi Dependensi
 ```bash
-git clone https://github.com/username/project-apk-jadwal.git
-cd project-apk-jadwal
+git clone https://github.com/Ackerman237/KAWAL-Academic-Planner.git
+cd KAWAL-Academic-Planner
 npm install
 ```
 
 ### 3. Konfigurasi Lingkungan (`.env`)
-Salin file `.env.example` ke `.env`:
+Salin berkas contoh konfigurasi:
+```bash
+cp .env.example .env
+```
+Isi variabel OAuth Google Cloud (opsional, hanya diperlukan untuk fitur Google Drive Backup):
 ```env
 EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=your-android-client-id.apps.googleusercontent.com
 EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
 ```
 
-### 4. Menjalankan Pengujian (Testing)
+### 4. Menjalankan Pengujian & Verifikasi Bundling
 ```bash
-# Verifikasi TypeScript
+# 1. Pengecekan tipe TypeScript
 npm run typecheck
 
-# Menjalankan 63 Automated Test Suite
+# 2. Menjalankan 63 Automated Test Suite
 npm test
+
+# 3. Uji Metro Bundler
+npx expo export --platform android --no-bytecode
 ```
 
 ### 5. Menjalankan di Android Emulator / Device
 ```bash
-# Menjalankan build debug lokal
+# Membangun dan menjalankan versi debug langsung di perangkat/emulator
 npx expo run:android
 ```
 
@@ -169,8 +179,11 @@ npx expo run:android
 ├── android/             # Konfigurasi native Android (Gradle, Manifest, Keystore)
 ├── app/                 # Expo Router file-based route wrappers tipis
 ├── design-refs/         # Sumber kebenaran UI (Screenshots, SVG icons, tokens)
-├── docs/                # Dokumentasi & aset gambar pendukung
-│   └── assets/          # Tempat menyimpan logo dan grafis README
+├── docs/                # Dokumentasi teknis mendalam
+│   ├── ARCHITECTURE.md  # Dokumentasi C4 Model & alur data
+│   ├── DATABASE.md      # Skema relasional SQLite & kamus data
+│   ├── CONTRIBUTING.md  # Panduan kontribusi, clean code, & branching
+│   └── assets/          # Tempat menyimpan logo dan grafis
 ├── src/
 │   ├── components/ui/   # Komponen UI Neo-Brutalist yang dapat digunakan ulang
 │   ├── config/          # brand.ts (identitas merek), driveConfig.ts, dll.
@@ -184,7 +197,16 @@ npx expo run:android
 
 ---
 
-## 📄 Lisensi & Kontributor
+## 📚 Dokumentasi Lengkap
+
+Untuk panduan teknis yang lebih terperinci, silakan baca dokumentasi berikut:
+- 🏛️ [**Dokumentasi Arsitektur (C4 Model)**](docs/ARCHITECTURE.md)
+- 🗄️ [**Dokumentasi Skema Basis Data (ERD & Indeks)**](docs/DATABASE.md)
+- 🤝 [**Panduan Kontribusi & Aturan Clean Code**](docs/CONTRIBUTING.md)
+
+---
+
+## 📄 Lisensi & Dedikasi
 
 Dikembangkan dengan dedikasi untuk mendukung produktivitas dan kedisiplinan mahasiswa Indonesia.
 
