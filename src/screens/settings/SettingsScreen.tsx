@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -23,6 +23,7 @@ import { PressableCard } from '../../components/ui/Card.tsx';
 import { BRAND } from '../../config/brand.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import type { DeviceTierPreference } from '../../domain/deviceTier.ts';
+import { NotificationSettingsModal } from './NotificationSettingsModal.tsx';
 import { styles } from './settings.styles.ts';
 
 interface SettingsMenuItem {
@@ -36,6 +37,7 @@ interface SettingsMenuItem {
 export default function SettingsScreen() {
   const router = useRouter();
   const { preference, setPreference } = useDeviceTier();
+  const [showNotifModal, setShowNotifModal] = useState(false);
 
   const getTierLabel = (pref: DeviceTierPreference): string => {
     switch (pref) {
@@ -81,9 +83,10 @@ export default function SettingsScreen() {
     },
     {
       id: 'notifications',
-      title: 'Notifikasi',
-      subtitle: 'Kuliah, tugas, ujian',
+      title: 'Notifikasi & Alarm',
+      subtitle: 'Pengingat kuliah, tugas, diagnosa',
       icon: <Bell size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
+      onPress: () => setShowNotifModal(true),
     },
     {
       id: 'semester',
@@ -155,6 +158,12 @@ export default function SettingsScreen() {
           <Text style={styles.versionText}>Versi 0.1.0</Text>
         </View>
       </ScrollView>
+
+      {/* Modal Pengaturan & Diagnostik Notifikasi / Alarm */}
+      <NotificationSettingsModal
+        visible={showNotifModal}
+        onClose={() => setShowNotifModal(false)}
+      />
     </SafeAreaView>
   );
 }

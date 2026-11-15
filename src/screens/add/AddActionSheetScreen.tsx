@@ -33,7 +33,7 @@ import {
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
-import type { Task, TaskPriority, Event } from '../../domain/types.ts';
+import type { Task, TaskPriority, Event, Reminder } from '../../domain/types.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import {
   getEventsFromDb,
@@ -42,6 +42,8 @@ import {
   formatMinutesToTime,
 } from '../../data/repositories/calendarRepo.ts';
 import { insertTaskToDb } from '../../data/repositories/tasksRepo.ts';
+import { insertReminderToDb } from '../../data/repositories/remindersRepo.ts';
+import { reconcileAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { overlaps } from '../../domain/conflicts.ts';
 import { isTaskFormDirty } from '../../domain/validation.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
@@ -277,6 +279,23 @@ export default function AddActionSheetScreen() {
     };
 
     insertTaskToDb(newTask);
+
+    // Buat dan simpan aturan pengingat (Reminder) jika ada tenggat
+    const offsetMin = reminderTiming === '1hari' ? 1440 : reminderTiming === '3jam' ? 180 : 30;
+    const newReminder: Reminder = {
+      id: `rem-${newTask.id}`,
+      targetType: 'TASK',
+      taskId: newTask.id,
+      title: newTask.title,
+      channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
+      offsetMin,
+      isEnabled: true,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    insertReminderToDb(newReminder);
+    reconcileAlarmQueue();
+
     setIsSaved(true);
 
     Alert.alert(
@@ -313,6 +332,22 @@ export default function AddActionSheetScreen() {
     };
 
     insertEventToDb(newEvent);
+
+    // Pengingat kuliah mingguan (30 menit sebelum mulai)
+    const scheduleReminder: Reminder = {
+      id: `rem-${newEvent.id}`,
+      targetType: 'EVENT',
+      eventId: newEvent.id,
+      title: newEvent.title,
+      channel: 'NOTIFICATION',
+      offsetMin: 30,
+      isEnabled: true,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    insertReminderToDb(scheduleReminder);
+    reconcileAlarmQueue();
+
     Alert.alert(
       'Sukses',
       `Jadwal ${newEvent.title} berhasil disimpan ke kalender!`,
@@ -351,6 +386,22 @@ export default function AddActionSheetScreen() {
     };
 
     insertEventToDb(newEvent);
+
+    // Pengingat ujian (ALARM channel, 1 jam sebelum ujian)
+    const examReminder: Reminder = {
+      id: `rem-${newEvent.id}`,
+      targetType: 'EVENT',
+      eventId: newEvent.id,
+      title: newEvent.title,
+      channel: 'ALARM',
+      offsetMin: 60,
+      isEnabled: true,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    insertReminderToDb(examReminder);
+    reconcileAlarmQueue();
+
     Alert.alert(
       'Sukses',
       `Agenda ujian "${newEvent.title}" berhasil disimpan!`,

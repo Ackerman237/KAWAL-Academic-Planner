@@ -1,4 +1,4 @@
-import type { Course, Event, EventException, Semester, Task } from '../domain/types.ts';
+import type { Course, Event, EventException, Reminder, Semester, Task } from '../domain/types.ts';
 
 export const MOCK_SEMESTER: Semester = {
   id: 'sem-5',
@@ -361,6 +361,29 @@ export const MOCK_TASKS: Task[] = [
     priority: 1,
     status: 'DONE',
     completedAt: 1794758400000,
+    createdAt: 0,
+    updatedAt: 0,
+  },
+];
+
+export const MOCK_REMINDERS: Reminder[] = [
+  {
+    id: 'rem-task-today-1',
+    targetType: 'TASK',
+    taskId: 'task-today-1',
+    channel: 'NOTIFICATION',
+    offsetMin: 180, // 3 jam sebelum
+    isEnabled: true,
+    createdAt: 0,
+    updatedAt: 0,
+  },
+  {
+    id: 'rem-evt-sda',
+    targetType: 'EVENT',
+    eventId: 'evt-sda-kamis',
+    channel: 'NOTIFICATION',
+    offsetMin: 30, // 30 menit sebelum
+    isEnabled: true,
     createdAt: 0,
     updatedAt: 0,
   },

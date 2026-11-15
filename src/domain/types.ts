@@ -138,3 +138,9 @@ export interface AlarmDraft {
   body?: string;
   deepLink?: string;
 }
+
+export interface AlarmQueueItem extends AlarmDraft {
+  id: number;
+  registeredAt?: number;
+  firedAt?: number;
+}
