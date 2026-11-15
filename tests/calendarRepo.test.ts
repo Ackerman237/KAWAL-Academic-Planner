@@ -6,6 +6,8 @@ import {
   detectDayConflicts,
   formatMinutesToTime,
   formatMonthYear,
+  parseTimeToMinutes,
+  insertEventToDb,
 } from '../src/data/repositories/calendarRepo.ts';
 
 test('calendarRepo: formatting utilities work correctly', () => {
@@ -182,4 +184,29 @@ test('buildCalendarViewData: includes cancelled events with isCancelled flag', (
     'Dosen berhalangan hadir. Sesi pengganti akan diinfokan lebih lanjut.'
   );
   assert.equal(viewData.conflicts.length, 0);
+});
+
+test('calendarRepo: parseTimeToMinutes parses HH:mm correctly and insertEventToDb runs safely', () => {
+  assert.equal(parseTimeToMinutes('08:00'), 480);
+  assert.equal(parseTimeToMinutes('09:40'), 580);
+  assert.equal(parseTimeToMinutes('13:15'), 795);
+  assert.equal(parseTimeToMinutes('invalid'), 0);
+
+  const testEvent: Event = {
+    id: 'test-ev-1',
+    semesterId: 'sem-1',
+    kind: 'LECTURE',
+    title: 'Pemrograman Web',
+    repeat: 'WEEKLY',
+    weekday: 1,
+    intervalWeeks: 1,
+    startMin: 480,
+    endMin: 580,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+
+  assert.doesNotThrow(() => {
+    insertEventToDb(testEvent);
+  });
 });

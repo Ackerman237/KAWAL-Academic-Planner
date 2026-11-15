@@ -508,4 +508,109 @@ export const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
+
+  // Schedule & Exam Form Styles
+  weekdayRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  weekdayChip: {
+    flex: 1,
+    paddingVertical: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: THEME.colors.surface,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    borderRadius: 6,
+  },
+  weekdayChipActive: {
+    backgroundColor: THEME.colors.primary,
+  },
+  weekdayChipText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  weekdayChipTextActive: {
+    fontWeight: '800',
+  },
+
+  timeInputsRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  timeInputCol: {
+    flex: 1,
+    gap: 6,
+  },
+  timeInput: {
+    backgroundColor: THEME.colors.surface,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 15,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+    textAlign: 'center',
+  },
+
+  conflictWarningBox: {
+    backgroundColor: '#FFE5E0',
+    borderWidth: 2,
+    borderColor: THEME.colors.coral,
+    borderRadius: 8,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    marginTop: 4,
+  },
+  conflictWarningTitle: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 13,
+    fontWeight: '800',
+    color: THEME.colors.coral,
+    marginBottom: 2,
+  },
+  conflictWarningDesc: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 12,
+    color: THEME.colors.ink,
+  },
+
+  intervalSegment: {
+    flexDirection: 'row',
+    backgroundColor: '#EAE6DB',
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    borderRadius: 8,
+    padding: 2,
+    gap: 4,
+  },
+  intervalBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 6,
+  },
+  intervalBtnActive: {
+    backgroundColor: THEME.colors.primary,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+  },
+  intervalBtnText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '600',
+    color: THEME.colors.ink,
+  },
+  intervalBtnTextActive: {
+    fontWeight: '800',
+  },
 });

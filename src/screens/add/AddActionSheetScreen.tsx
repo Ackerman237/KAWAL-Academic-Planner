@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -28,17 +28,36 @@ import {
   AlarmClock,
   Save,
   ChevronDown,
+  AlertTriangle,
+  MapPin,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
-import type { Task, TaskPriority } from '../../domain/types.ts';
-import { MOCK_COURSES } from '../../data/mockData.ts';
+import type { Task, TaskPriority, Event } from '../../domain/types.ts';
+import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
+import {
+  getEventsFromDb,
+  insertEventToDb,
+  parseTimeToMinutes,
+  formatMinutesToTime,
+} from '../../data/repositories/calendarRepo.ts';
 import { insertTaskToDb } from '../../data/repositories/tasksRepo.ts';
+import { overlaps } from '../../domain/conflicts.ts';
 import { isTaskFormDirty } from '../../domain/validation.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { styles } from './add.styles.ts';
 
-type ScreenMode = 'SHEET' | 'FORM_TASK';
+type ScreenMode = 'SHEET' | 'FORM_TASK' | 'FORM_SCHEDULE' | 'FORM_EXAM';
+
+const WEEKDAYS = [
+  { day: 1, label: 'Sen' },
+  { day: 2, label: 'Sel' },
+  { day: 3, label: 'Rab' },
+  { day: 4, label: 'Kam' },
+  { day: 5, label: 'Jum' },
+  { day: 6, label: 'Sab' },
+  { day: 7, label: 'Min' },
+];
 
 export default function AddActionSheetScreen() {
   const router = useRouter();
@@ -46,7 +65,9 @@ export default function AddActionSheetScreen() {
   const [mode, setMode] = useState<ScreenMode>('SHEET');
   const [isSaved, setIsSaved] = useState(false);
 
-  // Form State
+  const availableCourses = useMemo(() => getCoursesFromDb(), []);
+
+  // Form Tugas State
   const [title, setTitle] = useState('');
   const [selectedCourseIndex, setSelectedCourseIndex] = useState(0);
   const [allDay, setAllDay] = useState(false);
@@ -55,7 +76,45 @@ export default function AddActionSheetScreen() {
   const [reminderType, setReminderType] = useState<'notif' | 'alarm'>('notif');
   const [reminderTiming, setReminderTiming] = useState<'1hari' | '3jam' | '30menit'>('3jam');
 
-  const selectedCourse = MOCK_COURSES[selectedCourseIndex] ?? MOCK_COURSES[0]!;
+  const selectedCourse = availableCourses[selectedCourseIndex] ?? availableCourses[0]!;
+
+  // Form Jadwal Kuliah State
+  const [scheduleCourseIndex, setScheduleCourseIndex] = useState(0);
+  const [scheduleWeekday, setScheduleWeekday] = useState<number>(1); // 1 = Senin
+  const [scheduleStartTime, setScheduleStartTime] = useState('08:00');
+  const [scheduleEndTime, setScheduleEndTime] = useState('09:40');
+  const [scheduleRoom, setScheduleRoom] = useState('');
+  const [scheduleInterval, setScheduleInterval] = useState<number>(1);
+
+  // Form Ujian State
+  const [examCourseIndex, setExamCourseIndex] = useState(0);
+  const [examTitle, setExamTitle] = useState('Ujian Tengah Semester');
+  const [examDate, setExamDate] = useState('2026-11-25');
+  const [examStartTime, setExamStartTime] = useState('08:00');
+  const [examEndTime, setExamEndTime] = useState('10:00');
+  const [examRoom, setExamRoom] = useState('Gedung B 1.01');
+
+  // Realtime Conflict Detection untuk form jadwal kuliah
+  const conflictSchedule = useMemo(() => {
+    if (mode !== 'FORM_SCHEDULE') return null;
+    const sMin = parseTimeToMinutes(scheduleStartTime);
+    const eMin = parseTimeToMinutes(scheduleEndTime);
+    if (eMin <= sMin) return null;
+
+    const allEvents = getEventsFromDb();
+    const sameDayEvents = allEvents.filter(
+      (e) => !e.deletedAt && e.repeat === 'WEEKLY' && e.weekday === scheduleWeekday
+    );
+
+    return (
+      sameDayEvents.find((e) =>
+        overlaps(
+          { startMin: sMin, endMin: eMin },
+          { startMin: e.startMin, endMin: e.endMin }
+        )
+      ) ?? null
+    );
+  }, [mode, scheduleWeekday, scheduleStartTime, scheduleEndTime]);
 
   const { capabilities } = useDeviceTier();
 
@@ -173,6 +232,22 @@ export default function AddActionSheetScreen() {
     }, [mode, isDirty])
   );
 
+  // Back button handler untuk FORM_SCHEDULE dan FORM_EXAM
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return;
+      if (mode !== 'FORM_SCHEDULE' && mode !== 'FORM_EXAM') return;
+
+      const onBackPress = () => {
+        setMode('SHEET');
+        return true;
+      };
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [mode])
+  );
+
   const handleReset = () => {
     setTitle('');
     setAllDay(false);
@@ -208,6 +283,78 @@ export default function AddActionSheetScreen() {
       'Sukses',
       `Tugas "${title.trim()}" untuk ${selectedCourse.name} berhasil disimpan!`,
       [{ text: 'OK', onPress: () => router.replace('/(tabs)/tasks') }]
+    );
+  };
+
+  const handleSaveSchedule = () => {
+    const course = availableCourses[scheduleCourseIndex] ?? availableCourses[0];
+    const sMin = parseTimeToMinutes(scheduleStartTime);
+    const eMin = parseTimeToMinutes(scheduleEndTime);
+
+    if (eMin <= sMin) {
+      Alert.alert('Perhatian', 'Jam selesai harus lebih akhir dari jam mulai!');
+      return;
+    }
+
+    const newEvent: Event = {
+      id: `ev-${Date.now()}`,
+      semesterId: course?.semesterId ?? 'sem-5',
+      courseId: course?.id,
+      kind: 'LECTURE',
+      title: course?.name ?? 'Kuliah',
+      room: scheduleRoom.trim() || course?.className || undefined,
+      repeat: 'WEEKLY',
+      weekday: scheduleWeekday,
+      intervalWeeks: scheduleInterval,
+      startMin: sMin,
+      endMin: eMin,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    insertEventToDb(newEvent);
+    Alert.alert(
+      'Sukses',
+      `Jadwal ${newEvent.title} berhasil disimpan ke kalender!`,
+      [{ text: 'OK', onPress: () => router.replace('/(tabs)/calendar') }]
+    );
+  };
+
+  const handleSaveExam = () => {
+    const course = availableCourses[examCourseIndex] ?? availableCourses[0];
+    const sMin = parseTimeToMinutes(examStartTime);
+    const eMin = parseTimeToMinutes(examEndTime);
+
+    if (!examTitle.trim()) {
+      Alert.alert('Perhatian', 'Nama agenda ujian wajib diisi!');
+      return;
+    }
+    if (eMin <= sMin) {
+      Alert.alert('Perhatian', 'Jam selesai harus lebih akhir dari jam mulai!');
+      return;
+    }
+
+    const newEvent: Event = {
+      id: `ev-exam-${Date.now()}`,
+      semesterId: course?.semesterId ?? 'sem-5',
+      courseId: course?.id,
+      kind: 'EXAM',
+      title: examTitle.trim(),
+      room: examRoom.trim() || undefined,
+      repeat: 'NONE',
+      intervalWeeks: 1,
+      date: examDate.trim(),
+      startMin: sMin,
+      endMin: eMin,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    insertEventToDb(newEvent);
+    Alert.alert(
+      'Sukses',
+      `Agenda ujian "${newEvent.title}" berhasil disimpan!`,
+      [{ text: 'OK', onPress: () => router.replace('/(tabs)/calendar') }]
     );
   };
 
@@ -287,9 +434,7 @@ export default function AddActionSheetScreen() {
                 styles.actionRowDefault,
                 pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
               ]}
-              onPress={() => {
-                Alert.alert('Info', 'Formulir Jadwal Kuliah berulang dapat diatur melalui menu Kalender.');
-              }}
+              onPress={() => setMode('FORM_SCHEDULE')}
               accessibilityLabel="Tambah jadwal kuliah"
             >
               <View style={styles.actionLeft}>
@@ -311,9 +456,7 @@ export default function AddActionSheetScreen() {
                 styles.actionRowDefault,
                 pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
               ]}
-              onPress={() => {
-                Alert.alert('Info', 'Fitur agenda ujian/praktikum khusus.');
-              }}
+              onPress={() => setMode('FORM_EXAM')}
               accessibilityLabel="Tambah agenda ujian atau praktikum"
             >
               <View style={styles.actionLeft}>
@@ -357,7 +500,372 @@ export default function AddActionSheetScreen() {
     );
   }
 
-  // 2. Tampilan Form Tugas Baru
+  // 2. Tampilan Form Jadwal Kuliah Berulang (dengan Deteksi Bentrok Realtime)
+  if (mode === 'FORM_SCHEDULE') {
+    const activeCourse = availableCourses[scheduleCourseIndex] ?? availableCourses[0];
+    return (
+      <SafeAreaView style={styles.formContainer}>
+        {/* Form Sub-Header Bar */}
+        <View style={styles.formHeader}>
+          <View style={styles.formHeaderLeft}>
+            <Pressable
+              style={styles.backButton}
+              onPress={() => setMode('SHEET')}
+              accessibilityLabel="Kembali ke pilihan"
+            >
+              <ArrowLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+            <Text style={styles.formHeaderTitle}>Jadwal Kuliah</Text>
+          </View>
+          <Pressable
+            style={styles.resetButton}
+            onPress={() => {
+              setScheduleStartTime('08:00');
+              setScheduleEndTime('09:40');
+              setScheduleRoom('');
+              setScheduleInterval(1);
+            }}
+            accessibilityLabel="Reset form"
+          >
+            <Text style={styles.resetButtonText}>Reset</Text>
+          </Pressable>
+        </View>
+
+        <ScrollView
+          contentContainerStyle={styles.formScroll}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Field 1: Mata Kuliah */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>
+              Mata Kuliah <Text style={styles.requiredStar}>*</Text>
+            </Text>
+            <Pressable
+              style={styles.courseSelector}
+              onPress={() => {
+                setScheduleCourseIndex((prev) => (prev + 1) % availableCourses.length);
+              }}
+            >
+              <View style={styles.courseSelectorLeft}>
+                <View
+                  style={[
+                    styles.courseDot,
+                    {
+                      backgroundColor:
+                        THEME.colors.course[
+                          (activeCourse?.colorKey as keyof typeof THEME.colors.course) ??
+                            'periwinkle'
+                        ] ?? THEME.colors.primary,
+                    },
+                  ]}
+                />
+                <Text style={styles.courseSelectorText} numberOfLines={1}>
+                  {activeCourse?.code} - {activeCourse?.name}
+                </Text>
+              </View>
+              <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+
+          {/* Field 2: Hari */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>
+              Hari Kuliah <Text style={styles.requiredStar}>*</Text>
+            </Text>
+            <View style={styles.weekdayRow}>
+              {WEEKDAYS.map((w) => {
+                const isActive = scheduleWeekday === w.day;
+                return (
+                  <Pressable
+                    key={w.day}
+                    style={[styles.weekdayChip, isActive && styles.weekdayChipActive]}
+                    onPress={() => setScheduleWeekday(w.day)}
+                  >
+                    <Text
+                      style={[
+                        styles.weekdayChipText,
+                        isActive && styles.weekdayChipTextActive,
+                      ]}
+                    >
+                      {w.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Field 3: Waktu Mulai & Waktu Selesai */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>
+              Waktu Perkuliahan <Text style={styles.requiredStar}>*</Text>
+            </Text>
+            <View style={styles.timeInputsRow}>
+              <View style={styles.timeInputCol}>
+                <Text style={styles.pickerMiniLabel}>Mulai (HH:mm)</Text>
+                <TextInput
+                  style={styles.timeInput}
+                  value={scheduleStartTime}
+                  onChangeText={setScheduleStartTime}
+                  placeholder="08:00"
+                  placeholderTextColor="#888"
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={5}
+                />
+              </View>
+              <View style={styles.timeInputCol}>
+                <Text style={styles.pickerMiniLabel}>Selesai (HH:mm)</Text>
+                <TextInput
+                  style={styles.timeInput}
+                  value={scheduleEndTime}
+                  onChangeText={setScheduleEndTime}
+                  placeholder="09:40"
+                  placeholderTextColor="#888"
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={5}
+                />
+              </View>
+            </View>
+          </View>
+
+          {/* Realtime Conflict Warning Box */}
+          {conflictSchedule && (
+            <View style={styles.conflictWarningBox}>
+              <AlertTriangle size={20} color={THEME.colors.coral} strokeWidth={2.5} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.conflictWarningTitle}>Bentrok Terdeteksi!</Text>
+                <Text style={styles.conflictWarningDesc}>
+                  Jadwal bertabrakan dengan{' '}
+                  <Text style={{ fontWeight: '700' }}>{conflictSchedule.title}</Text> (
+                  {formatMinutesToTime(conflictSchedule.startMin)} -{' '}
+                  {formatMinutesToTime(conflictSchedule.endMin)}
+                  {conflictSchedule.room ? ` di ${conflictSchedule.room}` : ''}).
+                </Text>
+              </View>
+            </View>
+          )}
+
+          {/* Field 4: Ruangan */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>Ruang Kuliah</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder={activeCourse?.className || 'Contoh: Lab Komputer 3, Gedung C'}
+              placeholderTextColor="#888"
+              value={scheduleRoom}
+              onChangeText={setScheduleRoom}
+            />
+          </View>
+
+          {/* Field 5: Frekuensi / Interval */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>Frekuensi Pertemuan</Text>
+            <View style={styles.intervalSegment}>
+              <Pressable
+                style={[
+                  styles.intervalBtn,
+                  scheduleInterval === 1 && styles.intervalBtnActive,
+                ]}
+                onPress={() => setScheduleInterval(1)}
+              >
+                <Text
+                  style={[
+                    styles.intervalBtnText,
+                    scheduleInterval === 1 && styles.intervalBtnTextActive,
+                  ]}
+                >
+                  Tiap Minggu
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[
+                  styles.intervalBtn,
+                  scheduleInterval === 2 && styles.intervalBtnActive,
+                ]}
+                onPress={() => setScheduleInterval(2)}
+              >
+                <Text
+                  style={[
+                    styles.intervalBtnText,
+                    scheduleInterval === 2 && styles.intervalBtnTextActive,
+                  ]}
+                >
+                  2 Minggu Sekali
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+
+          {/* Save Button */}
+          <Pressable
+            style={styles.saveButton}
+            onPress={handleSaveSchedule}
+            accessibilityLabel="Simpan Jadwal Kuliah"
+          >
+            <Save size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Text style={styles.saveButtonText}>Simpan Jadwal</Text>
+          </Pressable>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // 3. Tampilan Form Ujian / Praktikum Khusus
+  if (mode === 'FORM_EXAM') {
+    const activeCourse = availableCourses[examCourseIndex] ?? availableCourses[0];
+    return (
+      <SafeAreaView style={styles.formContainer}>
+        {/* Form Sub-Header Bar */}
+        <View style={styles.formHeader}>
+          <View style={styles.formHeaderLeft}>
+            <Pressable
+              style={styles.backButton}
+              onPress={() => setMode('SHEET')}
+              accessibilityLabel="Kembali ke pilihan"
+            >
+              <ArrowLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+            <Text style={styles.formHeaderTitle}>Ujian / Praktikum</Text>
+          </View>
+          <Pressable
+            style={styles.resetButton}
+            onPress={() => {
+              setExamTitle('Ujian Tengah Semester');
+              setExamDate('2026-11-25');
+              setExamStartTime('08:00');
+              setExamEndTime('10:00');
+              setExamRoom('Gedung B 1.01');
+            }}
+            accessibilityLabel="Reset form"
+          >
+            <Text style={styles.resetButtonText}>Reset</Text>
+          </Pressable>
+        </View>
+
+        <ScrollView
+          contentContainerStyle={styles.formScroll}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Field 1: Mata Kuliah */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>
+              Mata Kuliah <Text style={styles.requiredStar}>*</Text>
+            </Text>
+            <Pressable
+              style={styles.courseSelector}
+              onPress={() => {
+                setExamCourseIndex((prev) => (prev + 1) % availableCourses.length);
+              }}
+            >
+              <View style={styles.courseSelectorLeft}>
+                <View
+                  style={[
+                    styles.courseDot,
+                    {
+                      backgroundColor:
+                        THEME.colors.course[
+                          (activeCourse?.colorKey as keyof typeof THEME.colors.course) ??
+                            'periwinkle'
+                        ] ?? THEME.colors.primary,
+                    },
+                  ]}
+                />
+                <Text style={styles.courseSelectorText} numberOfLines={1}>
+                  {activeCourse?.code} - {activeCourse?.name}
+                </Text>
+              </View>
+              <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+
+          {/* Field 2: Nama Agenda Ujian */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>
+              Nama Agenda Ujian / Praktikum <Text style={styles.requiredStar}>*</Text>
+            </Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="Contoh: UTS Rekayasa Perangkat Lunak"
+              placeholderTextColor="#888"
+              value={examTitle}
+              onChangeText={setExamTitle}
+            />
+          </View>
+
+          {/* Field 3: Tanggal Ujian */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>
+              Tanggal Ujian (YYYY-MM-DD) <Text style={styles.requiredStar}>*</Text>
+            </Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="2026-11-25"
+              placeholderTextColor="#888"
+              value={examDate}
+              onChangeText={setExamDate}
+            />
+          </View>
+
+          {/* Field 4: Waktu Mulai & Waktu Selesai */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>
+              Waktu Pelaksanaan <Text style={styles.requiredStar}>*</Text>
+            </Text>
+            <View style={styles.timeInputsRow}>
+              <View style={styles.timeInputCol}>
+                <Text style={styles.pickerMiniLabel}>Mulai (HH:mm)</Text>
+                <TextInput
+                  style={styles.timeInput}
+                  value={examStartTime}
+                  onChangeText={setExamStartTime}
+                  placeholder="08:00"
+                  placeholderTextColor="#888"
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={5}
+                />
+              </View>
+              <View style={styles.timeInputCol}>
+                <Text style={styles.pickerMiniLabel}>Selesai (HH:mm)</Text>
+                <TextInput
+                  style={styles.timeInput}
+                  value={examEndTime}
+                  onChangeText={setExamEndTime}
+                  placeholder="10:00"
+                  placeholderTextColor="#888"
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={5}
+                />
+              </View>
+            </View>
+          </View>
+
+          {/* Field 5: Ruangan */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>Ruang / Lokasi Ujian</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="Contoh: Ruang Ujian 2.04"
+              placeholderTextColor="#888"
+              value={examRoom}
+              onChangeText={setExamRoom}
+            />
+          </View>
+
+          {/* Save Button */}
+          <Pressable
+            style={styles.saveButton}
+            onPress={handleSaveExam}
+            accessibilityLabel="Simpan Agenda Ujian"
+          >
+            <Save size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Text style={styles.saveButtonText}>Simpan Agenda Ujian</Text>
+          </Pressable>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // 4. Tampilan Form Tugas Baru
   return (
     <SafeAreaView style={styles.formContainer}>
       {/* Form Sub-Header Bar */}
@@ -428,7 +936,7 @@ export default function AddActionSheetScreen() {
           <Pressable
             style={styles.courseSelector}
             onPress={() => {
-              setSelectedCourseIndex((prev) => (prev + 1) % MOCK_COURSES.length);
+              setSelectedCourseIndex((prev) => (prev + 1) % availableCourses.length);
             }}
           >
             <View style={styles.courseSelectorLeft}>

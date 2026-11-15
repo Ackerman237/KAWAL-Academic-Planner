@@ -146,6 +146,55 @@ export function formatMinutesToTime(min: number): string {
 }
 
 /**
+ * Parsing string jam HH:MM ke menit-dalam-hari (0 - 1439).
+ */
+export function parseTimeToMinutes(timeStr: string): number {
+  const parts = timeStr.split(':');
+  const h = parseInt(parts[0] ?? '0', 10);
+  const m = parseInt(parts[1] ?? '0', 10);
+  return (isNaN(h) ? 0 : h) * 60 + (isNaN(m) ? 0 : m);
+}
+
+/**
+ * Menyimpan event/jadwal baru ke dalam database SQLite.
+ */
+export function insertEventToDb(event: Event): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(
+      `INSERT INTO events (id, semester_id, course_id, kind, title, room, notes, repeat, weekday, interval_weeks, date, valid_from, valid_until, start_min, end_min, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      [
+        event.id,
+        event.semesterId,
+        event.courseId ?? null,
+        event.kind,
+        event.title,
+        event.room ?? null,
+        event.notes ?? null,
+        event.repeat,
+        event.weekday ?? null,
+        event.intervalWeeks,
+        event.date ?? null,
+        event.validFrom ?? null,
+        event.validUntil ?? null,
+        event.startMin,
+        event.endMin,
+        event.createdAt,
+        event.updatedAt,
+      ]
+    );
+  } catch (err) {
+    console.error('Failed to insert event to SQLite:', err);
+  }
+}
+
+/**
  * Format string YYYY-MM-DD ke 'Bulan YYYY'
  */
 export function formatMonthYear(isoDate: string): string {
