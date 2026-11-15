@@ -36,6 +36,12 @@ import {
   restoreBackupFromJson,
   getLastBackupMetadata,
 } from '../../data/repositories/backupRepo.ts';
+import {
+  getDriveAccountInfo,
+  connectGoogleDrive,
+  disconnectGoogleDrive,
+  uploadBackupToDrive,
+} from '../../services/driveService.ts';
 import { styles } from './backup.styles.ts';
 
 type BackupStatus = 'idle' | 'syncing' | 'success';
@@ -45,6 +51,7 @@ export default function BackupScreen() {
 
   const { capabilities } = useDeviceTier();
 
+  const [driveAccount, setDriveAccount] = useState(() => getDriveAccountInfo());
   const [backupStatus, setBackupStatus] = useState<BackupStatus>('idle');
   const [encryptionEnabled, setEncryptionEnabled] = useState<boolean>(true);
   const [passwordValue, setPasswordValue] = useState<string>('••••••••••••');
@@ -148,17 +155,65 @@ export default function BackupScreen() {
     });
   };
 
-  const handleBackupNow = () => {
+  const handleToggleAccount = () => {
+    if (driveAccount.isConnected) {
+      Alert.alert(
+        'Putuskan Google Drive?',
+        `Akun ${driveAccount.email} akan diputus dari sinkronisasi cadangan otomatis.`,
+        [
+          { text: 'Batal', style: 'cancel' },
+          {
+            text: 'Putuskan',
+            style: 'destructive',
+            onPress: async () => {
+              await disconnectGoogleDrive();
+              setDriveAccount(getDriveAccountInfo());
+            },
+          },
+        ]
+      );
+    } else {
+      Alert.alert(
+        'Hubungkan Google Drive',
+        'Aplikasi akan meminta izin menyimpan cadangan terenkripsi ke folder Google Drive pribadi.',
+        [
+          { text: 'Batal', style: 'cancel' },
+          {
+            text: 'Hubungkan Akun',
+            onPress: async () => {
+              const res = await connectGoogleDrive();
+              setDriveAccount(res);
+              Alert.alert('Terhubung', `Berhasil menghubungkan akun ${res.email}`);
+            },
+          },
+        ]
+      );
+    }
+  };
+
+  const handleBackupNow = async () => {
     if (backupStatus !== 'idle') return;
+    if (!driveAccount.isConnected) {
+      Alert.alert(
+        'Akun Belum Terhubung',
+        'Silakan hubungkan akun Google Drive terlebih dahulu untuk menyimpan cadangan ke cloud.',
+        [
+          { text: 'Batal', style: 'cancel' },
+          { text: 'Hubungkan', onPress: handleToggleAccount },
+        ]
+      );
+      return;
+    }
 
     setBackupStatus('syncing');
     try {
-      const { summary } = exportBackupToJson();
+      const { rawJson, summary } = exportBackupToJson();
+      const driveRes = await uploadBackupToDrive(rawJson);
       setLastBackupMeta(getLastBackupMetadata());
       setBackupStatus('success');
       Alert.alert(
-        'Cadangan Berhasil Dibuat',
-        `Data tersimpan: ${summary.courseCount} mata kuliah, ${summary.taskCount} tugas, dan ${summary.eventCount} jadwal (${(summary.sizeBytes / 1024).toFixed(1)} KB).`,
+        'Cadangan Berhasil Diunggah ke Drive',
+        `Data tersimpan: ${summary.courseCount} mata kuliah, ${summary.taskCount} tugas, dan ${summary.eventCount} jadwal (${(summary.sizeBytes / 1024).toFixed(1)} KB) di folder cadangan Google Drive (total ${driveRes.totalBackups} versi tersimpan).`,
         [{ text: 'OK' }]
       );
       setTimeout(() => {
@@ -166,7 +221,7 @@ export default function BackupScreen() {
       }, 3000);
     } catch (err: any) {
       setBackupStatus('idle');
-      Alert.alert('Gagal Mencadangkan', err?.message || 'Terjadi kesalahan saat mengekspor data.');
+      Alert.alert('Gagal Mencadangkan', err?.message || 'Terjadi kesalahan saat mengunggah cadangan ke Google Drive.');
     }
   };
 
@@ -251,10 +306,26 @@ export default function BackupScreen() {
             </View>
 
             {/* Email Line */}
-            <View style={styles.emailBadge}>
+            <Pressable
+              style={[
+                styles.emailBadge,
+                !driveAccount.isConnected && { backgroundColor: THEME.colors.primary },
+              ]}
+              onPress={handleToggleAccount}
+              accessibilityRole="button"
+              accessibilityLabel={
+                driveAccount.isConnected
+                  ? `Akun Google Drive terhubung ${driveAccount.email}, tekan untuk opsi akun`
+                  : 'Hubungkan akun Google Drive'
+              }
+            >
               <Mail size={16} color={THEME.colors.ink} strokeWidth={2} />
-              <Text style={styles.emailText}>Terhubung: raditya.pratama@gmail.com</Text>
-            </View>
+              <Text style={styles.emailText}>
+                {driveAccount.isConnected
+                  ? `Terhubung: ${driveAccount.email}`
+                  : '+ Hubungkan Google Drive'}
+              </Text>
+            </Pressable>
 
             {/* Last Backup & Note */}
             <View style={styles.lastBackupBox}>
