@@ -1,0 +1,133 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  createBackupEnvelope,
+  validateBackupEnvelope,
+  CURRENT_SCHEMA_VERSION,
+  type BackupData,
+} from '../src/domain/backup.ts';
+import {
+  exportBackupToJson,
+  restoreBackupFromJson,
+  getLastBackupMetadata,
+} from '../src/data/repositories/backupRepo.ts';
+import { BRAND } from '../src/config/brand.ts';
+
+test('backup: createBackupEnvelope produces valid envelope with brand magic and schemaVersion', () => {
+  const dummyData: BackupData = {
+    semesters: [],
+    courses: [],
+    events: [],
+    eventExceptions: [],
+    tasks: [],
+    reminders: [],
+    prefs: {},
+  };
+
+  const envelope = createBackupEnvelope(dummyData, '0.1.0');
+  assert.equal(envelope.magic, BRAND.backupMagicHeader);
+  assert.equal(envelope.format, 1);
+  assert.equal(envelope.schemaVersion, CURRENT_SCHEMA_VERSION);
+  assert.equal(envelope.appVersion, '0.1.0');
+  assert.equal(envelope.encrypted, false);
+});
+
+test('backup: validateBackupEnvelope passes valid content and calculates summary', () => {
+  const sampleData: BackupData = {
+    semesters: [{ id: 's1', name: 'Sem 1', isActive: true, createdAt: 0, updatedAt: 0 }],
+    courses: [
+      {
+        id: 'c1',
+        semesterId: 's1',
+        name: 'Basis Data',
+        credits: 3,
+        colorKey: 'periwinkle',
+        sortOrder: 1,
+        createdAt: 0,
+        updatedAt: 0,
+      },
+    ],
+    events: [],
+    eventExceptions: [],
+    tasks: [
+      {
+        id: 't1',
+        semesterId: 's1',
+        title: 'Tugas 1',
+        type: 'ASSIGNMENT',
+        dueAt: 1794960000000,
+        dueHasTime: true,
+        priority: 1,
+        status: 'TODO',
+        createdAt: 0,
+        updatedAt: 0,
+      },
+    ],
+    reminders: [],
+    prefs: {},
+  };
+
+  const envelope = createBackupEnvelope(sampleData);
+  const jsonStr = JSON.stringify(envelope);
+
+  const res = validateBackupEnvelope(jsonStr);
+  assert.equal(res.isValid, true);
+  if (res.isValid) {
+    assert.equal(res.summary.semesterCount, 1);
+    assert.equal(res.summary.courseCount, 1);
+    assert.equal(res.summary.taskCount, 1);
+    assert.ok(res.summary.sizeBytes > 0);
+  }
+});
+
+test('backup: validateBackupEnvelope rejects invalid magic, malformed JSON, and newer schemaVersion', () => {
+  // 1. Malformed JSON
+  const invalidJson = validateBackupEnvelope('bukan json valid');
+  assert.equal(invalidJson.isValid, false);
+  if (!invalidJson.isValid) {
+    assert.ok(invalidJson.error.includes('bukan JSON yang valid'));
+  }
+
+  // 2. Magic salah
+  const wrongMagic = validateBackupEnvelope(
+    JSON.stringify({
+      magic: 'WRONG_MAGIC',
+      schemaVersion: 1,
+      data: { semesters: [], courses: [], events: [], tasks: [] },
+    })
+  );
+  assert.equal(wrongMagic.isValid, false);
+  if (!wrongMagic.isValid) {
+    assert.ok(wrongMagic.error.includes('Header berkas tidak dikenali'));
+  }
+
+  // 3. SchemaVersion lebih baru dari aplikasi (Master Plan §9.3)
+  const newerSchema = validateBackupEnvelope(
+    JSON.stringify({
+      magic: BRAND.backupMagicHeader,
+      schemaVersion: 999,
+      data: { semesters: [], courses: [], events: [], tasks: [] },
+    })
+  );
+  assert.equal(newerSchema.isValid, false);
+  if (!newerSchema.isValid) {
+    assert.ok(newerSchema.error.includes('lebih baru'));
+  }
+});
+
+test('backupRepo: exportBackupToJson and restoreBackupFromJson round-trip safely', () => {
+  const { rawJson, summary } = exportBackupToJson();
+  assert.ok(rawJson.length > 0);
+  assert.ok(summary.sizeBytes > 0);
+
+  const meta = getLastBackupMetadata();
+  assert.ok(meta.timestamp > 0);
+  assert.ok(meta.formattedSize.length > 0);
+
+  // Restore dari JSON hasil ekspor
+  const restoreRes = restoreBackupFromJson(rawJson);
+  assert.equal(restoreRes.success, true);
+  assert.ok(restoreRes.summary);
+  assert.equal(restoreRes.summary?.courseCount, summary.courseCount);
+  assert.equal(restoreRes.summary?.taskCount, summary.taskCount);
+});

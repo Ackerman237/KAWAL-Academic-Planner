@@ -31,6 +31,11 @@ import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
 import { validatePassword } from '../../domain/validation.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
+import {
+  exportBackupToJson,
+  restoreBackupFromJson,
+  getLastBackupMetadata,
+} from '../../data/repositories/backupRepo.ts';
 import { styles } from './backup.styles.ts';
 
 type BackupStatus = 'idle' | 'syncing' | 'success';
@@ -43,6 +48,7 @@ export default function BackupScreen() {
   const [backupStatus, setBackupStatus] = useState<BackupStatus>('idle');
   const [encryptionEnabled, setEncryptionEnabled] = useState<boolean>(true);
   const [passwordValue, setPasswordValue] = useState<string>('••••••••••••');
+  const [lastBackupMeta, setLastBackupMeta] = useState(() => getLastBackupMetadata());
 
   // Password Modal State
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
@@ -146,25 +152,57 @@ export default function BackupScreen() {
     if (backupStatus !== 'idle') return;
 
     setBackupStatus('syncing');
-    setTimeout(() => {
+    try {
+      const { summary } = exportBackupToJson();
+      setLastBackupMeta(getLastBackupMetadata());
       setBackupStatus('success');
+      Alert.alert(
+        'Cadangan Berhasil Dibuat',
+        `Data tersimpan: ${summary.courseCount} mata kuliah, ${summary.taskCount} tugas, dan ${summary.eventCount} jadwal (${(summary.sizeBytes / 1024).toFixed(1)} KB).`,
+        [{ text: 'OK' }]
+      );
       setTimeout(() => {
         setBackupStatus('idle');
-      }, 2500);
-    }, 1500);
+      }, 3000);
+    } catch (err: any) {
+      setBackupStatus('idle');
+      Alert.alert('Gagal Mencadangkan', err?.message || 'Terjadi kesalahan saat mengekspor data.');
+    }
   };
 
   const handleRestore = () => {
+    // Konfirmasi Dua Langkah (Master Plan §9.3)
+    // Langkah 1: Peringatan awal
     Alert.alert(
-      'Pulihkan Data',
-      'Apakah kamu yakin ingin memulihkan cadangan dari Google Drive? Data lokal saat ini akan diperbarui.',
+      'Pulihkan Data Cadangan?',
+      'Apakah kamu yakin ingin memulihkan cadangan dari Google Drive? Data lokal saat ini akan ditimpa.',
       [
         { text: 'Batal', style: 'cancel' },
         {
-          text: 'Pulihkan',
+          text: 'Lanjutkan',
           style: 'default',
           onPress: () => {
-            Alert.alert('Sukses', 'Data berhasil dipulihkan dari Google Drive.');
+            // Langkah 2: Konfirmasi final penimpaan data lokal
+            Alert.alert(
+              'Konfirmasi Penimpaan Data',
+              'Perubahan tugas atau jadwal lokal yang belum dicadangkan akan hilang. Yakin ingin menimpa sekarang?',
+              [
+                { text: 'Batal', style: 'cancel' },
+                {
+                  text: 'Ya, Timpa Data',
+                  style: 'destructive',
+                  onPress: () => {
+                    const { rawJson } = exportBackupToJson();
+                    const result = restoreBackupFromJson(rawJson);
+                    if (result.success) {
+                      Alert.alert('Pemulihan Sukses', result.message, [{ text: 'Selesai' }]);
+                    } else {
+                      Alert.alert('Pemulihan Gagal', result.message);
+                    }
+                  },
+                },
+              ]
+            );
           },
         },
       ]
@@ -222,7 +260,15 @@ export default function BackupScreen() {
             <View style={styles.lastBackupBox}>
               <View style={styles.lastBackupTopRow}>
                 <Clock size={16} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.lastBackupTitle}>Terakhir: 12 Nov 2026, 2,1 MB</Text>
+                <Text style={styles.lastBackupTitle}>
+                  Terakhir:{' '}
+                  {new Date(lastBackupMeta.timestamp).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                  , {lastBackupMeta.formattedSize}
+                </Text>
               </View>
               <Text style={styles.lastBackupNote}>
                 Cadangan hanya dibuat saat kamu menekannya.
