@@ -1,0 +1,477 @@
+import React, { useState, useCallback } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  TextInput,
+  Alert,
+  BackHandler,
+  Platform,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
+import { useNavigation, usePreventRemove } from '@react-navigation/native';
+import {
+  ArrowLeft,
+  Calendar as CalendarIcon,
+  Clock,
+  Bell,
+  AlarmClock,
+  Save,
+  ChevronDown,
+} from 'lucide-react-native';
+import { THEME } from '../../../theme/tokens.ts';
+import { Checkbox } from '../../../components/ui/Checkbox.tsx';
+import type { Task, TaskPriority, Course, Reminder } from '../../../domain/types.ts';
+import { insertTaskToDb } from '../../../data/repositories/tasksRepo.ts';
+import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
+import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
+import { isTaskFormDirty } from '../../../domain/validation.ts';
+import { styles } from '../add.styles.ts';
+
+interface TaskFormViewProps {
+  availableCourses: Course[];
+  onBack: () => void;
+  onSaved: () => void;
+}
+
+export function TaskFormView({
+  availableCourses,
+  onBack,
+  onSaved,
+}: TaskFormViewProps) {
+  const navigation = useNavigation();
+
+  // Form State
+  const [title, setTitle] = useState('');
+  const [selectedCourseIndex, setSelectedCourseIndex] = useState(0);
+  const [allDay, setAllDay] = useState(false);
+  const [priority, setPriority] = useState<TaskPriority>(1); // Sedang
+  const [notes, setNotes] = useState('');
+  const [reminderType, setReminderType] = useState<'notif' | 'alarm'>('notif');
+  const [reminderTiming, setReminderTiming] = useState<'1hari' | '3jam' | '30menit'>('3jam');
+  const [isSaved, setIsSaved] = useState(false);
+
+  const selectedCourse = availableCourses[selectedCourseIndex] ?? availableCourses[0]!;
+
+  const isDirty = !isSaved && isTaskFormDirty({
+    title,
+    notes,
+    selectedCourseIndex,
+    priority,
+    allDay,
+  });
+
+  // Pencegahan navigasi rute keluar jika form dirty
+  usePreventRemove(isDirty, ({ data }) => {
+    Alert.alert(
+      'Batalkan perubahan tugas ini?',
+      'Data yang kamu isi belum disimpan.',
+      [
+        { text: 'Lanjut mengisi', style: 'cancel' },
+        {
+          text: 'Batalkan',
+          style: 'destructive',
+          onPress: () => {
+            navigation.dispatch(data.action);
+          },
+        },
+      ]
+    );
+  });
+
+  // Back button handler saat di dalam form tugas
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return;
+
+      const onBackPress = () => {
+        if (isDirty) {
+          Alert.alert(
+            'Batalkan perubahan tugas ini?',
+            'Data yang kamu isi belum disimpan.',
+            [
+              { text: 'Lanjut mengisi', style: 'cancel' },
+              {
+                text: 'Batalkan',
+                style: 'destructive',
+                onPress: () => {
+                  handleReset();
+                  onBack();
+                },
+              },
+            ]
+          );
+        } else {
+          onBack();
+        }
+        return true;
+      };
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [isDirty, onBack])
+  );
+
+  const handleReset = () => {
+    setTitle('');
+    setAllDay(false);
+    setPriority(1);
+    setNotes('');
+  };
+
+  const handleSaveTask = () => {
+    if (!title.trim()) {
+      Alert.alert('Perhatian', 'Judul tugas wajib diisi!');
+      return;
+    }
+
+    const newTask: Task = {
+      id: `task-${Date.now()}`,
+      semesterId: selectedCourse.semesterId,
+      courseId: selectedCourse.id,
+      title: title.trim(),
+      notes: notes.trim() || undefined,
+      type: 'ASSIGNMENT',
+      dueAt: Date.now() + 86400000 * 2,
+      dueHasTime: !allDay,
+      priority,
+      status: 'TODO',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    insertTaskToDb(newTask);
+
+    // Pengingat tugas terjadwal
+    const offsetMin = reminderTiming === '1hari' ? 1440 : reminderTiming === '3jam' ? 180 : 30;
+    const newReminder: Reminder = {
+      id: `rem-${newTask.id}`,
+      targetType: 'TASK',
+      taskId: newTask.id,
+      title: newTask.title,
+      channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
+      offsetMin,
+      isEnabled: true,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    insertReminderToDb(newReminder);
+    reconcileAlarmQueue();
+
+    setIsSaved(true);
+
+    Alert.alert(
+      'Sukses',
+      `Tugas "${title.trim()}" untuk ${selectedCourse.name} berhasil disimpan!`,
+      [{ text: 'OK', onPress: onSaved }]
+    );
+  };
+
+  return (
+    <SafeAreaView style={styles.formContainer}>
+      {/* Form Sub-Header Bar */}
+      <View style={styles.formHeader}>
+        <View style={styles.formHeaderLeft}>
+          <Pressable
+            style={styles.backButton}
+            onPress={() => {
+              if (isDirty) {
+                Alert.alert(
+                  'Batalkan perubahan tugas ini?',
+                  'Data yang kamu isi belum disimpan.',
+                  [
+                    { text: 'Lanjut mengisi', style: 'cancel' },
+                    {
+                      text: 'Batalkan',
+                      style: 'destructive',
+                      onPress: () => {
+                        handleReset();
+                        onBack();
+                      },
+                    },
+                  ]
+                );
+              } else {
+                onBack();
+              }
+            }}
+            accessibilityLabel="Kembali ke pilihan"
+          >
+            <ArrowLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+          <Text style={styles.formHeaderTitle}>Tugas baru</Text>
+        </View>
+        <Pressable
+          style={styles.resetButton}
+          onPress={handleReset}
+          accessibilityLabel="Reset form"
+        >
+          <Text style={styles.resetButtonText}>Reset</Text>
+        </Pressable>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={styles.formScroll}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Field 1: Judul Tugas */}
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>
+            Judul Tugas <Text style={styles.requiredStar}>*</Text>
+          </Text>
+          <TextInput
+            style={styles.textInput}
+            placeholder="Contoh: Laporan Praktikum Modul 5"
+            placeholderTextColor="#888"
+            value={title}
+            onChangeText={setTitle}
+          />
+        </View>
+
+        {/* Field 2: Mata Kuliah */}
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>
+            Mata Kuliah <Text style={styles.requiredStar}>*</Text>
+          </Text>
+          <Pressable
+            style={styles.courseSelector}
+            onPress={() => {
+              setSelectedCourseIndex((prev) => (prev + 1) % availableCourses.length);
+            }}
+          >
+            <View style={styles.courseSelectorLeft}>
+              <View
+                style={[
+                  styles.courseDot,
+                  {
+                    backgroundColor:
+                      THEME.colors.course[
+                        (selectedCourse.colorKey as keyof typeof THEME.colors.course) ??
+                          'periwinkle'
+                      ] ?? THEME.colors.periwinkle,
+                  },
+                ]}
+              />
+              <Text style={styles.courseSelectorText} numberOfLines={1}>
+                {selectedCourse.code} - {selectedCourse.name}
+              </Text>
+            </View>
+            <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+        </View>
+
+        {/* Field 3: Tenggat Waktu */}
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>
+            Tenggat Waktu <Text style={styles.requiredStar}>*</Text>
+          </Text>
+          <View style={styles.dateTimeRow}>
+            <Pressable style={styles.pickerButton}>
+              <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
+              <View style={styles.pickerTextGroup}>
+                <Text style={styles.pickerMiniLabel}>Tanggal</Text>
+                <Text style={styles.pickerValueText}>Jumat, 20 Nov</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              style={[styles.pickerButton, allDay && styles.pickerDisabled]}
+              disabled={allDay}
+            >
+              <Clock
+                size={18}
+                color={allDay ? '#888' : THEME.colors.ink}
+                strokeWidth={2}
+              />
+              <View style={styles.pickerTextGroup}>
+                <Text style={styles.pickerMiniLabel}>Pukul</Text>
+                <Text
+                  style={[
+                    styles.pickerValueText,
+                    allDay && { color: '#888' },
+                  ]}
+                >
+                  {allDay ? '-- : --' : '23:59 WIB'}
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+
+          <View style={styles.allDayRow}>
+            <Checkbox checked={allDay} onToggle={() => setAllDay(!allDay)} />
+            <Text style={styles.allDayText}>Tanpa jam spesifik (Sepanjang hari)</Text>
+          </View>
+        </View>
+
+        {/* Field 4: Prioritas */}
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>Tingkat Prioritas</Text>
+          <View style={styles.priorityGrid}>
+            <Pressable
+              style={[
+                styles.priorityBtn,
+                priority === 0 && styles.priorityBtnActiveRendah,
+              ]}
+              onPress={() => setPriority(0)}
+            >
+              <Text
+                style={[
+                  styles.priorityBtnText,
+                  priority === 0 && styles.priorityBtnTextActive,
+                ]}
+              >
+                Rendah
+              </Text>
+            </Pressable>
+            <Pressable
+              style={[
+                styles.priorityBtn,
+                priority === 1 && styles.priorityBtnActiveSedang,
+              ]}
+              onPress={() => setPriority(1)}
+            >
+              <Text
+                style={[
+                  styles.priorityBtnText,
+                  priority === 1 && styles.priorityBtnTextActive,
+                ]}
+              >
+                Sedang
+              </Text>
+            </Pressable>
+            <Pressable
+              style={[
+                styles.priorityBtn,
+                priority === 2 && styles.priorityBtnActiveTinggi,
+              ]}
+              onPress={() => setPriority(2)}
+            >
+              <Text
+                style={[
+                  styles.priorityBtnText,
+                  priority === 2 && styles.priorityBtnTextActive,
+                ]}
+              >
+                Tinggi
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Field 5: Catatan Tambahan */}
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>Catatan Tambahan</Text>
+          <TextInput
+            style={styles.textAreaInput}
+            placeholder="Tuliskan instruksi tugas atau tautan materi..."
+            placeholderTextColor="#888"
+            multiline
+            numberOfLines={3}
+            value={notes}
+            onChangeText={setNotes}
+          />
+        </View>
+
+        {/* Section: Pengingat & Alarm */}
+        <View style={styles.reminderBox}>
+          <View style={styles.reminderHeader}>
+            <View style={styles.reminderTitleRow}>
+              {reminderType === 'alarm' ? (
+                <AlarmClock size={18} color={THEME.colors.coral} strokeWidth={2.5} />
+              ) : (
+                <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+              )}
+              <Text style={styles.reminderTitle}>Pengingat Mandiri</Text>
+            </View>
+
+            <View style={styles.typeToggleSegment}>
+              <Pressable
+                style={[
+                  styles.typeToggleBtn,
+                  reminderType === 'notif' && styles.typeToggleBtnActive,
+                ]}
+                onPress={() => setReminderType('notif')}
+              >
+                <Text style={styles.typeToggleText}>Notif</Text>
+              </Pressable>
+              <Pressable
+                style={[
+                  styles.typeToggleBtn,
+                  reminderType === 'alarm' && styles.typeToggleBtnActive,
+                ]}
+                onPress={() => setReminderType('alarm')}
+              >
+                <Text style={styles.typeToggleText}>Alarm</Text>
+              </Pressable>
+            </View>
+          </View>
+
+          <View style={styles.chipsRow}>
+            <Pressable
+              style={[
+                styles.timingChip,
+                reminderTiming === '1hari' && styles.timingChipActive,
+              ]}
+              onPress={() => setReminderTiming('1hari')}
+            >
+              <Text
+                style={[
+                  styles.timingChipText,
+                  reminderTiming === '1hari' && styles.timingChipTextActive,
+                ]}
+              >
+                1 hari sebelum
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={[
+                styles.timingChip,
+                reminderTiming === '3jam' && styles.timingChipActive,
+              ]}
+              onPress={() => setReminderTiming('3jam')}
+            >
+              <Text
+                style={[
+                  styles.timingChipText,
+                  reminderTiming === '3jam' && styles.timingChipTextActive,
+                ]}
+              >
+                3 jam sebelum
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={[
+                styles.timingChip,
+                reminderTiming === '30menit' && styles.timingChipActive,
+              ]}
+              onPress={() => setReminderTiming('30menit')}
+            >
+              <Text
+                style={[
+                  styles.timingChipText,
+                  reminderTiming === '30menit' && styles.timingChipTextActive,
+                ]}
+              >
+                30 menit sebelum
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Save Button */}
+        <Pressable
+          style={styles.saveButton}
+          onPress={handleSaveTask}
+          accessibilityLabel="Simpan Tugas"
+        >
+          <Save size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          <Text style={styles.saveButtonText}>Simpan Tugas</Text>
+        </Pressable>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
