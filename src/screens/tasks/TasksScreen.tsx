@@ -1,11 +1,13 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 import {
   Search,
   SlidersHorizontal,
@@ -25,10 +27,10 @@ import {
   type TasksTab,
 } from '../../data/repositories/tasksRepo.ts';
 import {
-  MOCK_COURSES,
   MOCK_NOW_TIME,
   MOCK_SEMESTER,
 } from '../../data/mockData.ts';
+import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { styles } from './tasks.styles.ts';
 
 function PriorityIndicator({ priority }: { priority: TaskPriority }) {
@@ -62,6 +64,13 @@ export default function TasksScreen() {
   const [hideCompleted, setHideCompleted] = useState<boolean>(false);
   const [tasks, setTasks] = useState<Task[]>(() => getTasksFromDb());
 
+  // Sinkronisasi data tugas dari SQLite saat layar difokuskan
+  useFocusEffect(
+    useCallback(() => {
+      setTasks(getTasksFromDb());
+    }, [])
+  );
+
   // Toggle status selesai tugas
   const toggleTaskStatus = (taskId: string) => {
     setTasks((prev) =>
@@ -84,7 +93,7 @@ export default function TasksScreen() {
   const viewData = useMemo(() => {
     return buildTasksViewData({
       allTasks: tasks,
-      allCourses: MOCK_COURSES,
+      allCourses: getCoursesFromDb(),
       semesterId: MOCK_SEMESTER.id,
       nowTime: MOCK_NOW_TIME,
     });
@@ -146,13 +155,37 @@ export default function TasksScreen() {
         {isOverdue && (
           <View style={styles.quickActionsRow}>
             <Pressable
-              style={styles.rescheduleButton}
+              style={({ pressed }) => [
+                styles.rescheduleButton,
+                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              ]}
+              onPress={() => {
+                Alert.alert(
+                  'Jadwal Ulang Tugas',
+                  `Perpanjang batas waktu tugas "${task.title}"?`,
+                  [
+                    { text: 'Batal', style: 'cancel' },
+                    {
+                      text: '+1 Hari',
+                      onPress: () => {
+                        const newDue = task.dueAt + 86_400_000;
+                        setTasks((prev) =>
+                          prev.map((t) => (t.id === task.id ? { ...t, dueAt: newDue } : t))
+                        );
+                      },
+                    },
+                  ]
+                );
+              }}
               accessibilityLabel="Jadwal ulang tugas"
             >
               <Text style={styles.rescheduleButtonText}>Jadwal ulang</Text>
             </Pressable>
             <Pressable
-              style={styles.completeQuickButton}
+              style={({ pressed }) => [
+                styles.completeQuickButton,
+                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              ]}
               onPress={() => toggleTaskStatus(task.id)}
               accessibilityLabel="Tandai tugas selesai"
             >
@@ -220,13 +253,19 @@ export default function TasksScreen() {
           </View>
           <View style={styles.headerActions}>
             <Pressable
-              style={styles.iconButton}
+              style={({ pressed }) => [
+                styles.iconButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
               accessibilityLabel="Cari tugas"
             >
               <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
             <Pressable
-              style={styles.iconButton}
+              style={({ pressed }) => [
+                styles.iconButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
               accessibilityLabel="Filter tugas"
             >
               <SlidersHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -238,9 +277,11 @@ export default function TasksScreen() {
         <View style={styles.tabsContainer}>
           <Pressable
             onPress={() => setActiveTab('ALL')}
-            style={[
+            style={({ pressed }) => [
               styles.tabButton,
               activeTab === 'ALL' && styles.tabButtonActive,
+              pressed &&
+                activeTab !== 'ALL' && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
           >
             <Text
@@ -254,9 +295,11 @@ export default function TasksScreen() {
           </Pressable>
           <Pressable
             onPress={() => setActiveTab('URGENT')}
-            style={[
+            style={({ pressed }) => [
               styles.tabButton,
               activeTab === 'URGENT' && styles.tabButtonActive,
+              pressed &&
+                activeTab !== 'URGENT' && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
           >
             <Text
@@ -270,9 +313,11 @@ export default function TasksScreen() {
           </Pressable>
           <Pressable
             onPress={() => setActiveTab('DONE')}
-            style={[
+            style={({ pressed }) => [
               styles.tabButton,
               activeTab === 'DONE' && styles.tabButtonActive,
+              pressed &&
+                activeTab !== 'DONE' && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
           >
             <Text
