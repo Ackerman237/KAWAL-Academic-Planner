@@ -13,9 +13,9 @@ export const semesters = sqliteTable('semesters', {
   archivedAt: integer('archived_at'),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
-}, (table) => [
-  uniqueIndex('ux_semesters_one_active').on(table.isActive),
-]);
+}, (table) => ({
+  uxSemestersOneActive: uniqueIndex('ux_semesters_one_active').on(table.isActive),
+}));
 
 /**
  * 2. Mata Kuliah (Courses)
@@ -35,9 +35,9 @@ export const courses = sqliteTable('courses', {
   deletedAt: integer('deleted_at'),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
-}, (table) => [
-  index('ix_courses_sem').on(table.semesterId, table.sortOrder),
-]);
+}, (table) => ({
+  ixCoursesSem: index('ix_courses_sem').on(table.semesterId, table.sortOrder),
+}));
 
 /**
  * 3. Events (Jadwal mingguan / kejadian sekali)
@@ -64,11 +64,11 @@ export const events = sqliteTable('events', {
   deletedAt: integer('deleted_at'),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
-}, (table) => [
-  index('ix_events_weekly').on(table.semesterId, table.weekday, table.startMin),
-  index('ix_events_oneoff').on(table.semesterId, table.date),
-  index('ix_events_course').on(table.courseId),
-]);
+}, (table) => ({
+  ixEventsWeekly: index('ix_events_weekly').on(table.semesterId, table.weekday, table.startMin),
+  ixEventsOneoff: index('ix_events_oneoff').on(table.semesterId, table.date),
+  ixEventsCourse: index('ix_events_course').on(table.courseId),
+}));
 
 /**
  * 4. Event Exceptions (Pengecualian jadwal mingguan: CANCELLED / MOVED)
@@ -86,10 +86,10 @@ export const eventExceptions = sqliteTable('event_exceptions', {
   newRoom: text('new_room'),
   note: text('note'),
   createdAt: integer('created_at').notNull(),
-}, (table) => [
-  uniqueIndex('ux_event_exceptions_event_date').on(table.eventId, table.date),
-  index('ix_exc_new_date').on(table.newDate),
-]);
+}, (table) => ({
+  uxEventDate: uniqueIndex('ux_event_exceptions_event_date').on(table.eventId, table.date),
+  ixExcNewDate: index('ix_exc_new_date').on(table.newDate),
+}));
 
 /**
  * 5. Tasks (Tugas & Tenggat Waktu)
@@ -112,11 +112,11 @@ export const tasks = sqliteTable('tasks', {
   deletedAt: integer('deleted_at'),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
-}, (table) => [
-  index('ix_tasks_open').on(table.semesterId, table.dueAt),
-  index('ix_tasks_done').on(table.semesterId, table.completedAt),
-  index('ix_tasks_course').on(table.courseId, table.dueAt),
-]);
+}, (table) => ({
+  ixTasksOpen: index('ix_tasks_open').on(table.semesterId, table.dueAt),
+  ixTasksDone: index('ix_tasks_done').on(table.semesterId, table.completedAt),
+  ixTasksCourse: index('ix_tasks_course').on(table.courseId, table.dueAt),
+}));
 
 /**
  * 6. Reminders (Aturan Pengingat Pengguna)
@@ -137,10 +137,10 @@ export const reminders = sqliteTable('reminders', {
   deletedAt: integer('deleted_at'),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
-}, (table) => [
-  index('ix_reminders_event').on(table.eventId),
-  index('ix_reminders_task').on(table.taskId),
-]);
+}, (table) => ({
+  ixRemindersEvent: index('ix_reminders_event').on(table.eventId),
+  ixRemindersTask: index('ix_reminders_task').on(table.taskId),
+}));
 
 /**
  * 7. Alarm Queue (Antrean Alarm Rolling Window - Jembatan ke Modul Native OS)
@@ -158,7 +158,7 @@ export const alarmQueue = sqliteTable('alarm_queue', {
   deepLink: text('deep_link'),
   registeredAt: integer('registered_at'),
   firedAt: integer('fired_at'),
-}, (table) => [
-  uniqueIndex('ux_alarmq_reminder_occ').on(table.reminderId, table.occurrenceKey),
-  index('ix_alarmq_fire').on(table.fireAt),
-]);
+}, (table) => ({
+  uxReminderOcc: uniqueIndex('ux_alarmq_reminder_occ').on(table.reminderId, table.occurrenceKey),
+  ixAlarmqFire: index('ix_alarmq_fire').on(table.fireAt),
+}));
