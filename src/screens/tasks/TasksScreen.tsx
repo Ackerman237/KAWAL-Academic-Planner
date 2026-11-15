@@ -1,0 +1,418 @@
+import React, { useState, useMemo } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  Search,
+  SlidersHorizontal,
+  AlertTriangle,
+  Clock,
+  Calendar as CalendarIcon,
+  CheckCircle,
+} from 'lucide-react-native';
+import { THEME } from '../../theme/tokens.ts';
+import { Checkbox } from '../../components/ui/Checkbox.tsx';
+import type { Task, TaskPriority } from '../../domain/types.ts';
+import {
+  buildTasksViewData,
+  type EnrichedTaskItem,
+  type TasksTab,
+} from '../../data/repositories/tasksRepo.ts';
+import {
+  MOCK_COURSES,
+  MOCK_TASKS,
+  MOCK_NOW_TIME,
+  MOCK_SEMESTER,
+} from '../../data/mockData.ts';
+import { styles } from './tasks.styles.ts';
+
+function PriorityIndicator({ priority }: { priority: TaskPriority }) {
+  const label = priority === 2 ? 'Tinggi' : priority === 1 ? 'Sedang' : 'Rendah';
+  return (
+    <View style={styles.priorityBadge}>
+      <Text style={styles.priorityText}>{label}</Text>
+      <View style={styles.priorityBarsContainer}>
+        <View style={[styles.bar, { height: 5 }, styles.barFilled]} />
+        <View
+          style={[
+            styles.bar,
+            { height: 8 },
+            priority >= 1 ? styles.barFilled : styles.barEmpty,
+          ]}
+        />
+        <View
+          style={[
+            styles.bar,
+            { height: 11 },
+            priority === 2 ? styles.barFilled : styles.barEmpty,
+          ]}
+        />
+      </View>
+    </View>
+  );
+}
+
+export default function TasksScreen() {
+  const [activeTab, setActiveTab] = useState<TasksTab>('ALL');
+  const [hideCompleted, setHideCompleted] = useState<boolean>(false);
+  const [tasks, setTasks] = useState<Task[]>(MOCK_TASKS);
+
+  // Toggle status selesai tugas
+  const toggleTaskStatus = (taskId: string) => {
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id === taskId) {
+          const isNowDone = t.status !== 'DONE';
+          return {
+            ...t,
+            status: isNowDone ? 'DONE' : 'TODO',
+            completedAt: isNowDone ? Date.now() : undefined,
+          };
+        }
+        return t;
+      })
+    );
+  };
+
+  // Hitung view data secara reaktif
+  const viewData = useMemo(() => {
+    return buildTasksViewData({
+      allTasks: tasks,
+      allCourses: MOCK_COURSES,
+      semesterId: MOCK_SEMESTER.id,
+      nowTime: MOCK_NOW_TIME,
+    });
+  }, [tasks]);
+
+  // Render kartu tugas aktif
+  const renderTaskCard = (task: EnrichedTaskItem, isOverdue: boolean = false) => {
+    const courseColor =
+      THEME.colors.course[
+        (task.courseColorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
+      ] ?? THEME.colors.periwinkle;
+
+    return (
+      <View key={task.id} style={styles.taskCard}>
+        <View style={styles.taskCardTopRow}>
+          <Checkbox
+            checked={false}
+            onToggle={() => toggleTaskStatus(task.id)}
+          />
+          <View style={styles.taskMainCol}>
+            {/* Meta row: Course & Priority */}
+            <View style={styles.taskMetaRow}>
+              <View
+                style={[
+                  styles.courseBadge,
+                  { backgroundColor: courseColor },
+                ]}
+              >
+                <Text numberOfLines={1} style={styles.courseBadgeText}>
+                  {task.courseName ?? 'Umum'}
+                </Text>
+              </View>
+              <PriorityIndicator priority={task.priority} />
+            </View>
+
+            {/* Title */}
+            <Text style={styles.taskTitle}>{task.title}</Text>
+
+            {/* Due date row */}
+            <View style={styles.dueRow}>
+              {isOverdue ? (
+                <>
+                  <Clock size={14} color={THEME.colors.coral} strokeWidth={2.5} />
+                  <Text style={styles.dueTextOverdue}>
+                    {task.formattedDue} ({task.overdueText})
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Clock size={14} color="#666" strokeWidth={2} />
+                  <Text style={styles.dueTextNormal}>{task.formattedDue}</Text>
+                </>
+              )}
+            </View>
+          </View>
+        </View>
+
+        {/* Quick action buttons untuk kartu Overdue */}
+        {isOverdue && (
+          <View style={styles.quickActionsRow}>
+            <Pressable
+              style={styles.rescheduleButton}
+              accessibilityLabel="Jadwal ulang tugas"
+            >
+              <Text style={styles.rescheduleButtonText}>Jadwal ulang</Text>
+            </Pressable>
+            <Pressable
+              style={styles.completeQuickButton}
+              onPress={() => toggleTaskStatus(task.id)}
+              accessibilityLabel="Tandai tugas selesai"
+            >
+              <Text style={styles.completeQuickButtonText}>Selesai</Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
+    );
+  };
+
+  // Render kartu tugas yang sudah selesai
+  const renderCompletedCard = (task: EnrichedTaskItem) => {
+    const courseColor =
+      THEME.colors.course[
+        (task.courseColorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
+      ] ?? THEME.colors.periwinkle;
+
+    return (
+      <View key={task.id} style={styles.taskCardCompleted}>
+        <View style={styles.taskCardTopRow}>
+          <Checkbox
+            checked={true}
+            onToggle={() => toggleTaskStatus(task.id)}
+          />
+          <View style={styles.taskMainCol}>
+            <View style={styles.taskMetaRow}>
+              <View
+                style={[
+                  styles.courseBadge,
+                  { backgroundColor: courseColor, opacity: 0.75 },
+                ]}
+              >
+                <Text numberOfLines={1} style={styles.courseBadgeText}>
+                  {task.courseName ?? 'Umum'}
+                </Text>
+              </View>
+              <View style={styles.donePill}>
+                <Text style={styles.donePillText}>SELESAI</Text>
+              </View>
+            </View>
+
+            <Text style={styles.taskTitleDone}>{task.title}</Text>
+          </View>
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* 1. Header */}
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <Text style={styles.headerTitle}>Daftar Tugas</Text>
+            <View style={styles.activeCountBadge}>
+              <Text style={styles.activeCountText}>
+                {viewData.totalActiveCount} Aktif
+              </Text>
+            </View>
+          </View>
+          <View style={styles.headerActions}>
+            <Pressable
+              style={styles.iconButton}
+              accessibilityLabel="Cari tugas"
+            >
+              <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+            <Pressable
+              style={styles.iconButton}
+              accessibilityLabel="Filter tugas"
+            >
+              <SlidersHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+        </View>
+
+        {/* 2. Segmented Control Tabs */}
+        <View style={styles.tabsContainer}>
+          <Pressable
+            onPress={() => setActiveTab('ALL')}
+            style={[
+              styles.tabButton,
+              activeTab === 'ALL' && styles.tabButtonActive,
+            ]}
+          >
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === 'ALL' && styles.tabTextActive,
+              ]}
+            >
+              Semua ({viewData.totalActiveCount})
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setActiveTab('URGENT')}
+            style={[
+              styles.tabButton,
+              activeTab === 'URGENT' && styles.tabButtonActive,
+            ]}
+          >
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === 'URGENT' && styles.tabTextActive,
+              ]}
+            >
+              Mendesak ({viewData.urgentCount})
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setActiveTab('DONE')}
+            style={[
+              styles.tabButton,
+              activeTab === 'DONE' && styles.tabButtonActive,
+            ]}
+          >
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === 'DONE' && styles.tabTextActive,
+              ]}
+            >
+              Selesai ({viewData.doneCount})
+            </Text>
+          </Pressable>
+        </View>
+
+        {/* 3. Tab: SEMUA */}
+        {activeTab === 'ALL' && (
+          <>
+            {/* Section A: Terlambat */}
+            {viewData.overdueTasks.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeaderRow}>
+                  <View style={styles.overdueHeaderBadge}>
+                    <AlertTriangle size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <Text style={styles.overdueHeaderText}>
+                      Terlambat ({viewData.overdueTasks.length})
+                    </Text>
+                  </View>
+                  <View style={styles.sectionDividerLine} />
+                </View>
+
+                <View style={styles.taskCardList}>
+                  {viewData.overdueTasks.map((t) => renderTaskCard(t, true))}
+                </View>
+              </View>
+            )}
+
+            {/* Section B: Minggu Ini */}
+            {viewData.thisWeekTasks.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeaderRow}>
+                  <Text style={styles.sectionHeaderTitle}>
+                    Minggu ini ({viewData.thisWeekTasks.length})
+                  </Text>
+                  <View style={styles.sectionDividerLine} />
+                </View>
+
+                <View style={styles.taskCardList}>
+                  {viewData.thisWeekTasks.map((t) => renderTaskCard(t, false))}
+                </View>
+              </View>
+            )}
+
+            {/* Section C: Nanti */}
+            {viewData.laterTasks.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeaderRow}>
+                  <Text style={styles.sectionHeaderTitle}>
+                    Nanti ({viewData.laterTasks.length})
+                  </Text>
+                  <View style={styles.sectionDividerLine} />
+                </View>
+
+                <View style={styles.taskCardList}>
+                  {viewData.laterTasks.map((t) => renderTaskCard(t, false))}
+                </View>
+              </View>
+            )}
+
+            {/* Section D: Telah Selesai */}
+            {viewData.doneTasks.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.completedHeaderRow}>
+                  <View style={styles.completedTitleGroup}>
+                    <Text style={styles.completedHeaderText}>
+                      Telah Selesai ({viewData.doneTasks.length})
+                    </Text>
+                    <CheckCircle size={16} color="#666" strokeWidth={2.5} />
+                  </View>
+                  <Pressable onPress={() => setHideCompleted((prev) => !prev)}>
+                    <Text style={styles.toggleHideText}>
+                      {hideCompleted ? 'Tampilkan' : 'Sembunyikan'}
+                    </Text>
+                  </Pressable>
+                </View>
+
+                {!hideCompleted && (
+                  <View style={styles.taskCardList}>
+                    {viewData.doneTasks.map((t) => renderCompletedCard(t))}
+                  </View>
+                )}
+              </View>
+            )}
+
+            {/* Empty state jika semua kosong */}
+            {viewData.totalActiveCount === 0 && viewData.doneCount === 0 && (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyTitle}>Semua tugas tuntas!</Text>
+                <Text style={styles.emptySubtitle}>
+                  Tidak ada tugas yang tertunda saat ini. Santai sejenak!
+                </Text>
+              </View>
+            )}
+          </>
+        )}
+
+        {/* 4. Tab: MENDESAK */}
+        {activeTab === 'URGENT' && (
+          <View style={styles.section}>
+            {viewData.urgentTasks.length > 0 ? (
+              <View style={styles.taskCardList}>
+                {viewData.urgentTasks.map((t) =>
+                  renderTaskCard(t, t.dueAt < MOCK_NOW_TIME)
+                )}
+              </View>
+            ) : (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyTitle}>Tidak ada tugas mendesak</Text>
+                <Text style={styles.emptySubtitle}>
+                  Semua tugas berada dalam jadwal aman dan terkendali.
+                </Text>
+              </View>
+            )}
+          </View>
+        )}
+
+        {/* 5. Tab: SELESAI */}
+        {activeTab === 'DONE' && (
+          <View style={styles.section}>
+            {viewData.doneTasks.length > 0 ? (
+              <View style={styles.taskCardList}>
+                {viewData.doneTasks.map((t) => renderCompletedCard(t))}
+              </View>
+            ) : (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyTitle}>Belum ada tugas selesai</Text>
+                <Text style={styles.emptySubtitle}>
+                  Tugas yang Anda tandai selesai akan tercatat di sini.
+                </Text>
+              </View>
+            )}
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

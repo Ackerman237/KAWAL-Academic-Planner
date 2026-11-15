@@ -32,7 +32,7 @@ export const MOCK_COURSES: Course[] = [
     lecturer: 'Ahmad Fauzi, M.T.',
     className: 'Lab Jaringan Lt. 2',
     credits: 3,
-    colorKey: 'lavender',
+    colorKey: 'lilac',
     sortOrder: 2,
     createdAt: 0,
     updatedAt: 0,
@@ -45,7 +45,7 @@ export const MOCK_COURSES: Course[] = [
     lecturer: 'Prof. Hendra Kusuma, Ph.D.',
     className: 'Ruang 302',
     credits: 3,
-    colorKey: 'mint',
+    colorKey: 'pink',
     sortOrder: 3,
     createdAt: 0,
     updatedAt: 0,
@@ -64,14 +64,14 @@ export const MOCK_COURSES: Course[] = [
     updatedAt: 0,
   },
   {
-    id: 'c-pbo',
+    id: 'c-pweb',
     semesterId: 'sem-5',
-    name: 'Pemrograman Berorientasi Objek',
+    name: 'Praktikum Pemrograman Web',
     code: 'IF2104',
     lecturer: 'Siti Nurhaliza, M.Cs.',
-    className: 'Gedung C 2.01',
+    className: 'Lab Web 1',
     credits: 3,
-    colorKey: 'rose',
+    colorKey: 'peach',
     sortOrder: 5,
     createdAt: 0,
     updatedAt: 0,
@@ -79,12 +79,12 @@ export const MOCK_COURSES: Course[] = [
   {
     id: 'c-basdat',
     semesterId: 'sem-5',
-    name: 'Basis Data Terdistribusi',
+    name: 'Basis Data',
     code: 'IF2108',
     lecturer: 'Budi Hartono, M.Kom.',
     className: 'Lab Basis Data',
     credits: 3,
-    colorKey: 'yellow',
+    colorKey: 'sky',
     sortOrder: 6,
     createdAt: 0,
     updatedAt: 0,
@@ -111,11 +111,11 @@ export const MOCK_EVENTS: Event[] = [
     updatedAt: 0,
   },
   {
-    id: 'evt-pbo-senin',
+    id: 'evt-pweb-senin',
     semesterId: 'sem-5',
-    courseId: 'c-pbo',
+    courseId: 'c-pweb',
     kind: 'LECTURE',
-    title: 'Pemrograman Berorientasi Objek',
+    title: 'Pemrograman Web',
     repeat: 'WEEKLY',
     weekday: 1, // Senin
     intervalWeeks: 1,
@@ -150,7 +150,7 @@ export const MOCK_EVENTS: Event[] = [
     semesterId: 'sem-5',
     courseId: 'c-basdat',
     kind: 'LECTURE',
-    title: 'Basis Data Terdistribusi',
+    title: 'Basis Data',
     repeat: 'WEEKLY',
     weekday: 2, // Selasa
     intervalWeeks: 1,
@@ -261,43 +261,106 @@ export const MOCK_EXCEPTIONS: EventException[] = [
   },
 ];
 
+// Asumsi waktu sistem: Senin, 16 November 2026 08:00 WIB (1794877200000 epoch ms)
+export const MOCK_NOW_TIME = 1794877200000;
+
 export const MOCK_TASKS: Task[] = [
+  // 1. Overdue (Terlambat)
   {
-    id: 'task-1',
+    id: 'task-overdue-1',
     semesterId: 'sem-5',
-    courseId: 'c-sda',
-    title: 'Tugas 3: Red-Black Tree Implementation',
-    type: 'ASSIGNMENT',
-    dueAt: 1794931200000, // Nov 16, 2026 23:59
+    courseId: 'c-pweb',
+    title: 'Laporan Praktikum Pemrograman Web: Modul 3',
+    type: 'REPORT',
+    dueAt: 1794796740000, // Minggu 15 Nov, 23:59 (Terlambat 1 hari)
     dueHasTime: true,
-    priority: 2,
+    priority: 2, // Tinggi
     status: 'TODO',
     createdAt: 0,
     updatedAt: 0,
   },
   {
-    id: 'task-2',
+    id: 'task-overdue-2',
     semesterId: 'sem-5',
     courseId: 'c-jarkom',
-    title: 'Laporan Praktikum: Subnetting & CIDR',
-    type: 'REPORT',
-    dueAt: 1795017600000, // Nov 17, 2026 23:59
+    title: 'Resume Paper Jaringan Komputer: Topologi Mesh',
+    type: 'ASSIGNMENT',
+    dueAt: 1794685200000, // Sabtu 14 Nov, 17:00 (Terlambat 2 hari)
     dueHasTime: true,
-    priority: 1,
+    priority: 1, // Sedang
+    status: 'TODO',
+    createdAt: 0,
+    updatedAt: 0,
+  },
+
+  // 2. Minggu ini
+  {
+    id: 'task-week-1',
+    semesterId: 'sem-5',
+    courseId: 'c-pweb',
+    title: 'Laporan praktikum modul 4 (REST API & Auth)',
+    type: 'REPORT',
+    dueAt: 1794969540000, // Selasa 17 Nov, 23:59
+    dueHasTime: true,
+    priority: 2, // Tinggi
     status: 'TODO',
     createdAt: 0,
     updatedAt: 0,
   },
   {
-    id: 'task-3',
+    id: 'task-week-2',
     semesterId: 'sem-5',
-    courseId: 'c-pbo',
-    title: 'Tugas Mandiri: Design Pattern Singleton',
-    type: 'ASSIGNMENT',
-    dueAt: 1795190400000, // Nov 19, 2026 23:59
-    dueHasTime: false,
-    priority: 0,
+    courseId: 'c-kalkulus',
+    title: 'Kuis Kalkulus bab 5: Integral Lipat Dua',
+    type: 'QUIZ',
+    dueAt: 1795005600000, // Rabu 18 Nov, 10:00
+    dueHasTime: true,
+    priority: 2, // Tinggi
     status: 'TODO',
+    createdAt: 0,
+    updatedAt: 0,
+  },
+  {
+    id: 'task-week-3',
+    semesterId: 'sem-5',
+    courseId: 'c-basdat',
+    title: 'Tugas besar Basis Data: Finalisasi Skema ERD',
+    type: 'PROJECT',
+    dueAt: 1795228740000, // Jumat 20 Nov, 23:59
+    dueHasTime: true,
+    priority: 1, // Sedang
+    status: 'TODO',
+    createdAt: 0,
+    updatedAt: 0,
+  },
+
+  // 3. Nanti
+  {
+    id: 'task-later-1',
+    semesterId: 'sem-5',
+    courseId: 'c-sda',
+    title: 'Implementasi Struktur Data Graph pada C++',
+    type: 'ASSIGNMENT',
+    dueAt: 1795435200000, // Senin 23 Nov, 08:00
+    dueHasTime: true,
+    priority: 0, // Rendah
+    status: 'TODO',
+    createdAt: 0,
+    updatedAt: 0,
+  },
+
+  // 4. Telah Selesai
+  {
+    id: 'task-done-1',
+    semesterId: 'sem-5',
+    courseId: 'c-sda',
+    title: 'Tugas Pendahuluan Modul 2: Linked List & Stack',
+    type: 'ASSIGNMENT',
+    dueAt: 1794710400000,
+    dueHasTime: true,
+    priority: 1,
+    status: 'DONE',
+    completedAt: 1794758400000,
     createdAt: 0,
     updatedAt: 0,
   },

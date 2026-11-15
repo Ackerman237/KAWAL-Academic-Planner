@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildHomeViewData } from '../src/data/repositories/homeRepo.ts';
-import { paginateCompletedTasks } from '../src/data/repositories/tasksRepo.ts';
+import {
+  buildTasksViewData,
+  paginateCompletedTasks,
+} from '../src/data/repositories/tasksRepo.ts';
 import type { Course, Event, Task } from '../src/domain/types.ts';
 
 test('buildHomeViewData: orchestrates home screen data without N+1 loops', () => {
@@ -159,3 +162,97 @@ test('paginateCompletedTasks: correctly pages completed tasks with cursor', () =
   assert.equal(page2.items.length, 3);
   assert.equal(page2.items[0]?.completedAt, 1500);
 });
+
+test('buildTasksViewData: groups tasks by time horizon and urgency', () => {
+  const semesterId = 'sem-5';
+  const now = 1794877200000; // Senin 16 Nov 2026 08:00
+
+  const courses: Course[] = [
+    {
+      id: 'c-web',
+      semesterId,
+      name: 'Pemrograman Web',
+      credits: 3,
+      colorKey: 'peach',
+      sortOrder: 1,
+      createdAt: 0,
+      updatedAt: 0,
+    },
+  ];
+
+  const tasks: Task[] = [
+    // Overdue (Minggu 15 Nov)
+    {
+      id: 't-1',
+      semesterId,
+      courseId: 'c-web',
+      title: 'Tugas Overdue',
+      type: 'ASSIGNMENT',
+      dueAt: now - 86_400_000,
+      dueHasTime: true,
+      priority: 2,
+      status: 'TODO',
+      createdAt: 0,
+      updatedAt: 0,
+    },
+    // This week (Rabu 18 Nov)
+    {
+      id: 't-2',
+      semesterId,
+      courseId: 'c-web',
+      title: 'Tugas Minggu Ini',
+      type: 'ASSIGNMENT',
+      dueAt: now + 2 * 86_400_000,
+      dueHasTime: true,
+      priority: 1,
+      status: 'TODO',
+      createdAt: 0,
+      updatedAt: 0,
+    },
+    // Later (2 minggu lagi)
+    {
+      id: 't-3',
+      semesterId,
+      courseId: 'c-web',
+      title: 'Tugas Nanti',
+      type: 'PROJECT',
+      dueAt: now + 14 * 86_400_000,
+      dueHasTime: true,
+      priority: 0,
+      status: 'TODO',
+      createdAt: 0,
+      updatedAt: 0,
+    },
+    // Completed
+    {
+      id: 't-done',
+      semesterId,
+      courseId: 'c-web',
+      title: 'Tugas Selesai',
+      type: 'ASSIGNMENT',
+      dueAt: now - 2 * 86_400_000,
+      dueHasTime: true,
+      priority: 1,
+      status: 'DONE',
+      completedAt: now - 86_400_000,
+      createdAt: 0,
+      updatedAt: 0,
+    },
+  ];
+
+  const data = buildTasksViewData({
+    allTasks: tasks,
+    allCourses: courses,
+    semesterId,
+    nowTime: now,
+  });
+
+  assert.equal(data.totalActiveCount, 3);
+  assert.equal(data.overdueTasks.length, 1);
+  assert.equal(data.thisWeekTasks.length, 1);
+  assert.equal(data.laterTasks.length, 1);
+  assert.equal(data.doneTasks.length, 1);
+  assert.ok(data.overdueTasks[0]?.overdueText?.includes('Terlambat'));
+  assert.equal(data.overdueTasks[0]?.courseColorKey, 'peach');
+});
+
