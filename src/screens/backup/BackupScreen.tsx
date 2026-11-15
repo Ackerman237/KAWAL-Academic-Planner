@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,9 +7,11 @@ import {
   TextInput,
   ActivityIndicator,
   Alert,
+  BackHandler,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import {
   ArrowLeft,
   Cloud,
@@ -21,9 +23,11 @@ import {
   AlertTriangle,
   Info,
   CheckCircle2,
+  X,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
+import { validatePassword } from '../../domain/validation.ts';
 import { styles } from './backup.styles.ts';
 
 type BackupStatus = 'idle' | 'syncing' | 'success';
@@ -33,7 +37,64 @@ export default function BackupScreen() {
 
   const [backupStatus, setBackupStatus] = useState<BackupStatus>('idle');
   const [encryptionEnabled, setEncryptionEnabled] = useState<boolean>(true);
-  const [passwordValue] = useState<string>('••••••••••••');
+  const [passwordValue, setPasswordValue] = useState<string>('••••••••••••');
+
+  // Password Modal State
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  const passwordValidation = validatePassword(newPassword, confirmPassword);
+  const isPasswordDirty = newPassword.length > 0 || confirmPassword.length > 0;
+
+  const handleDismissPasswordModal = () => {
+    if (isPasswordDirty) {
+      Alert.alert(
+        'Batalkan perubahan sandi?',
+        'Kata sandi yang kamu masukkan belum disimpan.',
+        [
+          { text: 'Lanjut mengisi', style: 'cancel' },
+          {
+            text: 'Batalkan',
+            style: 'destructive',
+            onPress: () => {
+              setNewPassword('');
+              setConfirmPassword('');
+              setIsPasswordModalOpen(false);
+            },
+          },
+        ]
+      );
+    } else {
+      setIsPasswordModalOpen(false);
+    }
+  };
+
+  // Back button handling untuk modal password in-screen
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return;
+      if (!isPasswordModalOpen) return;
+
+      const onBackPress = () => {
+        handleDismissPasswordModal();
+        return true;
+      };
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [isPasswordModalOpen, isPasswordDirty])
+  );
+
+  const handleSavePassword = () => {
+    if (!passwordValidation.isValid) return;
+
+    setPasswordValue('••••••••••••');
+    setIsPasswordModalOpen(false);
+    setNewPassword('');
+    setConfirmPassword('');
+    Alert.alert('Sukses', 'Kata sandi enkripsi berhasil diperbarui.');
+  };
 
   const handleBackupNow = () => {
     if (backupStatus !== 'idle') return;
@@ -65,7 +126,7 @@ export default function BackupScreen() {
   };
 
   const handleChangePassword = () => {
-    Alert.alert('Ubah Sandi', 'Fitur pengaturan kata sandi enkripsi baru.');
+    setIsPasswordModalOpen(true);
   };
 
   return (
@@ -233,6 +294,92 @@ export default function BackupScreen() {
           </View>
         </View>
       </ScrollView>
+
+      {/* Sheet Modal Ubah Kata Sandi Enkripsi */}
+      {isPasswordModalOpen && (
+        <View style={styles.modalOverlay}>
+          <Pressable
+            style={styles.modalBackdrop}
+            onPress={handleDismissPasswordModal}
+            accessibilityLabel="Tutup modal sandi"
+          />
+          <View style={styles.modalSheet}>
+            {/* Drag Handle */}
+            <View style={styles.modalDragHandleContainer}>
+              <View style={styles.modalDragHandle} />
+            </View>
+
+            {/* Modal Header */}
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Ubah Kata Sandi Enkripsi</Text>
+              <View style={styles.modalCloseButtonContainer}>
+                <View style={styles.modalCloseButtonShadow} />
+                <Pressable
+                  style={styles.modalCloseButton}
+                  onPress={handleDismissPasswordModal}
+                  accessibilityLabel="Tutup"
+                >
+                  <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                </Pressable>
+              </View>
+            </View>
+
+            {/* Form Fields */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Kata Sandi Baru</Text>
+              <TextInput
+                style={styles.modalInput}
+                value={newPassword}
+                onChangeText={setNewPassword}
+                placeholder="Minimal 8 karakter"
+                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                secureTextEntry
+                autoCapitalize="none"
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Konfirmasi Kata Sandi</Text>
+              <TextInput
+                style={styles.modalInput}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                placeholder="Ulangi kata sandi baru"
+                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                secureTextEntry
+                autoCapitalize="none"
+              />
+              {/* Inline Error Message */}
+              {isPasswordDirty && !passwordValidation.isValid && passwordValidation.error && (
+                <Text style={styles.errorText}>{passwordValidation.error}</Text>
+              )}
+            </View>
+
+            {/* Tombol Simpan */}
+            <View style={styles.saveButtonContainer}>
+              {passwordValidation.isValid && <View style={styles.saveButtonShadow} />}
+              <Pressable
+                style={[
+                  styles.modalSaveButton,
+                  !passwordValidation.isValid && styles.modalSaveButtonDisabled,
+                ]}
+                onPress={handleSavePassword}
+                disabled={!passwordValidation.isValid}
+                accessibilityLabel="Simpan Kata Sandi"
+              >
+                <Text
+                  style={[
+                    styles.modalSaveButtonText,
+                    !passwordValidation.isValid && styles.modalSaveButtonTextDisabled,
+                  ]}
+                >
+                  Simpan Kata Sandi
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
