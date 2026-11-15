@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
+  BackHandler,
+  ToastAndroid,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter, useFocusEffect } from 'expo-router';
 import {
   Search,
   Settings,
@@ -21,6 +25,30 @@ import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { styles } from './home.styles.ts';
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const lastBackPressRef = useRef<number>(0);
+
+  // Penanganan double-tap back untuk keluar aplikasi di layar beranda Android
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return;
+
+      const onBackPress = () => {
+        const now = Date.now();
+        if (now - lastBackPressRef.current < 2000) {
+          BackHandler.exitApp();
+          return true;
+        }
+        lastBackPressRef.current = now;
+        ToastAndroid.show('Tekan sekali lagi untuk keluar', ToastAndroid.SHORT);
+        return true;
+      };
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [])
+  );
+
   const [tasksChecked, setTasksChecked] = useState<Record<string, boolean>>({
     'task-1': false,
     'task-2': false,
@@ -56,6 +84,7 @@ export default function HomeScreen() {
             <Pressable
               style={styles.iconButton}
               accessibilityLabel="Pengaturan"
+              onPress={() => router.push('/settings')}
             >
               <Settings size={20} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>

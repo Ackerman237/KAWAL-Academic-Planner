@@ -1,12 +1,15 @@
 import React from 'react';
-import { Tabs } from 'expo-router';
+import { Tabs, useRouter } from 'expo-router';
 import { View, StyleSheet, Text, Pressable } from 'react-native';
 import { Home, Calendar as CalendarIcon, CheckSquare, BookOpen, Plus } from 'lucide-react-native';
 import { THEME } from '../../src/theme/tokens.ts';
 
 export default function TabsLayout() {
+  const router = useRouter();
+
   return (
     <Tabs
+      backBehavior="firstRoute"
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: true,
@@ -48,7 +51,7 @@ export default function TabsLayout() {
               <View style={styles.fabShadow} />
               <Pressable
                 onPress={() => {
-                  // Aksi Tambah Cepat (+)
+                  router.push('/(tabs)/add');
                 }}
                 style={styles.fabButton}
                 accessibilityLabel="Tambah Baru"

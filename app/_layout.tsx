@@ -15,6 +15,16 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/index" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/backup" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="modals/conflict-warning"
+          options={{
+            presentation: 'transparentModal',
+            animation: 'fade',
+            headerShown: false,
+          }}
+        />
       </Stack>
     </SafeAreaProvider>
   );
