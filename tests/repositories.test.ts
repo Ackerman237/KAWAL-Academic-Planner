@@ -5,6 +5,7 @@ import {
   buildTasksViewData,
   paginateCompletedTasks,
 } from '../src/data/repositories/tasksRepo.ts';
+import { buildCoursesViewData } from '../src/data/repositories/coursesRepo.ts';
 import type { Course, Event, Task } from '../src/domain/types.ts';
 
 test('buildHomeViewData: orchestrates home screen data without N+1 loops', () => {
@@ -255,4 +256,100 @@ test('buildTasksViewData: groups tasks by time horizon and urgency', () => {
   assert.ok(data.overdueTasks[0]?.overdueText?.includes('Terlambat'));
   assert.equal(data.overdueTasks[0]?.courseColorKey, 'peach');
 });
+
+test('buildCoursesViewData: aggregates credits, schedule summaries, and active tasks', () => {
+  const semesterId = 'sem-5';
+
+  const courses: Course[] = [
+    {
+      id: 'c-1',
+      semesterId,
+      name: 'Struktur Data & Algoritma',
+      code: 'IF2101',
+      className: 'Kelas A',
+      credits: 3,
+      colorKey: 'periwinkle',
+      sortOrder: 1,
+      createdAt: 0,
+      updatedAt: 0,
+    },
+    {
+      id: 'c-2',
+      semesterId,
+      name: 'Basis Data',
+      code: 'IF2108',
+      className: 'Kelas B',
+      credits: 4,
+      colorKey: 'sky',
+      sortOrder: 2,
+      createdAt: 0,
+      updatedAt: 0,
+    },
+  ];
+
+  const events: Event[] = [
+    {
+      id: 'e-1',
+      semesterId,
+      courseId: 'c-1',
+      kind: 'LECTURE',
+      title: 'Struktur Data',
+      repeat: 'WEEKLY',
+      weekday: 1, // Senin
+      intervalWeeks: 1,
+      startMin: 450, // 07:30
+      endMin: 550, // 09:10
+      room: 'Gedung C 2.04',
+      createdAt: 0,
+      updatedAt: 0,
+    },
+    {
+      id: 'e-2',
+      semesterId,
+      courseId: 'c-1',
+      kind: 'LECTURE',
+      title: 'Struktur Data Praktikum',
+      repeat: 'WEEKLY',
+      weekday: 4, // Kamis
+      intervalWeeks: 1,
+      startMin: 600, // 10:00
+      endMin: 700, // 11:40
+      room: 'Gedung C 2.04',
+      createdAt: 0,
+      updatedAt: 0,
+    },
+  ];
+
+  const tasks: Task[] = [
+    {
+      id: 't-1',
+      semesterId,
+      courseId: 'c-1',
+      title: 'Tugas 1',
+      type: 'ASSIGNMENT',
+      dueAt: 1000,
+      dueHasTime: true,
+      priority: 1,
+      status: 'TODO',
+      createdAt: 0,
+      updatedAt: 0,
+    },
+  ];
+
+  const result = buildCoursesViewData({
+    allCourses: courses,
+    allEvents: events,
+    allTasks: tasks,
+    semesterId,
+  });
+
+  assert.equal(result.totalCourses, 2);
+  assert.equal(result.totalCredits, 7);
+  assert.equal(result.courses.length, 2);
+  assert.equal(result.courses[0]?.activeTaskCount, 1);
+  assert.equal(result.courses[0]?.scheduleSummary, 'Sen 07:30 - 09:10 · Kam 10:00 - 11:40');
+  assert.equal(result.courses[1]?.activeTaskCount, 0);
+  assert.equal(result.courses[1]?.scheduleSummary, 'Jadwal belum diatur');
+});
+
 

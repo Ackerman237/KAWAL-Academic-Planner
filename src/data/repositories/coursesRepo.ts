@@ -1,4 +1,27 @@
-import type { Course } from '../../domain/types.ts';
+import type { Course, Event, Task } from '../../domain/types.ts';
+import { formatMinutesToTime } from './calendarRepo.ts';
+
+export interface EnrichedCourseItem extends Course {
+  activeTaskCount: number;
+  scheduleSummary: string;
+  room?: string;
+}
+
+export interface CoursesViewData {
+  totalCourses: number;
+  totalCredits: number;
+  courses: EnrichedCourseItem[];
+}
+
+const WEEKDAY_NAMES: Record<number, string> = {
+  1: 'Sen',
+  2: 'Sel',
+  3: 'Rab',
+  4: 'Kam',
+  5: 'Jum',
+  6: 'Sab',
+  7: 'Min',
+};
 
 /**
  * Filter mata kuliah aktif untuk satu semester (belum dihapus), terurut sortOrder ASC.
@@ -19,4 +42,87 @@ export function createCourseMap(courses: Course[]): Map<string, Course> {
     map.set(c.id, c);
   }
   return map;
+}
+
+/**
+ * Bulk Orchestrator untuk Layar Mata Kuliah.
+ * Menggabungkan informasi SKS, jadwal gabungan mingguan, dan jumlah tugas aktif
+ * tanpa loop query N+1.
+ */
+export function buildCoursesViewData(params: {
+  allCourses: Course[];
+  allEvents: Event[];
+  allTasks: Task[];
+  semesterId: string;
+}): CoursesViewData {
+  const { allCourses, allEvents, allTasks, semesterId } = params;
+
+  const activeCourses = filterActiveCourses(allCourses, semesterId);
+
+  // Group events by courseId
+  const eventsByCourse = new Map<string, Event[]>();
+  for (const e of allEvents) {
+    if (!e.courseId || e.deletedAt) continue;
+    const list = eventsByCourse.get(e.courseId);
+    if (list) {
+      list.push(e);
+    } else {
+      eventsByCourse.set(e.courseId, [e]);
+    }
+  }
+
+  // Count active tasks by courseId
+  const taskCountByCourse = new Map<string, number>();
+  for (const t of allTasks) {
+    if (!t.courseId || t.status === 'DONE' || t.deletedAt) continue;
+    taskCountByCourse.set(
+      t.courseId,
+      (taskCountByCourse.get(t.courseId) ?? 0) + 1
+    );
+  }
+
+  let totalCredits = 0;
+  const enrichedCourses: EnrichedCourseItem[] = [];
+
+  for (const c of activeCourses) {
+    totalCredits += c.credits;
+    const courseEvents = (eventsByCourse.get(c.id) ?? []).sort((a, b) => {
+      const dayA = a.weekday ?? 8;
+      const dayB = b.weekday ?? 8;
+      return dayA - dayB || a.startMin - b.startMin;
+    });
+
+    const activeTaskCount = taskCountByCourse.get(c.id) ?? 0;
+
+    // Format schedule summary (e.g. "Sen 07:30 - 09:10 · Kam 10:00 - 11:40")
+    const scheduleParts: string[] = [];
+    let primaryRoom = c.className;
+
+    for (const ev of courseEvents) {
+      if (ev.weekday) {
+        const dayName = WEEKDAY_NAMES[ev.weekday] ?? '';
+        const timeRange = `${formatMinutesToTime(ev.startMin)} - ${formatMinutesToTime(ev.endMin)}`;
+        scheduleParts.push(`${dayName} ${timeRange}`);
+      }
+      if (ev.room && !primaryRoom) {
+        primaryRoom = ev.room;
+      }
+    }
+
+    const scheduleSummary =
+      scheduleParts.length > 0 ? scheduleParts.join(' · ') : 'Jadwal belum diatur';
+
+    enrichedCourses.push({
+      ...c,
+      activeTaskCount,
+      scheduleSummary,
+      room: primaryRoom ?? 'Ruang belum diatur',
+    });
+  }
+
+  return {
+    totalCourses: activeCourses.length,
+    totalCredits,
+    courses: enrichedCourses,
+  };
 }
