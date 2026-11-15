@@ -1,0 +1,148 @@
+import React from 'react';
+import { View, Text, Pressable } from 'react-native';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import { AlertTriangle, X, Clock, MapPin } from 'lucide-react-native';
+import { THEME } from '../../theme/tokens.ts';
+import { styles } from './conflictWarning.styles.ts';
+
+export default function ConflictWarningModal() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{
+    courseName?: string;
+    existingTime?: string;
+    existingRoom?: string;
+    incomingName?: string;
+    incomingTime?: string;
+    incomingRoom?: string;
+    overlapMinutes?: string;
+  }>();
+
+  const courseName = params.courseName ?? 'Struktur Data & Algoritma';
+  const existingTime = params.existingTime ?? '10:00–11:40';
+  const existingRoom = params.existingRoom ?? 'Gedung C 2.04';
+  const incomingName = params.incomingName ?? 'Kelas Tambahan Logika Komputasi';
+  const incomingTime = params.incomingTime ?? '11:00–12:30';
+  const incomingRoom = params.incomingRoom ?? 'Gedung B 1.12';
+  const overlapMinutes = params.overlapMinutes ?? '40';
+
+  const handleDismiss = () => {
+    router.back();
+  };
+
+  return (
+    <View style={styles.overlay}>
+      <Pressable
+        style={styles.backdrop}
+        onPress={handleDismiss}
+        accessibilityLabel="Tutup modal"
+      />
+      <View style={styles.sheetContainer}>
+        {/* Drag handle */}
+        <View style={styles.dragHandleContainer}>
+          <View style={styles.dragHandle} />
+        </View>
+
+        {/* Header */}
+        <View style={styles.sheetHeader}>
+          <View style={styles.alertBadge}>
+            <AlertTriangle size={14} color={THEME.colors.ink} strokeWidth={2.2} />
+            <Text style={styles.alertBadgeText}>BENTROK</Text>
+          </View>
+          <View style={styles.closeButtonContainer}>
+            <View style={styles.closeButtonShadow} />
+            <Pressable
+              style={styles.closeButton}
+              onPress={handleDismiss}
+              accessibilityLabel="Tutup jendela peringatan"
+            >
+              <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Title */}
+        <Text style={styles.sheetTitle}>
+          Jadwal ini bentrok dengan {courseName}
+        </Text>
+
+        {/* Conflict Card */}
+        <View style={styles.conflictCard}>
+          {/* Existing Schedule */}
+          <View style={styles.existingSection}>
+            <View style={styles.courseHeaderRow}>
+              <View style={styles.courseTitleLeft}>
+                <View style={styles.courseDot} />
+                <Text style={styles.courseTitleText} numberOfLines={1}>
+                  {courseName}
+                </Text>
+              </View>
+              <View style={styles.statusBadge}>
+                <Text style={styles.statusBadgeText}>Sudah ada</Text>
+              </View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={styles.metaItem}>
+                <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
+                <Text style={styles.metaText}>{existingTime}</Text>
+              </View>
+              <Text style={styles.metaSeparator}>•</Text>
+              <View style={styles.metaItem}>
+                <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
+                <Text style={styles.metaText}>{existingRoom}</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Incoming Schedule */}
+          <View style={styles.incomingSection}>
+            <Text style={styles.incomingTitle} numberOfLines={1}>
+              <Text style={styles.incomingBold}>Akan ditambah: </Text>
+              {incomingName}
+            </Text>
+            <View style={styles.incomingMetaRow}>
+              <View style={styles.metaItem}>
+                <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
+                <Text style={styles.metaText}>
+                  {incomingTime} · {incomingRoom}
+                </Text>
+              </View>
+              <View style={styles.overlapBadge}>
+                <Text style={styles.overlapBadgeText}>
+                  Tumpang tindih {overlapMinutes} menit
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Explanatory note */}
+        <Text style={styles.noteText}>Kamu tetap bisa menyimpannya.</Text>
+
+        {/* Buttons */}
+        <View style={styles.actionButtonGroup}>
+          <View style={styles.buttonContainer}>
+            <View style={styles.buttonShadowSecondary} />
+            <Pressable
+              style={styles.buttonSecondary}
+              onPress={handleDismiss}
+              accessibilityLabel="Ubah jam"
+            >
+              <Text style={styles.buttonSecondaryText}>Ubah jam</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.buttonContainer}>
+            <View style={styles.buttonShadowPrimary} />
+            <Pressable
+              style={styles.buttonPrimary}
+              onPress={handleDismiss}
+              accessibilityLabel="Simpan tetap"
+            >
+              <Text style={styles.buttonPrimaryText}>Simpan tetap</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+}

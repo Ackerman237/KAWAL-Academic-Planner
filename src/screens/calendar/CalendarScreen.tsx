@@ -6,6 +6,7 @@ import {
   Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
@@ -45,6 +46,7 @@ const FILTER_ITEMS: { key: EventKind | 'ALL'; label: string }[] = [
 ];
 
 export default function CalendarScreen() {
+  const router = useRouter();
   // Default tanggal: Kamis 19 Nov 2026 (sesuai Stitch spec kamis bentrok)
   const [selectedDate, setSelectedDate] = useState<string>('2026-11-19');
   const [filterKind, setFilterKind] = useState<EventKind | 'ALL'>('ALL');
@@ -253,7 +255,25 @@ export default function CalendarScreen() {
 
         {/* 5. Agenda Conflict Warning Card (Hanya muncul jika ada bentrok) */}
         {viewData.conflicts.length > 0 && (
-          <View style={styles.alertContainer}>
+          <Pressable
+            style={styles.alertContainer}
+            onPress={() => {
+              const firstConflict = viewData.conflicts[0]!;
+              router.push({
+                pathname: '/modals/conflict-warning',
+                params: {
+                  courseName: firstConflict.occA.courseName,
+                  existingTime: `${formatMinutesToTime(firstConflict.occA.startMin)}–${formatMinutesToTime(firstConflict.occA.endMin)}`,
+                  existingRoom: firstConflict.occA.room ?? 'Gedung C 2.04',
+                  incomingName: firstConflict.occB.courseName,
+                  incomingTime: `${formatMinutesToTime(firstConflict.occB.startMin)}–${formatMinutesToTime(firstConflict.occB.endMin)}`,
+                  incomingRoom: firstConflict.occB.room ?? 'Gedung B 1.12',
+                  overlapMinutes: firstConflict.overlapMinutes.toString(),
+                },
+              });
+            }}
+            accessibilityLabel="Peringatan jadwal bentrok"
+          >
             <View style={styles.alertCard}>
               <View style={styles.alertLeft}>
                 <View style={styles.alertIconBox}>
@@ -272,7 +292,7 @@ export default function CalendarScreen() {
                 <Text style={styles.alertBadgeText}>BENTROK</Text>
               </View>
             </View>
-          </View>
+          </Pressable>
         )}
 
         {/* 6. Hourly Timeline Grid */}
