@@ -27,6 +27,31 @@ export const COLORS = {
     stone: '#D9D4C7',
   },
 
+  // Netral teks sekunder & garis halus (dari layar Stitch)
+  muted: '#666666',
+  mutedStrong: '#555555',
+  mutedFaint: '#888888',
+  inkSoft: '#444444',
+  stoneDeep: '#57534E',
+  stoneMid: '#78716C',
+
+  // Permukaan turunan (Stitch screens)
+  surfaceAlt: '#F6F3F2',
+  surfaceSunken: '#F0EDED',
+  surfaceWarm: '#F3EFE6',
+  surfaceCreamNote: '#F9F7F2',
+  lineSand: '#EAE6DB',
+  lineSandDeep: '#C5C1B8',
+
+  // Tint status & kategori (Stitch screens)
+  tintCoralSoft: '#FFDAD5',
+  tintCoralPale: '#FFE5E0',
+  tintCoralWash: '#FFF2F0',
+  tintCoralShadow: '#FFD1CA',
+  tintPeriwinkle: '#DAE2FF',
+  tintYellow: '#FFF8DB',
+  coralInk: '#8A1B12',
+
   // Dark Mode Tokens (Master Plan §10.3)
   dark: {
     background: '#121316',
@@ -34,6 +59,15 @@ export const COLORS = {
     ink: '#F2EDE0',
     border: '#F2EDE0',
   },
+} as const;
+
+/**
+ * Warna overlay transparan (alpha) — dihitung dari warna dasar token.
+ */
+export const OVERLAY = {
+  ink: (alpha: number) => `rgba(23, 23, 23, ${alpha})`,
+  coral: (alpha: number) => `rgba(255, 112, 93, ${alpha})`,
+  black: (alpha: number) => `rgba(0, 0, 0, ${alpha})`,
 } as const;
 
 export type CourseColorKey = keyof typeof COLORS.course;
@@ -109,12 +143,25 @@ export const SPACING = {
   bottomNavClearance: 112,
 } as const;
 
+/**
+ * Token Tombol Aksi Tambah Cepat (FAB) Neo-brutalist.
+ * Dipusatkan di sini agar ukuran tombol dan bayangannya mudah disesuaikan sewaktu-waktu.
+ */
+export const FAB = {
+  containerSize: 56,
+  buttonSize: 52,
+  offsetY: -16,
+  shadowOffset: 4,
+} as const;
+
 export const THEME = {
   colors: COLORS,
   typography: TYPOGRAPHY,
   shapes: SHAPES,
   shadows: SHADOWS,
   spacing: SPACING,
+  overlay: OVERLAY,
+  fab: FAB,
 } as const;
 
 export default THEME;

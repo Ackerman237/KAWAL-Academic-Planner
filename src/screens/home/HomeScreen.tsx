@@ -25,6 +25,23 @@ import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { toggleTaskDoneInDb } from '../../data/repositories/tasksRepo.ts';
 import { searchAcademicEntities, SearchResultItem } from '../../data/repositories/searchRepo.ts';
+import {
+  buildHomeViewData,
+  formatHomeDateHeader,
+  formatWeekDayLabel,
+  formatWeekRange,
+  type HomeOccurrence,
+  type HomeTaskItem,
+} from '../../data/repositories/homeRepo.ts';
+import {
+  formatMinutesToTime,
+  getEventsFromDb,
+  getExceptionsFromDb,
+} from '../../data/repositories/calendarRepo.ts';
+import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
+import { getTasksFromDb, formatTaskDueDate } from '../../data/repositories/tasksRepo.ts';
+import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
+import { localTodayStr } from '../../domain/time.ts';
 import { styles } from './home.styles.ts';
 
 export default function HomeScreen() {
@@ -40,9 +57,13 @@ export default function HomeScreen() {
     return searchAcademicEntities(searchQuery);
   }, [searchQuery]);
 
-  // Penanganan double-tap back untuk keluar aplikasi di layar beranda Android
+  const [refreshKey, setRefreshKey] = useState<number>(0);
+
+  // Re-query database & penanganan double-tap back untuk keluar aplikasi
   useFocusEffect(
     useCallback(() => {
+      setRefreshKey((k) => k + 1);
+
       if (Platform.OS !== 'android') return;
 
       const onBackPress = () => {
@@ -61,18 +82,31 @@ export default function HomeScreen() {
     }, [])
   );
 
-  const [tasksChecked, setTasksChecked] = useState<Record<string, boolean>>({
-    'task-1': false,
-    'task-2': false,
-    'task-3': false,
-  });
-
-  const toggleTask = (id: string) => {
-    setTasksChecked((prev) => {
-      const nextChecked = !prev[id];
-      toggleTaskDoneInDb(id, nextChecked);
-      return { ...prev, [id]: nextChecked };
+  // Data beranda reaktif dari repository (Bulk Orchestrator)
+  const viewData = useMemo(() => {
+    const now = Date.now();
+    const nowDate = new Date(now);
+    const activeSemester = getSemestersFromDb().find((s) => s.isActive);
+    return buildHomeViewData({
+      allCourses: getCoursesFromDb(),
+      allEvents: getEventsFromDb(),
+      allExceptions: getExceptionsFromDb(),
+      allTasks: getTasksFromDb(),
+      semesterId: activeSemester?.id ?? 'sem-5',
+      todayStr: localTodayStr(now),
+      nowTime: now,
+      currentMinutesInDay: nowDate.getHours() * 60 + nowDate.getMinutes(),
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshKey]);
+
+  const { todayOccurrences, overdueTasks, nearestTasks, weekDots } = viewData;
+  const semester = getSemestersFromDb().find((s) => s.isActive);
+  const todayStr = localTodayStr(Date.now());
+
+  const toggleTask = (taskId: string, isDone: boolean) => {
+    toggleTaskDoneInDb(taskId, isDone);
+    setRefreshKey((k) => k + 1);
   };
 
   return (
@@ -84,10 +118,14 @@ export default function HomeScreen() {
         {/* 1. Header Beranda */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <Text style={styles.headerDate}>Senin, 16 November</Text>
+            <Text style={styles.headerDate}>
+              {formatHomeDateHeader(Date.now())}
+            </Text>
             <View style={styles.headerSubRow}>
-              <Badge label="Semester 5" variant="white" size="sm" />
-              <Text style={styles.headerSubtitle}>Teknik Informatika · Semester 5</Text>
+              <Badge label={semester?.name ?? 'Semester 5'} variant="white" size="sm" />
+              <Text style={styles.headerSubtitle}>
+                {`Rencana Akademik · ${semester?.name ?? 'Semester 5'}`}
+              </Text>
             </View>
           </View>
           <View style={styles.headerActions}>
@@ -190,93 +228,71 @@ export default function HomeScreen() {
         )}
 
         {/* 2. Overdue Banner (Tugas Terlambat) */}
-        <Card
-          backgroundColor={THEME.colors.coral}
-          style={styles.overdueCard}
-        >
-          <Pressable
-            style={styles.overdueContent}
-            accessibilityRole="button"
-            accessibilityLabel="2 tugas terlambat, tekan untuk melihat rincian"
-            onPress={() => router.push('/(tabs)/tasks')}
+        {overdueTasks.length > 0 && (
+          <Card
+            backgroundColor={THEME.colors.coral}
+            style={styles.overdueCard}
           >
-            <View style={styles.overdueLeft}>
-              <AlertTriangle size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-              <Text style={styles.overdueText}>2 tugas terlambat</Text>
-            </View>
-            <ChevronDown size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-        </Card>
+            <Pressable
+              style={styles.overdueContent}
+              accessibilityRole="button"
+              accessibilityLabel={`${overdueTasks.length} tugas terlambat, tekan untuk melihat rincian`}
+              onPress={() => router.push('/(tabs)/tasks')}
+            >
+              <View style={styles.overdueLeft}>
+                <AlertTriangle size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+                <Text style={styles.overdueText}>{overdueTasks.length} tugas terlambat</Text>
+              </View>
+              <ChevronDown size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+          </Card>
+        )}
 
         {/* 3. Section: Hari ini */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Hari ini</Text>
-            <Badge label="3 Kelas" variant="white" size="sm" />
+            {todayOccurrences.length > 0 && (
+              <Badge label={`${todayOccurrences.length} Kelas`} variant="white" size="sm" />
+            )}
           </View>
 
           <View style={styles.timelineList}>
-            {/* Item 1: Sedang Berlangsung */}
-            <View style={styles.timelineRow}>
-              <View style={styles.timeColumn}>
-                <Text style={styles.timeStart}>07:30</Text>
-                <Text style={styles.timeEnd}>09:10</Text>
-              </View>
-              <View style={styles.cardColumn}>
-                <PressableCard style={styles.classCard}>
-                  <View style={styles.chipsRow}>
-                    <Badge label="Struktur Data" variant="periwinkle" size="sm" />
-                    <Badge label="Sedang berlangsung" variant="yellow" size="sm" />
+            {todayOccurrences.length === 0 ? (
+              <Text style={styles.emptySearchText}>Tidak ada jadwal hari ini</Text>
+            ) : (
+              todayOccurrences.map((occ: HomeOccurrence) => (
+                <View key={`${occ.eventId}-${occ.date}-${occ.startMin}`} style={styles.timelineRow}>
+                  <View style={styles.timeColumn}>
+                    <Text style={styles.timeStart}>{formatMinutesToTime(occ.startMin)}</Text>
+                    <Text style={styles.timeEnd}>{formatMinutesToTime(occ.endMin)}</Text>
                   </View>
-                  <Text style={styles.classTitle}>Struktur Data & Algoritma</Text>
-                  <View style={styles.locationRow}>
-                    <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
-                    <Text style={styles.locationText}>Gedung C 2.04</Text>
+                  <View style={styles.cardColumn}>
+                    <PressableCard style={styles.classCard}>
+                      <View style={styles.chipsRow}>
+                        {occ.courseName && (
+                          <Badge
+                            label={occ.courseName}
+                            variant={(occ.courseColorKey ?? 'periwinkle') as 'periwinkle'}
+                            size="sm"
+                          />
+                        )}
+                        {occ.isOngoing && (
+                          <Badge label="Sedang berlangsung" variant="yellow" size="sm" />
+                        )}
+                      </View>
+                      <Text style={styles.classTitle}>{occ.title}</Text>
+                      {occ.room && (
+                        <View style={styles.locationRow}>
+                          <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
+                          <Text style={styles.locationText}>{occ.room}</Text>
+                        </View>
+                      )}
+                    </PressableCard>
                   </View>
-                </PressableCard>
-              </View>
-            </View>
-
-            {/* Item 2: Akan Datang */}
-            <View style={styles.timelineRow}>
-              <View style={styles.timeColumn}>
-                <Text style={styles.timeStart}>10:00</Text>
-                <Text style={styles.timeEnd}>11:40</Text>
-              </View>
-              <View style={styles.cardColumn}>
-                <PressableCard style={styles.classCard}>
-                  <View style={styles.chipsRow}>
-                    <Badge label="Pemrograman Web" variant="lilac" size="sm" />
-                  </View>
-                  <Text style={styles.classTitle}>Pemrograman Berorientasi Objek</Text>
-                  <View style={styles.locationRow}>
-                    <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
-                    <Text style={styles.locationText}>Gedung C 2.01</Text>
-                  </View>
-                </PressableCard>
-              </View>
-            </View>
-
-            {/* Item 3: Praktikum Lab */}
-            <View style={styles.timelineRow}>
-              <View style={styles.timeColumn}>
-                <Text style={styles.timeStart}>13:00</Text>
-                <Text style={styles.timeEnd}>15:30</Text>
-              </View>
-              <View style={styles.cardColumn}>
-                <PressableCard style={styles.classCard}>
-                  <View style={styles.chipsRow}>
-                    <Badge label="Jaringan Komputer" variant="sky" size="sm" />
-                    <Badge label="Praktikum" variant="mint" size="sm" />
-                  </View>
-                  <Text style={styles.classTitle}>Praktikum Jaringan Komputer</Text>
-                  <View style={styles.locationRow}>
-                    <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
-                    <Text style={styles.locationText}>Lab Jaringan Lt. 2</Text>
-                  </View>
-                </PressableCard>
-              </View>
-            </View>
+                </View>
+              ))
+            )}
           </View>
         </View>
 
@@ -288,86 +304,50 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.tasksList}>
-            {/* Task 1 */}
-            <PressableCard
-              style={styles.taskCard}
-              onPress={() => toggleTask('task-1')}
-            >
-              <View style={styles.taskRow}>
-                <Checkbox
-                  checked={tasksChecked['task-1'] ?? false}
-                  onToggle={() => toggleTask('task-1')}
-                />
-                <View style={styles.taskDetails}>
-                  <Text
-                    style={[
-                      styles.taskTitle,
-                      tasksChecked['task-1'] && styles.taskTitleDone,
-                    ]}
+            {nearestTasks.length === 0 ? (
+              <Text style={styles.emptySearchText}>Tidak ada tenggat aktif</Text>
+            ) : (
+              nearestTasks.map((task: HomeTaskItem) => {
+                const isOverdue = task.dueAt < Date.now();
+                return (
+                  <PressableCard
+                    key={task.id}
+                    style={styles.taskCard}
+                    onPress={() => toggleTask(task.id, true)}
                   >
-                    Tugas 3: Red-Black Tree Implementation
-                  </Text>
-                  <View style={styles.taskMetaRow}>
-                    <Badge label="Struktur Data" variant="periwinkle" size="sm" />
-                    <Badge label="Hari ini, 23:59" variant="coral" size="sm" />
-                  </View>
-                </View>
-              </View>
-            </PressableCard>
-
-            {/* Task 2 */}
-            <PressableCard
-              style={styles.taskCard}
-              onPress={() => toggleTask('task-2')}
-            >
-              <View style={styles.taskRow}>
-                <Checkbox
-                  checked={tasksChecked['task-2'] ?? false}
-                  onToggle={() => toggleTask('task-2')}
-                />
-                <View style={styles.taskDetails}>
-                  <Text
-                    style={[
-                      styles.taskTitle,
-                      tasksChecked['task-2'] && styles.taskTitleDone,
-                    ]}
-                  >
-                    Laporan Praktikum: Subnetting & CIDR
-                  </Text>
-                  <View style={styles.taskMetaRow}>
-                    <Badge label="Jaringan Komputer" variant="sky" size="sm" />
-                    <Text style={styles.taskDueText}>Besok, 23:59</Text>
-                  </View>
-                </View>
-              </View>
-            </PressableCard>
-
-            {/* Task 3 */}
-            <PressableCard
-              style={styles.taskCard}
-              onPress={() => toggleTask('task-3')}
-            >
-              <View style={styles.taskRow}>
-                <Checkbox
-                  checked={tasksChecked['task-3'] ?? false}
-                  onToggle={() => toggleTask('task-3')}
-                />
-                <View style={styles.taskDetails}>
-                  <Text
-                    style={[
-                      styles.taskTitle,
-                      tasksChecked['task-3'] && styles.taskTitleDone,
-                    ]}
-                  >
-                    Tugas Mandiri: Design Pattern Singleton
-                  </Text>
-                  <View style={styles.taskMetaRow}>
-                    <Badge label="Pemrograman Web" variant="lilac" size="sm" />
-                    <Text style={styles.taskDueText}>Kamis, 19 Nov</Text>
-                  </View>
-                </View>
-              </View>
-            </PressableCard>
+                    <View style={styles.taskRow}>
+                      <Checkbox
+                        checked={false}
+                        onToggle={() => toggleTask(task.id, true)}
+                      />
+                      <View style={styles.taskDetails}>
+                        <Text style={styles.taskTitle}>{task.title}</Text>
+                        <View style={styles.taskMetaRow}>
+                          {task.courseName && (
+                            <Badge
+                              label={task.courseName}
+                              variant={(task.courseColorKey ?? 'periwinkle') as 'periwinkle'}
+                              size="sm"
+                            />
+                          )}
+                          {isOverdue ? (
+                            <Badge
+                              label={formatTaskDueDate(task.dueAt, task.dueHasTime)}
+                              variant="coral"
+                              size="sm"
+                            />
+                          ) : (
+                            <Text style={styles.taskDueText}>
+                              {formatTaskDueDate(task.dueAt, task.dueHasTime)}
+                            </Text>
+                          )}
+                        </View>
+                      </View>
+                    </View>
+                  </PressableCard>
+                );
+              })
+            )}
           </View>
         </View>
 
@@ -379,35 +359,31 @@ export default function HomeScreen() {
                 <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2.5} />
                 <Text style={styles.weekTitle}>Minggu ini</Text>
               </View>
-              <Text style={styles.weekRange}>16 - 22 Nov 2026</Text>
+              <Text style={styles.weekRange}>
+                {formatWeekRange(Object.keys(weekDots)[0] ?? todayStr, Object.keys(weekDots).at(-1) ?? todayStr)}
+              </Text>
             </View>
 
             <View style={styles.daysRow}>
-              {[
-                { day: 'Sen', num: '16', dots: 3, active: true },
-                { day: 'Sel', num: '17', dots: 1, active: false },
-                { day: 'Rab', num: '18', dots: 2, active: false },
-                { day: 'Kam', num: '19', dots: 2, active: false },
-                { day: 'Jum', num: '20', dots: 1, active: false },
-                { day: 'Sab', num: '21', dots: 0, active: false },
-                { day: 'Min', num: '22', dots: 0, active: false },
-              ].map((item, idx) => (
-                <View
-                  key={idx}
-                  style={[
-                    styles.dayCol,
-                    item.active && styles.dayColActive,
-                  ]}
-                >
-                  <Text style={styles.dayLabel}>{item.day}</Text>
-                  <Text style={styles.dayNum}>{item.num}</Text>
-                  <View style={styles.dotsContainer}>
-                    {Array.from({ length: item.dots }).map((_, dIdx) => (
-                      <View key={dIdx} style={styles.dot} />
-                    ))}
+              {Object.keys(weekDots)
+                .sort()
+                .map((date) => (
+                  <View
+                    key={date}
+                    style={[
+                      styles.dayCol,
+                      date === todayStr && styles.dayColActive,
+                    ]}
+                  >
+                    <Text style={styles.dayLabel}>{formatWeekDayLabel(date)}</Text>
+                    <Text style={styles.dayNum}>{Number(date.slice(8, 10))}</Text>
+                    <View style={styles.dotsContainer}>
+                      {Array.from({ length: Math.min(weekDots[date] ?? 0, 3) }).map((_, dIdx) => (
+                        <View key={dIdx} style={styles.dot} />
+                      ))}
+                    </View>
                   </View>
-                </View>
-              ))}
+                ))}
             </View>
           </Card>
         </View>
