@@ -1,13 +1,30 @@
-import React from 'react';
-import { Stack } from 'expo-router';
+import React, { useEffect } from 'react';
+import { Stack, Redirect, SplashScreen } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { THEME } from '../src/theme/tokens.ts';
+import { useOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
+
+// Tahan splash screen sampai status onboarding selesai dibaca
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const { status } = useOnboardingStatus();
+
+  useEffect(() => {
+    if (status !== 'loading') {
+      SplashScreen.hideAsync();
+    }
+  }, [status]);
+
+  if (status === 'loading') {
+    return null;
+  }
+
   return (
     <SafeAreaProvider style={{ backgroundColor: THEME.colors.paper }}>
       <StatusBar style="dark" backgroundColor={THEME.colors.paper} />
+      {status === 'pending' && <Redirect href="/onboarding" />}
       <Stack
         screenOptions={{
           headerShown: false,
@@ -15,6 +32,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding/index" options={{ headerShown: false }} />
         <Stack.Screen name="settings/index" options={{ headerShown: false }} />
         <Stack.Screen name="settings/backup" options={{ headerShown: false }} />
         <Stack.Screen
