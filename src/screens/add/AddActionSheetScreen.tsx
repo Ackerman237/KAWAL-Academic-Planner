@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import {
   X,
   CheckSquare,
@@ -30,13 +31,16 @@ import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import type { TaskPriority } from '../../domain/types.ts';
 import { MOCK_COURSES } from '../../data/mockData.ts';
+import { isTaskFormDirty } from '../../domain/validation.ts';
 import { styles } from './add.styles.ts';
 
 type ScreenMode = 'SHEET' | 'FORM_TASK';
 
 export default function AddActionSheetScreen() {
   const router = useRouter();
+  const navigation = useNavigation();
   const [mode, setMode] = useState<ScreenMode>('SHEET');
+  const [isSaved, setIsSaved] = useState(false);
 
   // Form State
   const [title, setTitle] = useState('');
@@ -52,6 +56,32 @@ export default function AddActionSheetScreen() {
   const handleClose = () => {
     router.replace('/(tabs)');
   };
+
+  const isDirty = !isSaved && mode === 'FORM_TASK' && isTaskFormDirty({
+    title,
+    notes,
+    selectedCourseIndex,
+    priority,
+    allDay,
+  });
+
+  // Pencegahan navigasi rute keluar jika form dirty
+  usePreventRemove(isDirty, ({ data }) => {
+    Alert.alert(
+      'Batalkan perubahan tugas ini?',
+      'Data yang kamu isi belum disimpan.',
+      [
+        { text: 'Lanjut mengisi', style: 'cancel' },
+        {
+          text: 'Batalkan',
+          style: 'destructive',
+          onPress: () => {
+            navigation.dispatch(data.action);
+          },
+        },
+      ]
+    );
+  });
 
   // Back button handler untuk in-screen sheet (mode 'SHEET')
   useFocusEffect(
@@ -69,6 +99,40 @@ export default function AddActionSheetScreen() {
     }, [mode])
   );
 
+  // Back button handler saat di dalam form tugas (mode 'FORM_TASK')
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return;
+      if (mode !== 'FORM_TASK') return;
+
+      const onBackPress = () => {
+        if (isDirty) {
+          Alert.alert(
+            'Batalkan perubahan tugas ini?',
+            'Data yang kamu isi belum disimpan.',
+            [
+              { text: 'Lanjut mengisi', style: 'cancel' },
+              {
+                text: 'Batalkan',
+                style: 'destructive',
+                onPress: () => {
+                  handleReset();
+                  setMode('SHEET');
+                },
+              },
+            ]
+          );
+        } else {
+          setMode('SHEET');
+        }
+        return true;
+      };
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [mode, isDirty])
+  );
+
   const handleReset = () => {
     setTitle('');
     setAllDay(false);
@@ -82,6 +146,7 @@ export default function AddActionSheetScreen() {
       return;
     }
 
+    setIsSaved(true);
     Alert.alert(
       'Sukses',
       `Tugas "${title.trim()}" untuk ${selectedCourse.name} berhasil disimpan!`,
@@ -217,7 +282,27 @@ export default function AddActionSheetScreen() {
         <View style={styles.formHeaderLeft}>
           <Pressable
             style={styles.backButton}
-            onPress={() => setMode('SHEET')}
+            onPress={() => {
+              if (isDirty) {
+                Alert.alert(
+                  'Batalkan perubahan tugas ini?',
+                  'Data yang kamu isi belum disimpan.',
+                  [
+                    { text: 'Lanjut mengisi', style: 'cancel' },
+                    {
+                      text: 'Batalkan',
+                      style: 'destructive',
+                      onPress: () => {
+                        handleReset();
+                        setMode('SHEET');
+                      },
+                    },
+                  ]
+                );
+              } else {
+                setMode('SHEET');
+              }
+            }}
             accessibilityLabel="Kembali ke pilihan"
           >
             <ArrowLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
