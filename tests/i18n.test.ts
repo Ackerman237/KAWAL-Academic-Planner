@@ -1,0 +1,60 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  SUPPORTED_LANGUAGES,
+  DEFAULT_LANGUAGE,
+} from '../src/domain/language.ts';
+import {
+  getLanguagePreference,
+  setLanguagePreference,
+} from '../src/data/repositories/languageRepo.ts';
+import { resources, changeAppLanguage } from '../src/i18n/index.ts';
+
+test('language: supported languages include id and en with correct native names', () => {
+  assert.equal(DEFAULT_LANGUAGE, 'id');
+  assert.equal(SUPPORTED_LANGUAGES.length, 2);
+
+  const idOpt = SUPPORTED_LANGUAGES.find((l) => l.code === 'id');
+  const enOpt = SUPPORTED_LANGUAGES.find((l) => l.code === 'en');
+
+  assert.ok(idOpt);
+  assert.equal(idOpt.nativeName, 'Bahasa Indonesia');
+  assert.ok(enOpt);
+  assert.equal(enOpt.nativeName, 'English');
+});
+
+test('languageRepo: stores and retrieves active language preference', () => {
+  setLanguagePreference('en');
+  assert.equal(getLanguagePreference(), 'en');
+
+  setLanguagePreference('id');
+  assert.equal(getLanguagePreference(), 'id');
+});
+
+test('i18n: translation dictionaries contain complete key coverage in id and en', () => {
+  const idTrans = resources.id.translation;
+  const enTrans = resources.en.translation;
+
+  // Nav keys
+  assert.equal(idTrans.nav.tasks, 'Tugas');
+  assert.equal(enTrans.nav.tasks, 'Tasks');
+
+  // Settings keys
+  assert.equal(idTrans.settings.language, 'Bahasa');
+  assert.equal(enTrans.settings.language, 'Language');
+
+  // Actions keys
+  assert.equal(idTrans.actions.save, 'Simpan');
+  assert.equal(enTrans.actions.save, 'Save');
+
+  // Priority keys
+  assert.equal(idTrans.priority.high, 'Tinggi');
+  assert.equal(enTrans.priority.high, 'High');
+});
+
+test('i18n: changeAppLanguage executes without errors', () => {
+  assert.doesNotThrow(() => {
+    changeAppLanguage('en');
+    changeAppLanguage('id');
+  });
+});

@@ -25,8 +25,12 @@ import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import type { DeviceTierPreference } from '../../domain/deviceTier.ts';
 import { NotificationSettingsModal } from './NotificationSettingsModal.tsx';
 import { ThemeSettingsModal } from './components/ThemeSettingsModal.tsx';
+import { LanguageSettingsModal } from './components/LanguageSettingsModal.tsx';
 import { getThemePreference, setThemePreference } from '../../data/repositories/themeRepo.ts';
+import { getLanguagePreference } from '../../data/repositories/languageRepo.ts';
+import { changeAppLanguage } from '../../i18n/index.ts';
 import type { ThemePreference } from '../../domain/theme.ts';
+import type { SupportedLanguage } from '../../domain/language.ts';
 import { styles } from './settings.styles.ts';
 
 interface SettingsMenuItem {
@@ -42,7 +46,9 @@ export default function SettingsScreen() {
   const { preference, setPreference } = useDeviceTier();
   const [showNotifModal, setShowNotifModal] = useState(false);
   const [showThemeModal, setShowThemeModal] = useState(false);
+  const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [themePref, setThemePref] = useState<ThemePreference>(() => getThemePreference());
+  const [currentLang, setCurrentLang] = useState<SupportedLanguage>(() => getLanguagePreference());
 
   const getThemeLabel = (pref: ThemePreference): string => {
     switch (pref) {
@@ -96,8 +102,9 @@ export default function SettingsScreen() {
     {
       id: 'language',
       title: 'Bahasa',
-      subtitle: 'Indonesia',
+      subtitle: currentLang === 'id' ? 'Bahasa Indonesia' : 'English',
       icon: <Languages size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
+      onPress: () => setShowLanguageModal(true),
     },
     {
       id: 'notifications',
@@ -186,6 +193,17 @@ export default function SettingsScreen() {
           setThemePref(pref);
         }}
         onClose={() => setShowThemeModal(false)}
+      />
+
+      {/* Modal Pengaturan Bahasa Aplikasi */}
+      <LanguageSettingsModal
+        visible={showLanguageModal}
+        currentLanguage={currentLang}
+        onSelectLanguage={(lang) => {
+          changeAppLanguage(lang);
+          setCurrentLang(lang);
+        }}
+        onClose={() => setShowLanguageModal(false)}
       />
 
       {/* Modal Pengaturan & Diagnostik Notifikasi / Alarm */}
