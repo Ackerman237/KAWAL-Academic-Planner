@@ -24,6 +24,9 @@ import { BRAND } from '../../config/brand.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import type { DeviceTierPreference } from '../../domain/deviceTier.ts';
 import { NotificationSettingsModal } from './NotificationSettingsModal.tsx';
+import { ThemeSettingsModal } from './components/ThemeSettingsModal.tsx';
+import { getThemePreference, setThemePreference } from '../../data/repositories/themeRepo.ts';
+import type { ThemePreference } from '../../domain/theme.ts';
 import { styles } from './settings.styles.ts';
 
 interface SettingsMenuItem {
@@ -38,6 +41,20 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { preference, setPreference } = useDeviceTier();
   const [showNotifModal, setShowNotifModal] = useState(false);
+  const [showThemeModal, setShowThemeModal] = useState(false);
+  const [themePref, setThemePref] = useState<ThemePreference>(() => getThemePreference());
+
+  const getThemeLabel = (pref: ThemePreference): string => {
+    switch (pref) {
+      case 'DARK':
+        return 'Gelap (Dark Mode)';
+      case 'SYSTEM':
+        return 'Ikuti Pengaturan Sistem';
+      case 'LIGHT':
+      default:
+        return 'Terang (Kertas Gading)';
+    }
+  };
 
   const getTierLabel = (pref: DeviceTierPreference): string => {
     switch (pref) {
@@ -72,8 +89,9 @@ export default function SettingsScreen() {
     {
       id: 'appearance',
       title: 'Tampilan',
-      subtitle: 'Terang, gelap, atau ikuti sistem',
+      subtitle: getThemeLabel(themePref),
       icon: <Palette size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
+      onPress: () => setShowThemeModal(true),
     },
     {
       id: 'language',
@@ -158,6 +176,17 @@ export default function SettingsScreen() {
           <Text style={styles.versionText}>Versi 0.1.0</Text>
         </View>
       </ScrollView>
+
+      {/* Modal Pengaturan Tema Tampilan */}
+      <ThemeSettingsModal
+        visible={showThemeModal}
+        currentPreference={themePref}
+        onSelectPreference={(pref) => {
+          setThemePreference(pref);
+          setThemePref(pref);
+        }}
+        onClose={() => setShowThemeModal(false)}
+      />
 
       {/* Modal Pengaturan & Diagnostik Notifikasi / Alarm */}
       <NotificationSettingsModal
