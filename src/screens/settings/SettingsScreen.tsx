@@ -1,0 +1,127 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import {
+  ArrowLeft,
+  Palette,
+  Languages,
+  Bell,
+  Calendar,
+  Cloud,
+  Info,
+  ChevronRight,
+} from 'lucide-react-native';
+import { THEME } from '../../theme/tokens.ts';
+import { PressableCard } from '../../components/ui/Card.tsx';
+import { BRAND } from '../../config/brand.ts';
+import { styles } from './settings.styles.ts';
+
+interface SettingsMenuItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon: React.ReactNode;
+  onPress?: () => void;
+}
+
+export default function SettingsScreen() {
+  const router = useRouter();
+
+  const menuItems: SettingsMenuItem[] = [
+    {
+      id: 'appearance',
+      title: 'Tampilan',
+      subtitle: 'Terang, gelap, atau ikuti sistem',
+      icon: <Palette size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
+    },
+    {
+      id: 'language',
+      title: 'Bahasa',
+      subtitle: 'Indonesia',
+      icon: <Languages size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
+    },
+    {
+      id: 'notifications',
+      title: 'Notifikasi',
+      subtitle: 'Kuliah, tugas, ujian',
+      icon: <Bell size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
+    },
+    {
+      id: 'semester',
+      title: 'Semester',
+      subtitle: 'Semester 5, Ganjil 2026/2027',
+      icon: <Calendar size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
+    },
+    {
+      id: 'backup',
+      title: 'Backup & Penyimpanan',
+      subtitle: 'Terakhir: 12 Nov 2026',
+      icon: <Cloud size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
+      onPress: () => router.push('/settings/backup'),
+    },
+    {
+      id: 'about',
+      title: 'Tentang',
+      subtitle: BRAND.appName,
+      icon: <Info size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
+    },
+  ];
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header Pengaturan */}
+        <View style={styles.headerRow}>
+          <View style={styles.backButtonContainer}>
+            <View style={styles.backButtonShadow} />
+            <Pressable
+              onPress={() => router.back()}
+              style={styles.backButton}
+              accessibilityLabel="Kembali"
+            >
+              <ArrowLeft size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+          <Text style={styles.headerTitle}>PENGATURAN</Text>
+        </View>
+
+        {/* Menu Items */}
+        <View style={styles.menuList}>
+          {menuItems.map((item) => (
+            <PressableCard
+              key={item.id}
+              backgroundColor={THEME.colors.surfacePure}
+              style={styles.menuItemCard}
+              onPress={item.onPress}
+            >
+              <View style={styles.menuItemInner}>
+                <View style={styles.menuItemLeft}>
+                  <View style={styles.menuIconBox}>{item.icon}</View>
+                  <View style={styles.menuTextContainer}>
+                    <Text style={styles.menuItemTitle}>{item.title}</Text>
+                    <Text style={styles.menuItemSubtitle}>{item.subtitle}</Text>
+                  </View>
+                </View>
+                <ChevronRight size={22} color={THEME.colors.ink} strokeWidth={2.5} />
+              </View>
+            </PressableCard>
+          ))}
+        </View>
+
+        {/* Versi Aplikasi */}
+        <View style={styles.versionContainer}>
+          <Text style={styles.versionText}>Versi 0.1.0</Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
