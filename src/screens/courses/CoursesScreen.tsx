@@ -1,11 +1,18 @@
-import React, { useMemo } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
+  TextInput,
+  Alert,
+  BackHandler,
+  Platform,
+  Animated,
+  StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter, useFocusEffect } from 'expo-router';
 import {
   Search,
   Settings,
@@ -15,29 +22,152 @@ import {
   User,
   Clock,
   MapPin,
+  X,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import type { Course } from '../../domain/types.ts';
 import {
   buildCoursesViewData,
   getCoursesFromDb,
+  insertCourseToDb,
   type EnrichedCourseItem,
 } from '../../data/repositories/coursesRepo.ts';
+import { getEventsFromDb } from '../../data/repositories/calendarRepo.ts';
 import { getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
-import {
-  MOCK_EVENTS,
-  MOCK_SEMESTER,
-} from '../../data/mockData.ts';
+import { MOCK_SEMESTER } from '../../data/mockData.ts';
+import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { styles } from './courses.styles.ts';
 
+const COURSE_COLORS = [
+  'periwinkle',
+  'lilac',
+  'pink',
+  'sky',
+  'peach',
+  'stone',
+] as const;
+
 export default function CoursesScreen() {
+  const router = useRouter();
+  const { capabilities } = useDeviceTier();
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Focus effect untuk sinkronisasi SQLite
+  useFocusEffect(
+    useCallback(() => {
+      setRefreshKey((k) => k + 1);
+    }, [])
+  );
+
+  // Hitung view data secara reaktif
   const viewData = useMemo(() => {
     return buildCoursesViewData({
       allCourses: getCoursesFromDb(),
-      allEvents: MOCK_EVENTS,
+      allEvents: getEventsFromDb(),
       allTasks: getTasksFromDb(),
       semesterId: MOCK_SEMESTER.id,
     });
-  }, []);
+  }, [refreshKey]);
+
+  // Modal Tambah MK State
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [courseName, setCourseName] = useState('');
+  const [courseCode, setCourseCode] = useState('');
+  const [selectedCredits, setSelectedCredits] = useState<number>(3);
+  const [lecturer, setLecturer] = useState('');
+  const [className, setClassName] = useState('');
+  const [selectedColor, setSelectedColor] = useState<string>('periwinkle');
+
+  // Animasi modal
+  const slideAnim = useRef(new Animated.Value(400)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (isAddModalOpen) {
+      Animated.parallel([
+        Animated.timing(slideAnim, {
+          toValue: 0,
+          duration: capabilities.sheetDuration.in,
+          useNativeDriver: true,
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: capabilities.sheetDuration.in,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [isAddModalOpen, capabilities.sheetDuration.in]);
+
+  const closeModal = (onDone?: () => void) => {
+    Animated.parallel([
+      Animated.timing(slideAnim, {
+        toValue: 400,
+        duration: capabilities.sheetDuration.out,
+        useNativeDriver: true,
+      }),
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: capabilities.sheetDuration.out,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      setIsAddModalOpen(false);
+      onDone?.();
+    });
+  };
+
+  // Back button handling untuk modal in-screen Android
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return;
+      if (!isAddModalOpen) return;
+
+      const onBackPress = () => {
+        closeModal();
+        return true;
+      };
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [isAddModalOpen])
+  );
+
+  const resetForm = () => {
+    setCourseName('');
+    setCourseCode('');
+    setSelectedCredits(3);
+    setLecturer('');
+    setClassName('');
+    setSelectedColor('periwinkle');
+  };
+
+  const handleSaveCourse = () => {
+    if (!courseName.trim()) {
+      Alert.alert('Perhatian', 'Nama mata kuliah wajib diisi.');
+      return;
+    }
+
+    const newCourse: Course = {
+      id: 'c-' + Date.now(),
+      semesterId: MOCK_SEMESTER.id,
+      name: courseName.trim(),
+      code: courseCode.trim() || undefined,
+      lecturer: lecturer.trim() || undefined,
+      className: className.trim() || undefined,
+      credits: selectedCredits,
+      colorKey: selectedColor,
+      sortOrder: (viewData.courses.length + 1) * 10,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    insertCourseToDb(newCourse);
+    closeModal(() => {
+      resetForm();
+      setRefreshKey((k) => k + 1);
+    });
+  };
 
   const renderCourseCard = (item: EnrichedCourseItem) => {
     const courseColor =
@@ -48,7 +178,11 @@ export default function CoursesScreen() {
     return (
       <Pressable
         key={item.id}
-        style={styles.courseCard}
+        onPress={() => router.push(`/course/${item.id}`)}
+        style={({ pressed }) => [
+          styles.courseCard,
+          pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+        ]}
         accessibilityLabel={`Mata kuliah ${item.name}`}
       >
         {/* Pita Warna Vertikal Kiri */}
@@ -125,13 +259,19 @@ export default function CoursesScreen() {
             <Text style={styles.headerTitle}>Mata Kuliah</Text>
             <View style={styles.headerActions}>
               <Pressable
-                style={styles.iconButton}
+                style={({ pressed }) => [
+                  styles.iconButton,
+                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                ]}
                 accessibilityLabel="Cari Mata Kuliah"
               >
                 <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               </Pressable>
               <Pressable
-                style={styles.iconButton}
+                style={({ pressed }) => [
+                  styles.iconButton,
+                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                ]}
                 accessibilityLabel="Pengaturan Mata Kuliah"
               >
                 <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -142,7 +282,10 @@ export default function CoursesScreen() {
           {/* Semester Selector */}
           <View style={styles.semesterButtonRow}>
             <Pressable
-              style={styles.semesterButton}
+              style={({ pressed }) => [
+                styles.semesterButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
               accessibilityLabel="Pilih Semester"
             >
               <Text style={styles.semesterButtonText}>
@@ -162,7 +305,11 @@ export default function CoursesScreen() {
               </Text>
             </View>
             <Pressable
-              style={styles.addCourseButton}
+              style={({ pressed }) => [
+                styles.addCourseButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              onPress={() => setIsAddModalOpen(true)}
               accessibilityLabel="Tambah Mata Kuliah Baru"
             >
               <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
@@ -176,6 +323,172 @@ export default function CoursesScreen() {
           {viewData.courses.map((c) => renderCourseCard(c))}
         </View>
       </ScrollView>
+
+      {/* Sheet Modal Tambah Mata Kuliah Baru */}
+      {isAddModalOpen && (
+        <View style={styles.modalOverlay}>
+          <Animated.View style={[styles.modalBackdrop, { opacity: fadeAnim }]}>
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={() => closeModal()}
+              accessibilityLabel="Tutup modal"
+            />
+          </Animated.View>
+
+          <Animated.View
+            style={[
+              styles.modalSheet,
+              { transform: [{ translateY: slideAnim }] },
+            ]}
+          >
+            {/* Drag Handle */}
+            <View style={styles.modalDragHandleContainer}>
+              <View style={styles.modalDragHandle} />
+            </View>
+
+            {/* Modal Header */}
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Tambah Mata Kuliah</Text>
+              <View style={styles.modalCloseButtonContainer}>
+                <View style={styles.modalCloseButtonShadow} />
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.modalCloseButton,
+                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  ]}
+                  onPress={() => closeModal()}
+                  accessibilityLabel="Tutup"
+                >
+                  <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                </Pressable>
+              </View>
+            </View>
+
+            {/* Form Fields */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Nama Mata Kuliah *</Text>
+              <TextInput
+                style={styles.modalInput}
+                value={courseName}
+                onChangeText={setCourseName}
+                placeholder="Contoh: Pemrograman Web"
+                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Kode Mata Kuliah</Text>
+              <TextInput
+                style={styles.modalInput}
+                value={courseCode}
+                onChangeText={setCourseCode}
+                placeholder="Contoh: IF2105"
+                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                autoCapitalize="characters"
+              />
+            </View>
+
+            {/* SKS Selector */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Bobot SKS</Text>
+              <View style={styles.sksRow}>
+                {[1, 2, 3, 4, 6].map((credit) => (
+                  <Pressable
+                    key={credit}
+                    onPress={() => setSelectedCredits(credit)}
+                    style={[
+                      styles.sksChip,
+                      selectedCredits === credit && styles.sksChipActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.sksChipText,
+                        selectedCredits === credit && styles.sksChipTextActive,
+                      ]}
+                    >
+                      {credit} SKS
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+
+            {/* Dosen & Ruang Row */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Dosen Pengampu</Text>
+              <TextInput
+                style={styles.modalInput}
+                value={lecturer}
+                onChangeText={setLecturer}
+                placeholder="Contoh: Dr. Bambang, M.Kom."
+                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Kelas / Ruang</Text>
+              <TextInput
+                style={styles.modalInput}
+                value={className}
+                onChangeText={setClassName}
+                placeholder="Contoh: Kelas B · Lab 2"
+                placeholderTextColor="rgba(23, 23, 23, 0.4)"
+              />
+            </View>
+
+            {/* Warna Tag MK */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Warna Label</Text>
+              <View style={styles.colorRow}>
+                {COURSE_COLORS.map((col) => {
+                  const isSelected = selectedColor === col;
+                  const bg = THEME.colors.course[col];
+                  return (
+                    <Pressable
+                      key={col}
+                      onPress={() => setSelectedColor(col)}
+                      style={[
+                        styles.colorCircle,
+                        { backgroundColor: bg },
+                        isSelected && styles.colorCircleSelected,
+                      ]}
+                      accessibilityLabel={`Warna ${col}`}
+                    />
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* Tombol Simpan */}
+            <View style={styles.saveButtonContainer}>
+              <View style={styles.saveButtonShadow} />
+              <Pressable
+                style={({ pressed }) => [
+                  styles.modalSaveButton,
+                  !courseName.trim() && styles.modalSaveButtonDisabled,
+                  pressed &&
+                    courseName.trim() && {
+                      transform: [{ translateX: 2 }, { translateY: 2 }],
+                    },
+                ]}
+                onPress={handleSaveCourse}
+                disabled={!courseName.trim()}
+                accessibilityLabel="Simpan Mata Kuliah"
+              >
+                <Text
+                  style={[
+                    styles.modalSaveButtonText,
+                    !courseName.trim() && styles.modalSaveButtonTextDisabled,
+                  ]}
+                >
+                  Simpan Mata Kuliah
+                </Text>
+              </Pressable>
+            </View>
+          </Animated.View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }

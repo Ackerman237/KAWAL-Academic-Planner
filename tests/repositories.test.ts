@@ -5,7 +5,11 @@ import {
   buildTasksViewData,
   paginateCompletedTasks,
 } from '../src/data/repositories/tasksRepo.ts';
-import { buildCoursesViewData } from '../src/data/repositories/coursesRepo.ts';
+import {
+  buildCoursesViewData,
+  insertCourseToDb,
+  deleteCourseInDb,
+} from '../src/data/repositories/coursesRepo.ts';
 import type { Course, Event, Task } from '../src/domain/types.ts';
 
 test('buildHomeViewData: orchestrates home screen data without N+1 loops', () => {
@@ -350,6 +354,25 @@ test('buildCoursesViewData: aggregates credits, schedule summaries, and active t
   assert.equal(result.courses[0]?.scheduleSummary, 'Sen 07:30 - 09:10 · Kam 10:00 - 11:40');
   assert.equal(result.courses[1]?.activeTaskCount, 0);
   assert.equal(result.courses[1]?.scheduleSummary, 'Jadwal belum diatur');
+});
+
+test('coursesRepo: insertCourseToDb and deleteCourseInDb execute safely without uncaught errors', () => {
+  const dummyCourse: Course = {
+    id: 'c-test-99',
+    semesterId: 'sem-5',
+    name: 'Jaringan Komputer',
+    code: 'IF2109',
+    credits: 3,
+    colorKey: 'lilac',
+    sortOrder: 10,
+    createdAt: 1000,
+    updatedAt: 1000,
+  };
+
+  assert.doesNotThrow(() => {
+    insertCourseToDb(dummyCourse);
+    deleteCourseInDb(dummyCourse.id);
+  });
 });
 
 

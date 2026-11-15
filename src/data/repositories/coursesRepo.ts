@@ -63,6 +63,60 @@ export function getCoursesFromDb(semesterId: string = 'sem-5'): Course[] {
 }
 
 /**
+ * Menyimpan mata kuliah baru ke dalam database SQLite.
+ */
+export function insertCourseToDb(course: Course): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(
+      `INSERT INTO courses (id, semester_id, name, code, lecturer, class_name, credits, color_key, sort_order, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      [
+        course.id,
+        course.semesterId,
+        course.name,
+        course.code ?? null,
+        course.lecturer ?? null,
+        course.className ?? null,
+        course.credits,
+        course.colorKey,
+        course.sortOrder,
+        course.createdAt,
+        course.updatedAt,
+      ]
+    );
+  } catch (err) {
+    console.error('Failed to insert course to SQLite:', err);
+  }
+}
+
+/**
+ * Soft delete mata kuliah di dalam database SQLite.
+ */
+export function deleteCourseInDb(courseId: string): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    const now = Date.now();
+    expoDb.runSync(
+      `UPDATE courses SET deleted_at = ?, updated_at = ? WHERE id = ?;`,
+      [now, now, courseId]
+    );
+  } catch (err) {
+    console.error('Failed to delete course in SQLite:', err);
+  }
+}
+
+/**
  * Filter mata kuliah aktif untuk satu semester (belum dihapus), terurut sortOrder ASC.
  */
 export function filterActiveCourses(courses: Course[], semesterId: string): Course[] {

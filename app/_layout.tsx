@@ -35,6 +35,7 @@ export default function RootLayout() {
         <Stack.Screen name="onboarding/index" options={{ headerShown: false }} />
         <Stack.Screen name="settings/index" options={{ headerShown: false }} />
         <Stack.Screen name="settings/backup" options={{ headerShown: false }} />
+        <Stack.Screen name="course/[id]" options={{ headerShown: false }} />
         <Stack.Screen
           name="modals/conflict-warning"
           options={{
