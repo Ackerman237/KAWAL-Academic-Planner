@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'surface-container': '#f0eded', 'on-secondary': '#ffffff', 'surface': '#fcf9f8', 'on-primary-fixed-variant': '#564500', 'on-tertiary-fixed-variant': '#8a1b12', 'primary-fixed': '#ffe07e', 'on-secondary-container': '#425381', 'secondary-fixed': '#dae2ff', 'on-error': '#ffffff', 'tertiary-container': '#ffd1ca', 'on-error-container': '#93000a', 'on-primary-container': '#735e00', 'outline': '#7e7662', 'on-tertiary': '#ffffff', 'on-primary-fixed': '#231b00', 'on-primary': '#ffffff', 'on-background': '#1c1b1b', 'surface-tint': '#725c00', 'error': '#ba1a1a', 'surface-dim': '#dcd9d9', 'on-surface': '#1c1b1b', 'primary': '#725c00', 'secondary-container': '#b7c8fe', 'error-container': '#ffdad6', 'tertiary': '#ab3326', 'inverse-on-surface': '#f3f0ef', 'on-tertiary-fixed': '#410000', 'outline-variant': '#d0c6ae', 'on-surface-variant': '#4d4634', 'inverse-surface': '#313030', 'surface-variant': '#e5e2e1', 'on-tertiary-container': '#ae3528', 'background': '#fcf9f8', 'surface-bright': '#fcf9f8', 'primary-fixed-dim': '#e9c339', 'surface-container-low': '#f6f3f2', 'surface-container-high': '#eae7e7', 'primary-container': '#ffd84d', 'secondary': '#4c5d8c', 'surface-container-highest': '#e5e2e1', 'surface-container-lowest': '#ffffff', 'on-secondary-fixed-variant': '#344573', 'tertiary-fixed-dim': '#ffb4a8', 'tertiary-fixed': '#ffdad5', 'on-secondary-fixed': '#031945', 'secondary-fixed-dim': '#b4c5fb', 'inverse-primary': '#e9c339' }, borderRadius: { 'DEFAULT': '0.25rem', 'lg': '0.5rem', 'xl': '0.75rem', 'full': '9999px' }, spacing: { 'space-lg': '1.5rem', 'gutter': '1rem', 'space-xs': '0.25rem', 'margin': '1rem', 'space-sm': '0.5rem', 'space-md': '1rem', 'space-xl': '2rem' }, fontFamily: { 'headline-md': ['Space Grotesk'], 'headline-lg': ['Space Grotesk'], 'display': ['Space Grotesk'], 'body-sm': ['Inter'], 'time-display': ['Space Grotesk'], 'label-md': ['Space Grotesk'], 'title-md': ['Space Grotesk'], 'body-md': ['Inter'], 'headline-sm': ['Space Grotesk'], 'label-sm': ['Space Grotesk'], 'body-lg': ['Inter'] }, fontSize: { 'headline-md': ['22px', { lineHeight: '28px', fontWeight: '600' }], 'headline-lg': ['28px', { lineHeight: '36px', fontWeight: '700' }], 'display': ['36px', { lineHeight: '44px', fontWeight: '700' }], 'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }], 'time-display': ['24px', { lineHeight: '28px', fontWeight: '700' }], 'label-md': ['13px', { lineHeight: '18px', fontWeight: '600' }], 'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }], 'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }], 'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }], 'label-sm': ['11px', { lineHeight: '14px', fontWeight: '600' }], 'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }] } } } };</script><style>@layer base { html, body { width: 100vw; margin: 0; padding: 0; min-height: 100%; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } } ::-webkit-scrollbar { display: none; } body { min-height: max(884px, 100dvh); }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen"><main class="flex flex-col relative w-full bg-surface min-h-screen pt-safe"><div class="flex flex-col w-full pb-8">
+<!-- Screen Sub-header / Actions Bar -->
+<div class="px-gutter pt-4 pb-4 flex items-center justify-between border-b-2 border-on-surface bg-surface"><div class="flex items-center gap-space-sm"><button aria-label="Kembali" class="w-10 h-10 bg-surface-container-lowest border-2 border-on-surface rounded-[6px] shadow-[3px_3px_0px_#1c1b1b] flex items-center justify-center text-on-surface active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer" onclick="window.history.back()" type="button"><span class="material-symbols-outlined text-[20px] font-bold">arrow_back</span></button><h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight uppercase">Tugas baru</h2></div><button class="px-3 py-1.5 bg-surface-container-lowest border-2 border-on-surface rounded-[6px] font-label-md text-label-md text-on-surface shadow-[3px_3px_0px_#1c1b1b] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all uppercase tracking-wide cursor-pointer" id="reset-form-btn" type="button">Reset</button></div>
+<!-- Main Neo-Brutalist Form -->
+<form class="px-gutter flex flex-col gap-5" id="tugas-form" onsubmit="event.preventDefault();">
+<!-- Field 1: Judul Tugas -->
+<div class="flex flex-col">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-bold mb-1.5 flex items-center justify-between" for="task-title"><span>Judul Tugas <span class="text-tertiary">*</span></span></label>
+<input class="w-full h-12 px-3.5 bg-surface-container-lowest border-2 border-on-surface rounded-[6px] font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:shadow-[3px_3px_0px_#1c1b1b] transition-all" id="task-title" name="title" placeholder="Contoh: Laporan Praktikum Modul 5" required="" type="text" value="Laporan Praktikum Pemrograman Web: Modul 5"/>
+</div>
+<!-- Field 2: Mata Kuliah -->
+<div class="flex flex-col">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-bold mb-1.5" for="task-course">
+        Mata Kuliah <span class="text-tertiary">*</span>
+</label>
+<div class="relative">
+<select class="w-full h-12 pl-10 pr-10 bg-surface-container-lowest border-2 border-on-surface rounded-[6px] font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:shadow-[3px_3px_0px_#1c1b1b] transition-all cursor-pointer font-medium" id="task-course" name="course">
+<option selected="" value="IF2108">Praktikum Pemrograman Web (IF2108)</option>
+<option value="IF2101">Struktur Data &amp; Algoritma (IF2101)</option>
+<option value="IF2103">Arsitektur &amp; Organisasi Komputer (IF2103)</option>
+<option value="KU2071">Kewirausahaan Berbasis Teknologi (KU2071)</option>
+<option value="MA2021">Matematika Diskrit (MA2021)</option>
+</select>
+<!-- Course Color Indicator Badge -->
+<div class="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none flex items-center">
+<span class="w-3.5 h-3.5 rounded-full bg-secondary-container border border-on-surface inline-block"></span>
+</div>
+<!-- Custom Caret Indicator -->
+<div class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none flex items-center text-on-surface">
+<span class="material-symbols-outlined text-[22px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Field 3: Tenggat Waktu -->
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-bold">
+        Tenggat Waktu <span class="text-tertiary">*</span>
+</label>
+<!-- Date & Time Pickers Row -->
+<div class="grid grid-cols-2 gap-3">
+<!-- Date Trigger Button -->
+<button class="h-12 px-3 bg-surface-container-lowest border-2 border-on-surface rounded-[6px] shadow-[3px_3px_0px_#1c1b1b] flex items-center gap-2 text-left active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface shrink-0">calendar_month</span>
+<div class="flex flex-col min-w-0">
+<span class="text-[10px] text-on-surface-variant font-bold leading-none uppercase">Tanggal</span>
+<span class="font-label-md text-label-md text-on-surface truncate">Kam, 19 Nov 2026</span>
+</div>
+</button>
+<!-- Time Trigger Button -->
+<button class="h-12 px-3 bg-surface-container-lowest border-2 border-on-surface rounded-[6px] shadow-[3px_3px_0px_#1c1b1b] flex items-center gap-2 text-left active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all" id="time-picker-button" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface shrink-0">schedule</span>
+<div class="flex flex-col min-w-0">
+<span class="text-[10px] text-on-surface-variant font-bold leading-none uppercase">Jam</span>
+<span class="font-label-md text-label-md text-on-surface truncate" id="time-display-val">23:59 WIB</span>
+</div>
+</button>
+</div>
+<!-- All-day Checkbox -->
+<label class="flex items-center gap-2.5 mt-1 cursor-pointer select-none">
+<input class="peer sr-only" id="all-day-toggle" type="checkbox"/>
+<div class="w-5 h-5 bg-surface-container-lowest border-2 border-on-surface rounded-[4px] peer-checked:bg-secondary-container flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[16px] text-on-surface font-bold opacity-0 peer-checked:opacity-100 transition-opacity">check</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface font-medium">Tanpa jam (sepanjang hari)</span>
+</label>
+</div>
+<!-- Field 4: Prioritas -->
+<div class="flex flex-col">
+<div class="flex items-center justify-between mb-1.5">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-bold">
+          Prioritas
+        </label>
+</div>
+<!-- Neo-brutalist Priority 3-Segment Segmented Control -->
+<div class="grid grid-cols-3 gap-2" id="priority-selector">
+<button class="priority-btn h-11 bg-surface-container-lowest border-2 border-on-surface rounded-[6px] shadow-[3px_3px_0px_#1c1b1b] flex items-center justify-center gap-1.5 text-on-surface font-label-md text-label-md active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all" data-priority="rendah" type="button">
+<span class="w-2 h-2 rounded-full bg-outline-variant border border-on-surface"></span>
+<span>Rendah</span>
+</button>
+<button class="priority-btn h-11 bg-surface-container-lowest border-2 border-on-surface rounded-[6px] shadow-[3px_3px_0px_#1c1b1b] flex items-center justify-center gap-1.5 text-on-surface font-label-md text-label-md active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all" data-priority="sedang" type="button">
+<span class="w-2 h-2 rounded-full bg-primary-container border border-on-surface"></span>
+<span>Sedang</span>
+</button>
+<!-- Selected: 'Tinggi' with urgent coral theme -->
+<button class="priority-btn active-priority h-11 bg-primary-container border-2 border-on-surface rounded-[6px] shadow-[3px_3px_0px_#1c1b1b] flex items-center justify-center gap-1.5 text-on-surface font-label-md text-label-md font-bold active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all" data-priority="tinggi" type="button"><span class="w-2 h-2 rounded-full bg-on-surface border border-on-surface"></span><span>Tinggi</span></button>
+</div>
+</div>
+<!-- Field 5: Catatan Tambahan -->
+<div class="flex flex-col">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-bold mb-1.5" for="task-notes">
+        Catatan Tambahan
+      </label>
+<textarea class="w-full p-3 bg-surface-container-lowest border-2 border-on-surface rounded-[6px] font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:shadow-[3px_3px_0px_#1c1b1b] transition-all resize-none" id="task-notes" name="notes" placeholder="Tulis detail tugas, format pengumpulan (PDF/ZIP), atau tautan repository GitHub..." rows="3"></textarea>
+</div>
+<!-- Section: Pengingat (Stationery Reminder Group) -->
+<div class="p-3.5 bg-surface-container-lowest border-2 border-on-surface rounded-[8px] flex flex-col gap-3">
+<div class="flex items-center justify-between border-b-2 border-on-surface pb-2.5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-on-surface">notifications_active</span>
+<h3 class="font-title-md text-title-md text-on-surface tracking-tight uppercase">Pengingat</h3>
+</div>
+<!-- Segment Toggle: Notifikasi vs Alarm -->
+<div class="inline-flex border-2 border-on-surface rounded-[6px] p-0.5 bg-surface" id="reminder-type-segment">
+<button class="px-2.5 py-1 rounded-[4px] font-label-sm text-label-sm font-bold bg-primary-container text-on-surface flex items-center gap-1 transition-all" data-type="notif" type="button">
+<span class="material-symbols-outlined text-[14px]">notifications</span>
+<span>Notif</span>
+</button>
+<button class="px-2.5 py-1 rounded-[4px] font-label-sm text-label-sm text-on-surface flex items-center gap-1 transition-all hover:bg-surface-variant" data-type="alarm" type="button">
+<span class="material-symbols-outlined text-[14px]">alarm</span>
+<span>Alarm</span>
+</button>
+</div>
+</div>
+<!-- Reminder Timing Option Chips -->
+<div class="flex flex-wrap gap-2 pt-1" id="reminder-chips">
+<!-- Chip 1: 1 hari sebelum -->
+<button class="reminder-chip px-3 py-1.5 bg-surface-container-lowest border-2 border-on-surface rounded-[6px] font-label-sm text-label-sm text-on-surface shadow-[2px_2px_0px_#1c1b1b] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all" type="button">
+          1 hari sebelum
+        </button>
+<!-- Chip 2: 3 jam sebelum (Active / Selected) -->
+<button class="reminder-chip active-chip px-3 py-1.5 bg-primary-container border-2 border-on-surface rounded-[6px] font-label-sm text-label-sm text-on-surface font-bold shadow-[2px_2px_0px_#1c1b1b] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px] font-bold">check</span>
+<span>3 jam sebelum</span>
+</button>
+<!-- Chip 3: 30 menit sebelum -->
+<button class="reminder-chip px-3 py-1.5 bg-surface-container-lowest border-2 border-on-surface rounded-[6px] font-label-sm text-label-sm text-on-surface shadow-[2px_2px_0px_#1c1b1b] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all" type="button">
+          30 menit sebelum
+        </button>
+<!-- Chip 4: Kustom -->
+<button class="px-2.5 py-1.5 bg-surface border-2 border-on-surface rounded-[6px] font-label-sm text-label-sm text-on-surface shadow-[2px_2px_0px_#1c1b1b] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center gap-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Kustom</span>
+</button>
+</div>
+</div>
+<!-- Delight Micro-Tip Box -->
+<!-- Primary Action Button: Simpan Tugas -->
+<div class="pt-2 pb-6">
+<button class="w-full h-12 bg-primary-container border-2 border-on-surface rounded-[8px] shadow-[4px_4px_0px_#1c1b1b] font-headline-sm text-headline-sm uppercase text-on-surface tracking-wider flex items-center justify-center gap-2 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer font-bold" id="save-task-btn" type="submit"><span class="material-symbols-outlined text-[22px] font-bold">save</span><span>Simpan Tugas</span></button>
+</div>
+</form>
+</div>
+<!-- Inline JavaScript for Delightful Neo-Brutalist Micro-Interactions -->
+<script>
+  (function initTugasForm() {
+    // 1. All-day Toggle effect on time button
+    const allDayToggle = document.getElementById('all-day-toggle');
+    const timeBtn = document.getElementById('time-picker-button');
+    const timeDisplayVal = document.getElementById('time-display-val');
+
+    if (allDayToggle && timeBtn) {
+      allDayToggle.addEventListener('change', (e) => {
+        if (e.target.checked) {
+          timeBtn.classList.add('opacity-40', 'pointer-events-none');
+          timeDisplayVal.textContent = 'Sepanjang hari';
+        } else {
+          timeBtn.classList.remove('opacity-40', 'pointer-events-none');
+          timeDisplayVal.textContent = '23:59 WIB';
+        }
+      });
+    }
+
+    // 2. Priority Segment Toggle
+    const priorityButtons = document.querySelectorAll('.priority-btn');
+    priorityButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        priorityButtons.forEach((b) => {
+          b.classList.remove('active-priority', 'bg-tertiary-container', 'bg-primary-container', 'bg-secondary-container', 'font-bold');
+          b.classList.add('bg-surface-container-lowest');
+        });
+        const level = btn.getAttribute('data-priority');
+        btn.classList.remove('bg-surface-container-lowest');
+        btn.classList.add('active-priority', 'font-bold');
+        if (level === 'tinggi') {
+          btn.classList.add('bg-tertiary-container');
+        } else if (level === 'sedang') {
+          btn.classList.add('bg-primary-container');
+        } else {
+          btn.classList.add('bg-secondary-container');
+        }
+      });
+    });
+
+    // 3. Reminder Chip Selection
+    const reminderChips = document.querySelectorAll('.reminder-chip');
+    reminderChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const isAlreadyActive = chip.classList.contains('active-chip');
+        if (isAlreadyActive) {
+          chip.classList.remove('active-chip', 'bg-primary-container', 'font-bold');
+          chip.classList.add('bg-surface-container-lowest');
+          const checkIcon = chip.querySelector('.material-symbols-outlined');
+          if (checkIcon) checkIcon.remove();
+        } else {
+          chip.classList.add('active-chip', 'bg-primary-container', 'font-bold');
+          chip.classList.remove('bg-surface-container-lowest');
+          if (!chip.querySelector('.material-symbols-outlined')) {
+            const check = document.createElement('span');
+            check.className = 'material-symbols-outlined text-[14px] font-bold mr-1';
+            check.innerText = 'check';
+            chip.prepend(check);
+          }
+        }
+      });
+    });
+
+    // 4. Notification / Alarm segment toggle
+    const reminderSegment = document.getElementById('reminder-type-segment');
+    if (reminderSegment) {
+      const segBtns = reminderSegment.querySelectorAll('button');
+      segBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          segBtns.forEach((btn) => {
+            btn.classList.remove('bg-primary-container', 'font-bold');
+          });
+          b.classList.add('bg-primary-container', 'font-bold');
+        });
+      });
+    }
+
+    // 5. Reset button handler
+    const resetBtn = document.getElementById('reset-form-btn');
+    const form = document.getElementById('tugas-form');
+    if (resetBtn && form) {
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        if (allDayToggle) {
+          allDayToggle.checked = false;
+          timeBtn.classList.remove('opacity-40', 'pointer-events-none');
+          timeDisplayVal.textContent = '23:59 WIB';
+        }
+      });
+    }
+
+    // 6. Save Button Feedback
+    const saveBtn = document.getElementById('save-task-btn');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = `
+          <span class="material-symbols-outlined text-[22px] font-bold">check_circle</span>
+          <span>Tersimpan!</span>
+        `;
+        saveBtn.classList.remove('bg-primary-container');
+        saveBtn.classList.add('bg-secondary-container');
+        setTimeout(() => {
+          saveBtn.innerHTML = originalText;
+          saveBtn.classList.remove('bg-secondary-container');
+          saveBtn.classList.add('bg-primary-container');
+        }, 1500);
+      });
+    }
+  })();
+</script></main></body></html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        paper: '#F5F0E6',
+        ink: '#171717',
+        'c-yellow': '#FFD84D',
+        'c-coral': '#FF705D',
+        'c-mint': '#A9D9C3',
+        'c-periwinkle': '#B8C9FF',
+        'c-sky': '#A9DAEA',
+        'c-pink': '#F7BFD8',
+        'c-lilac': '#D8C4F5',
+        'c-peach': '#FFCBA4',
+        'c-stone': '#D9D4C7'
+      },
+      fontFamily: {
+        headline: ['Space Grotesk', 'sans-serif'],
+        body: ['Inter', 'sans-serif']
+      }
+    }
+  }
+};</script><style>
+  @layer base {
+    html, body {
+      width: 100vw;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #F5F0E6;
+      color: #171717;
+    }
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .pt-safe {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  body {
+    min-height: max(884px, 100dvh);
+  }
+</style></head><body class="bg-paper font-body text-ink antialiased flex flex-col min-h-screen">
+<!-- Main Content Area (No global top app bar) -->
+<main class="flex-1 w-full pt-safe pb-28 px-4 flex flex-col">
+<!-- 1. Home Header -->
+<header class="flex items-start justify-between w-full pt-4 pb-4">
+<div class="flex flex-col items-start gap-1.5">
+<h1 class="font-headline text-[26px] font-bold tracking-tight leading-none text-ink">
+        Senin, 16 November
+      </h1>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded-[6px] border-2 border-ink bg-white font-headline text-[11px] font-bold uppercase tracking-wider text-ink shadow-[1px_1px_0px_#171717]">
+          Semester 5
+        </span>
+<span class="font-body text-[13px] text-ink/80 font-medium">
+          Teknik Informatika · Semester 5
+        </span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button aria-label="Cari jadwal atau tugas" class="w-10 h-10 rounded-[8px] bg-white border-2 border-ink shadow-[3px_3px_0px_#171717] flex items-center justify-center text-ink active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-transform" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24">
+<circle cx="11" cy="11" r="8"></circle>
+<line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+</svg>
+</button>
+<button aria-label="Pengaturan" class="w-10 h-10 rounded-[8px] bg-white border-2 border-ink shadow-[3px_3px_0px_#171717] flex items-center justify-center text-ink active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-transform" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="3"></circle>
+<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+</svg>
+</button>
+</div>
+</header>
+<!-- 2. Overdue Banner -->
+<section class="w-full mb-6">
+<div class="w-full min-h-[48px] px-3.5 py-3 rounded-[8px] border-2 border-ink bg-c-coral text-ink shadow-[3px_3px_0px_#171717] flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<svg class="w-5 h-5 shrink-0 stroke-ink" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24">
+<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+<line x1="12" x2="12" y1="9" y2="13"></line>
+<line x1="12" x2="12.01" y1="17" y2="17"></line>
+</svg>
+<span class="font-headline text-[16px] font-bold tracking-tight">2 tugas terlambat</span>
+</div>
+<button aria-label="Lihat tugas terlambat" class="p-1 hover:bg-black/10 rounded transition-colors" type="button">
+<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24">
+<polyline points="6 9 12 15 18 9"></polyline>
+</svg>
+</button>
+</div>
+</section>
+<!-- 3. Section: Hari ini -->
+<section class="w-full mb-7">
+<div class="flex items-center justify-between mb-3.5">
+<div class="flex items-center gap-2">
+<h2 class="font-headline text-[20px] text-ink font-bold tracking-tight">Hari ini</h2>
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-[6px] border-2 border-ink bg-white font-headline text-[11px] font-bold">
+          3 Kelas
+        </span>
+</div>
+
+</div>
+<div class="flex flex-col gap-3.5">
+<!-- Item 1: Sedang Berlangsung -->
+<div class="flex items-start gap-3 w-full">
+<div class="w-14 shrink-0 flex flex-col pt-1 text-left font-headline tabular-nums">
+<span class="text-[17px] font-bold leading-none text-ink">07:30</span>
+<span class="font-body text-[12px] text-ink/70 font-semibold mt-1">09:10</span>
+</div>
+<div class="flex-1 min-w-0 p-3.5 rounded-[8px] bg-white border-2 border-ink shadow-[3px_3px_0px_#171717]">
+<div class="flex flex-wrap items-center gap-1.5 mb-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded-[6px] border-2 border-ink bg-c-periwinkle font-headline text-[11px] font-bold text-ink uppercase tracking-wide">
+              Struktur Data &amp; Algoritma
+            </span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-[6px] border-2 border-ink bg-c-yellow font-headline text-[11px] font-bold text-ink">
+              Sedang berlangsung
+            </span>
+</div>
+<p class="font-headline text-[15px] font-bold text-ink mb-1 truncate">
+            Struktur Data &amp; Algoritma
+          </p>
+<div class="flex items-center gap-1.5 text-ink/80 font-body text-[12px] font-medium">
+<svg class="w-3.5 h-3.5 shrink-0 text-ink" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24">
+<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+<span class="truncate">IF2101 · Gedung C 2.04</span>
+</div>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex items-start gap-3 w-full">
+<div class="w-14 shrink-0 flex flex-col pt-1 text-left font-headline tabular-nums">
+<span class="text-[17px] font-bold leading-none text-ink">10:00</span>
+<span class="font-body text-[12px] text-ink/70 font-semibold mt-1">11:40</span>
+</div>
+<div class="flex-1 min-w-0 p-3.5 rounded-[8px] bg-white border-2 border-ink shadow-[3px_3px_0px_#171717]">
+<div class="flex items-center mb-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded-[6px] border-2 border-ink bg-c-sky font-headline text-[11px] font-bold text-ink uppercase tracking-wide">
+              Basis Data
+            </span>
+</div>
+<p class="font-headline text-[15px] font-bold text-ink mb-1 truncate">
+            Basis Data (Teori &amp; Praktik)
+          </p>
+<div class="flex items-center gap-1.5 text-ink/80 font-body text-[12px] font-medium">
+<svg class="w-3.5 h-3.5 shrink-0 text-ink" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24">
+<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+<span class="truncate">IF2104 · Lab Komputasi 3</span>
+</div>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="flex items-start gap-3 w-full">
+<div class="w-14 shrink-0 flex flex-col pt-1 text-left font-headline tabular-nums">
+<span class="text-[17px] font-bold leading-none text-ink">13:00</span>
+<span class="font-body text-[12px] text-ink/70 font-semibold mt-1">15:30</span>
+</div>
+<div class="flex-1 min-w-0 p-3.5 rounded-[8px] bg-white border-2 border-ink shadow-[3px_3px_0px_#171717]">
+<div class="flex items-center mb-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded-[6px] border-2 border-ink bg-c-peach font-headline text-[11px] font-bold text-ink uppercase tracking-wide">
+              Praktikum Pemrograman Web
+            </span>
+</div>
+<p class="font-headline text-[15px] font-bold text-ink mb-1 truncate">
+            Praktikum Pemrograman Web
+          </p>
+<div class="flex items-center gap-1.5 text-ink/80 font-body text-[12px] font-medium">
+<svg class="w-3.5 h-3.5 shrink-0 text-ink" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24">
+<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+<span class="truncate">IF2108 · Lab Rekayasa Perangkat Lunak</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Section: Tenggat terdekat -->
+<section class="w-full mb-7">
+<div class="flex items-center justify-between mb-3.5">
+<h2 class="font-headline text-[20px] text-ink font-bold tracking-tight">Tenggat terdekat</h2>
+<button class="font-headline text-[13px] font-bold text-ink underline underline-offset-4 hover:opacity-80" type="button">
+        Lihat Semua
+      </button>
+</div>
+<div class="flex flex-col gap-3">
+<!-- Task 1 -->
+<article class="p-3.5 rounded-[8px] bg-white border-2 border-ink shadow-[3px_3px_0px_#171717] flex items-start gap-3">
+<button aria-checked="false" aria-label="Tandai selesai: Laporan praktikum modul 4 (REST API &amp; Auth)" class="task-checkbox w-5 h-5 min-w-[20px] rounded-[4px] border-2 border-ink bg-white mt-0.5 flex items-center justify-center transition-colors focus:outline-none" role="checkbox" type="button"></button>
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-[6px] border-2 border-ink bg-c-peach font-headline text-[11px] font-bold text-ink uppercase tracking-wide">
+              Praktikum Pemrograman Web
+            </span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-[6px] border-2 border-ink bg-c-coral font-headline text-[11px] font-bold text-ink">
+              Besok
+            </span>
+</div>
+<p class="task-title font-headline text-[15px] font-bold text-ink leading-snug mb-1">
+            Laporan praktikum modul 4 (REST API &amp; Auth)
+          </p>
+<p class="font-body text-[12px] text-ink font-semibold tabular-nums">
+            Selasa, 17 Nov · 23:59
+          </p>
+</div>
+</article>
+<!-- Task 2 -->
+<article class="p-3.5 rounded-[8px] bg-white border-2 border-ink shadow-[3px_3px_0px_#171717] flex items-start gap-3">
+<button aria-checked="false" aria-label="Tandai selesai: Kuis Kalkulus bab 5: Integral Lipat Dua" class="task-checkbox w-5 h-5 min-w-[20px] rounded-[4px] border-2 border-ink bg-white mt-0.5 flex items-center justify-center transition-colors focus:outline-none" role="checkbox" type="button"></button>
+<div class="flex-1 min-w-0">
+<div class="flex items-center mb-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-[6px] border-2 border-ink bg-c-pink font-headline text-[11px] font-bold text-ink uppercase tracking-wide">
+              Kalkulus II
+            </span>
+</div>
+<p class="task-title font-headline text-[15px] font-bold text-ink leading-snug mb-1">
+            Kuis Kalkulus bab 5: Integral Lipat Dua
+          </p>
+<p class="font-body text-[12px] text-ink/75 font-medium tabular-nums">
+            Rabu, 18 Nov · 10:00
+          </p>
+</div>
+</article>
+<!-- Task 3 -->
+<article class="p-3.5 rounded-[8px] bg-white border-2 border-ink shadow-[3px_3px_0px_#171717] flex items-start gap-3">
+<button aria-checked="false" aria-label="Tandai selesai: Tugas besar Basis Data: Finalisasi Skema ERD" class="task-checkbox w-5 h-5 min-w-[20px] rounded-[4px] border-2 border-ink bg-white mt-0.5 flex items-center justify-center transition-colors focus:outline-none" role="checkbox" type="button"></button>
+<div class="flex-1 min-w-0">
+<div class="flex items-center mb-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-[6px] border-2 border-ink bg-c-sky font-headline text-[11px] font-bold text-ink uppercase tracking-wide">
+              Basis Data
+            </span>
+</div>
+<p class="task-title font-headline text-[15px] font-bold text-ink leading-snug mb-1">
+            Tugas besar Basis Data: Finalisasi Skema ERD
+          </p>
+<p class="font-body text-[12px] text-ink/75 font-medium tabular-nums">
+            Jumat, 20 Nov · 23:59
+          </p>
+</div>
+</article>
+</div>
+</section>
+<!-- 5. Section: Minggu ini -->
+<section class="w-full mb-4">
+<div class="flex items-center justify-between mb-3.5">
+<h2 class="font-headline text-[20px] text-ink font-bold tracking-tight">Minggu ini</h2>
+<span class="font-body text-[12px] text-ink/75 font-semibold">Pekan 10</span>
+</div>
+<div class="w-full p-3 rounded-[8px] bg-white border-2 border-ink shadow-[3px_3px_0px_#171717]">
+<div class="grid grid-cols-7 gap-1 text-center">
+<!-- Senin (Hari ini: Electric Yellow #FFD84D) -->
+<div class="flex flex-col items-center py-2 px-1 rounded-[6px] bg-c-yellow border-2 border-ink">
+<span class="font-headline text-[11px] font-bold uppercase text-ink">Sen</span>
+<span class="font-headline text-[17px] font-bold text-ink tabular-nums mt-0.5 leading-none">16</span>
+<div class="flex items-center justify-center gap-0.5 mt-2 h-2">
+<span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+</div>
+</div>
+<!-- Selasa -->
+<div class="flex flex-col items-center py-2 px-1 rounded-[6px]">
+<span class="font-headline text-[11px] font-bold uppercase text-ink/70">Sel</span>
+<span class="font-headline text-[17px] font-bold text-ink tabular-nums mt-0.5 leading-none">17</span>
+<div class="flex items-center justify-center gap-0.5 mt-2 h-2">
+<span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+</div>
+</div>
+<!-- Rabu -->
+<div class="flex flex-col items-center py-2 px-1 rounded-[6px]">
+<span class="font-headline text-[11px] font-bold uppercase text-ink/70">Rab</span>
+<span class="font-headline text-[17px] font-bold text-ink tabular-nums mt-0.5 leading-none">18</span>
+<div class="flex items-center justify-center gap-0.5 mt-2 h-2">
+<span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+</div>
+</div>
+<!-- Kamis -->
+<div class="flex flex-col items-center py-2 px-1 rounded-[6px]">
+<span class="font-headline text-[11px] font-bold uppercase text-ink/70">Kam</span>
+<span class="font-headline text-[17px] font-bold text-ink tabular-nums mt-0.5 leading-none">19</span>
+<div class="flex items-center justify-center gap-0.5 mt-2 h-2">
+<span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+</div>
+</div>
+<!-- Jumat -->
+<div class="flex flex-col items-center py-2 px-1 rounded-[6px]">
+<span class="font-headline text-[11px] font-bold uppercase text-ink/70">Jum</span>
+<span class="font-headline text-[17px] font-bold text-ink tabular-nums mt-0.5 leading-none">20</span>
+<div class="flex items-center justify-center gap-0.5 mt-2 h-2">
+<span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+</div>
+</div>
+<!-- Sabtu -->
+<div class="flex flex-col items-center py-2 px-1 rounded-[6px] opacity-40">
+<span class="font-headline text-[11px] font-bold uppercase text-ink">Sab</span>
+<span class="font-headline text-[17px] font-bold text-ink tabular-nums mt-0.5 leading-none">21</span>
+<div class="flex items-center justify-center gap-0.5 mt-2 h-2"></div>
+</div>
+<!-- Minggu -->
+<div class="flex flex-col items-center py-2 px-1 rounded-[6px] opacity-40">
+<span class="font-headline text-[11px] font-bold uppercase text-ink">Min</span>
+<span class="font-headline text-[17px] font-bold text-ink tabular-nums mt-0.5 leading-none">22</span>
+<div class="flex items-center justify-center gap-0.5 mt-2 h-2"></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 bg-paper border-t-2 border-ink pb-safe">
+<div class="h-16 px-4 flex items-center justify-between relative max-w-lg mx-auto">
+<!-- Home (Active) -->
+<a class="flex flex-col items-center justify-center py-1 px-3 rounded-[8px] bg-c-yellow border-2 border-ink shadow-[2px_2px_0px_#171717] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none" data-path="home" href="#">
+<span class="material-symbols-outlined text-[20px] font-bold leading-none">grid_view</span>
+<span class="font-headline text-[12px] font-bold leading-tight mt-0.5">Home</span>
+</a>
+<!-- Kalender -->
+<a class="flex flex-col items-center justify-center py-1 px-2.5 text-ink hover:opacity-80 transition-opacity" data-path="kalender" href="#">
+<span class="material-symbols-outlined text-[22px] leading-none">calendar_today</span>
+<span class="font-headline text-[12px] font-bold leading-tight mt-0.5">Kalender</span>
+</a>
+<!-- Center [+] button: 56px circle, yellow, 2px Ink border, 4px shadow -->
+<div class="relative -top-3 flex items-center justify-center">
+<a aria-label="Tambah Tugas atau Jadwal" class="w-14 h-14 rounded-full bg-c-yellow border-2 border-ink shadow-[4px_4px_0px_#171717] flex items-center justify-center text-ink active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_#171717] transition-all" data-path="tambah-aktivitas" href="#">
+<svg class="w-7 h-7 stroke-ink" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24">
+<line x1="12" x2="12" y1="5" y2="19"></line>
+<line x1="5" x2="19" y1="12" y2="12"></line>
+</svg>
+</a>
+</div>
+<!-- Tugas -->
+<a class="flex flex-col items-center justify-center py-1 px-2.5 text-ink hover:opacity-80 transition-opacity" data-path="tugas" href="#">
+<span class="material-symbols-outlined text-[22px] leading-none">check_box</span>
+<span class="font-headline text-[12px] font-bold leading-tight mt-0.5">Tugas</span>
+</a>
+<!-- Matkul (single line, exactly 12px) -->
+<a class="flex flex-col items-center justify-center py-1 px-2.5 text-ink hover:opacity-80 transition-opacity" data-path="mata-kuliah" href="#">
+<span class="material-symbols-outlined text-[22px] leading-none">menu_book</span>
+<span class="font-headline text-[12px] font-bold leading-tight mt-0.5 whitespace-nowrap">Matkul</span>
+</a>
+</div>
+</nav>
+<script>
+  (function() {
+    const checkboxes = document.querySelectorAll('.task-checkbox');
+    checkboxes.forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const isChecked = this.getAttribute('aria-checked') === 'true';
+        const title = this.closest('article').querySelector('.task-title');
+        if (isChecked) {
+          this.setAttribute('aria-checked', 'false');
+          this.innerHTML = '';
+          this.classList.remove('bg-c-mint');
+          this.classList.add('bg-white');
+          if (title) title.classList.remove('line-through', 'opacity-50');
+        } else {
+          this.setAttribute('aria-checked', 'true');
+          this.innerHTML = '<svg class="w-3.5 h-3.5 text-ink" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+          this.classList.remove('bg-white');
+          this.classList.add('bg-c-mint');
+          if (title) title.classList.add('line-through', 'opacity-50');
+        }
+      });
+    });
+  })();
+</script>
+
+
+</body></html>

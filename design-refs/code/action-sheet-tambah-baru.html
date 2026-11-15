@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Tambah Baru - Academic Planner</title>
+<!-- Google Fonts: Space Grotesk & Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F5F0E6',
+            card: '#FFFDF7',
+            ink: '#171717',
+            primaryYellow: '#FFD84D',
+            tintBlue: '#B8C9FF',
+            tintPurple: '#D8C4F5',
+            tintOrange: '#FFCBA4',
+            tintPink: '#FFAAA6',
+          },
+          fontFamily: {
+            heading: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"Inter"', 'sans-serif'],
+          },
+          boxShadow: {
+            'brutal-sm': '2px 2px 0px #171717',
+            'brutal': '3px 3px 0px #171717',
+            'brutal-lg': '4px 4px 0px #171717',
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Styles for Neo-Brutalist Layout -->
+<style data-purpose="base-styling">
+    body {
+      background-color: #e5e0d8;
+      font-family: 'Inter', sans-serif;
+      color: #171717;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-heading {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    /* Prevent background scroll when modal open */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen">
+<!-- BEGIN: Phone Frame Container -->
+<div class="relative w-full max-w-[420px] bg-paper min-h-screen flex flex-col justify-between overflow-hidden shadow-2xl border-x-2 border-ink">
+<!-- BEGIN: Background Content (Home Screen Behind Dim Overlay) -->
+<div class="w-full flex-1 px-4 pt-3 pb-24 overflow-y-auto no-scrollbar pointer-events-none select-none">
+<!-- Top Status Bar & App Bar -->
+<header class="flex items-center justify-between pb-3 pt-1 border-b border-ink/10">
+<div class="flex items-center space-x-2">
+<span class="w-3 h-3 rounded-full bg-primaryYellow border border-ink inline-block"></span>
+<span class="font-heading font-bold text-base tracking-wide text-ink uppercase">HOME</span>
+</div>
+<div class="flex items-center space-x-2.5">
+<div class="w-8 h-8 rounded-full border border-ink bg-card flex items-center justify-center">
+<svg class="w-4 h-4 text-ink" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="w-8 h-8 rounded-full bg-[#685B20] text-card border border-ink flex items-center justify-center font-bold text-xs">
+        U
+      </div>
+</div>
+</header>
+<!-- Date & Status Section -->
+<div class="mt-4">
+<div class="flex items-center justify-between">
+<h1 class="font-heading text-2xl font-bold tracking-tight text-ink">Senin, 16 November</h1>
+<div class="flex space-x-1.5">
+<div class="w-8 h-8 rounded-lg border-2 border-ink bg-card flex items-center justify-center shadow-brutal-sm">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</div>
+<div class="w-8 h-8 rounded-lg border-2 border-ink bg-card flex items-center justify-center shadow-brutal-sm">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</div>
+</div>
+</div>
+<div class="flex items-center space-x-2 mt-1.5">
+<span class="text-[11px] font-bold border-2 border-ink px-2 py-0.5 rounded bg-card tracking-wider">Semester 5 | Teknik Informatika · Semester 5</span>
+</div>
+</div>
+<!-- Coral Alert Banner -->
+<div class="mt-4 bg-[#FF8066] border-2 border-ink rounded-lg p-2.5 flex items-center justify-between shadow-brutal-sm">
+<div class="flex items-center space-x-2">
+<svg class="w-5 h-5 stroke-ink" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="font-bold text-xs text-ink">2 tugas terlambat</span>
+</div>
+<svg class="w-4 h-4 stroke-ink" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<!-- Schedule Section Header -->
+<div class="mt-5 flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<h2 class="font-heading text-lg font-bold text-ink">Hari ini</h2>
+<span class="text-[11px] font-bold border-2 border-ink px-2 py-0.5 rounded bg-card">3 Kelas</span>
+</div>
+<span class="text-xs text-ink/70">Kuliah Luring</span>
+</div>
+<!-- Schedule Item 1 -->
+<div class="mt-3 flex space-x-3 items-start">
+<div class="w-12 text-xs font-bold leading-tight pt-1">
+<div>07:30</div>
+<div class="text-ink/60 font-normal text-[10px]">09:10</div>
+</div>
+<div class="flex-1 bg-card border-2 border-ink rounded-lg p-3 shadow-brutal-sm">
+<div class="flex space-x-2 mb-1.5">
+<span class="text-[10px] font-bold border border-ink px-1.5 py-0.5 rounded bg-primaryYellow">Sedang berlangsung</span>
+</div>
+<div class="font-heading font-bold text-sm text-ink">Struktur Data &amp; Algoritma</div>
+<div class="text-xs text-ink/70 mt-1 flex items-center space-x-1">
+<span>Gedung C 2.04</span>
+</div>
+</div>
+</div>
+<!-- Schedule Item 2 -->
+<div class="mt-3 flex space-x-3 items-start">
+<div class="w-12 text-xs font-bold leading-tight pt-1">
+<div>10:00</div>
+<div class="text-ink/60 font-normal text-[10px]">12:30</div>
+</div>
+<div class="flex-1 bg-card border-2 border-ink rounded-lg p-3 shadow-brutal-sm">
+<div class="font-heading font-bold text-sm text-ink">Basis Data</div>
+<div class="text-xs text-ink/70 mt-1">Teori &amp; Praktik · Lab Komputasi 1</div>
+</div>
+</div>
+<!-- Schedule Item 3 -->
+<div class="mt-3 flex space-x-3 items-start">
+<div class="w-12 text-xs font-bold leading-tight pt-1">
+<div>13:00</div>
+<div class="text-ink/60 font-normal text-[10px]">15:30</div>
+</div>
+<div class="flex-1 bg-card border-2 border-ink rounded-lg p-3 shadow-brutal-sm">
+<div class="font-heading font-bold text-sm text-ink">Praktikum Pemrograman Web</div>
+<div class="text-xs text-ink/70 mt-1">Lab RPL 2</div>
+</div>
+</div>
+</div>
+<!-- END: Background Content -->
+<!-- BEGIN: Modal Backdrop Dim Overlay -->
+<div class="absolute inset-0 bg-[#171717]/50 z-20 transition-opacity" data-purpose="dim-overlay"></div>
+<!-- END: Modal Backdrop Dim Overlay -->
+<!-- BEGIN: Bottom Action Sheet -->
+<section class="absolute bottom-0 inset-x-0 z-30 bg-paper rounded-t-[10px] border-t-2 border-ink flex flex-col max-h-[92%] animate-in slide-in-from-bottom duration-200 pb-6" data-purpose="bottom-action-sheet">
+<!-- Drag Handle Pill -->
+<div class="w-full pt-3 pb-2 flex justify-center items-center">
+<div class="w-10 h-1 bg-ink rounded-full"></div>
+</div>
+<!-- Sheet Header: Single Close 'X' Button on Right -->
+<div class="px-5 pt-1 pb-3 flex items-center justify-between border-b border-ink/10">
+<div>
+<h2 class="font-heading text-xl font-bold text-ink leading-tight">Tambah baru</h2>
+<p class="text-xs text-ink/70 font-medium mt-0.5">Pilih jenis agenda yang ingin ditambahkan</p>
+</div>
+<button aria-label="Tutup" class="w-8 h-8 rounded-lg border-2 border-ink bg-card hover:bg-paper active:translate-x-0.5 active:translate-y-0.5 shadow-brutal-sm flex items-center justify-center transition-all">
+<svg class="w-4 h-4 text-ink stroke-[2.5]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<!-- Four Action Rows -->
+<div class="p-4 space-y-3 overflow-y-auto no-scrollbar">
+<!-- Row 1: Tugas Baru -->
+<a class="group flex items-center justify-between p-3.5 bg-primaryYellow border-2 border-ink rounded-lg shadow-brutal hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all text-left" data-purpose="action-item-task" href="#tambah-tugas">
+<div class="flex items-center space-x-3.5">
+<!-- White icon box with 2px Ink border -->
+<div class="w-10 h-10 bg-card border-2 border-ink rounded-lg flex items-center justify-center shrink-0">
+<svg class="w-5 h-5 text-ink" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect>
+<path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<div class="font-heading font-bold text-base text-ink">Tugas baru</div>
+<p class="text-xs text-ink/80 font-medium leading-snug mt-0.5">Tugas, laporan, kuis, atau PR</p>
+</div>
+</div>
+<div class="w-7 h-7 flex items-center justify-center shrink-0 text-ink group-hover:translate-x-0.5 transition-transform">
+<svg class="w-4 h-4 text-ink" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</a>
+<!-- Row 2: Jadwal Kuliah -->
+<a class="group flex items-center justify-between p-3.5 bg-card border-2 border-ink rounded-lg shadow-brutal hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all text-left" data-purpose="action-item-schedule" href="#tambah-jadwal">
+<div class="flex items-center space-x-3.5">
+<!-- White icon box with 2px Ink border -->
+<div class="w-10 h-10 bg-card border-2 border-ink rounded-lg flex items-center justify-center shrink-0">
+<svg class="w-5 h-5 text-ink" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<rect height="18" rx="2" width="18" x="3" y="4"></rect>
+<line x1="16" x2="16" y1="2" y2="6"></line>
+<line x1="8" x2="8" y1="2" y2="6"></line>
+<line x1="3" x2="21" y1="10" y2="10"></line>
+<circle cx="8" cy="14" fill="#171717" r="1"></circle>
+<circle cx="12" cy="14" fill="#171717" r="1"></circle>
+<circle cx="16" cy="14" fill="#171717" r="1"></circle>
+</svg>
+</div>
+<div>
+<div class="font-heading font-bold text-base text-ink">Jadwal kuliah</div>
+<p class="text-xs text-ink/70 font-medium leading-snug mt-0.5">Berulang tiap minggu.</p>
+</div>
+</div>
+<div class="w-7 h-7 flex items-center justify-center shrink-0 text-ink group-hover:translate-x-0.5 transition-transform">
+<svg class="w-4 h-4 text-ink" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</a>
+<!-- Row 3: Ujian / Praktikum -->
+<a class="group flex items-center justify-between p-3.5 bg-card border-2 border-ink rounded-lg shadow-brutal hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all text-left" data-purpose="action-item-exam" href="#tambah-ujian">
+<div class="flex items-center space-x-3.5">
+<!-- White icon box with 2px Ink border -->
+<div class="w-10 h-10 bg-card border-2 border-ink rounded-lg flex items-center justify-center shrink-0">
+<svg class="w-5 h-5 text-ink" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<div class="font-heading font-bold text-base text-ink">Ujian / Praktikum</div>
+<p class="text-xs text-ink/70 font-medium leading-snug mt-0.5">Agenda sekali saja atau jadwal khusus</p>
+</div>
+</div>
+<div class="w-7 h-7 flex items-center justify-center shrink-0 text-ink group-hover:translate-x-0.5 transition-transform">
+<svg class="w-4 h-4 text-ink" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</a>
+<!-- Row 4: Aktivitas pribadi -->
+<a class="group flex items-center justify-between p-3.5 bg-card border-2 border-ink rounded-lg shadow-brutal hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all text-left" data-purpose="action-item-personal" href="#tambah-pribadi">
+<div class="flex items-center space-x-3.5">
+<!-- White icon box with 2px Ink border -->
+<div class="w-10 h-10 bg-card border-2 border-ink rounded-lg flex items-center justify-center shrink-0">
+<svg class="w-5 h-5 text-ink" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<div class="font-heading font-bold text-base text-ink">Aktivitas pribadi</div>
+<p class="text-xs text-ink/70 font-medium leading-snug mt-0.5">Belajar mandiri, rapat, atau organisasi</p>
+</div>
+</div>
+<div class="w-7 h-7 flex items-center justify-center shrink-0 text-ink group-hover:translate-x-0.5 transition-transform">
+<svg class="w-4 h-4 text-ink" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</a>
+</div>
+</section>
+<!-- END: Bottom Action Sheet -->
+</div>
+<!-- END: Phone Frame Container -->
+</body></html>

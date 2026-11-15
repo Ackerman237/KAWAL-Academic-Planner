@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Konflik Jadwal - Academic Planner</title>
+<!-- External Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Space Grotesk & Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#171717',
+            paper: '#F5F0E6',
+            cardbg: '#FFFDF7',
+            electric: '#FFD84D',
+            coral: '#FF705D',
+            softblue: '#C5D6F9',
+            mutedgray: '#737373',
+          },
+          fontFamily: {
+            heading: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+          boxShadow: {
+            'brutal': '3px 3px 0px #171717',
+            'brutal-lg': '4px 4px 0px #171717',
+            'brutal-pressed': '1px 1px 0px #171717',
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="base-styling">
+    body {
+      background-color: #0f0f0f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      color: #171717;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Standard mobile viewport emulation */
+    .mobile-frame {
+      width: 100%;
+      max-width: 390px;
+      height: 844px;
+      position: relative;
+      overflow: hidden;
+      background-color: #F5F0E6;
+      border: 3px solid #171717;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border-radius: 40px;
+      display: flex;
+      flex-direction: column;
+    }
+  </style>
+<style data-purpose="component-borders-and-shadows">
+    .brutal-border {
+      border: 2px solid #171717;
+    }
+    .brutal-shadow {
+      box-shadow: 3px 3px 0px #171717;
+    }
+    .brutal-shadow-sm {
+      box-shadow: 2px 2px 0px #171717;
+    }
+  </style>
+</head>
+<body>
+<!-- BEGIN: MobileContainer -->
+<main class="mobile-frame" data-purpose="mobile-viewport">
+<!-- BEGIN: BackgroundScheduleForm -->
+<!-- Dimmed & blurred schedule creation form acting as realistic context behind modal -->
+<div class="absolute inset-0 px-4 pt-10 pb-6 overflow-y-hidden select-none pointer-events-none" data-purpose="blurred-background-form">
+<!-- Simulated Header -->
+<div class="flex items-center justify-between mb-4">
+<div class="w-9 h-9 rounded-lg bg-cardbg brutal-border brutal-shadow flex items-center justify-center">
+<svg class="w-5 h-5 stroke-ink" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="font-heading font-bold text-lg">JADWAL BARU</div>
+<div class="px-2.5 py-1 text-xs font-bold font-heading uppercase brutal-border bg-cardbg brutal-shadow-sm rounded">RESET</div>
+</div>
+<!-- Simulated Form Controls -->
+<div class="space-y-4"><div class="bg-cardbg brutal-border p-3 rounded-lg"><div class="text-[11px] font-bold uppercase text-ink/70 mb-1">Mata Kuliah *</div><div class="text-sm font-semibold">Kelas Tambahan Logika Komputasi</div></div><div class="grid grid-cols-2 gap-3"><div class="bg-cardbg brutal-border p-3 rounded-lg"><div class="text-[11px] font-bold uppercase text-ink/70 mb-1">Hari</div><div class="text-sm font-semibold">Kamis</div></div><div class="bg-cardbg brutal-border p-3 rounded-lg"><div class="text-[11px] font-bold uppercase text-ink/70 mb-1">Ruangan</div><div class="text-sm font-semibold">Gedung B 1.12</div></div></div><div class="grid grid-cols-2 gap-3"><div class="bg-cardbg brutal-border p-3 rounded-lg"><div class="text-[11px] font-bold uppercase text-ink/70 mb-1">Jam Mulai</div><div class="text-sm font-semibold">11:00 WIB</div></div><div class="bg-cardbg brutal-border p-3 rounded-lg"><div class="text-[11px] font-bold uppercase text-ink/70 mb-1">Jam Selesai</div><div class="text-sm font-semibold">12:30 WIB</div></div></div><div class="bg-cardbg brutal-border p-3 rounded-lg"><div class="text-[11px] font-bold uppercase text-ink/70 mb-1">Dosen Pengampu</div><div class="text-sm font-semibold">Drs. Hendra Wibowo, M.Sc.</div></div></div>
+</div>
+<!-- END: BackgroundScheduleForm -->
+<!-- Backdrop Dim Layer -->
+<div class="absolute inset-0 bg-ink/50 z-10" data-purpose="modal-dim-backdrop"></div>
+<!-- BEGIN: ConflictActionSheetModal -->
+<section class="absolute bottom-0 left-0 right-0 z-20 bg-paper border-t-2 border-x-0 border-b-0 border-ink rounded-t-[10px] brutal-shadow pt-3 px-5 pb-8 flex flex-col" data-purpose="conflict-bottom-sheet">
+<!-- Drag Handle Pill -->
+<div class="w-10 h-1 bg-ink rounded-full mx-auto mb-4" data-purpose="modal-drag-handle"></div>
+<!-- Sheet Header: Alert Badge & Close Button -->
+<div class="flex items-center justify-between mb-3" data-purpose="sheet-header">
+<!-- Coral Warning Badge -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-coral brutal-border rounded-md text-ink shadow-[2px_2px_0px_#171717]" data-purpose="alert-badge"><svg class="w-3.5 h-3.5 stroke-ink" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="font-heading font-bold text-[11px] tracking-wider uppercase">BENTROK</span></div>
+<!-- Action Sheet Close Button -->
+<button aria-label="Tutup jendela peringatan" class="w-8 h-8 rounded-md bg-cardbg brutal-border brutal-shadow flex items-center justify-center active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-transform" data-purpose="close-modal-button" type="button">
+<svg class="w-4 h-4 stroke-ink" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<!-- Title -->
+<h2 class="font-heading font-bold text-[19px] leading-tight text-ink mb-3" data-purpose="sheet-title">Jadwal ini bentrok dengan Struktur Data &amp; Algoritma</h2>
+<!-- Conflict Details Card -->
+<div class="bg-cardbg brutal-border brutal-shadow rounded-lg p-3.5 mb-3" data-purpose="conflict-card-details"><div class="pb-2.5 border-b border-ink/15"><div class="flex items-center justify-between mb-1"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-softblue brutal-border"></span><span class="font-heading font-bold text-sm text-ink">Struktur Data &amp; Algoritma</span></div><span class="text-[10px] uppercase font-bold px-1.5 py-0.5 bg-paper brutal-border rounded">Sudah ada</span></div><div class="flex items-center gap-3 text-xs text-ink/80 mt-1 font-medium"><div class="flex items-center gap-1"><svg class="w-3.5 h-3.5 stroke-ink" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>10:00–11:40</span></div><span>•</span><div class="flex items-center gap-1"><svg class="w-3.5 h-3.5 stroke-ink" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Gedung C 2.04</span></div></div></div><div class="pt-2.5"><div class="flex items-center justify-between mb-1"><div class="font-medium text-xs text-ink"><span class="font-bold text-ink">Akan ditambah:</span> Kelas Tambahan Logika Komputasi</div></div><div class="flex items-center justify-between text-xs text-ink/80"><div class="flex items-center gap-1 font-medium"><svg class="w-3.5 h-3.5 stroke-ink" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>11:00–12:30 · Gedung B 1.12</span></div><span class="text-[11px] font-bold text-coral bg-coral/10 px-2 py-0.5 rounded border border-coral">Tumpang tindih 40 menit</span></div></div></div>
+<!-- Explanatory Note -->
+<p class="text-xs text-ink/75 leading-relaxed mb-4" data-purpose="explanatory-note">Kamu tetap bisa menyimpannya.</p>
+<!-- Action Button Group -->
+<div class="grid grid-cols-2 gap-3" data-purpose="modal-actions">
+<!-- Secondary Action: Ubah Jam -->
+<button class="py-2.5 px-3 bg-cardbg text-ink font-heading font-bold text-sm brutal-border brutal-shadow rounded-lg text-center hover:bg-white active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all" data-purpose="btn-modify-time" type="button">
+          Ubah jam
+        </button>
+<!-- Primary Action: Simpan Tetap -->
+<button class="py-2.5 px-3 bg-electric text-ink font-heading font-bold text-sm brutal-border shadow-[4px_4px_0px_#171717] rounded-lg text-center hover:bg-yellow-300 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all" data-purpose="btn-keep-schedule" type="button">
+          Simpan tetap
+        </button>
+</div>
+</section>
+<!-- END: ConflictActionSheetModal -->
+<!-- BEGIN: GlobalBottomNavigation -->
+<!-- END: GlobalBottomNavigation -->
+</main>
+<!-- END: MobileContainer -->
+</body></html>
