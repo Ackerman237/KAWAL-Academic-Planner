@@ -108,3 +108,32 @@ export interface Occurrence {
   room?: string;
   isMoved?: boolean;
 }
+
+export type ReminderTargetType = 'EVENT' | 'TASK' | 'STANDALONE';
+export type ReminderChannel = 'NOTIFICATION' | 'ALARM';
+
+export interface Reminder {
+  id: ReminderId;
+  targetType: ReminderTargetType;
+  eventId?: EventId;
+  taskId?: TaskId;
+  title?: string;
+  channel: ReminderChannel;
+  offsetMin: number; // Menit sebelum target (0 = tepat waktu)
+  startAt?: number;
+  repeatJson?: string;
+  isEnabled: boolean;
+  deletedAt?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface AlarmDraft {
+  reminderId: ReminderId;
+  occurrenceKey: string;
+  fireAt: number; // epoch ms UTC
+  channel: ReminderChannel;
+  title: string;
+  body?: string;
+  deepLink?: string;
+}
