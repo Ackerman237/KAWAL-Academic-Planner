@@ -1,8 +1,39 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Tabs, useRouter } from 'expo-router';
 import { View, StyleSheet, Text, Pressable } from 'react-native';
 import { Home, Calendar as CalendarIcon, CheckSquare, BookOpen, Plus } from 'lucide-react-native';
 import { THEME } from '../../src/theme/tokens.ts';
+
+/**
+ * Tombol Tengah FAB Bulat (+) dengan Efek Taktil active:scale-90
+ * Sesuai design-refs/code/tugas.html & DESIGN-stitch.md.
+ */
+function FabCenterButton({ onPress }: { onPress: () => void }) {
+  const [isPressed, setIsPressed] = useState(false);
+
+  return (
+    <View style={styles.fabContainer}>
+      <View
+        style={[
+          styles.fabShadow,
+          isPressed && { transform: [{ scale: 0.90 }] },
+        ]}
+      />
+      <Pressable
+        onPress={onPress}
+        onPressIn={() => setIsPressed(true)}
+        onPressOut={() => setIsPressed(false)}
+        style={[
+          styles.fabButton,
+          isPressed && { transform: [{ scale: 0.90 }] },
+        ]}
+        accessibilityLabel="Tambah Baru"
+      >
+        <Plus size={28} color={THEME.colors.ink} strokeWidth={3} />
+      </Pressable>
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const router = useRouter();
@@ -17,6 +48,15 @@ export default function TabsLayout() {
         tabBarActiveTintColor: THEME.colors.ink,
         tabBarInactiveTintColor: THEME.colors.ink,
         tabBarLabelStyle: styles.tabLabel,
+        tabBarButton: (props: any) => (
+          <Pressable
+            {...props}
+            style={({ pressed }) => [
+              props.style,
+              pressed && { transform: [{ scale: 0.95 }] },
+            ]}
+          />
+        ),
       }}
     >
       <Tabs.Screen
@@ -46,19 +86,7 @@ export default function TabsLayout() {
         options={{
           title: '',
           tabBarButton: () => (
-            <View style={styles.fabContainer}>
-              {/* Hard Shadow for FAB */}
-              <View style={styles.fabShadow} />
-              <Pressable
-                onPress={() => {
-                  router.push('/(tabs)/add');
-                }}
-                style={styles.fabButton}
-                accessibilityLabel="Tambah Baru"
-              >
-                <Plus size={28} color={THEME.colors.ink} strokeWidth={3} />
-              </Pressable>
-            </View>
+            <FabCenterButton onPress={() => router.push('/(tabs)/add')} />
           ),
         }}
       />

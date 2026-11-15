@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
@@ -11,8 +11,9 @@ export interface CheckboxProps {
 
 /**
  * Checkbox Neo-Brutalist 20x20px.
- * Master Plan §10.4: Kotak persegi 20x20px dengan border 2px solid Ink.
- * Saat aktif (checked), bertransisi ke warna Mint (#A9D9C3) dengan tanda centang tegas.
+ * Master Plan §10.4 & design-refs/code/tugas.html:
+ * Kotak persegi 20x20px dengan border 2px solid Ink, active translate-1px,
+ * dan bertransisi ke warna Mint (#A9D9C3) dengan tanda centang tegas saat aktif.
  */
 export const Checkbox: React.FC<CheckboxProps> = ({
   checked,
@@ -20,16 +21,23 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   disabled = false,
   style,
 }) => {
+  const [isPressed, setIsPressed] = useState(false);
+
   return (
     <Pressable
       onPress={onToggle}
       disabled={disabled}
+      onPressIn={() => setIsPressed(true)}
+      onPressOut={() => setIsPressed(false)}
       hitSlop={12} // Meningkatkan area sentuh agar nyaman di mobile
       style={[
         styles.box,
         {
           backgroundColor: checked ? THEME.colors.mint : THEME.colors.surfacePure,
           borderColor: THEME.colors.ink,
+          transform: isPressed
+            ? [{ translateX: 1 }, { translateY: 1 }]
+            : [{ translateX: 0 }, { translateY: 0 }],
         },
         style,
       ]}

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,8 @@ import {
   Alert,
   BackHandler,
   Platform,
+  Animated,
+  StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -54,8 +56,42 @@ export default function AddActionSheetScreen() {
 
   const selectedCourse = MOCK_COURSES[selectedCourseIndex] ?? MOCK_COURSES[0]!;
 
+  // Animasi transisi bottom sheet 200ms sesuai design-refs/code/action-sheet-tambah-baru.html
+  const slideAnim = useRef(new Animated.Value(320)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (mode === 'SHEET') {
+      Animated.parallel([
+        Animated.timing(slideAnim, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [mode]);
+
   const handleClose = () => {
-    router.replace('/(tabs)');
+    Animated.parallel([
+      Animated.timing(slideAnim, {
+        toValue: 320,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      router.replace('/(tabs)');
+    });
   };
 
   const isDirty = !isSaved && mode === 'FORM_TASK' && isTaskFormDirty({
@@ -176,15 +212,22 @@ export default function AddActionSheetScreen() {
   if (mode === 'SHEET') {
     return (
       <View style={styles.safeArea}>
-        {/* Dim Overlay Backdrop */}
-        <Pressable
-          style={styles.backdropDim}
-          onPress={handleClose}
-          accessibilityLabel="Tutup menu"
-        />
+        {/* Dim Overlay Backdrop dengan Transisi Opacity */}
+        <Animated.View style={[styles.backdropDim, { opacity: fadeAnim }]}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={handleClose}
+            accessibilityLabel="Tutup menu"
+          />
+        </Animated.View>
 
-        {/* Action Sheet Card */}
-        <View style={styles.sheetContainer}>
+        {/* Action Sheet Card dengan Transisi Slide-in 200ms */}
+        <Animated.View
+          style={[
+            styles.sheetContainer,
+            { transform: [{ translateY: slideAnim }] },
+          ]}
+        >
           {/* Drag Handle */}
           <View style={styles.dragHandleContainer}>
             <View style={styles.dragHandle} />
@@ -199,7 +242,10 @@ export default function AddActionSheetScreen() {
               </Text>
             </View>
             <Pressable
-              style={styles.closeButton}
+              style={({ pressed }) => [
+                styles.closeButton,
+                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              ]}
               onPress={handleClose}
               accessibilityLabel="Tutup"
             >
@@ -207,11 +253,15 @@ export default function AddActionSheetScreen() {
             </Pressable>
           </View>
 
-          {/* 4 Action Rows */}
+          {/* 4 Action Rows dengan Efek Taktil translate-2px */}
           <View style={styles.actionList}>
             {/* Row 1: Tugas baru (Primary Yellow Card) */}
             <Pressable
-              style={[styles.actionRow, styles.actionRowPrimary]}
+              style={({ pressed }) => [
+                styles.actionRow,
+                styles.actionRowPrimary,
+                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              ]}
               onPress={() => setMode('FORM_TASK')}
               accessibilityLabel="Tambah tugas baru"
             >
@@ -229,7 +279,11 @@ export default function AddActionSheetScreen() {
 
             {/* Row 2: Jadwal kuliah */}
             <Pressable
-              style={[styles.actionRow, styles.actionRowDefault]}
+              style={({ pressed }) => [
+                styles.actionRow,
+                styles.actionRowDefault,
+                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              ]}
               onPress={() => {
                 Alert.alert('Info', 'Formulir Jadwal Kuliah berulang dapat diatur melalui menu Kalender.');
               }}
@@ -249,7 +303,11 @@ export default function AddActionSheetScreen() {
 
             {/* Row 3: Ujian / Praktikum */}
             <Pressable
-              style={[styles.actionRow, styles.actionRowDefault]}
+              style={({ pressed }) => [
+                styles.actionRow,
+                styles.actionRowDefault,
+                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              ]}
               onPress={() => {
                 Alert.alert('Info', 'Fitur agenda ujian/praktikum khusus.');
               }}
@@ -269,7 +327,11 @@ export default function AddActionSheetScreen() {
 
             {/* Row 4: Aktivitas pribadi */}
             <Pressable
-              style={[styles.actionRow, styles.actionRowDefault]}
+              style={({ pressed }) => [
+                styles.actionRow,
+                styles.actionRowDefault,
+                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              ]}
               onPress={() => {
                 Alert.alert('Info', 'Fitur agenda belajar mandiri / organisasi.');
               }}
@@ -287,7 +349,7 @@ export default function AddActionSheetScreen() {
               <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
           </View>
-        </View>
+        </Animated.View>
       </View>
     );
   }

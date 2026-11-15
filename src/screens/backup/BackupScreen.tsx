@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,8 @@ import {
   Alert,
   BackHandler,
   Platform,
+  Animated,
+  StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -47,6 +49,45 @@ export default function BackupScreen() {
   const passwordValidation = validatePassword(newPassword, confirmPassword);
   const isPasswordDirty = newPassword.length > 0 || confirmPassword.length > 0;
 
+  // Animasi transisi bottom sheet 200ms & backdrop fade sesuai design-refs
+  const slideAnim = useRef(new Animated.Value(320)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (isPasswordModalOpen) {
+      Animated.parallel([
+        Animated.timing(slideAnim, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [isPasswordModalOpen]);
+
+  const closePasswordModal = (onDone?: () => void) => {
+    Animated.parallel([
+      Animated.timing(slideAnim, {
+        toValue: 320,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      setIsPasswordModalOpen(false);
+      onDone?.();
+    });
+  };
+
   const handleDismissPasswordModal = () => {
     if (isPasswordDirty) {
       Alert.alert(
@@ -58,15 +99,16 @@ export default function BackupScreen() {
             text: 'Batalkan',
             style: 'destructive',
             onPress: () => {
-              setNewPassword('');
-              setConfirmPassword('');
-              setIsPasswordModalOpen(false);
+              closePasswordModal(() => {
+                setNewPassword('');
+                setConfirmPassword('');
+              });
             },
           },
         ]
       );
     } else {
-      setIsPasswordModalOpen(false);
+      closePasswordModal();
     }
   };
 
@@ -90,10 +132,11 @@ export default function BackupScreen() {
     if (!passwordValidation.isValid) return;
 
     setPasswordValue('••••••••••••');
-    setIsPasswordModalOpen(false);
-    setNewPassword('');
-    setConfirmPassword('');
-    Alert.alert('Sukses', 'Kata sandi enkripsi berhasil diperbarui.');
+    closePasswordModal(() => {
+      setNewPassword('');
+      setConfirmPassword('');
+      Alert.alert('Sukses', 'Kata sandi enkripsi berhasil diperbarui.');
+    });
   };
 
   const handleBackupNow = () => {
@@ -298,12 +341,21 @@ export default function BackupScreen() {
       {/* Sheet Modal Ubah Kata Sandi Enkripsi */}
       {isPasswordModalOpen && (
         <View style={styles.modalOverlay}>
-          <Pressable
-            style={styles.modalBackdrop}
-            onPress={handleDismissPasswordModal}
-            accessibilityLabel="Tutup modal sandi"
-          />
-          <View style={styles.modalSheet}>
+          <Animated.View style={[styles.modalBackdrop, { opacity: fadeAnim }]}>
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={handleDismissPasswordModal}
+              accessibilityLabel="Tutup modal sandi"
+            />
+          </Animated.View>
+          <Animated.View
+            style={[
+              styles.modalSheet,
+              {
+                transform: [{ translateY: slideAnim }],
+              },
+            ]}
+          >
             {/* Drag Handle */}
             <View style={styles.modalDragHandleContainer}>
               <View style={styles.modalDragHandle} />
@@ -315,7 +367,10 @@ export default function BackupScreen() {
               <View style={styles.modalCloseButtonContainer}>
                 <View style={styles.modalCloseButtonShadow} />
                 <Pressable
-                  style={styles.modalCloseButton}
+                  style={({ pressed }) => [
+                    styles.modalCloseButton,
+                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  ]}
                   onPress={handleDismissPasswordModal}
                   accessibilityLabel="Tutup"
                 >
@@ -359,9 +414,13 @@ export default function BackupScreen() {
             <View style={styles.saveButtonContainer}>
               {passwordValidation.isValid && <View style={styles.saveButtonShadow} />}
               <Pressable
-                style={[
+                style={({ pressed }) => [
                   styles.modalSaveButton,
                   !passwordValidation.isValid && styles.modalSaveButtonDisabled,
+                  pressed &&
+                    passwordValidation.isValid && {
+                      transform: [{ translateX: 2 }, { translateY: 2 }],
+                    },
                 ]}
                 onPress={handleSavePassword}
                 disabled={!passwordValidation.isValid}
@@ -377,7 +436,7 @@ export default function BackupScreen() {
                 </Text>
               </Pressable>
             </View>
-          </View>
+          </Animated.View>
         </View>
       )}
     </SafeAreaView>

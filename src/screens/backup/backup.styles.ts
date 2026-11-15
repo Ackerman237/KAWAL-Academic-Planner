@@ -322,12 +322,12 @@ export const styles = StyleSheet.create({
   // In-Screen Password Modal Styles
   modalOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(23, 23, 23, 0.5)',
     justifyContent: 'flex-end',
     zIndex: 100,
   },
   modalBackdrop: {
     ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(23, 23, 23, 0.5)',
   },
   modalSheet: {
     backgroundColor: THEME.colors.paper,

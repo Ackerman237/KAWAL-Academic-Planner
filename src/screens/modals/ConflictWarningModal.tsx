@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import React, { useRef, useEffect } from 'react';
+import { View, Text, Pressable, Animated, StyleSheet } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { AlertTriangle, X, Clock, MapPin } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
@@ -25,18 +25,57 @@ export default function ConflictWarningModal() {
   const incomingRoom = params.incomingRoom ?? 'Gedung B 1.12';
   const overlapMinutes = params.overlapMinutes ?? '40';
 
+  // Animasi slide-in 200ms & fade-in sesuai action-sheet-peringatan-bentrok.html
+  const slideAnim = useRef(new Animated.Value(320)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
+
   const handleDismiss = () => {
-    router.back();
+    Animated.parallel([
+      Animated.timing(slideAnim, {
+        toValue: 320,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      router.back();
+    });
   };
 
   return (
     <View style={styles.overlay}>
-      <Pressable
-        style={styles.backdrop}
-        onPress={handleDismiss}
-        accessibilityLabel="Tutup modal"
-      />
-      <View style={styles.sheetContainer}>
+      <Animated.View style={[styles.backdrop, { opacity: fadeAnim }]}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={handleDismiss}
+          accessibilityLabel="Tutup modal"
+        />
+      </Animated.View>
+      <Animated.View
+        style={[
+          styles.sheetContainer,
+          { transform: [{ translateY: slideAnim }] },
+        ]}
+      >
         {/* Drag handle */}
         <View style={styles.dragHandleContainer}>
           <View style={styles.dragHandle} />
@@ -142,7 +181,7 @@ export default function ConflictWarningModal() {
             </Pressable>
           </View>
         </View>
-      </View>
+      </Animated.View>
     </View>
   );
 }
