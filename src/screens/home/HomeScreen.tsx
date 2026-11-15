@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -22,12 +22,23 @@ import { THEME } from '../../theme/tokens.ts';
 import { Card, PressableCard } from '../../components/ui/Card.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
+import { Input } from '../../components/ui/Input.tsx';
 import { toggleTaskDoneInDb } from '../../data/repositories/tasksRepo.ts';
+import { searchAcademicEntities, SearchResultItem } from '../../data/repositories/searchRepo.ts';
 import { styles } from './home.styles.ts';
 
 export default function HomeScreen() {
   const router = useRouter();
   const lastBackPressRef = useRef<number>(0);
+
+  // Search State
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const searchResults = useMemo(() => {
+    if (!searchQuery.trim()) return [];
+    return searchAcademicEntities(searchQuery);
+  }, [searchQuery]);
 
   // Penanganan double-tap back untuk keluar aplikasi di layar beranda Android
   useFocusEffect(
@@ -81,10 +92,14 @@ export default function HomeScreen() {
           </View>
           <View style={styles.headerActions}>
             <Pressable
-              style={styles.iconButton}
+              style={[
+                styles.iconButton,
+                isSearchOpen && { backgroundColor: THEME.colors.primary },
+              ]}
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Cari jadwal atau tugas"
+              onPress={() => setIsSearchOpen((prev) => !prev)}
             >
               <Search size={20} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -99,6 +114,80 @@ export default function HomeScreen() {
             </Pressable>
           </View>
         </View>
+
+        {/* Search Bar Section */}
+        {isSearchOpen && (
+          <View style={styles.searchContainer}>
+            <Input
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Cari tugas, dosen, mata kuliah, atau ruangan..."
+              leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
+              onClear={() => setSearchQuery('')}
+              autoFocus
+              accessibilityLabel="Kotak pencarian akademik"
+            />
+
+            {searchQuery.trim().length > 0 && (
+              <View style={styles.searchResultsCard}>
+                {searchResults.length === 0 ? (
+                  <Text style={styles.emptySearchText}>
+                    Tidak ditemukan hasil untuk "{searchQuery}"
+                  </Text>
+                ) : (
+                  searchResults.map((item) => (
+                    <Pressable
+                      key={`${item.type}-${item.id}`}
+                      style={styles.searchResultItem}
+                      onPress={() => {
+                        if (item.type === 'task') {
+                          router.push('/(tabs)/tasks');
+                        } else if (item.type === 'course') {
+                          router.push({
+                            pathname: '/course-detail',
+                            params: { courseId: item.id },
+                          });
+                        } else if (item.type === 'event') {
+                          router.push('/(tabs)/calendar');
+                        }
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${item.type}: ${item.title}`}
+                    >
+                      <View style={styles.searchResultLeft}>
+                        <Text style={styles.searchResultTitle} numberOfLines={1}>
+                          {item.title}
+                        </Text>
+                        {item.subtitle && (
+                          <Text style={styles.searchResultSubtitle} numberOfLines={1}>
+                            {item.subtitle}
+                          </Text>
+                        )}
+                      </View>
+                      <Badge
+                        label={
+                          item.type === 'task'
+                            ? 'TUGAS'
+                            : item.type === 'course'
+                            ? 'MATKUL'
+                            : 'JADWAL'
+                        }
+                        variant={
+                          item.type === 'task'
+                            ? 'mint'
+                            : item.type === 'course'
+                            ? 'periwinkle'
+                            : 'peach'
+                        }
+                        size="sm"
+                      />
+                    </Pressable>
+                  ))
+                )}
+              </View>
+            )}
+          </View>
+        )}
 
         {/* 2. Overdue Banner (Tugas Terlambat) */}
         <Card

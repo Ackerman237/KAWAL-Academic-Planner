@@ -268,4 +268,54 @@ export const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: THEME.colors.ink,
   },
+
+  // Search Section
+  searchContainer: {
+    marginBottom: THEME.spacing.md,
+    gap: 8,
+  },
+  searchResultsCard: {
+    backgroundColor: THEME.colors.surface,
+    borderWidth: THEME.shapes.border.width,
+    borderColor: THEME.colors.ink,
+    borderRadius: THEME.shapes.radius.card,
+    padding: 8,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 3,
+  },
+  searchResultItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(23, 23, 23, 0.08)',
+  },
+  searchResultLeft: {
+    flex: 1,
+    marginRight: 10,
+  },
+  searchResultTitle: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 14,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  searchResultSubtitle: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 12,
+    color: 'rgba(23, 23, 23, 0.65)',
+    marginTop: 2,
+  },
+  emptySearchText: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 13,
+    color: 'rgba(23, 23, 23, 0.65)',
+    textAlign: 'center',
+    paddingVertical: 14,
+  },
 });
