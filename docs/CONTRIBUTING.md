@@ -1,4 +1,4 @@
-# 🤝 Panduan Kontribusi KAWAL
+# Panduan Kontribusi KAWAL
 
 Terima kasih telah berkontribusi pada pengembangan **KAWAL: Academic Planner**! Untuk menjaga basis kode tetap bersih, teruji, dan selaras dengan standar desain, harap ikuti panduan berikut.
 
@@ -6,7 +6,7 @@ Terima kasih telah berkontribusi pada pengembangan **KAWAL: Academic Planner**! 
 
 ## 1. Aturan Percabangan Git (Branching Strategy)
 
-> ⚠️ **ATURAN MUTLAK:** Dilarang keras melakukan commit atau push langsung ke branch `main`. Branch `main` hanya digunakan untuk rilis produksi resmi.
+> **ATURAN MUTLAK:** Dilarang keras melakukan commit atau push langsung ke branch `main`. Branch `main` hanya digunakan untuk rilis produksi resmi.
 
 - **`main`**: Khusus versi rilis yang sudah stabil dan teruji.
 - **`dev`**: Basis pengembangan aktif utama.

@@ -2,12 +2,12 @@
 
   <img src="docs/assets/logo.svg" alt="KAWAL Logo" width="128" height="128" />
 
-  # KAWAL: Academic Planner (Kalender & Jadwal Akademik)
-  ### **Kalender & Jadwal Akademik**
+  # KAWAL: Academic Planner
+  ### Kalender & Jadwal Akademik
   *Kawal studimu, tuntas tepat waktu.*
 
   <p align="center">
-    <b>Aplikasi manajemen jadwal perkuliahan, agenda akademik, dan pelacak tugas berbasis <i>Academic Neo-Brutalism</i> & arsitektur <i>Offline-First</i> yang tangguh.</b>
+    Aplikasi manajemen jadwal perkuliahan, agenda akademik, dan pelacak tugas berbasis <i>Academic Neo-Brutalism</i> dengan arsitektur <i>Offline-First</i>.
   </p>
 
   <p align="center">
@@ -20,94 +20,94 @@
   </p>
 
   <p align="center">
-    <a href="#-tentang-kawal">Tentang</a> •
-    <a href="#-tangkapan-layar-preview">Preview</a> •
-    <a href="#-fitur-utama">Fitur</a> •
-    <a href="#-filosofi-desain">Desain</a> •
-    <a href="#-arsitektur--teknologi">Arsitektur</a> •
-    <a href="#-panduan-instalasi--menjalankan">Instalasi</a> •
-    <a href="#-dokumentasi-lengkap">Dokumentasi</a>
+    <a href="#tentang-kawal">Tentang</a> •
+    <a href="#tangkapan-layar">Preview</a> •
+    <a href="#fitur-utama">Fitur</a> •
+    <a href="#filosofi-desain-academic-neo-brutalism">Desain</a> •
+    <a href="#arsitektur--teknologi">Arsitektur</a> •
+    <a href="#panduan-instalasi--menjalankan">Instalasi</a> •
+    <a href="#dokumentasi-teknis">Dokumentasi</a>
   </p>
 </div>
 
 ---
 
-## 📱 Tangkapan Layar (Preview)
+## Tangkapan Layar
 
-> *Desain antarmuka mengacu pada standar **Academic Neo-Brutalism** dengan kontras tegas, border tebal, struktur grid presisi, dan bayangan mekanis tanpa blur.*
+> Desain antarmuka mengacu pada standar **Academic Neo-Brutalism**: kontras tegas, border tebal, struktur grid presisi, dan bayangan mekanis tanpa blur.
 
-| 📅 Jadwal & Bentrok | 📚 Manajemen Mata Kuliah | 📝 Daftar Tugas & Deadline |
+| Jadwal & Bentrok | Manajemen Mata Kuliah | Daftar Tugas & Deadline |
 |:---:|:---:|:---:|
 | <img src="design-refs/screens/kalender-kamis-bentrok.png" width="240" alt="Kalender & Bentrok"/> | <img src="design-refs/screens/mata-kuliah.png" width="240" alt="Mata Kuliah"/> | <img src="design-refs/screens/tugas.png" width="240" alt="Tugas"/> |
 
-| ⚙️ Setelan & Profil | ☁️ Backup & Sinkronisasi | 🚀 Onboarding |
+| Setelan & Profil | Backup & Sinkronisasi | Onboarding |
 |:---:|:---:|:---:|
 | <img src="design-refs/screens/pengaturan.png" width="240" alt="Pengaturan"/> | <img src="design-refs/screens/backup-penyimpanan.png" width="240" alt="Backup"/> | <img src="design-refs/screens/onboarding.png" width="240" alt="Onboarding"/> |
 
 ---
 
-## 🎯 Tentang KAWAL
+## Tentang KAWAL
 
-Kata **"KAWAL"** berakar dari kultur perjuangan mahasiswa Indonesia—bermakna mendampingi, mengawasi target agar tidak melenceng, dan memastikan seluruh rencana studi tuntas hingga garis akhir. 
+Kata **"KAWAL"** berakar dari kultur perjuangan mahasiswa Indonesia—bermakna mendampingi, mengawasi target agar tidak melenceng, dan memastikan seluruh rencana studi tuntas hingga garis akhir.
 
-Aplikasi ini dibangun untuk mahasiswa yang lelah dengan aplikasi jadwal yang terlalu rumit, lambat, penuh iklan, atau bergantung terus-menerus pada koneksi internet. **KAWAL** hadir dengan filosofi **Offline-First**, data tersimpan 100% di perangkat Anda, cepat, dan tegas dalam penyajian informasi.
+Aplikasi ini dibangun untuk mahasiswa yang membutuhkan aplikasi jadwal yang cepat, bebas iklan, tidak bergantung terus-menerus pada koneksi internet, dan menyajikan informasi akademik secara tegas. **KAWAL** hadir dengan filosofi **Offline-First**, data tersimpan 100% di perangkat pengguna secara aman.
 
-### 🌟 Visi
+### Visi
 > Menjadi pendamping digital utama bagi mahasiswa dalam merencanakan, memantau, dan menuntaskan setiap tahapan studi secara terstruktur, disiplin, dan bebas dari ketertinggalan informasi akademik.
 
-### 🧭 Misi
-- ⚡ **Menyederhanakan Manajemen Jadwal:** Mengintegrasikan jadwal kuliah, sesi praktikum, dan tenggat tugas dalam satu antarmuka yang bersih dan dapat dipindai dalam hitungan detik.
-- ⏰ **Membangun Disiplin Akademik:** Sistem alarm pengingat berbasis kalkulasi waktu lokal yang proaktif dan presisi.
-- 📊 **Menjaga Transparansi Beban Studi:** Memantau alokasi SKS, absensi, dan target kelulusan semester secara terukur.
-- 🧘 **Pengalaman Tanpa Distraksi:** Tampilan fungsional, performa native instan, dan bebas dari fitur-fitur bloatware.
+### Misi
+- **Menyederhanakan Manajemen Jadwal:** Mengintegrasikan jadwal kuliah, sesi praktikum, dan tenggat tugas dalam satu antarmuka yang bersih dan dapat dipindai seketika.
+- **Membangun Disiplin Akademik:** Sistem alarm pengingat berbasis kalkulasi waktu lokal yang proaktif dan presisi.
+- **Transparansi Beban Studi:** Memantau alokasi SKS, absensi, dan target kelulusan semester secara terukur.
+- **Fokus Tanpa Distraksi:** Tampilan fungsional, performa native instan, dan bebas dari fitur bloatware.
 
 ---
 
-## ⚡ Fitur Utama
+## Fitur Utama
 
-- 🗓️ **Kalender Akademik & Deteksi Bentrok Otomatis**
-  - Grid jadwal mingguan & harian dengan visualisasi bentrok (*conflict detection*) secara instan.
+- **Kalender Akademik & Deteksi Bentrok Otomatis**
+  - Grid jadwal mingguan dan harian dengan visualisasi bentrok (*conflict detection*) secara instan.
   - Penanganan kelas pengganti, libur nasional, dan kuliah ditiadakan (*event exceptions*).
 
-- 🔔 **Mesin Alarm Presisi (Local Alarm Engine)**
+- **Mesin Alarm Presisi (Local Alarm Engine)**
   - Penjadwalan alarm independen yang diselaraskan dengan zona waktu lokal (WIB/WITA/WIT).
   - Algoritma rekonsiliasi otomatis *rolling window 14-hari* untuk memastikan kuota alarm sistem operasi tetap aman dan tepat waktu.
 
-- 📝 **Pelacak Tugas & Praktikum (Deadline Guard)**
+- **Pelacak Tugas & Praktikum (Deadline Guard)**
   - Pengelompokan tugas berdasarkan urgensi waktu (*Hari ini*, *Besok*, *Minggu ini*, *Mendatang*).
   - Fitur perpanjangan cepat (+1 Hari) yang langsung tersimpan persisten ke basis data lokal.
 
-- 🎓 **Manajemen Mata Kuliah & Semester**
+- **Manajemen Mata Kuliah & Semester**
   - Kalkulator akumulasi SKS semester berjalan.
   - Fitur *Copy Semester Plan* untuk menduplikasi kerangka jadwal ke semester baru tanpa perlu input ulang dari nol.
 
-- 🛡️ **Offline-First & Pencadangan Aman (Google Drive)**
+- **Offline-First & Pencadangan Google Drive**
   - Database lokal menggunakan **SQLite** berperforma tinggi dengan integritas foreign key dan transaksi atomik (`BEGIN IMMEDIATE`).
   - Cadangan data terenkripsi format `.kbk` dengan opsi sinkronisasi ke folder privat Google Drive pengguna (*Zero third-party tracking*).
 
 ---
 
-## 🎨 Filosofi Desain: Academic Neo-Brutalism
+## Filosofi Desain: Academic Neo-Brutalism
 
-KAWAL tidak menggunakan gradien warna lembut atau animasi mengambang yang memperlambat pemindaian mata. Kami menerapkan **Academic Neo-Brutalisme**:
-- ⬛ **Borders & Outlines:** Garis tepi tegas (`1.5px` - `2px` Solid Black `#000000`).
-- 📐 **Mechanical Shadows:** Bayangan keras tanpa blur (`offset-x: 2px - 4px, offset-y: 2px - 4px`).
-- 🗂️ **Information Density:** Hierarki tipografi grotesk yang dirancang agar mata mahasiswa dapat menangkap ruangan kuliah, jam, dan dosen dalam 1 detik.
-- 🌓 **Aksesibilitas & Motion:** Mendukung mode Terang, Gelap, serta kepatuhan **WCAG 2.3.3 Tier-2 Gentle Fade** pada preferensi *reduced-motion*.
+KAWAL tidak menggunakan gradien warna lembut atau animasi mengambang yang memperlambat pemindaian visual. Pendekatan **Academic Neo-Brutalism** mencakup:
+- **Borders & Outlines:** Garis tepi tegas (`1.5px` - `2px` Solid Black `#000000`).
+- **Mechanical Shadows:** Bayangan keras tanpa blur (`offset-x: 2px - 4px, offset-y: 2px - 4px`).
+- **Information Density:** Hierarki tipografi grotesk yang dirancang agar ruangan kuliah, jam, dan dosen dapat ditangkap dalam hitungan detik.
+- **Aksesibilitas & Motion:** Mendukung mode Terang, Gelap, serta kepatuhan **WCAG 2.3.3 Tier-2 Gentle Fade** pada preferensi *reduced-motion*.
 
 ---
 
-## 🛠️ Arsitektur & Teknologi
+## Arsitektur & Teknologi
 
 Proyek ini dibangun menggunakan arsitektur bersih (*Clean Architecture*) berlapis:
 
 ```mermaid
 graph TD
-    UI[📱 Presentation Layer: Screens & Components] --> Domain[🧠 Domain Logic: AlarmPlan, Backup, Recurrence]
-    Domain --> Repo[🗄️ Repository Layer: Transactions & Queries]
-    Repo --> SQLite[(💾 Local SQLite Database: 7 Tables)]
-    Repo --> MMKV[(⚡ MMKV Storage: Theme & App State)]
-    Repo --> Drive[(☁️ Google Drive REST API: Cloud Backup)]
+    UI[Presentation Layer: Screens & Components] --> Domain[Domain Logic: AlarmPlan, Backup, Recurrence]
+    Domain --> Repo[Repository Layer: Transactions & Queries]
+    Repo --> SQLite[(Local SQLite Database: 7 Tables)]
+    Repo --> MMKV[(Fast Storage MMKV: Theme & Preferences)]
+    Repo --> Drive[(Google Drive REST API: Cloud Backup)]
 ```
 
 ### Stack Teknologi:
@@ -123,7 +123,7 @@ graph TD
 
 ---
 
-## 🚀 Panduan Instalasi & Menjalankan
+## Panduan Instalasi & Menjalankan
 
 ### 1. Prasyarat Sistem
 - **Node.js:** Versi `>= 20.x` (Direkomendasikan Node LTS `20.x` / `22.x` / `24.x`)
@@ -168,17 +168,17 @@ npx expo run:android
 
 ---
 
-## 📂 Struktur Direktori
+## Struktur Direktori
 
 ```text
 ├── android/             # Konfigurasi native Android (Gradle, Manifest, Keystore)
 ├── app/                 # Expo Router file-based route wrappers tipis
 ├── design-refs/         # Sumber kebenaran UI (Screenshots, SVG icons, tokens)
 ├── docs/                # Dokumentasi teknis mendalam
-│   ├── ARCHITECTURE.md  # Dokumentasi C4 Model & alur data
+│   ├── ARCHITECTURE.md  # Dokumentasi arsitektur & alur data
 │   ├── DATABASE.md      # Skema relasional SQLite & kamus data
 │   ├── CONTRIBUTING.md  # Panduan kontribusi, clean code, & branching
-│   └── assets/          # Tempat menyimpan logo dan grafis
+│   └── assets/          # Logo dan grafis pendukung
 ├── src/
 │   ├── components/ui/   # Komponen UI Neo-Brutalist yang dapat digunakan ulang
 │   ├── config/          # brand.ts (identitas merek), driveConfig.ts, dll.
@@ -192,17 +192,17 @@ npx expo run:android
 
 ---
 
-## 📚 Dokumentasi Lengkap
+## Dokumentasi Teknis
 
-Untuk panduan teknis yang lebih terperinci, silakan baca dokumentasi berikut:
-- 🏛️ [**Dokumentasi Arsitektur (C4 Model)**](docs/ARCHITECTURE.md)
-- 🗄️ [**Dokumentasi Skema Basis Data (ERD & Indeks)**](docs/DATABASE.md)
-- 🤝 [**Panduan Kontribusi & Aturan Clean Code**](docs/CONTRIBUTING.md)
+Untuk panduan teknis yang lebih terperinci:
+- [Dokumentasi Arsitektur](docs/ARCHITECTURE.md)
+- [Dokumentasi Skema Basis Data (ERD & Indeks)](docs/DATABASE.md)
+- [Panduan Kontribusi & Aturan Clean Code](docs/CONTRIBUTING.md)
 
 ---
 
-## 📄 Lisensi & Dedikasi
+## Lisensi & Dedikasi
 
 Dikembangkan dengan dedikasi untuk mendukung produktivitas dan kedisiplinan mahasiswa Indonesia.
 
-**KAWAL: Academic Planner** — *Kawal studimu, tuntas tepat waktu.* 🎓
+**KAWAL: Academic Planner** — *Kawal studimu, tuntas tepat waktu.*

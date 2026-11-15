@@ -1,4 +1,4 @@
-# 🏛️ Arsitektur Sistem KAWAL
+# Arsitektur Sistem KAWAL
 
 Aplikasi **KAWAL: Academic Planner** dibangun dengan prinsip *Clean Architecture* berlapis untuk menjamin sistem yang modular, mudah diuji, dan tangguh secara *Offline-First*.
 
@@ -10,11 +10,11 @@ Diagram alur berikut memperlihatkan pemisahan tanggung jawab (*separation of con
 
 ```mermaid
 graph TD
-    UI[📱 Presentation Layer: Screens & Components] --> Domain[🧠 Domain Logic: AlarmPlan, Backup, Recurrence]
-    Domain --> Repo[🗄️ Repository Layer: Transactions & Queries]
-    Repo --> SQLite[(💾 Local SQLite Database: 7 Tables)]
-    Repo --> MMKV[(⚡ MMKV Storage: Theme & App State)]
-    Repo --> Drive[(☁️ Google Drive REST API: Cloud Backup)]
+    UI[Presentation Layer: Screens & Components] --> Domain[Domain Logic: AlarmPlan, Backup, Recurrence]
+    Domain --> Repo[Repository Layer: Transactions & Queries]
+    Repo --> SQLite[(Local SQLite Database: 7 Tables)]
+    Repo --> MMKV[(Fast Storage MMKV: Theme & Preferences)]
+    Repo --> Drive[(Google Drive REST API: Cloud Backup)]
 ```
 
 ---

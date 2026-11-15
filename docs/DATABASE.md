@@ -1,4 +1,4 @@
-# 🗄️ Dokumentasi Skema Basis Data KAWAL
+# Dokumentasi Skema Basis Data KAWAL
 
 Dokumentasi ini memaparkan desain skema relasional, indeks performa, dan strategi integritas basis data lokal **KAWAL: Academic Planner** yang dikelola melalui SQLite (`expo-sqlite`) dan Drizzle ORM.
 
