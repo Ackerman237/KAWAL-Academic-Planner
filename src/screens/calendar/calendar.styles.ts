@@ -722,43 +722,6 @@ export const styles = StyleSheet.create({
     lineHeight: 18,
   },
 
-  // Accordion Expand Styles
-  cardExpandSection: {
-    marginTop: 10,
-    paddingTop: 10,
-    borderTopWidth: 1.5,
-    borderTopColor: THEME.overlay.ink(0.2),
-    gap: 8,
-  },
-  cardActionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 4,
-  },
-  cardActionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: THEME.colors.surface,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-  },
-  cardActionBtnText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 11,
-    fontWeight: '700',
-    color: THEME.colors.ink,
-  },
-
   // Timeline Task Card Styles
   timelineTaskCard: {
     backgroundColor: THEME.colors.mint,

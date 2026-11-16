@@ -21,10 +21,7 @@ import {
   MapPin,
   CalendarOff,
   Utensils,
-  ChevronDown,
-  ChevronUp,
   ExternalLink,
-  BookOpen,
   Timer,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
@@ -78,9 +75,6 @@ export default function CalendarScreen() {
 
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
-
-  // State Card Accordion Expand
-  const [expandedOccId, setExpandedOccId] = useState<string | null>(null);
 
   // Timer real-time waktu sekarang (update tiap 30 detik)
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
@@ -592,8 +586,6 @@ export default function CalendarScreen() {
 
                   {/* Event Cards dalam jam ini */}
                   {occsInHour.map((occ) => {
-                    const isExpanded = expandedOccId === occ.id;
-
                     return (
                       <View key={occ.id} style={styles.eventCardWrapper}>
                         {occ.isCancelled ? (
@@ -704,7 +696,7 @@ export default function CalendarScreen() {
                             </View>
                           </Pressable>
                         ) : (
-                          // Normal Schedule Card dengan Fitur Accordion Expand
+                          // Normal Schedule Card: Tekan langsung untuk membuka Detail Mata Kuliah
                           <Pressable
                             style={({ pressed }) => [
                               styles.normalCard,
@@ -717,9 +709,16 @@ export default function CalendarScreen() {
                               },
                               pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                             ]}
-                            onPress={() => setExpandedOccId((prev) => (prev === occ.id ? null : occ.id))}
+                            onPress={() => {
+                              if (occ.courseId) {
+                                router.push({
+                                  pathname: '/course/[id]',
+                                  params: { id: occ.courseId },
+                                });
+                              }
+                            }}
                             accessibilityRole="button"
-                            accessibilityLabel={`Jadwal ${occ.title}, ${isExpanded ? 'tutup detail' : 'buka detail'}`}
+                            accessibilityLabel={`Jadwal ${occ.title}, buka detail mata kuliah`}
                           >
                             <View style={styles.cardHeader}>
                               <View style={styles.codeBadge}>
@@ -736,10 +735,8 @@ export default function CalendarScreen() {
                                     {formatMinutesToTime(occ.startMin)} - {formatMinutesToTime(occ.endMin)}
                                   </Text>
                                 </View>
-                                {isExpanded ? (
-                                  <ChevronUp size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                                ) : (
-                                  <ChevronDown size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                                {occ.courseId && (
+                                  <ChevronRight size={16} color={THEME.colors.ink} strokeWidth={2.5} />
                                 )}
                               </View>
                             </View>
@@ -762,25 +759,6 @@ export default function CalendarScreen() {
                                 </View>
                               )}
                             </View>
-
-                            {/* Seksi Ekstra saat Card di-Expand */}
-                            {isExpanded && (
-                              <View style={styles.cardExpandSection}>
-                                <View style={styles.cardActionRow}>
-                                  {occ.courseId && (
-                                    <Pressable
-                                      style={styles.cardActionBtn}
-                                      onPress={() => router.push(`/course/${occ.courseId}`)}
-                                      accessibilityRole="button"
-                                      accessibilityLabel="Buka detail mata kuliah"
-                                    >
-                                      <BookOpen size={13} color={THEME.colors.ink} strokeWidth={2.5} />
-                                      <Text style={styles.cardActionBtnText}>Buka Mata Kuliah →</Text>
-                                    </Pressable>
-                                  )}
-                                </View>
-                              </View>
-                            )}
                           </Pressable>
                         )}
                       </View>
