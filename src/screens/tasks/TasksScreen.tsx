@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+﻿import React, { useState, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -144,7 +144,7 @@ export default function TasksScreen() {
                 </>
               ) : (
                 <>
-                  <Clock size={14} color="THEME.colors.muted" strokeWidth={2} />
+                  <Clock size={14} color={THEME.colors.muted} strokeWidth={2} />
                   <Text style={styles.dueTextNormal}>{task.formattedDue}</Text>
                 </>
               )}
@@ -412,7 +412,7 @@ export default function TasksScreen() {
                     <Text style={styles.completedHeaderText}>
                       Telah Selesai ({viewData.doneTasks.length})
                     </Text>
-                    <CheckCircle size={16} color="THEME.colors.muted" strokeWidth={2.5} />
+                    <CheckCircle size={16} color={THEME.colors.muted} strokeWidth={2.5} />
                   </View>
                   <Pressable onPress={() => setHideCompleted((prev) => !prev)}>
                     <Text style={styles.toggleHideText}>

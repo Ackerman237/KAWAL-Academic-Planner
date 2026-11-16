@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+﻿import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
     lineHeight: 16,
-    color: 'THEME.colors.stoneDeep',
+    color: THEME.colors.stoneDeep,
     marginTop: 2,
   },
   cardsContainer: {
@@ -94,7 +94,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
     lineHeight: 16,
-    color: 'THEME.colors.stoneDeep',
+    color: THEME.colors.stoneDeep,
     marginTop: 2,
   },
   emailBadge: {
@@ -103,7 +103,7 @@ export const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: THEME.spacing.sm,
     paddingVertical: 5,
-    backgroundColor: 'THEME.colors.surfaceSunken',
+    backgroundColor: THEME.colors.surfaceSunken,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
@@ -118,7 +118,7 @@ export const styles = StyleSheet.create({
   },
   lastBackupBox: {
     padding: THEME.spacing.sm,
-    backgroundColor: 'THEME.colors.surfaceAlt',
+    backgroundColor: THEME.colors.surfaceAlt,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
@@ -140,7 +140,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
     lineHeight: 16,
-    color: 'THEME.colors.stoneDeep',
+    color: THEME.colors.stoneDeep,
   },
   actionButtonsGroup: {
     flexDirection: 'column',
@@ -216,7 +216,7 @@ export const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: THEME.shapes.radius.micro,
-    backgroundColor: 'THEME.colors.surfaceSunken',
+    backgroundColor: THEME.colors.surfaceSunken,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
     alignItems: 'center',
@@ -236,7 +236,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.primary,
   },
   switchInactive: {
-    backgroundColor: 'THEME.colors.surfaceSunken',
+    backgroundColor: THEME.colors.surfaceSunken,
   },
   switchThumb: {
     width: 20,
@@ -259,7 +259,7 @@ export const styles = StyleSheet.create({
     marginBottom: THEME.spacing.md,
   },
   passwordInput: {
-    backgroundColor: 'THEME.colors.surfaceAlt',
+    backgroundColor: THEME.colors.surfaceAlt,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
     borderRadius: THEME.shapes.radius.micro,
@@ -289,7 +289,7 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: THEME.spacing.sm,
     padding: THEME.spacing.md,
-    backgroundColor: 'THEME.colors.tintCoralShadow',
+    backgroundColor: THEME.colors.tintCoralShadow,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
@@ -304,7 +304,7 @@ export const styles = StyleSheet.create({
   // Storage notice footer
   storageNotice: {
     padding: THEME.spacing.md,
-    backgroundColor: 'THEME.colors.surfaceSunken',
+    backgroundColor: THEME.colors.surfaceSunken,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
@@ -316,7 +316,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
     lineHeight: 16,
-    color: 'THEME.colors.stoneDeep',
+    color: THEME.colors.stoneDeep,
     flex: 1,
   },
   // In-Screen Password Modal Styles
@@ -327,7 +327,7 @@ export const styles = StyleSheet.create({
   },
   modalBackdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'THEME.overlay.ink(0.5)',
+    backgroundColor: THEME.overlay.ink(0.5),
   },
   modalSheet: {
     backgroundColor: THEME.colors.paper,
@@ -397,7 +397,7 @@ export const styles = StyleSheet.create({
     marginBottom: 6,
   },
   modalInput: {
-    backgroundColor: 'THEME.colors.surfaceAlt',
+    backgroundColor: THEME.colors.surfaceAlt,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
     borderRadius: THEME.shapes.radius.micro,
@@ -437,8 +437,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalSaveButtonDisabled: {
-    backgroundColor: 'THEME.colors.course.stone',
-    borderColor: 'THEME.overlay.ink(0.4)',
+    backgroundColor: THEME.colors.course.stone,
+    borderColor: THEME.overlay.ink(0.4),
   },
   modalSaveButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -448,6 +448,6 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   modalSaveButtonTextDisabled: {
-    color: 'THEME.overlay.ink(0.4)',
+    color: THEME.overlay.ink(0.4),
   },
 });

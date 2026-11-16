@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+﻿import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -233,7 +233,7 @@ export function TaskFormView({
           <TextInput
             style={styles.textInput}
             placeholder="Contoh: Laporan Praktikum Modul 5"
-            placeholderTextColor="THEME.colors.mutedFaint"
+            placeholderTextColor={THEME.colors.mutedFaint}
             value={title}
             onChangeText={setTitle}
           />
@@ -292,7 +292,7 @@ export function TaskFormView({
             >
               <Clock
                 size={18}
-                color={allDay ? 'THEME.colors.mutedFaint' : THEME.colors.ink}
+                color={allDay ? THEME.colors.mutedFaint : THEME.colors.ink}
                 strokeWidth={2}
               />
               <View style={styles.pickerTextGroup}>
@@ -300,7 +300,7 @@ export function TaskFormView({
                 <Text
                   style={[
                     styles.pickerValueText,
-                    allDay && { color: 'THEME.colors.mutedFaint' },
+                    allDay && { color: THEME.colors.mutedFaint },
                   ]}
                 >
                   {allDay ? '-- : --' : '23:59 WIB'}
@@ -376,7 +376,7 @@ export function TaskFormView({
           <TextInput
             style={styles.textAreaInput}
             placeholder="Tuliskan instruksi tugas atau tautan materi..."
-            placeholderTextColor="THEME.colors.mutedFaint"
+            placeholderTextColor={THEME.colors.mutedFaint}
             multiline
             numberOfLines={3}
             value={notes}

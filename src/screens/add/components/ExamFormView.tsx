@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+﻿import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -190,7 +190,7 @@ export function ExamFormView({
           <TextInput
             style={styles.textInput}
             placeholder="Contoh: UTS Rekayasa Perangkat Lunak"
-            placeholderTextColor="THEME.colors.mutedFaint"
+            placeholderTextColor={THEME.colors.mutedFaint}
             value={examTitle}
             onChangeText={setExamTitle}
           />
@@ -204,7 +204,7 @@ export function ExamFormView({
           <TextInput
             style={styles.textInput}
             placeholder="2026-11-25"
-            placeholderTextColor="THEME.colors.mutedFaint"
+            placeholderTextColor={THEME.colors.mutedFaint}
             value={examDate}
             onChangeText={setExamDate}
           />
@@ -223,7 +223,7 @@ export function ExamFormView({
                 value={examStartTime}
                 onChangeText={setExamStartTime}
                 placeholder="08:00"
-                placeholderTextColor="THEME.colors.mutedFaint"
+                placeholderTextColor={THEME.colors.mutedFaint}
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
               />
@@ -235,7 +235,7 @@ export function ExamFormView({
                 value={examEndTime}
                 onChangeText={setExamEndTime}
                 placeholder="10:00"
-                placeholderTextColor="THEME.colors.mutedFaint"
+                placeholderTextColor={THEME.colors.mutedFaint}
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
               />
@@ -249,7 +249,7 @@ export function ExamFormView({
           <TextInput
             style={styles.textInput}
             placeholder="Contoh: Ruang Ujian 2.04"
-            placeholderTextColor="THEME.colors.mutedFaint"
+            placeholderTextColor={THEME.colors.mutedFaint}
             value={examRoom}
             onChangeText={setExamRoom}
           />

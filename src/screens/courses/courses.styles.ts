@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+﻿import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
@@ -33,6 +33,73 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  headerSelectionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: THEME.colors.paper,
+    paddingVertical: 4,
+  },
+  cancelSelectionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: THEME.colors.surface,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  cancelSelectionText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  selectionCountText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 14,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+  },
+  deleteSelectedBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: THEME.colors.coral,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  deleteSelectedBtnDisabled: {
+    opacity: 0.45,
+    elevation: 0,
+    shadowOpacity: 0,
+  },
+  deleteSelectedText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+  },
+  courseItemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  courseCheckboxCol: {
+    width: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 6,
   },
   iconButton: {
     width: 40,
@@ -107,7 +174,7 @@ export const styles = StyleSheet.create({
     color: THEME.colors.ink,
   },
   summaryDot: {
-    color: 'THEME.colors.mutedFaint',
+    color: THEME.colors.mutedFaint,
   },
   addCourseButton: {
     flexDirection: 'row',
@@ -187,7 +254,7 @@ export const styles = StyleSheet.create({
   classSksText: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 11,
-    color: 'THEME.colors.mutedStrong',
+    color: THEME.colors.mutedStrong,
     fontWeight: '500',
   },
   taskPill: {
@@ -227,7 +294,7 @@ export const styles = StyleSheet.create({
   dividerLine: {
     width: '100%',
     height: 1.5,
-    backgroundColor: 'THEME.overlay.ink(0.12)',
+    backgroundColor: THEME.overlay.ink(0.12),
   },
 
   detailsCol: {
@@ -271,7 +338,7 @@ export const styles = StyleSheet.create({
   },
   modalBackdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'THEME.overlay.ink(0.5)',
+    backgroundColor: THEME.overlay.ink(0.5),
   },
   modalSheet: {
     backgroundColor: THEME.colors.paper,
@@ -343,7 +410,7 @@ export const styles = StyleSheet.create({
     marginBottom: 6,
   },
   modalInput: {
-    backgroundColor: 'THEME.colors.surface',
+    backgroundColor: THEME.colors.surface,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
     borderRadius: THEME.shapes.radius.input,
@@ -419,8 +486,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalSaveButtonDisabled: {
-    backgroundColor: 'THEME.colors.course.stone',
-    borderColor: 'THEME.overlay.ink(0.4)',
+    backgroundColor: THEME.colors.course.stone,
+    borderColor: THEME.overlay.ink(0.4),
   },
   modalSaveButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -431,6 +498,6 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   modalSaveButtonTextDisabled: {
-    color: 'THEME.overlay.ink(0.4)',
+    color: THEME.overlay.ink(0.4),
   },
 });

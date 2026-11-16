@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+﻿import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
@@ -60,7 +60,7 @@ export const styles = StyleSheet.create({
   sheetSubtitle: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: 'THEME.colors.muted',
+    color: THEME.colors.muted,
     marginTop: 2,
   },
   closeButton: {
@@ -132,7 +132,7 @@ export const styles = StyleSheet.create({
   actionSubtitle: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 11,
-    color: 'THEME.colors.mutedStrong',
+    color: THEME.colors.mutedStrong,
     marginTop: 2,
   },
 
@@ -324,7 +324,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 9,
     fontWeight: '700',
-    color: 'THEME.colors.muted',
+    color: THEME.colors.muted,
     textTransform: 'uppercase',
   },
   pickerValueText: {
@@ -370,13 +370,13 @@ export const styles = StyleSheet.create({
     elevation: 2,
   },
   priorityBtnActiveRendah: {
-    backgroundColor: 'THEME.colors.tintPeriwinkle',
+    backgroundColor: THEME.colors.tintPeriwinkle,
   },
   priorityBtnActiveSedang: {
     backgroundColor: THEME.colors.primary,
   },
   priorityBtnActiveTinggi: {
-    backgroundColor: 'THEME.colors.tintCoralSoft',
+    backgroundColor: THEME.colors.tintCoralSoft,
   },
   priorityDot: {
     width: 8,
@@ -560,7 +560,7 @@ export const styles = StyleSheet.create({
   },
 
   conflictWarningBox: {
-    backgroundColor: 'THEME.colors.tintCoralPale',
+    backgroundColor: THEME.colors.tintCoralPale,
     borderWidth: 2,
     borderColor: THEME.colors.coral,
     borderRadius: 8,
@@ -585,7 +585,7 @@ export const styles = StyleSheet.create({
 
   intervalSegment: {
     flexDirection: 'row',
-    backgroundColor: 'THEME.colors.lineSand',
+    backgroundColor: THEME.colors.lineSand,
     borderWidth: 2,
     borderColor: THEME.colors.ink,
     borderRadius: 8,

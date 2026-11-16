@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+﻿import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
@@ -74,7 +74,7 @@ export const styles = StyleSheet.create({
   // 2. Segmented Control Tabs
   tabsContainer: {
     flexDirection: 'row',
-    backgroundColor: 'THEME.colors.lineSand',
+    backgroundColor: THEME.colors.lineSand,
     borderWidth: 2,
     borderColor: THEME.colors.ink,
     borderRadius: 8,
@@ -173,7 +173,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
     fontWeight: '700',
-    color: 'THEME.colors.muted',
+    color: THEME.colors.muted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -202,7 +202,7 @@ export const styles = StyleSheet.create({
     elevation: 3,
   },
   taskCardCompleted: {
-    backgroundColor: 'THEME.colors.surfaceWarm',
+    backgroundColor: THEME.colors.surfaceWarm,
     borderWidth: 2,
     borderColor: THEME.colors.ink,
     borderRadius: 8,
@@ -248,7 +248,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'THEME.colors.lineSand',
+    backgroundColor: THEME.colors.lineSand,
     borderWidth: 1.5,
     borderColor: THEME.colors.ink,
     borderRadius: 4,
@@ -276,7 +276,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.ink,
   },
   barEmpty: {
-    backgroundColor: 'THEME.colors.lineSandDeep',
+    backgroundColor: THEME.colors.lineSandDeep,
   },
 
   taskTitle: {
@@ -291,7 +291,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 15,
     fontWeight: '700',
-    color: 'THEME.colors.mutedFaint',
+    color: THEME.colors.mutedFaint,
     lineHeight: 20,
     textDecorationLine: 'line-through',
     marginBottom: 6,
@@ -305,7 +305,7 @@ export const styles = StyleSheet.create({
   dueTextNormal: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: 'THEME.colors.muted',
+    color: THEME.colors.muted,
   },
   dueTextOverdue: {
     fontFamily: THEME.typography.fonts.headline,
@@ -405,7 +405,7 @@ export const styles = StyleSheet.create({
   emptySubtitle: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: 'THEME.colors.muted',
+    color: THEME.colors.muted,
     textAlign: 'center',
   },
 });

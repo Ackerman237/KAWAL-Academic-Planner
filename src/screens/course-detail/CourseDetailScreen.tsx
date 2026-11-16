@@ -1,29 +1,31 @@
-import React, { useState, useMemo, useCallback } from 'react';
+﻿import React, { useState, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
-  Alert,
+  Modal,
+  TextInput,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import {
   ArrowLeft,
-  Trash2,
   User,
   MapPin,
   Clock,
   Plus,
+  Minus,
+  Check,
+  Timer,
+  X,
   Calendar,
-  CheckCircle2,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
-import {
-  getCoursesFromDb,
-  deleteCourseInDb,
-} from '../../data/repositories/coursesRepo.ts';
+import { Badge } from '../../components/ui/Badge.tsx';
+import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import {
   getEventsFromDb,
   formatMinutesToTime,
@@ -32,7 +34,10 @@ import {
   getTasksFromDb,
   toggleTaskDoneInDb,
   formatTaskDueDate,
+  updateTaskDueAtInDb,
+  updateTaskNotesInDb,
 } from '../../data/repositories/tasksRepo.ts';
+import { calculateCountdown } from '../home/homeUtils.ts';
 import type { Task } from '../../domain/types.ts';
 import { styles } from './courseDetail.styles.ts';
 
@@ -83,6 +88,133 @@ export default function CourseDetailScreen() {
     }, [id])
   );
 
+  // Status Jadwal Real-Time & Live Countdown
+  const liveScheduleStatus = useMemo(() => {
+    if (courseEvents.length === 0) return null;
+
+    const now = new Date();
+    const todayWeekday = ((now.getDay() + 6) % 7) + 1; // 1=Senin .. 7=Minggu
+    const currentMin = now.getHours() * 60 + now.getMinutes();
+
+    // 1. Cek apakah ada jadwal yang sedang berlangsung sekarang
+    const ongoingEvent = courseEvents.find(
+      (ev) => ev.weekday === todayWeekday && currentMin >= ev.startMin && currentMin < ev.endMin
+    );
+    if (ongoingEvent) {
+      const remainingMin = ongoingEvent.endMin - currentMin;
+      return {
+        type: 'LIVE' as const,
+        eventId: ongoingEvent.id,
+        badgeLabel: 'LIVE',
+        dotColor: '#10B981',
+        title: `Sisa ${remainingMin} menit lagi`,
+        subtitle: `Selesai pukul ${formatMinutesToTime(ongoingEvent.endMin)}${ongoingEvent.room ? ` • ${ongoingEvent.room}` : ''}`,
+      };
+    }
+
+    // 2. Cek apakah ada jadwal hari ini yang belum mulai
+    const todayUpcoming = courseEvents.find(
+      (ev) => ev.weekday === todayWeekday && currentMin < ev.startMin
+    );
+    if (todayUpcoming) {
+      const diffMin = todayUpcoming.startMin - currentMin;
+      const hours = Math.floor(diffMin / 60);
+      const mins = diffMin % 60;
+      const countdownStr = hours > 0 ? `${hours} jam ${mins} mnt lagi` : `${mins} menit lagi`;
+      return {
+        type: 'TODAY' as const,
+        eventId: todayUpcoming.id,
+        badgeLabel: 'HARI INI',
+        dotColor: THEME.colors.primary,
+        title: `Dimulai dalam ${countdownStr}`,
+        subtitle: `Pukul ${formatMinutesToTime(todayUpcoming.startMin)} - ${formatMinutesToTime(todayUpcoming.endMin)}${todayUpcoming.room ? ` • ${todayUpcoming.room}` : ''}`,
+      };
+    }
+
+    // 3. Cari jadwal terdekat di hari berikutnya
+    let nextEvent = null;
+    let minDaysDiff = 999;
+    for (const ev of courseEvents) {
+      if (!ev.weekday) continue;
+      const daysDiff = ((ev.weekday - todayWeekday + 7) % 7) || 7;
+      if (daysDiff < minDaysDiff) {
+        minDaysDiff = daysDiff;
+        nextEvent = ev;
+      }
+    }
+
+    if (nextEvent && nextEvent.weekday) {
+      const dayName = WEEKDAY_NAMES[nextEvent.weekday] ?? 'Hari lain';
+      const daysText = minDaysDiff === 1 ? 'Besok' : `${minDaysDiff} hari lagi`;
+      return {
+        type: 'UPCOMING' as const,
+        eventId: nextEvent.id,
+        badgeLabel: 'JADWAL BERIKUTNYA',
+        dotColor: THEME.colors.periwinkle,
+        title: `${dayName} (${daysText})`,
+        subtitle: `Pukul ${formatMinutesToTime(nextEvent.startMin)} - ${formatMinutesToTime(nextEvent.endMin)}${nextEvent.room ? ` • ${nextEvent.room}` : ''}`,
+      };
+    }
+
+    return null;
+  }, [courseEvents, refreshKey]);
+
+  // State Task Detail Modal
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [modalFeedbackMessage, setModalFeedbackMessage] = useState<string | null>(null);
+  const [isEditingNotes, setIsEditingNotes] = useState<boolean>(false);
+  const [editedNotes, setEditedNotes] = useState<string>('');
+
+  const openTaskModal = (task: Task) => {
+    setSelectedTask(task);
+    setEditedNotes(task.notes ?? '');
+    setIsEditingNotes(false);
+    setModalFeedbackMessage(null);
+  };
+
+  const closeTaskModal = () => {
+    setSelectedTask(null);
+    setIsEditingNotes(false);
+    setModalFeedbackMessage(null);
+  };
+
+  const handleAdjustDueDate = (daysDelta: number) => {
+    if (!selectedTask) return;
+    const currentDue = selectedTask.dueAt ? new Date(selectedTask.dueAt).getTime() : Date.now();
+    const newDue = currentDue + daysDelta * 24 * 60 * 60 * 1000;
+    updateTaskDueAtInDb(selectedTask.id, newDue);
+
+    const updated = { ...selectedTask, dueAt: newDue };
+    setSelectedTask(updated);
+    setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updated : t)));
+
+    setModalFeedbackMessage(daysDelta > 0 ? `Tenggat diperpanjang +${daysDelta} Hari` : `Tenggat dimajukan ${daysDelta} Hari`);
+  };
+
+  const handleSaveNotes = () => {
+    if (!selectedTask) return;
+    updateTaskNotesInDb(selectedTask.id, editedNotes.trim());
+    const updated = { ...selectedTask, notes: editedNotes.trim() };
+    setSelectedTask(updated);
+    setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updated : t)));
+    setIsEditingNotes(false);
+    setModalFeedbackMessage('Catatan diperbarui');
+  };
+
+  const handleToggleTaskDoneFromModal = () => {
+    if (!selectedTask) return;
+    const isNowDone = selectedTask.status !== 'DONE';
+    toggleTaskDoneInDb(selectedTask.id, isNowDone);
+    const updated = {
+      ...selectedTask,
+      status: (isNowDone ? 'DONE' : 'TODO') as 'DONE' | 'TODO',
+      completedAt: isNowDone ? Date.now() : undefined,
+    };
+    setSelectedTask(updated);
+    setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updated : t)));
+    setModalFeedbackMessage(isNowDone ? 'Tugas ditandai selesai' : 'Tugas diaktifkan kembali');
+  };
+
   const toggleTask = (taskId: string) => {
     setTasks((prev) =>
       prev.map((t) => {
@@ -97,26 +229,6 @@ export default function CourseDetailScreen() {
         }
         return t;
       })
-    );
-  };
-
-  const handleDeleteCourse = () => {
-    Alert.alert(
-      'Hapus Mata Kuliah',
-      `Yakin ingin menghapus "${course?.name}"? Jadwal dan tugas terkait tidak akan terhapus.`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Hapus',
-          style: 'destructive',
-          onPress: () => {
-            if (id) {
-              deleteCourseInDb(id);
-              router.back();
-            }
-          },
-        },
-      ]
     );
   };
 
@@ -142,7 +254,6 @@ export default function CourseDetailScreen() {
     ] ?? THEME.colors.periwinkle;
 
   const activeTasks = tasks.filter((t) => t.status !== 'DONE');
-  const doneTasks = tasks.filter((t) => t.status === 'DONE');
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -150,7 +261,7 @@ export default function CourseDetailScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. Header Row */}
+        {/* 1. Header Row (Bersih tanpa tombol hapus) */}
         <View style={styles.headerRow}>
           <View style={styles.headerLeft}>
             <View style={styles.backButtonContainer}>
@@ -168,17 +279,6 @@ export default function CourseDetailScreen() {
             </View>
             <Text style={styles.headerTitle}>Detail Mata Kuliah</Text>
           </View>
-
-          <Pressable
-            onPress={handleDeleteCourse}
-            style={({ pressed }) => [
-              styles.deleteButton,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
-            ]}
-            accessibilityLabel="Hapus Mata Kuliah"
-          >
-            <Trash2 size={18} color={THEME.colors.coral} strokeWidth={2.5} />
-          </Pressable>
         </View>
 
         {/* 2. Hero Card */}
@@ -193,7 +293,7 @@ export default function CourseDetailScreen() {
                 </View>
               )}
               <Text style={styles.classSksText}>
-                {course.className ? `${course.className} · ` : ''}{course.credits} SKS
+                {course.className ? `${course.className} • ` : ''}{course.credits} SKS
               </Text>
             </View>
           </View>
@@ -214,6 +314,31 @@ export default function CourseDetailScreen() {
               </View>
             )}
           </View>
+
+          {/* Banner Status Jadwal & Live Countdown (Opsi A) */}
+          {liveScheduleStatus && (
+            <View style={styles.heroStatusBanner}>
+              <View style={styles.heroStatusTopRow}>
+                <View style={styles.heroStatusBadge}>
+                  <View
+                    style={[
+                      styles.heroStatusDot,
+                      { backgroundColor: liveScheduleStatus.dotColor },
+                    ]}
+                  />
+                  <Text style={styles.heroStatusBadgeText}>
+                    {liveScheduleStatus.badgeLabel}
+                  </Text>
+                </View>
+                <Text style={styles.heroStatusCountdown}>
+                  {liveScheduleStatus.title}
+                </Text>
+              </View>
+              <Text style={{ fontSize: 11, color: THEME.colors.ink, opacity: 0.7 }}>
+                {liveScheduleStatus.subtitle}
+              </Text>
+            </View>
+          )}
         </View>
 
         {/* 3. Schedules Section */}
@@ -226,27 +351,42 @@ export default function CourseDetailScreen() {
 
         {courseEvents.length > 0 ? (
           <View style={styles.scheduleCardList}>
-            {courseEvents.map((ev) => (
-              <View key={ev.id} style={styles.scheduleCard}>
-                <View style={styles.scheduleLeft}>
-                  <View style={styles.dayBadge}>
-                    <Text style={styles.dayBadgeText}>
-                      {ev.weekday ? (WEEKDAY_NAMES[ev.weekday] ?? 'Hari') : 'Khusus'}
+            {courseEvents.map((ev) => {
+              const isEventLive = liveScheduleStatus?.eventId === ev.id && liveScheduleStatus.type === 'LIVE';
+              const isEventTodayUpcoming = liveScheduleStatus?.eventId === ev.id && liveScheduleStatus.type === 'TODAY';
+              return (
+                <View key={ev.id} style={styles.scheduleCard}>
+                  <View style={styles.scheduleLeft}>
+                    <View style={styles.dayBadge}>
+                      <Text style={styles.dayBadgeText}>
+                        {ev.weekday ? (WEEKDAY_NAMES[ev.weekday] ?? 'Hari') : 'Khusus'}
+                      </Text>
+                    </View>
+                    <Text style={styles.scheduleTimeText}>
+                      {formatMinutesToTime(ev.startMin)} - {formatMinutesToTime(ev.endMin)}
                     </Text>
+                    {isEventLive && (
+                      <View style={styles.scheduleLiveBadge}>
+                        <View style={styles.heroStatusDot} />
+                        <Text style={styles.scheduleLiveText}>LIVE</Text>
+                      </View>
+                    )}
+                    {isEventTodayUpcoming && (
+                      <View style={[styles.scheduleLiveBadge, { backgroundColor: THEME.colors.mint }]}>
+                        <Text style={styles.scheduleLiveText}>HARI INI</Text>
+                      </View>
+                    )}
                   </View>
-                  <Text style={styles.scheduleTimeText}>
-                    {formatMinutesToTime(ev.startMin)} - {formatMinutesToTime(ev.endMin)}
-                  </Text>
-                </View>
 
-                {ev.room && (
-                  <View style={styles.scheduleRoomRow}>
-                    <MapPin size={13} color={THEME.colors.ink} strokeWidth={2} />
-                    <Text style={styles.scheduleRoomText}>{ev.room}</Text>
-                  </View>
-                )}
-              </View>
-            ))}
+                  {ev.room && (
+                    <View style={styles.scheduleRoomRow}>
+                      <MapPin size={13} color={THEME.colors.ink} strokeWidth={2} />
+                      <Text style={styles.scheduleRoomText}>{ev.room}</Text>
+                    </View>
+                  )}
+                </View>
+              );
+            })}
           </View>
         ) : (
           <View style={styles.emptyCard}>
@@ -267,20 +407,26 @@ export default function CourseDetailScreen() {
             {tasks.map((t) => {
               const isDone = t.status === 'DONE';
               return (
-                <View key={t.id} style={styles.taskItemCard}>
+                <Pressable
+                  key={t.id}
+                  style={styles.taskItemCard}
+                  onPress={() => openTaskModal(t)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Tugas ${t.title}`}
+                >
                   <Checkbox checked={isDone} onToggle={() => toggleTask(t.id)} />
                   <View style={styles.taskItemContent}>
                     <Text style={isDone ? styles.taskItemTitleDone : styles.taskItemTitle}>
                       {t.title}
                     </Text>
                     <View style={styles.taskDueRow}>
-                      <Clock size={12} color="THEME.colors.muted" strokeWidth={2} />
+                      <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
                       <Text style={styles.taskDueText}>
                         {formatTaskDueDate(t.dueAt, t.dueHasTime)}
                       </Text>
                     </View>
                   </View>
-                </View>
+                </Pressable>
               );
             })}
           </View>
@@ -301,6 +447,183 @@ export default function CourseDetailScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* 5. Modal Detail Tugas Interaktif */}
+      {selectedTask && (
+        <Modal
+          visible={true}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={closeTaskModal}
+        >
+          <TouchableWithoutFeedback onPress={closeTaskModal}>
+            <View style={styles.modalOverlay}>
+              <TouchableWithoutFeedback>
+                <View style={styles.modalContent}>
+                  {/* Header Modal */}
+                  <View style={styles.modalHeader}>
+                    <View style={styles.modalHeaderBadges}>
+                      <Badge label="TUGAS" variant="mint" size="sm" />
+                      {course && (
+                        <Badge
+                          label={course.code ?? course.name}
+                          variant={(course.colorKey ?? 'periwinkle') as any}
+                          size="sm"
+                        />
+                      )}
+                    </View>
+                    <Pressable
+                      style={styles.modalCloseBtn}
+                      onPress={closeTaskModal}
+                      accessibilityRole="button"
+                      accessibilityLabel="Tutup dialog"
+                    >
+                      <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                    </Pressable>
+                  </View>
+
+                  {/* Feedback Pill Inline */}
+                  {modalFeedbackMessage && (
+                    <View style={styles.modalFeedbackPill}>
+                      <Check size={12} color={THEME.colors.ink} strokeWidth={3} />
+                      <Text style={styles.modalFeedbackText}>{modalFeedbackMessage}</Text>
+                    </View>
+                  )}
+
+                  {/* Judul Tugas */}
+                  <Text style={styles.modalTitle}>{selectedTask.title}</Text>
+
+                  {/* Countdown Box */}
+                  {(() => {
+                    const countdown = selectedTask.dueAt ? calculateCountdown(selectedTask.dueAt, Date.now()) : null;
+                    return (
+                      <View style={styles.modalMetaRow}>
+                        <View
+                          style={[
+                            styles.modalCountdownBox,
+                            countdown && {
+                              backgroundColor:
+                                countdown.colorKey === 'coral'
+                                  ? THEME.colors.coral
+                                  : countdown.colorKey === 'yellow'
+                                    ? THEME.colors.primary
+                                    : THEME.colors.mint,
+                            },
+                          ]}
+                        >
+                          <Timer size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                          <Text style={styles.modalCountdownText}>
+                            {countdown ? countdown.text : 'Tanpa tenggat'}
+                          </Text>
+                        </View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                          <Clock size={12} color={THEME.colors.ink} strokeWidth={2} />
+                          <Text style={{ fontSize: 11, color: THEME.colors.ink }}>
+                            {formatTaskDueDate(selectedTask.dueAt, selectedTask.dueHasTime)}
+                          </Text>
+                        </View>
+                      </View>
+                    );
+                  })()}
+
+                  {/* Bagian Catatan */}
+                  <View style={styles.modalNotesBox}>
+                    <View style={styles.modalNotesHeader}>
+                      <Text style={styles.modalNotesLabel}>Catatan</Text>
+                      {!isEditingNotes && (
+                        <Pressable
+                          style={styles.modalNotesEditBtn}
+                          onPress={() => setIsEditingNotes(true)}
+                          accessibilityRole="button"
+                          accessibilityLabel="Ubah catatan"
+                        >
+                          <Text style={styles.modalNotesEditText}>Ubah</Text>
+                        </Pressable>
+                      )}
+                    </View>
+
+                    {isEditingNotes ? (
+                      <View>
+                        <TextInput
+                          style={styles.modalNotesInput}
+                          value={editedNotes}
+                          onChangeText={setEditedNotes}
+                          placeholder="Tulis catatan tugas..."
+                          placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                          multiline={true}
+                          autoFocus={true}
+                          autoCorrect={false}
+                          autoComplete="off"
+                        />
+                        <View style={styles.modalNotesActionRow}>
+                          <Pressable
+                            style={styles.modalNotesCancelBtn}
+                            onPress={() => {
+                              setEditedNotes(selectedTask.notes ?? '');
+                              setIsEditingNotes(false);
+                            }}
+                          >
+                            <Text style={styles.modalNotesBtnText}>Batal</Text>
+                          </Pressable>
+                          <Pressable style={styles.modalNotesSaveBtn} onPress={handleSaveNotes}>
+                            <Text style={styles.modalNotesBtnText}>Simpan</Text>
+                          </Pressable>
+                        </View>
+                      </View>
+                    ) : (
+                      <Text style={styles.modalNotesText}>
+                        {selectedTask.notes && selectedTask.notes.trim().length > 0
+                          ? selectedTask.notes
+                          : 'Tidak ada catatan tambahan untuk tugas ini.'}
+                      </Text>
+                    )}
+                  </View>
+
+                  {/* Tombol Aksi */}
+                  <View style={styles.modalActionButtons}>
+                    {/* Tombol Tandai Selesai */}
+                    <Pressable
+                      style={[
+                        styles.modalPrimaryBtn,
+                        selectedTask.status === 'DONE' && { backgroundColor: THEME.colors.mint },
+                      ]}
+                      onPress={handleToggleTaskDoneFromModal}
+                      accessibilityRole="button"
+                    >
+                      <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
+                      <Text style={styles.modalPrimaryBtnText}>
+                        {selectedTask.status === 'DONE' ? 'Batalkan Selesai' : 'Tandai Selesai'}
+                      </Text>
+                    </Pressable>
+
+                    {/* Stepper Geser Tenggat (-1 Hari / +1 Hari) */}
+                    <View style={styles.modalStepperRow}>
+                      <Pressable
+                        style={styles.modalStepperBtn}
+                        onPress={() => handleAdjustDueDate(-1)}
+                        accessibilityRole="button"
+                        accessibilityLabel="Majukan tenggat 1 hari"
+                      >
+                        <Minus size={14} color={THEME.colors.ink} strokeWidth={3} />
+                        <Text style={styles.modalStepperBtnText}>-1 Hari</Text>
+                      </Pressable>
+                      <Pressable
+                        style={styles.modalStepperBtn}
+                        onPress={() => handleAdjustDueDate(1)}
+                        accessibilityRole="button"
+                        accessibilityLabel="Tunda tenggat 1 hari"
+                      >
+                        <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
+                        <Text style={styles.modalStepperBtnText}>+1 Hari (Tunda)</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                </View>
+              </TouchableWithoutFeedback>
+            </View>
+          </TouchableWithoutFeedback>
+        </Modal>
+      )}
     </SafeAreaView>
   );
 }

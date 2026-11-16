@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+﻿import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Platform,
   Animated,
   StyleSheet,
+  Easing,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -23,13 +24,16 @@ import {
   Clock,
   MapPin,
   X,
+  Trash2,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import type { Course } from '../../domain/types.ts';
 import {
   buildCoursesViewData,
   getCoursesFromDb,
   insertCourseToDb,
+  deleteCourseInDb,
   type EnrichedCourseItem,
 } from '../../data/repositories/coursesRepo.ts';
 import { getEventsFromDb } from '../../data/repositories/calendarRepo.ts';
@@ -78,6 +82,65 @@ export default function CoursesScreen() {
   const [className, setClassName] = useState('');
   const [selectedColor, setSelectedColor] = useState<string>('periwinkle');
 
+  // Mode Seleksi Hapus Batch
+  const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
+  const selectionAnim = useRef(new Animated.Value(0)).current;
+
+  const enterSelectionMode = (initialId?: string) => {
+    setIsSelectionMode(true);
+    setSelectedCourseIds(initialId ? [initialId] : []);
+    Animated.timing(selectionAnim, {
+      toValue: 1,
+      duration: 180,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const exitSelectionMode = () => {
+    Animated.timing(selectionAnim, {
+      toValue: 0,
+      duration: 150,
+      easing: Easing.in(Easing.cubic),
+      useNativeDriver: true,
+    }).start(() => {
+      setIsSelectionMode(false);
+      setSelectedCourseIds([]);
+    });
+  };
+
+  const toggleSelectCourse = (id: string) => {
+    setSelectedCourseIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
+  };
+
+  const handleDeleteSelectedCourses = () => {
+    if (selectedCourseIds.length === 0) return;
+    const count = selectedCourseIds.length;
+    Alert.alert(
+      'Hapus Mata Kuliah',
+      `Apakah Anda yakin ingin menghapus ${count} mata kuliah terpilih? Semua tugas terkait akan dipindahkan ke arsip.`,
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Hapus',
+          style: 'destructive',
+          onPress: () => {
+            try {
+              selectedCourseIds.forEach((id) => deleteCourseInDb(id));
+              exitSelectionMode();
+              setRefreshKey((k) => k + 1);
+            } catch (err: any) {
+              Alert.alert('Gagal Menghapus', err?.message || 'Terjadi kesalahan saat menghapus.');
+            }
+          },
+        },
+      ]
+    );
+  };
+
   // Animasi modal
   const slideAnim = useRef(new Animated.Value(400)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -117,20 +180,26 @@ export default function CoursesScreen() {
     });
   };
 
-  // Back button handling untuk modal in-screen Android
+  // Back button handling untuk in-screen modal & selection mode Android
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== 'android') return;
-      if (!isAddModalOpen) return;
 
       const onBackPress = () => {
-        closeModal();
-        return true;
+        if (isAddModalOpen) {
+          closeModal();
+          return true;
+        }
+        if (isSelectionMode) {
+          exitSelectionMode();
+          return true;
+        }
+        return false;
       };
 
       const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
       return () => subscription.remove();
-    }, [isAddModalOpen])
+    }, [isAddModalOpen, isSelectionMode])
   );
 
   const resetForm = () => {
@@ -174,83 +243,135 @@ export default function CoursesScreen() {
     });
   };
 
+  const cardScale = selectionAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 0.96],
+  });
+  const checkboxOpacity = selectionAnim;
+  const checkboxTranslateX = selectionAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-8, 0],
+  });
+
   const renderCourseCard = (item: EnrichedCourseItem) => {
     const courseColor =
       THEME.colors.course[
         (item.colorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
       ] ?? THEME.colors.periwinkle;
+    const isSelected = selectedCourseIds.includes(item.id);
 
     return (
-      <Pressable
-        key={item.id}
-        onPress={() => router.push(`/course/${item.id}`)}
-        accessibilityRole="button"
-        accessibilityLabel={`Mata kuliah ${item.name}, ${item.credits} SKS${item.className ? `, ${item.className}` : ''}`}
-        accessibilityHint="Tekan untuk melihat detail jadwal dan tugas mata kuliah"
-        style={({ pressed }) => [
-          styles.courseCard,
-          pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
-        ]}
-      >
-        {/* Pita Warna Vertikal Kiri */}
-        <View style={[styles.colorStrip, { backgroundColor: courseColor }]} />
+      <View key={item.id} style={styles.courseItemRow}>
+        {isSelectionMode && (
+          <Animated.View
+            style={[
+              styles.courseCheckboxCol,
+              {
+                opacity: checkboxOpacity,
+                transform: [{ translateX: checkboxTranslateX }],
+              },
+            ]}
+          >
+            <Checkbox
+              checked={isSelected}
+              onToggle={() => toggleSelectCourse(item.id)}
+              accessibilityLabel={`Pilih ${item.name}`}
+            />
+          </Animated.View>
+        )}
 
-        {/* Konten Kartu */}
-        <View style={styles.cardContent}>
-          {/* Baris Atas: Kode MK, Kelas & SKS, Tugas Aktif Pill */}
-          <View style={styles.cardTopRow}>
-            <View style={styles.badgeGroup}>
-              <View style={[styles.codeBadge, { backgroundColor: courseColor }]}>
-                <Text style={styles.codeBadgeText}>{item.code ?? 'MK'}</Text>
-              </View>
-              <Text style={styles.classSksText}>
-                {item.className ? `${item.className} · ` : ''}{item.credits} SKS
-              </Text>
-            </View>
+        <Animated.View
+          style={[
+            { flex: 1 },
+            { transform: [{ scale: cardScale }] },
+          ]}
+        >
+          <Pressable
+            onPress={() => {
+              if (isSelectionMode) {
+                toggleSelectCourse(item.id);
+              } else {
+                router.push(`/course/${item.id}`);
+              }
+            }}
+            onLongPress={() => {
+              if (!isSelectionMode) {
+                enterSelectionMode(item.id);
+              }
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`Mata kuliah ${item.name}, ${item.credits} SKS${item.className ? `, ${item.className}` : ''}`}
+            accessibilityHint={
+              isSelectionMode
+                ? 'Tekan untuk memilih atau membatalkan pilihan'
+                : 'Tekan untuk melihat detail jadwal dan tugas mata kuliah'
+            }
+            style={({ pressed }) => [
+              styles.courseCard,
+              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+            ]}
+          >
+            {/* Pita Warna Vertikal Kiri */}
+            <View style={[styles.colorStrip, { backgroundColor: courseColor }]} />
 
-            {item.activeTaskCount > 0 && (
-              <View style={styles.taskPill}>
-                <View style={styles.taskDot} />
-                <Text style={styles.taskPillText}>
-                  {item.activeTaskCount} tugas aktif
-                </Text>
-              </View>
-            )}
-          </View>
-
-          {/* Judul Mata Kuliah */}
-          <Text style={styles.courseTitle}>{item.name}</Text>
-
-          {/* Divider Line */}
-          <View style={styles.dividerLine} />
-
-          {/* Dosen & Jadwal Detail */}
-          <View style={styles.detailsCol}>
-            {item.lecturer && (
-              <View style={styles.lecturerRow}>
-                <User size={14} color={THEME.colors.ink} strokeWidth={2} />
-                <Text numberOfLines={1} style={styles.lecturerText}>
-                  {item.lecturer}
-                </Text>
-              </View>
-            )}
-
-            <View style={styles.scheduleAndRoomRow}>
-              <View style={styles.metaItem}>
-                <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.metaText}>{item.scheduleSummary}</Text>
-              </View>
-
-              {item.room && (
-                <View style={styles.metaItem}>
-                  <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
-                  <Text style={styles.metaText}>{item.room}</Text>
+            {/* Konten Kartu */}
+            <View style={styles.cardContent}>
+              {/* Baris Atas: Kode MK, Kelas & SKS, Tugas Aktif Pill */}
+              <View style={styles.cardTopRow}>
+                <View style={styles.badgeGroup}>
+                  <View style={[styles.codeBadge, { backgroundColor: courseColor }]}>
+                    <Text style={styles.codeBadgeText}>{item.code ?? 'MK'}</Text>
+                  </View>
+                  <Text style={styles.classSksText}>
+                    {item.className ? `${item.className} · ` : ''}{item.credits} SKS
+                  </Text>
                 </View>
-              )}
+
+                {item.activeTaskCount > 0 && (
+                  <View style={styles.taskPill}>
+                    <View style={styles.taskDot} />
+                    <Text style={styles.taskPillText}>
+                      {item.activeTaskCount} tugas aktif
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              {/* Judul Mata Kuliah */}
+              <Text style={styles.courseTitle}>{item.name}</Text>
+
+              {/* Divider Line */}
+              <View style={styles.dividerLine} />
+
+              {/* Dosen & Jadwal Detail */}
+              <View style={styles.detailsCol}>
+                {item.lecturer && (
+                  <View style={styles.lecturerRow}>
+                    <User size={14} color={THEME.colors.ink} strokeWidth={2} />
+                    <Text numberOfLines={1} style={styles.lecturerText}>
+                      {item.lecturer}
+                    </Text>
+                  </View>
+                )}
+
+                <View style={styles.scheduleAndRoomRow}>
+                  <View style={styles.metaItem}>
+                    <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
+                    <Text style={styles.metaText}>{item.scheduleSummary}</Text>
+                  </View>
+
+                  {item.room && (
+                    <View style={styles.metaItem}>
+                      <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
+                      <Text style={styles.metaText}>{item.room}</Text>
+                    </View>
+                  )}
+                </View>
+              </View>
             </View>
-          </View>
-        </View>
-      </Pressable>
+          </Pressable>
+        </Animated.View>
+      </View>
     );
   };
 
@@ -262,33 +383,77 @@ export default function CoursesScreen() {
       >
         {/* Top Controls: Header, Semester Selector, Summary Bar */}
         <View style={styles.topSection}>
-          <View style={styles.headerRow}>
-            <Text style={styles.headerTitle}>Mata Kuliah</Text>
-            <View style={styles.headerActions}>
+          {isSelectionMode ? (
+            <View style={styles.headerSelectionRow}>
               <Pressable
-                style={({ pressed }) => [
-                  styles.iconButton,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                ]}
-                hitSlop={8}
+                onPress={exitSelectionMode}
+                style={styles.cancelSelectionBtn}
                 accessibilityRole="button"
-                accessibilityLabel="Cari Mata Kuliah"
+                accessibilityLabel="Batal mode pilih"
               >
-                <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                <X size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                <Text style={styles.cancelSelectionText}>Batal</Text>
               </Pressable>
+              <Text style={styles.selectionCountText}>
+                {selectedCourseIds.length} dipilih
+              </Text>
               <Pressable
-                style={({ pressed }) => [
-                  styles.iconButton,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                onPress={handleDeleteSelectedCourses}
+                disabled={selectedCourseIds.length === 0}
+                style={[
+                  styles.deleteSelectedBtn,
+                  selectedCourseIds.length === 0 && styles.deleteSelectedBtnDisabled,
                 ]}
-                hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel="Pengaturan Mata Kuliah"
+                accessibilityLabel={`Hapus ${selectedCourseIds.length} mata kuliah`}
               >
-                <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                <Trash2 size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                <Text style={styles.deleteSelectedText}>
+                  Hapus ({selectedCourseIds.length})
+                </Text>
               </Pressable>
             </View>
-          </View>
+          ) : (
+            <View style={styles.headerRow}>
+              <Text style={styles.headerTitle}>Mata Kuliah</Text>
+              <View style={styles.headerActions}>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.iconButton,
+                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  ]}
+                  hitSlop={8}
+                  onPress={() => enterSelectionMode()}
+                  accessibilityRole="button"
+                  accessibilityLabel="Kelola atau Hapus Mata Kuliah"
+                >
+                  <Trash2 size={18} color={THEME.colors.ink} strokeWidth={2.2} />
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.iconButton,
+                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  ]}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Cari Mata Kuliah"
+                >
+                  <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.iconButton,
+                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  ]}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Pengaturan Mata Kuliah"
+                >
+                  <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                </Pressable>
+              </View>
+            </View>
+          )}
 
           {/* Semester Selector */}
           <View style={styles.semesterButtonRow}>
@@ -313,7 +478,7 @@ export default function CoursesScreen() {
               <Layers size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               <Text style={styles.summaryText}>
                 Total {viewData.totalCourses} Mata Kuliah{' '}
-                <Text style={styles.summaryDot}>·</Text> {viewData.totalCredits} SKS
+                <Text style={styles.summaryDot}>Â·</Text> {viewData.totalCredits} SKS
               </Text>
             </View>
             <Pressable
@@ -386,7 +551,11 @@ export default function CoursesScreen() {
                 value={courseName}
                 onChangeText={setCourseName}
                 placeholder="Contoh: Pemrograman Web"
-                placeholderTextColor="THEME.overlay.ink(0.4)"
+                placeholderTextColor={THEME.overlay.ink(0.4)}
+                autoCorrect={false}
+                spellCheck={false}
+                autoComplete="off"
+                importantForAutofill="no"
               />
             </View>
 
@@ -397,8 +566,12 @@ export default function CoursesScreen() {
                 value={courseCode}
                 onChangeText={setCourseCode}
                 placeholder="Contoh: IF2105"
-                placeholderTextColor="THEME.overlay.ink(0.4)"
+                placeholderTextColor={THEME.overlay.ink(0.4)}
                 autoCapitalize="characters"
+                autoCorrect={false}
+                spellCheck={false}
+                autoComplete="off"
+                importantForAutofill="no"
               />
             </View>
 
@@ -436,7 +609,11 @@ export default function CoursesScreen() {
                 value={lecturer}
                 onChangeText={setLecturer}
                 placeholder="Contoh: Dr. Bambang, M.Kom."
-                placeholderTextColor="THEME.overlay.ink(0.4)"
+                placeholderTextColor={THEME.overlay.ink(0.4)}
+                autoCorrect={false}
+                spellCheck={false}
+                autoComplete="off"
+                importantForAutofill="no"
               />
             </View>
 
@@ -447,7 +624,11 @@ export default function CoursesScreen() {
                 value={className}
                 onChangeText={setClassName}
                 placeholder="Contoh: Kelas B · Lab 2"
-                placeholderTextColor="THEME.overlay.ink(0.4)"
+                placeholderTextColor={THEME.overlay.ink(0.4)}
+                autoCorrect={false}
+                spellCheck={false}
+                autoComplete="off"
+                importantForAutofill="no"
               />
             </View>
 

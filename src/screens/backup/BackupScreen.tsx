@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+﻿import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -56,7 +56,7 @@ export default function BackupScreen() {
   const [driveAccount, setDriveAccount] = useState(() => getDriveAccountInfo());
   const [backupStatus, setBackupStatus] = useState<BackupStatus>('idle');
   const [encryptionEnabled, setEncryptionEnabled] = useState<boolean>(true);
-  const [passwordValue, setPasswordValue] = useState<string>('••••••••••••');
+  const [passwordValue, setPasswordValue] = useState<string>('â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢');
   const [lastBackupMeta, setLastBackupMeta] = useState(() => getLastBackupMetadata());
 
   // Password Modal State
@@ -149,7 +149,7 @@ export default function BackupScreen() {
   const handleSavePassword = () => {
     if (!passwordValidation.isValid) return;
 
-    setPasswordValue('••••••••••••');
+    setPasswordValue('â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢');
     closePasswordModal(() => {
       setNewPassword('');
       setConfirmPassword('');
@@ -228,7 +228,7 @@ export default function BackupScreen() {
   };
 
   const handleRestore = () => {
-    // Konfirmasi Dua Langkah (Master Plan §9.3)
+    // Konfirmasi Dua Langkah (Master Plan Â§9.3)
     // Langkah 1: Peringatan awal
     Alert.alert(
       'Pulihkan Data Cadangan?',
@@ -478,7 +478,7 @@ export default function BackupScreen() {
 
           {/* Storage Notice Line */}
           <View style={styles.storageNotice}>
-            <Info size={16} color="THEME.colors.stoneDeep" strokeWidth={2} />
+            <Info size={16} color={THEME.colors.stoneDeep} strokeWidth={2} />
             <Text style={styles.storageNoticeText}>
               Biasanya 1-5 MB. Maksimal 25 MB per berkas.
             </Text>
@@ -535,7 +535,7 @@ export default function BackupScreen() {
                 value={newPassword}
                 onChangeText={setNewPassword}
                 placeholder="Minimal 8 karakter"
-                placeholderTextColor="THEME.overlay.ink(0.4)"
+                placeholderTextColor={THEME.overlay.ink(0.4)}
                 secureTextEntry
                 autoCapitalize="none"
               />
@@ -548,7 +548,7 @@ export default function BackupScreen() {
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 placeholder="Ulangi kata sandi baru"
-                placeholderTextColor="THEME.overlay.ink(0.4)"
+                placeholderTextColor={THEME.overlay.ink(0.4)}
                 secureTextEntry
                 autoCapitalize="none"
               />

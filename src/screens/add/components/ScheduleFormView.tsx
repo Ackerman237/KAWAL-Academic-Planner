@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useRef } from 'react';
+﻿import React, { useState, useMemo, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -129,10 +129,10 @@ export function ScheduleFormView({
         params: {
           mode: 'confirm',
           courseName: conflictSchedule.title,
-          existingTime: `${formatMinutesToTime(conflictSchedule.startMin)}–${formatMinutesToTime(conflictSchedule.endMin)}`,
+          existingTime: `${formatMinutesToTime(conflictSchedule.startMin)}â€“${formatMinutesToTime(conflictSchedule.endMin)}`,
           existingRoom: conflictSchedule.room ?? 'Ruang belum ditentukan',
           incomingName: activeCourse?.name ?? 'Jadwal baru',
-          incomingTime: `${formatMinutesToTime(sMin)}–${formatMinutesToTime(eMin)}`,
+          incomingTime: `${formatMinutesToTime(sMin)}â€“${formatMinutesToTime(eMin)}`,
           incomingRoom: scheduleRoom.trim() || activeCourse?.className || 'Ruang belum ditentukan',
           overlapMinutes: String(overlapMinutes),
         },
@@ -286,7 +286,7 @@ export function ScheduleFormView({
                 value={scheduleStartTime}
                 onChangeText={setScheduleStartTime}
                 placeholder="08:00"
-                placeholderTextColor="THEME.colors.mutedFaint"
+                placeholderTextColor={THEME.colors.mutedFaint}
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
               />
@@ -298,7 +298,7 @@ export function ScheduleFormView({
                 value={scheduleEndTime}
                 onChangeText={setScheduleEndTime}
                 placeholder="09:40"
-                placeholderTextColor="THEME.colors.mutedFaint"
+                placeholderTextColor={THEME.colors.mutedFaint}
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
               />
@@ -329,7 +329,7 @@ export function ScheduleFormView({
           <TextInput
             style={styles.textInput}
             placeholder={activeCourse?.className || 'Contoh: Lab Komputer 3, Gedung C'}
-            placeholderTextColor="THEME.colors.mutedFaint"
+            placeholderTextColor={THEME.colors.mutedFaint}
             value={scheduleRoom}
             onChangeText={setScheduleRoom}
           />

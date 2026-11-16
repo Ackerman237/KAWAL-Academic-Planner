@@ -113,6 +113,16 @@ export function deleteCourseInDb(courseId: string): void {
       `UPDATE courses SET deleted_at = ?, updated_at = ? WHERE id = ?;`,
       [now, now, courseId]
     );
+    // Hapus seluruh tugas terkait dari tampilan awal & pindahkan ke arsip
+    expoDb.runSync(
+      `UPDATE tasks SET deleted_at = ?, updated_at = ? WHERE course_id = ? AND deleted_at IS NULL;`,
+      [now, now, courseId]
+    );
+    // Hapus seluruh jadwal kalender terkait
+    expoDb.runSync(
+      `UPDATE calendar_events SET deleted_at = ?, updated_at = ? WHERE course_id = ? AND deleted_at IS NULL;`,
+      [now, now, courseId]
+    );
   } catch (err) {
     console.error('Failed to delete course in SQLite:', err);
   }
