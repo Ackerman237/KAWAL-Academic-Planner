@@ -197,17 +197,23 @@ export const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 2,
   },
-  dayStripCellToday: {
-    backgroundColor: THEME.colors.surface,
-    borderColor: THEME.colors.coral,
-    borderWidth: 2,
+  dayStripCellSelected: {
+    backgroundColor: THEME.colors.primary,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 3,
+  },
+  dayStripCellSunday: {
+    backgroundColor: THEME.colors.coral,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
   },
-  dayStripCellSelected: {
+  dayStripCellSundaySelected: {
     backgroundColor: THEME.colors.coral,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 3, height: 3 },
@@ -222,13 +228,26 @@ export const styles = StyleSheet.create({
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
-  dayNameTextToday: {
-    color: THEME.colors.coral,
+  dayNameTextSunday: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 11,
     fontWeight: '700',
+    color: THEME.colors.surface,
+    textTransform: 'uppercase',
+  },
+  dayNameTextSundaySelected: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 11,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+    textTransform: 'uppercase',
   },
   dayNameTextSelected: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 11,
     fontWeight: '800',
-    color: THEME.colors.surface,
+    color: THEME.colors.ink,
+    textTransform: 'uppercase',
   },
   dayNumberText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -237,13 +256,26 @@ export const styles = StyleSheet.create({
     color: THEME.colors.ink,
     marginVertical: 4,
   },
-  dayNumberTextToday: {
-    color: THEME.colors.coral,
-    fontWeight: '800',
-  },
-  dayNumberTextSelected: {
+  dayNumberTextSunday: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 20,
     fontWeight: '800',
     color: THEME.colors.surface,
+    marginVertical: 4,
+  },
+  dayNumberTextSundaySelected: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 20,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+    marginVertical: 4,
+  },
+  dayNumberTextSelected: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 20,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+    marginVertical: 4,
   },
   dotRow: {
     flexDirection: 'row',
@@ -260,7 +292,13 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.ink,
   },
   dotSelected: {
+    backgroundColor: THEME.colors.ink,
+  },
+  dotSunday: {
     backgroundColor: THEME.colors.surface,
+  },
+  dotSundaySelected: {
+    backgroundColor: THEME.colors.ink,
   },
   dotConflict: {
     backgroundColor: THEME.colors.coral,

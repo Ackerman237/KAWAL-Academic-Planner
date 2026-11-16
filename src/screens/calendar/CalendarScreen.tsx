@@ -29,7 +29,7 @@ import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
-import { localTodayStr } from '../../domain/time.ts';
+import { localTodayStr, isoWeekday } from '../../domain/time.ts';
 import type { EventKind, Task } from '../../domain/types.ts';
 import {
   buildCalendarViewData,
@@ -383,7 +383,32 @@ export default function CalendarScreen() {
           <View style={styles.dayStripGrid}>
             {viewData.weekDays.map((day) => {
               const isSelected = day.isoDate === selectedDate;
-              const isToday = day.isoDate === localTodayStr(currentTime.getTime());
+              const isSunday = isoWeekday(day.isoDate) === 7;
+
+              const cellStyle = isSunday
+                ? isSelected
+                  ? styles.dayStripCellSundaySelected
+                  : styles.dayStripCellSunday
+                : isSelected
+                  ? styles.dayStripCellSelected
+                  : styles.dayStripCellInactive;
+
+              const nameStyle = isSunday
+                ? isSelected
+                  ? styles.dayNameTextSundaySelected
+                  : styles.dayNameTextSunday
+                : isSelected
+                  ? styles.dayNameTextSelected
+                  : styles.dayNameText;
+
+              const numStyle = isSunday
+                ? isSelected
+                  ? styles.dayNumberTextSundaySelected
+                  : styles.dayNumberTextSunday
+                : isSelected
+                  ? styles.dayNumberTextSelected
+                  : styles.dayNumberText;
+
               return (
                 <Pressable
                   key={day.isoDate}
@@ -393,32 +418,12 @@ export default function CalendarScreen() {
                   accessibilityLabel={`${day.dayName}, tanggal ${day.dayNumber}${day.hasConflict ? ', ada jadwal bentrok' : day.dotCount > 0 ? `, ${day.dotCount} agenda` : ', tidak ada agenda'}`}
                   style={({ pressed }) => [
                     styles.dayStripCell,
-                    isSelected
-                      ? styles.dayStripCellSelected
-                      : isToday
-                        ? styles.dayStripCellToday
-                        : styles.dayStripCellInactive,
+                    cellStyle,
                     pressed && !isSelected && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.dayNameText,
-                      isSelected && styles.dayNameTextSelected,
-                      isToday && !isSelected && styles.dayNameTextToday,
-                    ]}
-                  >
-                    {day.dayName}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.dayNumberText,
-                      isSelected && styles.dayNumberTextSelected,
-                      isToday && !isSelected && styles.dayNumberTextToday,
-                    ]}
-                  >
-                    {day.dayNumber}
-                  </Text>
+                  <Text style={nameStyle}>{day.dayName}</Text>
+                  <Text style={numStyle}>{day.dayNumber}</Text>
 
                   {/* Dot indicators */}
                   <View style={styles.dotRow}>
@@ -430,9 +435,13 @@ export default function CalendarScreen() {
                             styles.dot,
                             day.hasConflict && i === 1
                               ? styles.dotConflict
-                              : isSelected
-                              ? styles.dotSelected
-                              : styles.dotNormal,
+                              : isSunday
+                                ? isSelected
+                                  ? styles.dotSundaySelected
+                                  : styles.dotSunday
+                                : isSelected
+                                  ? styles.dotSelected
+                                  : styles.dotNormal,
                           ]}
                         />
                       ))
