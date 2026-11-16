@@ -60,6 +60,11 @@ export const styles = StyleSheet.create({
     borderColor: THEME.colors.ink,
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
+  },
+  fabCoralLayer: {
+    backgroundColor: THEME.colors.coral,
+    borderRadius: THEME.shapes.radius.pill,
   },
 
   // Popover Action Menu (Mengambang di atas tombol + dengan panah v)

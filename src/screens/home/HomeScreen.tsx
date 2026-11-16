@@ -79,26 +79,22 @@ export default function HomeScreen() {
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
   const calendarExpandAnim = useRef(new Animated.Value(0)).current;
-  const [stripHeight, setStripHeight] = useState<number>(64);
-  const [monthHeight, setMonthHeight] = useState<number>(250);
 
   const toggleCalendarExpanded = useCallback(() => {
-    setIsCalendarExpanded((prev) => {
-      const next = !prev;
-      Animated.timing(calendarExpandAnim, {
-        toValue: next ? 1 : 0,
-        duration: 280,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: false,
-      }).start();
-      return next;
-    });
-  }, [calendarExpandAnim]);
+    const next = !isCalendarExpanded;
+    setIsCalendarExpanded(next);
+    Animated.timing(calendarExpandAnim, {
+      toValue: next ? 1 : 0,
+      duration: 250,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [isCalendarExpanded, calendarExpandAnim]);
 
-  // Interpolasi Animasi Transisi Kalender
+  // Interpolasi Animasi Transisi Kalender Presisi (Tanpa Re-render Lag)
   const animatedCalendarHeight = calendarExpandAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [stripHeight, monthHeight],
+    outputRange: [58, 248],
   });
 
   const chevronRotate = calendarExpandAnim.interpolate({
@@ -526,6 +522,10 @@ export default function HomeScreen() {
               leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
               onClear={() => setSearchQuery('')}
               autoFocus
+              autoCorrect={false}
+              spellCheck={false}
+              autoComplete="off"
+              importantForAutofill="no"
               accessibilityLabel="Kotak pencarian akademik"
             />
 
@@ -702,12 +702,6 @@ export default function HomeScreen() {
               {/* Mode Strip 7 Hari */}
               <Animated.View
                 pointerEvents={isCalendarExpanded ? 'none' : 'auto'}
-                onLayout={(e) => {
-                  const h = e.nativeEvent.layout.height;
-                  if (h > 0 && Math.abs(h - stripHeight) > 2) {
-                    setStripHeight(h);
-                  }
-                }}
                 style={[
                   styles.daysRow,
                   {
@@ -769,12 +763,6 @@ export default function HomeScreen() {
               {/* Mode Grid Bulanan */}
               <Animated.View
                 pointerEvents={isCalendarExpanded ? 'auto' : 'none'}
-                onLayout={(e) => {
-                  const h = e.nativeEvent.layout.height;
-                  if (h > 0 && Math.abs(h - monthHeight) > 2) {
-                    setMonthHeight(h);
-                  }
-                }}
                 style={[
                   styles.monthGridContainer,
                   {
@@ -921,14 +909,19 @@ export default function HomeScreen() {
                     >
                       <View style={styles.chipsRow}>
                         {occ.courseName && (
-                          <Badge
-                            label={occ.courseName}
-                            variant={(occ.courseColorKey ?? 'periwinkle') as 'periwinkle'}
-                            size="sm"
-                          />
+                          <View style={{ flexShrink: 1, marginRight: 4 }}>
+                            <Badge
+                              label={occ.courseName}
+                              variant={(occ.courseColorKey ?? 'periwinkle') as 'periwinkle'}
+                              size="sm"
+                            />
+                          </View>
                         )}
                         {occ.isOngoing && (
-                          <Badge label="Sedang berlangsung" variant="yellow" size="sm" />
+                          <View style={styles.liveBadge}>
+                            <View style={styles.liveDot} />
+                            <Text style={styles.liveBadgeText}>LIVE</Text>
+                          </View>
                         )}
                       </View>
                       <Text style={styles.classTitle}>{occ.title}</Text>

@@ -49,8 +49,12 @@ export const Input: React.FC<InputProps> = ({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={'THEME.overlay.ink(0.5)'}
+        placeholderTextColor="rgba(23, 23, 23, 0.45)"
         accessibilityLabel={accessibilityLabel ?? placeholder}
+        autoCorrect={false}
+        spellCheck={false}
+        autoComplete="off"
+        importantForAutofill="no"
         {...rest}
       />
 
