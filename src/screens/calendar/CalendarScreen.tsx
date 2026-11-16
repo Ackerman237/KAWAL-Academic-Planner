@@ -55,7 +55,7 @@ type FilterKey = EventKind | 'ALL' | 'TASK';
 const FILTER_ITEMS: { key: FilterKey; label: string }[] = [
   { key: 'ALL', label: 'Semua' },
   { key: 'LECTURE', label: 'Kuliah' },
-  { key: 'PRACTICUM', label: 'Praktikum' },
+  { key: 'PRACTICUM', label: 'Praktik' },
   { key: 'EXAM', label: 'Ujian' },
   { key: 'TASK', label: 'Tugas' },
 ];
@@ -139,6 +139,28 @@ export default function CalendarScreen() {
     }
     return map;
   }, [tasks, selectedDate, filterKind]);
+
+  // Hitung jumlah agenda & tugas per kategori untuk filter chip
+  const filterCounts = useMemo(() => {
+    const dayTasksCount = tasks.filter((t) => {
+      if (!t.dueAt || t.deletedAt) return false;
+      return localTodayStr(t.dueAt) === selectedDate;
+    }).length;
+
+    const lectureCount = viewData.kindCounts?.LECTURE ?? 0;
+    const practicumCount = viewData.kindCounts?.PRACTICUM ?? 0;
+    const examCount = viewData.kindCounts?.EXAM ?? 0;
+    const totalOccs = viewData.kindCounts?.ALL ?? 0;
+
+    return {
+      ALL: totalOccs + dayTasksCount,
+      LECTURE: lectureCount,
+      PRACTICUM: practicumCount,
+      EXAM: examCount,
+      PERSONAL: viewData.kindCounts?.PERSONAL ?? 0,
+      TASK: dayTasksCount,
+    };
+  }, [viewData.kindCounts, tasks, selectedDate]);
 
   const handleToggleTask = (task: Task) => {
     const isNowDone = task.status !== 'DONE';
@@ -226,7 +248,7 @@ export default function CalendarScreen() {
       >
         <View style={styles.headerLeft}>
           <View style={styles.headerDot} />
-          <Text style={styles.headerTitle}>Kalender</Text>
+          <Text style={styles.headerTitle}>Agenda</Text>
         </View>
         <View style={styles.headerActions}>
           <Pressable
@@ -375,13 +397,14 @@ export default function CalendarScreen() {
         <View style={styles.segmentedContainer}>
           {FILTER_ITEMS.map((item) => {
             const isActive = filterKind === item.key;
+            const count = filterCounts[item.key] ?? 0;
             return (
               <Pressable
                 key={item.key}
                 onPress={() => setFilterKind(item.key)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isActive }}
-                accessibilityLabel={`Filter ${item.label}`}
+                accessibilityLabel={`Filter ${item.label} (${count})`}
                 style={[
                   styles.segmentedTab,
                   isActive && styles.segmentedTabActive,
@@ -389,12 +412,13 @@ export default function CalendarScreen() {
               >
                 <Text
                   numberOfLines={1}
+                  adjustsFontSizeToFit={true}
                   style={[
                     styles.segmentedTabText,
                     isActive && styles.segmentedTabTextActive,
                   ]}
                 >
-                  {item.label}
+                  {`${item.label} (${count})`}
                 </Text>
               </Pressable>
             );

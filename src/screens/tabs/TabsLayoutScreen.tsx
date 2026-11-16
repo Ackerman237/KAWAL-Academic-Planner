@@ -163,7 +163,7 @@ export default function TabsLayoutScreen() {
         <Tabs.Screen
           name="calendar"
           options={{
-            title: 'Kalender',
+            title: 'Agenda',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
                 <CalendarIcon size={20} color={color} strokeWidth={2.5} />

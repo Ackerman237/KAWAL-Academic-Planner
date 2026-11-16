@@ -1,4 +1,4 @@
-﻿import { StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
@@ -258,8 +258,8 @@ export const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: THEME.colors.ink,
     borderRadius: 8,
-    padding: 3,
-    gap: 3,
+    padding: 2,
+    gap: 2,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
@@ -268,11 +268,11 @@ export const styles = StyleSheet.create({
   },
   segmentedTab: {
     flex: 1,
-    paddingVertical: 7,
+    paddingVertical: 6,
     paddingHorizontal: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 6,
+    borderRadius: 5,
   },
   segmentedTabActive: {
     backgroundColor: THEME.colors.primary,
@@ -281,9 +281,10 @@ export const styles = StyleSheet.create({
   },
   segmentedTabText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '700',
     color: THEME.colors.muted,
+    textAlign: 'center',
   },
   segmentedTabTextActive: {
     color: THEME.colors.ink,

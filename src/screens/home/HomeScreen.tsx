@@ -438,6 +438,8 @@ export default function HomeScreen() {
       >
         <View style={styles.compactHeaderLeft}>
           <Animated.Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
             style={[
               styles.headerDateTop,
               {
