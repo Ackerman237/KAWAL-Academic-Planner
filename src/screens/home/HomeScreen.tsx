@@ -11,6 +11,7 @@ import {
   Animated,
   TouchableWithoutFeedback,
   TextInput,
+  Easing,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -77,6 +78,63 @@ export default function HomeScreen() {
   // State Kalender & Seleksi Hari
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
+  const calendarExpandAnim = useRef(new Animated.Value(0)).current;
+  const [stripHeight, setStripHeight] = useState<number>(64);
+  const [monthHeight, setMonthHeight] = useState<number>(250);
+
+  const toggleCalendarExpanded = useCallback(() => {
+    setIsCalendarExpanded((prev) => {
+      const next = !prev;
+      Animated.timing(calendarExpandAnim, {
+        toValue: next ? 1 : 0,
+        duration: 280,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: false,
+      }).start();
+      return next;
+    });
+  }, [calendarExpandAnim]);
+
+  // Interpolasi Animasi Transisi Kalender
+  const animatedCalendarHeight = calendarExpandAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [stripHeight, monthHeight],
+  });
+
+  const chevronRotate = calendarExpandAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '180deg'],
+  });
+
+  const stripOpacity = calendarExpandAnim.interpolate({
+    inputRange: [0, 0.35, 1],
+    outputRange: [1, 0, 0],
+  });
+
+  const stripTranslateY = calendarExpandAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -8],
+  });
+
+  const monthOpacity = calendarExpandAnim.interpolate({
+    inputRange: [0, 0.45, 1],
+    outputRange: [0, 0, 1],
+  });
+
+  const monthTranslateY = calendarExpandAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [10, 0],
+  });
+
+  const monthScale = calendarExpandAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.97, 1],
+  });
+
+  const weekRangeOpacity = calendarExpandAnim.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [1, 0, 0],
+  });
 
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<HomeTaskItem | null>(null);
@@ -577,40 +635,91 @@ export default function HomeScreen() {
             <View style={styles.weekHeader}>
               <View style={styles.weekHeaderLeft}>
                 <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                <Text style={styles.weekTitle}>
-                  {isCalendarExpanded ? currentMonthName : 'Minggu ini'}
-                </Text>
+                <View style={{ position: 'relative', justifyContent: 'center' }}>
+                  <Animated.Text
+                    style={[
+                      styles.weekTitle,
+                      {
+                        opacity: calendarExpandAnim.interpolate({
+                          inputRange: [0, 0.4, 1],
+                          outputRange: [1, 0, 0],
+                        }),
+                      },
+                    ]}
+                  >
+                    Minggu ini
+                  </Animated.Text>
+                  <Animated.Text
+                    style={[
+                      styles.weekTitle,
+                      {
+                        position: 'absolute',
+                        left: 0,
+                        opacity: calendarExpandAnim.interpolate({
+                          inputRange: [0, 0.6, 1],
+                          outputRange: [0, 0, 1],
+                        }),
+                      },
+                    ]}
+                  >
+                    {currentMonthName}
+                  </Animated.Text>
+                </View>
               </View>
               <View style={styles.weekHeaderRight}>
                 <Pressable
                   style={styles.expandBtn}
-                  onPress={() => setIsCalendarExpanded((prev) => !prev)}
+                  onPress={toggleCalendarExpanded}
                   accessibilityRole="button"
                   accessibilityLabel="Perluas atau ciutkan kalender"
                 >
                   <Text style={styles.expandBtnText}>
                     {isCalendarExpanded ? '7 Hari' : 'Bulan'}
                   </Text>
-                  {isCalendarExpanded ? (
-                    <ChevronUp size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                  ) : (
+                  <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
                     <ChevronDown size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                  )}
+                  </Animated.View>
                 </Pressable>
-                {!isCalendarExpanded && (
+                <Animated.View style={{ opacity: weekRangeOpacity }}>
                   <Text style={styles.weekRange}>
                     {formatWeekRange(
                       Object.keys(weekDots)[0] ?? todayStr,
                       Object.keys(weekDots).at(-1) ?? todayStr
                     )}
                   </Text>
-                )}
+                </Animated.View>
               </View>
             </View>
 
-            {/* Mode Strip 7 Hari (Default) */}
-            {!isCalendarExpanded ? (
-              <View style={styles.daysRow}>
+            {/* Kontainer Kalender Beranimasi Mulus (Accordion Expand, Fade & Unroll) */}
+            <Animated.View
+              style={{
+                height: animatedCalendarHeight,
+                overflow: 'hidden',
+                position: 'relative',
+              }}
+            >
+              {/* Mode Strip 7 Hari */}
+              <Animated.View
+                pointerEvents={isCalendarExpanded ? 'none' : 'auto'}
+                onLayout={(e) => {
+                  const h = e.nativeEvent.layout.height;
+                  if (h > 0 && Math.abs(h - stripHeight) > 2) {
+                    setStripHeight(h);
+                  }
+                }}
+                style={[
+                  styles.daysRow,
+                  {
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    opacity: stripOpacity,
+                    transform: [{ translateY: stripTranslateY }],
+                  },
+                ]}
+              >
                 {Object.keys(weekDots)
                   .sort()
                   .map((date) => {
@@ -655,10 +764,32 @@ export default function HomeScreen() {
                       </Pressable>
                     );
                   })}
-              </View>
-            ) : (
-              /* Mode Grid Bulanan (Expanded) */
-              <View style={styles.monthGridContainer}>
+              </Animated.View>
+
+              {/* Mode Grid Bulanan */}
+              <Animated.View
+                pointerEvents={isCalendarExpanded ? 'auto' : 'none'}
+                onLayout={(e) => {
+                  const h = e.nativeEvent.layout.height;
+                  if (h > 0 && Math.abs(h - monthHeight) > 2) {
+                    setMonthHeight(h);
+                  }
+                }}
+                style={[
+                  styles.monthGridContainer,
+                  {
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    opacity: monthOpacity,
+                    transform: [
+                      { translateY: monthTranslateY },
+                      { scale: monthScale },
+                    ],
+                  },
+                ]}
+              >
                 <View style={styles.monthWeekdayRow}>
                   {WEEKDAY_NAMES_SHORT.map((wd) => (
                     <Text
@@ -710,8 +841,8 @@ export default function HomeScreen() {
                     );
                   })}
                 </View>
-              </View>
-            )}
+              </Animated.View>
+            </Animated.View>
 
             {/* Footer Kalender */}
             <View style={styles.calendarFooter}>

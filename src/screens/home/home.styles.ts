@@ -446,7 +446,7 @@ export const styles = StyleSheet.create({
     borderColor: THEME.colors.ink,
   },
   monthGridContainer: {
-    marginTop: THEME.spacing.md,
+    marginTop: 0,
     gap: 4,
   },
   monthWeekdayRow: {
