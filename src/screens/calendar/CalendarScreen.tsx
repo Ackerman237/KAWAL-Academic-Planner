@@ -5,6 +5,7 @@ import {
   ScrollView,
   Pressable,
   Animated,
+  AppState,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -76,24 +77,36 @@ export default function CalendarScreen() {
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
 
-  // Timer real-time waktu sekarang (update tiap 30 detik)
+  // Timer real-time waktu sekarang (sinkron presisi tiap 1 detik & AppState)
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
 
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
-    }, 30000);
-    return () => clearInterval(timer);
+    }, 1000);
+
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'active') {
+        setCurrentTime(new Date());
+      }
+    });
+
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
   }, []);
 
   const currentHour = currentTime.getHours();
   const currentMinute = currentTime.getMinutes();
+  const currentSecond = currentTime.getSeconds();
   const isCurrentDay = selectedDate === localTodayStr(currentTime.getTime());
   const currentTimeString = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
 
-  // Re-query database saat layar kalender difokuskan
+  // Re-query database saat layar kalender difokuskan & sinkronkan jam seketika
   useFocusEffect(
     useCallback(() => {
+      setCurrentTime(new Date());
       setRefreshKey((k) => k + 1);
     }, [])
   );
@@ -476,7 +489,10 @@ export default function CalendarScreen() {
 
             // Indikator Garis Merah Real-Time
             const isThisHour = isCurrentDay && hour === currentHour;
-            const minuteProgress = Math.min(Math.max(currentMinute / 60, 0), 0.95);
+            const minuteProgress = Math.min(
+              Math.max((currentMinute + currentSecond / 60) / 60, 0),
+              0.96
+            );
             const nowTopOffset = Math.round(minuteProgress * 65);
 
             return (
