@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { Tabs, useRouter } from 'expo-router';
 import {
   View,
@@ -6,6 +6,7 @@ import {
   Pressable,
   Animated,
   TouchableWithoutFeedback,
+  Easing,
 } from 'react-native';
 import {
   Home,
@@ -22,30 +23,27 @@ import { THEME } from '../../theme/tokens.ts';
 import { styles } from './tabs.styles.ts';
 
 /**
- * Tombol Tengah FAB Bulat (+) dengan Animasi Spring Rotate 0 -> 45 Derajat (+ menjadi x)
+ * Tombol Tengah FAB Bulat (+) yang Berputar Bersamaan dengan Animasi Popover Card
  */
 function FabCenterButton({
-  isOpen,
+  menuAnim,
   onPress,
 }: {
-  isOpen: boolean;
+  menuAnim: Animated.Value;
   onPress: () => void;
 }) {
   const [isPressed, setIsPressed] = useState(false);
-  const rotateAnim = useRef(new Animated.Value(0)).current;
 
-  useEffect(() => {
-    Animated.spring(rotateAnim, {
-      toValue: isOpen ? 1 : 0,
-      friction: 7,
-      tension: 65,
-      useNativeDriver: true,
-    }).start();
-  }, [isOpen, rotateAnim]);
-
-  const spin = rotateAnim.interpolate({
+  // Rotasi 0deg -> 45deg disinkronkan langsung dengan animasi buka/tutup card
+  const spin = menuAnim.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '45deg'],
+  });
+
+  // Transisi warna latar belakang tombol: Kuning Primary -> Merah Coral
+  const fabBgColor = menuAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [THEME.colors.primary, THEME.colors.coral],
   });
 
   return (
@@ -56,71 +54,90 @@ function FabCenterButton({
           isPressed && { transform: [{ scale: 0.9 }] },
         ]}
       />
-      <Pressable
-        onPress={onPress}
-        onPressIn={() => setIsPressed(true)}
-        onPressOut={() => setIsPressed(false)}
+      <Animated.View
         style={[
           styles.fabButton,
+          { backgroundColor: fabBgColor },
           isPressed && { transform: [{ scale: 0.9 }] },
-          isOpen && { backgroundColor: THEME.colors.coral },
         ]}
-        accessibilityRole="button"
-        accessibilityLabel={isOpen ? 'Tutup menu aksi' : 'Buka menu tambah baru'}
       >
-        <Animated.View style={{ transform: [{ rotate: spin }] }}>
-          <Plus size={28} color={THEME.colors.ink} strokeWidth={3} />
-        </Animated.View>
-      </Pressable>
+        <Pressable
+          onPress={onPress}
+          onPressIn={() => setIsPressed(true)}
+          onPressOut={() => setIsPressed(false)}
+          style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
+          accessibilityRole="button"
+          accessibilityLabel="Menu Tambah Baru"
+        >
+          <Animated.View style={{ transform: [{ rotate: spin }] }}>
+            <Plus size={28} color={THEME.colors.ink} strokeWidth={3} />
+          </Animated.View>
+        </Pressable>
+      </Animated.View>
     </View>
   );
 }
 
 export default function TabsLayoutScreen() {
   const router = useRouter();
-  const [isPopoverOpen, setIsPopoverOpen] = useState<boolean>(false);
 
-  // Animasi transisi Popover Card (Scale & Fade & Slide)
-  const popoverAnim = useRef(new Animated.Value(0)).current;
+  // State apakah popover sedang ter-mount di DOM
+  const [isRendered, setIsRendered] = useState<boolean>(false);
+  const isMenuOpenRef = useRef<boolean>(false);
 
-  const togglePopover = () => {
-    if (isPopoverOpen) {
-      closePopover();
-    } else {
-      setIsPopoverOpen(true);
-      Animated.spring(popoverAnim, {
-        toValue: 1,
-        friction: 8,
-        tension: 75,
-        useNativeDriver: true,
-      }).start();
-    }
-  };
+  // SATU Animated.Value TUNGGAL yang menggerakkan tombol dan card secara serempak
+  const menuAnim = useRef(new Animated.Value(0)).current;
 
-  const closePopover = () => {
-    Animated.timing(popoverAnim, {
+  const openMenu = useCallback(() => {
+    isMenuOpenRef.current = true;
+    setIsRendered(true);
+
+    Animated.spring(menuAnim, {
+      toValue: 1,
+      friction: 8,
+      tension: 70,
+      useNativeDriver: false, // Perlu false agar background color interpolation mulus
+    }).start();
+  }, [menuAnim]);
+
+  const closeMenu = useCallback(() => {
+    isMenuOpenRef.current = false;
+
+    // Card dan tombol berputar kembali BERSAMAAN
+    Animated.timing(menuAnim, {
       toValue: 0,
-      duration: 180,
-      useNativeDriver: true,
-    }).start(() => {
-      setIsPopoverOpen(false);
+      duration: 200,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start(({ finished }) => {
+      if (finished) {
+        setIsRendered(false);
+      }
     });
-  };
+  }, [menuAnim]);
+
+  const toggleMenu = useCallback(() => {
+    if (isMenuOpenRef.current) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
+  }, [openMenu, closeMenu]);
 
   const handleSelectAction = (action: 'task' | 'schedule' | 'exam' | 'personal') => {
-    closePopover();
-    // Navigasi ke form tambah
+    closeMenu();
     router.push('/(tabs)/add');
   };
 
-  const popoverScale = popoverAnim.interpolate({
+  // Interpolasi transformasi Popover Card serempak dengan tombol
+  const popoverScale = menuAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [0.9, 1],
+    outputRange: [0.88, 1],
   });
 
-  const popoverTranslateY = popoverAnim.interpolate({
+  const popoverTranslateY = menuAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [12, 0],
+    outputRange: [14, 0],
   });
 
   return (
@@ -174,8 +191,8 @@ export default function TabsLayoutScreen() {
             tabBarButton: (props: any) => (
               <View style={[props?.style, styles.fabTabWrapper]}>
                 <FabCenterButton
-                  isOpen={isPopoverOpen}
-                  onPress={togglePopover}
+                  menuAnim={menuAnim}
+                  onPress={toggleMenu}
                 />
               </View>
             ),
@@ -206,14 +223,14 @@ export default function TabsLayoutScreen() {
       </Tabs>
 
       {/* Popover Action Menu Mengambang di atas Tombol + */}
-      {isPopoverOpen && (
+      {isRendered && (
         <>
-          {/* Dim Backdrop Transparan: Berhenti tepat di atas Tab Bar agar tombol merah tetap bebas disentuh! */}
-          <TouchableWithoutFeedback onPress={closePopover}>
+          {/* Dim Backdrop Transparan: Berhenti di atas tab bar agar tombol FAB tetap bebas disentuh */}
+          <TouchableWithoutFeedback onPress={closeMenu}>
             <Animated.View
               style={[
                 styles.popoverOverlay,
-                { opacity: popoverAnim },
+                { opacity: menuAnim },
               ]}
             />
           </TouchableWithoutFeedback>
@@ -224,7 +241,7 @@ export default function TabsLayoutScreen() {
             style={[
               styles.popoverContainer,
               {
-                opacity: popoverAnim,
+                opacity: menuAnim,
                 transform: [
                   { scale: popoverScale },
                   { translateY: popoverTranslateY },
@@ -240,7 +257,7 @@ export default function TabsLayoutScreen() {
                   <Text style={styles.popoverSubtitle}>Pilih jenis agenda yang ingin ditambahkan</Text>
                 </View>
                 <Pressable
-                  onPress={closePopover}
+                  onPress={closeMenu}
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel="Tutup menu tambah"
