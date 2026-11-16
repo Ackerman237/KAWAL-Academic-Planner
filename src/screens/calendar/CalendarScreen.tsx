@@ -77,29 +77,52 @@ export default function CalendarScreen() {
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
 
-  // Timer real-time waktu sekarang (sinkron presisi tiap 1 detik & AppState)
+  // Timer real-time waktu sekarang: Minute-Edge Alignment (Hemat Baterai & CPU)
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
+    let timeoutId: NodeJS.Timeout | null = null;
+    let intervalId: NodeJS.Timeout | null = null;
 
+    const syncMinuteEdge = () => {
+      // 1. Perbarui waktu sekarang
+      setCurrentTime(new Date());
+
+      // 2. Bersihkan timer sebelumnya
+      if (timeoutId) clearTimeout(timeoutId);
+      if (intervalId) clearInterval(intervalId);
+
+      // 3. Hitung milidetik menuju detik ke-00 menit berikutnya (+50ms padding rollover OS)
+      const now = Date.now();
+      const msToNextMinute = 60000 - (now % 60000) + 50;
+
+      // 4. Bangun tepat di pergantian menit, lalu pasang interval tiap 60 detik
+      timeoutId = setTimeout(() => {
+        setCurrentTime(new Date());
+        intervalId = setInterval(() => {
+          setCurrentTime(new Date());
+        }, 60000);
+      }, msToNextMinute);
+    };
+
+    syncMinuteEdge();
+
+    // Sinkronkan seketika saat aplikasi kembali aktif dari background / sleep
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (nextAppState === 'active') {
-        setCurrentTime(new Date());
+        syncMinuteEdge();
       }
     });
 
     return () => {
-      clearInterval(timer);
+      if (timeoutId) clearTimeout(timeoutId);
+      if (intervalId) clearInterval(intervalId);
       subscription.remove();
     };
   }, []);
 
   const currentHour = currentTime.getHours();
   const currentMinute = currentTime.getMinutes();
-  const currentSecond = currentTime.getSeconds();
   const isCurrentDay = selectedDate === localTodayStr(currentTime.getTime());
   const currentTimeString = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
 
@@ -489,10 +512,7 @@ export default function CalendarScreen() {
 
             // Indikator Garis Merah Real-Time
             const isThisHour = isCurrentDay && hour === currentHour;
-            const minuteProgress = Math.min(
-              Math.max((currentMinute + currentSecond / 60) / 60, 0),
-              0.96
-            );
+            const minuteProgress = Math.min(Math.max(currentMinute / 60, 0), 0.96);
             const nowTopOffset = Math.round(minuteProgress * 65);
 
             return (
