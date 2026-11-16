@@ -188,14 +188,7 @@ export default function TabsLayoutScreen() {
           name="add"
           options={{
             title: '',
-            tabBarButton: (props: any) => (
-              <View style={[props?.style, styles.fabTabWrapper]}>
-                <FabCenterButton
-                  menuAnim={menuAnim}
-                  onPress={toggleMenu}
-                />
-              </View>
-            ),
+            tabBarButton: () => <View style={{ flex: 1 }} pointerEvents="none" />,
           }}
         />
         <Tabs.Screen
@@ -349,16 +342,16 @@ export default function TabsLayoutScreen() {
               <View style={styles.popoverArrow} />
             </View>
           </Animated.View>
-
-          {/* Spotlight FAB Mengambang Bebas di Atas Overlay Redup */}
-          <View style={styles.spotlightFabWrapper}>
-            <FabCenterButton
-              menuAnim={menuAnim}
-              onPress={toggleMenu}
-            />
-          </View>
         </>
       )}
+
+      {/* Tombol FAB Tunggal: Berada di atas Tab Bar & Mengambang di atas Overlay Redup */}
+      <View style={styles.fabCenterFloating} pointerEvents="box-none">
+        <FabCenterButton
+          menuAnim={menuAnim}
+          onPress={toggleMenu}
+        />
+      </View>
     </View>
   );
 }

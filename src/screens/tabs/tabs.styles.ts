@@ -68,10 +68,14 @@ export const styles = StyleSheet.create({
     backgroundColor: 'rgba(23, 23, 23, 0.45)',
     zIndex: 50,
   },
-  spotlightFabWrapper: {
+  fabCenterFloating: {
     position: 'absolute',
-    bottom: 22,
-    alignSelf: 'center',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: THEME.spacing.bottomNavHeight,
+    alignItems: 'center',
+    justifyContent: 'center',
     zIndex: 52,
   },
   popoverContainer: {
