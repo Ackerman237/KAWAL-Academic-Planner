@@ -13,6 +13,8 @@ export interface CardProps {
 export interface PressableCardProps extends CardProps {
   onPress?: () => void;
   disabled?: boolean;
+  accessibilityRole?: any;
+  accessibilityLabel?: string;
 }
 
 /**
@@ -68,6 +70,8 @@ export const PressableCard: React.FC<PressableCardProps> = ({
   style,
   onPress,
   disabled = false,
+  accessibilityRole,
+  accessibilityLabel,
   shadowColor = THEME.colors.ink,
   shadowOffset = THEME.shadows.card,
   backgroundColor = THEME.colors.surface,
@@ -92,6 +96,8 @@ export const PressableCard: React.FC<PressableCardProps> = ({
       <Pressable
         onPress={onPress}
         disabled={disabled}
+        accessibilityRole={accessibilityRole}
+        accessibilityLabel={accessibilityLabel}
         onPressIn={() => setIsPressed(true)}
         onPressOut={() => setIsPressed(false)}
         style={[

@@ -7,6 +7,7 @@ import {
   BackHandler,
   ToastAndroid,
   Platform,
+  Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -15,15 +16,21 @@ import {
   Settings,
   AlertTriangle,
   ChevronDown,
+  ChevronUp,
   MapPin,
   Calendar as CalendarIcon,
+  Check,
+  Clock,
+  BookOpen,
+  X,
+  RotateCcw,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Card, PressableCard } from '../../components/ui/Card.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
-import { toggleTaskDoneInDb } from '../../data/repositories/tasksRepo.ts';
+import { toggleTaskDoneInDb, updateTaskDueAtInDb } from '../../data/repositories/tasksRepo.ts';
 import { searchAcademicEntities } from '../../data/repositories/searchRepo.ts';
 import {
   buildHomeViewData,
@@ -41,14 +48,24 @@ import {
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getTasksFromDb, formatTaskDueDate } from '../../data/repositories/tasksRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { localTodayStr } from '../../domain/time.ts';
+import { localTodayStr, isoWeekday } from '../../domain/time.ts';
 import { styles } from './home.styles.ts';
+
+const WEEKDAY_NAMES_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
 export default function HomeScreen() {
   const router = useRouter();
   const lastBackPressRef = useRef<number>(0);
+  const todayStr = useMemo(() => localTodayStr(Date.now()), []);
 
-  // Search State
+  // State Kalender & Seleksi Hari
+  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
+  const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
+
+  // State Task Detail Modal
+  const [selectedTask, setSelectedTask] = useState<HomeTaskItem | null>(null);
+
+  // State Search
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -82,7 +99,7 @@ export default function HomeScreen() {
     }, [])
   );
 
-  // Data beranda reaktif dari repository (Bulk Orchestrator)
+  // Data beranda reaktif dari repository
   const viewData = useMemo(() => {
     const now = Date.now();
     const nowDate = new Date(now);
@@ -93,146 +110,173 @@ export default function HomeScreen() {
       allExceptions: getExceptionsFromDb(),
       allTasks: getTasksFromDb(),
       semesterId: activeSemester?.id ?? 'sem-5',
-      todayStr: localTodayStr(now),
+      todayStr,
+      selectedDateStr: selectedDate,
       nowTime: now,
       currentMinutesInDay: nowDate.getHours() * 60 + nowDate.getMinutes(),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshKey]);
+  }, [refreshKey, selectedDate, todayStr]);
 
-  const { todayOccurrences, overdueTasks, nearestTasks, weekDots } = viewData;
+  const {
+    todayOccurrences,
+    selectedDateOccurrences,
+    overdueTasks,
+    nearestTasks,
+    weekDots,
+    monthDots,
+    monthDays,
+    currentMonthName,
+  } = viewData;
+
   const semester = getSemestersFromDb().find((s) => s.isActive);
-  const todayStr = localTodayStr(Date.now());
 
-  const toggleTask = (taskId: string, isDone: boolean) => {
+  // Selesaikan tugas dengan animasi/umpan balik
+  const handleToggleTask = (taskId: string, isDone: boolean) => {
     toggleTaskDoneInDb(taskId, isDone);
+    if (selectedTask?.id === taskId) {
+      setSelectedTask(null);
+    }
     setRefreshKey((k) => k + 1);
+    if (Platform.OS === 'android') {
+      ToastAndroid.show('Tugas ditandai selesai', ToastAndroid.SHORT);
+    }
   };
 
+  // Tunda tugas +1 Hari
+  const handlePostponeTask = (task: HomeTaskItem) => {
+    const newDue = task.dueAt + 24 * 60 * 60 * 1000;
+    updateTaskDueAtInDb(task.id, newDue);
+    setSelectedTask(null);
+    setRefreshKey((k) => k + 1);
+    if (Platform.OS === 'android') {
+      ToastAndroid.show('Tenggat diperpanjang +1 Hari', ToastAndroid.SHORT);
+    }
+  };
+
+  // Label dinamis jadwal: "Hari ini" atau tanggal yang dipilih
+  const isViewingToday = selectedDate === todayStr;
+  const scheduleTitle = isViewingToday
+    ? 'Hari ini'
+    : `Jadwal (${formatWeekDayLabel(selectedDate)}, ${Number(selectedDate.slice(8, 10))})`;
+
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+      {/* 1. Compact Sticky Header (Minimalis & Ringkas) */}
+      <View style={styles.compactHeader}>
+        <View style={styles.compactHeaderLeft}>
+          <Text style={styles.compactHeaderDate}>
+            {formatHomeDateHeader(Date.now())}
+          </Text>
+          <Badge label={semester?.name ?? 'Semester 5'} variant="white" size="sm" />
+        </View>
+        <View style={styles.headerActionButtons}>
+          <Pressable
+            style={[
+              styles.compactIconButton,
+              isSearchOpen && { backgroundColor: THEME.colors.primary },
+            ]}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Cari jadwal atau tugas"
+            onPress={() => setIsSearchOpen((prev) => !prev)}
+          >
+            <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+          <Pressable
+            style={styles.compactIconButton}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Buka Pengaturan"
+            onPress={() => router.push('/settings')}
+          >
+            <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+        </View>
+      </View>
+
+      {/* Dropdown Pencarian */}
+      {isSearchOpen && (
+        <View style={{ paddingHorizontal: THEME.spacing.lg, paddingTop: 8 }}>
+          <Input
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Cari tugas, dosen, mata kuliah, atau ruangan..."
+            leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
+            onClear={() => setSearchQuery('')}
+            autoFocus
+            accessibilityLabel="Kotak pencarian akademik"
+          />
+
+          {searchQuery.trim().length > 0 && (
+            <View style={styles.searchResultsCard}>
+              {searchResults.length === 0 ? (
+                <Text style={styles.emptySearchText}>
+                  Tidak ditemukan hasil untuk "{searchQuery}"
+                </Text>
+              ) : (
+                searchResults.map((item) => (
+                  <Pressable
+                    key={`${item.type}-${item.id}`}
+                    style={styles.searchResultItem}
+                    onPress={() => {
+                      if (item.type === 'task') {
+                        router.push('/(tabs)/tasks');
+                      } else if (item.type === 'course') {
+                        router.push({
+                          pathname: '/course/[id]',
+                          params: { id: item.id },
+                        });
+                      } else if (item.type === 'event') {
+                        router.push('/(tabs)/calendar');
+                      }
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${item.type}: ${item.title}`}
+                  >
+                    <View style={styles.searchResultLeft}>
+                      <Text style={styles.searchResultTitle} numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      {item.subtitle && (
+                        <Text style={styles.searchResultSubtitle} numberOfLines={1}>
+                          {item.subtitle}
+                        </Text>
+                      )}
+                    </View>
+                    <Badge
+                      label={
+                        item.type === 'task'
+                          ? 'TUGAS'
+                          : item.type === 'course'
+                            ? 'MATKUL'
+                            : 'JADWAL'
+                      }
+                      variant={
+                        item.type === 'task'
+                          ? 'mint'
+                          : item.type === 'course'
+                            ? 'periwinkle'
+                            : 'peach'
+                      }
+                      size="sm"
+                    />
+                  </Pressable>
+                ))
+              )}
+            </View>
+          )}
+        </View>
+      )}
+
+      {/* Konten Scroll Beranda */}
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. Header Beranda */}
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <Text style={styles.headerDate}>
-              {formatHomeDateHeader(Date.now())}
-            </Text>
-            <View style={styles.headerSubRow}>
-              <Badge label={semester?.name ?? 'Semester 5'} variant="white" size="sm" />
-              <Text style={styles.headerSubtitle}>
-                {`Rencana Akademik · ${semester?.name ?? 'Semester 5'}`}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.headerActions}>
-            <Pressable
-              style={[
-                styles.iconButton,
-                isSearchOpen && { backgroundColor: THEME.colors.primary },
-              ]}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Cari jadwal atau tugas"
-              onPress={() => setIsSearchOpen((prev) => !prev)}
-            >
-              <Search size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-            <Pressable
-              style={styles.iconButton}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Buka Pengaturan"
-              onPress={() => router.push('/settings')}
-            >
-              <Settings size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Search Bar Section */}
-        {isSearchOpen && (
-          <View style={styles.searchContainer}>
-            <Input
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder="Cari tugas, dosen, mata kuliah, atau ruangan..."
-              leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
-              onClear={() => setSearchQuery('')}
-              autoFocus
-              accessibilityLabel="Kotak pencarian akademik"
-            />
-
-            {searchQuery.trim().length > 0 && (
-              <View style={styles.searchResultsCard}>
-                {searchResults.length === 0 ? (
-                  <Text style={styles.emptySearchText}>
-                    Tidak ditemukan hasil untuk "{searchQuery}"
-                  </Text>
-                ) : (
-                  searchResults.map((item) => (
-                    <Pressable
-                      key={`${item.type}-${item.id}`}
-                      style={styles.searchResultItem}
-                      onPress={() => {
-                        if (item.type === 'task') {
-                          router.push('/(tabs)/tasks');
-                        } else if (item.type === 'course') {
-                          router.push({
-                            pathname: '/course-detail',
-                            params: { courseId: item.id },
-                          });
-                        } else if (item.type === 'event') {
-                          router.push('/(tabs)/calendar');
-                        }
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${item.type}: ${item.title}`}
-                    >
-                      <View style={styles.searchResultLeft}>
-                        <Text style={styles.searchResultTitle} numberOfLines={1}>
-                          {item.title}
-                        </Text>
-                        {item.subtitle && (
-                          <Text style={styles.searchResultSubtitle} numberOfLines={1}>
-                            {item.subtitle}
-                          </Text>
-                        )}
-                      </View>
-                      <Badge
-                        label={
-                          item.type === 'task'
-                            ? 'TUGAS'
-                            : item.type === 'course'
-                              ? 'MATKUL'
-                              : 'JADWAL'
-                        }
-                        variant={
-                          item.type === 'task'
-                            ? 'mint'
-                            : item.type === 'course'
-                              ? 'periwinkle'
-                              : 'peach'
-                        }
-                        size="sm"
-                      />
-                    </Pressable>
-                  ))
-                )}
-              </View>
-            )}
-          </View>
-        )}
-
         {/* 2. Overdue Banner (Tugas Terlambat) */}
         {overdueTasks.length > 0 && (
-          <Card
-            backgroundColor={THEME.colors.coral}
-            style={styles.overdueCard}
-          >
+          <Card backgroundColor={THEME.colors.coral} style={styles.overdueCard}>
             <Pressable
               style={styles.overdueContent}
               accessibilityRole="button"
@@ -248,27 +292,194 @@ export default function HomeScreen() {
           </Card>
         )}
 
-        {/* 3. Section: Hari ini */}
+        {/* 3. Section Kalender Interaktif (Mingguan & Bulanan Expand) */}
+        <View style={styles.section}>
+          <Card style={styles.weekCard}>
+            <View style={styles.weekHeader}>
+              <View style={styles.weekHeaderLeft}>
+                <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                <Text style={styles.weekTitle}>
+                  {isCalendarExpanded ? currentMonthName : 'Minggu ini'}
+                </Text>
+              </View>
+              <View style={styles.weekHeaderRight}>
+                <Pressable
+                  style={styles.expandBtn}
+                  onPress={() => setIsCalendarExpanded((prev) => !prev)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Perluas atau ciutkan kalender"
+                >
+                  <Text style={styles.expandBtnText}>
+                    {isCalendarExpanded ? '7 Hari' : 'Bulan'}
+                  </Text>
+                  {isCalendarExpanded ? (
+                    <ChevronUp size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                  ) : (
+                    <ChevronDown size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                  )}
+                </Pressable>
+                {!isCalendarExpanded && (
+                  <Text style={styles.weekRange}>
+                    {formatWeekRange(Object.keys(weekDots)[0] ?? todayStr, Object.keys(weekDots).at(-1) ?? todayStr)}
+                  </Text>
+                )}
+              </View>
+            </View>
+
+            {/* Mode Strip 7 Hari (Default) */}
+            {!isCalendarExpanded ? (
+              <View style={styles.daysRow}>
+                {Object.keys(weekDots)
+                  .sort()
+                  .map((date) => {
+                    const isSelected = date === selectedDate;
+                    const isToday = date === todayStr;
+                    return (
+                      <Pressable
+                        key={date}
+                        onPress={() => setSelectedDate(date)}
+                        style={[
+                          styles.dayCol,
+                          isSelected && styles.dayColSelected,
+                          isToday && !isSelected && styles.dayColActive,
+                        ]}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Pilih tanggal ${date}`}
+                      >
+                        <Text style={styles.dayLabel}>{formatWeekDayLabel(date)}</Text>
+                        <Text style={styles.dayNum}>{Number(date.slice(8, 10))}</Text>
+                        <View style={styles.dotsContainer}>
+                          {Array.from({ length: Math.min(weekDots[date] ?? 0, 3) }).map((_, dIdx) => (
+                            <View key={dIdx} style={styles.dot} />
+                          ))}
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+              </View>
+            ) : (
+              /* Mode Grid Bulanan (Expanded) */
+              <View style={styles.monthGridContainer}>
+                <View style={styles.monthWeekdayRow}>
+                  {WEEKDAY_NAMES_SHORT.map((wd) => (
+                    <Text key={wd} style={styles.monthWeekdayHeader}>
+                      {wd}
+                    </Text>
+                  ))}
+                </View>
+                <View style={styles.monthDaysGrid}>
+                  {/* Offset hari kosong sebelum tanggal 1 */}
+                  {Array.from({
+                    length: (isoWeekday(monthDays[0] ?? todayStr) - 1 + 7) % 7,
+                  }).map((_, i) => (
+                    <View key={`empty-${i}`} style={styles.monthCell} />
+                  ))}
+
+                  {monthDays.map((date) => {
+                    const isSelected = date === selectedDate;
+                    const isToday = date === todayStr;
+                    const dotCount = monthDots[date] ?? 0;
+                    return (
+                      <Pressable
+                        key={date}
+                        onPress={() => setSelectedDate(date)}
+                        style={[
+                          styles.monthCell,
+                          isSelected && styles.monthCellSelected,
+                          isToday && !isSelected && styles.monthCellToday,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.monthCellText,
+                            isSelected && styles.monthCellTextSelected,
+                          ]}
+                        >
+                          {Number(date.slice(8, 10))}
+                        </Text>
+                        {dotCount > 0 && <View style={styles.monthCellDot} />}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+
+            {/* Footer Kalender: Tombol Reset ke Hari Ini & Link ke Tab Kalender */}
+            <View style={styles.calendarFooter}>
+              {!isViewingToday ? (
+                <Pressable
+                  style={styles.resetDateBtn}
+                  onPress={() => setSelectedDate(todayStr)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Kembali ke hari ini"
+                >
+                  <Text style={styles.resetDateText}>Kembali ke Hari Ini</Text>
+                </Pressable>
+              ) : (
+                <Text style={{ fontSize: 11, color: THEME.colors.ink, opacity: 0.6 }}>
+                  Menampilkan hari ini
+                </Text>
+              )}
+              <Pressable
+                onPress={() => router.push('/(tabs)/calendar')}
+                accessibilityRole="button"
+                accessibilityLabel="Lihat kalender lengkap"
+              >
+                <Text style={styles.calendarFooterLink}>Kalender Lengkap →</Text>
+              </Pressable>
+            </View>
+          </Card>
+        </View>
+
+        {/* 4. Section: Jadwal Perkuliahan Hari Ini / Tanggal Terpilih */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Hari ini</Text>
-            {todayOccurrences.length > 0 && (
-              <Badge label={`${todayOccurrences.length} Kelas`} variant="white" size="sm" />
+            <Text style={styles.sectionTitle}>{scheduleTitle}</Text>
+            {selectedDateOccurrences.length > 0 && (
+              <Badge
+                label={`${selectedDateOccurrences.length} Kegiatan`}
+                variant="white"
+                size="sm"
+              />
             )}
           </View>
 
           <View style={styles.timelineList}>
-            {todayOccurrences.length === 0 ? (
-              <Text style={styles.emptySearchText}>Tidak ada jadwal hari ini</Text>
+            {selectedDateOccurrences.length === 0 ? (
+              <View style={styles.emptyStateBox}>
+                <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
+                <Text style={styles.emptyStateTitle}>Tidak ada jadwal perkuliahan</Text>
+                <Text style={styles.emptyStateSubtitle}>
+                  {isViewingToday
+                    ? 'Hari ini bebas kelas. Waktu yang tepat untuk menuntaskan tugas!'
+                    : 'Tidak ada agenda terjadwal pada tanggal ini.'}
+                </Text>
+              </View>
             ) : (
-              todayOccurrences.map((occ: HomeOccurrence) => (
-                <View key={`${occ.eventId}-${occ.date}-${occ.startMin}`} style={styles.timelineRow}>
+              selectedDateOccurrences.map((occ: HomeOccurrence) => (
+                <View
+                  key={`${occ.eventId}-${occ.date}-${occ.startMin}`}
+                  style={styles.timelineRow}
+                >
                   <View style={styles.timeColumn}>
                     <Text style={styles.timeStart}>{formatMinutesToTime(occ.startMin)}</Text>
                     <Text style={styles.timeEnd}>{formatMinutesToTime(occ.endMin)}</Text>
                   </View>
                   <View style={styles.cardColumn}>
-                    <PressableCard style={styles.classCard}>
+                    <PressableCard
+                      style={styles.classCard}
+                      onPress={() => {
+                        if (occ.courseId) {
+                          router.push({
+                            pathname: '/course/[id]',
+                            params: { id: occ.courseId },
+                          });
+                        }
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Kelas ${occ.title}`}
+                    >
                       <View style={styles.chipsRow}>
                         {occ.courseName && (
                           <Badge
@@ -296,16 +507,22 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* 4. Section: Tenggat Terdekat */}
+        {/* 5. Section: Tenggat Terdekat (Interaktif & Buka Modal Detail) */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Tenggat terdekat</Text>
-            <Text style={styles.sectionSubtitle}>Diurutkan berdasarkan urgensi</Text>
+            <Text style={styles.sectionSubtitle}>Ketuk kartu untuk opsi & detail</Text>
           </View>
 
           <View style={styles.tasksList}>
             {nearestTasks.length === 0 ? (
-              <Text style={styles.emptySearchText}>Tidak ada tenggat aktif</Text>
+              <View style={styles.emptyStateBox}>
+                <Check size={24} color={THEME.colors.ink} strokeWidth={2.5} />
+                <Text style={styles.emptyStateTitle}>Semua tugas selesai!</Text>
+                <Text style={styles.emptyStateSubtitle}>
+                  Tidak ada tenggat aktif. Pertahankan studimu tetap prima!
+                </Text>
+              </View>
             ) : (
               nearestTasks.map((task: HomeTaskItem) => {
                 const isOverdue = task.dueAt < Date.now();
@@ -313,12 +530,14 @@ export default function HomeScreen() {
                   <PressableCard
                     key={task.id}
                     style={styles.taskCard}
-                    onPress={() => toggleTask(task.id, true)}
+                    onPress={() => setSelectedTask(task)} // BUKA MODAL DETAIL, BUKAN LANGSUNG HILANG!
+                    accessibilityRole="button"
+                    accessibilityLabel={`Tugas ${task.title}, ketuk untuk melihat detail`}
                   >
                     <View style={styles.taskRow}>
                       <Checkbox
-                        checked={false}
-                        onToggle={() => toggleTask(task.id, true)}
+                        checked={task.status === 'DONE'}
+                        onToggle={() => handleToggleTask(task.id, task.status !== 'DONE')}
                       />
                       <View style={styles.taskDetails}>
                         <Text style={styles.taskTitle}>{task.title}</Text>
@@ -350,44 +569,119 @@ export default function HomeScreen() {
             )}
           </View>
         </View>
-
-        {/* 5. Section: Minggu ini (Ringkasan 7 Hari) */}
-        <View style={styles.section}>
-          <Card style={styles.weekCard}>
-            <View style={styles.weekHeader}>
-              <View style={styles.weekHeaderLeft}>
-                <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                <Text style={styles.weekTitle}>Minggu ini</Text>
-              </View>
-              <Text style={styles.weekRange}>
-                {formatWeekRange(Object.keys(weekDots)[0] ?? todayStr, Object.keys(weekDots).at(-1) ?? todayStr)}
-              </Text>
-            </View>
-
-            <View style={styles.daysRow}>
-              {Object.keys(weekDots)
-                .sort()
-                .map((date) => (
-                  <View
-                    key={date}
-                    style={[
-                      styles.dayCol,
-                      date === todayStr && styles.dayColActive,
-                    ]}
-                  >
-                    <Text style={styles.dayLabel}>{formatWeekDayLabel(date)}</Text>
-                    <Text style={styles.dayNum}>{Number(date.slice(8, 10))}</Text>
-                    <View style={styles.dotsContainer}>
-                      {Array.from({ length: Math.min(weekDots[date] ?? 0, 3) }).map((_, dIdx) => (
-                        <View key={dIdx} style={styles.dot} />
-                      ))}
-                    </View>
-                  </View>
-                ))}
-            </View>
-          </Card>
-        </View>
       </ScrollView>
+
+      {/* 6. Task Detail Modal (Pop-up Kartu Besar dengan Action Buttons) */}
+      <Modal
+        visible={selectedTask !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelectedTask(null)}
+      >
+        <View style={styles.modalOverlay}>
+          {selectedTask && (
+            <View style={styles.modalContent}>
+              {/* Header Modal: Tipe & Prioritas & Tombol Tutup */}
+              <View style={styles.modalHeader}>
+                <View style={styles.modalHeaderBadges}>
+                  <Badge
+                    label={selectedTask.type}
+                    variant={
+                      selectedTask.type === 'ASSIGNMENT'
+                        ? 'mint'
+                        : selectedTask.type === 'REPORT'
+                          ? 'yellow'
+                          : selectedTask.type === 'QUIZ'
+                            ? 'coral'
+                            : 'periwinkle'
+                    }
+                    size="sm"
+                  />
+                  {selectedTask.priority === 2 && (
+                    <Badge label="PRIORITAS TINGGI" variant="coral" size="sm" />
+                  )}
+                </View>
+                <Pressable
+                  style={styles.modalCloseBtn}
+                  onPress={() => setSelectedTask(null)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Tutup dialog"
+                >
+                  <X size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                </Pressable>
+              </View>
+
+              {/* Judul Tugas */}
+              <Text style={styles.modalTitle}>{selectedTask.title}</Text>
+
+              {/* Meta Tugas: Mata Kuliah & Tenggat Waktu */}
+              <View style={styles.modalMetaRow}>
+                {selectedTask.courseName && (
+                  <Badge
+                    label={selectedTask.courseName}
+                    variant={(selectedTask.courseColorKey ?? 'periwinkle') as 'periwinkle'}
+                    size="sm"
+                  />
+                )}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
+                  <Text style={styles.taskDueText}>
+                    {formatTaskDueDate(selectedTask.dueAt, selectedTask.dueHasTime)}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Catatan / Notes */}
+              <View style={styles.modalNotesBox}>
+                <Text style={styles.modalNotesLabel}>Catatan</Text>
+                <Text style={styles.modalNotesText}>
+                  {selectedTask.notes && selectedTask.notes.trim().length > 0
+                    ? selectedTask.notes
+                    : 'Tidak ada catatan tambahan untuk tugas ini.'}
+                </Text>
+              </View>
+
+              {/* Action Buttons Neo-Brutalist */}
+              <View style={styles.modalActionButtons}>
+                <Pressable
+                  style={styles.modalPrimaryBtn}
+                  onPress={() => handleToggleTask(selectedTask.id, true)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Tandai tugas ini selesai"
+                >
+                  <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
+                  <Text style={styles.modalPrimaryBtnText}>Tandai Selesai</Text>
+                </Pressable>
+
+                <View style={styles.modalSecondaryRow}>
+                  <Pressable
+                    style={styles.modalSecondaryBtn}
+                    onPress={() => handlePostponeTask(selectedTask)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Tunda tenggat satu hari"
+                  >
+                    <RotateCcw size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <Text style={styles.modalSecondaryBtnText}>+1 Hari (Tunda)</Text>
+                  </Pressable>
+
+                  <Pressable
+                    style={styles.modalSecondaryBtn}
+                    onPress={() => {
+                      setSelectedTask(null);
+                      router.push('/(tabs)/tasks');
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Buka di layar tugas"
+                  >
+                    <Text style={styles.modalSecondaryBtnText}>Layar Tugas →</Text>
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+          )}
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

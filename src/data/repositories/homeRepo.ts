@@ -9,6 +9,7 @@ export interface HomeOccurrence extends Occurrence {
   title: string;
   courseName?: string;
   courseColorKey?: string;
+  courseId?: string;
   isOngoing?: boolean;
 }
 
@@ -20,9 +21,13 @@ export interface HomeTaskItem extends Task {
 
 export interface HomeViewData {
   todayOccurrences: HomeOccurrence[];
+  selectedDateOccurrences: HomeOccurrence[];
   overdueTasks: Task[];
   nearestTasks: HomeTaskItem[];
   weekDots: Record<string, number>; // 'YYYY-MM-DD' -> jumlah aktivitas (dots)
+  monthDots: Record<string, number>; // 'YYYY-MM-DD' -> jumlah aktivitas sebulan
+  monthDays: string[]; // Tanggal 'YYYY-MM-DD' dalam bulan berjalan
+  currentMonthName: string; // misal "September 2026"
 }
 
 /**
@@ -36,6 +41,7 @@ export interface HomeViewData {
  * @param allTasks Daftar tugas di database
  * @param semesterId ID semester aktif
  * @param todayStr Tanggal hari ini ('YYYY-MM-DD')
+ * @param selectedDateStr Tanggal yang dipilih pada kalender ('YYYY-MM-DD')
  * @param nowTime Epoch ms saat ini
  * @param currentMinutesInDay Menit dalam hari saat ini (0 - 1439)
  */
@@ -46,6 +52,7 @@ export function buildHomeViewData(params: {
   allTasks: Task[];
   semesterId: string;
   todayStr: string;
+  selectedDateStr?: string;
   nowTime: number;
   currentMinutesInDay: number;
 }): HomeViewData {
@@ -56,6 +63,7 @@ export function buildHomeViewData(params: {
     allTasks,
     semesterId,
     todayStr,
+    selectedDateStr,
     nowTime,
     currentMinutesInDay,
   } = params;
@@ -64,7 +72,7 @@ export function buildHomeViewData(params: {
   const activeCourses = filterActiveCourses(allCourses, semesterId);
   const courseMap = createCourseMap(activeCourses);
 
-  // 2. Ekspansi Jadwal Hari Ini
+  // 2. Ekspansi Jadwal Hari Ini & Tanggal Terpilih
   const todayRawOccurrences = expandOccurrences(allEvents, allExceptions, todayStr, todayStr);
   const eventMap = new Map<string, Event>();
   for (const e of allEvents) {
@@ -80,6 +88,31 @@ export function buildHomeViewData(params: {
     return {
       ...occ,
       title: parentEvent?.title ?? '',
+      courseId: parentEvent?.courseId ?? undefined,
+      courseName: course?.name,
+      courseColorKey: course?.colorKey ?? 'periwinkle',
+      isOngoing,
+    };
+  });
+
+  const targetDateStr = selectedDateStr ?? todayStr;
+  const targetRawOccurrences =
+    targetDateStr === todayStr
+      ? todayRawOccurrences
+      : expandOccurrences(allEvents, allExceptions, targetDateStr, targetDateStr);
+
+  const selectedDateOccurrences: HomeOccurrence[] = targetRawOccurrences.map((occ) => {
+    const parentEvent = eventMap.get(occ.eventId);
+    const course = parentEvent?.courseId ? courseMap.get(parentEvent.courseId) : undefined;
+    const isOngoing =
+      targetDateStr === todayStr &&
+      currentMinutesInDay >= occ.startMin &&
+      currentMinutesInDay < occ.endMin;
+
+    return {
+      ...occ,
+      title: parentEvent?.title ?? '',
+      courseId: parentEvent?.courseId ?? undefined,
       courseName: course?.name,
       courseColorKey: course?.colorKey ?? 'periwinkle',
       isOngoing,
@@ -106,8 +139,6 @@ export function buildHomeViewData(params: {
 
   // 5. Ringkasan 7 Hari (Senin s/d Minggu untuk dots indicator)
   const startOfWeek = mondayOf(todayStr);
-  const weekDays = eachDate(startOfWeek, todayStr); // atau 7 hari penuh
-  // Buat 7 hari penuh dari Senin
   const endOfWeekDate = new Date(Date.parse(startOfWeek + 'T00:00:00Z') + 6 * 86_400_000)
     .toISOString()
     .split('T')[0]!;
@@ -126,11 +157,44 @@ export function buildHomeViewData(params: {
     }
   }
 
+  // 6. Ringkasan Bulanan (Kalender Expand)
+  const dObj = new Date(`${todayStr}T00:00:00Z`);
+  const year = dObj.getUTCFullYear();
+  const monthIdx = dObj.getUTCMonth(); // 0 - 11
+  const firstDayOfMonth = `${year}-${String(monthIdx + 1).padStart(2, '0')}-01`;
+  const lastDayDate = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
+  const lastDayOfMonth = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(lastDayDate).padStart(2, '0')}`;
+  const monthDays = eachDate(firstDayOfMonth, lastDayOfMonth);
+
+  const monthOccurrences = expandOccurrences(allEvents, allExceptions, firstDayOfMonth, lastDayOfMonth);
+  const monthDots: Record<string, number> = {};
+  for (const day of monthDays) {
+    monthDots[day] = 0;
+  }
+  for (const occ of monthOccurrences) {
+    if (monthDots[occ.date] !== undefined) {
+      monthDots[occ.date] = (monthDots[occ.date] ?? 0) + 1;
+    }
+  }
+  // Tambahkan titik tugas yang jatuh tempo di bulan ini
+  for (const task of activeTasks) {
+    const taskDate = new Date(task.dueAt).toISOString().split('T')[0];
+    if (taskDate && monthDots[taskDate] !== undefined) {
+      monthDots[taskDate] = (monthDots[taskDate] ?? 0) + 1;
+    }
+  }
+
+  const currentMonthName = `${MONTHS_FULL[monthIdx] ?? ''} ${year}`;
+
   return {
     todayOccurrences,
+    selectedDateOccurrences,
     overdueTasks,
     nearestTasks,
     weekDots,
+    monthDots,
+    monthDays,
+    currentMonthName,
   };
 }
 

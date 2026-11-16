@@ -29,13 +29,18 @@ export const styles = StyleSheet.create({
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
   },
+  fabTabWrapper: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   fabContainer: {
     top: THEME.fab.offsetY, // Protrude above tab bar
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
-    width: THEME.fab.containerSize,
-    height: THEME.fab.containerSize,
+    width: THEME.fab.buttonSize,
+    height: THEME.fab.buttonSize,
   },
   fabShadow: {
     position: 'absolute',

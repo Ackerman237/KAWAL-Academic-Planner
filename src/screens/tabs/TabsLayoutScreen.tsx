@@ -86,8 +86,10 @@ export default function TabsLayoutScreen() {
         name="add"
         options={{
           title: '',
-          tabBarButton: () => (
-            <FabCenterButton onPress={() => router.push('/(tabs)/add')} />
+          tabBarButton: (props: any) => (
+            <View style={[props?.style, styles.fabTabWrapper]}>
+              <FabCenterButton onPress={() => router.push('/(tabs)/add')} />
+            </View>
           ),
         }}
       />
