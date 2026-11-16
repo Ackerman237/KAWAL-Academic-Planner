@@ -767,10 +767,13 @@ export default function CalendarScreen() {
                               pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                             ]}
                             onPress={() => {
-                              if (occ.courseId) {
+                              const targetCourseId =
+                                occ.courseId ??
+                                courses.find((c) => c.name === occ.title || c.code === occ.courseCode)?.id;
+                              if (targetCourseId) {
                                 router.push({
                                   pathname: '/course/[id]',
-                                  params: { id: occ.courseId },
+                                  params: { id: targetCourseId },
                                 });
                               }
                             }}

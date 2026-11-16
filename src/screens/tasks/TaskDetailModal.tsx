@@ -198,11 +198,26 @@ export function TaskDetailModal({
               {/* Meta Tugas: Mata Kuliah & Tanggal Formal */}
               <View style={styles.modalMetaRow}>
                 {currentTask.courseName && (
-                  <Badge
-                    label={currentTask.courseName}
-                    variant={(currentTask.courseColorKey ?? 'periwinkle') as 'periwinkle'}
-                    size="sm"
-                  />
+                  <Pressable
+                    onPress={() => {
+                      if (currentTask.courseId) {
+                        onClose();
+                        router.push({
+                          pathname: '/course/[id]',
+                          params: { id: currentTask.courseId },
+                        });
+                      }
+                    }}
+                    hitSlop={4}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Buka detail mata kuliah ${currentTask.courseName}`}
+                  >
+                    <Badge
+                      label={currentTask.courseName}
+                      variant={(currentTask.courseColorKey ?? 'periwinkle') as 'periwinkle'}
+                      size="sm"
+                    />
+                  </Pressable>
                 )}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
