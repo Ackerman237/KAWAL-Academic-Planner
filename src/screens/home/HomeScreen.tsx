@@ -31,7 +31,6 @@ import {
   Plus,
   Minus,
   Timer,
-  GraduationCap,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Card, PressableCard } from '../../components/ui/Card.tsx';
@@ -291,8 +290,6 @@ export default function HomeScreen() {
     currentMonthName,
   } = viewData;
 
-  const semester = getSemestersFromDb().find((s) => s.isActive);
-
   // Filter tasks yang sedang disembunyikan optimistik selama masa tunggu Undo
   const visibleOverdueTasks = useMemo(() => {
     return overdueTasks.filter((t) => !optimisticallyHiddenIds.includes(t.id));
@@ -450,12 +447,6 @@ export default function HomeScreen() {
           >
             {formatHomeDateHeader(Date.now())}
           </Animated.Text>
-          <View style={styles.semesterChip}>
-            <GraduationCap size={13} color={THEME.colors.ink} strokeWidth={2.5} />
-            <Text style={styles.semesterChipText}>
-              {semester?.name ? semester.name.toUpperCase() : 'SEMESTER 5'}
-            </Text>
-          </View>
         </View>
 
         <View style={styles.headerActionButtons}>
