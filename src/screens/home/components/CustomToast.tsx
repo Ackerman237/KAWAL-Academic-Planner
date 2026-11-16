@@ -15,13 +15,19 @@ export const CustomToast: React.FC<CustomToastProps> = ({
   message,
   onDismiss,
   variant = 'primary',
-  durationMs = 2200,
+  durationMs = 2000,
 }) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(-20)).current;
+  const slideAnim = useRef(new Animated.Value(30)).current;
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
 
   useEffect(() => {
     if (visible) {
+      fadeAnim.setValue(0);
+      slideAnim.setValue(30);
+
+      // Slide-up dari bawah bersamaan dengan fade-in
       Animated.parallel([
         Animated.timing(fadeAnim, {
           toValue: 1,
@@ -30,11 +36,12 @@ export const CustomToast: React.FC<CustomToastProps> = ({
         }),
         Animated.spring(slideAnim, {
           toValue: 0,
-          friction: 7,
+          friction: 8,
           useNativeDriver: true,
         }),
       ]).start();
 
+      // Auto-dismiss setelah durationMs tanpa terganggu oleh re-render parent
       const timer = setTimeout(() => {
         Animated.parallel([
           Animated.timing(fadeAnim, {
@@ -43,18 +50,18 @@ export const CustomToast: React.FC<CustomToastProps> = ({
             useNativeDriver: true,
           }),
           Animated.timing(slideAnim, {
-            toValue: -20,
+            toValue: 30,
             duration: 180,
             useNativeDriver: true,
           }),
         ]).start(() => {
-          onDismiss();
+          onDismissRef.current();
         });
       }, durationMs);
 
       return () => clearTimeout(timer);
     }
-  }, [visible, durationMs, onDismiss, fadeAnim, slideAnim]);
+  }, [visible, durationMs, fadeAnim, slideAnim]);
 
   if (!visible) return null;
 
@@ -88,7 +95,7 @@ export const CustomToast: React.FC<CustomToastProps> = ({
 const styles = StyleSheet.create({
   toastWrapper: {
     position: 'absolute',
-    top: 55, // Mengambang di bagian atas beranda tepat di bawah status header
+    bottom: 12, // Tepat di bagian bawah, pas di atas bilah menu navigasi
     left: 20,
     right: 20,
     alignItems: 'center',
@@ -104,7 +111,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
-    elevation: 4,
+    elevation: 6,
   },
   toastText: {
     fontFamily: THEME.typography.fonts.headline,

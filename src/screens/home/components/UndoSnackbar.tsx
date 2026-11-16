@@ -19,15 +19,19 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
   durationMs = 4000,
 }) => {
   const progressAnim = useRef(new Animated.Value(1)).current;
-  const slideAnim = useRef(new Animated.Value(60)).current;
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const slideAnim = useRef(new Animated.Value(50)).current;
+  const onDismissRef = useRef(onDismiss);
+  const onUndoRef = useRef(onUndo);
+
+  onDismissRef.current = onDismiss;
+  onUndoRef.current = onUndo;
 
   useEffect(() => {
     if (visible) {
       progressAnim.setValue(1);
-      slideAnim.setValue(60);
+      slideAnim.setValue(50);
 
-      // Slide in from bottom
+      // Slide in dari bawah
       Animated.spring(slideAnim, {
         toValue: 0,
         useNativeDriver: true,
@@ -43,24 +47,22 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
         useNativeDriver: false,
       }).start();
 
-      // Trigger dismiss when timer completes
-      timerRef.current = setTimeout(() => {
-        onDismiss();
+      // Trigger dismiss ketika timer 4s selesai tanpa di-reset oleh re-render parent
+      const timer = setTimeout(() => {
+        Animated.timing(slideAnim, {
+          toValue: 50,
+          duration: 180,
+          useNativeDriver: true,
+        }).start(() => {
+          onDismissRef.current();
+        });
       }, durationMs);
 
       return () => {
-        if (timerRef.current) {
-          clearTimeout(timerRef.current);
-        }
+        clearTimeout(timer);
       };
-    } else {
-      Animated.timing(slideAnim, {
-        toValue: 60,
-        duration: 180,
-        useNativeDriver: true,
-      }).start();
     }
-  }, [visible, durationMs, onDismiss, progressAnim, slideAnim]);
+  }, [visible, durationMs, progressAnim, slideAnim]);
 
   if (!visible) return null;
 
@@ -95,7 +97,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
               styles.undoButton,
               pressed && { transform: [{ scale: 0.94 }] },
             ]}
-            onPress={onUndo}
+            onPress={() => onUndoRef.current()}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Urungkan tindakan penyelesaian tugas"
@@ -117,7 +119,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 70, // Melayang ramping tepat di atas Tab Bar navigation
+    bottom: 12, // Tepat di atas bilah menu navigasi di bawah (tidak menempel di card tugas)
     left: 16,
     right: 16,
     zIndex: 999,
@@ -135,13 +137,13 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
-    elevation: 5,
+    elevation: 6,
   },
   contentRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 7, // Dikecilkan agar ramping dan tidak bulky
+    paddingVertical: 7, // Ukuran ramping & compact
     paddingHorizontal: 12,
     gap: 8,
   },
