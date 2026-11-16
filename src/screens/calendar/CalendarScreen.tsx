@@ -1,9 +1,10 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
+  Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -13,17 +14,24 @@ import {
   ChevronRight,
   SlidersHorizontal,
   Bell,
+  Search,
   User,
   AlertTriangle,
   Clock,
   MapPin,
   CalendarOff,
   Utensils,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  BookOpen,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
+import { Checkbox } from '../../components/ui/Checkbox.tsx';
+import { Badge } from '../../components/ui/Badge.tsx';
 import { localTodayStr } from '../../domain/time.ts';
-import type { EventKind } from '../../domain/types.ts';
+import type { EventKind, Task } from '../../domain/types.ts';
 import {
   buildCalendarViewData,
   formatMinutesToTime,
@@ -33,24 +41,55 @@ import {
   type ConflictPair,
 } from '../../data/repositories/calendarRepo.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
+import {
+  getTasksFromDb,
+  toggleTaskDoneInDb,
+} from '../../data/repositories/tasksRepo.ts';
+import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { styles } from './calendar.styles.ts';
 
-const TIMELINE_HOURS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+const TIMELINE_HOURS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
 
-const FILTER_ITEMS: { key: EventKind | 'ALL'; label: string }[] = [
+type FilterKey = EventKind | 'ALL' | 'TASK';
+
+const FILTER_ITEMS: { key: FilterKey; label: string }[] = [
   { key: 'ALL', label: 'Semua' },
   { key: 'LECTURE', label: 'Kuliah' },
   { key: 'PRACTICUM', label: 'Praktikum' },
   { key: 'EXAM', label: 'Ujian' },
-  { key: 'PERSONAL', label: 'Pribadi' },
+  { key: 'TASK', label: 'Tugas' },
 ];
 
 export default function CalendarScreen() {
   const router = useRouter();
   // Default tanggal: hari ini menurut perangkat
   const [selectedDate, setSelectedDate] = useState<string>(() => localTodayStr(Date.now()));
-  const [filterKind, setFilterKind] = useState<EventKind | 'ALL'>('ALL');
+  const [filterKind, setFilterKind] = useState<FilterKey>('ALL');
   const [refreshKey, setRefreshKey] = useState<number>(0);
+
+  // Scroll animation untuk header compact
+  const scrollY = useRef(new Animated.Value(0)).current;
+
+  // State Modal Notifikasi & Alarm
+  const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
+
+  // State Card Accordion Expand
+  const [expandedOccId, setExpandedOccId] = useState<string | null>(null);
+
+  // Timer real-time waktu sekarang (update tiap 30 detik)
+  const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const currentHour = currentTime.getHours();
+  const currentMinute = currentTime.getMinutes();
+  const isCurrentDay = selectedDate === localTodayStr(currentTime.getTime());
+  const currentTimeString = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
 
   // Re-query database saat layar kalender difokuskan
   useFocusEffect(
@@ -59,16 +98,53 @@ export default function CalendarScreen() {
     }, [])
   );
 
-  // Build reactive calendar view data via repository
+  // Query events & view data
+  const calendarFilterKind: EventKind | 'ALL' = filterKind === 'TASK' ? 'ALL' : filterKind;
   const viewData = useMemo(() => {
     return buildCalendarViewData({
       allEvents: getEventsFromDb(),
       allExceptions: getExceptionsFromDb(),
       allCourses: getCoursesFromDb(),
       selectedDate,
-      filterKind,
+      filterKind: calendarFilterKind,
     });
-  }, [selectedDate, filterKind, refreshKey]);
+  }, [selectedDate, calendarFilterKind, refreshKey]);
+
+  // Query tasks untuk hari yang dipilih
+  const tasks = useMemo(() => getTasksFromDb(), [refreshKey]);
+  const tasksByHour = useMemo(() => {
+    const map = new Map<number, Task[]>();
+    for (const h of TIMELINE_HOURS) {
+      map.set(h, []);
+    }
+
+    if (filterKind !== 'ALL' && filterKind !== 'TASK') {
+      return map;
+    }
+
+    const dayTasks = tasks.filter((t) => {
+      if (!t.dueAt || t.deletedAt) return false;
+      return localTodayStr(t.dueAt) === selectedDate;
+    });
+
+    for (const t of dayTasks) {
+      const d = new Date(t.dueAt!);
+      const h = d.getHours();
+      const list = map.get(h) ?? map.get(23);
+      if (list) {
+        list.push(t);
+      } else {
+        map.set(h, [t]);
+      }
+    }
+    return map;
+  }, [tasks, selectedDate, filterKind]);
+
+  const handleToggleTask = (task: Task) => {
+    const isNowDone = task.status !== 'DONE';
+    toggleTaskDoneInDb(task.id, isNowDone);
+    setRefreshKey((k) => k + 1);
+  };
 
   // Handler buka modal bentrok
   const openConflictModal = (conflict: ConflictPair) => {
@@ -97,11 +173,15 @@ export default function CalendarScreen() {
     setSelectedDate(localTodayStr(Date.now()));
   };
 
-  // Group occurrences berdasarkan jam mulai (07:00, 08:00, dst.)
+  // Group occurrences berdasarkan jam mulai
   const occurrencesByHour = useMemo(() => {
     const map = new Map<number, CalendarOccurrence[]>();
     for (const h of TIMELINE_HOURS) {
       map.set(h, []);
+    }
+
+    if (filterKind === 'TASK') {
+      return map;
     }
 
     for (const occ of viewData.dayOccurrences) {
@@ -114,33 +194,77 @@ export default function CalendarScreen() {
       }
     }
     return map;
-  }, [viewData.dayOccurrences]);
+  }, [viewData.dayOccurrences, filterKind]);
+
+  // Interpolasi Header Compact saat Scroll
+  const headerPaddingVertical = scrollY.interpolate({
+    inputRange: [0, 35],
+    outputRange: [14, 8],
+    extrapolate: 'clamp',
+  });
+
+  const headerBorderOpacity = scrollY.interpolate({
+    inputRange: [0, 35],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView
+      {/* 1. App Header Sticky & Compact on Scroll */}
+      <Animated.View
+        style={[
+          styles.header,
+          {
+            paddingVertical: headerPaddingVertical,
+            borderBottomColor: headerBorderOpacity.interpolate({
+              inputRange: [0, 1],
+              outputRange: ['transparent', THEME.colors.ink],
+            }),
+          },
+        ]}
+      >
+        <View style={styles.headerLeft}>
+          <View style={styles.headerDot} />
+          <Text style={styles.headerTitle}>Kalender</Text>
+        </View>
+        <View style={styles.headerActions}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.compactIconButton,
+              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            hitSlop={8}
+            onPress={() => router.push('/(tabs)')}
+            accessibilityRole="button"
+            accessibilityLabel="Cari agenda atau jadwal"
+          >
+            <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.compactIconButton,
+              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            hitSlop={8}
+            onPress={() => setIsNotifModalOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Pengaturan Notifikasi & Alarm"
+          >
+            <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+        </View>
+      </Animated.View>
+
+      <Animated.ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: false }
+        )}
       >
-        {/* 1. App Header */}
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <View style={styles.headerDot} />
-            <Text style={styles.headerTitle}>JADWAL KULIAH</Text>
-          </View>
-          <View style={styles.headerActions}>
-            <Pressable
-              style={styles.iconButton}
-              accessibilityLabel="Notifikasi Kampus"
-            >
-              <Bell size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-            <View style={styles.avatarButton}>
-              <User size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-            </View>
-          </View>
-        </View>
-
         {/* 2. Month Selector & Header Controls */}
         <View style={styles.monthControlsRow}>
           <View style={styles.monthLeft}>
@@ -182,15 +306,6 @@ export default function CalendarScreen() {
               accessibilityLabel="Kembali ke Hari Ini"
             >
               <Text style={styles.todayButtonText}>Hari ini</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.tuneButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              accessibilityLabel="Opsi Tampilan"
-            >
-              <SlidersHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
           </View>
         </View>
@@ -256,49 +371,38 @@ export default function CalendarScreen() {
           </View>
         </View>
 
-        {/* 4. Filter Chips */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipsScrollContent}
-          style={styles.chipsContainer}
-        >
+        {/* 4. Segmented Control Filter (PAS Selebar Layar, Tanpa Scroll/Geser) */}
+        <View style={styles.segmentedContainer}>
           {FILTER_ITEMS.map((item) => {
             const isActive = filterKind === item.key;
-            const count = viewData.kindCounts[item.key] ?? 0;
-            const label =
-              item.key === 'ALL'
-                ? `Semua (${count})`
-                : `${item.label}${count > 0 ? ` (${count})` : ''}`;
-
             return (
               <Pressable
                 key={item.key}
                 onPress={() => setFilterKind(item.key)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isActive }}
-                accessibilityLabel={`Filter ${label}`}
-                style={({ pressed }) => [
-                  styles.filterChip,
-                  isActive ? styles.filterChipActive : styles.filterChipInactive,
-                  pressed && !isActive && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                accessibilityLabel={`Filter ${item.label}`}
+                style={[
+                  styles.segmentedTab,
+                  isActive && styles.segmentedTabActive,
                 ]}
               >
                 <Text
+                  numberOfLines={1}
                   style={[
-                    styles.filterChipText,
-                    isActive && styles.filterChipTextActive,
+                    styles.segmentedTabText,
+                    isActive && styles.segmentedTabTextActive,
                   ]}
                 >
-                  {label}
+                  {item.label}
                 </Text>
               </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
 
         {/* 5. Agenda Conflict Warning Card (Hanya muncul jika ada bentrok) */}
-        {viewData.conflicts.length > 0 && (
+        {viewData.conflicts.length > 0 && filterKind !== 'TASK' && (
           <Pressable
             style={({ pressed }) => [
               styles.alertContainer,
@@ -328,13 +432,18 @@ export default function CalendarScreen() {
           </Pressable>
         )}
 
-        {/* 6. Hourly Timeline Grid */}
+        {/* 6. Hourly Timeline Grid (07:00 – 24:00) */}
         <View style={styles.timelineSection}>
           {TIMELINE_HOURS.map((hour) => {
             const hourFormatted = `${hour.toString().padStart(2, '0')}:00`;
             const occsInHour = occurrencesByHour.get(hour) ?? [];
-            const isElevenHour = hour === new Date().getHours() && selectedDate === localTodayStr(Date.now());
+            const tasksInHour = tasksByHour.get(hour) ?? [];
             const isNoon = hour === 12;
+
+            // Indikator Garis Merah Real-Time
+            const isThisHour = isCurrentDay && hour === currentHour;
+            const minuteProgress = Math.min(Math.max(currentMinute / 60, 0), 0.95);
+            const nowTopOffset = Math.round(minuteProgress * 65);
 
             return (
               <View key={hour} style={styles.timelineRow}>
@@ -347,27 +456,73 @@ export default function CalendarScreen() {
                 <View style={styles.hourContentCol}>
                   <View style={styles.hourDividerLine} />
 
-                  {/* Indikator Waktu Sekarang (11:00) */}
-                  {isElevenHour && (
-                    <View style={styles.nowIndicatorRow}>
+                  {/* Indikator Waktu Sekarang Bergerak Sesuai Menit Real-Time */}
+                  {isThisHour && (
+                    <View style={[styles.nowIndicatorRow, { marginTop: nowTopOffset }]}>
                       <View style={styles.nowDot} />
                       <View style={styles.nowLine} />
                       <View style={styles.nowBadge}>
-                        <Text style={styles.nowBadgeText}>{hourFormatted} SEKARANG</Text>
+                        <Text style={styles.nowBadgeText}>{currentTimeString} SEKARANG</Text>
                       </View>
                     </View>
                   )}
 
                   {/* Jeda Ishoma (12:00) */}
-                  {isNoon && (
+                  {isNoon && filterKind !== 'TASK' && (
                     <View style={styles.ishomaBanner}>
                       <Utensils size={14} color={THEME.colors.ink} strokeWidth={2} />
                       <Text style={styles.ishomaText}>JEDA ISTIRAHAT & ISHOMA</Text>
                     </View>
                   )}
 
+                  {/* Tugas Bertenggat di Jam Ini */}
+                  {tasksInHour.map((task) => {
+                    const isDone = task.status === 'DONE';
+                    const taskDueTime = task.dueAt
+                      ? new Date(task.dueAt).toLocaleTimeString('id-ID', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : 'Hari ini';
+
+                    return (
+                      <View
+                        key={`task-${task.id}`}
+                        style={[
+                          styles.timelineTaskCard,
+                          isDone && styles.timelineTaskDone,
+                        ]}
+                      >
+                        <View style={styles.timelineTaskTopRow}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                            <Checkbox
+                              checked={isDone}
+                              onToggle={() => handleToggleTask(task)}
+                              accessibilityLabel={`Tandai tugas ${task.title} selesai`}
+                            />
+                            <Text
+                              numberOfLines={1}
+                              style={[
+                                styles.timelineTaskTitle,
+                                isDone && styles.timelineTaskTitleDone,
+                              ]}
+                            >
+                              {task.title}
+                            </Text>
+                          </View>
+                          <View style={styles.timelineTaskDueTag}>
+                            <Clock size={11} color={THEME.colors.ink} strokeWidth={2} />
+                            <Text style={styles.timelineTaskDueText}>{taskDueTime}</Text>
+                          </View>
+                        </View>
+                      </View>
+                    );
+                  })}
+
                   {/* Event Cards dalam jam ini */}
                   {occsInHour.map((occ) => {
+                    const isExpanded = expandedOccId === occ.id;
+
                     return (
                       <View key={occ.id} style={styles.eventCardWrapper}>
                         {occ.isCancelled ? (
@@ -478,9 +633,9 @@ export default function CalendarScreen() {
                             </View>
                           </Pressable>
                         ) : (
-                          // Normal Schedule Card
-                          <View
-                            style={[
+                          // Normal Schedule Card dengan Fitur Accordion Expand
+                          <Pressable
+                            style={({ pressed }) => [
                               styles.normalCard,
                               {
                                 backgroundColor:
@@ -489,7 +644,11 @@ export default function CalendarScreen() {
                                       'periwinkle'
                                   ] ?? THEME.colors.periwinkle,
                               },
+                              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                             ]}
+                            onPress={() => setExpandedOccId((prev) => (prev === occ.id ? null : occ.id))}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Jadwal ${occ.title}, ${isExpanded ? 'tutup detail' : 'buka detail'}`}
                           >
                             <View style={styles.cardHeader}>
                               <View style={styles.codeBadge}>
@@ -499,11 +658,18 @@ export default function CalendarScreen() {
                                     : occ.title}
                                 </Text>
                               </View>
-                              <View style={styles.timeTag}>
-                                <Clock size={12} color={THEME.colors.ink} strokeWidth={2} />
-                                <Text style={styles.timeTagText}>
-                                  {formatMinutesToTime(occ.startMin)} - {formatMinutesToTime(occ.endMin)}
-                                </Text>
+                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                                <View style={styles.timeTag}>
+                                  <Clock size={12} color={THEME.colors.ink} strokeWidth={2} />
+                                  <Text style={styles.timeTagText}>
+                                    {formatMinutesToTime(occ.startMin)} - {formatMinutesToTime(occ.endMin)}
+                                  </Text>
+                                </View>
+                                {isExpanded ? (
+                                  <ChevronUp size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                                ) : (
+                                  <ChevronDown size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                                )}
                               </View>
                             </View>
 
@@ -525,7 +691,26 @@ export default function CalendarScreen() {
                                 </View>
                               )}
                             </View>
-                          </View>
+
+                            {/* Seksi Ekstra saat Card di-Expand */}
+                            {isExpanded && (
+                              <View style={styles.cardExpandSection}>
+                                <View style={styles.cardActionRow}>
+                                  {occ.courseId && (
+                                    <Pressable
+                                      style={styles.cardActionBtn}
+                                      onPress={() => router.push(`/course/${occ.courseId}`)}
+                                      accessibilityRole="button"
+                                      accessibilityLabel="Buka detail mata kuliah"
+                                    >
+                                      <BookOpen size={13} color={THEME.colors.ink} strokeWidth={2.5} />
+                                      <Text style={styles.cardActionBtnText}>Buka Mata Kuliah →</Text>
+                                    </Pressable>
+                                  )}
+                                </View>
+                              </View>
+                            )}
+                          </Pressable>
                         )}
                       </View>
                     );
@@ -547,7 +732,13 @@ export default function CalendarScreen() {
             </Card>
           </View>
         )}
-      </ScrollView>
+      </Animated.ScrollView>
+
+      {/* Modal Pengaturan Alarm & Notifikasi */}
+      <NotificationSettingsModal
+        visible={isNotifModalOpen}
+        onClose={() => setIsNotifModalOpen(false)}
+      />
     </SafeAreaView>
   );
 }

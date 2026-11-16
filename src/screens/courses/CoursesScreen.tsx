@@ -25,6 +25,7 @@ import {
   MapPin,
   X,
   Trash2,
+  Bell,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
@@ -40,6 +41,7 @@ import { getEventsFromDb } from '../../data/repositories/calendarRepo.ts';
 import { getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
 import { MOCK_SEMESTER } from '../../data/mockData.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
+import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { styles } from './courses.styles.ts';
 
 const COURSE_COLORS = [
@@ -86,6 +88,7 @@ export default function CoursesScreen() {
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
   const selectionAnim = useRef(new Animated.Value(0)).current;
+  const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
 
   const enterSelectionMode = (initialId?: string) => {
     setIsSelectionMode(true);
@@ -462,6 +465,18 @@ export default function CoursesScreen() {
                     pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   hitSlop={8}
+                  onPress={() => setIsNotifModalOpen(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Pengaturan Notifikasi & Alarm"
+                >
+                  <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.iconButton,
+                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  ]}
+                  hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel="Pengaturan Mata Kuliah"
                 >
@@ -700,6 +715,12 @@ export default function CoursesScreen() {
           </Animated.View>
         </View>
       )}
+
+      {/* Modal Pengaturan Alarm & Notifikasi */}
+      <NotificationSettingsModal
+        visible={isNotifModalOpen}
+        onClose={() => setIsNotifModalOpen(false)}
+      />
     </SafeAreaView>
   );
 }

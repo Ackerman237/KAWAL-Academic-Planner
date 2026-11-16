@@ -89,6 +89,7 @@ export interface CalendarOccurrence extends Occurrence {
   id: string;
   title: string;
   kind: EventKind;
+  courseId?: string;
   courseCode?: string;
   courseName?: string;
   courseColorKey?: string;
@@ -343,6 +344,7 @@ export function buildCalendarViewData(params: {
       id: `${occ.eventId}_${occ.date}_${occ.startMin}`,
       title: parent?.title ?? '',
       kind: parent?.kind ?? 'LECTURE',
+      courseId: parent?.courseId,
       courseCode: course?.code,
       courseName: course?.name,
       courseColorKey: course?.colorKey ?? 'periwinkle',

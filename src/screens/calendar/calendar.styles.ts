@@ -12,12 +12,13 @@ export const styles = StyleSheet.create({
 
   // 1. App Header
   header: {
-    height: 60,
     paddingHorizontal: THEME.spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: THEME.colors.paper,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
   },
   headerLeft: {
     flexDirection: 'row',
@@ -32,7 +33,7 @@ export const styles = StyleSheet.create({
   },
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: '700',
     color: THEME.colors.ink,
     letterSpacing: -0.25,
@@ -41,6 +42,21 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  compactIconButton: {
+    width: 36,
+    height: 36,
+    borderRadius: THEME.shapes.radius.micro,
+    borderWidth: THEME.shapes.border.width,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
   },
   iconButton: {
     width: 40,
@@ -233,7 +249,48 @@ export const styles = StyleSheet.create({
     opacity: 0,
   },
 
-  // 4. Filter Chips
+  // 4. Segmented Control Filter (Pas, Tanpa Geser)
+  segmentedContainer: {
+    flexDirection: 'row',
+    marginHorizontal: THEME.spacing.lg,
+    marginBottom: 16,
+    backgroundColor: THEME.colors.surface,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    borderRadius: 8,
+    padding: 3,
+    gap: 3,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  segmentedTab: {
+    flex: 1,
+    paddingVertical: 7,
+    paddingHorizontal: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 6,
+  },
+  segmentedTabActive: {
+    backgroundColor: THEME.colors.primary,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+  },
+  segmentedTabText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 11,
+    fontWeight: '700',
+    color: THEME.colors.muted,
+  },
+  segmentedTabTextActive: {
+    color: THEME.colors.ink,
+    fontWeight: '800',
+  },
+
+  // 4b. Legacy Filter Chips
   chipsContainer: {
     marginBottom: 16,
   },
@@ -662,5 +719,96 @@ export const styles = StyleSheet.create({
     color: THEME.colors.muted,
     textAlign: 'center',
     lineHeight: 18,
+  },
+
+  // Accordion Expand Styles
+  cardExpandSection: {
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: 1.5,
+    borderTopColor: THEME.overlay.ink(0.2),
+    gap: 8,
+  },
+  cardActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+  },
+  cardActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: THEME.colors.surface,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  cardActionBtnText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 11,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+
+  // Timeline Task Card Styles
+  timelineTaskCard: {
+    backgroundColor: THEME.colors.mint,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    borderRadius: 10,
+    padding: 10,
+    marginVertical: 4,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  timelineTaskDone: {
+    backgroundColor: THEME.colors.surface,
+    opacity: 0.7,
+  },
+  timelineTaskTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  timelineTaskTitle: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 13,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+    flex: 1,
+    marginLeft: 8,
+  },
+  timelineTaskTitleDone: {
+    textDecorationLine: 'line-through',
+    color: THEME.colors.muted,
+  },
+  timelineTaskDueTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: THEME.colors.surface,
+    borderWidth: 1,
+    borderColor: THEME.colors.ink,
+    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  timelineTaskDueText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 10,
+    fontWeight: '700',
+    color: THEME.colors.ink,
   },
 });

@@ -18,6 +18,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import {
   Search,
   Settings,
+  Bell,
   AlertTriangle,
   ChevronDown,
   ChevronUp,
@@ -64,6 +65,7 @@ import { styles } from './home.styles.ts';
 import { UndoSnackbar } from './components/UndoSnackbar.tsx';
 import { CustomToast } from './components/CustomToast.tsx';
 import { calculateCountdown } from './homeUtils.ts';
+import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 
 const WEEKDAY_NAMES_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
@@ -142,6 +144,7 @@ export default function HomeScreen() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const searchAnim = useRef(new Animated.Value(0)).current;
+  const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
 
   // State Custom Toast Neo-Brutalist
   const [toastInfo, setToastInfo] = useState<{
@@ -471,6 +474,15 @@ export default function HomeScreen() {
             }}
           >
             <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+          <Pressable
+            style={styles.compactIconButton}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Pengaturan Notifikasi & Alarm"
+            onPress={() => setIsNotifModalOpen(true)}
+          >
+            <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
           <Pressable
             style={styles.compactIconButton}
@@ -1260,6 +1272,11 @@ export default function HomeScreen() {
         onUndo={handleUndoTask}
         onDismiss={handleCommitPendingBatch}
         durationMs={4000}
+      />
+      {/* 8. Modal Pengaturan Alarm & Notifikasi */}
+      <NotificationSettingsModal
+        visible={isNotifModalOpen}
+        onClose={() => setIsNotifModalOpen(false)}
       />
     </SafeAreaView>
   );

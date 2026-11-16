@@ -15,6 +15,7 @@ import {
   Clock,
   Calendar as CalendarIcon,
   CheckCircle,
+  Bell,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
@@ -32,6 +33,7 @@ import {
   MOCK_SEMESTER,
 } from '../../data/mockData.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
+import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { styles } from './tasks.styles.ts';
 
 function PriorityIndicator({ priority }: { priority: TaskPriority }) {
@@ -64,6 +66,7 @@ export default function TasksScreen() {
   const [activeTab, setActiveTab] = useState<TasksTab>('ALL');
   const [hideCompleted, setHideCompleted] = useState<boolean>(false);
   const [tasks, setTasks] = useState<Task[]>(() => getTasksFromDb());
+  const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
 
   // Sinkronisasi data tugas dari SQLite saat layar difokuskan
   useFocusEffect(
@@ -258,6 +261,18 @@ export default function TasksScreen() {
             </View>
           </View>
           <View style={styles.headerActions}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.iconButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Pengaturan Notifikasi & Alarm"
+              onPress={() => setIsNotifModalOpen(true)}
+            >
+              <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
             <Pressable
               style={({ pressed }) => [
                 styles.iconButton,
@@ -479,6 +494,12 @@ export default function TasksScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* Modal Pengaturan Alarm & Notifikasi */}
+      <NotificationSettingsModal
+        visible={isNotifModalOpen}
+        onClose={() => setIsNotifModalOpen(false)}
+      />
     </SafeAreaView>
   );
 }
