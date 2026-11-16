@@ -64,13 +64,15 @@ export const styles = StyleSheet.create({
 
   // Popover Action Menu (Mengambang di atas tombol + dengan panah v)
   popoverOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: THEME.spacing.bottomNavHeight, // Berhenti tepat di atas tab bar agar tombol FAB bebas disentuh!
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(23, 23, 23, 0.45)',
     zIndex: 50,
+  },
+  spotlightFabWrapper: {
+    position: 'absolute',
+    bottom: 22,
+    alignSelf: 'center',
+    zIndex: 52,
   },
   popoverContainer: {
     position: 'absolute',

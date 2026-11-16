@@ -10,6 +10,7 @@ import {
   Keyboard,
   Animated,
   TouchableWithoutFeedback,
+  TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -35,7 +36,11 @@ import { Card, PressableCard } from '../../components/ui/Card.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
-import { toggleTaskDoneInDb, updateTaskDueAtInDb } from '../../data/repositories/tasksRepo.ts';
+import {
+  toggleTaskDoneInDb,
+  updateTaskDueAtInDb,
+  updateTaskNotesInDb,
+} from '../../data/repositories/tasksRepo.ts';
 import { searchAcademicEntities } from '../../data/repositories/searchRepo.ts';
 import {
   buildHomeViewData,
@@ -76,6 +81,8 @@ export default function HomeScreen() {
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<HomeTaskItem | null>(null);
   const [modalFeedbackMessage, setModalFeedbackMessage] = useState<string | null>(null);
+  const [isEditingNotes, setIsEditingNotes] = useState<boolean>(false);
+  const [editedNotes, setEditedNotes] = useState<string>('');
 
   // State & Animasi Transisi Halus Search Bar
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -297,6 +304,19 @@ export default function HomeScreen() {
     setModalFeedbackMessage(
       deltaDays > 0 ? 'Tenggat diperpanjang +1 Hari' : 'Tenggat dimajukan -1 Hari'
     );
+    setTimeout(() => {
+      setModalFeedbackMessage(null);
+    }, 2200);
+  };
+
+  // Simpan Catatan Tugas yang Diedit Langsung di Modal
+  const handleSaveNotes = () => {
+    if (!selectedTask) return;
+    updateTaskNotesInDb(selectedTask.id, editedNotes);
+    setSelectedTask((prev) => (prev ? { ...prev, notes: editedNotes } : null));
+    setIsEditingNotes(false);
+    setRefreshKey((k) => k + 1);
+    setModalFeedbackMessage('Catatan diperbarui');
     setTimeout(() => {
       setModalFeedbackMessage(null);
     }, 2200);
@@ -596,6 +616,7 @@ export default function HomeScreen() {
                   .map((date) => {
                     const isSelected = date === selectedDate;
                     const isToday = date === todayStr;
+                    const isSunday = isoWeekday(date) === 7;
                     return (
                       <Pressable
                         key={date}
@@ -608,8 +629,24 @@ export default function HomeScreen() {
                         accessibilityRole="button"
                         accessibilityLabel={`Pilih tanggal ${date}`}
                       >
-                        <Text style={styles.dayLabel}>{formatWeekDayLabel(date)}</Text>
-                        <Text style={styles.dayNum}>{Number(date.slice(8, 10))}</Text>
+                        <Text
+                          style={[
+                            styles.dayLabel,
+                            isSunday && !isSelected && styles.dayLabelSunday,
+                          ]}
+                          selectable={false}
+                        >
+                          {formatWeekDayLabel(date)}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.dayNum,
+                            isSunday && !isSelected && styles.dayNumSunday,
+                          ]}
+                          selectable={false}
+                        >
+                          {Number(date.slice(8, 10))}
+                        </Text>
                         <View style={styles.dotsContainer}>
                           {Array.from({ length: Math.min(weekDots[date] ?? 0, 3) }).map((_, dIdx) => (
                             <View key={dIdx} style={styles.dot} />
@@ -624,7 +661,14 @@ export default function HomeScreen() {
               <View style={styles.monthGridContainer}>
                 <View style={styles.monthWeekdayRow}>
                   {WEEKDAY_NAMES_SHORT.map((wd) => (
-                    <Text key={wd} style={styles.monthWeekdayHeader}>
+                    <Text
+                      key={wd}
+                      style={[
+                        styles.monthWeekdayHeader,
+                        wd === 'Min' && { color: THEME.colors.coral },
+                      ]}
+                      selectable={false}
+                    >
                       {wd}
                     </Text>
                   ))}
@@ -639,6 +683,7 @@ export default function HomeScreen() {
                   {monthDays.map((date) => {
                     const isSelected = date === selectedDate;
                     const isToday = date === todayStr;
+                    const isSunday = isoWeekday(date) === 7;
                     const dotCount = monthDots[date] ?? 0;
                     return (
                       <Pressable
@@ -654,7 +699,9 @@ export default function HomeScreen() {
                           style={[
                             styles.monthCellText,
                             isSelected && styles.monthCellTextSelected,
+                            isSunday && !isSelected && styles.monthCellTextSunday,
                           ]}
+                          selectable={false}
                         >
                           {Number(date.slice(8, 10))}
                         </Text>
@@ -768,11 +815,25 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* 5. Section: Tenggat Terdekat (Konsistensi Desain: Penanda di Atas Judul!) */}
+        {/* 5. Section: Tenggat Terdekat (Konsistensi Desain & Shortcut Semua Tugas) */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Tenggat terdekat</Text>
-            <Text style={styles.sectionSubtitle}>Ketuk kartu untuk opsi & detail</Text>
+            <View>
+              <Text style={styles.sectionTitle} selectable={false}>
+                Tenggat terdekat
+              </Text>
+              <Text style={styles.sectionSubtitle} selectable={false}>
+                Ketuk kartu untuk opsi & detail
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => router.push('/(tabs)/tasks')}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Buka seluruh daftar tugas"
+            >
+              <Text style={styles.sectionLink}>Semua Tugas →</Text>
+            </Pressable>
           </View>
 
           <View style={styles.tasksList}>
@@ -844,10 +905,18 @@ export default function HomeScreen() {
         visible={selectedTask !== null}
         transparent
         animationType="fade"
-        onRequestClose={() => setSelectedTask(null)}
+        onRequestClose={() => {
+          setSelectedTask(null);
+          setIsEditingNotes(false);
+        }}
       >
         {/* Ketuk di luar kartu (backdrop) langsung menutup modal! */}
-        <TouchableWithoutFeedback onPress={() => setSelectedTask(null)}>
+        <TouchableWithoutFeedback
+          onPress={() => {
+            setSelectedTask(null);
+            setIsEditingNotes(false);
+          }}
+        >
           <View style={styles.modalOverlay}>
             <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
               <View style={styles.modalContent}>
@@ -877,7 +946,10 @@ export default function HomeScreen() {
                         </View>
                         <Pressable
                           style={styles.modalCloseBtn}
-                          onPress={() => setSelectedTask(null)}
+                          onPress={() => {
+                            setSelectedTask(null);
+                            setIsEditingNotes(false);
+                          }}
                           hitSlop={8}
                           accessibilityRole="button"
                           accessibilityLabel="Tutup dialog"
@@ -935,14 +1007,68 @@ export default function HomeScreen() {
                         </View>
                       </View>
 
-                      {/* Catatan / Notes */}
+                      {/* Catatan / Notes dengan Fitur Edit Langsung */}
                       <View style={styles.modalNotesBox}>
-                        <Text style={styles.modalNotesLabel}>Catatan</Text>
-                        <Text style={styles.modalNotesText}>
-                          {selectedTask.notes && selectedTask.notes.trim().length > 0
-                            ? selectedTask.notes
-                            : 'Tidak ada catatan tambahan untuk tugas ini.'}
-                        </Text>
+                        <View style={styles.modalNotesHeader}>
+                          <Text style={styles.modalNotesLabel} selectable={false}>
+                            Catatan
+                          </Text>
+                          {!isEditingNotes && (
+                            <Pressable
+                              style={styles.modalNotesEditBtn}
+                              onPress={() => {
+                                setEditedNotes(selectedTask.notes ?? '');
+                                setIsEditingNotes(true);
+                              }}
+                              hitSlop={6}
+                              accessibilityRole="button"
+                              accessibilityLabel="Ubah catatan tugas"
+                            >
+                              <Text style={styles.modalNotesEditText}>Ubah</Text>
+                            </Pressable>
+                          )}
+                        </View>
+
+                        {isEditingNotes ? (
+                          <View>
+                            <TextInput
+                              style={styles.modalNotesInput}
+                              value={editedNotes}
+                              onChangeText={setEditedNotes}
+                              placeholder="Tulis catatan tugas..."
+                              placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                              multiline
+                              autoFocus
+                              autoComplete="off"
+                              importantForAutofill="no"
+                              textContentType="none"
+                            />
+                            <View style={styles.modalNotesActionRow}>
+                              <Pressable
+                                style={styles.modalNotesCancelBtn}
+                                onPress={() => setIsEditingNotes(false)}
+                                accessibilityRole="button"
+                                accessibilityLabel="Batal ubah catatan"
+                              >
+                                <Text style={styles.modalNotesBtnText}>Batal</Text>
+                              </Pressable>
+                              <Pressable
+                                style={styles.modalNotesSaveBtn}
+                                onPress={handleSaveNotes}
+                                accessibilityRole="button"
+                                accessibilityLabel="Simpan catatan tugas"
+                              >
+                                <Text style={styles.modalNotesBtnText}>Simpan</Text>
+                              </Pressable>
+                            </View>
+                          </View>
+                        ) : (
+                          <Text style={styles.modalNotesText} selectable={false}>
+                            {selectedTask.notes && selectedTask.notes.trim().length > 0
+                              ? selectedTask.notes
+                              : 'Tidak ada catatan tambahan untuk tugas ini.'}
+                          </Text>
+                        )}
                       </View>
 
                       {/* Action Buttons Neo-Brutalist */}

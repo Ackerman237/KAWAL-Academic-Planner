@@ -114,6 +114,34 @@ export function updateTaskDueAtInDb(taskId: string, dueAt: number): void {
 }
 
 /**
+ * Memperbarui catatan (notes) sebuah tugas di SQLite.
+ */
+export function updateTaskNotesInDb(taskId: string, notes: string): void {
+  const db = getDb();
+  if (!db) {
+    const mock = MOCK_TASKS.find((t) => t.id === taskId);
+    if (mock) {
+      mock.notes = notes;
+      mock.updatedAt = Date.now();
+    }
+    return;
+  }
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(
+      `UPDATE tasks SET notes = ?, updated_at = ? WHERE id = ?;`,
+      [notes, Date.now(), taskId]
+    );
+  } catch (err) {
+    console.error('Failed to update task notes in SQLite:', err);
+    throw err;
+  }
+}
+
+/**
  * Mengubah status centang tugas (TODO <-> DONE) di SQLite.
  * Status non-DONE sebelumnya disimpan di kolom `prev_status` sehingga
  * un-toggle mengembalikan status asli (mis. DOING), bukan selalu TODO.

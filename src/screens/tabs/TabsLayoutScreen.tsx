@@ -349,6 +349,14 @@ export default function TabsLayoutScreen() {
               <View style={styles.popoverArrow} />
             </View>
           </Animated.View>
+
+          {/* Spotlight FAB Mengambang Bebas di Atas Overlay Redup */}
+          <View style={styles.spotlightFabWrapper}>
+            <FabCenterButton
+              menuAnim={menuAnim}
+              onPress={toggleMenu}
+            />
+          </View>
         </>
       )}
     </View>
