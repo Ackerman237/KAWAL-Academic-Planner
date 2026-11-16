@@ -75,6 +75,7 @@ export default function HomeScreen() {
 
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<HomeTaskItem | null>(null);
+  const [modalFeedbackMessage, setModalFeedbackMessage] = useState<string | null>(null);
 
   // State & Animasi Transisi Halus Search Bar
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -292,10 +293,13 @@ export default function HomeScreen() {
     setSelectedTask((prev) => (prev ? { ...prev, dueAt: newDue } : null));
     setRefreshKey((k) => k + 1);
 
-    showCustomToast(
-      deltaDays > 0 ? 'Tenggat diperpanjang +1 Hari' : 'Tenggat dimajukan -1 Hari',
-      deltaDays > 0 ? 'primary' : 'surface'
+    // Tampilkan notifikasi feedback langsung di dalam kartu modal (bukan di bawah aplikasi)
+    setModalFeedbackMessage(
+      deltaDays > 0 ? 'Tenggat diperpanjang +1 Hari' : 'Tenggat dimajukan -1 Hari'
     );
+    setTimeout(() => {
+      setModalFeedbackMessage(null);
+    }, 2200);
   };
 
   // Label dinamis jadwal: "Hari ini" atau tanggal yang dipilih
@@ -884,6 +888,14 @@ export default function HomeScreen() {
 
                       {/* Judul Tugas */}
                       <Text style={styles.modalTitle}>{selectedTask.title}</Text>
+
+                      {/* Notifikasi Feedback Perubahan Tenggat Langsung di Dalam Kartu */}
+                      {modalFeedbackMessage && (
+                        <View style={styles.modalFeedbackPill}>
+                          <Check size={12} color={THEME.colors.ink} strokeWidth={3} />
+                          <Text style={styles.modalFeedbackText}>{modalFeedbackMessage}</Text>
+                        </View>
+                      )}
 
                       {/* Live Countdown Box Adaptif */}
                       <View

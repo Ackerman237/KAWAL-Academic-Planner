@@ -5,7 +5,6 @@ import {
   Text,
   Pressable,
   Animated,
-  StyleSheet,
   TouchableWithoutFeedback,
 } from 'react-native';
 import {
@@ -17,6 +16,7 @@ import {
   FlaskConical,
   ChevronRight,
   X,
+  User,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { styles } from './tabs.styles.ts';
@@ -37,8 +37,8 @@ function FabCenterButton({
   useEffect(() => {
     Animated.spring(rotateAnim, {
       toValue: isOpen ? 1 : 0,
-      friction: 6,
-      tension: 60,
+      friction: 7,
+      tension: 65,
       useNativeDriver: true,
     }).start();
   }, [isOpen, rotateAnim]);
@@ -80,7 +80,7 @@ export default function TabsLayoutScreen() {
   const router = useRouter();
   const [isPopoverOpen, setIsPopoverOpen] = useState<boolean>(false);
 
-  // Animasi transisi Popover Card (Scale & Fade)
+  // Animasi transisi Popover Card (Scale & Fade & Slide)
   const popoverAnim = useRef(new Animated.Value(0)).current;
 
   const togglePopover = () => {
@@ -90,8 +90,8 @@ export default function TabsLayoutScreen() {
       setIsPopoverOpen(true);
       Animated.spring(popoverAnim, {
         toValue: 1,
-        friction: 7,
-        tension: 70,
+        friction: 8,
+        tension: 75,
         useNativeDriver: true,
       }).start();
     }
@@ -100,27 +100,27 @@ export default function TabsLayoutScreen() {
   const closePopover = () => {
     Animated.timing(popoverAnim, {
       toValue: 0,
-      duration: 160,
+      duration: 180,
       useNativeDriver: true,
     }).start(() => {
       setIsPopoverOpen(false);
     });
   };
 
-  const handleSelectAction = (action: 'task' | 'schedule' | 'exam') => {
+  const handleSelectAction = (action: 'task' | 'schedule' | 'exam' | 'personal') => {
     closePopover();
-    // Navigasi ke add form dengan query param
+    // Navigasi ke form tambah
     router.push('/(tabs)/add');
   };
 
   const popoverScale = popoverAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [0.88, 1],
+    outputRange: [0.9, 1],
   });
 
   const popoverTranslateY = popoverAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [16, 0],
+    outputRange: [12, 0],
   });
 
   return (
@@ -208,7 +208,7 @@ export default function TabsLayoutScreen() {
       {/* Popover Action Menu Mengambang di atas Tombol + */}
       {isPopoverOpen && (
         <>
-          {/* Dim Backdrop Transparan: Ketuk di mana saja di luar untuk menutup */}
+          {/* Dim Backdrop Transparan: Berhenti tepat di atas Tab Bar agar tombol merah tetap bebas disentuh! */}
           <TouchableWithoutFeedback onPress={closePopover}>
             <Animated.View
               style={[
@@ -303,6 +303,25 @@ export default function TabsLayoutScreen() {
                     <View>
                       <Text style={styles.popoverRowTitle}>Ujian / Praktikum</Text>
                       <Text style={styles.popoverRowSubtitle}>Agenda khusus satu kali</Text>
+                    </View>
+                  </View>
+                  <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                </Pressable>
+
+                {/* 4. Aktivitas Pribadi */}
+                <Pressable
+                  style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
+                  onPress={() => handleSelectAction('personal')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Tambah aktivitas pribadi"
+                >
+                  <View style={styles.popoverRowLeft}>
+                    <View style={styles.popoverIconBox}>
+                      <User size={18} color={THEME.colors.ink} strokeWidth={2} />
+                    </View>
+                    <View>
+                      <Text style={styles.popoverRowTitle}>Aktivitas pribadi</Text>
+                      <Text style={styles.popoverRowSubtitle}>Belajar mandiri, rapat, atau organisasi</Text>
                     </View>
                   </View>
                   <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />

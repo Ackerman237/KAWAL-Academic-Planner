@@ -64,13 +64,17 @@ export const styles = StyleSheet.create({
 
   // Popover Action Menu (Mengambang di atas tombol + dengan panah v)
   popoverOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: THEME.spacing.bottomNavHeight, // Berhenti tepat di atas tab bar agar tombol FAB bebas disentuh!
     backgroundColor: 'rgba(23, 23, 23, 0.45)',
     zIndex: 50,
   },
   popoverContainer: {
     position: 'absolute',
-    bottom: 84,
+    bottom: THEME.spacing.bottomNavHeight + 16,
     left: 16,
     right: 16,
     alignItems: 'center',
