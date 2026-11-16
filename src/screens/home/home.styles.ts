@@ -184,7 +184,6 @@ export const styles = StyleSheet.create({
     fontSize: THEME.typography.sizes.titleSm.fontSize,
     fontWeight: '700',
     color: THEME.colors.ink,
-    marginBottom: THEME.spacing.xs,
   },
   taskTitleDone: {
     textDecorationLine: 'line-through',
@@ -193,7 +192,9 @@ export const styles = StyleSheet.create({
   taskMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: THEME.spacing.sm,
+    marginBottom: THEME.spacing.xs,
   },
   taskDueText: {
     fontFamily: THEME.typography.fonts.body,
@@ -270,6 +271,16 @@ export const styles = StyleSheet.create({
   },
 
   // Search Section
+  searchWrapper: {
+    paddingHorizontal: THEME.spacing.lg,
+    paddingTop: 8,
+    zIndex: 20,
+  },
+  searchBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(23, 23, 23, 0.35)',
+    zIndex: 15,
+  },
   searchContainer: {
     marginBottom: THEME.spacing.md,
     gap: 8,
@@ -293,7 +304,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 8,
     borderBottomWidth: 1,
-    borderBottomColor: 'THEME.overlay.ink(0.08)',
+    borderBottomColor: 'rgba(23, 23, 23, 0.08)',
   },
   searchResultLeft: {
     flex: 1,
@@ -308,7 +319,7 @@ export const styles = StyleSheet.create({
   searchResultSubtitle: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: 'THEME.overlay.ink(0.65)',
+    color: 'rgba(23, 23, 23, 0.65)',
     marginTop: 2,
   },
   emptySearchText: {
@@ -627,6 +638,33 @@ export const styles = StyleSheet.create({
   modalSecondaryRow: {
     flexDirection: 'row',
     gap: THEME.spacing.sm,
+  },
+  modalStepperRow: {
+    flexDirection: 'row',
+    gap: THEME.spacing.sm,
+  },
+  modalStepperBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    backgroundColor: THEME.colors.surface,
+    borderWidth: THEME.shapes.border.width,
+    borderColor: THEME.colors.ink,
+    borderRadius: THEME.shapes.radius.card,
+    paddingVertical: 9,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  modalStepperBtnText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '800',
+    color: THEME.colors.ink,
   },
   modalSecondaryBtn: {
     flex: 1,

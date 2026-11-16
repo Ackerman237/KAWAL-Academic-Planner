@@ -31,7 +31,8 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
       Animated.spring(slideAnim, {
         toValue: 0,
         useNativeDriver: true,
-        friction: 7,
+        friction: 8,
+        tension: 80,
       }).start();
 
       // Drain progress bar linearly
@@ -39,7 +40,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
         toValue: 0,
         duration: durationMs,
         easing: Easing.linear,
-        useNativeDriver: false, // width manipulation needs false
+        useNativeDriver: false,
       }).start();
 
       // Trigger dismiss when timer completes
@@ -54,8 +55,8 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
       };
     } else {
       Animated.timing(slideAnim, {
-        toValue: 80,
-        duration: 200,
+        toValue: 60,
+        duration: 180,
         useNativeDriver: true,
       }).start();
     }
@@ -70,6 +71,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
 
   return (
     <Animated.View
+      pointerEvents="box-none"
       style={[
         styles.container,
         {
@@ -81,7 +83,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
         <View style={styles.contentRow}>
           <View style={styles.leftInfo}>
             <View style={styles.checkIconBadge}>
-              <Check size={14} color={THEME.colors.ink} strokeWidth={3} />
+              <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
             </View>
             <Text style={styles.messageText} numberOfLines={1}>
               {message}
@@ -91,19 +93,19 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
           <Pressable
             style={({ pressed }) => [
               styles.undoButton,
-              pressed && { transform: [{ scale: 0.93 }] },
+              pressed && { transform: [{ scale: 0.94 }] },
             ]}
             onPress={onUndo}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Urungkan tindakan penyelesaian tugas"
           >
-            <RotateCcw size={13} color={THEME.colors.ink} strokeWidth={2.5} />
+            <RotateCcw size={11} color={THEME.colors.ink} strokeWidth={2.5} />
             <Text style={styles.undoText}>URUNGKAN</Text>
           </Pressable>
         </View>
 
-        {/* Progress Bar Penyusutan Waktu */}
+        {/* Progress Bar Penyusutan Waktu (Ramping 3px) */}
         <View style={styles.progressTrack}>
           <Animated.View style={[styles.progressBar, { width: progressWidth }]} />
         </View>
@@ -115,42 +117,43 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: THEME.spacing.bottomNavClearance - 8,
-    left: THEME.spacing.lg,
-    right: THEME.spacing.lg,
+    bottom: 70, // Melayang ramping tepat di atas Tab Bar navigation
+    left: 16,
+    right: 16,
     zIndex: 999,
     alignItems: 'center',
   },
   card: {
     width: '100%',
+    maxWidth: 380,
     backgroundColor: THEME.colors.paper,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
-    borderRadius: THEME.shapes.radius.card,
+    borderRadius: THEME.shapes.radius.input,
     overflow: 'hidden',
     shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 3, height: 3 },
+    shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
-    elevation: 6,
+    elevation: 5,
   },
   contentRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingVertical: 7, // Dikecilkan agar ramping dan tidak bulky
+    paddingHorizontal: 12,
     gap: 8,
   },
   leftInfo: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
   },
   checkIconBadge: {
-    width: 22,
-    height: 22,
+    width: 18,
+    height: 18,
     borderRadius: THEME.shapes.radius.pill,
     backgroundColor: THEME.colors.mint,
     borderWidth: 1.5,
@@ -160,7 +163,7 @@ const styles = StyleSheet.create({
   },
   messageText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
     color: THEME.colors.ink,
     flex: 1,
@@ -168,28 +171,28 @@ const styles = StyleSheet.create({
   undoButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 4,
     backgroundColor: THEME.colors.primary,
     borderWidth: 1.5,
     borderColor: THEME.colors.ink,
     borderRadius: THEME.shapes.radius.micro,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
     shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 1.5, height: 1.5 },
+    shadowOffset: { width: 1, height: 1 },
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
   },
   undoText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
     color: THEME.colors.ink,
-    letterSpacing: 0.5,
+    letterSpacing: 0.3,
   },
   progressTrack: {
-    height: 4,
+    height: 3,
     width: '100%',
     backgroundColor: 'rgba(23, 23, 23, 0.12)',
   },
