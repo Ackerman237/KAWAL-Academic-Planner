@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   ToastAndroid,
   Platform,
   Modal,
+  Keyboard,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -24,6 +25,8 @@ import {
   BookOpen,
   X,
   RotateCcw,
+  Timer,
+  GraduationCap,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Card, PressableCard } from '../../components/ui/Card.tsx';
@@ -50,13 +53,24 @@ import { getTasksFromDb, formatTaskDueDate } from '../../data/repositories/tasks
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { localTodayStr, isoWeekday } from '../../domain/time.ts';
 import { styles } from './home.styles.ts';
+import { UndoSnackbar } from './components/UndoSnackbar.tsx';
+import { calculateCountdown } from './homeUtils.ts';
 
 const WEEKDAY_NAMES_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+interface PendingTask {
+  id: string;
+  title: string;
+  timer: NodeJS.Timeout;
+}
 
 export default function HomeScreen() {
   const router = useRouter();
   const lastBackPressRef = useRef<number>(0);
   const todayStr = useMemo(() => localTodayStr(Date.now()), []);
+
+  // State Scroll untuk Header Dinamis
+  const [isScrolled, setIsScrolled] = useState<boolean>(false);
 
   // State Kalender & Seleksi Hari
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
@@ -69,12 +83,36 @@ export default function HomeScreen() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const searchResults = useMemo(() => {
-    if (!searchQuery.trim()) return [];
-    return searchAcademicEntities(searchQuery);
-  }, [searchQuery]);
+  // State Timer Hitungan Mundur Real-time
+  const [nowTime, setNowTime] = useState<number>(Date.now());
+
+  // State Optimistic Task Completion & Undo
+  const [optimisticallyHiddenIds, setOptimisticallyHiddenIds] = useState<string[]>([]);
+  const [undoSnackbarVisible, setUndoSnackbarVisible] = useState<boolean>(false);
+  const [undoMessage, setUndoMessage] = useState<string>('Tugas diselesaikan');
+  const pendingTaskRef = useRef<PendingTask | null>(null);
 
   const [refreshKey, setRefreshKey] = useState<number>(0);
+
+  // Interval real-time countdown setiap 1 detik
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNowTime(Date.now());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Flush pending task ke database jika user navigasi keluar atau unmount
+  const flushPendingTask = useCallback(() => {
+    if (pendingTaskRef.current) {
+      clearTimeout(pendingTaskRef.current.timer);
+      toggleTaskDoneInDb(pendingTaskRef.current.id, true);
+      pendingTaskRef.current = null;
+      setUndoSnackbarVisible(false);
+      setOptimisticallyHiddenIds([]);
+      setRefreshKey((k) => k + 1);
+    }
+  }, []);
 
   // Re-query database & penanganan double-tap back untuk keluar aplikasi
   useFocusEffect(
@@ -86,6 +124,7 @@ export default function HomeScreen() {
       const onBackPress = () => {
         const now = Date.now();
         if (now - lastBackPressRef.current < 2000) {
+          flushPendingTask();
           BackHandler.exitApp();
           return true;
         }
@@ -95,9 +134,17 @@ export default function HomeScreen() {
       };
 
       const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
-      return () => subscription.remove();
-    }, [])
+      return () => {
+        subscription.remove();
+        flushPendingTask();
+      };
+    }, [flushPendingTask])
   );
+
+  const searchResults = useMemo(() => {
+    if (!searchQuery.trim()) return [];
+    return searchAcademicEntities(searchQuery);
+  }, [searchQuery]);
 
   // Data beranda reaktif dari repository
   const viewData = useMemo(() => {
@@ -119,7 +166,6 @@ export default function HomeScreen() {
   }, [refreshKey, selectedDate, todayStr]);
 
   const {
-    todayOccurrences,
     selectedDateOccurrences,
     overdueTasks,
     nearestTasks,
@@ -131,15 +177,67 @@ export default function HomeScreen() {
 
   const semester = getSemestersFromDb().find((s) => s.isActive);
 
-  // Selesaikan tugas dengan animasi/umpan balik
-  const handleToggleTask = (taskId: string, isDone: boolean) => {
-    toggleTaskDoneInDb(taskId, isDone);
-    if (selectedTask?.id === taskId) {
+  // Filter tasks yang sedang disembunyikan optimistik selama masa tunggu Undo
+  const visibleOverdueTasks = useMemo(() => {
+    return overdueTasks.filter((t) => !optimisticallyHiddenIds.includes(t.id));
+  }, [overdueTasks, optimisticallyHiddenIds]);
+
+  const visibleNearestTasks = useMemo(() => {
+    return nearestTasks.filter((t) => !optimisticallyHiddenIds.includes(t.id));
+  }, [nearestTasks, optimisticallyHiddenIds]);
+
+  // Eksekusi commit database saat waktu Undo habis (4 detik)
+  const handleCommitPendingTask = useCallback(() => {
+    if (pendingTaskRef.current) {
+      const taskId = pendingTaskRef.current.id;
+      toggleTaskDoneInDb(taskId, true);
+      pendingTaskRef.current = null;
+      setUndoSnackbarVisible(false);
+      setOptimisticallyHiddenIds((prev) => prev.filter((id) => id !== taskId));
+      setRefreshKey((k) => k + 1);
+    }
+  }, []);
+
+  // Trigger penyelesaian tugas dengan visual seketika + Snack bar Undo 4s
+  const handleTriggerTaskDone = (task: HomeTaskItem) => {
+    // Jika ada pending task sebelumnya yang belum di-commit, segera simpan ke DB
+    if (pendingTaskRef.current) {
+      clearTimeout(pendingTaskRef.current.timer);
+      toggleTaskDoneInDb(pendingTaskRef.current.id, true);
+    }
+
+    if (selectedTask?.id === task.id) {
       setSelectedTask(null);
     }
-    setRefreshKey((k) => k + 1);
-    if (Platform.OS === 'android') {
-      ToastAndroid.show('Tugas ditandai selesai', ToastAndroid.SHORT);
+
+    // Sembunyikan seketika di UI
+    setOptimisticallyHiddenIds((prev) => [...prev, task.id]);
+    setUndoMessage(`Tugas "${task.title}" selesai`);
+    setUndoSnackbarVisible(true);
+
+    // Pasang timer 4000ms untuk commit database
+    const timer = setTimeout(() => {
+      handleCommitPendingTask();
+    }, 4000);
+
+    pendingTaskRef.current = {
+      id: task.id,
+      title: task.title,
+      timer,
+    };
+  };
+
+  // Batalkan penyelesaian tugas (Undo)
+  const handleUndoTask = () => {
+    if (pendingTaskRef.current) {
+      clearTimeout(pendingTaskRef.current.timer);
+      const restoredId = pendingTaskRef.current.id;
+      pendingTaskRef.current = null;
+      setUndoSnackbarVisible(false);
+      setOptimisticallyHiddenIds((prev) => prev.filter((id) => id !== restoredId));
+      if (Platform.OS === 'android') {
+        ToastAndroid.show('Penyelesaian tugas dibatalkan', ToastAndroid.SHORT);
+      }
     }
   };
 
@@ -162,13 +260,18 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      {/* 1. Compact Sticky Header (Minimalis & Ringkas) */}
-      <View style={styles.compactHeader}>
+      {/* 1. Dynamic Sticky Header (Hero at Top -> Compact Sticky with Border on Scroll) */}
+      <View style={[styles.headerBase, isScrolled ? styles.headerScrolled : styles.headerTop]}>
         <View style={styles.compactHeaderLeft}>
-          <Text style={styles.compactHeaderDate}>
+          <Text style={isScrolled ? styles.headerDateScrolled : styles.headerDateTop}>
             {formatHomeDateHeader(Date.now())}
           </Text>
-          <Badge label={semester?.name ?? 'Semester 5'} variant="white" size="sm" />
+          <View style={styles.semesterChip}>
+            <GraduationCap size={13} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Text style={styles.semesterChipText}>
+              {semester?.name ? semester.name.toUpperCase() : 'SEMESTER 5'}
+            </Text>
+          </View>
         </View>
         <View style={styles.headerActionButtons}>
           <Pressable
@@ -220,6 +323,7 @@ export default function HomeScreen() {
                     key={`${item.type}-${item.id}`}
                     style={styles.searchResultItem}
                     onPress={() => {
+                      setIsSearchOpen(false);
                       if (item.type === 'task') {
                         router.push('/(tabs)/tasks');
                       } else if (item.type === 'course') {
@@ -273,19 +377,32 @@ export default function HomeScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={(e) => {
+          const offsetY = e.nativeEvent.contentOffset.y;
+          setIsScrolled(offsetY > 15);
+        }}
+        onScrollBeginDrag={() => {
+          if (!searchQuery.trim()) {
+            setIsSearchOpen(false);
+          }
+          Keyboard.dismiss();
+        }}
       >
         {/* 2. Overdue Banner (Tugas Terlambat) */}
-        {overdueTasks.length > 0 && (
+        {visibleOverdueTasks.length > 0 && (
           <Card backgroundColor={THEME.colors.coral} style={styles.overdueCard}>
             <Pressable
               style={styles.overdueContent}
               accessibilityRole="button"
-              accessibilityLabel={`${overdueTasks.length} tugas terlambat, tekan untuk melihat rincian`}
+              accessibilityLabel={`${visibleOverdueTasks.length} tugas terlambat, tekan untuk melihat rincian`}
               onPress={() => router.push('/(tabs)/tasks')}
             >
               <View style={styles.overdueLeft}>
                 <AlertTriangle size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-                <Text style={styles.overdueText}>{overdueTasks.length} tugas terlambat</Text>
+                <Text style={styles.overdueText}>
+                  {visibleOverdueTasks.length} tugas terlambat
+                </Text>
               </View>
               <ChevronDown size={20} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -320,7 +437,10 @@ export default function HomeScreen() {
                 </Pressable>
                 {!isCalendarExpanded && (
                   <Text style={styles.weekRange}>
-                    {formatWeekRange(Object.keys(weekDots)[0] ?? todayStr, Object.keys(weekDots).at(-1) ?? todayStr)}
+                    {formatWeekRange(
+                      Object.keys(weekDots)[0] ?? todayStr,
+                      Object.keys(weekDots).at(-1) ?? todayStr
+                    )}
                   </Text>
                 )}
               </View>
@@ -368,7 +488,6 @@ export default function HomeScreen() {
                   ))}
                 </View>
                 <View style={styles.monthDaysGrid}>
-                  {/* Offset hari kosong sebelum tanggal 1 */}
                   {Array.from({
                     length: (isoWeekday(monthDays[0] ?? todayStr) - 1 + 7) % 7,
                   }).map((_, i) => (
@@ -515,7 +634,7 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.tasksList}>
-            {nearestTasks.length === 0 ? (
+            {visibleNearestTasks.length === 0 ? (
               <View style={styles.emptyStateBox}>
                 <Check size={24} color={THEME.colors.ink} strokeWidth={2.5} />
                 <Text style={styles.emptyStateTitle}>Semua tugas selesai!</Text>
@@ -524,20 +643,20 @@ export default function HomeScreen() {
                 </Text>
               </View>
             ) : (
-              nearestTasks.map((task: HomeTaskItem) => {
-                const isOverdue = task.dueAt < Date.now();
+              visibleNearestTasks.map((task: HomeTaskItem) => {
+                const countdown = calculateCountdown(task.dueAt, nowTime);
                 return (
                   <PressableCard
                     key={task.id}
                     style={styles.taskCard}
-                    onPress={() => setSelectedTask(task)} // BUKA MODAL DETAIL, BUKAN LANGSUNG HILANG!
+                    onPress={() => setSelectedTask(task)}
                     accessibilityRole="button"
                     accessibilityLabel={`Tugas ${task.title}, ketuk untuk melihat detail`}
                   >
                     <View style={styles.taskRow}>
                       <Checkbox
                         checked={task.status === 'DONE'}
-                        onToggle={() => handleToggleTask(task.id, task.status !== 'DONE')}
+                        onToggle={() => handleTriggerTaskDone(task)}
                       />
                       <View style={styles.taskDetails}>
                         <Text style={styles.taskTitle}>{task.title}</Text>
@@ -549,17 +668,22 @@ export default function HomeScreen() {
                               size="sm"
                             />
                           )}
-                          {isOverdue ? (
-                            <Badge
-                              label={formatTaskDueDate(task.dueAt, task.dueHasTime)}
-                              variant="coral"
-                              size="sm"
-                            />
-                          ) : (
-                            <Text style={styles.taskDueText}>
-                              {formatTaskDueDate(task.dueAt, task.dueHasTime)}
-                            </Text>
-                          )}
+                          <View
+                            style={[
+                              styles.taskCountdownTag,
+                              {
+                                backgroundColor:
+                                  countdown.colorKey === 'coral'
+                                    ? THEME.colors.coral
+                                    : countdown.colorKey === 'yellow'
+                                      ? THEME.colors.primary
+                                      : THEME.colors.surface,
+                              },
+                            ]}
+                          >
+                            <Timer size={11} color={THEME.colors.ink} strokeWidth={2.5} />
+                            <Text style={styles.taskCountdownTagText}>{countdown.text}</Text>
+                          </View>
                         </View>
                       </View>
                     </View>
@@ -571,7 +695,7 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
-      {/* 6. Task Detail Modal (Pop-up Kartu Besar dengan Action Buttons) */}
+      {/* 6. Task Detail Modal (Pop-up Kartu Besar dengan Live Countdown & Action Buttons) */}
       <Modal
         visible={selectedTask !== null}
         transparent
@@ -579,109 +703,142 @@ export default function HomeScreen() {
         onRequestClose={() => setSelectedTask(null)}
       >
         <View style={styles.modalOverlay}>
-          {selectedTask && (
-            <View style={styles.modalContent}>
-              {/* Header Modal: Tipe & Prioritas & Tombol Tutup */}
-              <View style={styles.modalHeader}>
-                <View style={styles.modalHeaderBadges}>
-                  <Badge
-                    label={selectedTask.type}
-                    variant={
-                      selectedTask.type === 'ASSIGNMENT'
-                        ? 'mint'
-                        : selectedTask.type === 'REPORT'
-                          ? 'yellow'
-                          : selectedTask.type === 'QUIZ'
-                            ? 'coral'
-                            : 'periwinkle'
-                    }
-                    size="sm"
-                  />
-                  {selectedTask.priority === 2 && (
-                    <Badge label="PRIORITAS TINGGI" variant="coral" size="sm" />
-                  )}
+          {selectedTask && (() => {
+            const countdown = calculateCountdown(selectedTask.dueAt, nowTime);
+            return (
+              <View style={styles.modalContent}>
+                {/* Header Modal: Tipe & Prioritas & Tombol Tutup */}
+                <View style={styles.modalHeader}>
+                  <View style={styles.modalHeaderBadges}>
+                    <Badge
+                      label={selectedTask.type}
+                      variant={
+                        selectedTask.type === 'ASSIGNMENT'
+                          ? 'mint'
+                          : selectedTask.type === 'REPORT'
+                            ? 'yellow'
+                            : selectedTask.type === 'QUIZ'
+                              ? 'coral'
+                              : 'periwinkle'
+                      }
+                      size="sm"
+                    />
+                    {selectedTask.priority === 2 && (
+                      <Badge label="PRIORITAS TINGGI" variant="coral" size="sm" />
+                    )}
+                  </View>
+                  <Pressable
+                    style={styles.modalCloseBtn}
+                    onPress={() => setSelectedTask(null)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Tutup dialog"
+                  >
+                    <X size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                  </Pressable>
                 </View>
-                <Pressable
-                  style={styles.modalCloseBtn}
-                  onPress={() => setSelectedTask(null)}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel="Tutup dialog"
+
+                {/* Judul Tugas */}
+                <Text style={styles.modalTitle}>{selectedTask.title}</Text>
+
+                {/* Live Countdown Box Adaptif */}
+                <View
+                  style={[
+                    styles.modalCountdownBox,
+                    {
+                      backgroundColor:
+                        countdown.colorKey === 'coral'
+                          ? THEME.colors.coral
+                          : countdown.colorKey === 'yellow'
+                            ? THEME.colors.primary
+                            : THEME.colors.mint,
+                    },
+                  ]}
                 >
-                  <X size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
-              </View>
+                  <View style={styles.modalCountdownLeft}>
+                    <Timer size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <Text style={styles.modalCountdownText}>{countdown.text}</Text>
+                  </View>
+                  <Badge label={countdown.badgeLabel} variant="white" size="sm" />
+                </View>
 
-              {/* Judul Tugas */}
-              <Text style={styles.modalTitle}>{selectedTask.title}</Text>
+                {/* Meta Tugas: Mata Kuliah & Tanggal Formal */}
+                <View style={styles.modalMetaRow}>
+                  {selectedTask.courseName && (
+                    <Badge
+                      label={selectedTask.courseName}
+                      variant={(selectedTask.courseColorKey ?? 'periwinkle') as 'periwinkle'}
+                      size="sm"
+                    />
+                  )}
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
+                    <Text style={styles.taskDueText}>
+                      {formatTaskDueDate(selectedTask.dueAt, selectedTask.dueHasTime)}
+                    </Text>
+                  </View>
+                </View>
 
-              {/* Meta Tugas: Mata Kuliah & Tenggat Waktu */}
-              <View style={styles.modalMetaRow}>
-                {selectedTask.courseName && (
-                  <Badge
-                    label={selectedTask.courseName}
-                    variant={(selectedTask.courseColorKey ?? 'periwinkle') as 'periwinkle'}
-                    size="sm"
-                  />
-                )}
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
-                  <Text style={styles.taskDueText}>
-                    {formatTaskDueDate(selectedTask.dueAt, selectedTask.dueHasTime)}
+                {/* Catatan / Notes */}
+                <View style={styles.modalNotesBox}>
+                  <Text style={styles.modalNotesLabel}>Catatan</Text>
+                  <Text style={styles.modalNotesText}>
+                    {selectedTask.notes && selectedTask.notes.trim().length > 0
+                      ? selectedTask.notes
+                      : 'Tidak ada catatan tambahan untuk tugas ini.'}
                   </Text>
                 </View>
-              </View>
 
-              {/* Catatan / Notes */}
-              <View style={styles.modalNotesBox}>
-                <Text style={styles.modalNotesLabel}>Catatan</Text>
-                <Text style={styles.modalNotesText}>
-                  {selectedTask.notes && selectedTask.notes.trim().length > 0
-                    ? selectedTask.notes
-                    : 'Tidak ada catatan tambahan untuk tugas ini.'}
-                </Text>
-              </View>
-
-              {/* Action Buttons Neo-Brutalist */}
-              <View style={styles.modalActionButtons}>
-                <Pressable
-                  style={styles.modalPrimaryBtn}
-                  onPress={() => handleToggleTask(selectedTask.id, true)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Tandai tugas ini selesai"
-                >
-                  <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
-                  <Text style={styles.modalPrimaryBtnText}>Tandai Selesai</Text>
-                </Pressable>
-
-                <View style={styles.modalSecondaryRow}>
+                {/* Action Buttons Neo-Brutalist */}
+                <View style={styles.modalActionButtons}>
                   <Pressable
-                    style={styles.modalSecondaryBtn}
-                    onPress={() => handlePostponeTask(selectedTask)}
+                    style={styles.modalPrimaryBtn}
+                    onPress={() => handleTriggerTaskDone(selectedTask)}
                     accessibilityRole="button"
-                    accessibilityLabel="Tunda tenggat satu hari"
+                    accessibilityLabel="Tandai tugas ini selesai"
                   >
-                    <RotateCcw size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                    <Text style={styles.modalSecondaryBtnText}>+1 Hari (Tunda)</Text>
+                    <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
+                    <Text style={styles.modalPrimaryBtnText}>Tandai Selesai</Text>
                   </Pressable>
 
-                  <Pressable
-                    style={styles.modalSecondaryBtn}
-                    onPress={() => {
-                      setSelectedTask(null);
-                      router.push('/(tabs)/tasks');
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel="Buka di layar tugas"
-                  >
-                    <Text style={styles.modalSecondaryBtnText}>Layar Tugas →</Text>
-                  </Pressable>
+                  <View style={styles.modalSecondaryRow}>
+                    <Pressable
+                      style={styles.modalSecondaryBtn}
+                      onPress={() => handlePostponeTask(selectedTask)}
+                      accessibilityRole="button"
+                      accessibilityLabel="Tunda tenggat satu hari"
+                    >
+                      <RotateCcw size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <Text style={styles.modalSecondaryBtnText}>+1 Hari (Tunda)</Text>
+                    </Pressable>
+
+                    <Pressable
+                      style={styles.modalSecondaryBtn}
+                      onPress={() => {
+                        setSelectedTask(null);
+                        router.push('/(tabs)/tasks');
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Buka di layar tugas"
+                    >
+                      <Text style={styles.modalSecondaryBtnText}>Layar Tugas →</Text>
+                    </Pressable>
+                  </View>
                 </View>
               </View>
-            </View>
-          )}
+            );
+          })()}
         </View>
       </Modal>
+
+      {/* 7. UndoSnackbar (Neo-Brutalist Bottom Snackbar dengan Progress Bar & Tombol Urungkan) */}
+      <UndoSnackbar
+        visible={undoSnackbarVisible}
+        message={undoMessage}
+        onUndo={handleUndoTask}
+        onDismiss={handleCommitPendingTask}
+        durationMs={4000}
+      />
     </SafeAreaView>
   );
 }
