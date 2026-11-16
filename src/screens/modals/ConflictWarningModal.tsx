@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { View, Text, Pressable, Animated, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Animated, StyleSheet, Modal } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { AlertTriangle, X, Clock, MapPin } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
@@ -7,7 +7,30 @@ import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { resolveConflict } from '../add/conflictGate.ts';
 import { styles } from './conflictWarning.styles.ts';
 
-export default function ConflictWarningModal() {
+export interface ConflictModalData {
+  courseName?: string;
+  existingTime?: string;
+  existingRoom?: string;
+  incomingName?: string;
+  incomingTime?: string;
+  incomingRoom?: string;
+  overlapMinutes?: string | number;
+  mode?: 'confirm' | 'info' | string;
+}
+
+export interface ConflictWarningModalProps {
+  visible?: boolean;
+  data?: ConflictModalData | null;
+  onClose?: () => void;
+  onDecision?: (saveAnyway: boolean) => void;
+}
+
+export default function ConflictWarningModal({
+  visible,
+  data,
+  onClose,
+  onDecision,
+}: ConflictWarningModalProps = {}) {
   const router = useRouter();
   const { capabilities } = useDeviceTier();
   const params = useLocalSearchParams<{
@@ -21,35 +44,40 @@ export default function ConflictWarningModal() {
     mode?: string;
   }>();
 
-  const isConfirmMode = params.mode === 'confirm';
+  const isScreenMode = visible === undefined;
+  const isConfirmMode = (data?.mode ?? params.mode) === 'confirm';
 
-  // Mode info (dari kalender): tanpa konteks pemanggil — label informatif saja
-  const courseName = params.courseName ?? 'Struktur Data & Algoritma';
-  const existingTime = params.existingTime ?? '10:00–11:40';
-  const existingRoom = params.existingRoom ?? 'Gedung C 2.04';
-  const incomingName = params.incomingName ?? 'Kelas Tambahan Logika Komputasi';
-  const incomingTime = params.incomingTime ?? '11:00–12:30';
-  const incomingRoom = params.incomingRoom ?? 'Gedung B 1.12';
-  const overlapMinutes = params.overlapMinutes ?? '40';
+  // Fallback data
+  const courseName = data?.courseName ?? params.courseName ?? 'Struktur Data & Algoritma';
+  const existingTime = data?.existingTime ?? params.existingTime ?? '10:00–11:40';
+  const existingRoom = data?.existingRoom ?? params.existingRoom ?? 'Gedung C 2.04';
+  const incomingName = data?.incomingName ?? params.incomingName ?? 'Kelas Tambahan Logika Komputasi';
+  const incomingTime = data?.incomingTime ?? params.incomingTime ?? '11:00–12:30';
+  const incomingRoom = data?.incomingRoom ?? params.incomingRoom ?? 'Gedung B 1.12';
+  const overlapMinutes = String(data?.overlapMinutes ?? params.overlapMinutes ?? '40');
 
   // Animasi slide-in & fade-in sesuai capabilities device tier
   const slideAnim = useRef(new Animated.Value(320)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: capabilities.sheetDuration.in,
-        useNativeDriver: true,
-      }),
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: capabilities.sheetDuration.in,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [capabilities.sheetDuration.in]);
+    if (isScreenMode || visible) {
+      slideAnim.setValue(320);
+      fadeAnim.setValue(0);
+      Animated.parallel([
+        Animated.timing(slideAnim, {
+          toValue: 0,
+          duration: capabilities.sheetDuration.in,
+          useNativeDriver: true,
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: capabilities.sheetDuration.in,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [visible, isScreenMode, capabilities.sheetDuration.in, slideAnim, fadeAnim]);
 
   const animateDismiss = (afterDismiss?: () => void) => {
     Animated.parallel([
@@ -64,7 +92,11 @@ export default function ConflictWarningModal() {
         useNativeDriver: true,
       }),
     ]).start(() => {
-      router.back();
+      if (isScreenMode) {
+        router.back();
+      } else {
+        onClose?.();
+      }
       afterDismiss?.();
     });
   };
@@ -75,14 +107,16 @@ export default function ConflictWarningModal() {
 
   // Mode confirm: keputusan dikirim balik ke form pemanggil
   const handleDecision = (saveAnyway: boolean) => {
-    if (isConfirmMode) {
+    if (onDecision) {
+      animateDismiss(() => onDecision(saveAnyway));
+    } else if (isConfirmMode) {
       animateDismiss(() => resolveConflict(saveAnyway));
     } else {
       animateDismiss();
     }
   };
 
-  return (
+  const content = (
     <View style={styles.overlay}>
       <Animated.View style={[styles.backdrop, { opacity: fadeAnim }]}>
         <Pressable
@@ -162,9 +196,10 @@ export default function ConflictWarningModal() {
             <View style={styles.incomingMetaRow}>
               <View style={styles.metaItem}>
                 <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.metaText}>
-                  {incomingTime} · {incomingRoom}
-                </Text>
+                <Text style={styles.metaText}>{incomingTime}</Text>
+                <Text style={styles.metaSeparator}>•</Text>
+                <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
+                <Text style={styles.metaText}>{incomingRoom}</Text>
               </View>
               <View style={styles.overlapBadge}>
                 <Text style={styles.overlapBadgeText}>
@@ -204,5 +239,21 @@ export default function ConflictWarningModal() {
         </View>
       </Animated.View>
     </View>
+  );
+
+  if (isScreenMode) {
+    return content;
+  }
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="none"
+      onRequestClose={handleDismiss}
+      statusBarTranslucent
+    >
+      {content}
+    </Modal>
   );
 }

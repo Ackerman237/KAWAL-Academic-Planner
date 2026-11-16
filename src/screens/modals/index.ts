@@ -1,1 +1,1 @@
-export { default } from './ConflictWarningModal.tsx';
+export { default, type ConflictModalData, type ConflictWarningModalProps } from './ConflictWarningModal.tsx';

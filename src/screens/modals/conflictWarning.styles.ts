@@ -4,11 +4,11 @@ import { THEME } from '../../theme/tokens.ts';
 export const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: THEME.overlay.ink(0.5),
     justifyContent: 'flex-end',
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
+    backgroundColor: THEME.overlay.ink(0.5),
   },
   sheetContainer: {
     backgroundColor: THEME.colors.paper,
@@ -176,6 +176,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 4,
   },
   overlapBadge: {
     paddingHorizontal: 8,

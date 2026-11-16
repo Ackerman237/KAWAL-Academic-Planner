@@ -624,6 +624,11 @@ export const styles = StyleSheet.create({
     textDecorationLine: 'line-through',
   },
 
+  conflictOverlapRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
   conflictBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -29,6 +29,7 @@ import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts'
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { overlaps } from '../../../domain/conflicts.ts';
 import { setConflictResolver } from '../conflictGate.ts';
+import ConflictWarningModal, { type ConflictModalData } from '../../modals/ConflictWarningModal.tsx';
 import { styles } from '../add.styles.ts';
 
 interface ScheduleFormViewProps {
@@ -62,6 +63,10 @@ export function ScheduleFormView({
   const [scheduleEndTime, setScheduleEndTime] = useState('09:40');
   const [scheduleRoom, setScheduleRoom] = useState('');
   const [scheduleInterval, setScheduleInterval] = useState<number>(1);
+
+  // In-Screen Modal Peringatan Bentrok
+  const [conflictModalVisible, setConflictModalVisible] = useState(false);
+  const [conflictModalData, setConflictModalData] = useState<ConflictModalData | null>(null);
 
   const activeCourse = availableCourses[scheduleCourseIndex] ?? availableCourses[0];
 
@@ -113,30 +118,21 @@ export function ScheduleFormView({
       return;
     }
 
-    // Jadwal bentrok: minta konfirmasi eksplisit lewat modal sebelum menyimpan
+    // Jadwal bentrok: minta konfirmasi eksplisit lewat modal in-screen sebelum menyimpan
     if (conflictSchedule && !forceSaveRef.current) {
       const overlapMinutes =
         Math.min(eMin, conflictSchedule.endMin) - Math.max(sMin, conflictSchedule.startMin);
-      setConflictResolver((saveAnyway) => {
-        if (saveAnyway) {
-          forceSaveRef.current = true;
-          handleSaveSchedule();
-          forceSaveRef.current = false;
-        }
+      setConflictModalData({
+        mode: 'confirm',
+        courseName: conflictSchedule.title,
+        existingTime: `${formatMinutesToTime(conflictSchedule.startMin)}–${formatMinutesToTime(conflictSchedule.endMin)}`,
+        existingRoom: conflictSchedule.room ?? 'Ruang belum ditentukan',
+        incomingName: activeCourse?.name ?? 'Jadwal baru',
+        incomingTime: `${formatMinutesToTime(sMin)}–${formatMinutesToTime(eMin)}`,
+        incomingRoom: scheduleRoom.trim() || activeCourse?.className || 'Ruang belum ditentukan',
+        overlapMinutes: String(overlapMinutes),
       });
-      router.push({
-        pathname: '/modals/conflict-warning',
-        params: {
-          mode: 'confirm',
-          courseName: conflictSchedule.title,
-          existingTime: `${formatMinutesToTime(conflictSchedule.startMin)}â€“${formatMinutesToTime(conflictSchedule.endMin)}`,
-          existingRoom: conflictSchedule.room ?? 'Ruang belum ditentukan',
-          incomingName: activeCourse?.name ?? 'Jadwal baru',
-          incomingTime: `${formatMinutesToTime(sMin)}â€“${formatMinutesToTime(eMin)}`,
-          incomingRoom: scheduleRoom.trim() || activeCourse?.className || 'Ruang belum ditentukan',
-          overlapMinutes: String(overlapMinutes),
-        },
-      });
+      setConflictModalVisible(true);
       return;
     }
 
@@ -384,6 +380,21 @@ export function ScheduleFormView({
           <Text style={styles.saveButtonText}>Simpan Jadwal</Text>
         </Pressable>
       </ScrollView>
+
+      {/* Modal Peringatan Bentrok In-Screen */}
+      <ConflictWarningModal
+        visible={conflictModalVisible}
+        data={conflictModalData}
+        onClose={() => setConflictModalVisible(false)}
+        onDecision={(saveAnyway) => {
+          setConflictModalVisible(false);
+          if (saveAnyway) {
+            forceSaveRef.current = true;
+            handleSaveSchedule();
+            forceSaveRef.current = false;
+          }
+        }}
+      />
     </SafeAreaView>
   );
 }

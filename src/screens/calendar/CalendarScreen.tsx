@@ -46,6 +46,7 @@ import {
 } from '../../data/repositories/tasksRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
+import ConflictWarningModal, { type ConflictModalData } from '../modals/ConflictWarningModal.tsx';
 import { calculateCountdown } from '../home/homeUtils.ts';
 import { styles } from './calendar.styles.ts';
 
@@ -76,6 +77,10 @@ export default function CalendarScreen() {
 
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
+
+  // State Modal Peringatan Bentrok In-Screen
+  const [conflictModalVisible, setConflictModalVisible] = useState(false);
+  const [conflictModalData, setConflictModalData] = useState<ConflictModalData | null>(null);
 
   // Timer real-time waktu sekarang: Minute-Edge Alignment (Hemat Baterai & CPU)
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
@@ -214,20 +219,19 @@ export default function CalendarScreen() {
     setRefreshKey((k) => k + 1);
   };
 
-  // Handler buka modal bentrok
+  // Handler buka modal bentrok (In-Screen Transparent Modal)
   const openConflictModal = (conflict: ConflictPair) => {
-    router.push({
-      pathname: '/modals/conflict-warning',
-      params: {
-        courseName: conflict.occA.courseName ?? conflict.occA.title,
-        existingTime: `${formatMinutesToTime(conflict.occA.startMin)}–${formatMinutesToTime(conflict.occA.endMin)}`,
-        existingRoom: conflict.occA.room ?? 'Gedung C 2.04',
-        incomingName: conflict.occB.courseName ?? conflict.occB.title,
-        incomingTime: `${formatMinutesToTime(conflict.occB.startMin)}–${formatMinutesToTime(conflict.occB.endMin)}`,
-        incomingRoom: conflict.occB.room ?? 'Gedung B 1.12',
-        overlapMinutes: conflict.overlapMinutes.toString(),
-      },
+    setConflictModalData({
+      courseName: conflict.occA.courseName ?? conflict.occA.title,
+      existingTime: `${formatMinutesToTime(conflict.occA.startMin)}–${formatMinutesToTime(conflict.occA.endMin)}`,
+      existingRoom: conflict.occA.room ?? 'Gedung C 2.04',
+      incomingName: conflict.occB.courseName ?? conflict.occB.title,
+      incomingTime: `${formatMinutesToTime(conflict.occB.startMin)}–${formatMinutesToTime(conflict.occB.endMin)}`,
+      incomingRoom: conflict.occB.room ?? 'Gedung B 1.12',
+      overlapMinutes: conflict.overlapMinutes.toString(),
+      mode: 'info',
     });
+    setConflictModalVisible(true);
   };
 
   // Handler navigasi minggu
@@ -701,21 +705,22 @@ export default function CalendarScreen() {
                             accessibilityLabel={`Jadwal bentrok ${occ.title}`}
                           >
                             <View style={styles.cardHeader}>
-                              <View style={styles.conflictBadgeRow}>
-                                <View style={styles.conflictBadge}>
-                                  <AlertTriangle size={12} color={THEME.colors.surface} strokeWidth={2.5} />
-                                  <Text style={styles.conflictBadgeText}>BENTROK</Text>
-                                </View>
-                                <View style={styles.overlapPill}>
-                                  <Text style={styles.overlapPillText}>
-                                    Tumpang tindih {viewData.conflicts.find((c) => c.occA.id === occ.id || c.occB.id === occ.id)?.overlapMinutes ?? 0} menit
-                                  </Text>
-                                </View>
+                              <View style={styles.conflictBadge}>
+                                <AlertTriangle size={12} color={THEME.colors.surface} strokeWidth={2.5} />
+                                <Text style={styles.conflictBadgeText}>BENTROK</Text>
                               </View>
                               <View style={styles.timeTag}>
                                 <Clock size={12} color={THEME.colors.coral} strokeWidth={2} />
                                 <Text style={styles.timeTagTextConflict}>
                                   {formatMinutesToTime(occ.startMin)} - {formatMinutesToTime(occ.endMin)}
+                                </Text>
+                              </View>
+                            </View>
+
+                            <View style={styles.conflictOverlapRow}>
+                              <View style={styles.overlapPill}>
+                                <Text style={styles.overlapPillText}>
+                                  Tumpang tindih {viewData.conflicts.find((c) => c.occA.id === occ.id || c.occB.id === occ.id)?.overlapMinutes ?? 0} menit
                                 </Text>
                               </View>
                             </View>
@@ -851,6 +856,13 @@ export default function CalendarScreen() {
           setSelectedTask(null);
         }}
         onTaskUpdated={() => setRefreshKey((k) => k + 1)}
+      />
+
+      {/* Modal Peringatan Bentrok In-Screen (Transparan di atas Kalender) */}
+      <ConflictWarningModal
+        visible={conflictModalVisible}
+        data={conflictModalData}
+        onClose={() => setConflictModalVisible(false)}
       />
     </SafeAreaView>
   );
