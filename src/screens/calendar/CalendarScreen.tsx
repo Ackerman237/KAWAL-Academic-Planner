@@ -383,6 +383,7 @@ export default function CalendarScreen() {
           <View style={styles.dayStripGrid}>
             {viewData.weekDays.map((day) => {
               const isSelected = day.isoDate === selectedDate;
+              const isToday = day.isoDate === localTodayStr(currentTime.getTime());
               return (
                 <Pressable
                   key={day.isoDate}
@@ -392,7 +393,11 @@ export default function CalendarScreen() {
                   accessibilityLabel={`${day.dayName}, tanggal ${day.dayNumber}${day.hasConflict ? ', ada jadwal bentrok' : day.dotCount > 0 ? `, ${day.dotCount} agenda` : ', tidak ada agenda'}`}
                   style={({ pressed }) => [
                     styles.dayStripCell,
-                    isSelected ? styles.dayStripCellSelected : styles.dayStripCellInactive,
+                    isSelected
+                      ? styles.dayStripCellSelected
+                      : isToday
+                        ? styles.dayStripCellToday
+                        : styles.dayStripCellInactive,
                     pressed && !isSelected && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                 >
@@ -400,6 +405,7 @@ export default function CalendarScreen() {
                     style={[
                       styles.dayNameText,
                       isSelected && styles.dayNameTextSelected,
+                      isToday && !isSelected && styles.dayNameTextToday,
                     ]}
                   >
                     {day.dayName}
@@ -408,6 +414,7 @@ export default function CalendarScreen() {
                     style={[
                       styles.dayNumberText,
                       isSelected && styles.dayNumberTextSelected,
+                      isToday && !isSelected && styles.dayNumberTextToday,
                     ]}
                   >
                     {day.dayNumber}

@@ -197,8 +197,18 @@ export const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 2,
   },
+  dayStripCellToday: {
+    backgroundColor: THEME.colors.surface,
+    borderColor: THEME.colors.coral,
+    borderWidth: 2,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
   dayStripCellSelected: {
-    backgroundColor: THEME.colors.primary,
+    backgroundColor: THEME.colors.coral,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
@@ -212,8 +222,13 @@ export const styles = StyleSheet.create({
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
-  dayNameTextSelected: {
+  dayNameTextToday: {
+    color: THEME.colors.coral,
     fontWeight: '700',
+  },
+  dayNameTextSelected: {
+    fontWeight: '800',
+    color: THEME.colors.surface,
   },
   dayNumberText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -222,8 +237,13 @@ export const styles = StyleSheet.create({
     color: THEME.colors.ink,
     marginVertical: 4,
   },
+  dayNumberTextToday: {
+    color: THEME.colors.coral,
+    fontWeight: '800',
+  },
   dayNumberTextSelected: {
     fontWeight: '800',
+    color: THEME.colors.surface,
   },
   dotRow: {
     flexDirection: 'row',
@@ -240,7 +260,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.ink,
   },
   dotSelected: {
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
   },
   dotConflict: {
     backgroundColor: THEME.colors.coral,

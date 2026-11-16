@@ -8,6 +8,7 @@ import {
   Platform,
   Modal,
   Keyboard,
+  AppState,
   Animated,
   TouchableWithoutFeedback,
   TextInput,
@@ -171,14 +172,6 @@ export default function HomeScreen() {
 
   const [refreshKey, setRefreshKey] = useState<number>(0);
 
-  // Interval real-time countdown setiap 1 detik
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNowTime(Date.now());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
   // Animasi Halus Buka / Tutup Kolom Pencarian
   const openSearch = () => {
     setIsSearchOpen(true);
@@ -294,6 +287,73 @@ export default function HomeScreen() {
   const visibleNearestTasks = useMemo(() => {
     return nearestTasks.filter((t) => !optimisticallyHiddenIds.includes(t.id));
   }, [nearestTasks, optimisticallyHiddenIds]);
+
+  // Tick per detik hanya saat ada tugas dengan sisa < 30 menit — satu-satunya
+  // tampilan countdown yang berbasis detik (calculateCountdown). Selebihnya
+  // granularitasnya menit, jadi tick per menit cukup. Hemat CPU & baterai.
+  const hasUrgentCountdown = useMemo(
+    () =>
+      visibleNearestTasks.some((t) => {
+        const diff = t.dueAt - nowTime;
+        return diff > 0 && diff <= 30 * 60_000;
+      }),
+    [visibleNearestTasks, nowTime]
+  );
+
+  // Timer hitungan mundur adaptif: bangun tepat di pergantian menit (pola yang
+  // sama dengan CalendarScreen), tick per detik hanya saat countdown mendesak,
+  // dan berhenti total saat aplikasi di background agar tidak memboros CPU.
+  useEffect(() => {
+    let minuteTimeout: NodeJS.Timeout | null = null;
+    let minuteInterval: NodeJS.Timeout | null = null;
+    let secondInterval: NodeJS.Timeout | null = null;
+
+    const clearTimers = () => {
+      if (minuteTimeout) {
+        clearTimeout(minuteTimeout);
+        minuteTimeout = null;
+      }
+      if (minuteInterval) {
+        clearInterval(minuteInterval);
+        minuteInterval = null;
+      }
+      if (secondInterval) {
+        clearInterval(secondInterval);
+        secondInterval = null;
+      }
+    };
+
+    const startTimers = () => {
+      clearTimers();
+      if (hasUrgentCountdown) {
+        secondInterval = setInterval(() => setNowTime(Date.now()), 1000);
+      } else {
+        // Hitung milidetik menuju detik ke-00 menit berikutnya (+50ms padding rollover OS)
+        const msToNextMinute = 60_000 - (Date.now() % 60_000) + 50;
+        minuteTimeout = setTimeout(() => {
+          setNowTime(Date.now());
+          minuteInterval = setInterval(() => setNowTime(Date.now()), 60_000);
+        }, msToNextMinute);
+      }
+    };
+
+    startTimers();
+
+    // Sinkronkan seketika saat aplikasi kembali aktif; berhenti saat background
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'active') {
+        setNowTime(Date.now());
+        startTimers();
+      } else {
+        clearTimers();
+      }
+    });
+
+    return () => {
+      clearTimers();
+      subscription.remove();
+    };
+  }, [hasUrgentCountdown]);
 
   // Eksekusi commit database saat waktu Undo habis (4 detik)
   const handleCommitPendingBatch = useCallback(() => {
