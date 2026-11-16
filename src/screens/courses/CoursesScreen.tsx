@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -92,7 +92,7 @@ export default function CoursesScreen() {
     setSelectedCourseIds(initialId ? [initialId] : []);
     Animated.timing(selectionAnim, {
       toValue: 1,
-      duration: 180,
+      duration: 220,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -101,7 +101,7 @@ export default function CoursesScreen() {
   const exitSelectionMode = () => {
     Animated.timing(selectionAnim, {
       toValue: 0,
-      duration: 150,
+      duration: 180,
       easing: Easing.in(Easing.cubic),
       useNativeDriver: true,
     }).start(() => {
@@ -245,12 +245,20 @@ export default function CoursesScreen() {
 
   const cardScale = selectionAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [1, 0.96],
+    outputRange: [1, 0.92],
+  });
+  const cardTranslateX = selectionAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 22],
   });
   const checkboxOpacity = selectionAnim;
+  const checkboxScale = selectionAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.5, 1],
+  });
   const checkboxTranslateX = selectionAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [-8, 0],
+    outputRange: [-12, 0],
   });
 
   const renderCourseCard = (item: EnrichedCourseItem) => {
@@ -268,7 +276,10 @@ export default function CoursesScreen() {
               styles.courseCheckboxCol,
               {
                 opacity: checkboxOpacity,
-                transform: [{ translateX: checkboxTranslateX }],
+                transform: [
+                  { scale: checkboxScale },
+                  { translateX: checkboxTranslateX },
+                ],
               },
             ]}
           >
@@ -283,7 +294,12 @@ export default function CoursesScreen() {
         <Animated.View
           style={[
             { flex: 1 },
-            { transform: [{ scale: cardScale }] },
+            {
+              transform: [
+                { scale: cardScale },
+                { translateX: cardTranslateX },
+              ],
+            },
           ]}
         >
           <Pressable

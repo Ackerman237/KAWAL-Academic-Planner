@@ -250,7 +250,7 @@ export default function CourseDetailScreen() {
 
   const courseColor =
     THEME.colors.course[
-      (course.colorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
+    (course.colorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
     ] ?? THEME.colors.periwinkle;
 
   const activeTasks = tasks.filter((t) => t.status !== 'DONE');

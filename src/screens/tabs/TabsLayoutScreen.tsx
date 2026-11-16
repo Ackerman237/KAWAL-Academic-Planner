@@ -113,7 +113,7 @@ export default function TabsLayoutScreen() {
 
   const handleSelectAction = (action: 'task' | 'schedule' | 'exam' | 'personal') => {
     closeMenu();
-    router.push('/(tabs)/add');
+    router.push({ pathname: '/(tabs)/add', params: { type: action } });
   };
 
   // Interpolasi transformasi Popover Card serempak dengan tombol (Native Driver)
@@ -175,7 +175,8 @@ export default function TabsLayoutScreen() {
           name="add"
           options={{
             title: '',
-            tabBarButton: () => <View style={{ flex: 1 }} pointerEvents="none" />,
+            tabBarStyle: { display: 'none' },
+            tabBarButton: () => null,
           }}
         />
         <Tabs.Screen

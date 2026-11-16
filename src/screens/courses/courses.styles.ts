@@ -1,4 +1,4 @@
-﻿import { StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
@@ -92,14 +92,18 @@ export const styles = StyleSheet.create({
     color: THEME.colors.ink,
   },
   courseItemRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    position: 'relative',
+    justifyContent: 'center',
   },
   courseCheckboxCol: {
-    width: 32,
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 28,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 6,
+    zIndex: 2,
   },
   iconButton: {
     width: 40,
