@@ -39,8 +39,6 @@ import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import {
   toggleTaskDoneInDb,
-  updateTaskDueAtInDb,
-  updateTaskNotesInDb,
 } from '../../data/repositories/tasksRepo.ts';
 import { searchAcademicEntities } from '../../data/repositories/searchRepo.ts';
 import {
@@ -65,6 +63,7 @@ import { UndoSnackbar } from './components/UndoSnackbar.tsx';
 import { CustomToast } from './components/CustomToast.tsx';
 import { calculateCountdown } from './homeUtils.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
+import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 
 const WEEKDAY_NAMES_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
@@ -134,10 +133,7 @@ export default function HomeScreen() {
   });
 
   // State Task Detail Modal
-  const [selectedTask, setSelectedTask] = useState<HomeTaskItem | null>(null);
-  const [modalFeedbackMessage, setModalFeedbackMessage] = useState<string | null>(null);
-  const [isEditingNotes, setIsEditingNotes] = useState<boolean>(false);
-  const [editedNotes, setEditedNotes] = useState<string>('');
+  const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
 
   // State & Animasi Transisi Halus Search Bar
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -168,10 +164,10 @@ export default function HomeScreen() {
 
   // State Batching Multi-Centang Tugas & Undo
   const [optimisticallyHiddenIds, setOptimisticallyHiddenIds] = useState<string[]>([]);
-  const [pendingBatch, setPendingBatch] = useState<HomeTaskItem[]>([]);
+  const [pendingBatch, setPendingBatch] = useState<TaskDetailModalTask[]>([]);
   const [undoSnackbarVisible, setUndoSnackbarVisible] = useState<boolean>(false);
   const pendingTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const pendingBatchRef = useRef<HomeTaskItem[]>([]);
+  const pendingBatchRef = useRef<TaskDetailModalTask[]>([]);
 
   const [refreshKey, setRefreshKey] = useState<number>(0);
 
@@ -305,7 +301,7 @@ export default function HomeScreen() {
   }, [flushPendingBatch]);
 
   // Trigger penyelesaian tugas dengan Batching Multi-Centang
-  const handleTriggerTaskDone = (task: HomeTaskItem) => {
+  const handleTriggerTaskDone = (task: TaskDetailModalTask) => {
     // Jika modal detail sedang membuka tugas ini, tutup modal
     if (selectedTask?.id === task.id) {
       setSelectedTask(null);
@@ -343,37 +339,6 @@ export default function HomeScreen() {
       count > 1 ? `${count} tugas berhasil dipulihkan` : 'Penyelesaian tugas dibatalkan',
       'mint'
     );
-  };
-
-  // Stepper Penyesuaian Tenggat Fleksibel: +1 Hari atau -1 Hari (Kartu Tetap Terbuka!)
-  const handleAdjustTaskDue = (task: HomeTaskItem, deltaDays: number) => {
-    const newDue = task.dueAt + deltaDays * 86_400_000;
-    updateTaskDueAtInDb(task.id, newDue);
-
-    // Update state selectedTask secara langsung agar UI dan countdown di dalam modal ter-update seketika
-    setSelectedTask((prev) => (prev ? { ...prev, dueAt: newDue } : null));
-    setRefreshKey((k) => k + 1);
-
-    // Tampilkan notifikasi feedback langsung di dalam kartu modal (bukan di bawah aplikasi)
-    setModalFeedbackMessage(
-      deltaDays > 0 ? 'Tenggat diperpanjang +1 Hari' : 'Tenggat dimajukan -1 Hari'
-    );
-    setTimeout(() => {
-      setModalFeedbackMessage(null);
-    }, 2200);
-  };
-
-  // Simpan Catatan Tugas yang Diedit Langsung di Modal
-  const handleSaveNotes = () => {
-    if (!selectedTask) return;
-    updateTaskNotesInDb(selectedTask.id, editedNotes);
-    setSelectedTask((prev) => (prev ? { ...prev, notes: editedNotes } : null));
-    setIsEditingNotes(false);
-    setRefreshKey((k) => k + 1);
-    setModalFeedbackMessage('Catatan diperbarui');
-    setTimeout(() => {
-      setModalFeedbackMessage(null);
-    }, 2200);
   };
 
   // Label dinamis jadwal: "Hari ini" atau tanggal yang dipilih
@@ -1030,233 +995,13 @@ export default function HomeScreen() {
       </ScrollView>
 
       {/* 6. Task Detail Modal (Popup Kartu Besar dengan Stepper +/-, Countdown, & Backdrop Dismiss) */}
-      <Modal
+      <TaskDetailModal
+        task={selectedTask}
         visible={selectedTask !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
-          setSelectedTask(null);
-          setIsEditingNotes(false);
-        }}
-      >
-        {/* Ketuk di luar kartu (backdrop) langsung menutup modal! */}
-        <TouchableWithoutFeedback
-          onPress={() => {
-            setSelectedTask(null);
-            setIsEditingNotes(false);
-          }}
-        >
-          <View style={styles.modalOverlay}>
-            <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-              <View style={styles.modalContent}>
-                {selectedTask && (() => {
-                  const countdown = calculateCountdown(selectedTask.dueAt, nowTime);
-                  return (
-                    <>
-                      {/* Header Modal: Tipe & Prioritas & Tombol Tutup */}
-                      <View style={styles.modalHeader}>
-                        <View style={styles.modalHeaderBadges}>
-                          <Badge
-                            label={selectedTask.type}
-                            variant={
-                              selectedTask.type === 'ASSIGNMENT'
-                                ? 'mint'
-                                : selectedTask.type === 'REPORT'
-                                  ? 'yellow'
-                                  : selectedTask.type === 'QUIZ'
-                                    ? 'coral'
-                                    : 'periwinkle'
-                            }
-                            size="sm"
-                          />
-                          {selectedTask.priority === 2 && (
-                            <Badge label="PRIORITAS TINGGI" variant="coral" size="sm" />
-                          )}
-                        </View>
-                        <Pressable
-                          style={styles.modalCloseBtn}
-                          onPress={() => {
-                            setSelectedTask(null);
-                            setIsEditingNotes(false);
-                          }}
-                          hitSlop={8}
-                          accessibilityRole="button"
-                          accessibilityLabel="Tutup dialog"
-                        >
-                          <X size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                        </Pressable>
-                      </View>
-
-                      {/* Judul Tugas */}
-                      <Text style={styles.modalTitle}>{selectedTask.title}</Text>
-
-                      {/* Notifikasi Feedback Perubahan Tenggat Langsung di Dalam Kartu */}
-                      {modalFeedbackMessage && (
-                        <View style={styles.modalFeedbackPill}>
-                          <Check size={12} color={THEME.colors.ink} strokeWidth={3} />
-                          <Text style={styles.modalFeedbackText}>{modalFeedbackMessage}</Text>
-                        </View>
-                      )}
-
-                      {/* Live Countdown Box Adaptif */}
-                      <View
-                        style={[
-                          styles.modalCountdownBox,
-                          {
-                            backgroundColor:
-                              countdown.colorKey === 'coral'
-                                ? THEME.colors.coral
-                                : countdown.colorKey === 'yellow'
-                                  ? THEME.colors.primary
-                                  : THEME.colors.mint,
-                          },
-                        ]}
-                      >
-                        <View style={styles.modalCountdownLeft}>
-                          <Timer size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                          <Text style={styles.modalCountdownText}>{countdown.text}</Text>
-                        </View>
-                        <Badge label={countdown.badgeLabel} variant="white" size="sm" />
-                      </View>
-
-                      {/* Meta Tugas: Mata Kuliah & Tanggal Formal */}
-                      <View style={styles.modalMetaRow}>
-                        {selectedTask.courseName && (
-                          <Badge
-                            label={selectedTask.courseName}
-                            variant={(selectedTask.courseColorKey ?? 'periwinkle') as 'periwinkle'}
-                            size="sm"
-                          />
-                        )}
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                          <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
-                          <Text style={styles.taskDueText}>
-                            {formatTaskDueDate(selectedTask.dueAt, selectedTask.dueHasTime)}
-                          </Text>
-                        </View>
-                      </View>
-
-                      {/* Catatan / Notes dengan Fitur Edit Langsung */}
-                      <View style={styles.modalNotesBox}>
-                        <View style={styles.modalNotesHeader}>
-                          <Text style={styles.modalNotesLabel} selectable={false}>
-                            Catatan
-                          </Text>
-                          {!isEditingNotes && (
-                            <Pressable
-                              style={styles.modalNotesEditBtn}
-                              onPress={() => {
-                                setEditedNotes(selectedTask.notes ?? '');
-                                setIsEditingNotes(true);
-                              }}
-                              hitSlop={6}
-                              accessibilityRole="button"
-                              accessibilityLabel="Ubah catatan tugas"
-                            >
-                              <Text style={styles.modalNotesEditText}>Ubah</Text>
-                            </Pressable>
-                          )}
-                        </View>
-
-                        {isEditingNotes ? (
-                          <View>
-                            <TextInput
-                              style={styles.modalNotesInput}
-                              value={editedNotes}
-                              onChangeText={setEditedNotes}
-                              placeholder="Tulis catatan tugas..."
-                              placeholderTextColor="rgba(23, 23, 23, 0.4)"
-                              multiline
-                              autoFocus
-                              autoComplete="off"
-                              importantForAutofill="no"
-                              textContentType="none"
-                            />
-                            <View style={styles.modalNotesActionRow}>
-                              <Pressable
-                                style={styles.modalNotesCancelBtn}
-                                onPress={() => setIsEditingNotes(false)}
-                                accessibilityRole="button"
-                                accessibilityLabel="Batal ubah catatan"
-                              >
-                                <Text style={styles.modalNotesBtnText}>Batal</Text>
-                              </Pressable>
-                              <Pressable
-                                style={styles.modalNotesSaveBtn}
-                                onPress={handleSaveNotes}
-                                accessibilityRole="button"
-                                accessibilityLabel="Simpan catatan tugas"
-                              >
-                                <Text style={styles.modalNotesBtnText}>Simpan</Text>
-                              </Pressable>
-                            </View>
-                          </View>
-                        ) : (
-                          <Text style={styles.modalNotesText} selectable={false}>
-                            {selectedTask.notes && selectedTask.notes.trim().length > 0
-                              ? selectedTask.notes
-                              : 'Tidak ada catatan tambahan untuk tugas ini.'}
-                          </Text>
-                        )}
-                      </View>
-
-                      {/* Action Buttons Neo-Brutalist */}
-                      <View style={styles.modalActionButtons}>
-                        {/* Tombol Utama: Tandai Selesai */}
-                        <Pressable
-                          style={styles.modalPrimaryBtn}
-                          onPress={() => handleTriggerTaskDone(selectedTask)}
-                          accessibilityRole="button"
-                          accessibilityLabel="Tandai tugas ini selesai"
-                        >
-                          <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
-                          <Text style={styles.modalPrimaryBtnText}>Tandai Selesai</Text>
-                        </Pressable>
-
-                        {/* Stepper Penyesuaian Tenggat: Tombol -1 Hari dan +1 Hari */}
-                        <View style={styles.modalStepperRow}>
-                          <Pressable
-                            style={styles.modalStepperBtn}
-                            onPress={() => handleAdjustTaskDue(selectedTask, -1)}
-                            accessibilityRole="button"
-                            accessibilityLabel="Kurangi tenggat satu hari"
-                          >
-                            <Minus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
-                            <Text style={styles.modalStepperBtnText}>-1 Hari</Text>
-                          </Pressable>
-
-                          <Pressable
-                            style={styles.modalStepperBtn}
-                            onPress={() => handleAdjustTaskDue(selectedTask, 1)}
-                            accessibilityRole="button"
-                            accessibilityLabel="Tambah tenggat satu hari"
-                          >
-                            <Plus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
-                            <Text style={styles.modalStepperBtnText}>+1 Hari (Tunda)</Text>
-                          </Pressable>
-                        </View>
-
-                        {/* Pintasan ke Layar Tugas */}
-                        <Pressable
-                          style={styles.modalSecondaryBtn}
-                          onPress={() => {
-                            setSelectedTask(null);
-                            router.push('/(tabs)/tasks');
-                          }}
-                          accessibilityRole="button"
-                          accessibilityLabel="Buka di layar tugas"
-                        >
-                          <Text style={styles.modalSecondaryBtnText}>Buka Layar Tugas →</Text>
-                        </Pressable>
-                      </View>
-                    </>
-                  );
-                })()}
-              </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
+        onClose={() => setSelectedTask(null)}
+        onToggleDone={(t) => handleTriggerTaskDone(t)}
+        onTaskUpdated={() => setRefreshKey((k) => k + 1)}
+      />
 
       {/* 7. UndoSnackbar Ramping Mengambang di Bawah Aplikasi (Mendukung Batching Multi-Centang) */}
       <UndoSnackbar

@@ -25,6 +25,7 @@ import {
   ChevronUp,
   ExternalLink,
   BookOpen,
+  Timer,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
@@ -40,12 +41,14 @@ import {
   type CalendarOccurrence,
   type ConflictPair,
 } from '../../data/repositories/calendarRepo.ts';
-import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
+import { getCoursesFromDb, createCourseMap } from '../../data/repositories/coursesRepo.ts';
 import {
   getTasksFromDb,
   toggleTaskDoneInDb,
 } from '../../data/repositories/tasksRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
+import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
+import { calculateCountdown } from '../home/homeUtils.ts';
 import { styles } from './calendar.styles.ts';
 
 const TIMELINE_HOURS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
@@ -73,6 +76,9 @@ export default function CalendarScreen() {
   // State Modal Notifikasi & Alarm
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
 
+  // State Task Detail Modal
+  const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
+
   // State Card Accordion Expand
   const [expandedOccId, setExpandedOccId] = useState<string | null>(null);
 
@@ -98,22 +104,26 @@ export default function CalendarScreen() {
     }, [])
   );
 
+  // Map courses untuk badge mata kuliah pada tugas
+  const courses = useMemo(() => getCoursesFromDb(), [refreshKey]);
+  const courseMap = useMemo(() => createCourseMap(courses), [courses]);
+
   // Query events & view data
   const calendarFilterKind: EventKind | 'ALL' = filterKind === 'TASK' ? 'ALL' : filterKind;
   const viewData = useMemo(() => {
     return buildCalendarViewData({
       allEvents: getEventsFromDb(),
       allExceptions: getExceptionsFromDb(),
-      allCourses: getCoursesFromDb(),
+      allCourses: courses,
       selectedDate,
       filterKind: calendarFilterKind,
     });
-  }, [selectedDate, calendarFilterKind, refreshKey]);
+  }, [courses, selectedDate, calendarFilterKind]);
 
   // Query tasks untuk hari yang dipilih
   const tasks = useMemo(() => getTasksFromDb(), [refreshKey]);
   const tasksByHour = useMemo(() => {
-    const map = new Map<number, Task[]>();
+    const map = new Map<number, TaskDetailModalTask[]>();
     for (const h of TIMELINE_HOURS) {
       map.set(h, []);
     }
@@ -130,15 +140,21 @@ export default function CalendarScreen() {
     for (const t of dayTasks) {
       const d = new Date(t.dueAt!);
       const h = d.getHours();
+      const course = t.courseId ? courseMap.get(t.courseId) : undefined;
+      const enriched: TaskDetailModalTask = {
+        ...t,
+        courseName: course?.name,
+        courseColorKey: course?.colorKey,
+      };
       const list = map.get(h) ?? map.get(23);
       if (list) {
-        list.push(t);
+        list.push(enriched);
       } else {
-        map.set(h, [t]);
+        map.set(h, [enriched]);
       }
     }
     return map;
-  }, [tasks, selectedDate, filterKind]);
+  }, [tasks, selectedDate, filterKind, courseMap]);
 
   // Hitung jumlah agenda & tugas per kategori untuk filter chip
   const filterCounts = useMemo(() => {
@@ -502,6 +518,7 @@ export default function CalendarScreen() {
                   {/* Tugas Bertenggat di Jam Ini */}
                   {tasksInHour.map((task) => {
                     const isDone = task.status === 'DONE';
+                    const countdown = calculateCountdown(task.dueAt, currentTime.getTime());
                     const taskDueTime = task.dueAt
                       ? new Date(task.dueAt).toLocaleTimeString('id-ID', {
                           hour: '2-digit',
@@ -510,36 +527,66 @@ export default function CalendarScreen() {
                       : 'Hari ini';
 
                     return (
-                      <View
+                      <Pressable
                         key={`task-${task.id}`}
-                        style={[
+                        style={({ pressed }) => [
                           styles.timelineTaskCard,
                           isDone && styles.timelineTaskDone,
+                          pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                         ]}
+                        onPress={() => setSelectedTask(task)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Tugas ${task.title}, ketuk untuk melihat detail`}
                       >
                         <View style={styles.timelineTaskTopRow}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                            <Checkbox
-                              checked={isDone}
-                              onToggle={() => handleToggleTask(task)}
-                              accessibilityLabel={`Tandai tugas ${task.title} selesai`}
-                            />
-                            <Text
-                              numberOfLines={1}
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', flex: 1 }}>
+                            {task.courseName && (
+                              <Badge
+                                label={task.courseName}
+                                variant={(task.courseColorKey ?? 'periwinkle') as any}
+                                size="sm"
+                              />
+                            )}
+                            <View
                               style={[
-                                styles.timelineTaskTitle,
-                                isDone && styles.timelineTaskTitleDone,
+                                styles.timelineTaskDueTag,
+                                {
+                                  backgroundColor:
+                                    countdown.colorKey === 'coral'
+                                      ? THEME.colors.coral
+                                      : countdown.colorKey === 'yellow'
+                                        ? THEME.colors.primary
+                                        : THEME.colors.surface,
+                                },
                               ]}
                             >
-                              {task.title}
-                            </Text>
+                              <Timer size={11} color={THEME.colors.ink} strokeWidth={2.5} />
+                              <Text style={styles.timelineTaskDueText}>{countdown.text}</Text>
+                            </View>
                           </View>
-                          <View style={styles.timelineTaskDueTag}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                             <Clock size={11} color={THEME.colors.ink} strokeWidth={2} />
                             <Text style={styles.timelineTaskDueText}>{taskDueTime}</Text>
                           </View>
                         </View>
-                      </View>
+
+                        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+                          <Checkbox
+                            checked={isDone}
+                            onToggle={() => handleToggleTask(task)}
+                            accessibilityLabel={`Tandai tugas ${task.title} selesai`}
+                          />
+                          <Text
+                            numberOfLines={2}
+                            style={[
+                              styles.timelineTaskTitle,
+                              isDone && styles.timelineTaskTitleDone,
+                            ]}
+                          >
+                            {task.title}
+                          </Text>
+                        </View>
+                      </Pressable>
                     );
                   })}
 
@@ -762,6 +809,18 @@ export default function CalendarScreen() {
       <NotificationSettingsModal
         visible={isNotifModalOpen}
         onClose={() => setIsNotifModalOpen(false)}
+      />
+
+      {/* Modal Detail Tugas */}
+      <TaskDetailModal
+        task={selectedTask}
+        visible={selectedTask !== null}
+        onClose={() => setSelectedTask(null)}
+        onToggleDone={(t) => {
+          handleToggleTask(t);
+          setSelectedTask(null);
+        }}
+        onTaskUpdated={() => setRefreshKey((k) => k + 1)}
       />
     </SafeAreaView>
   );
