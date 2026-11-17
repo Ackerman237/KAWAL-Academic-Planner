@@ -4,6 +4,7 @@ import {
   Text,
   ScrollView,
   Pressable,
+  Alert,
   Modal,
   TextInput,
   TouchableWithoutFeedback,
@@ -182,7 +183,12 @@ export default function CourseDetailScreen() {
     if (!selectedTask) return;
     const currentDue = selectedTask.dueAt ? new Date(selectedTask.dueAt).getTime() : Date.now();
     const newDue = currentDue + daysDelta * 24 * 60 * 60 * 1000;
-    updateTaskDueAtInDb(selectedTask.id, newDue);
+    try {
+      updateTaskDueAtInDb(selectedTask.id, newDue);
+    } catch (err: any) {
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat memperbarui tenggat tugas.');
+      return;
+    }
 
     const updated = { ...selectedTask, dueAt: newDue };
     setSelectedTask(updated);
@@ -193,7 +199,12 @@ export default function CourseDetailScreen() {
 
   const handleSaveNotes = () => {
     if (!selectedTask) return;
-    updateTaskNotesInDb(selectedTask.id, editedNotes.trim());
+    try {
+      updateTaskNotesInDb(selectedTask.id, editedNotes.trim());
+    } catch (err: any) {
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat memperbarui catatan.');
+      return;
+    }
     const updated = { ...selectedTask, notes: editedNotes.trim() };
     setSelectedTask(updated);
     setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updated : t)));
@@ -204,7 +215,12 @@ export default function CourseDetailScreen() {
   const handleToggleTaskDoneFromModal = () => {
     if (!selectedTask) return;
     const isNowDone = selectedTask.status !== 'DONE';
-    toggleTaskDoneInDb(selectedTask.id, isNowDone);
+    try {
+      toggleTaskDoneInDb(selectedTask.id, isNowDone);
+    } catch (err: any) {
+      Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
+      return;
+    }
     const updated = {
       ...selectedTask,
       status: (isNowDone ? 'DONE' : 'TODO') as 'DONE' | 'TODO',
@@ -216,19 +232,25 @@ export default function CourseDetailScreen() {
   };
 
   const toggleTask = (taskId: string) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (!task) return;
+    const isNowDone = task.status !== 'DONE';
+    try {
+      toggleTaskDoneInDb(taskId, isNowDone);
+    } catch (err: any) {
+      Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
+      return;
+    }
     setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id === taskId) {
-          const isNowDone = t.status !== 'DONE';
-          toggleTaskDoneInDb(taskId, isNowDone);
-          return {
-            ...t,
-            status: isNowDone ? 'DONE' : 'TODO',
-            completedAt: isNowDone ? Date.now() : undefined,
-          };
-        }
-        return t;
-      })
+      prev.map((t) =>
+        t.id === taskId
+          ? {
+              ...t,
+              status: isNowDone ? 'DONE' : 'TODO',
+              completedAt: isNowDone ? Date.now() : undefined,
+            }
+          : t
+      )
     );
   };
 

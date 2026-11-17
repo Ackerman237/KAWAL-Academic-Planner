@@ -3,3 +3,7 @@ export * from './Button.tsx';
 export * from './Badge.tsx';
 export * from './Checkbox.tsx';
 export * from './Input.tsx';
+export * from './KawalConfirmModal.tsx';
+export * from './KawalCourseDropdownModal.tsx';
+export * from './KawalDatePickerModal.tsx';
+export * from './KawalTimePickerModal.tsx';

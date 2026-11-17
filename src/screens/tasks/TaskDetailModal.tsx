@@ -4,6 +4,7 @@ import {
   Text,
   Modal,
   Pressable,
+  Alert,
   TextInput,
   TouchableWithoutFeedback,
 } from 'react-native';
@@ -66,19 +67,28 @@ export function TaskDetailModal({
     return () => clearInterval(interval);
   }, [visible]);
 
-  if (!visible || !currentTask) {
+  // Derived render-pass: prop task sudah berubah, tapi state currentTask baru
+  // tersinkron setelah commit (useEffect) — tanpa ini modal telat satu render pass.
+  const activeTask = task && currentTask?.id === task.id ? currentTask : task;
+
+  if (!visible || !activeTask) {
     return null;
   }
 
-  const isDone = currentTask.status === 'DONE';
-  const countdown = calculateCountdown(currentTask.dueAt, nowTime);
+  const isDone = activeTask.status === 'DONE';
+  const countdown = calculateCountdown(activeTask.dueAt, nowTime);
 
   // Stepper Penyesuaian Tenggat Fleksibel: +1 Hari atau -1 Hari
   const handleAdjustDue = (deltaDays: number) => {
-    const newDue = currentTask.dueAt + deltaDays * 86_400_000;
-    updateTaskDueAtInDb(currentTask.id, newDue);
+    const newDue = activeTask.dueAt + deltaDays * 86_400_000;
+    try {
+      updateTaskDueAtInDb(activeTask.id, newDue);
+    } catch (err: any) {
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat memperbarui tenggat tugas.');
+      return;
+    }
 
-    const updated: TaskDetailModalTask = { ...currentTask, dueAt: newDue };
+    const updated: TaskDetailModalTask = { ...activeTask, dueAt: newDue };
     setCurrentTask(updated);
     onTaskUpdated?.(updated);
 
@@ -92,8 +102,13 @@ export function TaskDetailModal({
 
   // Simpan Catatan Tugas
   const handleSaveNotes = () => {
-    updateTaskNotesInDb(currentTask.id, editedNotes);
-    const updated: TaskDetailModalTask = { ...currentTask, notes: editedNotes };
+    try {
+      updateTaskNotesInDb(activeTask.id, editedNotes);
+    } catch (err: any) {
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat memperbarui catatan.');
+      return;
+    }
+    const updated: TaskDetailModalTask = { ...activeTask, notes: editedNotes };
     setCurrentTask(updated);
     setIsEditingNotes(false);
     onTaskUpdated?.(updated);
@@ -106,7 +121,7 @@ export function TaskDetailModal({
 
   // Toggle Selesai / Buka Kembali
   const handleToggle = () => {
-    onToggleDone?.(currentTask);
+    onToggleDone?.(activeTask);
     onClose();
   };
 
@@ -119,6 +134,7 @@ export function TaskDetailModal({
         setIsEditingNotes(false);
         onClose();
       }}
+      statusBarTranslucent
     >
       <TouchableWithoutFeedback
         onPress={() => {
@@ -133,19 +149,19 @@ export function TaskDetailModal({
               <View style={styles.modalHeader}>
                 <View style={styles.modalHeaderBadges}>
                   <Badge
-                    label={currentTask.type ?? 'TUGAS'}
+                    label={activeTask.type ?? 'TUGAS'}
                     variant={
-                      currentTask.type === 'ASSIGNMENT'
+                      activeTask.type === 'ASSIGNMENT'
                         ? 'mint'
-                        : currentTask.type === 'REPORT'
+                        : activeTask.type === 'REPORT'
                           ? 'yellow'
-                          : currentTask.type === 'QUIZ'
+                          : activeTask.type === 'QUIZ'
                             ? 'coral'
                             : 'periwinkle'
                     }
                     size="sm"
                   />
-                  {currentTask.priority === 2 && (
+                  {activeTask.priority === 2 && (
                     <Badge label="PRIORITAS TINGGI" variant="coral" size="sm" />
                   )}
                 </View>
@@ -164,7 +180,7 @@ export function TaskDetailModal({
               </View>
 
               {/* Judul Tugas */}
-              <Text style={styles.modalTitle}>{currentTask.title}</Text>
+              <Text style={styles.modalTitle}>{activeTask.title}</Text>
 
               {/* Notifikasi Feedback Perubahan Tenggat/Catatan Langsung di Dalam Kartu */}
               {modalFeedbackMessage && (
@@ -197,24 +213,24 @@ export function TaskDetailModal({
 
               {/* Meta Tugas: Mata Kuliah & Tanggal Formal */}
               <View style={styles.modalMetaRow}>
-                {currentTask.courseName && (
+                {activeTask.courseName && (
                   <Pressable
                     onPress={() => {
-                      if (currentTask.courseId) {
+                      if (activeTask.courseId) {
                         onClose();
                         router.push({
                           pathname: '/course/[id]',
-                          params: { id: currentTask.courseId },
+                          params: { id: activeTask.courseId },
                         });
                       }
                     }}
                     hitSlop={4}
                     accessibilityRole="button"
-                    accessibilityLabel={`Buka detail mata kuliah ${currentTask.courseName}`}
+                    accessibilityLabel={`Buka detail mata kuliah ${activeTask.courseName}`}
                   >
                     <Badge
-                      label={currentTask.courseName}
-                      variant={(currentTask.courseColorKey ?? 'periwinkle') as 'periwinkle'}
+                      label={activeTask.courseName}
+                      variant={(activeTask.courseColorKey ?? 'periwinkle') as 'periwinkle'}
                       size="sm"
                     />
                   </Pressable>
@@ -222,7 +238,7 @@ export function TaskDetailModal({
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
                   <Text style={styles.taskDueText}>
-                    {formatTaskDueDate(currentTask.dueAt, currentTask.dueHasTime)}
+                    {formatTaskDueDate(activeTask.dueAt, activeTask.dueHasTime)}
                   </Text>
                 </View>
               </View>
@@ -237,7 +253,7 @@ export function TaskDetailModal({
                     <Pressable
                       style={styles.modalNotesEditBtn}
                       onPress={() => {
-                        setEditedNotes(currentTask.notes ?? '');
+                        setEditedNotes(activeTask.notes ?? '');
                         setIsEditingNotes(true);
                       }}
                       hitSlop={6}
@@ -284,8 +300,8 @@ export function TaskDetailModal({
                   </View>
                 ) : (
                   <Text style={styles.modalNotesText} selectable={false}>
-                    {currentTask.notes && currentTask.notes.trim().length > 0
-                      ? currentTask.notes
+                    {activeTask.notes && activeTask.notes.trim().length > 0
+                      ? activeTask.notes
                       : 'Tidak ada catatan tambahan untuk tugas ini.'}
                   </Text>
                 )}

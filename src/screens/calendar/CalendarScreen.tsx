@@ -4,6 +4,7 @@ import {
   Text,
   ScrollView,
   Pressable,
+  Alert,
   Animated,
   AppState,
 } from 'react-native';
@@ -11,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import {
   Calendar as CalendarIcon,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
@@ -81,6 +83,9 @@ export default function CalendarScreen() {
   // State Modal Peringatan Bentrok In-Screen
   const [conflictModalVisible, setConflictModalVisible] = useState(false);
   const [conflictModalData, setConflictModalData] = useState<ConflictModalData | null>(null);
+
+  // Accordion Expand kartu agenda non-matkul (acara pribadi & kegiatan non-course)
+  const [expandedOccId, setExpandedOccId] = useState<string | null>(null);
 
   // Timer real-time waktu sekarang: Minute-Edge Alignment (Hemat Baterai & CPU)
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
@@ -215,7 +220,12 @@ export default function CalendarScreen() {
 
   const handleToggleTask = (task: Task) => {
     const isNowDone = task.status !== 'DONE';
-    toggleTaskDoneInDb(task.id, isNowDone);
+    try {
+      toggleTaskDoneInDb(task.id, isNowDone);
+    } catch (err: any) {
+      Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
+      return;
+    }
     setRefreshKey((k) => k + 1);
   };
 
@@ -775,6 +785,9 @@ export default function CalendarScreen() {
                                   pathname: '/course/[id]',
                                   params: { id: targetCourseId },
                                 });
+                              } else {
+                                // Kartu non-matkul (acara pribadi, dsb.): accordion expand detail
+                                setExpandedOccId((prev) => (prev === occ.id ? null : occ.id));
                               }
                             }}
                             accessibilityRole="button"
@@ -795,8 +808,15 @@ export default function CalendarScreen() {
                                     {formatMinutesToTime(occ.startMin)} - {formatMinutesToTime(occ.endMin)}
                                   </Text>
                                 </View>
-                                {occ.courseId && (
+                                {occ.courseId ? (
                                   <ChevronRight size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                                ) : (
+                                  <ChevronDown
+                                    size={16}
+                                    color={THEME.colors.ink}
+                                    strokeWidth={2.5}
+                                    style={expandedOccId === occ.id ? { transform: [{ rotate: '180deg' }] } : undefined}
+                                  />
                                 )}
                               </View>
                             </View>
@@ -819,6 +839,19 @@ export default function CalendarScreen() {
                                 </View>
                               )}
                             </View>
+
+                            {/* Seksi Expand Accordion: Detail lengkap kartu non-matkul */}
+                            {!occ.courseId && expandedOccId === occ.id && (
+                              <View style={styles.occExpandSection}>
+                                {occ.notes ? (
+                                  <Text style={styles.occExpandText}>{occ.notes}</Text>
+                                ) : (
+                                  <Text style={styles.occExpandText}>
+                                    Tidak ada catatan tambahan untuk agenda ini.
+                                  </Text>
+                                )}
+                              </View>
+                            )}
                           </Pressable>
                         )}
                       </View>

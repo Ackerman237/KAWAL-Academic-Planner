@@ -760,6 +760,20 @@ export const styles = StyleSheet.create({
     textDecorationLine: 'line-through',
   },
 
+  // Accordion Expand kartu agenda non-matkul
+  occExpandSection: {
+    paddingTop: 8,
+    marginTop: 8,
+    borderTopWidth: 1.5,
+    borderTopColor: THEME.overlay.ink(0.15),
+  },
+  occExpandText: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 12,
+    lineHeight: 16,
+    color: THEME.colors.ink,
+  },
+
   // Empty State
   emptyContainer: {
     paddingHorizontal: THEME.spacing.lg,

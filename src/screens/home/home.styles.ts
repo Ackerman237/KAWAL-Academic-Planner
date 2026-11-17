@@ -221,7 +221,7 @@ export const styles = StyleSheet.create({
   taskMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
+    justifyContent: 'space-between',
     gap: THEME.spacing.sm,
     marginBottom: THEME.spacing.xs,
   },

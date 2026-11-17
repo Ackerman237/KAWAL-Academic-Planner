@@ -1,7 +1,7 @@
 import type { Course, Event, EventException, EventKind, Occurrence } from '../../domain/types.ts';
 import { expandOccurrences } from '../../domain/occurrences.ts';
 import { overlaps } from '../../domain/conflicts.ts';
-import { eachDate, isoWeekday, mondayOf } from '../../domain/time.ts';
+import { eachDate, isoWeekday, mondayOf, formatMinutesToTime } from '../../domain/time.ts';
 import { createCourseMap } from './coursesRepo.ts';
 import { getDb } from '../db/client.ts';
 import { MOCK_EVENTS, MOCK_EXCEPTIONS } from '../mockData.ts';
@@ -94,6 +94,7 @@ export interface CalendarOccurrence extends Occurrence {
   courseName?: string;
   courseColorKey?: string;
   lecturer?: string;
+  notes?: string;
   isConflicted?: boolean;
   conflictDetails?: string;
   exceptionNote?: string;
@@ -140,13 +141,9 @@ const INDONESIAN_MONTH_NAMES = [
 ];
 
 /**
- * Format menit ke string jam HH:MM
+ * Format menit ke string jam HH:MM (diexport ulang dari domain/time.ts)
  */
-export function formatMinutesToTime(min: number): string {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
-}
+export { formatMinutesToTime };
 
 /**
  * Parsing string jam HH:MM ke menit-dalam-hari (0 - 1439).
@@ -350,6 +347,7 @@ export function buildCalendarViewData(params: {
       courseColorKey: course?.colorKey ?? 'periwinkle',
       lecturer: course?.lecturer,
       exceptionNote: ex?.note,
+      notes: parent?.notes,
     };
 
     const list = occurrencesByDate.get(occ.date);

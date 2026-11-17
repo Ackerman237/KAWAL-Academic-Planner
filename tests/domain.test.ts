@@ -2,6 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { urgencyScore } from '../src/domain/urgency.ts';
 import { overlaps } from '../src/domain/conflicts.ts';
+import { formatDateIndoShort, localDateStr } from '../src/domain/time.ts';
+
+test('formatDateIndoShort: formats YYYY-MM-DD as "Jumat, 20 Nov"', () => {
+  // 2026-11-20 adalah hari Jumat
+  assert.equal(formatDateIndoShort('2026-11-20'), 'Jumat, 20 Nov');
+  // 2026-01-01 adalah hari Kamis
+  assert.equal(formatDateIndoShort('2026-01-01'), 'Kamis, 1 Jan');
+});
+
+test('localDateStr: produces YYYY-MM-DD from epoch ms in local time', () => {
+  // Pilih epoch yang jatuh di tengah hari lokal agar aman lintas zona
+  const noonLocal = new Date(2026, 10, 20, 12, 0, 0).getTime();
+  assert.equal(localDateStr(noonLocal), '2026-11-20');
+});
 
 test('urgencyScore: overdue task has score > 10000 and prioritizes longer overdue', () => {
   const now = 1_700_000_000_000;

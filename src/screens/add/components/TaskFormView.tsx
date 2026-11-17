@@ -1,4 +1,4 @@
-﻿import React, { useState, useCallback } from 'react';
+﻿import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -23,7 +23,16 @@ import {
 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
 import { Checkbox } from '../../../components/ui/Checkbox.tsx';
+import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
+import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDropdownModal.tsx';
+import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
+import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import type { Task, TaskPriority, Course, Reminder } from '../../../domain/types.ts';
+import {
+  formatMinutesToTime,
+  formatDateIndoShort,
+  localDateStr,
+} from '../../../domain/time.ts';
 import { insertTaskToDb } from '../../../data/repositories/tasksRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
@@ -53,6 +62,19 @@ export function TaskFormView({
   const [reminderTiming, setReminderTiming] = useState<'1hari' | '3jam' | '30menit'>('3jam');
   const [isSaved, setIsSaved] = useState(false);
 
+  // Tenggat riil (default: besok 23:59, sesuai referensi desain tugas-baru)
+  const [dueDate, setDueDate] = useState<string>(() => localDateStr(Date.now() + 86_400_000));
+  const [dueMinutes, setDueMinutes] = useState<number>(23 * 60 + 59);
+
+  // Modal picker & dialog keluar form
+  const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
+  const [confirmExitVisible, setConfirmExitVisible] = useState(false);
+  const pendingExitActionRef = useRef<
+    Parameters<Parameters<typeof usePreventRemove>[1]>[0]['data']['action'] | null
+  >(null);
+
   const selectedCourse = availableCourses[selectedCourseIndex] ?? availableCourses[0];
 
   const isDirty = !isSaved && isTaskFormDirty({
@@ -63,22 +85,39 @@ export function TaskFormView({
     allDay,
   });
 
+  // Minta keluar dari form: jika dirty, tampilkan dialog konfirmasi in-app
+  // (Alert.alert rawan gagal saat transisi navigasi: "not attached to an Activity").
+  const requestExit = useCallback(
+    (action?: Parameters<Parameters<typeof usePreventRemove>[1]>[0]['data']['action']) => {
+      if (!isDirty) {
+        if (action) navigation.dispatch(action);
+        else {
+          handleReset();
+          onBack();
+        }
+        return;
+      }
+      pendingExitActionRef.current = action ?? null;
+      setConfirmExitVisible(true);
+    },
+    [isDirty, navigation, onBack]
+  );
+
+  const confirmExit = () => {
+    setConfirmExitVisible(false);
+    const action = pendingExitActionRef.current;
+    pendingExitActionRef.current = null;
+    if (action) {
+      navigation.dispatch(action);
+    } else {
+      handleReset();
+      onBack();
+    }
+  };
+
   // Pencegahan navigasi rute keluar jika form dirty
   usePreventRemove(isDirty, ({ data }) => {
-    Alert.alert(
-      'Batalkan perubahan tugas ini?',
-      'Data yang kamu isi belum disimpan.',
-      [
-        { text: 'Lanjut mengisi', style: 'cancel' },
-        {
-          text: 'Batalkan',
-          style: 'destructive',
-          onPress: () => {
-            navigation.dispatch(data.action);
-          },
-        },
-      ]
-    );
+    requestExit(data.action);
   });
 
   // Back button handler saat di dalam form tugas
@@ -87,31 +126,13 @@ export function TaskFormView({
       if (Platform.OS !== 'android') return;
 
       const onBackPress = () => {
-        if (isDirty) {
-          Alert.alert(
-            'Batalkan perubahan tugas ini?',
-            'Data yang kamu isi belum disimpan.',
-            [
-              { text: 'Lanjut mengisi', style: 'cancel' },
-              {
-                text: 'Batalkan',
-                style: 'destructive',
-                onPress: () => {
-                  handleReset();
-                  onBack();
-                },
-              },
-            ]
-          );
-        } else {
-          onBack();
-        }
+        requestExit();
         return true;
       };
 
       const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
       return () => subscription.remove();
-    }, [isDirty, onBack])
+    }, [requestExit])
   );
 
   const handleReset = () => {
@@ -131,6 +152,16 @@ export function TaskFormView({
       return;
     }
 
+    // Gabungkan tanggal + jam terpilih menjadi timestamp lokal
+    const [y, mo, d] = dueDate.split('-').map(Number);
+    const dueTimestamp = new Date(
+      y ?? 2026,
+      (mo ?? 1) - 1,
+      d ?? 1,
+      Math.floor(dueMinutes / 60),
+      dueMinutes % 60
+    ).getTime();
+
     const newTask: Task = {
       id: `task-${Date.now()}`,
       semesterId: selectedCourse.semesterId,
@@ -138,7 +169,7 @@ export function TaskFormView({
       title: title.trim(),
       notes: notes.trim() || undefined,
       type: 'ASSIGNMENT',
-      dueAt: Date.now() + 86400000 * 2,
+      dueAt: dueTimestamp,
       dueHasTime: !allDay,
       priority,
       status: 'TODO',
@@ -185,27 +216,7 @@ export function TaskFormView({
         <View style={styles.formHeaderLeft}>
           <Pressable
             style={styles.backButton}
-            onPress={() => {
-              if (isDirty) {
-                Alert.alert(
-                  'Batalkan perubahan tugas ini?',
-                  'Data yang kamu isi belum disimpan.',
-                  [
-                    { text: 'Lanjut mengisi', style: 'cancel' },
-                    {
-                      text: 'Batalkan',
-                      style: 'destructive',
-                      onPress: () => {
-                        handleReset();
-                        onBack();
-                      },
-                    },
-                  ]
-                );
-              } else {
-                onBack();
-              }
-            }}
+            onPress={() => requestExit()}
             accessibilityLabel="Kembali ke pilihan"
           >
             <ArrowLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -236,6 +247,9 @@ export function TaskFormView({
             placeholderTextColor={THEME.colors.mutedFaint}
             value={title}
             onChangeText={setTitle}
+            spellCheck={false}
+            autoComplete="off"
+            importantForAutofill="no"
           />
         </View>
 
@@ -248,7 +262,7 @@ export function TaskFormView({
             style={styles.courseSelector}
             onPress={() => {
               if (availableCourses.length === 0) return;
-              setSelectedCourseIndex((prev) => (prev + 1) % availableCourses.length);
+              setIsCourseModalOpen(true);
             }}
           >
             <View style={styles.courseSelectorLeft}>
@@ -278,17 +292,23 @@ export function TaskFormView({
             Tenggat Waktu <Text style={styles.requiredStar}>*</Text>
           </Text>
           <View style={styles.dateTimeRow}>
-            <Pressable style={styles.pickerButton}>
+            <Pressable
+              style={styles.pickerButton}
+              onPress={() => setIsDatePickerOpen(true)}
+              accessibilityLabel="Pilih tanggal tenggat"
+            >
               <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
               <View style={styles.pickerTextGroup}>
                 <Text style={styles.pickerMiniLabel}>Tanggal</Text>
-                <Text style={styles.pickerValueText}>Jumat, 20 Nov</Text>
+                <Text style={styles.pickerValueText}>{formatDateIndoShort(dueDate)}</Text>
               </View>
             </Pressable>
 
             <Pressable
               style={[styles.pickerButton, allDay && styles.pickerDisabled]}
               disabled={allDay}
+              onPress={() => setIsTimePickerOpen(true)}
+              accessibilityLabel="Pilih jam tenggat"
             >
               <Clock
                 size={18}
@@ -303,7 +323,7 @@ export function TaskFormView({
                     allDay && { color: THEME.colors.mutedFaint },
                   ]}
                 >
-                  {allDay ? '-- : --' : '23:59 WIB'}
+                  {allDay ? '-- : --' : `${formatMinutesToTime(dueMinutes)} WIB`}
                 </Text>
               </View>
             </Pressable>
@@ -381,6 +401,9 @@ export function TaskFormView({
             numberOfLines={3}
             value={notes}
             onChangeText={setNotes}
+            spellCheck={false}
+            autoComplete="off"
+            importantForAutofill="no"
           />
         </View>
 
@@ -482,6 +505,44 @@ export function TaskFormView({
           <Text style={styles.saveButtonText}>Simpan Tugas</Text>
         </Pressable>
       </ScrollView>
+
+      {/* Modal pilih mata kuliah */}
+      <KawalCourseDropdownModal
+        visible={isCourseModalOpen}
+        courses={availableCourses}
+        selectedId={selectedCourse?.id}
+        onSelect={(course) => {
+          const idx = availableCourses.findIndex((c) => c.id === course.id);
+          if (idx >= 0) setSelectedCourseIndex(idx);
+          setIsCourseModalOpen(false);
+        }}
+        onClose={() => setIsCourseModalOpen(false)}
+      />
+
+      {/* Modal pilih tanggal & jam tenggat */}
+      <KawalDatePickerModal
+        visible={isDatePickerOpen}
+        value={dueDate}
+        onChange={setDueDate}
+        onClose={() => setIsDatePickerOpen(false)}
+      />
+      <KawalTimePickerModal
+        visible={isTimePickerOpen}
+        value={dueMinutes}
+        onChange={setDueMinutes}
+        onClose={() => setIsTimePickerOpen(false)}
+      />
+
+      {/* Dialog konfirmasi keluar form (pengganti Alert.alert) */}
+      <KawalConfirmModal
+        visible={confirmExitVisible}
+        title="Batalkan perubahan tugas ini?"
+        message="Data yang kamu isi belum disimpan."
+        cancelLabel="Lanjut mengisi"
+        confirmLabel="Batalkan & keluar"
+        onCancel={() => setConfirmExitVisible(false)}
+        onConfirm={confirmExit}
+      />
     </SafeAreaView>
   );
 }

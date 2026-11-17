@@ -200,6 +200,20 @@ test('buildTasksViewData: groups tasks by time horizon and urgency', () => {
       createdAt: 0,
       updatedAt: 0,
     },
+    // Overdue < 24 jam: teks harus dalam jam, bukan dipaksa 1 hari
+    {
+      id: 't-1b',
+      semesterId,
+      courseId: 'c-web',
+      title: 'Tugas Telat Jam',
+      type: 'ASSIGNMENT',
+      dueAt: now - 5 * 3_600_000,
+      dueHasTime: true,
+      priority: 1,
+      status: 'TODO',
+      createdAt: 0,
+      updatedAt: 0,
+    },
     // This week (Rabu 18 Nov)
     {
       id: 't-2',
@@ -252,12 +266,13 @@ test('buildTasksViewData: groups tasks by time horizon and urgency', () => {
     nowTime: now,
   });
 
-  assert.equal(data.totalActiveCount, 3);
-  assert.equal(data.overdueTasks.length, 1);
+  assert.equal(data.totalActiveCount, 4);
+  assert.equal(data.overdueTasks.length, 2);
   assert.equal(data.thisWeekTasks.length, 1);
   assert.equal(data.laterTasks.length, 1);
   assert.equal(data.doneTasks.length, 1);
   assert.ok(data.overdueTasks[0]?.overdueText?.includes('Terlambat'));
+  assert.ok(data.overdueTasks[1]?.overdueText?.includes('jam'));
   assert.equal(data.overdueTasks[0]?.courseColorKey, 'peach');
 });
 

@@ -4,6 +4,7 @@ import {
   Text,
   ScrollView,
   Pressable,
+  Alert,
   BackHandler,
   Platform,
   Modal,
@@ -71,7 +72,10 @@ const WEEKDAY_NAMES_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 export default function HomeScreen() {
   const router = useRouter();
   const lastBackPressRef = useRef<number>(0);
-  const todayStr = useMemo(() => localTodayStr(Date.now()), []);
+
+  // State Timer Hitungan Mundur Real-time (di-tick adaptif; jeda saat background)
+  const [nowTime, setNowTime] = useState<number>(Date.now());
+  const todayStr = localTodayStr(nowTime);
 
   // Animasi Transisi Halus Header saat Scroll
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -160,9 +164,6 @@ export default function HomeScreen() {
     setToastInfo({ visible: true, message, variant });
   };
 
-  // State Timer Hitungan Mundur Real-time
-  const [nowTime, setNowTime] = useState<number>(Date.now());
-
   // State Batching Multi-Centang Tugas & Undo
   const [optimisticallyHiddenIds, setOptimisticallyHiddenIds] = useState<string[]>([]);
   const [pendingBatch, setPendingBatch] = useState<TaskDetailModalTask[]>([]);
@@ -208,8 +209,13 @@ export default function HomeScreen() {
     }
     const currentTasks = pendingBatchRef.current;
     if (currentTasks.length > 0) {
-      for (const t of currentTasks) {
-        toggleTaskDoneInDb(t.id, true);
+      try {
+        for (const t of currentTasks) {
+          toggleTaskDoneInDb(t.id, true);
+        }
+      } catch (err: any) {
+        Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat menandai tugas selesai.');
+        return;
       }
       setPendingBatch([]);
       setOptimisticallyHiddenIds([]);
@@ -245,16 +251,21 @@ export default function HomeScreen() {
     }, [flushPendingBatch])
   );
 
+  // Semester aktif dari SQLite (dipakai pencarian & view data)
+  const activeSemester = useMemo(
+    () => getSemestersFromDb().find((s) => s.isActive),
+    [refreshKey]
+  );
+
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return [];
-    return searchAcademicEntities(searchQuery);
-  }, [searchQuery]);
+    return searchAcademicEntities(searchQuery, activeSemester?.id ?? '');
+  }, [searchQuery, activeSemester]);
 
   // Data beranda reaktif dari repository
   const viewData = useMemo(() => {
     const now = Date.now();
     const nowDate = new Date(now);
-    const activeSemester = getSemestersFromDb().find((s) => s.isActive);
     return buildHomeViewData({
       allCourses: getCoursesFromDb(),
       allEvents: getEventsFromDb(),
@@ -267,7 +278,7 @@ export default function HomeScreen() {
       currentMinutesInDay: nowDate.getHours() * 60 + nowDate.getMinutes(),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshKey, selectedDate, todayStr]);
+  }, [refreshKey, selectedDate, todayStr, activeSemester]);
 
   const {
     selectedDateOccurrences,
@@ -1019,11 +1030,13 @@ export default function HomeScreen() {
                         {/* PENANDA DI ATAS: Konsisten dengan Kartu Jadwal Kuliah! */}
                         <View style={styles.taskMetaRow}>
                           {task.courseName && (
-                            <Badge
-                              label={task.courseName}
-                              variant={(task.courseColorKey ?? 'periwinkle') as 'periwinkle'}
-                              size="sm"
-                            />
+                            <View style={{ flexShrink: 1 }}>
+                              <Badge
+                                label={task.courseName}
+                                variant={(task.courseColorKey ?? 'periwinkle') as 'periwinkle'}
+                                size="sm"
+                              />
+                            </View>
                           )}
                           <View
                             style={[

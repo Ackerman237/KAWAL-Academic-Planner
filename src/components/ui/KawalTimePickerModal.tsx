@@ -1,0 +1,474 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Modal,
+  View,
+  Text,
+  Pressable,
+  TextInput,
+  StyleSheet,
+} from 'react-native';
+import { Minus, Plus, X } from 'lucide-react-native';
+import { THEME } from '../../theme/tokens.ts';
+import { formatMinutesToTime } from '../../domain/time.ts';
+
+export interface KawalTimePickerModalProps {
+  visible: boolean;
+  /** Nilai terpilih dalam menit dari tengah malam (0-1439). */
+  value: number;
+  onChange: (minutes: number) => void;
+  onClose: () => void;
+}
+
+const PRESETS = [
+  { label: 'Pagi', minutes: 8 * 60 },
+  { label: 'Siang', minutes: 13 * 60 },
+  { label: 'Sore', minutes: 16 * 60 },
+  { label: 'Malam', minutes: 23 * 60 + 59 },
+] as const;
+
+/**
+ * Pemilih waktu Neo-Brutalist: tampilan besar HH:MM dengan edit angka langsung,
+ * tombol tutup X, preset cepat, dan stepper jam/menit presisi.
+ */
+export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
+  visible,
+  value,
+  onChange,
+  onClose,
+}) => {
+  const [tempMinutes, setTempMinutes] = useState(value);
+  const [editingField, setEditingField] = useState<'hour' | 'minute' | null>(null);
+  const [hourInputText, setHourInputText] = useState('');
+  const [minuteInputText, setMinuteInputText] = useState('');
+
+  // Sinkronkan nilai sementara saat modal dibuka
+  useEffect(() => {
+    if (visible) {
+      setTempMinutes(value);
+      setEditingField(null);
+    }
+  }, [visible, value]);
+
+  if (!visible) return null;
+
+  const hour = Math.floor(tempMinutes / 60);
+  const minute = tempMinutes % 60;
+
+  const setHour = (h: number) => {
+    const safeH = ((h % 24) + 24) % 24;
+    setTempMinutes(safeH * 60 + minute);
+  };
+
+  const setMinute = (m: number) => {
+    const safeM = ((m % 60) + 60) % 60;
+    setTempMinutes(hour * 60 + safeM);
+  };
+
+  const startEditHour = () => {
+    setHourInputText(String(hour).padStart(2, '0'));
+    setEditingField('hour');
+  };
+
+  const finishEditHour = (text: string) => {
+    const parsed = parseInt(text.replace(/[^0-9]/g, ''), 10);
+    if (!isNaN(parsed)) {
+      setHour(Math.min(23, Math.max(0, parsed)));
+    }
+    setEditingField(null);
+  };
+
+  const startEditMinute = () => {
+    setMinuteInputText(String(minute).padStart(2, '0'));
+    setEditingField('minute');
+  };
+
+  const finishEditMinute = (text: string) => {
+    const parsed = parseInt(text.replace(/[^0-9]/g, ''), 10);
+    if (!isNaN(parsed)) {
+      setMinute(Math.min(59, Math.max(0, parsed)));
+    }
+    setEditingField(null);
+  };
+
+  const confirm = () => {
+    onChange(tempMinutes);
+    onClose();
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      <View style={styles.overlay}>
+        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel="Tutup pemilih waktu" />
+        <View style={styles.card}>
+          {/* Header & tombol tutup X */}
+          <View style={styles.topRow}>
+            <Text style={styles.title}>PILIH WAKTU</Text>
+            <Pressable
+              style={({ pressed }) => [
+                styles.closeButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="Tutup pemilih waktu"
+            >
+              <X size={15} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+
+          {/* Tampilan besar HH : MM dengan kemampuan edit angka langsung */}
+          <View style={styles.timeRow}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.stepperButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              onPress={() => setHour(hour - 1)}
+              accessibilityRole="button"
+              accessibilityLabel="Kurangi satu jam"
+            >
+              <Minus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+
+            {/* Kotak Jam (Ketuk untuk mengetik langsung) */}
+            {editingField === 'hour' ? (
+              <TextInput
+                style={[styles.timeBox, styles.timeBoxEditing]}
+                value={hourInputText}
+                onChangeText={setHourInputText}
+                onBlur={() => finishEditHour(hourInputText)}
+                onSubmitEditing={() => finishEditHour(hourInputText)}
+                keyboardType="number-pad"
+                maxLength={2}
+                autoFocus
+                selectTextOnFocus
+              />
+            ) : (
+              <Pressable
+                style={styles.timeBox}
+                onPress={startEditHour}
+                accessibilityRole="button"
+                accessibilityLabel="Ketik jam langsung"
+              >
+                <Text style={styles.timeText}>{String(hour).padStart(2, '0')}</Text>
+              </Pressable>
+            )}
+
+            <Text style={styles.timeSeparator}>:</Text>
+
+            {/* Kotak Menit (Ketuk untuk mengetik langsung) */}
+            {editingField === 'minute' ? (
+              <TextInput
+                style={[styles.timeBox, styles.timeBoxEditing]}
+                value={minuteInputText}
+                onChangeText={setMinuteInputText}
+                onBlur={() => finishEditMinute(minuteInputText)}
+                onSubmitEditing={() => finishEditMinute(minuteInputText)}
+                keyboardType="number-pad"
+                maxLength={2}
+                autoFocus
+                selectTextOnFocus
+              />
+            ) : (
+              <Pressable
+                style={styles.timeBox}
+                onPress={startEditMinute}
+                accessibilityRole="button"
+                accessibilityLabel="Ketik menit langsung"
+              >
+                <Text style={styles.timeText}>{String(minute).padStart(2, '0')}</Text>
+              </Pressable>
+            )}
+
+            <Pressable
+              style={({ pressed }) => [
+                styles.stepperButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              onPress={() => setHour(hour + 1)}
+              accessibilityRole="button"
+              accessibilityLabel="Tambah satu jam"
+            >
+              <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+
+          {/* Stepper menit */}
+          <View style={styles.minuteRow}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.smallStepper,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              onPress={() => setMinute(minute - 5)}
+              accessibilityRole="button"
+              accessibilityLabel="Kurangi lima menit"
+            >
+              <Minus size={13} color={THEME.colors.ink} strokeWidth={2.5} />
+              <Text style={styles.smallStepperText}>5 mnt</Text>
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [
+                styles.smallStepper,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              onPress={() => setMinute(minute + 5)}
+              accessibilityRole="button"
+              accessibilityLabel="Tambah lima menit"
+            >
+              <Plus size={13} color={THEME.colors.ink} strokeWidth={2.5} />
+              <Text style={styles.smallStepperText}>5 mnt</Text>
+            </Pressable>
+          </View>
+
+          {/* Preset cepat */}
+          <View style={styles.presetRow}>
+            {PRESETS.map((p) => {
+              const isActive = tempMinutes === p.minutes;
+              return (
+                <Pressable
+                  key={p.label}
+                  style={[
+                    styles.presetChip,
+                    isActive && styles.presetChipActive,
+                  ]}
+                  onPress={() => setTempMinutes(p.minutes)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Preset ${p.label} ${formatMinutesToTime(p.minutes)}`}
+                >
+                  <Text
+                    style={[
+                      styles.presetLabel,
+                      isActive && styles.presetLabelActive,
+                    ]}
+                  >
+                    {p.label}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.presetTime,
+                      isActive && styles.presetLabelActive,
+                    ]}
+                  >
+                    {formatMinutesToTime(p.minutes)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {/* Tombol terapkan */}
+          <Pressable
+            style={({ pressed }) => [
+              styles.confirmButton,
+              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            onPress={confirm}
+            accessibilityRole="button"
+            accessibilityLabel="Terapkan waktu terpilih"
+          >
+            <Text style={styles.confirmButtonText}>
+              PILIH {formatMinutesToTime(tempMinutes)}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: THEME.overlay.ink(0.55),
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: THEME.spacing.xl,
+  },
+  backdropTouch: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  card: {
+    width: '100%',
+    maxWidth: 340,
+    backgroundColor: THEME.colors.paper,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    borderRadius: THEME.shapes.radius.card,
+    padding: 16,
+    gap: 14,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 4,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  title: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+    letterSpacing: 0.5,
+  },
+  closeButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  stepperButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  timeBox: {
+    minWidth: 64,
+    height: 52,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surfacePure,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  timeBoxEditing: {
+    backgroundColor: THEME.colors.primary,
+    color: THEME.colors.ink,
+    textAlign: 'center',
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 32,
+    fontWeight: '700',
+  },
+  timeText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 32,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  timeSeparator: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 28,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  minuteRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  smallStepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 1.5, height: 1.5 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 1,
+  },
+  smallStepperText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 11,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  presetRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  presetChip: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 6,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 1.5, height: 1.5 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 1,
+  },
+  presetChipActive: {
+    backgroundColor: THEME.colors.primary,
+  },
+  presetLabel: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 9,
+    fontWeight: '700',
+    color: THEME.colors.muted,
+    textTransform: 'uppercase',
+  },
+  presetLabelActive: {
+    color: THEME.colors.ink,
+  },
+  presetTime: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 11,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+  },
+  confirmButton: {
+    backgroundColor: THEME.colors.primary,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    borderRadius: THEME.shapes.radius.card,
+    paddingVertical: 11,
+    alignItems: 'center',
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  confirmButtonText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 13,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+  },
+});

@@ -1,5 +1,5 @@
 import type { Course, Event, Task } from '../../domain/types.ts';
-import { formatMinutesToTime } from './calendarRepo.ts';
+import { formatMinutesToTime } from '../../domain/time.ts';
 import { getDb } from '../db/client.ts';
 import { MOCK_COURSES } from '../mockData.ts';
 

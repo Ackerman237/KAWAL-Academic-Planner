@@ -118,14 +118,7 @@ export function updateTaskDueAtInDb(taskId: string, dueAt: number): void {
  */
 export function updateTaskNotesInDb(taskId: string, notes: string): void {
   const db = getDb();
-  if (!db) {
-    const mock = MOCK_TASKS.find((t) => t.id === taskId);
-    if (mock) {
-      mock.notes = notes;
-      mock.updatedAt = Date.now();
-    }
-    return;
-  }
+  if (!db) return;
 
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -172,6 +165,7 @@ export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
     );
   } catch (err) {
     console.error('Failed to toggle task status in SQLite:', err);
+    throw err;
   }
 }
 
@@ -299,8 +293,16 @@ export function buildTasksViewData(params: {
 
     if (isOverdue) {
       const diffMs = nowTime - task.dueAt;
-      const days = Math.max(1, Math.floor(diffMs / 86_400_000));
-      overdueText = `Terlambat ${days} hari`;
+      const days = Math.floor(diffMs / 86_400_000);
+      const hours = Math.floor((diffMs % 86_400_000) / 3_600_000);
+      const minutes = Math.floor((diffMs % 3_600_000) / 60_000);
+
+      overdueText =
+        days > 0
+          ? `Terlambat ${days} hari`
+          : hours > 0
+            ? `Terlambat ${hours} jam ${minutes} mnt`
+            : `Terlambat ${minutes} mnt`;
     }
 
     return {

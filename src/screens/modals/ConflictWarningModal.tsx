@@ -67,12 +67,14 @@ export default function ConflictWarningModal({
       Animated.parallel([
         Animated.timing(slideAnim, {
           toValue: 0,
-          duration: capabilities.sheetDuration.in,
+          // Floor durasi: driver native Android bisa menahan transform
+          // di nilai awal (sheet tak terlihat) saat duration = 0 (LOW_END).
+          duration: Math.max(1, capabilities.sheetDuration.in),
           useNativeDriver: true,
         }),
         Animated.timing(fadeAnim, {
           toValue: 1,
-          duration: capabilities.sheetDuration.in,
+          duration: Math.max(1, capabilities.sheetDuration.in),
           useNativeDriver: true,
         }),
       ]).start();
@@ -83,12 +85,12 @@ export default function ConflictWarningModal({
     Animated.parallel([
       Animated.timing(slideAnim, {
         toValue: 320,
-        duration: capabilities.sheetDuration.out,
+        duration: Math.max(1, capabilities.sheetDuration.out),
         useNativeDriver: true,
       }),
       Animated.timing(fadeAnim, {
         toValue: 0,
-        duration: capabilities.sheetDuration.out,
+        duration: Math.max(1, capabilities.sheetDuration.out),
         useNativeDriver: true,
       }),
     ]).start(() => {

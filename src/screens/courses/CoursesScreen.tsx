@@ -13,8 +13,7 @@ import {
   Easing,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';
-import {
+import { useRouter, useFocusEffect } from 'expo-router';import {
   Search,
   Settings,
   ChevronDown,
@@ -39,7 +38,7 @@ import {
 } from '../../data/repositories/coursesRepo.ts';
 import { getEventsFromDb } from '../../data/repositories/calendarRepo.ts';
 import { getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
-import { MOCK_SEMESTER } from '../../data/mockData.ts';
+import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { styles } from './courses.styles.ts';
@@ -65,15 +64,21 @@ export default function CoursesScreen() {
     }, [])
   );
 
+  // Semester aktif dari SQLite (bukan dataset mock)
+  const activeSemester = useMemo(
+    () => getSemestersFromDb().find((s) => s.isActive),
+    [refreshKey]
+  );
+
   // Hitung view data secara reaktif
   const viewData = useMemo(() => {
     return buildCoursesViewData({
       allCourses: getCoursesFromDb(),
       allEvents: getEventsFromDb(),
       allTasks: getTasksFromDb(),
-      semesterId: MOCK_SEMESTER.id,
+      semesterId: activeSemester?.id ?? '',
     });
-  }, [refreshKey]);
+  }, [refreshKey, activeSemester]);
 
   // Modal Tambah MK State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -219,10 +224,14 @@ export default function CoursesScreen() {
       Alert.alert('Perhatian', 'Nama mata kuliah wajib diisi.');
       return;
     }
+    if (!activeSemester) {
+      Alert.alert('Perhatian', 'Belum ada semester aktif.');
+      return;
+    }
 
     const newCourse: Course = {
       id: 'c-' + Date.now(),
-      semesterId: MOCK_SEMESTER.id,
+      semesterId: activeSemester.id,
       name: courseName.trim(),
       code: courseCode.trim() || undefined,
       lecturer: lecturer.trim() || undefined,
@@ -497,7 +506,7 @@ export default function CoursesScreen() {
               accessibilityLabel="Pilih Semester"
             >
               <Text style={styles.semesterButtonText}>
-                {MOCK_SEMESTER.name} Ganjil 2026/2027
+                {activeSemester?.name ?? 'Semester'}
               </Text>
               <ChevronDown size={16} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>

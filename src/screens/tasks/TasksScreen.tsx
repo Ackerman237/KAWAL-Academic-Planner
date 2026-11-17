@@ -28,11 +28,8 @@ import {
   type EnrichedTaskItem,
   type TasksTab,
 } from '../../data/repositories/tasksRepo.ts';
-import {
-  MOCK_NOW_TIME,
-  MOCK_SEMESTER,
-} from '../../data/mockData.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
+import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { styles } from './tasks.styles.ts';
 
@@ -75,31 +72,38 @@ export default function TasksScreen() {
     }, [])
   );
 
-  // Toggle status selesai tugas
+  // Toggle status selesai tugas (DB commit di luar updater agar error bisa ditangkap)
   const toggleTaskStatus = (taskId: string) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (!task) return;
+    const isNowDone = task.status !== 'DONE';
+    try {
+      toggleTaskDoneInDb(taskId, isNowDone);
+    } catch (err: any) {
+      Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
+      return;
+    }
     setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id === taskId) {
-          const isNowDone = t.status !== 'DONE';
-          toggleTaskDoneInDb(taskId, isNowDone);
-          return {
-            ...t,
-            status: isNowDone ? 'DONE' : 'TODO',
-            completedAt: isNowDone ? Date.now() : undefined,
-          };
-        }
-        return t;
-      })
+      prev.map((t) =>
+        t.id === taskId
+          ? {
+              ...t,
+              status: isNowDone ? 'DONE' : 'TODO',
+              completedAt: isNowDone ? Date.now() : undefined,
+            }
+          : t
+      )
     );
   };
 
   // Hitung view data secara reaktif
   const viewData = useMemo(() => {
+    const activeSemester = getSemestersFromDb().find((s) => s.isActive);
     return buildTasksViewData({
       allTasks: tasks,
       allCourses: getCoursesFromDb(),
-      semesterId: MOCK_SEMESTER.id,
-      nowTime: MOCK_NOW_TIME,
+      semesterId: activeSemester?.id ?? '',
+      nowTime: Date.now(),
     });
   }, [tasks]);
 
@@ -462,7 +466,7 @@ export default function TasksScreen() {
             {viewData.urgentTasks.length > 0 ? (
               <View style={styles.taskCardList}>
                 {viewData.urgentTasks.map((t) =>
-                  renderTaskCard(t, t.dueAt < MOCK_NOW_TIME)
+                  renderTaskCard(t, Boolean(t.overdueText))
                 )}
               </View>
             ) : (

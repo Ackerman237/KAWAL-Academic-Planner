@@ -193,6 +193,9 @@ export function ExamFormView({
             placeholderTextColor={THEME.colors.mutedFaint}
             value={examTitle}
             onChangeText={setExamTitle}
+            spellCheck={false}
+            autoComplete="off"
+            importantForAutofill="no"
           />
         </View>
 
@@ -207,6 +210,9 @@ export function ExamFormView({
             placeholderTextColor={THEME.colors.mutedFaint}
             value={examDate}
             onChangeText={setExamDate}
+            spellCheck={false}
+            autoComplete="off"
+            importantForAutofill="no"
           />
         </View>
 
@@ -226,6 +232,9 @@ export function ExamFormView({
                 placeholderTextColor={THEME.colors.mutedFaint}
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
+                spellCheck={false}
+                autoComplete="off"
+                importantForAutofill="no"
               />
             </View>
             <View style={styles.timeInputCol}>
@@ -238,6 +247,9 @@ export function ExamFormView({
                 placeholderTextColor={THEME.colors.mutedFaint}
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
+                spellCheck={false}
+                autoComplete="off"
+                importantForAutofill="no"
               />
             </View>
           </View>
@@ -252,6 +264,9 @@ export function ExamFormView({
             placeholderTextColor={THEME.colors.mutedFaint}
             value={examRoom}
             onChangeText={setExamRoom}
+            spellCheck={false}
+            autoComplete="off"
+            importantForAutofill="no"
           />
         </View>
 

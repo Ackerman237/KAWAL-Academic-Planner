@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -285,6 +285,9 @@ export function ScheduleFormView({
                 placeholderTextColor={THEME.colors.mutedFaint}
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
+                spellCheck={false}
+                autoComplete="off"
+                importantForAutofill="no"
               />
             </View>
             <View style={styles.timeInputCol}>
@@ -297,6 +300,9 @@ export function ScheduleFormView({
                 placeholderTextColor={THEME.colors.mutedFaint}
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
+                spellCheck={false}
+                autoComplete="off"
+                importantForAutofill="no"
               />
             </View>
           </View>
@@ -328,6 +334,9 @@ export function ScheduleFormView({
             placeholderTextColor={THEME.colors.mutedFaint}
             value={scheduleRoom}
             onChangeText={setScheduleRoom}
+            spellCheck={false}
+            autoComplete="off"
+            importantForAutofill="no"
           />
         </View>
 
