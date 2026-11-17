@@ -29,3 +29,37 @@ Jika sumber bertentangan, ikuti urutan di atas.
 - Kerjakan satu hal per sesi (satu langkah, atau satu layar).
 - Sebelum menulis kode: baca referensi yang relevan, lalu sebutkan apa yang akan kamu tiru.
 - Setelah selesai: bandingkan hasil dengan referensi, lalu laporkan semua perbedaan yang kamu temukan. Jangan bilang "sudah sama" tanpa memeriksa.
+
+## Aturan Git & Manajemen Branch Otomatis (WAJIB)
+Pemilik proyek mengerjakan perbaikan secara organik lintas layar (*multi-screen*). Tugas agent adalah **mengklasifikasi file yang disentuh secara otomatis dan mendistribusikan commit/push ke branch yang sesuai** tanpa perlu diminta atau diingatkan manual oleh pemilik.
+
+### Pemetaan Branch Resmi Proyek
+1. `screen/home`:
+   - `src/screens/home/` (HomeScreen, home.styles.ts, homeUtils, sub-komponen home)
+   - Route `app/(tabs)/index.tsx`
+2. `screen/calendar`:
+   - `src/screens/calendar/` (CalendarScreen, calendar.styles.ts)
+   - `src/screens/modals/` (ConflictWarningModal, dsb.)
+   - Route `app/(tabs)/calendar.tsx`, `app/modals/`
+3. `screen/tasks`:
+   - `src/screens/tasks/` (TasksScreen, TaskDetailModal, tasks.styles.ts)
+   - Route `app/(tabs)/tasks.tsx`
+4. `screen/courses`:
+   - `src/screens/courses/` (CoursesScreen, courses.styles.ts)
+   - `src/screens/course-detail/` (CourseDetailScreen, courseDetail.styles.ts)
+   - Route `app/(tabs)/courses.tsx`, `app/course/`
+5. `screen/add`:
+   - `src/screens/add/` (AddActionSheetScreen, TaskFormView, ScheduleFormView, ExamFormView)
+   - Komponen modal pemilih khusus form (`KawalDatePickerModal`, `KawalTimePickerModal`, `KawalCourseDropdownModal`, `KawalConfirmModal`)
+   - Route `app/(tabs)/add.tsx`
+6. `dev`:
+   - Branch integrasi utama tempat semua screen yang sudah lolos uji (`tsc` & `npm test`) disatukan secara komprehensif.
+   - Perubahan fondasi bersama (`src/domain/`, `src/data/`, `src/theme/`, `src/components/ui/`, konfigurasi root, docs) diintegrasikan ke `dev`.
+
+### Prosedur Commit & Push Otomatis oleh Agent
+1. **Analisa Diff**: Periksa seluruh file yang dimodifikasi (`git status`).
+2. **Klasifikasi Perubahan**: Pisahkan staged files sesuai pemetaan layar di atas.
+3. **Commit & Push Presisi**:
+   - Berikan commit message konvensional (`feat(...)`, `fix(...)`, `refactor(...)`) yang deskriptif.
+   - Kirim ke branch spesifik layarnya dan sinkronkan ke branch integrasi `dev`.
+   - Dilarang menumpuk semua modifikasi layar lain ke satu branch saja (seperti `screen/home`).
