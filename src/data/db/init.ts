@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS events (
   semester_id TEXT NOT NULL REFERENCES semesters(id) ON DELETE RESTRICT,
   course_id TEXT REFERENCES courses(id) ON DELETE SET NULL,
   kind TEXT NOT NULL,
+  category TEXT,
   title TEXT NOT NULL,
   room TEXT,
   notes TEXT,

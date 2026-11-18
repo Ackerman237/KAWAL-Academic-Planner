@@ -38,11 +38,14 @@ export interface Course {
 export type EventKind = 'LECTURE' | 'PRACTICUM' | 'EXAM' | 'PERSONAL';
 export type EventRepeat = 'NONE' | 'WEEKLY';
 
+export type EventCategory = 'ORGANIZATION' | 'SELF_STUDY' | 'COMMITTEE' | 'PERSONAL';
+
 export interface Event {
   id: EventId;
   semesterId: SemesterId;
   courseId?: CourseId;
   kind: EventKind;
+  category?: EventCategory;
   title: string;
   room?: string;
   notes?: string;

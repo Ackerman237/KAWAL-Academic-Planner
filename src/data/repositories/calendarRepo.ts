@@ -29,6 +29,7 @@ export function getEventsFromDb(semesterId: string = 'sem-5'): Event[] {
       semesterId: r.semester_id,
       courseId: r.course_id ?? undefined,
       kind: r.kind,
+      category: r.category ?? undefined,
       title: r.title,
       room: r.room ?? undefined,
       notes: r.notes ?? undefined,
@@ -167,13 +168,14 @@ export function insertEventToDb(event: Event): void {
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
-      `INSERT INTO events (id, semester_id, course_id, kind, title, room, notes, repeat, weekday, interval_weeks, date, valid_from, valid_until, start_min, end_min, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      `INSERT INTO events (id, semester_id, course_id, kind, category, title, room, notes, repeat, weekday, interval_weeks, date, valid_from, valid_until, start_min, end_min, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [
         event.id,
         event.semesterId,
         event.courseId ?? null,
         event.kind,
+        event.category ?? null,
         event.title,
         event.room ?? null,
         event.notes ?? null,
@@ -224,6 +226,24 @@ export function insertEventExceptionToDb(exc: EventException): void {
     );
   } catch (err) {
     console.error('Failed to insert event exception to SQLite:', err);
+    throw err;
+  }
+}
+
+/**
+ * Menghapus pengecualian event (memulihkan jadwal normal) dari SQLite.
+ */
+export function deleteEventExceptionToDb(id: string): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(`DELETE FROM event_exceptions WHERE id = ?;`, [id]);
+  } catch (err) {
+    console.error('Failed to delete event exception from SQLite:', err);
     throw err;
   }
 }

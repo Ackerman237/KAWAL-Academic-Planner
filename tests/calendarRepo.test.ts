@@ -8,6 +8,7 @@ import {
   formatMonthYear,
   parseTimeToMinutes,
   insertEventToDb,
+  deleteEventExceptionToDb,
 } from '../src/data/repositories/calendarRepo.ts';
 
 test('calendarRepo: formatting utilities work correctly', () => {
@@ -195,8 +196,9 @@ test('calendarRepo: parseTimeToMinutes parses HH:mm correctly and insertEventToD
   const testEvent: Event = {
     id: 'test-ev-1',
     semesterId: 'sem-1',
-    kind: 'LECTURE',
-    title: 'Pemrograman Web',
+    kind: 'PERSONAL',
+    category: 'ORGANIZATION',
+    title: 'Rapat BEM',
     repeat: 'WEEKLY',
     weekday: 1,
     intervalWeeks: 1,
@@ -208,5 +210,9 @@ test('calendarRepo: parseTimeToMinutes parses HH:mm correctly and insertEventToD
 
   assert.doesNotThrow(() => {
     insertEventToDb(testEvent);
+  });
+
+  assert.doesNotThrow(() => {
+    deleteEventExceptionToDb('non-existent-exc-id');
   });
 });

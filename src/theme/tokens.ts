@@ -36,6 +36,7 @@ export const COLORS = {
   stoneMid: '#78716C',
 
   // Permukaan turunan (Stitch screens)
+  surfaceVariant: '#E5E2E1', // Kartu jadwal dibatalkan (Stitch kalender-rabu-dibatalkan)
   surfaceAlt: '#F6F3F2',
   surfaceSunken: '#F0EDED',
   surfaceWarm: '#F3EFE6',

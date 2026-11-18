@@ -50,6 +50,7 @@ export const events = sqliteTable('events', {
   courseId: text('course_id')
     .references(() => courses.id, { onDelete: 'set null' }),
   kind: text('kind').notNull(), // 'LECTURE' | 'PRACTICUM' | 'EXAM' | 'PERSONAL'
+  category: text('category'), // 'ORGANIZATION' | 'SELF_STUDY' | 'COMMITTEE' | 'PERSONAL'
   title: text('title').notNull(),
   room: text('room'),
   notes: text('notes'),

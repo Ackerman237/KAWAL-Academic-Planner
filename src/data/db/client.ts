@@ -21,8 +21,9 @@ let isInitialized = false;
  * Naikkan + tambahkan blok migrasi di bawah setiap perubahan DDL.
  * v1: 7 tabel inti + indeks (CREATE_TABLES_SQL)
  * v2: tasks.prev_status (status sebelum DONE, untuk un-toggle)
+ * v3: events.category (kategori aktivitas pribadi)
  */
-const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /**
  * Menginisialisasi koneksi SQLite lokal, menerapkan PRAGMA, membuat tabel,
@@ -62,6 +63,17 @@ export function getDb(): AppDatabase | null {
         if (userVersion < 2) {
           try {
             expoDb.execSync('ALTER TABLE tasks ADD COLUMN prev_status TEXT;');
+          } catch (migrateErr) {
+            // Kolom sudah ada (mis. DB dibuat lewat jalur lain) — aman diabaikan
+            if (!String(migrateErr).includes('duplicate column')) {
+              throw migrateErr;
+            }
+          }
+        }
+
+        if (userVersion < 3) {
+          try {
+            expoDb.execSync('ALTER TABLE events ADD COLUMN category TEXT;');
           } catch (migrateErr) {
             // Kolom sudah ada (mis. DB dibuat lewat jalur lain) — aman diabaikan
             if (!String(migrateErr).includes('duplicate column')) {
