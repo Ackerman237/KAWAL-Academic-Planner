@@ -48,6 +48,7 @@ import {
 } from '../../data/repositories/tasksRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
+import { ClassSessionActionModal } from './components/ClassSessionActionModal.tsx';
 import ConflictWarningModal, { type ConflictModalData } from '../modals/ConflictWarningModal.tsx';
 import { calculateCountdown } from '../home/homeUtils.ts';
 import { styles } from './calendar.styles.ts';
@@ -148,6 +149,10 @@ export default function CalendarScreen() {
   const courses = useMemo(() => getCoursesFromDb(), [refreshKey]);
   const courseMap = useMemo(() => createCourseMap(courses), [courses]);
 
+  // Modal Pengaturan Sesi Kelas / Pembatalan
+  const [selectedSessionOcc, setSelectedSessionOcc] = useState<CalendarOccurrence | null>(null);
+  const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
+
   // Query events & view data
   const calendarFilterKind: EventKind | 'ALL' = filterKind === 'TASK' ? 'ALL' : filterKind;
   const viewData = useMemo(() => {
@@ -158,7 +163,7 @@ export default function CalendarScreen() {
       selectedDate,
       filterKind: calendarFilterKind,
     });
-  }, [courses, selectedDate, calendarFilterKind]);
+  }, [courses, selectedDate, calendarFilterKind, refreshKey]);
 
   // Query tasks untuk hari yang dipilih
   const tasks = useMemo(() => getTasksFromDb(), [refreshKey]);
@@ -655,8 +660,19 @@ export default function CalendarScreen() {
                     return (
                       <View key={occ.id} style={styles.eventCardWrapper}>
                         {occ.isCancelled ? (
-                          // Card Dibatalkan (Strikethrough)
-                          <View style={styles.cancelledCard}>
+                          // Card Dibatalkan (Strikethrough) - Tekan untuk membuka modal pulihkan jadwal
+                          <Pressable
+                            style={({ pressed }) => [
+                              styles.cancelledCard,
+                              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                            ]}
+                            onPress={() => {
+                              setSelectedSessionOcc(occ);
+                              setIsSessionModalOpen(true);
+                            }}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Jadwal dibatalkan: ${occ.title}, ketuk untuk opsi dan pemulihan`}
+                          >
                             <View style={styles.cardHeader}>
                               <View style={styles.cancelledBadge}>
                                 <CalendarOff size={14} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -696,7 +712,7 @@ export default function CalendarScreen() {
                                 </View>
                               )}
                             </View>
-                          </View>
+                          </Pressable>
                         ) : occ.isConflicted ? (
                           // Card Bentrok (Coral Tinted) - Tekan untuk membuka modal bentrok
                           <Pressable
@@ -763,44 +779,52 @@ export default function CalendarScreen() {
                             </View>
                           </Pressable>
                         ) : (
-                          // Normal Schedule Card: Tekan langsung untuk membuka Detail Mata Kuliah
+                          // Normal Schedule Card / Personal Activity Card
                           <Pressable
                             style={({ pressed }) => [
                               styles.normalCard,
                               {
-                                backgroundColor:
-                                  THEME.colors.course[
-                                    (occ.courseColorKey as keyof typeof THEME.colors.course) ??
-                                      'periwinkle'
-                                  ] ?? THEME.colors.periwinkle,
+                                backgroundColor: occ.courseId
+                                  ? (THEME.colors.course[
+                                      (occ.courseColorKey as keyof typeof THEME.colors.course) ??
+                                        'periwinkle'
+                                    ] ?? THEME.colors.periwinkle)
+                                  : THEME.colors.surface,
                               },
                               pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                             ]}
                             onPress={() => {
-                              const targetCourseId =
-                                occ.courseId ??
-                                courses.find((c) => c.name === occ.title || c.code === occ.courseCode)?.id;
-                              if (targetCourseId) {
-                                router.push({
-                                  pathname: '/course/[id]',
-                                  params: { id: targetCourseId },
-                                });
+                              if (occ.courseId) {
+                                // Kartu akademik: buka popup pengaturan sesi
+                                setSelectedSessionOcc(occ);
+                                setIsSessionModalOpen(true);
                               } else {
-                                // Kartu non-matkul (acara pribadi, dsb.): accordion expand detail
+                                // Kartu personal (tanpa courseId): accordion expand detail
                                 setExpandedOccId((prev) => (prev === occ.id ? null : occ.id));
                               }
                             }}
                             accessibilityRole="button"
-                            accessibilityLabel={`Jadwal ${occ.title}, buka detail mata kuliah`}
+                            accessibilityLabel={
+                              occ.courseId
+                                ? `Jadwal ${occ.title}, buka opsi sesi`
+                                : `Aktivitas pribadi ${occ.title}, buka rincian`
+                            }
                           >
                             <View style={styles.cardHeader}>
-                              <View style={styles.codeBadge}>
-                                <Text style={styles.codeBadgeText}>
-                                  {occ.courseCode
-                                    ? `${occ.courseCode} · ${occ.kind === 'PRACTICUM' ? 'Praktikum Lab' : 'Kuliah'}`
-                                    : occ.title}
-                                </Text>
-                              </View>
+                              {occ.courseId ? (
+                                <View style={styles.codeBadge}>
+                                  <Text style={styles.codeBadgeText}>
+                                    {occ.courseCode
+                                      ? `${occ.courseCode} · ${occ.kind === 'PRACTICUM' ? 'Praktikum Lab' : 'Kuliah'}`
+                                      : occ.title}
+                                  </Text>
+                                </View>
+                              ) : (
+                                <View style={styles.personalBadge}>
+                                  <User size={12} color={THEME.colors.ink} strokeWidth={2.5} />
+                                  <Text style={styles.personalBadgeText}>PRIBADI</Text>
+                                </View>
+                              )}
                               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                                 <View style={styles.timeTag}>
                                   <Clock size={12} color={THEME.colors.ink} strokeWidth={2} />
@@ -843,6 +867,19 @@ export default function CalendarScreen() {
                             {/* Seksi Expand Accordion: Detail lengkap kartu non-matkul */}
                             {!occ.courseId && expandedOccId === occ.id && (
                               <View style={styles.occExpandSection}>
+                                {occ.category && (
+                                  <Text style={styles.occCategoryText}>
+                                    Kategori: {
+                                      occ.category === 'ORGANIZATION'
+                                        ? 'Organisasi / BEM'
+                                        : occ.category === 'SELF_STUDY'
+                                        ? 'Belajar Mandiri'
+                                        : occ.category === 'COMMITTEE'
+                                        ? 'Kepanitiaan'
+                                        : 'Pribadi'
+                                    }
+                                  </Text>
+                                )}
                                 {occ.notes ? (
                                   <Text style={styles.occExpandText}>{occ.notes}</Text>
                                 ) : (
@@ -899,6 +936,23 @@ export default function CalendarScreen() {
         visible={conflictModalVisible}
         data={conflictModalData}
         onClose={() => setConflictModalVisible(false)}
+      />
+
+      {/* Modal Pengaturan Sesi Kelas / Pembatalan */}
+      <ClassSessionActionModal
+        visible={isSessionModalOpen}
+        occurrence={selectedSessionOcc}
+        onClose={() => {
+          setIsSessionModalOpen(false);
+          setSelectedSessionOcc(null);
+        }}
+        onRefresh={() => setRefreshKey((k) => k + 1)}
+        onNavigateToCourse={(courseId) => {
+          router.push({
+            pathname: '/course/[id]',
+            params: { id: courseId },
+          });
+        }}
       />
     </SafeAreaView>
   );

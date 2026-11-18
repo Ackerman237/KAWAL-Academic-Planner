@@ -1,4 +1,4 @@
-import type { Course, Event, EventException, EventKind, Occurrence } from '../../domain/types.ts';
+import type { Course, Event, EventCategory, EventException, EventKind, Occurrence } from '../../domain/types.ts';
 import { expandOccurrences } from '../../domain/occurrences.ts';
 import { overlaps } from '../../domain/conflicts.ts';
 import { eachDate, isoWeekday, mondayOf, formatMinutesToTime } from '../../domain/time.ts';
@@ -90,6 +90,7 @@ export interface CalendarOccurrence extends Occurrence {
   id: string;
   title: string;
   kind: EventKind;
+  category?: EventCategory;
   courseId?: string;
   courseCode?: string;
   courseName?: string;
@@ -249,6 +250,24 @@ export function deleteEventExceptionToDb(id: string): void {
 }
 
 /**
+ * Menghapus pengecualian event berdasarkan eventId dan date (memulihkan jadwal normal).
+ */
+export function deleteEventExceptionByEventDateToDb(eventId: string, date: string): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(`DELETE FROM event_exceptions WHERE event_id = ? AND date = ?;`, [eventId, date]);
+  } catch (err) {
+    console.error('Failed to delete event exception by event & date from SQLite:', err);
+    throw err;
+  }
+}
+
+/**
  * Format string YYYY-MM-DD ke 'Bulan YYYY'
  */
 export function formatMonthYear(isoDate: string): string {
@@ -361,6 +380,7 @@ export function buildCalendarViewData(params: {
       id: `${occ.eventId}_${occ.date}_${occ.startMin}`,
       title: parent?.title ?? '',
       kind: parent?.kind ?? 'LECTURE',
+      category: parent?.category,
       courseId: parent?.courseId,
       courseCode: course?.code,
       courseName: course?.name,
