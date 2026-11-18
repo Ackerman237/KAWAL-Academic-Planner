@@ -23,6 +23,7 @@ interface AddActionMenuProps {
   onSelectTask: () => void;
   onSelectSchedule: () => void;
   onSelectExam: () => void;
+  onSelectPersonal?: () => void;
   onClose: () => void;
 }
 
@@ -32,6 +33,7 @@ export function AddActionMenu({
   onSelectTask,
   onSelectSchedule,
   onSelectExam,
+  onSelectPersonal,
   onClose,
 }: AddActionMenuProps) {
   return (
@@ -153,8 +155,11 @@ export function AddActionMenu({
               pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={() => {
-              // Dialog informasi agenda mandiri
-              alert('Fitur agenda belajar mandiri / organisasi akan tersedia pada pembaruan berikutnya.');
+              if (onSelectPersonal) {
+                onSelectPersonal();
+              } else {
+                alert('Pilih aktivitas pribadi.');
+              }
             }}
             accessibilityLabel="Tambah aktivitas pribadi"
           >

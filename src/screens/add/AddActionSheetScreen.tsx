@@ -4,6 +4,7 @@ import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { TaskFormView } from './components/TaskFormView.tsx';
 import { ScheduleFormView } from './components/ScheduleFormView.tsx';
 import { ExamFormView } from './components/ExamFormView.tsx';
+import { PersonalActivityFormView } from './components/PersonalActivityFormView.tsx';
 
 export default function AddActionSheetScreen() {
   const router = useRouter();
@@ -40,7 +41,17 @@ export default function AddActionSheetScreen() {
     );
   }
 
-  // 3. Tugas Baru / Aktivitas Pribadi (Default)
+  // 3. Aktivitas Pribadi
+  if (type === 'personal') {
+    return (
+      <PersonalActivityFormView
+        onBack={handleBack}
+        onSaved={() => router.replace('/(tabs)/calendar')}
+      />
+    );
+  }
+
+  // 4. Tugas Baru (Default)
   return (
     <TaskFormView
       availableCourses={availableCourses}
