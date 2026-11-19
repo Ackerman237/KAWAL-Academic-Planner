@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
   Alert,
+  DeviceEventEmitter,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -81,6 +82,15 @@ export default function TasksScreen() {
     filterOptions.courseId !== null ||
     filterOptions.priority !== null ||
     filterOptions.sortBy !== 'deadline';
+
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('scrollToTop_tasks', () => {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+    });
+    return () => sub.remove();
+  }, []);
   // Undo hanya untuk aksi "tandai selesai"; status asli dipulihkan repo
   // lewat kolom prev_status, bukan dipaksa TODO.
   const [undoTask, setUndoTask] = useState<{ taskId: string; title: string } | null>(null);
@@ -317,6 +327,7 @@ export default function TasksScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
+        ref={scrollViewRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
