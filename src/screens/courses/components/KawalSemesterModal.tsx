@@ -1,0 +1,428 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  Modal,
+  Pressable,
+  ScrollView,
+  TextInput,
+  Alert,
+  StyleSheet,
+  TouchableWithoutFeedback,
+} from 'react-native';
+import { X, Check, Plus, Calendar, Layers } from 'lucide-react-native';
+import { THEME } from '../../../theme/tokens.ts';
+import type { Semester } from '../../../domain/types.ts';
+import {
+  getSemestersFromDb,
+  upsertSemesterToDb,
+} from '../../../data/repositories/semestersRepo.ts';
+
+export interface KawalSemesterModalProps {
+  visible: boolean;
+  selectedSemesterId?: string;
+  onSelectSemester: (semesterId: string) => void;
+  onClose: () => void;
+}
+
+export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
+  visible,
+  selectedSemesterId,
+  onSelectSemester,
+  onClose,
+}) => {
+  const [semesters, setSemesters] = useState<Semester[]>(() => getSemestersFromDb());
+  const [isAddingNew, setIsAddingNew] = useState(false);
+  const [newSemesterName, setNewSemesterName] = useState('');
+
+  const refreshList = () => {
+    setSemesters(getSemestersFromDb());
+  };
+
+  const handleCreateSemester = () => {
+    const trimmed = newSemesterName.trim();
+    if (!trimmed) {
+      Alert.alert('Perhatian', 'Nama semester tidak boleh kosong.');
+      return;
+    }
+
+    const now = Date.now();
+    const newId = `sem-${Date.now().toString(36)}`;
+    const newSem: Semester = {
+      id: newId,
+      name: trimmed,
+      isActive: false,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    try {
+      upsertSemesterToDb(newSem);
+      setNewSemesterName('');
+      setIsAddingNew(false);
+      refreshList();
+      onSelectSemester(newId);
+    } catch (err: any) {
+      Alert.alert('Gagal', err?.message || 'Tidak dapat membuat semester baru.');
+    }
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={styles.overlay}>
+          <TouchableWithoutFeedback>
+            <View style={styles.card}>
+              {/* Header */}
+              <View style={styles.header}>
+                <View style={styles.headerTitleRow}>
+                  <Layers size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <Text style={styles.headerTitle}>Pilih Semester</Text>
+                </View>
+                <Pressable
+                  style={styles.closeBtn}
+                  onPress={onClose}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Tutup dialog semester"
+                >
+                  <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                </Pressable>
+              </View>
+
+              {/* Semester List */}
+              <ScrollView style={styles.scrollList} showsVerticalScrollIndicator={false}>
+                <View style={styles.listContainer}>
+                  {semesters.map((sem) => {
+                    const isSelected = (selectedSemesterId ?? '') === sem.id;
+                    return (
+                      <Pressable
+                        key={sem.id}
+                        style={[
+                          styles.semesterRowCard,
+                          isSelected && styles.semesterRowCardSelected,
+                        ]}
+                        onPress={() => {
+                          onSelectSemester(sem.id);
+                          onClose();
+                        }}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: isSelected }}
+                      >
+                        <View style={styles.semesterRowLeft}>
+                          <View
+                            style={[
+                              styles.radioCircle,
+                              isSelected && styles.radioCircleSelected,
+                            ]}
+                          >
+                            {isSelected && (
+                              <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
+                            )}
+                          </View>
+                          <View>
+                            <Text
+                              style={[
+                                styles.semesterNameText,
+                                isSelected && styles.semesterNameTextSelected,
+                              ]}
+                            >
+                              {sem.name}
+                            </Text>
+                            {sem.startDate && sem.endDate && (
+                              <Text style={styles.semesterDateText}>
+                                {sem.startDate} s.d. {sem.endDate}
+                              </Text>
+                            )}
+                          </View>
+                        </View>
+                        {sem.isActive ? (
+                          <View style={styles.activeBadge}>
+                            <Text style={styles.activeBadgeText}>Aktif</Text>
+                          </View>
+                        ) : (
+                          <View style={styles.archiveBadge}>
+                            <Text style={styles.archiveBadgeText}>Arsip</Text>
+                          </View>
+                        )}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </ScrollView>
+
+              {/* Add New Semester Section */}
+              {isAddingNew ? (
+                <View style={styles.addNewBox}>
+                  <Text style={styles.inputLabel}>NAMA SEMESTER BARU</Text>
+                  <TextInput
+                    style={styles.textInput}
+                    placeholder="Contoh: Semester 6 (Genap 2026/2027)"
+                    placeholderTextColor={THEME.colors.mutedFaint}
+                    value={newSemesterName}
+                    onChangeText={setNewSemesterName}
+                    autoFocus
+                  />
+                  <View style={styles.addNewActionsRow}>
+                    <Pressable
+                      style={styles.cancelBtn}
+                      onPress={() => {
+                        setIsAddingNew(false);
+                        setNewSemesterName('');
+                      }}
+                    >
+                      <Text style={styles.cancelBtnText}>Batal</Text>
+                    </Pressable>
+                    <Pressable
+                      style={styles.confirmAddBtn}
+                      onPress={handleCreateSemester}
+                    >
+                      <Text style={styles.confirmAddBtnText}>Simpan</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : (
+                <Pressable
+                  style={styles.addSemesterBtn}
+                  onPress={() => setIsAddingNew(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Buat semester baru"
+                >
+                  <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <Text style={styles.addSemesterBtnText}>Tambah Semester Baru</Text>
+                </Pressable>
+              )}
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: THEME.overlay.ink(0.55),
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: THEME.spacing.lg,
+  },
+  card: {
+    width: '100%',
+    maxWidth: 360,
+    maxHeight: '80%',
+    backgroundColor: THEME.colors.paper,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    borderRadius: THEME.shapes.radius.card,
+    padding: 16,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 4,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: 12,
+    borderBottomWidth: 1.5,
+    borderBottomColor: THEME.overlay.ink(0.12),
+  },
+  headerTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  headerTitle: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 16,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+  },
+  closeBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scrollList: {
+    maxHeight: 220,
+    marginVertical: 12,
+  },
+  listContainer: {
+    gap: 8,
+  },
+  semesterRowCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+  },
+  semesterRowCardSelected: {
+    backgroundColor: THEME.colors.primary,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 1.5, height: 1.5 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  semesterRowLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+    marginRight: 8,
+  },
+  radioCircle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surfacePure,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioCircleSelected: {
+    backgroundColor: THEME.colors.surfacePure,
+  },
+  semesterNameText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 13,
+    fontWeight: '600',
+    color: THEME.colors.ink,
+  },
+  semesterNameTextSelected: {
+    fontWeight: '800',
+  },
+  semesterDateText: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 11,
+    color: THEME.colors.mutedStrong,
+  },
+  activeBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.mint,
+  },
+  activeBadgeText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 10,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+  },
+  archiveBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.paper,
+  },
+  archiveBadgeText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 10,
+    fontWeight: '600',
+    color: THEME.colors.mutedStrong,
+  },
+  addSemesterBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    height: 40,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    marginTop: 4,
+  },
+  addSemesterBtnText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  addNewBox: {
+    marginTop: 6,
+    padding: 10,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surfacePure,
+    gap: 8,
+  },
+  inputLabel: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 10,
+    fontWeight: '800',
+    color: THEME.colors.mutedStrong,
+  },
+  textInput: {
+    height: 38,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    paddingHorizontal: 10,
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 12,
+    color: THEME.colors.ink,
+  },
+  addNewActionsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  cancelBtn: {
+    flex: 1,
+    height: 34,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelBtnText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  confirmAddBtn: {
+    flex: 1,
+    height: 34,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmAddBtnText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+  },
+});

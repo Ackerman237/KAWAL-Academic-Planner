@@ -228,6 +228,19 @@ export const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 20,
   },
+  completedSection: {
+    marginTop: 8,
+    gap: 8,
+  },
+  completedHeaderTitle: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '700',
+    color: THEME.colors.muted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 2,
+  },
   taskItemCard: {
     backgroundColor: THEME.colors.surfacePure,
     borderWidth: 2,
