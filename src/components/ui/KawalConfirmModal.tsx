@@ -6,6 +6,7 @@ import {
   Pressable,
   StyleSheet,
 } from 'react-native';
+import { AlertTriangle } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export interface KawalConfirmModalProps {
@@ -44,7 +45,12 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
     >
       <View style={styles.overlay}>
         <View style={styles.card}>
-          <Text style={styles.title}>{title}</Text>
+          <View style={styles.headerRow}>
+            <View style={styles.alertIconBadge}>
+              <AlertTriangle size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+            </View>
+            <Text style={styles.title}>{title}</Text>
+          </View>
           <Text style={styles.message}>{message}</Text>
 
           <View style={styles.buttonRow}>
@@ -90,22 +96,38 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 340,
-    backgroundColor: THEME.colors.surface,
+    backgroundColor: THEME.colors.paper,
     borderWidth: 2,
     borderColor: THEME.colors.ink,
     borderRadius: THEME.shapes.radius.card,
     padding: 20,
-    gap: 14,
+    gap: 12,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 4,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  alertIconBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    backgroundColor: THEME.colors.primary,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   title: {
+    flex: 1,
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '800',
     color: THEME.colors.ink,
   },
   message: {

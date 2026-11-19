@@ -304,11 +304,13 @@ const styles = StyleSheet.create({
   dayText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
+    lineHeight: 18,
     fontWeight: '600',
     color: THEME.colors.ink,
     textAlign: 'center',
     textAlignVertical: 'center',
     includeFontPadding: false,
+    paddingTop: 1,
   },
   dayTextToday: {
     fontWeight: '800',
