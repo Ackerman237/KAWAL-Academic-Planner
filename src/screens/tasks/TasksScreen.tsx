@@ -31,6 +31,8 @@ import {
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
+import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
+import { TaskDetailModal, type TaskDetailModalTask } from './TaskDetailModal.tsx';
 import { styles } from './tasks.styles.ts';
 
 function PriorityIndicator({ priority }: { priority: TaskPriority }) {
@@ -64,6 +66,10 @@ export default function TasksScreen() {
   const [hideCompleted, setHideCompleted] = useState<boolean>(false);
   const [tasks, setTasks] = useState<Task[]>(() => getTasksFromDb());
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
+  // Undo hanya untuk aksi "tandai selesai"; status asli dipulihkan repo
+  // lewat kolom prev_status, bukan dipaksa TODO.
+  const [undoTask, setUndoTask] = useState<{ taskId: string; title: string } | null>(null);
 
   // Sinkronisasi data tugas dari SQLite saat layar difokuskan
   useFocusEffect(
@@ -72,7 +78,8 @@ export default function TasksScreen() {
     }, [])
   );
 
-  // Toggle status selesai tugas (DB commit di luar updater agar error bisa ditangkap)
+  // Toggle status selesai tugas: commit ke DB dulu, lalu baca ulang dari DB
+  // agar status asli (mis. DOING) ikut pulih saat dibuka kembali.
   const toggleTaskStatus = (taskId: string) => {
     const task = tasks.find((t) => t.id === taskId);
     if (!task) return;
@@ -83,17 +90,25 @@ export default function TasksScreen() {
       Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
       return;
     }
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === taskId
-          ? {
-              ...t,
-              status: isNowDone ? 'DONE' : 'TODO',
-              completedAt: isNowDone ? Date.now() : undefined,
-            }
-          : t
-      )
-    );
+    setTasks(getTasksFromDb());
+
+    if (isNowDone) {
+      setUndoTask({ taskId, title: task.title });
+    } else {
+      setUndoTask(null);
+    }
+  };
+
+  const handleUndoTaskDone = () => {
+    if (!undoTask) return;
+    try {
+      toggleTaskDoneInDb(undoTask.taskId, false);
+    } catch (err: any) {
+      Alert.alert('Gagal Membatalkan', err?.message || 'Tidak dapat mengembalikan status tugas.');
+      return;
+    }
+    setTasks(getTasksFromDb());
+    setUndoTask(null);
   };
 
   // Hitung view data secara reaktif
@@ -121,7 +136,12 @@ export default function TasksScreen() {
             checked={false}
             onToggle={() => toggleTaskStatus(task.id)}
           />
-          <View style={styles.taskMainCol}>
+          <Pressable
+            style={styles.taskMainCol}
+            onPress={() => setSelectedTask(task)}
+            accessibilityRole="button"
+            accessibilityLabel={`Buka detail tugas ${task.title}`}
+          >
             {/* Meta row: Course & Priority */}
             <View style={styles.taskMetaRow}>
               <View
@@ -156,7 +176,7 @@ export default function TasksScreen() {
                 </>
               )}
             </View>
-          </View>
+          </Pressable>
         </View>
 
         {/* Quick action buttons untuk kartu Overdue */}
@@ -224,7 +244,12 @@ export default function TasksScreen() {
             checked={true}
             onToggle={() => toggleTaskStatus(task.id)}
           />
-          <View style={styles.taskMainCol}>
+          <Pressable
+            style={styles.taskMainCol}
+            onPress={() => setSelectedTask(task)}
+            accessibilityRole="button"
+            accessibilityLabel={`Buka detail tugas ${task.title}`}
+          >
             <View style={styles.taskMetaRow}>
               <View
                 style={[
@@ -242,7 +267,7 @@ export default function TasksScreen() {
             </View>
 
             <Text style={styles.taskTitleDone}>{task.title}</Text>
-          </View>
+          </Pressable>
         </View>
       </View>
     );
@@ -498,6 +523,24 @@ export default function TasksScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* Detail tugas: tenggat, catatan, tandai selesai */}
+      <TaskDetailModal
+        task={selectedTask}
+        visible={selectedTask !== null}
+        onClose={() => setSelectedTask(null)}
+        onToggleDone={(t) => toggleTaskStatus(t.id)}
+        onTaskUpdated={(updated) =>
+          setTasks((prev) => prev.map((t) => (t.id === updated.id ? { ...t, ...updated } : t)))
+        }
+      />
+
+      <UndoSnackbar
+        visible={undoTask !== null}
+        message={undoTask ? `Tugas "${undoTask.title}" selesai` : ''}
+        onUndo={handleUndoTaskDone}
+        onDismiss={() => setUndoTask(null)}
+      />
 
       {/* Modal Pengaturan Alarm & Notifikasi */}
       <NotificationSettingsModal
