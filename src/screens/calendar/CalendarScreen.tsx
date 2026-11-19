@@ -28,13 +28,14 @@ import {
   ExternalLink,
   Timer,
   Settings,
+  Plus,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Input } from '../../components/ui/Input.tsx';
-import { localTodayStr, isoWeekday } from '../../domain/time.ts';
+import { localTodayStr, isoWeekday, formatDateIndoShort } from '../../domain/time.ts';
 import type { EventKind, Task } from '../../domain/types.ts';
 import {
   buildCalendarViewData,
@@ -45,6 +46,7 @@ import {
   type ConflictPair,
 } from '../../data/repositories/calendarRepo.ts';
 import { getCoursesFromDb, createCourseMap } from '../../data/repositories/coursesRepo.ts';
+import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import {
   getTasksFromDb,
   toggleTaskDoneInDb,
@@ -168,8 +170,14 @@ export default function CalendarScreen() {
     }, [])
   );
 
+  // Ambil semester aktif dari database
+  const activeSemester = useMemo(() => {
+    const sems = getSemestersFromDb();
+    return sems.find((s) => s.isActive) ?? sems[0];
+  }, [refreshKey]);
+
   // Map courses untuk badge mata kuliah pada tugas
-  const courses = useMemo(() => getCoursesFromDb(), [refreshKey]);
+  const courses = useMemo(() => getCoursesFromDb(activeSemester?.id), [refreshKey, activeSemester]);
   const courseMap = useMemo(() => createCourseMap(courses), [courses]);
 
   // Modal Pengaturan Sesi Kelas / Pembatalan
@@ -178,18 +186,19 @@ export default function CalendarScreen() {
 
   // Query events & view data
   const calendarFilterKind: EventKind | 'ALL' = filterKind === 'TASK' ? 'ALL' : filterKind;
+  const allSemesterEvents = useMemo(() => getEventsFromDb(activeSemester?.id), [activeSemester, refreshKey]);
   const viewData = useMemo(() => {
     return buildCalendarViewData({
-      allEvents: getEventsFromDb(),
+      allEvents: allSemesterEvents,
       allExceptions: getExceptionsFromDb(),
       allCourses: courses,
       selectedDate,
       filterKind: calendarFilterKind,
     });
-  }, [courses, selectedDate, calendarFilterKind, refreshKey]);
+  }, [courses, selectedDate, calendarFilterKind, refreshKey, activeSemester, allSemesterEvents]);
 
   // Query tasks untuk hari yang dipilih
-  const tasks = useMemo(() => getTasksFromDb(), [refreshKey]);
+  const tasks = useMemo(() => getTasksFromDb(activeSemester?.id), [refreshKey, activeSemester]);
   const tasksByHour = useMemo(() => {
     const map = new Map<number, TaskDetailModalTask[]>();
     for (const h of TIMELINE_HOURS) {
@@ -496,23 +505,21 @@ export default function CalendarScreen() {
               ))}
             </View>
             <View style={styles.monthDaysGrid}>
-              {Array.from({
-                length: (isoWeekday(viewData.monthDays[0] ?? selectedDate) - 1 + 7) % 7,
-              }).map((_, i) => (
-                <View key={`empty-${i}`} style={styles.monthCell} />
-              ))}
-              {viewData.monthDays.map((date) => {
-                const isSelected = date === selectedDate;
-                const isToday = date === localTodayStr(Date.now());
-                const isSunday = isoWeekday(date) === 7;
-                const dotCount = viewData.monthDots[date] ?? 0;
+              {viewData.monthMatrix.map((cell) => {
+                const isSelected = cell.date === selectedDate;
+                const isToday = cell.date === localTodayStr(Date.now());
+                const isSunday = cell.isSunday;
+                const ind = viewData.monthIndicators[cell.date];
+
                 return (
                   <Pressable
-                    key={date}
+                    key={cell.date}
                     onPress={() => {
-                      setSelectedDate(date);
+                      setSelectedDate(cell.date);
                       setIsCalendarExpanded(false);
                     }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Tanggal ${cell.dayNumber}`}
                     style={[
                       styles.monthCell,
                       isSelected && styles.monthCellSelected,
@@ -522,16 +529,51 @@ export default function CalendarScreen() {
                     <Text
                       style={[
                         styles.monthCellText,
+                        !cell.isCurrentMonth && styles.monthCellTextInactive,
                         isSelected && styles.monthCellTextSelected,
-                        isSunday && !isSelected && styles.monthCellTextSunday,
+                        cell.isCurrentMonth && isSunday && !isSelected && styles.monthCellTextSunday,
                       ]}
                     >
-                      {Number(date.slice(8, 10))}
+                      {cell.dayNumber}
                     </Text>
-                    {dotCount > 0 && <View style={styles.monthCellDot} />}
+                    {/* Multi-dot category indicator */}
+                    <View style={styles.monthCellDotsRow}>
+                      {ind?.hasLecture && (
+                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.primary }]} />
+                      )}
+                      {ind?.hasPracticum && (
+                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.course.sky }]} />
+                      )}
+                      {ind?.hasExam && (
+                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.coral }]} />
+                      )}
+                      {!ind?.hasLecture && !ind?.hasPracticum && !ind?.hasExam && (ind?.count ?? 0) > 0 && (
+                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.ink }]} />
+                      )}
+                    </View>
                   </Pressable>
                 );
               })}
+            </View>
+
+            {/* Context Summary Strip */}
+            <View style={styles.monthSelectedSummary}>
+              <View style={styles.monthSummaryLeft}>
+                <Text style={styles.monthSummaryDate}>{formatDateIndoShort(selectedDate)}</Text>
+                <Text style={styles.monthSummaryCount}>
+                  {viewData.dayOccurrences.length > 0
+                    ? `• ${viewData.dayOccurrences.length} Kegiatan Hari Ini`
+                    : '• Bebas Jadwal Kuliah'}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => setIsCalendarExpanded(false)}
+                style={styles.monthCollapseBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Tutup kalender bulanan"
+              >
+                <Text style={styles.monthCollapseBtnText}>Tutup ^</Text>
+              </Pressable>
             </View>
           </View>
         ) : (
@@ -680,42 +722,62 @@ export default function CalendarScreen() {
           </Pressable>
         )}
 
-        {/* 6. Hourly Timeline Grid (07:00 – 24:00) */}
-        <View style={styles.timelineSection}>
-          {TIMELINE_HOURS.map((hour) => {
-            const hourFormatted = `${hour.toString().padStart(2, '0')}:00`;
-            const occsInHour = occurrencesByHour.get(hour) ?? [];
-            const tasksInHour = tasksByHour.get(hour) ?? [];
-            const isFriday = isoWeekday(selectedDate) === 5;
-            const effectiveBreakStart =
-              isFriday && breakSettings.fridaySpecialEnabled
-                ? breakSettings.fridayStartMin
-                : breakSettings.startMin;
-            const effectiveBreakEnd =
-              isFriday && breakSettings.fridaySpecialEnabled
-                ? breakSettings.fridayEndMin
-                : breakSettings.endMin;
-            const isBreakHour = hour === Math.floor(effectiveBreakStart / 60);
+        {/* 6. Hourly Timeline Grid atau Zero Data State */}
+        {courses.length === 0 && allSemesterEvents.length === 0 ? (
+          <View style={styles.zeroDataCard}>
+            <View style={styles.zeroDataIconBox}>
+              <CalendarIcon size={28} color={THEME.colors.ink} strokeWidth={2.5} />
+            </View>
+            <Text style={styles.zeroDataTitle}>Belum Ada Jadwal Kuliah</Text>
+            <Text style={styles.zeroDataSubtitle}>
+              Semester {activeSemester?.name ?? 'aktif'} belum memiliki mata kuliah atau agenda kegiatan.
+            </Text>
+            <Pressable
+              onPress={() => router.push('/(tabs)/add')}
+              style={styles.zeroDataCtaBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Tambah Mata Kuliah Baru"
+            >
+              <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+              <Text style={styles.zeroDataCtaText}>Tambah Mata Kuliah</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.timelineSection}>
+            {TIMELINE_HOURS.map((hour) => {
+              const hourFormatted = `${hour.toString().padStart(2, '0')}:00`;
+              const occsInHour = occurrencesByHour.get(hour) ?? [];
+              const tasksInHour = tasksByHour.get(hour) ?? [];
+              const isFriday = isoWeekday(selectedDate) === 5;
+              const effectiveBreakStart =
+                isFriday && breakSettings.fridaySpecialEnabled
+                  ? breakSettings.fridayStartMin
+                  : breakSettings.startMin;
+              const effectiveBreakEnd =
+                isFriday && breakSettings.fridaySpecialEnabled
+                  ? breakSettings.fridayEndMin
+                  : breakSettings.endMin;
+              const isBreakHour = hour === Math.floor(effectiveBreakStart / 60);
 
-            // Indikator Garis Merah Real-Time
-            const isThisHour = isBeforeTimeline
-              ? hour === TIMELINE_START_HOUR
-              : isCurrentDay && hour === currentHour;
-            const minuteProgress = isBeforeTimeline
-              ? 0
-              : Math.min(Math.max(currentMinute / 60, 0), 0.96);
-            const nowTopOffset = Math.round(minuteProgress * 65);
+              // Indikator Garis Merah Real-Time
+              const isThisHour = isBeforeTimeline
+                ? hour === TIMELINE_START_HOUR
+                : isCurrentDay && hour === currentHour;
+              const minuteProgress = isBeforeTimeline
+                ? 0
+                : Math.min(Math.max(currentMinute / 60, 0), 0.96);
+              const nowTopOffset = Math.round(minuteProgress * 65);
 
-            return (
-              <View key={hour} style={styles.timelineRow}>
-                {/* Kolom Jam */}
-                <View style={styles.hourLabelCol}>
-                  <Text style={styles.hourText}>{hourFormatted}</Text>
-                </View>
+              return (
+                <View key={hour} style={styles.timelineRow}>
+                  {/* Kolom Jam */}
+                  <View style={styles.hourLabelCol}>
+                    <Text style={styles.hourText}>{hourFormatted}</Text>
+                  </View>
 
-                {/* Kolom Garis & Konten */}
-                <View style={styles.hourContentCol}>
-                  <View style={styles.hourDividerLine} />
+                  {/* Kolom Garis & Konten */}
+                  <View style={styles.hourContentCol}>
+                    <View style={styles.hourDividerLine} />
 
                   {/* Indikator Waktu Sekarang Bergerak Sesuai Menit Real-Time */}
                   {isThisHour && (
@@ -1062,9 +1124,10 @@ export default function CalendarScreen() {
             );
           })}
         </View>
+        )}
 
-        {/* Empty state bila tidak ada jadwal sama sekali hari ini */}
-        {viewData.dayOccurrences.length === 0 && (
+        {/* Empty state bila tidak ada jadwal sama sekali hari ini (hanya jika semester sudah punya mata kuliah) */}
+        {courses.length > 0 && viewData.dayOccurrences.length === 0 && (
           <View style={styles.emptyContainer}>
             <Card style={styles.emptyCard}>
               <Text style={styles.emptyTitle}>Tidak ada jadwal perkuliahan</Text>

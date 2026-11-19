@@ -1,6 +1,7 @@
 import type { Course, Task, TaskPriority, TaskType } from '../../domain/types.ts';
 import { urgencyScore } from '../../domain/urgency.ts';
 import { createCourseMap } from './coursesRepo.ts';
+import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
 import { getDb } from '../db/client.ts';
 import { MOCK_TASKS } from '../mockData.ts';
 
@@ -20,7 +21,7 @@ export interface CreateTaskInput {
  * Mengambil seluruh tugas dari SQLite lokal (atau fallback mock).
  */
 export function getTasksFromDb(semesterId?: string): Task[] {
-  const targetSemesterId = semesterId ?? 'sem-5';
+  const targetSemesterId = semesterId ?? getActiveSemesterIdFromDb();
   const db = getDb();
   if (!db) {
     return targetSemesterId ? MOCK_TASKS.filter((t) => t.semesterId === targetSemesterId) : MOCK_TASKS;
