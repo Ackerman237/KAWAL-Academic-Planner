@@ -28,9 +28,12 @@ const WEEKDAY_NAMES: Record<number, string> = {
 /**
  * Mengambil daftar mata kuliah dari database SQLite (atau mock fallback).
  */
-export function getCoursesFromDb(semesterId: string = 'sem-5'): Course[] {
+export function getCoursesFromDb(semesterId?: string): Course[] {
+  const targetSemesterId = semesterId ?? 'sem-5';
   const db = getDb();
-  if (!db) return MOCK_COURSES;
+  if (!db) {
+    return targetSemesterId ? MOCK_COURSES.filter((c) => c.semesterId === targetSemesterId) : MOCK_COURSES;
+  }
 
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -38,7 +41,7 @@ export function getCoursesFromDb(semesterId: string = 'sem-5'): Course[] {
     const expoDb = openDatabaseSync('app.db');
     const rows = expoDb.getAllSync(
       `SELECT * FROM courses WHERE semester_id = ? AND deleted_at IS NULL ORDER BY sort_order ASC;`,
-      [semesterId]
+      [targetSemesterId]
     ) as any[];
 
     if (!rows || rows.length === 0) return [];
