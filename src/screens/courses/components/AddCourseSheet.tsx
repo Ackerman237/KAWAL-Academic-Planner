@@ -11,7 +11,7 @@ import {
   BackHandler,
   Easing,
   Keyboard,
-  useWindowDimensions,
+  Dimensions,
 } from 'react-native';
 import { X, Clock } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
@@ -65,7 +65,8 @@ export interface AddCourseSheetProps {
 }
 
 export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCourseSheetProps) {
-  const { height: screenHeight } = useWindowDimensions();
+  // Portrait-locked app: simpan tinggi sekali agar sheet tidak melompat saat keyboard terbuka.
+  const screenHeight = useRef(Dimensions.get('window').height).current;
   const compactHeight = Math.round(screenHeight * COMPACT_HEIGHT_RATIO);
   const expandedHeight = Math.round(screenHeight * EXPANDED_HEIGHT_RATIO);
   const expandRange = Math.max(1, expandedHeight - compactHeight);
