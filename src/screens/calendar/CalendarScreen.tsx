@@ -53,7 +53,8 @@ import ConflictWarningModal, { type ConflictModalData } from '../modals/Conflict
 import { calculateCountdown } from '../home/homeUtils.ts';
 import { styles } from './calendar.styles.ts';
 
-const TIMELINE_HOURS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+const TIMELINE_START_HOUR = 7;
+const TIMELINE_HOURS = [TIMELINE_START_HOUR, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
 
 type FilterKey = EventKind | 'ALL' | 'TASK';
 
@@ -136,6 +137,9 @@ export default function CalendarScreen() {
   const currentMinute = currentTime.getMinutes();
   const isCurrentDay = selectedDate === localTodayStr(currentTime.getTime());
   const currentTimeString = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
+  // Grid hanya mencakup 07:00–24:00. Jika sekarang lebih awal, penanda "now"
+  // ditempel di baris pertama agar tetap terlihat (clamp seperti time-grid lain).
+  const isBeforeTimeline = isCurrentDay && currentHour < TIMELINE_START_HOUR;
 
   // Re-query database saat layar kalender difokuskan & sinkronkan jam seketika
   useFocusEffect(
@@ -546,8 +550,12 @@ export default function CalendarScreen() {
             const isNoon = hour === 12;
 
             // Indikator Garis Merah Real-Time
-            const isThisHour = isCurrentDay && hour === currentHour;
-            const minuteProgress = Math.min(Math.max(currentMinute / 60, 0), 0.96);
+            const isThisHour = isBeforeTimeline
+              ? hour === TIMELINE_START_HOUR
+              : isCurrentDay && hour === currentHour;
+            const minuteProgress = isBeforeTimeline
+              ? 0
+              : Math.min(Math.max(currentMinute / 60, 0), 0.96);
             const nowTopOffset = Math.round(minuteProgress * 65);
 
             return (
