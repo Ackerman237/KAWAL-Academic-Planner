@@ -563,7 +563,7 @@ export default function CalendarScreen() {
                 <Text style={styles.monthSummaryCount}>
                   {viewData.dayOccurrences.length > 0
                     ? `• ${viewData.dayOccurrences.length} Kegiatan Hari Ini`
-                    : '• Bebas Jadwal Kuliah'}
+                    : '• Bebas Agenda'}
                 </Text>
               </View>
               <Pressable
@@ -723,18 +723,18 @@ export default function CalendarScreen() {
             <View style={styles.zeroDataIconBox}>
               <CalendarIcon size={28} color={THEME.colors.ink} strokeWidth={2.5} />
             </View>
-            <Text style={styles.zeroDataTitle}>Belum Ada Jadwal Kuliah</Text>
+            <Text style={styles.zeroDataTitle}>Belum Ada Agenda Semester</Text>
             <Text style={styles.zeroDataSubtitle}>
-              Semester {activeSemester?.name ?? 'aktif'} belum memiliki mata kuliah atau agenda kegiatan.
+              Semester {activeSemester?.name ?? 'aktif'} belum memiliki jadwal kuliah, tugas, atau kegiatan pribadi.
             </Text>
             <Pressable
               onPress={() => router.push('/(tabs)/add')}
               style={styles.zeroDataCtaBtn}
               accessibilityRole="button"
-              accessibilityLabel="Tambah Mata Kuliah Baru"
+              accessibilityLabel="Tambah Agenda Baru"
             >
               <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-              <Text style={styles.zeroDataCtaText}>Tambah Mata Kuliah</Text>
+              <Text style={styles.zeroDataCtaText}>Tambah Agenda Baru</Text>
             </Pressable>
           </View>
         ) : (
@@ -1121,13 +1121,13 @@ export default function CalendarScreen() {
         </View>
         )}
 
-        {/* Empty state bila tidak ada jadwal sama sekali hari ini (hanya jika semester sudah punya mata kuliah) */}
-        {courses.length > 0 && viewData.dayOccurrences.length === 0 && (
+        {/* Empty state bila tidak ada agenda sama sekali hari ini (hanya jika semester sudah punya agenda) */}
+        {(courses.length > 0 || allSemesterEvents.length > 0) && viewData.dayOccurrences.length === 0 && (
           <View style={styles.emptyContainer}>
             <Card style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>Tidak ada jadwal perkuliahan</Text>
+              <Text style={styles.emptyTitle}>Tidak ada agenda kegiatan</Text>
               <Text style={styles.emptySubtitle}>
-                Manfaatkan waktu luang untuk belajar mandiri atau mengerjakan tugas!
+                Belum ada jadwal kuliah, tugas, atau kegiatan pribadi yang tercatat pada hari ini.
               </Text>
             </Card>
           </View>
