@@ -70,7 +70,19 @@ export default function TasksScreen() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TasksTab>('ALL');
   const [hideCompleted, setHideCompleted] = useState<boolean>(false);
-  const [tasks, setTasks] = useState<Task[]>(() => getTasksFromDb());
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Ambil semester aktif dari database
+  const activeSemester = useMemo(() => {
+    const sems = getSemestersFromDb();
+    return sems.find((s) => s.isActive) ?? sems[0];
+  }, [refreshKey]);
+
+  const allCourses = useMemo(() => {
+    return getCoursesFromDb(activeSemester?.id);
+  }, [activeSemester, refreshKey]);
+
+  const [tasks, setTasks] = useState<Task[]>(() => getTasksFromDb(activeSemester?.id));
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
@@ -81,7 +93,14 @@ export default function TasksScreen() {
     priority: null,
     sortBy: 'deadline',
   });
-  const allCourses = useMemo(() => getCoursesFromDb(), [tasks]);
+
+  // Reset filter mata kuliah jika courseId tidak ada di daftar mata kuliah semester ini
+  useEffect(() => {
+    if (filterOptions.courseId !== null && !allCourses.some((c) => c.id === filterOptions.courseId)) {
+      setFilterOptions((prev) => ({ ...prev, courseId: null }));
+    }
+  }, [allCourses, filterOptions.courseId]);
+
   const isFilterActive =
     filterOptions.courseId !== null ||
     filterOptions.priority !== null ||
@@ -102,9 +121,15 @@ export default function TasksScreen() {
   // Sinkronisasi data tugas dari SQLite saat layar difokuskan
   useFocusEffect(
     useCallback(() => {
-      setTasks(getTasksFromDb());
+      const activeSem = getSemestersFromDb().find((s) => s.isActive) ?? getSemestersFromDb()[0];
+      setTasks(getTasksFromDb(activeSem?.id));
+      setRefreshKey((k) => k + 1);
     }, [])
   );
+
+  useEffect(() => {
+    setTasks(getTasksFromDb(activeSemester?.id));
+  }, [activeSemester?.id]);
 
   // Toggle status selesai tugas: commit ke DB dulu, lalu baca ulang dari DB
   // agar status asli (mis. DOING) ikut pulih saat dibuka kembali.
@@ -118,7 +143,7 @@ export default function TasksScreen() {
       Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
       return;
     }
-    setTasks(getTasksFromDb());
+    setTasks(getTasksFromDb(activeSemester?.id));
 
     if (isNowDone) {
       setUndoTask({ taskId, title: task.title });
@@ -135,20 +160,19 @@ export default function TasksScreen() {
       Alert.alert('Gagal Membatalkan', err?.message || 'Tidak dapat mengembalikan status tugas.');
       return;
     }
-    setTasks(getTasksFromDb());
+    setTasks(getTasksFromDb(activeSemester?.id));
     setUndoTask(null);
   };
 
   // Hitung view data secara reaktif
   const viewData = useMemo(() => {
-    const activeSemester = getSemestersFromDb().find((s) => s.isActive);
     return buildTasksViewData({
       allTasks: tasks,
-      allCourses: getCoursesFromDb(),
+      allCourses: allCourses,
       semesterId: activeSemester?.id ?? '',
       nowTime: Date.now(),
     });
-  }, [tasks]);
+  }, [tasks, allCourses, activeSemester]);
 
   const applyFilterAndSort = useCallback(
     (items: EnrichedTaskItem[]) => {
