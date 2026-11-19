@@ -1,4 +1,4 @@
-﻿import { StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
@@ -279,5 +279,45 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headlineMedium,
     fontSize: 14,
     color: THEME.colors.ink,
+  },
+  semesterGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 12,
+    marginBottom: 8,
+  },
+  semesterItemBtn: {
+    width: '22%',
+    height: 40,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    borderRadius: 6,
+    backgroundColor: THEME.colors.surfacePure,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  semesterItemBtnActive: {
+    backgroundColor: THEME.colors.primary,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 1.5, height: 1.5 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  semesterItemText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 13,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  semesterItemTextActive: {
+    fontWeight: '800',
+  },
+  semesterHintText: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 11,
+    color: THEME.colors.mutedStrong,
+    marginTop: 4,
   },
 });

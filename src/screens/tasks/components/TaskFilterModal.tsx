@@ -86,22 +86,22 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
             {/* 1. Urutkan Berdasarkan */}
             <View style={styles.section}>
               <Text style={styles.sectionLabel}>URUTKAN BERDASARKAN</Text>
-              <View style={styles.chipRow}>
+              <View style={styles.gridRow3}>
                 {[
-                  { key: 'deadline' as const, label: 'Tenggat Waktu' },
-                  { key: 'priority' as const, label: 'Prioritas Tertinggi' },
-                  { key: 'course' as const, label: 'Nama Matkul' },
+                  { key: 'deadline' as const, label: 'Tenggat' },
+                  { key: 'priority' as const, label: 'Prioritas' },
+                  { key: 'course' as const, label: 'Nama MK' },
                 ].map((item) => {
                   const isSelected = localFilters.sortBy === item.key;
                   return (
                     <Pressable
                       key={item.key}
-                      style={[styles.chip, isSelected && styles.chipActive]}
+                      style={[styles.gridBtn, isSelected && styles.gridBtnActive]}
                       onPress={() => setLocalFilters((prev) => ({ ...prev, sortBy: item.key }))}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
                     >
-                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
+                      <Text style={[styles.gridBtnText, isSelected && styles.gridBtnTextActive]}>
                         {item.label}
                       </Text>
                     </Pressable>
@@ -113,32 +113,38 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
             {/* 2. Filter Prioritas */}
             <View style={styles.section}>
               <Text style={styles.sectionLabel}>PRIORITAS</Text>
-              <View style={styles.chipRow}>
+              <View style={styles.gridRow4}>
                 <Pressable
-                  style={[styles.chip, localFilters.priority === null && styles.chipActive]}
+                  style={[styles.gridBtn, localFilters.priority === null && styles.gridBtnActive]}
                   onPress={() => setLocalFilters((prev) => ({ ...prev, priority: null }))}
                   accessibilityRole="button"
                   accessibilityState={{ selected: localFilters.priority === null }}
                 >
-                  <Text style={[styles.chipText, localFilters.priority === null && styles.chipTextActive]}>
+                  <Text
+                    style={[
+                      styles.gridBtnText,
+                      localFilters.priority === null && styles.gridBtnTextActive,
+                    ]}
+                  >
                     Semua
                   </Text>
                 </Pressable>
                 {[
-                  { value: 2 as TaskPriority, label: 'Tinggi' },
-                  { value: 1 as TaskPriority, label: 'Sedang' },
-                  { value: 0 as TaskPriority, label: 'Rendah' },
+                  { value: 2 as TaskPriority, label: 'Tinggi', color: THEME.colors.coral },
+                  { value: 1 as TaskPriority, label: 'Sedang', color: THEME.colors.primary },
+                  { value: 0 as TaskPriority, label: 'Rendah', color: THEME.colors.tintPeriwinkle },
                 ].map((item) => {
                   const isSelected = localFilters.priority === item.value;
                   return (
                     <Pressable
                       key={item.value}
-                      style={[styles.chip, isSelected && styles.chipActive]}
+                      style={[styles.gridBtn, isSelected && styles.gridBtnActive]}
                       onPress={() => setLocalFilters((prev) => ({ ...prev, priority: item.value }))}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
                     >
-                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
+                      <View style={[styles.priorityDot, { backgroundColor: item.color }]} />
+                      <Text style={[styles.gridBtnText, isSelected && styles.gridBtnTextActive]}>
                         {item.label}
                       </Text>
                     </Pressable>
@@ -150,37 +156,94 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
             {/* 3. Filter Mata Kuliah */}
             <View style={styles.section}>
               <Text style={styles.sectionLabel}>MATA KULIAH</Text>
-              <View style={styles.chipRow}>
-                <Pressable
-                  style={[styles.chip, localFilters.courseId === null && styles.chipActive]}
-                  onPress={() => setLocalFilters((prev) => ({ ...prev, courseId: null }))}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: localFilters.courseId === null }}
-                >
-                  <Text style={[styles.chipText, localFilters.courseId === null && styles.chipTextActive]}>
-                    Semua Mata Kuliah
-                  </Text>
-                </Pressable>
-                {courses.map((c) => {
-                  const isSelected = localFilters.courseId === c.id;
-                  return (
-                    <Pressable
-                      key={c.id}
-                      style={[styles.chip, isSelected && styles.chipActive]}
-                      onPress={() => setLocalFilters((prev) => ({ ...prev, courseId: c.id }))}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: isSelected }}
-                    >
+              <ScrollView
+                style={styles.courseScrollContainer}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator={true}
+              >
+                <View style={styles.courseListWrapper}>
+                  {/* Opsi: Semua Mata Kuliah */}
+                  <Pressable
+                    style={[
+                      styles.courseRowCard,
+                      localFilters.courseId === null && styles.courseRowCardSelected,
+                    ]}
+                    onPress={() => setLocalFilters((prev) => ({ ...prev, courseId: null }))}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: localFilters.courseId === null }}
+                  >
+                    <View style={styles.courseRowLeft}>
+                      <View style={[styles.courseDot, { backgroundColor: THEME.colors.ink }]} />
                       <Text
-                        style={[styles.chipText, isSelected && styles.chipTextActive]}
+                        style={[
+                          styles.courseRowText,
+                          localFilters.courseId === null && styles.courseRowTextSelected,
+                        ]}
                         numberOfLines={1}
                       >
-                        {c.name}
+                        Semua Mata Kuliah
                       </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+                    </View>
+                    <View
+                      style={[
+                        styles.radioCircle,
+                        localFilters.courseId === null && styles.radioCircleSelected,
+                      ]}
+                    >
+                      {localFilters.courseId === null && (
+                        <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
+                      )}
+                    </View>
+                  </Pressable>
+
+                  {/* Opsi per mata kuliah */}
+                  {courses.map((c) => {
+                    const isSelected = localFilters.courseId === c.id;
+                    const courseColor =
+                      THEME.colors.course[
+                        (c.colorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
+                      ] ?? THEME.colors.periwinkle;
+                    const displayText = (c as any).code ? `${(c as any).code} · ${c.name}` : c.name;
+
+                    return (
+                      <Pressable
+                        key={c.id}
+                        style={[
+                          styles.courseRowCard,
+                          isSelected && styles.courseRowCardSelected,
+                        ]}
+                        onPress={() => setLocalFilters((prev) => ({ ...prev, courseId: c.id }))}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: isSelected }}
+                      >
+                        <View style={styles.courseRowLeft}>
+                          <View style={[styles.courseDot, { backgroundColor: courseColor }]} />
+                          <Text
+                            style={[
+                              styles.courseRowText,
+                              isSelected && styles.courseRowTextSelected,
+                            ]}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                          >
+                            {displayText}
+                          </Text>
+                        </View>
+                        <View
+                          style={[
+                            styles.radioCircle,
+                            isSelected && styles.radioCircleSelected,
+                          ]}
+                        >
+                          {isSelected && (
+                            <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
+                          )}
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </ScrollView>
             </View>
           </ScrollView>
 
@@ -279,34 +342,122 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     marginBottom: 8,
   },
-  chipRow: {
+  gridRow3: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
+    gap: 6,
   },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 8,
+  gridRow4: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  gridBtn: {
+    flex: 1,
+    height: 38,
+    borderRadius: 6,
     borderWidth: 1.5,
     borderColor: THEME.colors.ink,
     backgroundColor: THEME.colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: 4,
   },
-  chipActive: {
+  gridBtnActive: {
     backgroundColor: THEME.colors.primary,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 1.5, height: 1.5 },
     shadowOpacity: 1,
     shadowRadius: 0,
+    elevation: 2,
   },
-  chipText: {
+  gridBtnText: {
     fontFamily: THEME.typography.fonts.headline,
+    fontSize: 11,
+    fontWeight: '600',
+    color: THEME.colors.ink,
+    textAlign: 'center',
+  },
+  gridBtnTextActive: {
+    fontWeight: '800',
+  },
+  priorityDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    borderWidth: 1,
+    borderColor: THEME.colors.ink,
+  },
+  courseScrollContainer: {
+    maxHeight: 200,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surfacePure,
+  },
+  courseListWrapper: {
+    padding: 6,
+    gap: 6,
+  },
+  courseRowCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    backgroundColor: THEME.colors.surface,
+  },
+  courseRowCardSelected: {
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.primary,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 1.5, height: 1.5 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 1,
+  },
+  courseRowLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+    marginRight: 8,
+  },
+  courseDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: THEME.colors.ink,
+    flexShrink: 0,
+  },
+  courseRowText: {
+    fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
     fontWeight: '600',
     color: THEME.colors.ink,
+    flex: 1,
   },
-  chipTextActive: {
+  courseRowTextSelected: {
+    fontFamily: THEME.typography.fonts.headline,
     fontWeight: '800',
+  },
+  radioCircle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  radioCircleSelected: {
+    backgroundColor: THEME.colors.surfacePure,
   },
   footerRow: {
     flexDirection: 'row',
