@@ -1,4 +1,4 @@
-﻿import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -398,66 +398,56 @@ export function TaskFormView({
             </View>
 
             {isRecurring && (
-              <>
-                <View style={styles.recurringSegment}>
+              <View style={styles.recurringSubCard}>
+                <Text style={styles.recurringSubLabel}>FREKUENSI PENGULANGAN</Text>
+                <View style={styles.recurringChipRow}>
                   <Pressable
                     style={[
-                      styles.recurringBtn,
-                      recurringInterval === 1 && styles.recurringBtnActive,
+                      styles.recurringChip,
+                      recurringInterval === 1 && styles.recurringChipActive,
                     ]}
                     onPress={() => setRecurringInterval(1)}
                   >
-                    <Text
-                      style={[
-                        styles.recurringBtnText,
-                        recurringInterval === 1 && styles.recurringBtnTextActive,
-                      ]}
-                    >
-                      Tiap Minggu
-                    </Text>
+                    <Text style={styles.recurringChipText}>Tiap Minggu</Text>
                   </Pressable>
                   <Pressable
                     style={[
-                      styles.recurringBtn,
-                      recurringInterval === 2 && styles.recurringBtnActive,
+                      styles.recurringChip,
+                      recurringInterval === 2 && styles.recurringChipActive,
                     ]}
                     onPress={() => setRecurringInterval(2)}
                   >
-                    <Text
-                      style={[
-                        styles.recurringBtnText,
-                        recurringInterval === 2 && styles.recurringBtnTextActive,
-                      ]}
-                    >
-                      2 Minggu Sekali
-                    </Text>
+                    <Text style={styles.recurringChipText}>2 Minggu Sekali</Text>
                   </Pressable>
                 </View>
 
                 <View style={styles.stepperRow}>
-                  <Text style={styles.pickerMiniLabel}>JUMLAH PERTEMUAN / MODUL</Text>
+                  <Text style={styles.pickerMiniLabel}>JUMLAH MODUL / PERTEMUAN</Text>
                   <View style={styles.stepperControls}>
                     <Pressable
                       style={styles.stepperBtn}
                       onPress={() => setRecurringCount((prev) => Math.max(2, prev - 1))}
                       accessibilityLabel="Kurangi jumlah modul"
                     >
-                      <Minus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <Minus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
                     </Pressable>
-                    <Text style={styles.stepperValueText}>{recurringCount} Pertemuan</Text>
+                    <Text style={styles.stepperValueText}>{recurringCount} Tugas</Text>
                     <Pressable
                       style={styles.stepperBtn}
                       onPress={() => setRecurringCount((prev) => Math.min(16, prev + 1))}
                       accessibilityLabel="Tambah jumlah modul"
                     >
-                      <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <Plus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
                     </Pressable>
                   </View>
                 </View>
-                <Text style={styles.recurringInfoText}>
-                  Akan dibuat seri {recurringCount} tugas otomatis (Modul 1 s.d. {recurringCount}) dengan interval {recurringInterval === 1 ? '7 hari' : '14 hari'}.
-                </Text>
-              </>
+
+                <View style={styles.recurringInfoBox}>
+                  <Text style={styles.recurringInfoText}>
+                    💡 Akan otomatis membuat {recurringCount} tugas berurutan: "{title.trim() || 'Tugas'} - Modul 1" s.d. "Modul {recurringCount}" setiap {recurringInterval === 1 ? 'minggu' : '2 minggu'}.
+                  </Text>
+                </View>
+              </View>
             )}
           </View>
         </View>

@@ -33,6 +33,7 @@ import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
+import { Input } from '../../components/ui/Input.tsx';
 import { localTodayStr, isoWeekday } from '../../domain/time.ts';
 import type { EventKind, Task } from '../../domain/types.ts';
 import {
@@ -74,6 +75,8 @@ export default function CalendarScreen() {
   const [selectedDate, setSelectedDate] = useState<string>(() => localTodayStr(Date.now()));
   const [filterKind, setFilterKind] = useState<FilterKey>('ALL');
   const [refreshKey, setRefreshKey] = useState<number>(0);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Scroll animation untuk header compact & ref scroll-to-top
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -191,8 +194,16 @@ export default function CalendarScreen() {
       return map;
     }
 
+    const cleanQuery = searchQuery.trim().toLowerCase();
     const dayTasks = tasks.filter((t) => {
       if (!t.dueAt || t.deletedAt) return false;
+      if (cleanQuery) {
+        const course = t.courseId ? courseMap.get(t.courseId) : undefined;
+        const match =
+          t.title.toLowerCase().includes(cleanQuery) ||
+          (course?.name && course.name.toLowerCase().includes(cleanQuery));
+        if (!match) return false;
+      }
       return localTodayStr(t.dueAt) === selectedDate;
     });
 
@@ -213,7 +224,7 @@ export default function CalendarScreen() {
       }
     }
     return map;
-  }, [tasks, selectedDate, filterKind, courseMap]);
+  }, [tasks, selectedDate, filterKind, courseMap, searchQuery]);
 
   // Hitung jumlah agenda & tugas per kategori untuk filter chip
   const filterCounts = useMemo(() => {
@@ -285,7 +296,15 @@ export default function CalendarScreen() {
       return map;
     }
 
+    const cleanQuery = searchQuery.trim().toLowerCase();
     for (const occ of viewData.dayOccurrences) {
+      if (cleanQuery) {
+        const match =
+          (occ.courseName && occ.courseName.toLowerCase().includes(cleanQuery)) ||
+          (occ.room && occ.room.toLowerCase().includes(cleanQuery)) ||
+          (occ.lecturer && occ.lecturer.toLowerCase().includes(cleanQuery));
+        if (!match) continue;
+      }
       const startHour = Math.floor(occ.startMin / 60);
       const list = map.get(startHour);
       if (list) {
@@ -295,7 +314,7 @@ export default function CalendarScreen() {
       }
     }
     return map;
-  }, [viewData.dayOccurrences, filterKind]);
+  }, [viewData.dayOccurrences, filterKind, searchQuery]);
 
   // Interpolasi Header Compact saat Scroll
   const headerPaddingVertical = scrollY.interpolate({
@@ -333,10 +352,14 @@ export default function CalendarScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.compactIconButton,
+              isSearchOpen && { backgroundColor: THEME.colors.primary },
               pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
-            onPress={() => router.push('/(tabs)')}
+            onPress={() => {
+              setIsSearchOpen((prev) => !prev);
+              if (isSearchOpen) setSearchQuery('');
+            }}
             accessibilityRole="button"
             accessibilityLabel="Cari agenda atau jadwal"
           >
@@ -368,6 +391,20 @@ export default function CalendarScreen() {
           </Pressable>
         </View>
       </Animated.View>
+
+      {isSearchOpen && (
+        <View style={styles.searchBarContainer}>
+          <Input
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Cari jadwal, agenda, atau matkul..."
+            leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
+            onClear={() => setSearchQuery('')}
+            autoFocus
+            accessibilityLabel="Cari agenda"
+          />
+        </View>
+      )}
 
       <Animated.ScrollView
         ref={scrollViewRef}
@@ -501,36 +538,41 @@ export default function CalendarScreen() {
           </View>
         </View>
 
-        {/* 4. Segmented Control Filter (PAS Selebar Layar, Tanpa Scroll/Geser) */}
-        <View style={styles.segmentedContainer}>
-          {FILTER_ITEMS.map((item) => {
-            const isActive = filterKind === item.key;
-            const count = filterCounts[item.key] ?? 0;
-            return (
-              <Pressable
-                key={item.key}
-                onPress={() => setFilterKind(item.key)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isActive }}
-                accessibilityLabel={`Filter ${item.label} (${count})`}
-                style={[
-                  styles.segmentedTab,
-                  isActive && styles.segmentedTabActive,
-                ]}
-              >
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit={true}
-                  style={[
-                    styles.segmentedTabText,
-                    isActive && styles.segmentedTabTextActive,
+        {/* 4. Filter Chips Strip (Horizontal Scrollable, Standalone Neo-Brutalist Chips) */}
+        <View style={styles.chipsContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipsScrollContent}
+          >
+            {FILTER_ITEMS.map((item) => {
+              const isActive = filterKind === item.key;
+              const count = filterCounts[item.key] ?? 0;
+              return (
+                <Pressable
+                  key={item.key}
+                  onPress={() => setFilterKind(item.key)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isActive }}
+                  accessibilityLabel={`Filter ${item.label} (${count})`}
+                  style={({ pressed }) => [
+                    styles.filterChip,
+                    isActive ? styles.filterChipActive : styles.filterChipInactive,
+                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                 >
-                  {`${item.label} (${count})`}
-                </Text>
-              </Pressable>
-            );
-          })}
+                  <Text
+                    style={[
+                      styles.filterChipText,
+                      isActive && styles.filterChipTextActive,
+                    ]}
+                  >
+                    {`${item.label} (${count})`}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         </View>
 
         {/* 5. Agenda Conflict Warning Card (Hanya muncul jika ada bentrok) */}
