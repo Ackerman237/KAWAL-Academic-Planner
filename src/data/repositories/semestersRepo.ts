@@ -87,3 +87,66 @@ export function setActiveSemesterInDb(semesterId: string): void {
     throw err;
   }
 }
+
+/**
+ * Mengambil ID semester aktif dari database SQLite.
+ * Fallback ke semester pertama yang aktif, atau semester pertama yang tersedia, atau 'sem-5'.
+ */
+export function getActiveSemesterIdFromDb(): string {
+  const sems = getSemestersFromDb();
+  if (sems.length === 0) return 'sem-5';
+  const active = sems.find((s) => s.isActive);
+  return active ? active.id : (sems[0]?.id ?? 'sem-5');
+}
+
+/**
+ * Mengambil statistik jumlah mata kuliah dan tugas pada suatu semester.
+ */
+export function getSemesterStats(semesterId: string): { courseCount: number; taskCount: number } {
+  const db = getDb();
+  if (!db) return { courseCount: 0, taskCount: 0 };
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    const courseRow = expoDb.getFirstSync(
+      `SELECT COUNT(*) as cnt FROM courses WHERE semester_id = ? AND deleted_at IS NULL;`,
+      [semesterId]
+    ) as any;
+    const taskRow = expoDb.getFirstSync(
+      `SELECT COUNT(*) as cnt FROM tasks WHERE semester_id = ? AND deleted_at IS NULL;`,
+      [semesterId]
+    ) as any;
+
+    return {
+      courseCount: courseRow?.cnt ?? 0,
+      taskCount: taskRow?.cnt ?? 0,
+    };
+  } catch {
+    return { courseCount: 0, taskCount: 0 };
+  }
+}
+
+/**
+ * Menghapus semester beserta data mata kuliah, jadwal, dan tugas terkait.
+ */
+export function deleteSemesterFromDb(semesterId: string): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.withTransactionSync(() => {
+      expoDb.runSync(`DELETE FROM tasks WHERE semester_id = ?;`, [semesterId]);
+      expoDb.runSync(`DELETE FROM events WHERE semester_id = ?;`, [semesterId]);
+      expoDb.runSync(`DELETE FROM courses WHERE semester_id = ?;`, [semesterId]);
+      expoDb.runSync(`DELETE FROM semesters WHERE id = ?;`, [semesterId]);
+    });
+  } catch (err) {
+    console.error('Failed to delete semester from SQLite:', err);
+    throw err;
+  }
+}
