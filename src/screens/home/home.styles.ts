@@ -64,15 +64,29 @@ export const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 3,
   },
-  overdueCard: {
-    paddingVertical: THEME.spacing.md,
-    paddingHorizontal: THEME.spacing.md,
+  overdueWrapper: {
+    position: 'relative',
     marginBottom: THEME.spacing.xl,
+    marginRight: 3,
   },
-  overdueContent: {
+  overdueShadow: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: THEME.colors.ink,
+    borderRadius: 8,
+    top: 3,
+    left: 3,
+  },
+  overdueBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 46,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    backgroundColor: THEME.colors.coral,
+    borderWidth: THEME.shapes.border.width,
+    borderColor: THEME.colors.ink,
+    borderRadius: 8,
   },
   overdueLeft: {
     flexDirection: 'row',
@@ -81,7 +95,7 @@ export const styles = StyleSheet.create({
   },
   overdueText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
     color: THEME.colors.ink,
   },
@@ -266,10 +280,11 @@ export const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 8,
     borderRadius: THEME.shapes.radius.input,
+    borderWidth: THEME.shapes.border.width,
+    borderColor: 'transparent',
   },
   dayColActive: {
-    backgroundColor: THEME.colors.primary,
-    borderWidth: THEME.shapes.border.width,
+    backgroundColor: THEME.colors.surfacePure,
     borderColor: THEME.colors.ink,
   },
   dayLabel: {
@@ -451,6 +466,7 @@ export const styles = StyleSheet.create({
   dayColSelected: {
     backgroundColor: THEME.colors.primary,
     borderColor: THEME.colors.ink,
+    borderWidth: THEME.shapes.border.width,
   },
   monthGridContainer: {
     marginTop: 0,

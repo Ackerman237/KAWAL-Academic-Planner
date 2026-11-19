@@ -24,6 +24,7 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
   MapPin,
   Calendar as CalendarIcon,
   Check,
@@ -652,22 +653,23 @@ export default function HomeScreen() {
       >
         {/* 2. Overdue Banner (Tugas Terlambat) */}
         {visibleOverdueTasks.length > 0 && (
-          <Card backgroundColor={THEME.colors.coral} style={styles.overdueCard}>
+          <View style={styles.overdueWrapper}>
+            <View style={styles.overdueShadow} />
             <Pressable
-              style={styles.overdueContent}
+              style={styles.overdueBanner}
               accessibilityRole="button"
               accessibilityLabel={`${visibleOverdueTasks.length} tugas terlambat, tekan untuk melihat rincian`}
               onPress={() => router.push('/(tabs)/tasks')}
             >
               <View style={styles.overdueLeft}>
-                <AlertTriangle size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+                <AlertTriangle size={18} color={THEME.colors.ink} strokeWidth={2.5} />
                 <Text style={styles.overdueText}>
                   {visibleOverdueTasks.length} tugas terlambat
                 </Text>
               </View>
-              <ChevronDown size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+              <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
-          </Card>
+          </View>
         )}
 
         {/* 3. Section Kalender Interaktif (Mingguan & Bulanan Expand) */}
