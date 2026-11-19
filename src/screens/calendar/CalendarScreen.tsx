@@ -52,6 +52,8 @@ import {
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 import { ClassSessionActionModal } from './components/ClassSessionActionModal.tsx';
+import { BreakConfigModal } from './components/BreakConfigModal.tsx';
+import { getBreakSettings } from '../../data/repositories/breakSettingsRepo.ts';
 import ConflictWarningModal, { type ConflictModalData } from '../modals/ConflictWarningModal.tsx';
 import { calculateCountdown } from '../home/homeUtils.ts';
 import { styles } from './calendar.styles.ts';
@@ -77,6 +79,9 @@ export default function CalendarScreen() {
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
+  const [isBreakConfigModalOpen, setIsBreakConfigModalOpen] = useState<boolean>(false);
+  const [breakSettings, setBreakSettingsState] = useState(() => getBreakSettings());
 
   // Scroll animation untuk header compact & ref scroll-to-top
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -158,6 +163,7 @@ export default function CalendarScreen() {
   useFocusEffect(
     useCallback(() => {
       setCurrentTime(new Date());
+      setBreakSettingsState(getBreakSettings());
       setRefreshKey((k) => k + 1);
     }, [])
   );
@@ -336,9 +342,8 @@ export default function CalendarScreen() {
         style={[
           styles.header,
           {
-            paddingVertical: headerPaddingVertical,
             borderBottomColor: headerBorderOpacity.interpolate({
-              inputRange: [0, 1],
+              inputRange: [0, 35],
               outputRange: ['transparent', THEME.colors.ink],
             }),
           },
@@ -419,10 +424,23 @@ export default function CalendarScreen() {
         {/* 2. Month Selector & Header Controls */}
         <View style={styles.monthControlsRow}>
           <View style={styles.monthLeft}>
-            <View style={styles.monthBadge}>
+            <Pressable
+              style={styles.monthBadge}
+              onPress={() => setIsCalendarExpanded((prev) => !prev)}
+              accessibilityRole="button"
+              accessibilityLabel="Perluas atau ciutkan kalender bulanan"
+            >
               <CalendarIcon size={16} color={THEME.colors.ink} strokeWidth={2.5} />
               <Text style={styles.monthText}>{viewData.monthTitle}</Text>
-            </View>
+              <ChevronDown
+                size={14}
+                color={THEME.colors.ink}
+                strokeWidth={2.5}
+                style={{
+                  transform: [{ rotate: isCalendarExpanded ? '180deg' : '0deg' }],
+                }}
+              />
+            </Pressable>
             <View style={styles.navButtonGroup}>
               <Pressable
                 style={({ pressed }) => [
@@ -461,82 +479,138 @@ export default function CalendarScreen() {
           </View>
         </View>
 
-        {/* 3. Weekly 7-Day Strip (Sen - Min) */}
-        <View style={styles.dayStripContainer}>
-          <View style={styles.dayStripGrid}>
-            {viewData.weekDays.map((day) => {
-              const isSelected = day.isoDate === selectedDate;
-              const isSunday = isoWeekday(day.isoDate) === 7;
-
-              const cellStyle = isSunday
-                ? isSelected
-                  ? styles.dayStripCellSundaySelected
-                  : styles.dayStripCellSunday
-                : isSelected
-                  ? styles.dayStripCellSelected
-                  : styles.dayStripCellInactive;
-
-              const nameStyle = isSunday
-                ? isSelected
-                  ? styles.dayNameTextSundaySelected
-                  : styles.dayNameTextSunday
-                : isSelected
-                  ? styles.dayNameTextSelected
-                  : styles.dayNameText;
-
-              const numStyle = isSunday
-                ? isSelected
-                  ? styles.dayNumberTextSundaySelected
-                  : styles.dayNumberTextSunday
-                : isSelected
-                  ? styles.dayNumberTextSelected
-                  : styles.dayNumberText;
-
-              return (
-                <Pressable
-                  key={day.isoDate}
-                  onPress={() => setSelectedDate(day.isoDate)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isSelected }}
-                  accessibilityLabel={`${day.dayName}, tanggal ${day.dayNumber}${day.hasConflict ? ', ada jadwal bentrok' : day.dotCount > 0 ? `, ${day.dotCount} agenda` : ', tidak ada agenda'}`}
-                  style={({ pressed }) => [
-                    styles.dayStripCell,
-                    cellStyle,
-                    pressed && !isSelected && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+        {/* 3. Kalender: Mode Expand Bulanan vs Strip 7-Hari */}
+        {isCalendarExpanded ? (
+          <View style={styles.monthExpandedCard}>
+            <View style={styles.monthWeekdayRow}>
+              {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((wd) => (
+                <Text
+                  key={wd}
+                  style={[
+                    styles.monthWeekdayHeader,
+                    wd === 'Min' && { color: THEME.colors.coral },
                   ]}
                 >
-                  <Text style={nameStyle}>{day.dayName}</Text>
-                  <Text style={numStyle}>{day.dayNumber}</Text>
-
-                  {/* Dot indicators */}
-                  <View style={styles.dotRow}>
-                    {day.dotCount > 0 ? (
-                      Array.from({ length: Math.min(day.dotCount, 2) }).map((_, i) => (
-                        <View
-                          key={i}
-                          style={[
-                            styles.dot,
-                            day.hasConflict && i === 1
-                              ? styles.dotConflict
-                              : isSunday
-                                ? isSelected
-                                  ? styles.dotSundaySelected
-                                  : styles.dotSunday
-                                : isSelected
-                                  ? styles.dotSelected
-                                  : styles.dotNormal,
-                          ]}
-                        />
-                      ))
-                    ) : (
-                      <View style={[styles.dot, styles.dotEmpty]} />
-                    )}
-                  </View>
-                </Pressable>
-              );
-            })}
+                  {wd}
+                </Text>
+              ))}
+            </View>
+            <View style={styles.monthDaysGrid}>
+              {Array.from({
+                length: (isoWeekday(viewData.monthDays[0] ?? selectedDate) - 1 + 7) % 7,
+              }).map((_, i) => (
+                <View key={`empty-${i}`} style={styles.monthCell} />
+              ))}
+              {viewData.monthDays.map((date) => {
+                const isSelected = date === selectedDate;
+                const isToday = date === localTodayStr(Date.now());
+                const isSunday = isoWeekday(date) === 7;
+                const dotCount = viewData.monthDots[date] ?? 0;
+                return (
+                  <Pressable
+                    key={date}
+                    onPress={() => {
+                      setSelectedDate(date);
+                      setIsCalendarExpanded(false);
+                    }}
+                    style={[
+                      styles.monthCell,
+                      isSelected && styles.monthCellSelected,
+                      isToday && !isSelected && styles.monthCellToday,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.monthCellText,
+                        isSelected && styles.monthCellTextSelected,
+                        isSunday && !isSelected && styles.monthCellTextSunday,
+                      ]}
+                    >
+                      {Number(date.slice(8, 10))}
+                    </Text>
+                    {dotCount > 0 && <View style={styles.monthCellDot} />}
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
-        </View>
+        ) : (
+          <View style={styles.dayStripContainer}>
+            <View style={styles.dayStripGrid}>
+              {viewData.weekDays.map((day) => {
+                const isSelected = day.isoDate === selectedDate;
+                const isSunday = isoWeekday(day.isoDate) === 7;
+
+                const cellStyle = isSunday
+                  ? isSelected
+                    ? styles.dayStripCellSundaySelected
+                    : styles.dayStripCellSunday
+                  : isSelected
+                    ? styles.dayStripCellSelected
+                    : styles.dayStripCellInactive;
+
+                const nameStyle = isSunday
+                  ? isSelected
+                    ? styles.dayNameTextSundaySelected
+                    : styles.dayNameTextSunday
+                  : isSelected
+                    ? styles.dayNameTextSelected
+                    : styles.dayNameText;
+
+                const numStyle = isSunday
+                  ? isSelected
+                    ? styles.dayNumberTextSundaySelected
+                    : styles.dayNumberTextSunday
+                  : isSelected
+                    ? styles.dayNumberTextSelected
+                    : styles.dayNumberText;
+
+                return (
+                  <Pressable
+                    key={day.isoDate}
+                    onPress={() => setSelectedDate(day.isoDate)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    accessibilityLabel={`${day.dayName}, tanggal ${day.dayNumber}${day.hasConflict ? ', ada jadwal bentrok' : day.dotCount > 0 ? `, ${day.dotCount} agenda` : ', tidak ada agenda'}`}
+                    style={({ pressed }) => [
+                      styles.dayStripCell,
+                      cellStyle,
+                      pressed && !isSelected && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                    ]}
+                  >
+                    <Text style={nameStyle}>{day.dayName}</Text>
+                    <Text style={numStyle}>{day.dayNumber}</Text>
+
+                    {/* Dot indicators */}
+                    <View style={styles.dotRow}>
+                      {day.dotCount > 0 ? (
+                        Array.from({ length: Math.min(day.dotCount, 2) }).map((_, i) => (
+                          <View
+                            key={i}
+                            style={[
+                              styles.dot,
+                              day.hasConflict && i === 1
+                                ? styles.dotConflict
+                                : isSunday
+                                  ? isSelected
+                                    ? styles.dotSundaySelected
+                                    : styles.dotSunday
+                                  : isSelected
+                                    ? styles.dotSelected
+                                    : styles.dotNormal,
+                            ]}
+                          />
+                        ))
+                      ) : (
+                        <View style={[styles.dot, styles.dotEmpty]} />
+                      )}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        )}
 
         {/* 4. Filter Chips Strip (Horizontal Scrollable, Standalone Neo-Brutalist Chips) */}
         <View style={styles.chipsContainer}>
@@ -612,7 +686,16 @@ export default function CalendarScreen() {
             const hourFormatted = `${hour.toString().padStart(2, '0')}:00`;
             const occsInHour = occurrencesByHour.get(hour) ?? [];
             const tasksInHour = tasksByHour.get(hour) ?? [];
-            const isNoon = hour === 12;
+            const isFriday = isoWeekday(selectedDate) === 5;
+            const effectiveBreakStart =
+              isFriday && breakSettings.fridaySpecialEnabled
+                ? breakSettings.fridayStartMin
+                : breakSettings.startMin;
+            const effectiveBreakEnd =
+              isFriday && breakSettings.fridaySpecialEnabled
+                ? breakSettings.fridayEndMin
+                : breakSettings.endMin;
+            const isBreakHour = hour === Math.floor(effectiveBreakStart / 60);
 
             // Indikator Garis Merah Real-Time
             const isThisHour = isBeforeTimeline
@@ -645,12 +728,19 @@ export default function CalendarScreen() {
                     </View>
                   )}
 
-                  {/* Jeda Ishoma (12:00) */}
-                  {isNoon && filterKind !== 'TASK' && (
-                    <View style={styles.ishomaBanner}>
+                  {/* Jeda Istirahat / Ishoma Dinamis */}
+                  {isBreakHour && breakSettings.enabled && filterKind !== 'TASK' && (
+                    <Pressable
+                      style={styles.ishomaBanner}
+                      onPress={() => setIsBreakConfigModalOpen(true)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Pengaturan ${breakSettings.label}`}
+                    >
                       <Utensils size={14} color={THEME.colors.ink} strokeWidth={2} />
-                      <Text style={styles.ishomaText}>JEDA ISTIRAHAT & ISHOMA</Text>
-                    </View>
+                      <Text style={styles.ishomaText}>
+                        {breakSettings.label.toUpperCase()} ({formatMinutesToTime(effectiveBreakStart)} - {formatMinutesToTime(effectiveBreakEnd)})
+                      </Text>
+                    </Pressable>
                   )}
 
                   {/* Tugas Bertenggat di Jam Ini */}
@@ -1025,6 +1115,15 @@ export default function CalendarScreen() {
             pathname: '/course/[id]',
             params: { id: courseId },
           });
+        }}
+      />
+      {/* Modal Pengaturan Jeda Istirahat / Ishoma */}
+      <BreakConfigModal
+        visible={isBreakConfigModalOpen}
+        onClose={() => setIsBreakConfigModalOpen(false)}
+        onUpdated={() => {
+          setBreakSettingsState(getBreakSettings());
+          setRefreshKey((k) => k + 1);
         }}
       />
     </SafeAreaView>
