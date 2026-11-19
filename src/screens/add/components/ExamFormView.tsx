@@ -11,15 +11,20 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
-import { ArrowLeft, Save, ChevronDown } from 'lucide-react-native';
+import { ArrowLeft, Save, ChevronDown, Calendar as CalendarIcon, Clock } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
 import type { Course, Event, Reminder } from '../../../domain/types.ts';
 import {
   insertEventToDb,
   parseTimeToMinutes,
+  formatMinutesToTime,
 } from '../../../data/repositories/calendarRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
+import { formatDateIndoShort, localTodayStr } from '../../../domain/time.ts';
+import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDropdownModal.tsx';
+import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
+import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import { styles } from '../add.styles.ts';
 
 interface ExamFormViewProps {
@@ -36,10 +41,16 @@ export function ExamFormView({
   // Form State
   const [examCourseIndex, setExamCourseIndex] = useState(0);
   const [examTitle, setExamTitle] = useState('Ujian Tengah Semester');
-  const [examDate, setExamDate] = useState('2026-11-25');
+  const [examDate, setExamDate] = useState(() => localTodayStr(Date.now() + 7 * 86_400_000));
   const [examStartTime, setExamStartTime] = useState('08:00');
   const [examEndTime, setExamEndTime] = useState('10:00');
   const [examRoom, setExamRoom] = useState('Gedung B 1.01');
+
+  // Picker Modals
+  const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [isStartTimePickerOpen, setIsStartTimePickerOpen] = useState(false);
+  const [isEndTimePickerOpen, setIsEndTimePickerOpen] = useState(false);
 
   const activeCourse = availableCourses[examCourseIndex] ?? availableCourses[0];
 
@@ -158,7 +169,7 @@ export function ExamFormView({
             style={styles.courseSelector}
             onPress={() => {
               if (availableCourses.length === 0) return;
-              setExamCourseIndex((prev) => (prev + 1) % availableCourses.length);
+              setIsCourseModalOpen(true);
             }}
           >
             <View style={styles.courseSelectorLeft}>
@@ -175,7 +186,7 @@ export function ExamFormView({
                 ]}
               />
               <Text style={styles.courseSelectorText} numberOfLines={1}>
-                {activeCourse?.code} - {activeCourse?.name}
+                {activeCourse ? `${activeCourse.code} - ${activeCourse.name}` : 'Pilih Mata Kuliah'}
               </Text>
             </View>
             <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -202,18 +213,20 @@ export function ExamFormView({
         {/* Field 3: Tanggal Ujian */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            Tanggal Ujian (YYYY-MM-DD) <Text style={styles.requiredStar}>*</Text>
+            Tanggal Ujian <Text style={styles.requiredStar}>*</Text>
           </Text>
-          <TextInput
-            style={styles.textInput}
-            placeholder="2026-11-25"
-            placeholderTextColor={THEME.colors.mutedFaint}
-            value={examDate}
-            onChangeText={setExamDate}
-            spellCheck={false}
-            autoComplete="off"
-            importantForAutofill="no"
-          />
+          <Pressable
+            style={styles.pickerButton}
+            onPress={() => setIsDatePickerOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Pilih tanggal ujian"
+          >
+            <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
+            <View style={styles.pickerTextGroup}>
+              <Text style={styles.pickerMiniLabel}>TANGGAL PELAKSANAAN</Text>
+              <Text style={styles.pickerValueText}>{formatDateIndoShort(examDate)}</Text>
+            </View>
+          </Pressable>
         </View>
 
         {/* Field 4: Waktu Mulai & Waktu Selesai */}
@@ -224,33 +237,25 @@ export function ExamFormView({
           <View style={styles.timeInputsRow}>
             <View style={styles.timeInputCol}>
               <Text style={styles.pickerMiniLabel}>Mulai (HH:mm)</Text>
-              <TextInput
+              <Pressable
                 style={styles.timeInput}
-                value={examStartTime}
-                onChangeText={setExamStartTime}
-                placeholder="08:00"
-                placeholderTextColor={THEME.colors.mutedFaint}
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-                spellCheck={false}
-                autoComplete="off"
-                importantForAutofill="no"
-              />
+                onPress={() => setIsStartTimePickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Pilih jam mulai ujian"
+              >
+                <Text style={styles.timeInputText}>{examStartTime}</Text>
+              </Pressable>
             </View>
             <View style={styles.timeInputCol}>
               <Text style={styles.pickerMiniLabel}>Selesai (HH:mm)</Text>
-              <TextInput
+              <Pressable
                 style={styles.timeInput}
-                value={examEndTime}
-                onChangeText={setExamEndTime}
-                placeholder="10:00"
-                placeholderTextColor={THEME.colors.mutedFaint}
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-                spellCheck={false}
-                autoComplete="off"
-                importantForAutofill="no"
-              />
+                onPress={() => setIsEndTimePickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Pilih jam selesai ujian"
+              >
+                <Text style={styles.timeInputText}>{examEndTime}</Text>
+              </Pressable>
             </View>
           </View>
         </View>
@@ -280,6 +285,47 @@ export function ExamFormView({
           <Text style={styles.saveButtonText}>Simpan Agenda Ujian</Text>
         </Pressable>
       </ScrollView>
+
+      {/* Modal Pilih Mata Kuliah */}
+      <KawalCourseDropdownModal
+        visible={isCourseModalOpen}
+        courses={availableCourses}
+        selectedId={activeCourse?.id}
+        onSelect={(course) => {
+          const idx = availableCourses.findIndex((c) => c.id === course.id);
+          if (idx >= 0) setExamCourseIndex(idx);
+          setIsCourseModalOpen(false);
+        }}
+        onClose={() => setIsCourseModalOpen(false)}
+      />
+
+      {/* Modal Pemilih Tanggal */}
+      <KawalDatePickerModal
+        visible={isDatePickerOpen}
+        value={examDate}
+        onChange={setExamDate}
+        onClose={() => setIsDatePickerOpen(false)}
+      />
+
+      {/* Modal Pemilih Jam Mulai & Selesai */}
+      <KawalTimePickerModal
+        visible={isStartTimePickerOpen}
+        value={parseTimeToMinutes(examStartTime)}
+        onChange={(min) => {
+          setExamStartTime(formatMinutesToTime(min));
+          const eMin = parseTimeToMinutes(examEndTime);
+          if (eMin <= min) {
+            setExamEndTime(formatMinutesToTime(Math.min(1439, min + 120)));
+          }
+        }}
+        onClose={() => setIsStartTimePickerOpen(false)}
+      />
+      <KawalTimePickerModal
+        visible={isEndTimePickerOpen}
+        value={parseTimeToMinutes(examEndTime)}
+        onChange={(min) => setExamEndTime(formatMinutesToTime(min))}
+        onClose={() => setIsEndTimePickerOpen(false)}
+      />
     </SafeAreaView>
   );
 }
