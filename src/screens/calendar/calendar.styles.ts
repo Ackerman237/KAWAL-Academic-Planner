@@ -357,41 +357,47 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
 
-  // 4b. Legacy Filter Chips
-  chipsContainer: {
-    marginBottom: 16,
-  },
-  chipsScrollContent: {
-    paddingHorizontal: THEME.spacing.lg,
+  // 4. Segmented Control Filter Tabs (Identik dengan TasksScreen & Pas di Layar)
+  tabsContainer: {
     flexDirection: 'row',
-    gap: 8,
-  },
-  filterChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 8,
+    backgroundColor: THEME.colors.lineSand,
     borderWidth: 2,
     borderColor: THEME.colors.ink,
+    borderRadius: 8,
+    padding: 3,
+    marginHorizontal: THEME.spacing.lg,
+    marginBottom: 16,
+    gap: 3,
+  },
+  tabButton: {
+    flex: 1,
+    paddingVertical: 7,
+    paddingHorizontal: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 6,
+  },
+  tabButtonActive: {
+    backgroundColor: THEME.colors.primary,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
     shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 2, height: 2 },
+    shadowOffset: { width: 1.5, height: 1.5 },
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
   },
-  filterChipActive: {
-    backgroundColor: THEME.colors.primary,
-  },
-  filterChipInactive: {
-    backgroundColor: THEME.colors.surface,
-  },
-  filterChipText: {
+  tabText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: '600',
     color: THEME.colors.ink,
+    opacity: 0.8,
+    textAlign: 'center',
   },
-  filterChipTextActive: {
-    fontWeight: '700',
+  tabTextActive: {
+    fontWeight: '800',
+    opacity: 1,
   },
 
   // 5. Conflict Alert Card
