@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,9 +9,11 @@ import {
   Platform,
   Animated,
   Easing,
+  DeviceEventEmitter,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';import {
+import { useRouter, useFocusEffect } from 'expo-router';
+import {
   Search,
   Settings,
   ChevronDown,
@@ -37,6 +39,7 @@ import { getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { AddCourseSheet } from './components/AddCourseSheet.tsx';
+import { KawalSemesterModal } from './components/KawalSemesterModal.tsx';
 import { styles } from './courses.styles.ts';
 
 const COURSE_COLORS = [
@@ -59,21 +62,42 @@ export default function CoursesScreen() {
     }, [])
   );
 
-  // Semester aktif dari SQLite (bukan dataset mock)
+  // Semester terpilih & daftar semester dari SQLite
+  const allSemesters = useMemo(() => getSemestersFromDb(), [refreshKey]);
   const activeSemester = useMemo(
-    () => getSemestersFromDb().find((s) => s.isActive),
-    [refreshKey]
+    () => allSemesters.find((s) => s.isActive) ?? allSemesters[0],
+    [allSemesters]
   );
+  const [selectedSemesterId, setSelectedSemesterId] = useState<string | undefined>(undefined);
+  const [isSemesterModalOpen, setIsSemesterModalOpen] = useState(false);
+
+  const currentSemester = useMemo(() => {
+    if (selectedSemesterId) {
+      return allSemesters.find((s) => s.id === selectedSemesterId) ?? activeSemester;
+    }
+    return activeSemester;
+  }, [allSemesters, selectedSemesterId, activeSemester]);
+
+  const currentSemesterId = currentSemester?.id ?? 'sem-5';
 
   // Hitung view data secara reaktif
   const viewData = useMemo(() => {
     return buildCoursesViewData({
-      allCourses: getCoursesFromDb(),
+      allCourses: getCoursesFromDb(currentSemesterId),
       allEvents: getEventsFromDb(),
       allTasks: getTasksFromDb(),
-      semesterId: activeSemester?.id ?? '',
+      semesterId: currentSemesterId,
     });
-  }, [refreshKey, activeSemester]);
+  }, [refreshKey, currentSemesterId]);
+
+  // Ref scroll-to-top on tab re-tap
+  const coursesScrollRef = useRef<ScrollView>(null);
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('scrollToTop_courses', () => {
+      coursesScrollRef.current?.scrollTo({ y: 0, animated: true });
+    });
+    return () => sub.remove();
+  }, []);
 
   // Modal Tambah MK State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -307,6 +331,7 @@ export default function CoursesScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
+        ref={coursesScrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
@@ -404,11 +429,12 @@ export default function CoursesScreen() {
                 styles.semesterButton,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
+              onPress={() => setIsSemesterModalOpen(true)}
               accessibilityRole="button"
               accessibilityLabel="Pilih Semester"
             >
               <Text style={styles.semesterButtonText}>
-                {activeSemester?.name ?? 'Semester'}
+                {currentSemester?.name ?? 'Semester'}
               </Text>
               <ChevronDown size={16} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -465,6 +491,17 @@ export default function CoursesScreen() {
       <NotificationSettingsModal
         visible={isNotifModalOpen}
         onClose={() => setIsNotifModalOpen(false)}
+      />
+
+      {/* Modal Pemilih Semester */}
+      <KawalSemesterModal
+        visible={isSemesterModalOpen}
+        selectedSemesterId={currentSemesterId}
+        onSelectSemester={(newSemId) => {
+          setSelectedSemesterId(newSemId);
+          setRefreshKey((k) => k + 1);
+        }}
+        onClose={() => setIsSemesterModalOpen(false)}
       />
     </SafeAreaView>
   );
