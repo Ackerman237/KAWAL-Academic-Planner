@@ -63,6 +63,53 @@ export function getCoursesFromDb(semesterId: string = 'sem-5'): Course[] {
   }
 }
 
+function insertCourseRow(expoDb: any, course: Course): void {
+  expoDb.runSync(
+    `INSERT INTO courses (id, semester_id, name, code, lecturer, class_name, credits, color_key, sort_order, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+    [
+      course.id,
+      course.semesterId,
+      course.name,
+      course.code ?? null,
+      course.lecturer ?? null,
+      course.className ?? null,
+      course.credits,
+      course.colorKey,
+      course.sortOrder,
+      course.createdAt,
+      course.updatedAt,
+    ]
+  );
+}
+
+function insertEventRow(expoDb: any, event: Event): void {
+  expoDb.runSync(
+    `INSERT INTO events (id, semester_id, course_id, kind, category, title, room, notes, repeat, weekday, interval_weeks, date, valid_from, valid_until, start_min, end_min, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+    [
+      event.id,
+      event.semesterId,
+      event.courseId ?? null,
+      event.kind,
+      event.category ?? null,
+      event.title,
+      event.room ?? null,
+      event.notes ?? null,
+      event.repeat,
+      event.weekday ?? null,
+      event.intervalWeeks,
+      event.date ?? null,
+      event.validFrom ?? null,
+      event.validUntil ?? null,
+      event.startMin,
+      event.endMin,
+      event.createdAt,
+      event.updatedAt,
+    ]
+  );
+}
+
 /**
  * Menyimpan mata kuliah baru ke dalam database SQLite.
  */
@@ -74,25 +121,43 @@ export function insertCourseToDb(course: Course): void {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
-    expoDb.runSync(
-      `INSERT INTO courses (id, semester_id, name, code, lecturer, class_name, credits, color_key, sort_order, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
-      [
-        course.id,
-        course.semesterId,
-        course.name,
-        course.code ?? null,
-        course.lecturer ?? null,
-        course.className ?? null,
-        course.credits,
-        course.colorKey,
-        course.sortOrder,
-        course.createdAt,
-        course.updatedAt,
-      ]
-    );
+    insertCourseRow(expoDb, course);
   } catch (err) {
     console.error('Failed to insert course to SQLite:', err);
+    throw err;
+  }
+}
+
+/**
+ * Menyimpan mata kuliah + jadwal pertamanya dalam SATU transaksi.
+ * Jika insert jadwal gagal, mata kuliah ikut di-rollback (tidak ada data yatim).
+ */
+export function insertCourseWithScheduleToDb(course: Course, event?: Event): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+
+    expoDb.execSync('BEGIN IMMEDIATE;');
+    try {
+      insertCourseRow(expoDb, course);
+      if (event) {
+        insertEventRow(expoDb, event);
+      }
+      expoDb.execSync('COMMIT;');
+    } catch (err) {
+      try {
+        expoDb.execSync('ROLLBACK;');
+      } catch {
+        // Transaksi sudah tidak valid — error asli tetap dilempar di bawah.
+      }
+      throw err;
+    }
+  } catch (err) {
+    console.error('Failed to insert course with schedule to SQLite:', err);
     throw err;
   }
 }
@@ -120,11 +185,12 @@ export function deleteCourseInDb(courseId: string): void {
     );
     // Hapus seluruh jadwal kalender terkait
     expoDb.runSync(
-      `UPDATE calendar_events SET deleted_at = ?, updated_at = ? WHERE course_id = ? AND deleted_at IS NULL;`,
+      `UPDATE events SET deleted_at = ?, updated_at = ? WHERE course_id = ? AND deleted_at IS NULL;`,
       [now, now, courseId]
     );
   } catch (err) {
     console.error('Failed to delete course in SQLite:', err);
+    throw err;
   }
 }
 
