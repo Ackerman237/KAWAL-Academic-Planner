@@ -7,6 +7,7 @@ import {
   Alert,
   Animated,
   AppState,
+  DeviceEventEmitter,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -74,8 +75,16 @@ export default function CalendarScreen() {
   const [filterKind, setFilterKind] = useState<FilterKey>('ALL');
   const [refreshKey, setRefreshKey] = useState<number>(0);
 
-  // Scroll animation untuk header compact
+  // Scroll animation untuk header compact & ref scroll-to-top
   const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollViewRef = useRef<any>(null);
+
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('scrollToTop_calendar', () => {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+    });
+    return () => sub.remove();
+  }, []);
 
   // State Modal Notifikasi & Alarm
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
@@ -361,6 +370,7 @@ export default function CalendarScreen() {
       </Animated.View>
 
       <Animated.ScrollView
+        ref={scrollViewRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
