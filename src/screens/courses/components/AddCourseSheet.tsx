@@ -98,11 +98,13 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
 
   useEffect(() => {
     Animated.parallel([
+      // Satu Animated.View juga menganimasikan `height` (JS). Driver slide harus
+      // JS juga, kalau tidak node-nya pindah ke native dan height ditolak.
       Animated.timing(slideAnim, {
         toValue: 0,
         duration: 220,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: false,
       }),
       Animated.timing(fadeAnim, {
         toValue: 1,
@@ -119,7 +121,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
         Animated.timing(slideAnim, {
           toValue: 400,
           duration: 180,
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
         Animated.timing(fadeAnim, {
           toValue: 0,
@@ -150,7 +152,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
   const springSlideBack = useCallback(() => {
     Animated.spring(slideAnim, {
       toValue: 0,
-      useNativeDriver: true,
+      useNativeDriver: false,
       friction: 8,
       tension: 80,
     }).start();
