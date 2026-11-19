@@ -352,103 +352,118 @@ export default function CoursesScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      {/* 1. Header (Fixed Height 64px, Posisi Terkunci) */}
+      {isSelectionMode ? (
+        <View style={styles.headerSelectionRow}>
+          <Pressable
+            onPress={exitSelectionMode}
+            style={styles.cancelSelectionBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Batal mode pilih"
+          >
+            <X size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Text style={styles.cancelSelectionText}>Batal</Text>
+          </Pressable>
+          <Text style={styles.selectionCountText}>
+            {selectedCourseIds.length} dipilih
+          </Text>
+          <Pressable
+            onPress={handleDeleteSelectedCourses}
+            disabled={selectedCourseIds.length === 0}
+            style={[
+              styles.deleteSelectedBtn,
+              selectedCourseIds.length === 0 && styles.deleteSelectedBtnDisabled,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel={`Hapus ${selectedCourseIds.length} mata kuliah`}
+          >
+            <Trash2 size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Text style={styles.deleteSelectedText}>
+              Hapus ({selectedCourseIds.length})
+            </Text>
+          </Pressable>
+        </View>
+      ) : (
+        <View style={styles.headerRow}>
+          <Text style={styles.headerTitle}>Mata Kuliah</Text>
+          <View style={styles.headerActions}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.iconButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              hitSlop={8}
+              onPress={() => enterSelectionMode()}
+              accessibilityRole="button"
+              accessibilityLabel="Kelola atau Hapus Mata Kuliah"
+            >
+              <Trash2 size={18} color={THEME.colors.ink} strokeWidth={2.2} />
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [
+                styles.iconButton,
+                isSearchOpen && { backgroundColor: THEME.colors.primary },
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Cari Mata Kuliah"
+              onPress={() => {
+                setIsSearchOpen((prev) => !prev);
+                if (isSearchOpen) setSearchQuery('');
+              }}
+            >
+              <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [
+                styles.iconButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              hitSlop={8}
+              onPress={() => setIsNotifModalOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Pengaturan Notifikasi & Alarm"
+            >
+              <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [
+                styles.iconButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              hitSlop={8}
+              onPress={() => router.push('/settings')}
+              accessibilityRole="button"
+              accessibilityLabel="Buka Pengaturan"
+            >
+              <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+        </View>
+      )}
+
+      {isSearchOpen && (
+        <View style={styles.searchBarContainer}>
+          <Input
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Cari mata kuliah, kode, atau dosen..."
+            leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
+            onClear={() => setSearchQuery('')}
+            autoFocus
+            accessibilityLabel="Kotak pencarian mata kuliah"
+          />
+        </View>
+      )}
+
       <ScrollView
         ref={coursesScrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Top Controls: Header, Semester Selector, Summary Bar */}
+        {/* Top Controls: Semester Selector & Summary Bar */}
         <View style={styles.topSection}>
-          {isSelectionMode ? (
-            <View style={styles.headerSelectionRow}>
-              <Pressable
-                onPress={exitSelectionMode}
-                style={styles.cancelSelectionBtn}
-                accessibilityRole="button"
-                accessibilityLabel="Batal mode pilih"
-              >
-                <X size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                <Text style={styles.cancelSelectionText}>Batal</Text>
-              </Pressable>
-              <Text style={styles.selectionCountText}>
-                {selectedCourseIds.length} dipilih
-              </Text>
-              <Pressable
-                onPress={handleDeleteSelectedCourses}
-                disabled={selectedCourseIds.length === 0}
-                style={[
-                  styles.deleteSelectedBtn,
-                  selectedCourseIds.length === 0 && styles.deleteSelectedBtnDisabled,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={`Hapus ${selectedCourseIds.length} mata kuliah`}
-              >
-                <Trash2 size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                <Text style={styles.deleteSelectedText}>
-                  Hapus ({selectedCourseIds.length})
-                </Text>
-              </Pressable>
-            </View>
-          ) : (
-            <View style={styles.headerRow}>
-              <Text style={styles.headerTitle}>Mata Kuliah</Text>
-              <View style={styles.headerActions}>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.iconButton,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                  ]}
-                  hitSlop={8}
-                  onPress={() => enterSelectionMode()}
-                  accessibilityRole="button"
-                  accessibilityLabel="Kelola atau Hapus Mata Kuliah"
-                >
-                  <Trash2 size={18} color={THEME.colors.ink} strokeWidth={2.2} />
-                </Pressable>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.iconButton,
-                    isSearchOpen && { backgroundColor: THEME.colors.primary },
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                  ]}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel="Cari Mata Kuliah"
-                  onPress={() => {
-                    setIsSearchOpen((prev) => !prev);
-                    if (isSearchOpen) setSearchQuery('');
-                  }}
-                >
-                  <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.iconButton,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                  ]}
-                  hitSlop={8}
-                  onPress={() => setIsNotifModalOpen(true)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Pengaturan Notifikasi & Alarm"
-                >
-                  <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.iconButton,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                  ]}
-                  hitSlop={8}
-                  onPress={() => router.push('/settings')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Buka Pengaturan"
-                >
-                  <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
-              </View>
-            </View>
-          )}
-
           {/* Semester Selector */}
           <View style={styles.semesterButtonRow}>
             <Pressable
@@ -476,40 +491,28 @@ export default function CoursesScreen() {
                 <Text style={styles.summaryDot}>•</Text> {viewData.totalCredits} SKS
               </Text>
             </View>
-            <Pressable
-              style={({ pressed }) => [
-                styles.addCourseButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={() => {
-                if (!activeSemester) {
-                  Alert.alert('Perhatian', 'Belum ada semester aktif.');
-                  return;
-                }
-                setIsAddModalOpen(true);
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Tambah Mata Kuliah Baru"
-              accessibilityHint="Membuka formulir pembuatan mata kuliah baru"
-            >
-              <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
-              <Text style={styles.addCourseButtonText}>Tambah MK</Text>
-            </Pressable>
+            {viewData.totalCourses > 0 && (
+              <Pressable
+                style={({ pressed }) => [
+                  styles.addCourseButton,
+                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                ]}
+                onPress={() => {
+                  if (!activeSemester) {
+                    Alert.alert('Perhatian', 'Belum ada semester aktif.');
+                    return;
+                  }
+                  setIsAddModalOpen(true);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Tambah Mata Kuliah Baru"
+                accessibilityHint="Membuka formulir pembuatan mata kuliah baru"
+              >
+                <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
+                <Text style={styles.addCourseButtonText}>Tambah MK</Text>
+              </Pressable>
+            )}
           </View>
-
-          {isSearchOpen && (
-            <View style={styles.searchBarContainer}>
-              <Input
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder="Cari mata kuliah, kode, atau dosen..."
-                leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
-                onClear={() => setSearchQuery('')}
-                autoFocus
-                accessibilityLabel="Kotak pencarian mata kuliah"
-              />
-            </View>
-          )}
         </View>
 
         {/* Course Cards Vertical Feed */}
@@ -544,7 +547,7 @@ export default function CoursesScreen() {
                   accessibilityLabel="Tambah Mata Kuliah"
                 >
                   <Plus size={16} color={THEME.colors.ink} strokeWidth={3} />
-                  <Text style={styles.emptyAddButtonText}>+ Tambah Mata Kuliah</Text>
+                  <Text style={styles.emptyAddButtonText}>Tambah Mata Kuliah</Text>
                 </Pressable>
               )}
             </View>

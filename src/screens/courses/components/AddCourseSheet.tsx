@@ -29,6 +29,7 @@ import {
   buildWeeklyCourseEvent,
   resolveCourseEndMin,
 } from '../../../domain/courseSchedule.ts';
+import { toAcademicTitleCase, sanitizeLecturerName } from '../../../domain/sanitizer.ts';
 import { insertCourseWithScheduleToDb } from '../../../data/repositories/coursesRepo.ts';
 import { styles } from './addCourseSheet.styles.ts';
 
@@ -225,13 +226,18 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
     }
 
     const now = Date.now();
+    const sanitizedName = toAcademicTitleCase(courseName);
+    const sanitizedCode = courseCode.trim().toUpperCase() || undefined;
+    const sanitizedLecturer = lecturer.trim() ? sanitizeLecturerName(lecturer) : undefined;
+    const sanitizedClass = className.trim() ? toAcademicTitleCase(className) : undefined;
+
     const newCourse: Course = {
       id: 'c-' + now,
       semesterId: semester.id,
-      name: courseName.trim(),
-      code: courseCode.trim() || undefined,
-      lecturer: lecturer.trim() || undefined,
-      className: className.trim() || undefined,
+      name: sanitizedName,
+      code: sanitizedCode,
+      lecturer: sanitizedLecturer,
+      className: sanitizedClass,
       credits: selectedCredits,
       colorKey: selectedColor,
       sortOrder,

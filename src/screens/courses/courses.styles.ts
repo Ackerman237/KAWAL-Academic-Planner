@@ -8,19 +8,21 @@ export const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: THEME.spacing.lg,
-    paddingTop: 12,
+    paddingTop: 8,
     paddingBottom: THEME.spacing.bottomNavClearance,
   },
 
-  // 1. Top Section
-  topSection: {
-    marginBottom: 16,
-    gap: 12,
-  },
+  // 1. Top Section & Header
   headerRow: {
+    height: 64,
+    paddingTop: 12,
+    paddingBottom: 12,
+    paddingHorizontal: THEME.spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    backgroundColor: THEME.colors.paper,
+    zIndex: 10,
   },
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
@@ -35,11 +37,19 @@ export const styles = StyleSheet.create({
     gap: 8,
   },
   headerSelectionRow: {
+    height: 64,
+    paddingTop: 12,
+    paddingBottom: 12,
+    paddingHorizontal: THEME.spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: THEME.colors.paper,
-    paddingVertical: 4,
+    zIndex: 10,
+  },
+  topSection: {
+    marginBottom: 16,
+    gap: 12,
   },
   cancelSelectionBtn: {
     flexDirection: 'row',

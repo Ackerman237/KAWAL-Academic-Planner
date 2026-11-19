@@ -68,14 +68,15 @@ export function buildHomeViewData(params: {
     currentMinutesInDay,
   } = params;
 
-  // 1. O(1) Map Pencarian Mata Kuliah
+  // 1. O(1) Map Pencarian Mata Kuliah & Event Aktif Berdasarkan Semester
   const activeCourses = filterActiveCourses(allCourses, semesterId);
   const courseMap = createCourseMap(activeCourses);
+  const activeEvents = allEvents.filter((e) => e.semesterId === semesterId && !e.deletedAt);
 
   // 2. Ekspansi Jadwal Hari Ini & Tanggal Terpilih
-  const todayRawOccurrences = expandOccurrences(allEvents, allExceptions, todayStr, todayStr);
+  const todayRawOccurrences = expandOccurrences(activeEvents, allExceptions, todayStr, todayStr);
   const eventMap = new Map<string, Event>();
-  for (const e of allEvents) {
+  for (const e of activeEvents) {
     eventMap.set(e.id, e);
   }
 
@@ -99,7 +100,7 @@ export function buildHomeViewData(params: {
   const targetRawOccurrences =
     targetDateStr === todayStr
       ? todayRawOccurrences
-      : expandOccurrences(allEvents, allExceptions, targetDateStr, targetDateStr);
+      : expandOccurrences(activeEvents, allExceptions, targetDateStr, targetDateStr);
 
   const selectedDateOccurrences: HomeOccurrence[] = targetRawOccurrences.map((occ) => {
     const parentEvent = eventMap.get(occ.eventId);
@@ -144,7 +145,7 @@ export function buildHomeViewData(params: {
     .split('T')[0]!;
   const fullWeekDays = eachDate(startOfWeek, endOfWeekDate);
 
-  const weekOccurrences = expandOccurrences(allEvents, allExceptions, startOfWeek, endOfWeekDate);
+  const weekOccurrences = expandOccurrences(activeEvents, allExceptions, startOfWeek, endOfWeekDate);
   const weekDots: Record<string, number> = {};
 
   for (const day of fullWeekDays) {
@@ -166,7 +167,7 @@ export function buildHomeViewData(params: {
   const lastDayOfMonth = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(lastDayDate).padStart(2, '0')}`;
   const monthDays = eachDate(firstDayOfMonth, lastDayOfMonth);
 
-  const monthOccurrences = expandOccurrences(allEvents, allExceptions, firstDayOfMonth, lastDayOfMonth);
+  const monthOccurrences = expandOccurrences(activeEvents, allExceptions, firstDayOfMonth, lastDayOfMonth);
   const monthDots: Record<string, number> = {};
   for (const day of monthDays) {
     monthDots[day] = 0;

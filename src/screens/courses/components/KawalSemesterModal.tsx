@@ -10,16 +10,16 @@ import {
   StyleSheet,
   TouchableWithoutFeedback,
 } from 'react-native';
-import { X, Check, Plus, Calendar, Layers } from 'lucide-react-native';
+import { X, Check, Plus, Calendar, Layers, Trash2 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
 import type { Semester } from '../../../domain/types.ts';
+import { normalizeSemesterName } from '../../../domain/sanitizer.ts';
 import {
   getSemestersFromDb,
   upsertSemesterToDb,
-<<<<<<< HEAD
-=======
   setActiveSemesterInDb,
->>>>>>> dev
+  deleteSemesterFromDb,
+  getSemesterStats,
 } from '../../../data/repositories/semestersRepo.ts';
 
 export interface KawalSemesterModalProps {
@@ -38,18 +38,15 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
   const [semesters, setSemesters] = useState<Semester[]>(() => getSemestersFromDb());
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [newSemesterName, setNewSemesterName] = useState('');
-<<<<<<< HEAD
-=======
   const [setAsActiveImmediately, setSetAsActiveImmediately] = useState(true);
->>>>>>> dev
 
   const refreshList = () => {
     setSemesters(getSemestersFromDb());
   };
 
   const handleCreateSemester = () => {
-    const trimmed = newSemesterName.trim();
-    if (!trimmed) {
+    const normalized = normalizeSemesterName(newSemesterName);
+    if (!normalized) {
       Alert.alert('Perhatian', 'Nama semester tidak boleh kosong.');
       return;
     }
@@ -58,24 +55,17 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
     const newId = `sem-${Date.now().toString(36)}`;
     const newSem: Semester = {
       id: newId,
-      name: trimmed,
-<<<<<<< HEAD
-      isActive: false,
-=======
+      name: normalized,
       isActive: setAsActiveImmediately,
->>>>>>> dev
       createdAt: now,
       updatedAt: now,
     };
 
     try {
       upsertSemesterToDb(newSem);
-<<<<<<< HEAD
-=======
       if (setAsActiveImmediately) {
         setActiveSemesterInDb(newId);
       }
->>>>>>> dev
       setNewSemesterName('');
       setIsAddingNew(false);
       refreshList();
@@ -83,6 +73,39 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
     } catch (err: any) {
       Alert.alert('Gagal', err?.message || 'Tidak dapat membuat semester baru.');
     }
+  };
+
+  const handleDeleteSemester = (semId: string, semName: string) => {
+    const stats = getSemesterStats(semId);
+    const detailMsg =
+      stats.courseCount > 0 || stats.taskCount > 0
+        ? `Semester ini memiliki ${stats.courseCount} mata kuliah dan ${stats.taskCount} tugas. Seluruh data tersebut akan dihapus secara permanen.`
+        : 'Semester ini belum memiliki data mata kuliah atau tugas.';
+
+    Alert.alert(
+      `Hapus ${semName}?`,
+      `${detailMsg}\n\nApakah Anda yakin ingin menghapus semester ini?`,
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Hapus',
+          style: 'destructive',
+          onPress: () => {
+            try {
+              deleteSemesterFromDb(semId);
+              refreshList();
+              if (semId === selectedSemesterId) {
+                const remaining = getSemestersFromDb();
+                const active = remaining.find((s) => s.isActive);
+                if (active) onSelectSemester(active.id);
+              }
+            } catch (err: any) {
+              Alert.alert('Gagal Menghapus', err?.message || 'Tidak dapat menghapus semester.');
+            }
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -164,26 +187,34 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                             <Text style={styles.activeBadgeText}>Aktif</Text>
                           </View>
                         ) : (
-<<<<<<< HEAD
-                          <View style={styles.archiveBadge}>
-                            <Text style={styles.archiveBadgeText}>Arsip</Text>
+                          <View style={styles.nonActiveActionsRow}>
+                            <Pressable
+                              style={styles.makeActiveBtn}
+                              onPress={(e) => {
+                                e.stopPropagation();
+                                setActiveSemesterInDb(sem.id);
+                                refreshList();
+                                onSelectSemester(sem.id);
+                              }}
+                              hitSlop={6}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Jadikan ${sem.name} aktif`}
+                            >
+                              <Text style={styles.makeActiveBtnText}>Jadikan Aktif</Text>
+                            </Pressable>
+                            <Pressable
+                              style={styles.deleteSemesterBtn}
+                              onPress={(e) => {
+                                e.stopPropagation();
+                                handleDeleteSemester(sem.id, sem.name);
+                              }}
+                              hitSlop={6}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Hapus semester ${sem.name}`}
+                            >
+                              <Trash2 size={13} color={THEME.colors.coral} strokeWidth={2.5} />
+                            </Pressable>
                           </View>
-=======
-                          <Pressable
-                            style={styles.makeActiveBtn}
-                            onPress={(e) => {
-                              e.stopPropagation();
-                              setActiveSemesterInDb(sem.id);
-                              refreshList();
-                              onSelectSemester(sem.id);
-                            }}
-                            hitSlop={6}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Jadikan ${sem.name} aktif`}
-                          >
-                            <Text style={styles.makeActiveBtnText}>Jadikan Aktif</Text>
-                          </Pressable>
->>>>>>> dev
                         )}
                       </Pressable>
                     );
@@ -203,8 +234,6 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                     onChangeText={setNewSemesterName}
                     autoFocus
                   />
-<<<<<<< HEAD
-=======
                   <Pressable
                     style={styles.activeToggleRow}
                     onPress={() => setSetAsActiveImmediately((prev) => !prev)}
@@ -214,7 +243,6 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                     </View>
                     <Text style={styles.activeToggleText}>Jadikan semester aktif saat ini</Text>
                   </Pressable>
->>>>>>> dev
                   <View style={styles.addNewActionsRow}>
                     <Pressable
                       style={styles.cancelBtn}
@@ -392,8 +420,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: THEME.colors.mutedStrong,
   },
-<<<<<<< HEAD
-=======
   makeActiveBtn: {
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -412,6 +438,26 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '700',
     color: THEME.colors.ink,
+  },
+  nonActiveActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  deleteSemesterBtn: {
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.coral,
+    backgroundColor: THEME.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 1, height: 1 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 1,
   },
   activeToggleRow: {
     flexDirection: 'row',
@@ -438,7 +484,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: THEME.colors.ink,
   },
->>>>>>> dev
   addSemesterBtn: {
     flexDirection: 'row',
     alignItems: 'center',
