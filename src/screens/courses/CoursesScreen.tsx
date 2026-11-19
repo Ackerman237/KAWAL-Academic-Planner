@@ -1,15 +1,13 @@
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
-  TextInput,
   Alert,
   BackHandler,
   Platform,
   Animated,
-  StyleSheet,
   Easing,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -28,19 +26,17 @@ import { useRouter, useFocusEffect } from 'expo-router';import {
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
-import type { Course } from '../../domain/types.ts';
 import {
   buildCoursesViewData,
   getCoursesFromDb,
-  insertCourseToDb,
   deleteCourseInDb,
   type EnrichedCourseItem,
 } from '../../data/repositories/coursesRepo.ts';
 import { getEventsFromDb } from '../../data/repositories/calendarRepo.ts';
 import { getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
+import { AddCourseSheet } from './components/AddCourseSheet.tsx';
 import { styles } from './courses.styles.ts';
 
 const COURSE_COLORS = [
@@ -54,7 +50,6 @@ const COURSE_COLORS = [
 
 export default function CoursesScreen() {
   const router = useRouter();
-  const { capabilities } = useDeviceTier();
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Focus effect untuk sinkronisasi SQLite
@@ -82,12 +77,6 @@ export default function CoursesScreen() {
 
   // Modal Tambah MK State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [courseName, setCourseName] = useState('');
-  const [courseCode, setCourseCode] = useState('');
-  const [selectedCredits, setSelectedCredits] = useState<number>(3);
-  const [lecturer, setLecturer] = useState('');
-  const [className, setClassName] = useState('');
-  const [selectedColor, setSelectedColor] = useState<string>('periwinkle');
 
   // Mode Seleksi Hapus Batch
   const [isSelectionMode, setIsSelectionMode] = useState(false);
@@ -149,55 +138,12 @@ export default function CoursesScreen() {
     );
   };
 
-  // Animasi modal
-  const slideAnim = useRef(new Animated.Value(400)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (isAddModalOpen) {
-      Animated.parallel([
-        Animated.timing(slideAnim, {
-          toValue: 0,
-          duration: capabilities.sheetDuration.in,
-          useNativeDriver: true,
-        }),
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: capabilities.sheetDuration.in,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    }
-  }, [isAddModalOpen, capabilities.sheetDuration.in]);
-
-  const closeModal = (onDone?: () => void) => {
-    Animated.parallel([
-      Animated.timing(slideAnim, {
-        toValue: 400,
-        duration: capabilities.sheetDuration.out,
-        useNativeDriver: true,
-      }),
-      Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: capabilities.sheetDuration.out,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      setIsAddModalOpen(false);
-      onDone?.();
-    });
-  };
-
-  // Back button handling untuk in-screen modal & selection mode Android
+  // Back button handling untuk selection mode Android
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== 'android') return;
 
       const onBackPress = () => {
-        if (isAddModalOpen) {
-          closeModal();
-          return true;
-        }
         if (isSelectionMode) {
           exitSelectionMode();
           return true;
@@ -207,53 +153,8 @@ export default function CoursesScreen() {
 
       const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
       return () => subscription.remove();
-    }, [isAddModalOpen, isSelectionMode])
+    }, [isSelectionMode])
   );
-
-  const resetForm = () => {
-    setCourseName('');
-    setCourseCode('');
-    setSelectedCredits(3);
-    setLecturer('');
-    setClassName('');
-    setSelectedColor('periwinkle');
-  };
-
-  const handleSaveCourse = () => {
-    if (!courseName.trim()) {
-      Alert.alert('Perhatian', 'Nama mata kuliah wajib diisi.');
-      return;
-    }
-    if (!activeSemester) {
-      Alert.alert('Perhatian', 'Belum ada semester aktif.');
-      return;
-    }
-
-    const newCourse: Course = {
-      id: 'c-' + Date.now(),
-      semesterId: activeSemester.id,
-      name: courseName.trim(),
-      code: courseCode.trim() || undefined,
-      lecturer: lecturer.trim() || undefined,
-      className: className.trim() || undefined,
-      credits: selectedCredits,
-      colorKey: selectedColor,
-      sortOrder: (viewData.courses.length + 1) * 10,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
-
-    try {
-      insertCourseToDb(newCourse);
-    } catch (err: any) {
-      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan mata kuliah.');
-      return;
-    }
-    closeModal(() => {
-      resetForm();
-      setRefreshKey((k) => k + 1);
-    });
-  };
 
   const cardScale = selectionAnim.interpolate({
     inputRange: [0, 1],
@@ -526,7 +427,13 @@ export default function CoursesScreen() {
                 styles.addCourseButton,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
-              onPress={() => setIsAddModalOpen(true)}
+              onPress={() => {
+                if (!activeSemester) {
+                  Alert.alert('Perhatian', 'Belum ada semester aktif.');
+                  return;
+                }
+                setIsAddModalOpen(true);
+              }}
               accessibilityRole="button"
               accessibilityLabel="Tambah Mata Kuliah Baru"
               accessibilityHint="Membuka formulir pembuatan mata kuliah baru"
@@ -544,185 +451,13 @@ export default function CoursesScreen() {
       </ScrollView>
 
       {/* Sheet Modal Tambah Mata Kuliah Baru */}
-      {isAddModalOpen && (
-        <View style={styles.modalOverlay}>
-          <Animated.View style={[styles.modalBackdrop, { opacity: fadeAnim }]}>
-            <Pressable
-              style={StyleSheet.absoluteFill}
-              onPress={() => closeModal()}
-              accessibilityLabel="Tutup modal"
-            />
-          </Animated.View>
-
-          <Animated.View
-            style={[
-              styles.modalSheet,
-              { transform: [{ translateY: slideAnim }] },
-            ]}
-          >
-            {/* Drag Handle */}
-            <View style={styles.modalDragHandleContainer}>
-              <View style={styles.modalDragHandle} />
-            </View>
-
-            {/* Modal Header */}
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Tambah Mata Kuliah</Text>
-              <View style={styles.modalCloseButtonContainer}>
-                <View style={styles.modalCloseButtonShadow} />
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.modalCloseButton,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                  ]}
-                  onPress={() => closeModal()}
-                  accessibilityLabel="Tutup"
-                >
-                  <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
-              </View>
-            </View>
-
-            {/* Form Fields */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Nama Mata Kuliah *</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={courseName}
-                onChangeText={setCourseName}
-                placeholder="Contoh: Pemrograman Web"
-                placeholderTextColor={THEME.overlay.ink(0.4)}
-                autoCorrect={false}
-                spellCheck={false}
-                autoComplete="off"
-                importantForAutofill="no"
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Kode Mata Kuliah</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={courseCode}
-                onChangeText={setCourseCode}
-                placeholder="Contoh: IF2105"
-                placeholderTextColor={THEME.overlay.ink(0.4)}
-                autoCapitalize="characters"
-                autoCorrect={false}
-                spellCheck={false}
-                autoComplete="off"
-                importantForAutofill="no"
-              />
-            </View>
-
-            {/* SKS Selector */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Bobot SKS</Text>
-              <View style={styles.sksRow}>
-                {[1, 2, 3, 4, 6].map((credit) => (
-                  <Pressable
-                    key={credit}
-                    onPress={() => setSelectedCredits(credit)}
-                    style={[
-                      styles.sksChip,
-                      selectedCredits === credit && styles.sksChipActive,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.sksChipText,
-                        selectedCredits === credit && styles.sksChipTextActive,
-                      ]}
-                    >
-                      {credit} SKS
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-
-            {/* Dosen & Ruang Row */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Dosen Pengampu</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={lecturer}
-                onChangeText={setLecturer}
-                placeholder="Contoh: Dr. Bambang, M.Kom."
-                placeholderTextColor={THEME.overlay.ink(0.4)}
-                autoCorrect={false}
-                spellCheck={false}
-                autoComplete="off"
-                importantForAutofill="no"
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Kelas / Ruang</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={className}
-                onChangeText={setClassName}
-                placeholder="Contoh: Kelas B · Lab 2"
-                placeholderTextColor={THEME.overlay.ink(0.4)}
-                autoCorrect={false}
-                spellCheck={false}
-                autoComplete="off"
-                importantForAutofill="no"
-              />
-            </View>
-
-            {/* Warna Tag MK */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Warna Label</Text>
-              <View style={styles.colorRow}>
-                {COURSE_COLORS.map((col) => {
-                  const isSelected = selectedColor === col;
-                  const bg = THEME.colors.course[col];
-                  return (
-                    <Pressable
-                      key={col}
-                      onPress={() => setSelectedColor(col)}
-                      style={[
-                        styles.colorCircle,
-                        { backgroundColor: bg },
-                        isSelected && styles.colorCircleSelected,
-                      ]}
-                      accessibilityLabel={`Warna ${col}`}
-                    />
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Tombol Simpan */}
-            <View style={styles.saveButtonContainer}>
-              <View style={styles.saveButtonShadow} />
-              <Pressable
-                style={({ pressed }) => [
-                  styles.modalSaveButton,
-                  !courseName.trim() && styles.modalSaveButtonDisabled,
-                  pressed &&
-                    courseName.trim() && {
-                      transform: [{ translateX: 2 }, { translateY: 2 }],
-                    },
-                ]}
-                onPress={handleSaveCourse}
-                disabled={!courseName.trim()}
-                accessibilityLabel="Simpan Mata Kuliah"
-              >
-                <Text
-                  style={[
-                    styles.modalSaveButtonText,
-                    !courseName.trim() && styles.modalSaveButtonTextDisabled,
-                  ]}
-                >
-                  Simpan Mata Kuliah
-                </Text>
-              </Pressable>
-            </View>
-          </Animated.View>
-        </View>
+      {isAddModalOpen && activeSemester && (
+        <AddCourseSheet
+          semester={activeSemester}
+          sortOrder={(viewData.courses.length + 1) * 10}
+          onClose={() => setIsAddModalOpen(false)}
+          onSaved={() => setRefreshKey((k) => k + 1)}
+        />
       )}
 
       {/* Modal Pengaturan Alarm & Notifikasi */}
