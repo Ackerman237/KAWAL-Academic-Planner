@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.primary,
   },
   buttonConfirm: {
-    backgroundColor: THEME.colors.tintCoralSoft,
+    backgroundColor: THEME.colors.surface,
   },
   buttonCancelText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -148,6 +148,6 @@ const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
     fontWeight: '700',
-    color: THEME.colors.coralInk,
+    color: THEME.colors.ink,
   },
 });

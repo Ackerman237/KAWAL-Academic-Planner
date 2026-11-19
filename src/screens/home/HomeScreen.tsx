@@ -62,7 +62,7 @@ import { getTasksFromDb, formatTaskDueDate } from '../../data/repositories/tasks
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { localTodayStr, isoWeekday } from '../../domain/time.ts';
 import { styles } from './home.styles.ts';
-import { UndoSnackbar } from './components/UndoSnackbar.tsx';
+import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { CustomToast } from './components/CustomToast.tsx';
 import { calculateCountdown } from './homeUtils.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';

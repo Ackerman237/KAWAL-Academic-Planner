@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Pressable, StyleSheet, Animated, Easing } from 'react-native';
 import { Check, RotateCcw } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import { THEME } from '../../theme/tokens.ts';
 
 export interface UndoSnackbarProps {
   visible: boolean;
