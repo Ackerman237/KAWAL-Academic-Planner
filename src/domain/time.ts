@@ -109,3 +109,79 @@ export function formatMinutesToTime(min: number): string {
   return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
 }
 
+export interface MonthGridCell {
+  date: string; // 'YYYY-MM-DD'
+  dayNumber: number; // 1..31
+  isCurrentMonth: boolean;
+  isSunday: boolean;
+}
+
+/**
+ * Membentuk matriks 35 atau 42 sel kalender bulan (7 kolom: Sen..Min)
+ * Termasuk leading days dari bulan sebelumnya dan trailing days dari bulan berikutnya.
+ */
+export function buildMonthGridMatrix(dateStr: string): MonthGridCell[] {
+  const parts = dateStr.split('-');
+  const year = Number(parts[0]);
+  const monthIdx = Number(parts[1]) - 1;
+
+  // Tanggal 1 bulan ini
+  const firstDayStr = `${year}-${String(monthIdx + 1).padStart(2, '0')}-01`;
+  const firstDayWeekday = isoWeekday(firstDayStr); // 1 = Sen, ..., 7 = Min
+
+  // Tanggal terakhir bulan ini
+  const lastDayDate = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
+  const lastDayStr = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(lastDayDate).padStart(2, '0')}`;
+  const lastDayWeekday = isoWeekday(lastDayStr);
+
+  const cells: MonthGridCell[] = [];
+
+  // 1. Hari-hari trailing dari bulan sebelumnya
+  const prevCount = (firstDayWeekday - 1 + 7) % 7;
+  if (prevCount > 0) {
+    const prevMonthLastDate = new Date(Date.UTC(year, monthIdx, 0)).getUTCDate();
+    const prevYear = monthIdx === 0 ? year - 1 : year;
+    const prevMonth = monthIdx === 0 ? 12 : monthIdx;
+    for (let i = prevCount - 1; i >= 0; i--) {
+      const dNum = prevMonthLastDate - i;
+      const dStr = `${prevYear}-${String(prevMonth).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
+      cells.push({
+        date: dStr,
+        dayNumber: dNum,
+        isCurrentMonth: false,
+        isSunday: isoWeekday(dStr) === 7,
+      });
+    }
+  }
+
+  // 2. Hari-hari di bulan berjalan
+  for (let d = 1; d <= lastDayDate; d++) {
+    const dStr = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    cells.push({
+      date: dStr,
+      dayNumber: d,
+      isCurrentMonth: true,
+      isSunday: isoWeekday(dStr) === 7,
+    });
+  }
+
+  // 3. Hari-hari leading dari bulan berikutnya
+  const nextCount = (7 - (lastDayWeekday % 7)) % 7;
+  if (nextCount > 0) {
+    const nextYear = monthIdx === 11 ? year + 1 : year;
+    const nextMonth = monthIdx === 11 ? 1 : monthIdx + 2;
+    for (let d = 1; d <= nextCount; d++) {
+      const dStr = `${nextYear}-${String(nextMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      cells.push({
+        date: dStr,
+        dayNumber: d,
+        isCurrentMonth: false,
+        isSunday: isoWeekday(dStr) === 7,
+      });
+    }
+  }
+
+  return cells;
+}
+
+

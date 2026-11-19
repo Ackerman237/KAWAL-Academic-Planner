@@ -18,6 +18,7 @@ import {
   CheckCircle,
   Bell,
   Settings,
+  Plus,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
@@ -577,13 +578,51 @@ export default function TasksScreen() {
               displayedDoneTasks.length === 0 && (
               <View style={styles.emptyCard}>
                 <Text style={styles.emptyTitle}>
-                  {isFilterActive ? 'Tidak ada tugas sesuai filter' : 'Semua tugas tuntas!'}
+                  {isFilterActive
+                    ? 'Tidak ada tugas sesuai filter'
+                    : tasks.length === 0
+                    ? 'Belum Ada Tugas'
+                    : 'Semua tugas tuntas!'}
                 </Text>
                 <Text style={styles.emptySubtitle}>
                   {isFilterActive
                     ? 'Coba ubah kriteria filter untuk melihat tugas lainnya.'
+                    : tasks.length === 0
+                    ? 'Semester ini belum memiliki tugas. Ketuk tombol di bawah untuk menambah tugas baru.'
                     : 'Tidak ada tugas yang tertunda saat ini. Santai sejenak!'}
                 </Text>
+                {tasks.length === 0 && !isFilterActive && (
+                  <Pressable
+                    onPress={() => router.push('/(tabs)/add')}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 6,
+                      backgroundColor: THEME.colors.primary,
+                      borderWidth: THEME.shapes.border.width,
+                      borderColor: THEME.colors.ink,
+                      borderRadius: THEME.shapes.radius.input,
+                      paddingVertical: 8,
+                      paddingHorizontal: 14,
+                      marginTop: 12,
+                      alignSelf: 'center',
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Tambah Tugas Baru"
+                  >
+                    <Plus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <Text
+                      style={{
+                        fontFamily: THEME.typography.fonts.headline,
+                        fontSize: 12,
+                        fontWeight: '700',
+                        color: THEME.colors.ink,
+                      }}
+                    >
+                      Tambah Tugas
+                    </Text>
+                  </Pressable>
+                )}
               </View>
             )}
           </>

@@ -517,6 +517,24 @@ export const styles = StyleSheet.create({
   monthCellTextSelected: {
     fontWeight: '800',
   },
+  monthCellTextInactive: {
+    color: THEME.colors.muted,
+    opacity: 0.38,
+    fontWeight: '400',
+  },
+  monthCellDotsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    marginTop: 2,
+    height: 5,
+  },
+  categoryDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+  },
   monthCellDot: {
     width: 4,
     height: 4,

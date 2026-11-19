@@ -3,7 +3,8 @@ import { expandOccurrences } from '../../domain/occurrences.ts';
 import { urgencyScore } from '../../domain/urgency.ts';
 import { createCourseMap, filterActiveCourses } from './coursesRepo.ts';
 import { filterActiveTasks, filterOverdueTasks } from './tasksRepo.ts';
-import { eachDate, mondayOf, isoWeekday } from '../../domain/time.ts';
+import { eachDate, mondayOf, isoWeekday, buildMonthGridMatrix, type MonthGridCell } from '../../domain/time.ts';
+import type { DayIndicators } from './calendarRepo.ts';
 
 export interface HomeOccurrence extends Occurrence {
   title: string;
@@ -27,6 +28,8 @@ export interface HomeViewData {
   weekDots: Record<string, number>; // 'YYYY-MM-DD' -> jumlah aktivitas (dots)
   monthDots: Record<string, number>; // 'YYYY-MM-DD' -> jumlah aktivitas sebulan
   monthDays: string[]; // Tanggal 'YYYY-MM-DD' dalam bulan berjalan
+  monthMatrix: MonthGridCell[]; // Matriks 35/42 sel hari lengkap
+  monthIndicators: Record<string, DayIndicators>;
   currentMonthName: string; // misal "September 2026"
 }
 
@@ -166,22 +169,60 @@ export function buildHomeViewData(params: {
   const lastDayDate = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
   const lastDayOfMonth = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(lastDayDate).padStart(2, '0')}`;
   const monthDays = eachDate(firstDayOfMonth, lastDayOfMonth);
+  const monthMatrix = buildMonthGridMatrix(todayStr);
+  const matrixStart = monthMatrix[0]?.date ?? firstDayOfMonth;
+  const matrixEnd = monthMatrix[monthMatrix.length - 1]?.date ?? lastDayOfMonth;
 
-  const monthOccurrences = expandOccurrences(activeEvents, allExceptions, firstDayOfMonth, lastDayOfMonth);
+  const monthOccurrences = expandOccurrences(activeEvents, allExceptions, matrixStart, matrixEnd);
   const monthDots: Record<string, number> = {};
   for (const day of monthDays) {
     monthDots[day] = 0;
   }
+
+  const monthIndicators: Record<string, DayIndicators> = {};
+  for (const cell of monthMatrix) {
+    monthIndicators[cell.date] = {
+      count: 0,
+      hasLecture: false,
+      hasPracticum: false,
+      hasExam: false,
+    };
+  }
+
+  const activeEventMap = new Map<string, Event>(activeEvents.map((e) => [e.id, e]));
+
   for (const occ of monthOccurrences) {
+    const cur = monthIndicators[occ.date];
+    if (cur) {
+      cur.count += 1;
+      const evt = activeEventMap.get(occ.eventId);
+      if (evt) {
+        if (evt.kind === 'LECTURE') {
+          const cat = evt.category?.toUpperCase();
+          if (cat === 'PRAKTIKUM' || evt.title.toLowerCase().includes('praktikum')) {
+            cur.hasPracticum = true;
+          } else {
+            cur.hasLecture = true;
+          }
+        } else if (evt.kind === 'EXAM') {
+          cur.hasExam = true;
+        }
+      }
+    }
     if (monthDots[occ.date] !== undefined) {
       monthDots[occ.date] = (monthDots[occ.date] ?? 0) + 1;
     }
   }
+
   // Tambahkan titik tugas yang jatuh tempo di bulan ini
   for (const task of activeTasks) {
     const taskDate = new Date(task.dueAt).toISOString().split('T')[0];
-    if (taskDate && monthDots[taskDate] !== undefined) {
-      monthDots[taskDate] = (monthDots[taskDate] ?? 0) + 1;
+    if (taskDate) {
+      const cur = monthIndicators[taskDate];
+      if (cur) cur.count += 1;
+      if (monthDots[taskDate] !== undefined) {
+        monthDots[taskDate] = (monthDots[taskDate] ?? 0) + 1;
+      }
     }
   }
 
@@ -195,6 +236,8 @@ export function buildHomeViewData(params: {
     weekDots,
     monthDots,
     monthDays,
+    monthMatrix,
+    monthIndicators,
     currentMonthName,
   };
 }
