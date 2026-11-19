@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
   Alert,
+  DeviceEventEmitter,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -33,6 +34,7 @@ import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
+import { Input } from '../../components/ui/Input.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from './TaskDetailModal.tsx';
 import { TaskFilterModal, type TaskFilterOptions } from './components/TaskFilterModal.tsx';
 import { styles } from './tasks.styles.ts';
@@ -71,6 +73,8 @@ export default function TasksScreen() {
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [filterOptions, setFilterOptions] = useState<TaskFilterOptions>({
     courseId: null,
     priority: null,
@@ -81,6 +85,15 @@ export default function TasksScreen() {
     filterOptions.courseId !== null ||
     filterOptions.priority !== null ||
     filterOptions.sortBy !== 'deadline';
+
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('scrollToTop_tasks', () => {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+    });
+    return () => sub.remove();
+  }, []);
   // Undo hanya untuk aksi "tandai selesai"; status asli dipulihkan repo
   // lewat kolom prev_status, bukan dipaksa TODO.
   const [undoTask, setUndoTask] = useState<{ taskId: string; title: string } | null>(null);
@@ -139,6 +152,14 @@ export default function TasksScreen() {
   const applyFilterAndSort = useCallback(
     (items: EnrichedTaskItem[]) => {
       let result = items;
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        result = result.filter(
+          (t) =>
+            t.title.toLowerCase().includes(q) ||
+            (t.courseName && t.courseName.toLowerCase().includes(q))
+        );
+      }
       if (filterOptions.courseId !== null) {
         result = result.filter((t) => t.courseId === filterOptions.courseId);
       }
@@ -152,7 +173,7 @@ export default function TasksScreen() {
       }
       return result;
     },
-    [filterOptions]
+    [filterOptions, searchQuery]
   );
 
   const displayedOverdueTasks = useMemo(
@@ -317,6 +338,7 @@ export default function TasksScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
+        ref={scrollViewRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
@@ -347,11 +369,16 @@ export default function TasksScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.iconButton,
+                isSearchOpen && { backgroundColor: THEME.colors.primary },
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Cari tugas"
+              onPress={() => {
+                setIsSearchOpen((prev) => !prev);
+                if (isSearchOpen) setSearchQuery('');
+              }}
             >
               <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -381,6 +408,20 @@ export default function TasksScreen() {
             </Pressable>
           </View>
         </View>
+
+        {isSearchOpen && (
+          <View style={styles.searchBarContainer}>
+            <Input
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Cari tugas atau mata kuliah..."
+              leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
+              onClear={() => setSearchQuery('')}
+              autoFocus
+              accessibilityLabel="Kotak pencarian tugas"
+            />
+          </View>
+        )}
 
         {/* 2. Segmented Control Tabs */}
         <View style={styles.tabsContainer} accessibilityRole="tablist">

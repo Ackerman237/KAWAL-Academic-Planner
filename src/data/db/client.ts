@@ -22,8 +22,9 @@ let isInitialized = false;
  * v1: 7 tabel inti + indeks (CREATE_TABLES_SQL)
  * v2: tasks.prev_status (status sebelum DONE, untuk un-toggle)
  * v3: events.category (kategori aktivitas pribadi)
+ * v4: tasks.series_id (grup seri tugas mingguan berulang)
  */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /**
  * Menginisialisasi koneksi SQLite lokal, menerapkan PRAGMA, membuat tabel,
@@ -76,6 +77,16 @@ export function getDb(): AppDatabase | null {
             expoDb.execSync('ALTER TABLE events ADD COLUMN category TEXT;');
           } catch (migrateErr) {
             // Kolom sudah ada (mis. DB dibuat lewat jalur lain) — aman diabaikan
+            if (!String(migrateErr).includes('duplicate column')) {
+              throw migrateErr;
+            }
+          }
+        }
+
+        if (userVersion < 4) {
+          try {
+            expoDb.execSync('ALTER TABLE tasks ADD COLUMN series_id TEXT;');
+          } catch (migrateErr) {
             if (!String(migrateErr).includes('duplicate column')) {
               throw migrateErr;
             }

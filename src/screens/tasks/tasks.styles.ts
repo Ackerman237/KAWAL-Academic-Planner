@@ -70,6 +70,10 @@ export const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 2,
   },
+  searchBarContainer: {
+    paddingHorizontal: THEME.spacing.lg,
+    marginBottom: 12,
+  },
 
   // 2. Segmented Control Tabs
   tabsContainer: {

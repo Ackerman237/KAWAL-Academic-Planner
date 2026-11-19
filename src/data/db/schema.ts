@@ -102,6 +102,7 @@ export const tasks = sqliteTable('tasks', {
     .references(() => semesters.id, { onDelete: 'restrict' }),
   courseId: text('course_id')
     .references(() => courses.id, { onDelete: 'set null' }),
+  seriesId: text('series_id'),
   title: text('title').notNull(),
   notes: text('notes'),
   type: text('type').notNull().default('ASSIGNMENT'), // 'ASSIGNMENT' | 'REPORT' | 'QUIZ' | 'PROJECT'
