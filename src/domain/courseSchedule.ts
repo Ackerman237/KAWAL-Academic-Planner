@@ -12,6 +12,8 @@ export interface CourseScheduleInput {
   weekday: number;
   /** Menit dalam hari (0 - 1439). */
   startMin: number;
+  /** Menit selesai opsional jika dikustomisasi secara manual. */
+  endMin?: number;
 }
 
 /**
@@ -50,7 +52,13 @@ export function buildWeeklyCourseEvent(params: {
     throw new Error('Hari kuliah tidak valid.');
   }
 
-  const endMin = resolveCourseEndMin(schedule.startMin, course.credits);
+  const endMin = schedule.endMin ?? resolveCourseEndMin(schedule.startMin, course.credits);
+  if (endMin <= schedule.startMin) {
+    throw new Error('Jam selesai harus setelah jam mulai.');
+  }
+  if (endMin > MINUTES_PER_DAY) {
+    throw new Error('Jam selesai melewati 24:00.');
+  }
   const today = localTodayStr(now);
   const validFrom =
     semester.startDate && semester.startDate > today ? semester.startDate : today;

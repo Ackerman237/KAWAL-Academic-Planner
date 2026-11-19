@@ -387,8 +387,9 @@ export default function CoursesScreen() {
                     pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   hitSlop={8}
+                  onPress={() => router.push('/settings')}
                   accessibilityRole="button"
-                  accessibilityLabel="Pengaturan Mata Kuliah"
+                  accessibilityLabel="Buka Pengaturan"
                 >
                   <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
                 </Pressable>

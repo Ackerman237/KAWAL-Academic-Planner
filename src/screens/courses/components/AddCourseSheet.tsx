@@ -81,7 +81,9 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
   const [isScheduleEnabled, setIsScheduleEnabled] = useState(true);
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [startMin, setStartMin] = useState<number>(8 * 60);
+  const [customEndMin, setCustomEndMin] = useState<number | null>(null);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
+  const [isEndTimePickerOpen, setIsEndTimePickerOpen] = useState(false);
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -95,6 +97,8 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
     () => readEndMin(startMin, selectedCredits),
     [startMin, selectedCredits]
   );
+
+  const effectiveEndMin = customEndMin ?? (endMin.value ?? Math.min(startMin + selectedCredits * 50, 1439));
 
   useEffect(() => {
     Animated.parallel([
@@ -243,7 +247,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
       if (isScheduleEnabled) {
         scheduleEvent = buildWeeklyCourseEvent({
           course: newCourse,
-          schedule: { weekday: selectedDay, startMin },
+          schedule: { weekday: selectedDay, startMin, endMin: effectiveEndMin },
           semester,
           now,
         });
@@ -267,7 +271,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
   const canSave =
     courseName.trim().length > 0 &&
     !isSubmitting &&
-    (!isScheduleEnabled || endMin.value !== null);
+    (!isScheduleEnabled || effectiveEndMin > startMin);
 
   return (
     <View style={styles.overlay}>
@@ -466,21 +470,27 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
                   <Clock size={16} color={THEME.colors.ink} strokeWidth={2} />
                 </Pressable>
 
-                <View style={[styles.timeField, styles.timeFieldStatic]}>
+                <Pressable
+                  style={styles.timeField}
+                  onPress={() => setIsEndTimePickerOpen(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Jam selesai ${formatMinutesToTime(effectiveEndMin)}, ketuk untuk mengubah`}
+                >
                   <View>
                     <Text style={styles.timeLabel}>Selesai</Text>
-                    <Text style={styles.timeValue}>
-                      {endMin.value !== null ? formatMinutesToTime(endMin.value) : '--:--'}
-                    </Text>
+                    <Text style={styles.timeValue}>{formatMinutesToTime(effectiveEndMin)}</Text>
                   </View>
-                </View>
+                  <Clock size={16} color={THEME.colors.ink} strokeWidth={2} />
+                </Pressable>
               </View>
 
-              {endMin.error ? (
-                <Text style={styles.scheduleError}>{endMin.error}</Text>
+              {effectiveEndMin <= startMin ? (
+                <Text style={styles.scheduleError}>Jam selesai harus setelah jam mulai.</Text>
               ) : (
                 <Text style={styles.scheduleHint}>
-                  Otomatis: {selectedCredits} SKS × 50 menit.
+                  {customEndMin !== null
+                    ? `Disesuaikan manual (${Math.floor((effectiveEndMin - startMin) / 60)}j ${(effectiveEndMin - startMin) % 60}m).`
+                    : `Otomatis: ${selectedCredits} SKS × 50 menit.`}
                 </Text>
               )}
             </View>
@@ -510,8 +520,25 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
       <KawalTimePickerModal
         visible={isTimePickerOpen}
         value={startMin}
-        onChange={setStartMin}
+        onChange={(val) => {
+          setStartMin(val);
+          // Jika custom belum di-set atau sekarang invalid, sinkronkan
+          if (customEndMin === null || customEndMin <= val) {
+            setCustomEndMin(null);
+          }
+          setIsTimePickerOpen(false);
+        }}
         onClose={() => setIsTimePickerOpen(false)}
+      />
+
+      <KawalTimePickerModal
+        visible={isEndTimePickerOpen}
+        value={effectiveEndMin}
+        onChange={(val) => {
+          setCustomEndMin(val);
+          setIsEndTimePickerOpen(false);
+        }}
+        onClose={() => setIsEndTimePickerOpen(false)}
       />
     </View>
   );
