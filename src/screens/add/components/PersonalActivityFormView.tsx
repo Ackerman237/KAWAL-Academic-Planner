@@ -30,6 +30,7 @@ import {
   localDateStr,
 } from '../../../domain/time.ts';
 import { insertEventToDb } from '../../../data/repositories/calendarRepo.ts';
+import { getActiveSemesterIdFromDb } from '../../../data/repositories/semestersRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { isPersonalFormDirty } from '../../../domain/validation.ts';
@@ -168,7 +169,7 @@ export function PersonalActivityFormView({
 
     const newEvent: Event = {
       id: `act-${Date.now()}`,
-      semesterId: 'sem-5',
+      semesterId: getActiveSemesterIdFromDb(),
       kind: 'PERSONAL',
       category,
       title: title.trim(),
