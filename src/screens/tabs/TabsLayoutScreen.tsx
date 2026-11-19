@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
-import { Tabs, useRouter } from 'expo-router';
+import { Tabs, useRouter, usePathname } from 'expo-router';
 import {
   View,
   Text,
@@ -72,6 +72,8 @@ function FabCenterButton({
 
 export default function TabsLayoutScreen() {
   const router = useRouter();
+  const pathname = usePathname();
+  const isAddScreen = pathname === '/add' || pathname.startsWith('/add');
 
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const isMenuOpenRef = useRef<boolean>(false);
@@ -204,8 +206,10 @@ export default function TabsLayoutScreen() {
       </Tabs>
 
       {/* Popover Action Menu Mengambang di atas Tombol + */}
-      {/* Dim Backdrop Transparan */}
-      <Animated.View
+      {!isAddScreen && (
+        <>
+          {/* Dim Backdrop Transparan */}
+          <Animated.View
         pointerEvents={isMenuOpen ? 'auto' : 'none'}
         style={[
           styles.popoverOverlay,
@@ -331,14 +335,18 @@ export default function TabsLayoutScreen() {
               <View style={styles.popoverArrow} />
             </View>
           </Animated.View>
+        </>
+      )}
 
       {/* Tombol FAB Tunggal: Berada di atas Tab Bar & Mengambang di atas Overlay Redup */}
-      <View style={styles.fabCenterFloating} pointerEvents="box-none">
-        <FabCenterButton
-          menuAnim={menuAnim}
-          onPress={toggleMenu}
-        />
-      </View>
+      {!isAddScreen && (
+        <View style={styles.fabCenterFloating} pointerEvents="box-none">
+          <FabCenterButton
+            menuAnim={menuAnim}
+            onPress={toggleMenu}
+          />
+        </View>
+      )}
     </View>
   );
 }

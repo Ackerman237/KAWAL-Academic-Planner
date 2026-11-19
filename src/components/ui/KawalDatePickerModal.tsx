@@ -143,25 +143,29 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               return (
                 <Pressable
                   key={dateStr}
-                  style={[
-                    styles.dayCell,
-                    isToday && !isSelected && styles.dayCellToday,
-                    isSelected && styles.dayCellSelected,
-                  ]}
+                  style={styles.dayCell}
                   onPress={() => pick(dateStr)}
                   accessibilityRole="button"
                   accessibilityLabel={`Pilih tanggal ${dateStr}`}
                 >
-                  <Text
+                  <View
                     style={[
-                      styles.dayText,
-                      isToday && !isSelected && styles.dayTextToday,
-                      isSelected && styles.dayTextSelected,
+                      styles.dayCellBox,
+                      isToday && !isSelected && styles.dayCellToday,
+                      isSelected && styles.dayCellSelected,
                     ]}
                   >
-                    {day}
-                  </Text>
-                  {isToday && !isSelected && <View style={styles.todayIndicatorDot} />}
+                    <Text
+                      style={[
+                        styles.dayText,
+                        isToday && !isSelected && styles.dayTextToday,
+                        isSelected && styles.dayTextSelected,
+                      ]}
+                    >
+                      {day}
+                    </Text>
+                    {isToday && !isSelected && <View style={styles.todayIndicatorDot} />}
+                  </View>
                 </Pressable>
               );
             })}
@@ -273,7 +277,13 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  dayCellBox: {
+    width: 36,
+    height: 36,
     borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1.5,
     borderColor: 'transparent',
     position: 'relative',
@@ -296,6 +306,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: THEME.colors.ink,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
   },
   dayTextToday: {
     fontWeight: '800',
@@ -306,7 +319,7 @@ const styles = StyleSheet.create({
   },
   todayIndicatorDot: {
     position: 'absolute',
-    bottom: 3,
+    bottom: 2,
     width: 4,
     height: 4,
     borderRadius: 2,
