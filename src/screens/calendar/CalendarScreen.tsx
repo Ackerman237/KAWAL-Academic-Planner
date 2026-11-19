@@ -26,6 +26,7 @@ import {
   Utensils,
   ExternalLink,
   Timer,
+  Settings,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
@@ -343,6 +344,18 @@ export default function CalendarScreen() {
             accessibilityLabel="Pengaturan Notifikasi & Alarm"
           >
             <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.compactIconButton,
+              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            hitSlop={8}
+            onPress={() => router.push('/settings')}
+            accessibilityRole="button"
+            accessibilityLabel="Buka Pengaturan"
+          >
+            <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
         </View>
       </Animated.View>
