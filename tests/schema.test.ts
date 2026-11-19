@@ -27,8 +27,9 @@ test('schema tables: verifies all 7 tables exist and are properly named', () => 
   assert.ok(tasks, 'tasks table must be defined');
   assert.ok(reminders, 'reminders table must be defined');
   assert.ok(alarmQueue, 'alarm_queue table must be defined');
-  assert.equal(SCHEMA_VERSION, 3, 'SCHEMA_VERSION must be 3 after category migration');
+  assert.equal(SCHEMA_VERSION, 4, 'SCHEMA_VERSION must be 4 after series_id migration');
   assert.ok(events.category, 'events table must have category column');
+  assert.ok(tasks.seriesId, 'tasks table must have seriesId column');
 });
 
 test('isPersonalFormDirty: correctly flags dirty input states', () => {

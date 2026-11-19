@@ -16,6 +16,10 @@ import type { Semester } from '../../../domain/types.ts';
 import {
   getSemestersFromDb,
   upsertSemesterToDb,
+<<<<<<< HEAD
+=======
+  setActiveSemesterInDb,
+>>>>>>> dev
 } from '../../../data/repositories/semestersRepo.ts';
 
 export interface KawalSemesterModalProps {
@@ -34,6 +38,10 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
   const [semesters, setSemesters] = useState<Semester[]>(() => getSemestersFromDb());
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [newSemesterName, setNewSemesterName] = useState('');
+<<<<<<< HEAD
+=======
+  const [setAsActiveImmediately, setSetAsActiveImmediately] = useState(true);
+>>>>>>> dev
 
   const refreshList = () => {
     setSemesters(getSemestersFromDb());
@@ -51,13 +59,23 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
     const newSem: Semester = {
       id: newId,
       name: trimmed,
+<<<<<<< HEAD
       isActive: false,
+=======
+      isActive: setAsActiveImmediately,
+>>>>>>> dev
       createdAt: now,
       updatedAt: now,
     };
 
     try {
       upsertSemesterToDb(newSem);
+<<<<<<< HEAD
+=======
+      if (setAsActiveImmediately) {
+        setActiveSemesterInDb(newId);
+      }
+>>>>>>> dev
       setNewSemesterName('');
       setIsAddingNew(false);
       refreshList();
@@ -146,9 +164,26 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                             <Text style={styles.activeBadgeText}>Aktif</Text>
                           </View>
                         ) : (
+<<<<<<< HEAD
                           <View style={styles.archiveBadge}>
                             <Text style={styles.archiveBadgeText}>Arsip</Text>
                           </View>
+=======
+                          <Pressable
+                            style={styles.makeActiveBtn}
+                            onPress={(e) => {
+                              e.stopPropagation();
+                              setActiveSemesterInDb(sem.id);
+                              refreshList();
+                              onSelectSemester(sem.id);
+                            }}
+                            hitSlop={6}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Jadikan ${sem.name} aktif`}
+                          >
+                            <Text style={styles.makeActiveBtnText}>Jadikan Aktif</Text>
+                          </Pressable>
+>>>>>>> dev
                         )}
                       </Pressable>
                     );
@@ -168,6 +203,18 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                     onChangeText={setNewSemesterName}
                     autoFocus
                   />
+<<<<<<< HEAD
+=======
+                  <Pressable
+                    style={styles.activeToggleRow}
+                    onPress={() => setSetAsActiveImmediately((prev) => !prev)}
+                  >
+                    <View style={[styles.miniCheck, setAsActiveImmediately && styles.miniCheckActive]}>
+                      {setAsActiveImmediately && <Check size={12} color={THEME.colors.ink} strokeWidth={3} />}
+                    </View>
+                    <Text style={styles.activeToggleText}>Jadikan semester aktif saat ini</Text>
+                  </Pressable>
+>>>>>>> dev
                   <View style={styles.addNewActionsRow}>
                     <Pressable
                       style={styles.cancelBtn}
@@ -345,6 +392,53 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: THEME.colors.mutedStrong,
   },
+<<<<<<< HEAD
+=======
+  makeActiveBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 1, height: 1 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 1,
+  },
+  makeActiveBtnText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 10,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  activeToggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginVertical: 10,
+  },
+  miniCheck: {
+    width: 18,
+    height: 18,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  miniCheckActive: {
+    backgroundColor: THEME.colors.mint,
+  },
+  activeToggleText: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 12,
+    fontWeight: '600',
+    color: THEME.colors.ink,
+  },
+>>>>>>> dev
   addSemesterBtn: {
     flexDirection: 'row',
     alignItems: 'center',

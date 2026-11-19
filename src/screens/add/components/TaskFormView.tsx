@@ -1,4 +1,4 @@
-﻿import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -20,6 +20,8 @@ import {
   AlarmClock,
   Save,
   ChevronDown,
+  Minus,
+  Plus,
 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
 import { Checkbox } from '../../../components/ui/Checkbox.tsx';
@@ -33,7 +35,7 @@ import {
   formatDateIndoShort,
   localDateStr,
 } from '../../../domain/time.ts';
-import { insertTaskToDb } from '../../../data/repositories/tasksRepo.ts';
+import { insertTaskToDb, insertTaskSeriesToDb } from '../../../data/repositories/tasksRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { isTaskFormDirty } from '../../../domain/validation.ts';
@@ -61,6 +63,11 @@ export function TaskFormView({
   const [reminderType, setReminderType] = useState<'notif' | 'alarm'>('notif');
   const [reminderTiming, setReminderTiming] = useState<'1hari' | '3jam' | '30menit'>('3jam');
   const [isSaved, setIsSaved] = useState(false);
+
+  // Seri Pengulangan Tugas
+  const [isRecurring, setIsRecurring] = useState(false);
+  const [recurringInterval, setRecurringInterval] = useState<1 | 2>(1);
+  const [recurringCount, setRecurringCount] = useState<number>(8);
 
   // Tenggat riil (default: besok 23:59, sesuai referensi desain tugas-baru)
   const [dueDate, setDueDate] = useState<string>(() => localDateStr(Date.now() + 86_400_000));
@@ -178,35 +185,53 @@ export function TaskFormView({
     };
 
     try {
-      insertTaskToDb(newTask);
+      const offsetMin = reminderTiming === '1hari' ? 1440 : reminderTiming === '3jam' ? 180 : 30;
+
+      if (isRecurring) {
+        const createdTasks = insertTaskSeriesToDb(newTask, recurringCount, recurringInterval);
+        for (const t of createdTasks) {
+          const newReminder: Reminder = {
+            id: `rem-${t.id}`,
+            targetType: 'TASK',
+            taskId: t.id,
+            title: t.title,
+            channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
+            offsetMin,
+            isEnabled: true,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          };
+          insertReminderToDb(newReminder);
+        }
+      } else {
+        insertTaskToDb(newTask);
+        const newReminder: Reminder = {
+          id: `rem-${newTask.id}`,
+          targetType: 'TASK',
+          taskId: newTask.id,
+          title: newTask.title,
+          channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
+          offsetMin,
+          isEnabled: true,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        };
+        insertReminderToDb(newReminder);
+      }
+
+      reconcileAlarmQueue();
     } catch (err: any) {
       Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan tugas.');
       return;
     }
 
-    // Pengingat tugas terjadwal
-    const offsetMin = reminderTiming === '1hari' ? 1440 : reminderTiming === '3jam' ? 180 : 30;
-    const newReminder: Reminder = {
-      id: `rem-${newTask.id}`,
-      targetType: 'TASK',
-      taskId: newTask.id,
-      title: newTask.title,
-      channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
-      offsetMin,
-      isEnabled: true,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
-    insertReminderToDb(newReminder);
-    reconcileAlarmQueue();
-
     setIsSaved(true);
 
-    Alert.alert(
-      'Sukses',
-      `Tugas "${title.trim()}" untuk ${selectedCourse.name} berhasil disimpan!`,
-      [{ text: 'OK', onPress: onSaved }]
-    );
+    const successMsg = isRecurring
+      ? `Seri ${recurringCount} tugas untuk ${selectedCourse.name} berhasil disimpan!`
+      : `Tugas "${title.trim()}" untuk ${selectedCourse.name} berhasil disimpan!`;
+
+    Alert.alert('Sukses', successMsg, [{ text: 'OK', onPress: onSaved }]);
   };
 
   return (
@@ -332,6 +357,98 @@ export function TaskFormView({
           <View style={styles.allDayRow}>
             <Checkbox checked={allDay} onToggle={() => setAllDay(!allDay)} />
             <Text style={styles.allDayText}>Tanpa jam spesifik (Sepanjang hari)</Text>
+          </View>
+        </View>
+
+        {/* Field: Pengulangan Tugas (Recurring / Praktikum Mingguan) */}
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>Pengulangan Tugas</Text>
+          <View style={styles.recurringBox}>
+            <View style={styles.recurringSegment}>
+              <Pressable
+                style={[styles.recurringBtn, !isRecurring && styles.recurringBtnActive]}
+                onPress={() => setIsRecurring(false)}
+                accessibilityRole="button"
+                accessibilityLabel="Tugas sekali saja"
+              >
+                <Text
+                  style={[
+                    styles.recurringBtnText,
+                    !isRecurring && styles.recurringBtnTextActive,
+                  ]}
+                >
+                  Sekali Saja
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[styles.recurringBtn, isRecurring && styles.recurringBtnActive]}
+                onPress={() => setIsRecurring(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Tugas berulang tiap minggu"
+              >
+                <Text
+                  style={[
+                    styles.recurringBtnText,
+                    isRecurring && styles.recurringBtnTextActive,
+                  ]}
+                >
+                  Berulang Mingguan
+                </Text>
+              </Pressable>
+            </View>
+
+            {isRecurring && (
+              <View style={styles.recurringSubCard}>
+                <Text style={styles.recurringSubLabel}>FREKUENSI PENGULANGAN</Text>
+                <View style={styles.recurringChipRow}>
+                  <Pressable
+                    style={[
+                      styles.recurringChip,
+                      recurringInterval === 1 && styles.recurringChipActive,
+                    ]}
+                    onPress={() => setRecurringInterval(1)}
+                  >
+                    <Text style={styles.recurringChipText}>Tiap Minggu</Text>
+                  </Pressable>
+                  <Pressable
+                    style={[
+                      styles.recurringChip,
+                      recurringInterval === 2 && styles.recurringChipActive,
+                    ]}
+                    onPress={() => setRecurringInterval(2)}
+                  >
+                    <Text style={styles.recurringChipText}>2 Minggu Sekali</Text>
+                  </Pressable>
+                </View>
+
+                <View style={styles.stepperRow}>
+                  <Text style={styles.pickerMiniLabel}>JUMLAH MODUL / PERTEMUAN</Text>
+                  <View style={styles.stepperControls}>
+                    <Pressable
+                      style={styles.stepperBtn}
+                      onPress={() => setRecurringCount((prev) => Math.max(2, prev - 1))}
+                      accessibilityLabel="Kurangi jumlah modul"
+                    >
+                      <Minus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                    </Pressable>
+                    <Text style={styles.stepperValueText}>{recurringCount} Tugas</Text>
+                    <Pressable
+                      style={styles.stepperBtn}
+                      onPress={() => setRecurringCount((prev) => Math.min(16, prev + 1))}
+                      accessibilityLabel="Tambah jumlah modul"
+                    >
+                      <Plus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                    </Pressable>
+                  </View>
+                </View>
+
+                <View style={styles.recurringInfoBox}>
+                  <Text style={styles.recurringInfoText}>
+                    💡 Akan otomatis membuat {recurringCount} tugas berurutan: "{title.trim() || 'Tugas'} - Modul 1" s.d. "Modul {recurringCount}" setiap {recurringInterval === 1 ? 'minggu' : '2 minggu'}.
+                  </Text>
+                </View>
+              </View>
+            )}
           </View>
         </View>
 

@@ -65,3 +65,25 @@ export function upsertSemesterToDb(semester: Semester): void {
     throw err;
   }
 }
+
+/**
+ * Menjadikan semester tertentu sebagai satu-satunya semester aktif.
+ */
+export function setActiveSemesterInDb(semesterId: string): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    const now = Date.now();
+    expoDb.withTransactionSync(() => {
+      expoDb.runSync(`UPDATE semesters SET is_active = 0, updated_at = ?;`, [now]);
+      expoDb.runSync(`UPDATE semesters SET is_active = 1, updated_at = ? WHERE id = ?;`, [now, semesterId]);
+    });
+  } catch (err) {
+    console.error('Failed to set active semester in SQLite:', err);
+    throw err;
+  }
+}

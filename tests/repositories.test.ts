@@ -4,6 +4,7 @@ import { buildHomeViewData } from '../src/data/repositories/homeRepo.ts';
 import {
   buildTasksViewData,
   paginateCompletedTasks,
+  insertTaskSeriesToDb,
 } from '../src/data/repositories/tasksRepo.ts';
 import {
   buildCoursesViewData,
@@ -389,5 +390,34 @@ test('coursesRepo: insertCourseToDb and deleteCourseInDb execute safely without 
     deleteCourseInDb(dummyCourse.id);
   });
 });
+
+test('tasksRepo: insertTaskSeriesToDb generates numbered tasks with consistent seriesId and intervals', () => {
+  const baseTask: Task = {
+    id: 't-base-1',
+    semesterId: 'sem-5',
+    courseId: 'c-1',
+    title: 'Laporan Praktikum Modul 1',
+    type: 'ASSIGNMENT',
+    dueAt: 1_700_000_000_000,
+    dueHasTime: true,
+    priority: 1,
+    status: 'TODO',
+    createdAt: 1000,
+    updatedAt: 1000,
+  };
+
+  const series = insertTaskSeriesToDb(baseTask, 4, 1);
+  assert.equal(series.length, 4);
+  assert.ok(series[0]?.seriesId);
+  assert.equal(series[0]?.seriesId, series[1]?.seriesId);
+  assert.equal(series[0]?.title, 'Laporan Praktikum Modul 1');
+  assert.equal(series[1]?.title, 'Laporan Praktikum Modul 2');
+  assert.equal(series[2]?.title, 'Laporan Praktikum Modul 3');
+  assert.equal(series[3]?.title, 'Laporan Praktikum Modul 4');
+
+  // Verify interval 7 hari (604,800,000 ms)
+  assert.equal(series[1]!.dueAt - series[0]!.dueAt, 7 * 86_400_000);
+});
+
 
 
