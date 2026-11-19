@@ -38,6 +38,7 @@ export function getTasksFromDb(semesterId: string = 'sem-5'): Task[] {
       id: r.id,
       semesterId: r.semester_id,
       courseId: r.course_id ?? undefined,
+      seriesId: r.series_id ?? undefined,
       title: r.title,
       notes: r.notes ?? undefined,
       type: r.type,
@@ -68,12 +69,13 @@ export function insertTaskToDb(task: Task): void {
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
-      `INSERT INTO tasks (id, semester_id, course_id, title, notes, type, due_at, due_has_time, priority, status, completed_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      `INSERT INTO tasks (id, semester_id, course_id, series_id, title, notes, type, due_at, due_has_time, priority, status, completed_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [
         task.id,
         task.semesterId,
         task.courseId ?? null,
+        task.seriesId ?? null,
         task.title,
         task.notes ?? null,
         task.type,
@@ -90,6 +92,54 @@ export function insertTaskToDb(task: Task): void {
     console.error('Failed to insert task to SQLite:', err);
     throw err;
   }
+}
+
+/**
+ * Menyimpan serangkaian tugas mingguan berulang (misal Laporan Praktikum Modul 1..10)
+ * dengan penomoran otomatis dan ID seri grup yang sama.
+ */
+export function insertTaskSeriesToDb(
+  baseTask: Task,
+  count: number,
+  intervalWeeks: number = 1
+): Task[] {
+  const createdTasks: Task[] = [];
+  const seriesId = `series-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  const baseTitle = baseTask.title.trim();
+
+  for (let i = 0; i < count; i++) {
+    const taskDueDate = baseTask.dueAt + i * intervalWeeks * 7 * 86_400_000;
+    const taskId = `task-${Date.now().toString(36)}-${i}-${Math.random().toString(36).slice(2, 6)}`;
+
+    // Penomoran otomatis jika modul/laporan/pertemuan
+    let taskTitle = baseTitle;
+    if (count > 1) {
+      const lower = baseTitle.toLowerCase();
+      if (
+        lower.includes('modul') ||
+        lower.includes('laporan') ||
+        lower.includes('pertemuan') ||
+        lower.includes('tugas')
+      ) {
+        const cleanBase = baseTitle.replace(/\s*\d+$/, '');
+        taskTitle = `${cleanBase} ${i + 1}`;
+      } else {
+        taskTitle = `${baseTitle} (${i + 1}/${count})`;
+      }
+    }
+
+    const taskItem: Task = {
+      ...baseTask,
+      id: taskId,
+      seriesId,
+      title: taskTitle,
+      dueAt: taskDueDate,
+    };
+    createdTasks.push(taskItem);
+    insertTaskToDb(taskItem);
+  }
+
+  return createdTasks;
 }
 
 /**

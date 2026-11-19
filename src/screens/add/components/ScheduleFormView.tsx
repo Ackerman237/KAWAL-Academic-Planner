@@ -27,9 +27,13 @@ import {
 } from '../../../data/repositories/calendarRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
+import { getSemestersFromDb } from '../../../data/repositories/semestersRepo.ts';
+import { localTodayStr } from '../../../domain/time.ts';
 import { overlaps } from '../../../domain/conflicts.ts';
 import { setConflictResolver } from '../conflictGate.ts';
 import ConflictWarningModal, { type ConflictModalData } from '../../modals/ConflictWarningModal.tsx';
+import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDropdownModal.tsx';
+import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import { styles } from '../add.styles.ts';
 
 interface ScheduleFormViewProps {
@@ -63,6 +67,11 @@ export function ScheduleFormView({
   const [scheduleEndTime, setScheduleEndTime] = useState('09:40');
   const [scheduleRoom, setScheduleRoom] = useState('');
   const [scheduleInterval, setScheduleInterval] = useState<number>(1);
+
+  // Picker Modals
+  const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
+  const [isStartTimePickerOpen, setIsStartTimePickerOpen] = useState(false);
+  const [isEndTimePickerOpen, setIsEndTimePickerOpen] = useState(false);
 
   // In-Screen Modal Peringatan Bentrok
   const [conflictModalVisible, setConflictModalVisible] = useState(false);
@@ -136,9 +145,19 @@ export function ScheduleFormView({
       return;
     }
 
+    const activeSemester = getSemestersFromDb().find(
+      (s) => s.id === activeCourse?.semesterId || s.isActive
+    );
+    const today = localTodayStr(Date.now());
+    const validFrom =
+      activeSemester?.startDate && activeSemester.startDate > today
+        ? activeSemester.startDate
+        : today;
+    const validUntil = activeSemester?.endDate;
+
     const newEvent: Event = {
       id: `ev-${Date.now()}`,
-      semesterId: activeCourse?.semesterId ?? 'sem-5',
+      semesterId: activeCourse?.semesterId ?? activeSemester?.id ?? 'sem-5',
       courseId: activeCourse?.id,
       kind: 'LECTURE',
       title: activeCourse?.name ?? 'Kuliah',
@@ -146,6 +165,8 @@ export function ScheduleFormView({
       repeat: 'WEEKLY',
       weekday: scheduleWeekday,
       intervalWeeks: scheduleInterval,
+      validFrom,
+      validUntil,
       startMin: sMin,
       endMin: eMin,
       createdAt: Date.now(),
@@ -217,7 +238,7 @@ export function ScheduleFormView({
             style={styles.courseSelector}
             onPress={() => {
               if (availableCourses.length === 0) return;
-              setScheduleCourseIndex((prev) => (prev + 1) % availableCourses.length);
+              setIsCourseModalOpen(true);
             }}
           >
             <View style={styles.courseSelectorLeft}>
@@ -234,7 +255,7 @@ export function ScheduleFormView({
                 ]}
               />
               <Text style={styles.courseSelectorText} numberOfLines={1}>
-                {activeCourse?.code} - {activeCourse?.name}
+                {activeCourse ? `${activeCourse.code} - ${activeCourse.name}` : 'Pilih Mata Kuliah'}
               </Text>
             </View>
             <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -277,33 +298,25 @@ export function ScheduleFormView({
           <View style={styles.timeInputsRow}>
             <View style={styles.timeInputCol}>
               <Text style={styles.pickerMiniLabel}>Mulai (HH:mm)</Text>
-              <TextInput
+              <Pressable
                 style={styles.timeInput}
-                value={scheduleStartTime}
-                onChangeText={setScheduleStartTime}
-                placeholder="08:00"
-                placeholderTextColor={THEME.colors.mutedFaint}
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-                spellCheck={false}
-                autoComplete="off"
-                importantForAutofill="no"
-              />
+                onPress={() => setIsStartTimePickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Pilih jam mulai kuliah"
+              >
+                <Text style={styles.timeInputText}>{scheduleStartTime}</Text>
+              </Pressable>
             </View>
             <View style={styles.timeInputCol}>
               <Text style={styles.pickerMiniLabel}>Selesai (HH:mm)</Text>
-              <TextInput
+              <Pressable
                 style={styles.timeInput}
-                value={scheduleEndTime}
-                onChangeText={setScheduleEndTime}
-                placeholder="09:40"
-                placeholderTextColor={THEME.colors.mutedFaint}
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-                spellCheck={false}
-                autoComplete="off"
-                importantForAutofill="no"
-              />
+                onPress={() => setIsEndTimePickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Pilih jam selesai kuliah"
+              >
+                <Text style={styles.timeInputText}>{scheduleEndTime}</Text>
+              </Pressable>
             </View>
           </View>
         </View>
@@ -403,6 +416,46 @@ export function ScheduleFormView({
             forceSaveRef.current = false;
           }
         }}
+      />
+
+      {/* Modal Pilih Mata Kuliah */}
+      <KawalCourseDropdownModal
+        visible={isCourseModalOpen}
+        courses={availableCourses}
+        selectedId={activeCourse?.id}
+        onSelect={(course) => {
+          const idx = availableCourses.findIndex((c) => c.id === course.id);
+          if (idx >= 0) {
+            setScheduleCourseIndex(idx);
+            const sMin = parseTimeToMinutes(scheduleStartTime);
+            const eMin = Math.min(1439, sMin + (course.credits || 2) * 50);
+            setScheduleEndTime(formatMinutesToTime(eMin));
+          }
+          setIsCourseModalOpen(false);
+        }}
+        onClose={() => setIsCourseModalOpen(false)}
+      />
+
+      {/* Modal Pemilih Waktu Mulai & Selesai */}
+      <KawalTimePickerModal
+        visible={isStartTimePickerOpen}
+        value={parseTimeToMinutes(scheduleStartTime)}
+        onChange={(min) => {
+          setScheduleStartTime(formatMinutesToTime(min));
+          const eMin = parseTimeToMinutes(scheduleEndTime);
+          if (eMin <= min) {
+            const credits = activeCourse?.credits || 2;
+            const newEnd = Math.min(1439, min + credits * 50);
+            setScheduleEndTime(formatMinutesToTime(newEnd));
+          }
+        }}
+        onClose={() => setIsStartTimePickerOpen(false)}
+      />
+      <KawalTimePickerModal
+        visible={isEndTimePickerOpen}
+        value={parseTimeToMinutes(scheduleEndTime)}
+        onChange={(min) => setScheduleEndTime(formatMinutesToTime(min))}
+        onClose={() => setIsEndTimePickerOpen(false)}
       />
     </SafeAreaView>
   );

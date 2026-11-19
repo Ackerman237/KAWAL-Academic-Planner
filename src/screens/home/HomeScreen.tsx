@@ -14,6 +14,7 @@ import {
   TouchableWithoutFeedback,
   TextInput,
   Easing,
+  DeviceEventEmitter,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -80,6 +81,14 @@ export default function HomeScreen() {
 
   // Animasi Transisi Halus Header saat Scroll
   const scrollY = useRef(new Animated.Value(0)).current;
+  const mainScrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('scrollToTop_home', () => {
+      mainScrollRef.current?.scrollTo({ y: 0, animated: true });
+    });
+    return () => sub.remove();
+  }, []);
 
   // State Kalender & Seleksi Hari
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
@@ -660,6 +669,7 @@ export default function HomeScreen() {
 
       {/* Konten Scroll Beranda */}
       <ScrollView
+        ref={mainScrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}

@@ -69,10 +69,24 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
     setEditingField('hour');
   };
 
-  const finishEditHour = (text: string) => {
-    const parsed = parseInt(text.replace(/[^0-9]/g, ''), 10);
+  const handleHourTextChange = (text: string) => {
+    const cleaned = text.replace(/[^0-9]/g, '').slice(0, 2);
+    setHourInputText(cleaned);
+    if (cleaned.length > 0) {
+      const parsed = parseInt(cleaned, 10);
+      if (!isNaN(parsed)) {
+        const clampedH = Math.min(23, Math.max(0, parsed));
+        setTempMinutes(clampedH * 60 + (tempMinutes % 60));
+      }
+    }
+  };
+
+  const finishEditHour = (text?: string) => {
+    const raw = typeof text === 'string' ? text : hourInputText;
+    const parsed = parseInt(raw.replace(/[^0-9]/g, ''), 10);
     if (!isNaN(parsed)) {
-      setHour(Math.min(23, Math.max(0, parsed)));
+      const clampedH = Math.min(23, Math.max(0, parsed));
+      setTempMinutes(clampedH * 60 + (tempMinutes % 60));
     }
     setEditingField(null);
   };
@@ -82,16 +96,40 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
     setEditingField('minute');
   };
 
-  const finishEditMinute = (text: string) => {
-    const parsed = parseInt(text.replace(/[^0-9]/g, ''), 10);
+  const handleMinuteTextChange = (text: string) => {
+    const cleaned = text.replace(/[^0-9]/g, '').slice(0, 2);
+    setMinuteInputText(cleaned);
+    if (cleaned.length > 0) {
+      const parsed = parseInt(cleaned, 10);
+      if (!isNaN(parsed)) {
+        const clampedM = Math.min(59, Math.max(0, parsed));
+        setTempMinutes(Math.floor(tempMinutes / 60) * 60 + clampedM);
+      }
+    }
+  };
+
+  const finishEditMinute = (text?: string) => {
+    const raw = typeof text === 'string' ? text : minuteInputText;
+    const parsed = parseInt(raw.replace(/[^0-9]/g, ''), 10);
     if (!isNaN(parsed)) {
-      setMinute(Math.min(59, Math.max(0, parsed)));
+      const clampedM = Math.min(59, Math.max(0, parsed));
+      setTempMinutes(Math.floor(tempMinutes / 60) * 60 + clampedM);
     }
     setEditingField(null);
   };
 
   const confirm = () => {
-    onChange(tempMinutes);
+    let finalHour = Math.floor(tempMinutes / 60);
+    let finalMinute = tempMinutes % 60;
+    if (editingField === 'hour' && hourInputText.trim().length > 0) {
+      const parsed = parseInt(hourInputText.replace(/[^0-9]/g, ''), 10);
+      if (!isNaN(parsed)) finalHour = Math.min(23, Math.max(0, parsed));
+    } else if (editingField === 'minute' && minuteInputText.trim().length > 0) {
+      const parsed = parseInt(minuteInputText.replace(/[^0-9]/g, ''), 10);
+      if (!isNaN(parsed)) finalMinute = Math.min(59, Math.max(0, parsed));
+    }
+    const finalMinutes = finalHour * 60 + finalMinute;
+    onChange(finalMinutes);
     onClose();
   };
 
@@ -129,7 +167,10 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                 styles.stepperButton,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
-              onPress={() => setHour(hour - 1)}
+              onPress={() => {
+                setEditingField(null);
+                setHour(hour - 1);
+              }}
               accessibilityRole="button"
               accessibilityLabel="Kurangi satu jam"
             >
@@ -141,9 +182,9 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
               <TextInput
                 style={[styles.timeBox, styles.timeBoxEditing]}
                 value={hourInputText}
-                onChangeText={setHourInputText}
-                onBlur={() => finishEditHour(hourInputText)}
-                onSubmitEditing={() => finishEditHour(hourInputText)}
+                onChangeText={handleHourTextChange}
+                onBlur={() => finishEditHour()}
+                onSubmitEditing={() => finishEditHour()}
                 keyboardType="number-pad"
                 maxLength={2}
                 autoFocus
@@ -167,9 +208,9 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
               <TextInput
                 style={[styles.timeBox, styles.timeBoxEditing]}
                 value={minuteInputText}
-                onChangeText={setMinuteInputText}
-                onBlur={() => finishEditMinute(minuteInputText)}
-                onSubmitEditing={() => finishEditMinute(minuteInputText)}
+                onChangeText={handleMinuteTextChange}
+                onBlur={() => finishEditMinute()}
+                onSubmitEditing={() => finishEditMinute()}
                 keyboardType="number-pad"
                 maxLength={2}
                 autoFocus
@@ -191,7 +232,10 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                 styles.stepperButton,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
-              onPress={() => setHour(hour + 1)}
+              onPress={() => {
+                setEditingField(null);
+                setHour(hour + 1);
+              }}
               accessibilityRole="button"
               accessibilityLabel="Tambah satu jam"
             >
@@ -206,7 +250,10 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                 styles.smallStepper,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
-              onPress={() => setMinute(minute - 5)}
+              onPress={() => {
+                setEditingField(null);
+                setMinute(minute - 5);
+              }}
               accessibilityRole="button"
               accessibilityLabel="Kurangi lima menit"
             >
@@ -218,7 +265,10 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                 styles.smallStepper,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
-              onPress={() => setMinute(minute + 5)}
+              onPress={() => {
+                setEditingField(null);
+                setMinute(minute + 5);
+              }}
               accessibilityRole="button"
               accessibilityLabel="Tambah lima menit"
             >
@@ -238,7 +288,10 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                     styles.presetChip,
                     isActive && styles.presetChipActive,
                   ]}
-                  onPress={() => setTempMinutes(p.minutes)}
+                  onPress={() => {
+                    setEditingField(null);
+                    setTempMinutes(p.minutes);
+                  }}
                   accessibilityRole="button"
                   accessibilityLabel={`Preset ${p.label} ${formatMinutesToTime(p.minutes)}`}
                 >
