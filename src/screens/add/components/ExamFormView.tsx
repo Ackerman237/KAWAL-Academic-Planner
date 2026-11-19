@@ -20,6 +20,7 @@ import {
   formatMinutesToTime,
 } from '../../../data/repositories/calendarRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
+import { getActiveSemesterIdFromDb } from '../../../data/repositories/semestersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { formatDateIndoShort, localTodayStr } from '../../../domain/time.ts';
 import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDropdownModal.tsx';
@@ -90,7 +91,7 @@ export function ExamFormView({
 
     const newEvent: Event = {
       id: `ev-exam-${Date.now()}`,
-      semesterId: activeCourse?.semesterId ?? 'sem-5',
+      semesterId: activeCourse?.semesterId ?? getActiveSemesterIdFromDb(),
       courseId: activeCourse?.id,
       kind: 'EXAM',
       title: examTitle.trim(),

@@ -943,7 +943,7 @@ export default function HomeScreen() {
             <View style={styles.calendarFooter}>
               {isCalendarExpanded ? (
                 <Text style={{ fontSize: 11, color: THEME.colors.ink, fontWeight: '700' }} numberOfLines={1}>
-                  {formatDateIndoShort(selectedDate)} • {selectedDateOccurrences.length > 0 ? `${selectedDateOccurrences.length} Kegiatan` : 'Bebas Kuliah'}
+                  {formatDateIndoShort(selectedDate)} • {selectedDateOccurrences.length > 0 ? `${selectedDateOccurrences.length} Kegiatan` : 'Bebas Agenda'}
                 </Text>
               ) : !isViewingToday ? (
                 <Pressable
@@ -1004,10 +1004,10 @@ export default function HomeScreen() {
             ) : selectedDateOccurrences.length === 0 ? (
               <View style={styles.emptyStateBox}>
                 <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.emptyStateTitle}>Tidak ada jadwal perkuliahan</Text>
+                <Text style={styles.emptyStateTitle}>Tidak ada agenda kegiatan</Text>
                 <Text style={styles.emptyStateSubtitle}>
                   {isViewingToday
-                    ? 'Hari ini bebas kelas. Waktu yang tepat untuk menuntaskan tugas!'
+                    ? 'Hari ini bebas agenda kegiatan. Waktu yang tepat untuk istirahat atau belajar mandiri!'
                     : 'Tidak ada agenda terjadwal pada tanggal ini.'}
                 </Text>
               </View>
