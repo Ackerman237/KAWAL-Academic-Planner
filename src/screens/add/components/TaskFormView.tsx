@@ -30,6 +30,7 @@ import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDrop
 import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import type { Task, TaskPriority, Course, Reminder } from '../../../domain/types.ts';
+import { toAcademicTitleCase } from '../../../domain/sanitizer.ts';
 import {
   formatMinutesToTime,
   formatDateIndoShort,
@@ -169,11 +170,13 @@ export function TaskFormView({
       dueMinutes % 60
     ).getTime();
 
+    const sanitizedTitle = toAcademicTitleCase(title);
+
     const newTask: Task = {
       id: `task-${Date.now()}`,
       semesterId: selectedCourse.semesterId,
       courseId: selectedCourse.id,
-      title: title.trim(),
+      title: sanitizedTitle,
       notes: notes.trim() || undefined,
       type: 'ASSIGNMENT',
       dueAt: dueTimestamp,

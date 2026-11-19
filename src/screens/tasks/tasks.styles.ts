@@ -1,4 +1,4 @@
-﻿import { StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
@@ -8,16 +8,21 @@ export const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: THEME.spacing.lg,
-    paddingTop: 12,
+    paddingTop: 8,
     paddingBottom: THEME.spacing.bottomNavClearance,
   },
 
   // 1. Header
   header: {
+    height: 64,
+    paddingTop: 12,
+    paddingBottom: 12,
+    paddingHorizontal: THEME.spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    backgroundColor: THEME.colors.paper,
+    zIndex: 10,
   },
   headerLeft: {
     flexDirection: 'row',

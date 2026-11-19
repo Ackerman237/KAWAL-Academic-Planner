@@ -296,23 +296,36 @@ export default function HomeScreen() {
     return searchAcademicEntities(debouncedQuery, activeSemester?.id ?? '');
   }, [debouncedQuery, activeSemester]);
 
+  const currentSemesterCourses = useMemo(
+    () => getCoursesFromDb(activeSemester?.id),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [refreshKey, activeSemester]
+  );
+
+  const currentSemesterTasks = useMemo(
+    () => getTasksFromDb(activeSemester?.id),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [refreshKey, activeSemester]
+  );
+
   // Data beranda reaktif dari repository
   const viewData = useMemo(() => {
     const now = Date.now();
     const nowDate = new Date(now);
+    const semId = activeSemester?.id;
     return buildHomeViewData({
-      allCourses: getCoursesFromDb(),
-      allEvents: getEventsFromDb(),
+      allCourses: currentSemesterCourses,
+      allEvents: getEventsFromDb(semId),
       allExceptions: getExceptionsFromDb(),
-      allTasks: getTasksFromDb(),
-      semesterId: activeSemester?.id ?? 'sem-5',
+      allTasks: currentSemesterTasks,
+      semesterId: semId ?? '',
       todayStr,
       selectedDateStr: selectedDate,
       nowTime: now,
       currentMinutesInDay: nowDate.getHours() * 60 + nowDate.getMinutes(),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshKey, selectedDate, todayStr, activeSemester]);
+  }, [refreshKey, selectedDate, todayStr, activeSemester, currentSemesterCourses, currentSemesterTasks]);
 
   const {
     selectedDateOccurrences,
@@ -954,7 +967,24 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.timelineList}>
-            {selectedDateOccurrences.length === 0 ? (
+            {currentSemesterCourses.length === 0 ? (
+              <View style={styles.emptyStateBox}>
+                <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
+                <Text style={styles.emptyStateTitle}>Belum ada mata kuliah</Text>
+                <Text style={styles.emptyStateSubtitle}>
+                  Tambahkan mata kuliah untuk melihat jadwal perkuliahan mingguanmu.
+                </Text>
+                <Pressable
+                  style={styles.emptyCtaButton}
+                  onPress={() => router.push('/(tabs)/courses')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Tambah Mata Kuliah"
+                >
+                  <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <Text style={styles.emptyCtaButtonText}>Tambah Mata Kuliah</Text>
+                </Pressable>
+              </View>
+            ) : selectedDateOccurrences.length === 0 ? (
               <View style={styles.emptyStateBox}>
                 <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
                 <Text style={styles.emptyStateTitle}>Tidak ada jadwal perkuliahan</Text>
@@ -1042,7 +1072,24 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.tasksList}>
-            {visibleNearestTasks.length === 0 ? (
+            {currentSemesterTasks.length === 0 ? (
+              <View style={styles.emptyStateBox}>
+                <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
+                <Text style={styles.emptyStateTitle}>Belum ada tugas</Text>
+                <Text style={styles.emptyStateSubtitle}>
+                  Belum ada tugas di semester ini. Mulai catat tugas pertamamu!
+                </Text>
+                <Pressable
+                  style={styles.emptyCtaButton}
+                  onPress={() => router.push('/(tabs)/add')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Tambah Tugas"
+                >
+                  <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <Text style={styles.emptyCtaButtonText}>Tambah Tugas</Text>
+                </Pressable>
+              </View>
+            ) : visibleNearestTasks.length === 0 ? (
               <View style={styles.emptyStateBox}>
                 <Check size={24} color={THEME.colors.ink} strokeWidth={2.5} />
                 <Text style={styles.emptyStateTitle}>Semua tugas selesai!</Text>

@@ -19,9 +19,12 @@ export interface CreateTaskInput {
 /**
  * Mengambil seluruh tugas dari SQLite lokal (atau fallback mock).
  */
-export function getTasksFromDb(semesterId: string = 'sem-5'): Task[] {
+export function getTasksFromDb(semesterId?: string): Task[] {
+  const targetSemesterId = semesterId ?? 'sem-5';
   const db = getDb();
-  if (!db) return MOCK_TASKS;
+  if (!db) {
+    return targetSemesterId ? MOCK_TASKS.filter((t) => t.semesterId === targetSemesterId) : MOCK_TASKS;
+  }
 
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -29,7 +32,7 @@ export function getTasksFromDb(semesterId: string = 'sem-5'): Task[] {
     const expoDb = openDatabaseSync('app.db');
     const rows = expoDb.getAllSync(
       `SELECT * FROM tasks WHERE semester_id = ? AND deleted_at IS NULL;`,
-      [semesterId]
+      [targetSemesterId]
     ) as any[];
 
     if (!rows || rows.length === 0) return [];
