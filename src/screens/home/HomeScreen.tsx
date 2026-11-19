@@ -85,10 +85,19 @@ export default function HomeScreen() {
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
   const calendarExpandAnim = useRef(new Animated.Value(0)).current;
+  const lastCalendarToggleRef = useRef<number>(0);
   const [stripHeight, setStripHeight] = useState<number>(0);
   const [monthHeight, setMonthHeight] = useState<number>(0);
 
   const toggleCalendarExpanded = useCallback(() => {
+    const now = Date.now();
+    // Guard debounce untuk mencegah glitch saat user menekan cepat berulang kali
+    if (now - lastCalendarToggleRef.current < 260) {
+      return;
+    }
+    lastCalendarToggleRef.current = now;
+    calendarExpandAnim.stopAnimation();
+
     const next = !isCalendarExpanded;
     setIsCalendarExpanded(next);
     Animated.timing(calendarExpandAnim, {
@@ -99,11 +108,11 @@ export default function HomeScreen() {
     }).start();
   }, [isCalendarExpanded, calendarExpandAnim]);
 
-  // Tinggi accordion diukur dari layout asli. Angka tetap 248 memotong baris
-  // ke-5/6 grid bulanan di layar kecil dan tablet.
+  // Tinggi accordion kalender dinamis.
+  // Nilai batas minimum 66 dan 260 memastikan border 2px kotak aktif tidak pernah terpotong overflow.
   const animatedCalendarHeight = calendarExpandAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [stripHeight || 58, monthHeight || 248],
+    outputRange: [Math.max(stripHeight, 66), Math.max(monthHeight, 260)],
   });
 
   const chevronRotate = calendarExpandAnim.interpolate({
@@ -669,9 +678,11 @@ export default function HomeScreen() {
         {/* 2. Overdue Banner (Tugas Terlambat) */}
         {visibleOverdueTasks.length > 0 && (
           <View style={styles.overdueWrapper}>
-            <View style={styles.overdueShadow} />
             <Pressable
-              style={styles.overdueBanner}
+              style={({ pressed }) => [
+                styles.overdueBanner,
+                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              ]}
               accessibilityRole="button"
               accessibilityLabel={`${visibleOverdueTasks.length} tugas terlambat, tekan untuk melihat rincian`}
               onPress={() => router.push('/(tabs)/tasks')}

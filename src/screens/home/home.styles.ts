@@ -65,16 +65,8 @@ export const styles = StyleSheet.create({
     elevation: 3,
   },
   overdueWrapper: {
-    position: 'relative',
     marginBottom: THEME.spacing.xl,
     marginRight: 3,
-  },
-  overdueShadow: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: THEME.colors.ink,
-    borderRadius: 8,
-    top: 3,
-    left: 3,
   },
   overdueBanner: {
     flexDirection: 'row',
@@ -87,6 +79,11 @@ export const styles = StyleSheet.create({
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
     borderRadius: 8,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 3,
   },
   overdueLeft: {
     flexDirection: 'row',
@@ -274,6 +271,8 @@ export const styles = StyleSheet.create({
   daysRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    paddingVertical: 4,
+    paddingHorizontal: 2,
   },
   dayCol: {
     alignItems: 'center',
