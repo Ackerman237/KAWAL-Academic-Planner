@@ -7,7 +7,7 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import {
   Search,
   SlidersHorizontal,
@@ -16,6 +16,7 @@ import {
   Calendar as CalendarIcon,
   CheckCircle,
   Bell,
+  Settings,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
@@ -33,6 +34,7 @@ import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from './TaskDetailModal.tsx';
+import { TaskFilterModal, type TaskFilterOptions } from './components/TaskFilterModal.tsx';
 import { styles } from './tasks.styles.ts';
 
 function PriorityIndicator({ priority }: { priority: TaskPriority }) {
@@ -62,11 +64,23 @@ function PriorityIndicator({ priority }: { priority: TaskPriority }) {
 }
 
 export default function TasksScreen() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<TasksTab>('ALL');
   const [hideCompleted, setHideCompleted] = useState<boolean>(false);
   const [tasks, setTasks] = useState<Task[]>(() => getTasksFromDb());
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [filterOptions, setFilterOptions] = useState<TaskFilterOptions>({
+    courseId: null,
+    priority: null,
+    sortBy: 'deadline',
+  });
+  const allCourses = useMemo(() => getCoursesFromDb(), [tasks]);
+  const isFilterActive =
+    filterOptions.courseId !== null ||
+    filterOptions.priority !== null ||
+    filterOptions.sortBy !== 'deadline';
   // Undo hanya untuk aksi "tandai selesai"; status asli dipulihkan repo
   // lewat kolom prev_status, bukan dipaksa TODO.
   const [undoTask, setUndoTask] = useState<{ taskId: string; title: string } | null>(null);
@@ -121,6 +135,46 @@ export default function TasksScreen() {
       nowTime: Date.now(),
     });
   }, [tasks]);
+
+  const applyFilterAndSort = useCallback(
+    (items: EnrichedTaskItem[]) => {
+      let result = items;
+      if (filterOptions.courseId !== null) {
+        result = result.filter((t) => t.courseId === filterOptions.courseId);
+      }
+      if (filterOptions.priority !== null) {
+        result = result.filter((t) => t.priority === filterOptions.priority);
+      }
+      if (filterOptions.sortBy === 'priority') {
+        result = [...result].sort((a, b) => b.priority - a.priority);
+      } else if (filterOptions.sortBy === 'course') {
+        result = [...result].sort((a, b) => (a.courseName || '').localeCompare(b.courseName || ''));
+      }
+      return result;
+    },
+    [filterOptions]
+  );
+
+  const displayedOverdueTasks = useMemo(
+    () => applyFilterAndSort(viewData.overdueTasks),
+    [applyFilterAndSort, viewData.overdueTasks]
+  );
+  const displayedThisWeekTasks = useMemo(
+    () => applyFilterAndSort(viewData.thisWeekTasks),
+    [applyFilterAndSort, viewData.thisWeekTasks]
+  );
+  const displayedLaterTasks = useMemo(
+    () => applyFilterAndSort(viewData.laterTasks),
+    [applyFilterAndSort, viewData.laterTasks]
+  );
+  const displayedDoneTasks = useMemo(
+    () => applyFilterAndSort(viewData.doneTasks),
+    [applyFilterAndSort, viewData.doneTasks]
+  );
+  const displayedUrgentTasks = useMemo(
+    () => applyFilterAndSort(viewData.urgentTasks),
+    [applyFilterAndSort, viewData.urgentTasks]
+  );
 
   // Render kartu tugas aktif
   const renderTaskCard = (task: EnrichedTaskItem, isOverdue: boolean = false) => {
@@ -188,27 +242,14 @@ export default function TasksScreen() {
                 pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
               ]}
               onPress={() => {
-                Alert.alert(
-                  'Jadwal Ulang Tugas',
-                  `Perpanjang batas waktu tugas "${task.title}"?`,
-                  [
-                    { text: 'Batal', style: 'cancel' },
-                    {
-                      text: '+1 Hari',
-                      onPress: () => {
-                        const newDue = task.dueAt + 86_400_000;
-                        try {
-                          updateTaskDueAtInDb(task.id, newDue);
-                          setTasks((prev) =>
-                            prev.map((t) => (t.id === task.id ? { ...t, dueAt: newDue } : t))
-                          );
-                        } catch (err: any) {
-                          Alert.alert('Gagal Jadwal Ulang', err?.message || 'Tidak dapat memperbarui tenggat tugas.');
-                        }
-                      },
-                    },
-                  ]
-                );
+                const found = tasks.find((t) => t.id === task.id);
+                if (found) {
+                  setSelectedTask({
+                    ...found,
+                    courseName: task.courseName,
+                    courseColorKey: task.courseColorKey,
+                  });
+                }
               }}
               accessibilityLabel="Jadwal ulang tugas"
             >
@@ -293,14 +334,15 @@ export default function TasksScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.iconButton,
+                isFilterActive && { backgroundColor: THEME.colors.primary },
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Pengaturan Notifikasi & Alarm"
-              onPress={() => setIsNotifModalOpen(true)}
+              accessibilityLabel="Filter tugas"
+              onPress={() => setIsFilterModalOpen(true)}
             >
-              <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+              <SlidersHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
             <Pressable
               style={({ pressed }) => [
@@ -320,9 +362,22 @@ export default function TasksScreen() {
               ]}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Filter tugas"
+              accessibilityLabel="Pengaturan Notifikasi & Alarm"
+              onPress={() => setIsNotifModalOpen(true)}
             >
-              <SlidersHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+              <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [
+                styles.iconButton,
+                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Buka Pengaturan"
+              onPress={() => router.push('/settings')}
+            >
+              <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
           </View>
         </View>
@@ -398,63 +453,63 @@ export default function TasksScreen() {
         {activeTab === 'ALL' && (
           <>
             {/* Section A: Terlambat */}
-            {viewData.overdueTasks.length > 0 && (
+            {displayedOverdueTasks.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeaderRow}>
                   <View style={styles.overdueHeaderBadge}>
                     <AlertTriangle size={14} color={THEME.colors.ink} strokeWidth={2.5} />
                     <Text style={styles.overdueHeaderText}>
-                      Terlambat ({viewData.overdueTasks.length})
+                      Terlambat ({displayedOverdueTasks.length})
                     </Text>
                   </View>
                   <View style={styles.sectionDividerLine} />
                 </View>
 
                 <View style={styles.taskCardList}>
-                  {viewData.overdueTasks.map((t) => renderTaskCard(t, true))}
+                  {displayedOverdueTasks.map((t) => renderTaskCard(t, true))}
                 </View>
               </View>
             )}
 
             {/* Section B: Minggu Ini */}
-            {viewData.thisWeekTasks.length > 0 && (
+            {displayedThisWeekTasks.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeaderRow}>
                   <Text style={styles.sectionHeaderTitle}>
-                    Minggu ini ({viewData.thisWeekTasks.length})
+                    Minggu ini ({displayedThisWeekTasks.length})
                   </Text>
                   <View style={styles.sectionDividerLine} />
                 </View>
 
                 <View style={styles.taskCardList}>
-                  {viewData.thisWeekTasks.map((t) => renderTaskCard(t, false))}
+                  {displayedThisWeekTasks.map((t) => renderTaskCard(t, false))}
                 </View>
               </View>
             )}
 
             {/* Section C: Nanti */}
-            {viewData.laterTasks.length > 0 && (
+            {displayedLaterTasks.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeaderRow}>
                   <Text style={styles.sectionHeaderTitle}>
-                    Nanti ({viewData.laterTasks.length})
+                    Nanti ({displayedLaterTasks.length})
                   </Text>
                   <View style={styles.sectionDividerLine} />
                 </View>
 
                 <View style={styles.taskCardList}>
-                  {viewData.laterTasks.map((t) => renderTaskCard(t, false))}
+                  {displayedLaterTasks.map((t) => renderTaskCard(t, false))}
                 </View>
               </View>
             )}
 
             {/* Section D: Telah Selesai */}
-            {viewData.doneTasks.length > 0 && (
+            {displayedDoneTasks.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.completedHeaderRow}>
                   <View style={styles.completedTitleGroup}>
                     <Text style={styles.completedHeaderText}>
-                      Telah Selesai ({viewData.doneTasks.length})
+                      Telah Selesai ({displayedDoneTasks.length})
                     </Text>
                     <CheckCircle size={16} color={THEME.colors.muted} strokeWidth={2.5} />
                   </View>
@@ -467,18 +522,25 @@ export default function TasksScreen() {
 
                 {!hideCompleted && (
                   <View style={styles.taskCardList}>
-                    {viewData.doneTasks.map((t) => renderCompletedCard(t))}
+                    {displayedDoneTasks.map((t) => renderCompletedCard(t))}
                   </View>
                 )}
               </View>
             )}
 
             {/* Empty state jika semua kosong */}
-            {viewData.totalActiveCount === 0 && viewData.doneCount === 0 && (
+            {displayedOverdueTasks.length === 0 &&
+              displayedThisWeekTasks.length === 0 &&
+              displayedLaterTasks.length === 0 &&
+              displayedDoneTasks.length === 0 && (
               <View style={styles.emptyCard}>
-                <Text style={styles.emptyTitle}>Semua tugas tuntas!</Text>
+                <Text style={styles.emptyTitle}>
+                  {isFilterActive ? 'Tidak ada tugas sesuai filter' : 'Semua tugas tuntas!'}
+                </Text>
                 <Text style={styles.emptySubtitle}>
-                  Tidak ada tugas yang tertunda saat ini. Santai sejenak!
+                  {isFilterActive
+                    ? 'Coba ubah kriteria filter untuk melihat tugas lainnya.'
+                    : 'Tidak ada tugas yang tertunda saat ini. Santai sejenak!'}
                 </Text>
               </View>
             )}
@@ -488,9 +550,9 @@ export default function TasksScreen() {
         {/* 4. Tab: MENDESAK */}
         {activeTab === 'URGENT' && (
           <View style={styles.section}>
-            {viewData.urgentTasks.length > 0 ? (
+            {displayedUrgentTasks.length > 0 ? (
               <View style={styles.taskCardList}>
-                {viewData.urgentTasks.map((t) =>
+                {displayedUrgentTasks.map((t) =>
                   renderTaskCard(t, Boolean(t.overdueText))
                 )}
               </View>
@@ -508,9 +570,9 @@ export default function TasksScreen() {
         {/* 5. Tab: SELESAI */}
         {activeTab === 'DONE' && (
           <View style={styles.section}>
-            {viewData.doneTasks.length > 0 ? (
+            {displayedDoneTasks.length > 0 ? (
               <View style={styles.taskCardList}>
-                {viewData.doneTasks.map((t) => renderCompletedCard(t))}
+                {displayedDoneTasks.map((t) => renderCompletedCard(t))}
               </View>
             ) : (
               <View style={styles.emptyCard}>
@@ -533,6 +595,15 @@ export default function TasksScreen() {
         onTaskUpdated={(updated) =>
           setTasks((prev) => prev.map((t) => (t.id === updated.id ? { ...t, ...updated } : t)))
         }
+      />
+
+      {/* Modal Filter Tugas */}
+      <TaskFilterModal
+        visible={isFilterModalOpen}
+        courses={allCourses}
+        filters={filterOptions}
+        onApply={setFilterOptions}
+        onClose={() => setIsFilterModalOpen(false)}
       />
 
       <UndoSnackbar
