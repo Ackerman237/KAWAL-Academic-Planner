@@ -1,8 +1,9 @@
 import type { Course, Event, EventCategory, EventException, EventKind, Occurrence } from '../../domain/types.ts';
 import { expandOccurrences } from '../../domain/occurrences.ts';
 import { overlaps } from '../../domain/conflicts.ts';
-import { eachDate, isoWeekday, mondayOf, formatMinutesToTime } from '../../domain/time.ts';
+import { eachDate, isoWeekday, mondayOf, formatMinutesToTime, buildMonthGridMatrix, type MonthGridCell } from '../../domain/time.ts';
 import { createCourseMap } from './coursesRepo.ts';
+import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
 import { getDb } from '../db/client.ts';
 import { MOCK_EVENTS, MOCK_EXCEPTIONS } from '../mockData.ts';
 
@@ -10,7 +11,7 @@ import { MOCK_EVENTS, MOCK_EXCEPTIONS } from '../mockData.ts';
  * Mengambil daftar events dari database SQLite (atau mock fallback).
  */
 export function getEventsFromDb(semesterId?: string): Event[] {
-  const targetSemesterId = semesterId ?? 'sem-5';
+  const targetSemesterId = semesterId ?? getActiveSemesterIdFromDb();
   const db = getDb();
   if (!db) {
     return targetSemesterId ? MOCK_EVENTS.filter((e) => e.semesterId === targetSemesterId) : MOCK_EVENTS;
@@ -120,6 +121,13 @@ export interface DayStripItem {
   hasConflict: boolean;
 }
 
+export interface DayIndicators {
+  count: number;
+  hasLecture: boolean;
+  hasPracticum: boolean;
+  hasExam: boolean;
+}
+
 export interface CalendarViewData {
   selectedDate: string;
   monthTitle: string; // 'November 2026'
@@ -130,6 +138,8 @@ export interface CalendarViewData {
   kindCounts: Record<EventKind | 'ALL', number>;
   monthDays: string[];
   monthDots: Record<string, number>;
+  monthMatrix: MonthGridCell[];
+  monthIndicators: Record<string, DayIndicators>;
 }
 
 const INDONESIAN_DAY_NAMES: Record<number, string> = {
@@ -473,15 +483,47 @@ export function buildCalendarViewData(params: {
   const lastDayDate = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
   const lastDayOfMonth = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(lastDayDate).padStart(2, '0')}`;
   const monthDays = eachDate(firstDayOfMonth, lastDayOfMonth);
+  const monthMatrix = buildMonthGridMatrix(selectedDate);
+  const matrixStart = monthMatrix[0]?.date ?? firstDayOfMonth;
+  const matrixEnd = monthMatrix[monthMatrix.length - 1]?.date ?? lastDayOfMonth;
 
-  const monthOccs = expandOccurrences(allEvents, allExceptions, firstDayOfMonth, lastDayOfMonth, {
+  const matrixOccs = expandOccurrences(allEvents, allExceptions, matrixStart, matrixEnd, {
     includeCancelled: false,
   });
+
   const monthDots: Record<string, number> = {};
   for (const day of monthDays) {
     monthDots[day] = 0;
   }
-  for (const occ of monthOccs) {
+
+  const monthIndicators: Record<string, DayIndicators> = {};
+  for (const cell of monthMatrix) {
+    monthIndicators[cell.date] = {
+      count: 0,
+      hasLecture: false,
+      hasPracticum: false,
+      hasExam: false,
+    };
+  }
+
+  for (const occ of matrixOccs) {
+    const cur = monthIndicators[occ.date];
+    if (cur) {
+      cur.count += 1;
+      const evt = eventMap.get(occ.eventId);
+      if (evt) {
+        if (evt.kind === 'LECTURE') {
+          const cat = evt.category?.toUpperCase();
+          if (cat === 'PRAKTIKUM' || evt.title.toLowerCase().includes('praktikum')) {
+            cur.hasPracticum = true;
+          } else {
+            cur.hasLecture = true;
+          }
+        } else if (evt.kind === 'EXAM') {
+          cur.hasExam = true;
+        }
+      }
+    }
     if (monthDots[occ.date] !== undefined) {
       monthDots[occ.date] = (monthDots[occ.date] ?? 0) + 1;
     }
@@ -497,5 +539,7 @@ export function buildCalendarViewData(params: {
     kindCounts,
     monthDays,
     monthDots,
+    monthMatrix,
+    monthIndicators,
   };
 }

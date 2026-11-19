@@ -61,7 +61,7 @@ import {
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getTasksFromDb, formatTaskDueDate } from '../../data/repositories/tasksRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { localTodayStr, isoWeekday } from '../../domain/time.ts';
+import { localTodayStr, isoWeekday, formatDateIndoShort } from '../../domain/time.ts';
 import { styles } from './home.styles.ts';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { CustomToast } from './components/CustomToast.tsx';
@@ -118,10 +118,10 @@ export default function HomeScreen() {
   }, [isCalendarExpanded, calendarExpandAnim]);
 
   // Tinggi accordion kalender dinamis.
-  // Nilai batas minimum 66 dan 260 memastikan border 2px kotak aktif tidak pernah terpotong overflow.
+  // Nilai batas minimum 66 untuk strip; monthHeight mengikuti ukuran aktual elemen agar tidak menyisakan void kosong.
   const animatedCalendarHeight = calendarExpandAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [Math.max(stripHeight, 66), Math.max(monthHeight, 260)],
+    outputRange: [Math.max(stripHeight, 66), monthHeight > 0 ? monthHeight : 240],
   });
 
   const chevronRotate = calendarExpandAnim.interpolate({
@@ -334,6 +334,8 @@ export default function HomeScreen() {
     weekDots,
     monthDots,
     monthDays,
+    monthMatrix,
+    monthIndicators,
     currentMonthName,
   } = viewData;
 
@@ -887,21 +889,18 @@ export default function HomeScreen() {
                   ))}
                 </View>
                 <View style={styles.monthDaysGrid}>
-                  {Array.from({
-                    length: (isoWeekday(monthDays[0] ?? todayStr) - 1 + 7) % 7,
-                  }).map((_, i) => (
-                    <View key={`empty-${i}`} style={styles.monthCell} />
-                  ))}
+                  {(monthMatrix ?? []).map((cell) => {
+                    const isSelected = cell.date === selectedDate;
+                    const isToday = cell.date === todayStr;
+                    const isSunday = cell.isSunday;
+                    const ind = monthIndicators?.[cell.date];
 
-                  {monthDays.map((date) => {
-                    const isSelected = date === selectedDate;
-                    const isToday = date === todayStr;
-                    const isSunday = isoWeekday(date) === 7;
-                    const dotCount = monthDots[date] ?? 0;
                     return (
                       <Pressable
-                        key={date}
-                        onPress={() => setSelectedDate(date)}
+                        key={cell.date}
+                        onPress={() => setSelectedDate(cell.date)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Tanggal ${cell.dayNumber}`}
                         style={[
                           styles.monthCell,
                           isSelected && styles.monthCellSelected,
@@ -911,14 +910,28 @@ export default function HomeScreen() {
                         <Text
                           style={[
                             styles.monthCellText,
+                            !cell.isCurrentMonth && styles.monthCellTextInactive,
                             isSelected && styles.monthCellTextSelected,
-                            isSunday && !isSelected && styles.monthCellTextSunday,
+                            cell.isCurrentMonth && isSunday && !isSelected && styles.monthCellTextSunday,
                           ]}
                           selectable={false}
                         >
-                          {Number(date.slice(8, 10))}
+                          {cell.dayNumber}
                         </Text>
-                        {dotCount > 0 && <View style={styles.monthCellDot} />}
+                        <View style={styles.monthCellDotsRow}>
+                          {ind?.hasLecture && (
+                            <View style={[styles.categoryDot, { backgroundColor: THEME.colors.primary }]} />
+                          )}
+                          {ind?.hasPracticum && (
+                            <View style={[styles.categoryDot, { backgroundColor: THEME.colors.course.sky }]} />
+                          )}
+                          {ind?.hasExam && (
+                            <View style={[styles.categoryDot, { backgroundColor: THEME.colors.coral }]} />
+                          )}
+                          {!ind?.hasLecture && !ind?.hasPracticum && !ind?.hasExam && (ind?.count ?? 0) > 0 && (
+                            <View style={[styles.categoryDot, { backgroundColor: THEME.colors.ink }]} />
+                          )}
+                        </View>
                       </Pressable>
                     );
                   })}
@@ -928,7 +941,11 @@ export default function HomeScreen() {
 
             {/* Footer Kalender */}
             <View style={styles.calendarFooter}>
-              {!isViewingToday ? (
+              {isCalendarExpanded ? (
+                <Text style={{ fontSize: 11, color: THEME.colors.ink, fontWeight: '700' }} numberOfLines={1}>
+                  {formatDateIndoShort(selectedDate)} • {selectedDateOccurrences.length > 0 ? `${selectedDateOccurrences.length} Kegiatan` : 'Bebas Kuliah'}
+                </Text>
+              ) : !isViewingToday ? (
                 <Pressable
                   style={styles.resetDateBtn}
                   onPress={() => setSelectedDate(todayStr)}
