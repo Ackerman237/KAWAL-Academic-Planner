@@ -85,6 +85,8 @@ export default function HomeScreen() {
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
   const calendarExpandAnim = useRef(new Animated.Value(0)).current;
+  const [stripHeight, setStripHeight] = useState<number>(0);
+  const [monthHeight, setMonthHeight] = useState<number>(0);
 
   const toggleCalendarExpanded = useCallback(() => {
     const next = !isCalendarExpanded;
@@ -97,10 +99,11 @@ export default function HomeScreen() {
     }).start();
   }, [isCalendarExpanded, calendarExpandAnim]);
 
-  // Interpolasi Animasi Transisi Kalender Presisi (Tanpa Re-render Lag)
+  // Tinggi accordion diukur dari layout asli. Angka tetap 248 memotong baris
+  // ke-5/6 grid bulanan di layar kecil dan tablet.
   const animatedCalendarHeight = calendarExpandAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [58, 248],
+    outputRange: [stripHeight || 58, monthHeight || 248],
   });
 
   const chevronRotate = calendarExpandAnim.interpolate({
@@ -144,6 +147,8 @@ export default function HomeScreen() {
   // State & Animasi Transisi Halus Search Bar
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  // Debounce: mengetik cepat tidak memicu query SQLite di setiap ketukan.
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const searchAnim = useRef(new Animated.Value(0)).current;
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
 
@@ -258,10 +263,20 @@ export default function HomeScreen() {
     [refreshKey]
   );
 
+  useEffect(() => {
+    const next = searchQuery.trim();
+    if (!next) {
+      setDebouncedQuery('');
+      return;
+    }
+    const timer = setTimeout(() => setDebouncedQuery(next), 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
   const searchResults = useMemo(() => {
-    if (!searchQuery.trim()) return [];
-    return searchAcademicEntities(searchQuery, activeSemester?.id ?? '');
-  }, [searchQuery, activeSemester]);
+    if (!debouncedQuery) return [];
+    return searchAcademicEntities(debouncedQuery, activeSemester?.id ?? '');
+  }, [debouncedQuery, activeSemester]);
 
   // Data beranda reaktif dari repository
   const viewData = useMemo(() => {
@@ -571,11 +586,11 @@ export default function HomeScreen() {
               accessibilityLabel="Kotak pencarian akademik"
             />
 
-            {searchQuery.trim().length > 0 && (
+            {debouncedQuery.length > 0 && (
               <View style={styles.searchResultsCard}>
                 {searchResults.length === 0 ? (
                   <Text style={styles.emptySearchText}>
-                    Tidak ditemukan hasil untuk "{searchQuery}"
+                    Tidak ditemukan hasil untuk "{debouncedQuery}"
                   </Text>
                 ) : (
                   searchResults.map((item) => (
@@ -756,6 +771,7 @@ export default function HomeScreen() {
                     transform: [{ translateY: stripTranslateY }],
                   },
                 ]}
+                onLayout={(e) => setStripHeight(Math.ceil(e.nativeEvent.layout.height))}
               >
                 {Object.keys(weekDots)
                   .sort()
@@ -820,6 +836,7 @@ export default function HomeScreen() {
                     ],
                   },
                 ]}
+                onLayout={(e) => setMonthHeight(Math.ceil(e.nativeEvent.layout.height))}
               >
                 <View style={styles.monthWeekdayRow}>
                   {WEEKDAY_NAMES_SHORT.map((wd) => (
