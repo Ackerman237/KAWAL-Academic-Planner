@@ -552,6 +552,10 @@ export const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  timeInputText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 15,
     fontWeight: '700',
