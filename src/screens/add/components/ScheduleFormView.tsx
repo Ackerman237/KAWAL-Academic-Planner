@@ -27,7 +27,7 @@ import {
 } from '../../../data/repositories/calendarRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
-import { getSemestersFromDb } from '../../../data/repositories/semestersRepo.ts';
+import { getSemestersFromDb, getActiveSemesterIdFromDb } from '../../../data/repositories/semestersRepo.ts';
 import { localTodayStr } from '../../../domain/time.ts';
 import { overlaps } from '../../../domain/conflicts.ts';
 import { setConflictResolver } from '../conflictGate.ts';
@@ -157,7 +157,7 @@ export function ScheduleFormView({
 
     const newEvent: Event = {
       id: `ev-${Date.now()}`,
-      semesterId: activeCourse?.semesterId ?? activeSemester?.id ?? 'sem-5',
+      semesterId: activeCourse?.semesterId ?? activeSemester?.id ?? getActiveSemesterIdFromDb(),
       courseId: activeCourse?.id,
       kind: 'LECTURE',
       title: activeCourse?.name ?? 'Kuliah',

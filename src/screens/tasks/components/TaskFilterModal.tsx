@@ -42,9 +42,13 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
 
   useEffect(() => {
     if (visible) {
-      setLocalFilters(filters);
+      if (filters.courseId !== null && !courses.some((c) => c.id === filters.courseId)) {
+        setLocalFilters({ ...filters, courseId: null });
+      } else {
+        setLocalFilters(filters);
+      }
     }
-  }, [visible, filters]);
+  }, [visible, filters, courses]);
 
   const handleReset = () => {
     setLocalFilters(DEFAULT_FILTERS);
@@ -197,51 +201,59 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
                   </Pressable>
 
                   {/* Opsi per mata kuliah */}
-                  {courses.map((c) => {
-                    const isSelected = localFilters.courseId === c.id;
-                    const courseColor =
-                      THEME.colors.course[
-                        (c.colorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
-                      ] ?? THEME.colors.periwinkle;
-                    const displayText = (c as any).code ? `${(c as any).code} · ${c.name}` : c.name;
+                  {courses.length === 0 ? (
+                    <View style={styles.emptyCoursesContainer}>
+                      <Text style={styles.emptyCoursesText}>
+                        Belum ada mata kuliah di semester aktif
+                      </Text>
+                    </View>
+                  ) : (
+                    courses.map((c) => {
+                      const isSelected = localFilters.courseId === c.id;
+                      const courseColor =
+                        THEME.colors.course[
+                          (c.colorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
+                        ] ?? THEME.colors.periwinkle;
+                      const displayText = (c as any).code ? `${(c as any).code} · ${c.name}` : c.name;
 
-                    return (
-                      <Pressable
-                        key={c.id}
-                        style={[
-                          styles.courseRowCard,
-                          isSelected && styles.courseRowCardSelected,
-                        ]}
-                        onPress={() => setLocalFilters((prev) => ({ ...prev, courseId: c.id }))}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: isSelected }}
-                      >
-                        <View style={styles.courseRowLeft}>
-                          <View style={[styles.courseDot, { backgroundColor: courseColor }]} />
-                          <Text
-                            style={[
-                              styles.courseRowText,
-                              isSelected && styles.courseRowTextSelected,
-                            ]}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                          >
-                            {displayText}
-                          </Text>
-                        </View>
-                        <View
+                      return (
+                        <Pressable
+                          key={c.id}
                           style={[
-                            styles.radioCircle,
-                            isSelected && styles.radioCircleSelected,
+                            styles.courseRowCard,
+                            isSelected && styles.courseRowCardSelected,
                           ]}
+                          onPress={() => setLocalFilters((prev) => ({ ...prev, courseId: c.id }))}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: isSelected }}
                         >
-                          {isSelected && (
-                            <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
-                          )}
-                        </View>
-                      </Pressable>
-                    );
-                  })}
+                          <View style={styles.courseRowLeft}>
+                            <View style={[styles.courseDot, { backgroundColor: courseColor }]} />
+                            <Text
+                              style={[
+                                styles.courseRowText,
+                                isSelected && styles.courseRowTextSelected,
+                              ]}
+                              numberOfLines={1}
+                              ellipsizeMode="tail"
+                            >
+                              {displayText}
+                            </Text>
+                          </View>
+                          <View
+                            style={[
+                              styles.radioCircle,
+                              isSelected && styles.radioCircleSelected,
+                            ]}
+                          >
+                            {isSelected && (
+                              <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
+                            )}
+                          </View>
+                        </Pressable>
+                      );
+                    })
+                  )}
                 </View>
               </ScrollView>
             </View>
@@ -502,5 +514,22 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
     color: THEME.colors.ink,
+  },
+  emptyCoursesContainer: {
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: THEME.colors.surfaceAlt,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: THEME.colors.lineSandDeep,
+    marginVertical: 4,
+  },
+  emptyCoursesText: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 12,
+    color: THEME.colors.muted,
   },
 });

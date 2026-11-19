@@ -654,41 +654,36 @@ export default function CalendarScreen() {
           </View>
         )}
 
-        {/* 4. Filter Chips Strip (Horizontal Scrollable, Standalone Neo-Brutalist Chips) */}
-        <View style={styles.chipsContainer}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chipsScrollContent}
-          >
-            {FILTER_ITEMS.map((item) => {
-              const isActive = filterKind === item.key;
-              const count = filterCounts[item.key] ?? 0;
-              return (
-                <Pressable
-                  key={item.key}
-                  onPress={() => setFilterKind(item.key)}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                  accessibilityLabel={`Filter ${item.label} (${count})`}
-                  style={({ pressed }) => [
-                    styles.filterChip,
-                    isActive ? styles.filterChipActive : styles.filterChipInactive,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+        {/* 4. Segmented Control Filter Tabs (Pas di Layar, Tanpa Scroll Horizontal) */}
+        <View style={styles.tabsContainer} accessibilityRole="tablist">
+          {FILTER_ITEMS.map((item) => {
+            const isActive = filterKind === item.key;
+            const count = filterCounts[item.key] ?? 0;
+            return (
+              <Pressable
+                key={item.key}
+                onPress={() => setFilterKind(item.key)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                accessibilityLabel={`Filter ${item.label} (${count})`}
+                style={({ pressed }) => [
+                  styles.tabButton,
+                  isActive && styles.tabButtonActive,
+                  pressed && !isActive && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.tabText,
+                    isActive && styles.tabTextActive,
                   ]}
+                  numberOfLines={1}
                 >
-                  <Text
-                    style={[
-                      styles.filterChipText,
-                      isActive && styles.filterChipTextActive,
-                    ]}
-                  >
-                    {`${item.label} (${count})`}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+                  {item.label} ({count})
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
 
         {/* 5. Agenda Conflict Warning Card (Hanya muncul jika ada bentrok) */}
