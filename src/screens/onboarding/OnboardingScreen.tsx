@@ -18,12 +18,14 @@ import {
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { useOnboardingStatus } from '../../hooks/useOnboardingStatus.ts';
+import { upsertSemesterToDb } from '../../data/repositories/semestersRepo.ts';
 import { styles } from './onboarding.styles.ts';
 
 export default function OnboardingScreen() {
   const router = useRouter();
   const { status, completeOnboarding } = useOnboardingStatus();
   const [step, setStep] = useState<number>(1);
+  const [chosenSemester, setChosenSemester] = useState<number>(5);
 
   // Jika status sudah done, redirect langsung ke tabs
   if (status === 'done') {
@@ -52,6 +54,18 @@ export default function OnboardingScreen() {
   );
 
   const handleFinishOnboarding = () => {
+    const now = Date.now();
+    try {
+      upsertSemesterToDb({
+        id: `sem-${chosenSemester}`,
+        name: `Semester ${chosenSemester}`,
+        startDate: '2026-09-01',
+        endDate: '2027-01-31',
+        isActive: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+    } catch {}
     completeOnboarding();
     router.replace('/(tabs)');
   };
@@ -101,10 +115,40 @@ export default function OnboardingScreen() {
                 <View style={styles.headingBlock}>
                   <Text style={styles.headingTitle}>Mulai dari semester ini</Text>
                   <Text style={styles.headingSubtitle}>
-                    Atur semester, tambah mata kuliah, atau lewati dulu. Semuanya bisa
-                    diubah nanti di menu pengaturan.
+                    Pilih semester yang sedang kamu jalani saat ini. Data kuliah dan jadwal akan otomatis dikelompokkan di semester ini.
                   </Text>
                 </View>
+
+                {/* Grid Pemilihan Semester 1-8 */}
+                <View style={styles.semesterGrid}>
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => {
+                    const isSelected = chosenSemester === sem;
+                    return (
+                      <Pressable
+                        key={sem}
+                        style={[
+                          styles.semesterItemBtn,
+                          isSelected && styles.semesterItemBtnActive,
+                        ]}
+                        onPress={() => setChosenSemester(sem)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Pilih Semester ${sem}`}
+                      >
+                        <Text
+                          style={[
+                            styles.semesterItemText,
+                            isSelected && styles.semesterItemTextActive,
+                          ]}
+                        >
+                          Sem {sem}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                <Text style={styles.semesterHintText}>
+                  Terpilih: Semester {chosenSemester} (dapat diubah kapan saja di menu Mata Kuliah).
+                </Text>
 
                 {/* Feature Quick-Preview Cards */}
                 <View style={styles.featureCardsList}>

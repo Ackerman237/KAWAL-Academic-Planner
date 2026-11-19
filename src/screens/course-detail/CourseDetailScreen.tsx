@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Modal,
   TextInput,
   TouchableWithoutFeedback,
+  LayoutAnimation,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -87,6 +88,15 @@ export default function CourseDetailScreen() {
         setTasks(getTasksFromDb().filter((t) => t.courseId === id && !t.deletedAt));
       }
     }, [id])
+  );
+
+  const activeTaskList = useMemo(
+    () => tasks.filter((t) => t.status !== 'DONE'),
+    [tasks]
+  );
+  const completedTaskList = useMemo(
+    () => tasks.filter((t) => t.status === 'DONE'),
+    [tasks]
   );
 
   // Status Jadwal Real-Time & Live Countdown
@@ -241,6 +251,7 @@ export default function CourseDetailScreen() {
       Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
       return;
     }
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setTasks((prev) =>
       prev.map((t) =>
         t.id === taskId
@@ -420,37 +431,62 @@ export default function CourseDetailScreen() {
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Tugas & Tenggat</Text>
           <View style={styles.sectionBadge}>
-            <Text style={styles.sectionBadgeText}>{activeTasks.length} Aktif</Text>
+            <Text style={styles.sectionBadgeText}>{activeTaskList.length} Aktif</Text>
           </View>
         </View>
 
         {tasks.length > 0 ? (
           <View style={styles.tasksCardList}>
-            {tasks.map((t) => {
-              const isDone = t.status === 'DONE';
-              return (
-                <Pressable
-                  key={t.id}
-                  style={styles.taskItemCard}
-                  onPress={() => openTaskModal(t)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Tugas ${t.title}`}
-                >
-                  <Checkbox checked={isDone} onToggle={() => toggleTask(t.id)} />
-                  <View style={styles.taskItemContent}>
-                    <Text style={isDone ? styles.taskItemTitleDone : styles.taskItemTitle}>
-                      {t.title}
+            {/* Daftar Tugas Aktif (TODO) */}
+            {activeTaskList.map((t) => (
+              <Pressable
+                key={t.id}
+                style={styles.taskItemCard}
+                onPress={() => openTaskModal(t)}
+                accessibilityRole="button"
+                accessibilityLabel={`Tugas ${t.title}`}
+              >
+                <Checkbox checked={false} onToggle={() => toggleTask(t.id)} />
+                <View style={styles.taskItemContent}>
+                  <Text style={styles.taskItemTitle}>{t.title}</Text>
+                  <View style={styles.taskDueRow}>
+                    <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
+                    <Text style={styles.taskDueText}>
+                      {formatTaskDueDate(t.dueAt, t.dueHasTime)}
                     </Text>
-                    <View style={styles.taskDueRow}>
-                      <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
-                      <Text style={styles.taskDueText}>
-                        {formatTaskDueDate(t.dueAt, t.dueHasTime)}
-                      </Text>
-                    </View>
                   </View>
-                </Pressable>
-              );
-            })}
+                </View>
+              </Pressable>
+            ))}
+
+            {/* Daftar Tugas Selesai (DONE) - Meluncur ke Bawah */}
+            {completedTaskList.length > 0 && (
+              <View style={styles.completedSection}>
+                <Text style={styles.completedHeaderTitle}>
+                  Telah Selesai ({completedTaskList.length})
+                </Text>
+                {completedTaskList.map((t) => (
+                  <Pressable
+                    key={t.id}
+                    style={styles.taskItemCard}
+                    onPress={() => openTaskModal(t)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Tugas ${t.title} selesai`}
+                  >
+                    <Checkbox checked={true} onToggle={() => toggleTask(t.id)} />
+                    <View style={styles.taskItemContent}>
+                      <Text style={styles.taskItemTitleDone}>{t.title}</Text>
+                      <View style={styles.taskDueRow}>
+                        <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
+                        <Text style={styles.taskDueText}>
+                          {formatTaskDueDate(t.dueAt, t.dueHasTime)}
+                        </Text>
+                      </View>
+                    </View>
+                  </Pressable>
+                ))}
+              </View>
+            )}
           </View>
         ) : (
           <View style={styles.emptyCard}>

@@ -85,6 +85,7 @@ export interface Task {
   id: TaskId;
   semesterId: SemesterId;
   courseId?: CourseId;
+  seriesId?: string;
   title: string;
   notes?: string;
   type: TaskType;

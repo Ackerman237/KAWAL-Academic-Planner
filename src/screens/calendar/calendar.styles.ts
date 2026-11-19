@@ -44,9 +44,9 @@ export const styles = StyleSheet.create({
     gap: 8,
   },
   compactIconButton: {
-    width: 36,
-    height: 36,
-    borderRadius: THEME.shapes.radius.micro,
+    width: 40,
+    height: 40,
+    borderRadius: THEME.shapes.radius.card,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
     backgroundColor: THEME.colors.surface,
@@ -63,6 +63,10 @@ export const styles = StyleSheet.create({
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  searchBarContainer: {
+    paddingHorizontal: THEME.spacing.lg,
+    marginBottom: 12,
   },
   avatarButton: {
     width: 32,

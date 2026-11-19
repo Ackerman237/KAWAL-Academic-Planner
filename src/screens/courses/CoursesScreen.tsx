@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,9 +9,11 @@ import {
   Platform,
   Animated,
   Easing,
+  DeviceEventEmitter,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';import {
+import { useRouter, useFocusEffect } from 'expo-router';
+import {
   Search,
   Settings,
   ChevronDown,
@@ -26,6 +28,7 @@ import { useRouter, useFocusEffect } from 'expo-router';import {
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
+import { Input } from '../../components/ui/Input.tsx';
 import {
   buildCoursesViewData,
   getCoursesFromDb,
@@ -37,6 +40,7 @@ import { getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { AddCourseSheet } from './components/AddCourseSheet.tsx';
+import { KawalSemesterModal } from './components/KawalSemesterModal.tsx';
 import { styles } from './courses.styles.ts';
 
 const COURSE_COLORS = [
@@ -59,21 +63,57 @@ export default function CoursesScreen() {
     }, [])
   );
 
-  // Semester aktif dari SQLite (bukan dataset mock)
+  // Semester terpilih & daftar semester dari SQLite
+  const allSemesters = useMemo(() => getSemestersFromDb(), [refreshKey]);
   const activeSemester = useMemo(
-    () => getSemestersFromDb().find((s) => s.isActive),
-    [refreshKey]
+    () => allSemesters.find((s) => s.isActive) ?? allSemesters[0],
+    [allSemesters]
   );
+  const [selectedSemesterId, setSelectedSemesterId] = useState<string | undefined>(undefined);
+  const [isSemesterModalOpen, setIsSemesterModalOpen] = useState(false);
+
+  const currentSemester = useMemo(() => {
+    if (selectedSemesterId) {
+      return allSemesters.find((s) => s.id === selectedSemesterId) ?? activeSemester;
+    }
+    return activeSemester;
+  }, [allSemesters, selectedSemesterId, activeSemester]);
+
+  const currentSemesterId = currentSemester?.id ?? 'sem-5';
+
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Hitung view data secara reaktif
   const viewData = useMemo(() => {
     return buildCoursesViewData({
-      allCourses: getCoursesFromDb(),
+      allCourses: getCoursesFromDb(currentSemesterId),
       allEvents: getEventsFromDb(),
       allTasks: getTasksFromDb(),
-      semesterId: activeSemester?.id ?? '',
+      semesterId: currentSemesterId,
     });
-  }, [refreshKey, activeSemester]);
+  }, [refreshKey, currentSemesterId]);
+
+  const displayedCourses = useMemo(() => {
+    if (!searchQuery.trim()) return viewData.courses;
+    const q = searchQuery.trim().toLowerCase();
+    return viewData.courses.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        (c.code && c.code.toLowerCase().includes(q)) ||
+        (c.lecturer && c.lecturer.toLowerCase().includes(q)) ||
+        (c.room && c.room.toLowerCase().includes(q))
+    );
+  }, [viewData.courses, searchQuery]);
+
+  // Ref scroll-to-top on tab re-tap
+  const coursesScrollRef = useRef<ScrollView>(null);
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('scrollToTop_courses', () => {
+      coursesScrollRef.current?.scrollTo({ y: 0, animated: true });
+    });
+    return () => sub.remove();
+  }, []);
 
   // Modal Tambah MK State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -307,6 +347,7 @@ export default function CoursesScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
+        ref={coursesScrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
@@ -361,11 +402,16 @@ export default function CoursesScreen() {
                 <Pressable
                   style={({ pressed }) => [
                     styles.iconButton,
+                    isSearchOpen && { backgroundColor: THEME.colors.primary },
                     pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel="Cari Mata Kuliah"
+                  onPress={() => {
+                    setIsSearchOpen((prev) => !prev);
+                    if (isSearchOpen) setSearchQuery('');
+                  }}
                 >
                   <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
                 </Pressable>
@@ -404,11 +450,12 @@ export default function CoursesScreen() {
                 styles.semesterButton,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
+              onPress={() => setIsSemesterModalOpen(true)}
               accessibilityRole="button"
               accessibilityLabel="Pilih Semester"
             >
               <Text style={styles.semesterButtonText}>
-                {activeSemester?.name ?? 'Semester'}
+                {currentSemester?.name ?? 'Semester'}
               </Text>
               <ChevronDown size={16} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -420,7 +467,7 @@ export default function CoursesScreen() {
               <Layers size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               <Text style={styles.summaryText}>
                 Total {viewData.totalCourses} Mata Kuliah{' '}
-                <Text style={styles.summaryDot}>Â·</Text> {viewData.totalCredits} SKS
+                <Text style={styles.summaryDot}>•</Text> {viewData.totalCredits} SKS
               </Text>
             </View>
             <Pressable
@@ -443,11 +490,61 @@ export default function CoursesScreen() {
               <Text style={styles.addCourseButtonText}>Tambah MK</Text>
             </Pressable>
           </View>
+
+          {isSearchOpen && (
+            <View style={styles.searchBarContainer}>
+              <Input
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder="Cari mata kuliah, kode, atau dosen..."
+                leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
+                onClear={() => setSearchQuery('')}
+                autoFocus
+                accessibilityLabel="Kotak pencarian mata kuliah"
+              />
+            </View>
+          )}
         </View>
 
         {/* Course Cards Vertical Feed */}
         <View style={styles.courseList}>
-          {viewData.courses.map((c) => renderCourseCard(c))}
+          {displayedCourses.length === 0 ? (
+            <View style={styles.emptyCard}>
+              <View style={styles.emptyIconBox}>
+                <Layers size={24} color={THEME.colors.ink} strokeWidth={2.5} />
+              </View>
+              <Text style={styles.emptyTitle}>
+                {searchQuery.trim() ? 'Tidak Ada Mata Kuliah Ditemukan' : 'Belum Ada Mata Kuliah'}
+              </Text>
+              <Text style={styles.emptySubtitle}>
+                {searchQuery.trim()
+                  ? `Tidak ada mata kuliah yang cocok dengan "${searchQuery.trim()}".`
+                  : 'Tambahkan mata kuliah untuk semester ini.'}
+              </Text>
+              {!searchQuery.trim() && (
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.emptyAddButton,
+                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  ]}
+                  onPress={() => {
+                    if (!activeSemester) {
+                      Alert.alert('Perhatian', 'Belum ada semester aktif.');
+                      return;
+                    }
+                    setIsAddModalOpen(true);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Tambah Mata Kuliah"
+                >
+                  <Plus size={16} color={THEME.colors.ink} strokeWidth={3} />
+                  <Text style={styles.emptyAddButtonText}>+ Tambah Mata Kuliah</Text>
+                </Pressable>
+              )}
+            </View>
+          ) : (
+            displayedCourses.map((c) => renderCourseCard(c))
+          )}
         </View>
       </ScrollView>
 
@@ -465,6 +562,17 @@ export default function CoursesScreen() {
       <NotificationSettingsModal
         visible={isNotifModalOpen}
         onClose={() => setIsNotifModalOpen(false)}
+      />
+
+      {/* Modal Pemilih Semester */}
+      <KawalSemesterModal
+        visible={isSemesterModalOpen}
+        selectedSemesterId={currentSemesterId}
+        onSelectSemester={(newSemId) => {
+          setSelectedSemesterId(newSemId);
+          setRefreshKey((k) => k + 1);
+        }}
+        onClose={() => setIsSemesterModalOpen(false)}
       />
     </SafeAreaView>
   );
