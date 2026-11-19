@@ -8,6 +8,7 @@ import {
   TouchableWithoutFeedback,
   Easing,
   StyleSheet,
+  DeviceEventEmitter,
 } from 'react-native';
 import {
   Home,
@@ -153,6 +154,13 @@ export default function TabsLayoutScreen() {
       >
         <Tabs.Screen
           name="index"
+          listeners={({ navigation }: any) => ({
+            tabPress: () => {
+              if (navigation.isFocused()) {
+                DeviceEventEmitter.emit('scrollToTop_home');
+              }
+            },
+          })}
           options={{
             title: 'Beranda',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
@@ -164,6 +172,13 @@ export default function TabsLayoutScreen() {
         />
         <Tabs.Screen
           name="calendar"
+          listeners={({ navigation }: any) => ({
+            tabPress: () => {
+              if (navigation.isFocused()) {
+                DeviceEventEmitter.emit('scrollToTop_calendar');
+              }
+            },
+          })}
           options={{
             title: 'Agenda',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
@@ -183,6 +198,13 @@ export default function TabsLayoutScreen() {
         />
         <Tabs.Screen
           name="tasks"
+          listeners={({ navigation }: any) => ({
+            tabPress: () => {
+              if (navigation.isFocused()) {
+                DeviceEventEmitter.emit('scrollToTop_tasks');
+              }
+            },
+          })}
           options={{
             title: 'Tugas',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
@@ -194,6 +216,13 @@ export default function TabsLayoutScreen() {
         />
         <Tabs.Screen
           name="courses"
+          listeners={({ navigation }: any) => ({
+            tabPress: () => {
+              if (navigation.isFocused()) {
+                DeviceEventEmitter.emit('scrollToTop_courses');
+              }
+            },
+          })}
           options={{
             title: 'Mata Kuliah',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
