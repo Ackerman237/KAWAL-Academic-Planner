@@ -9,9 +9,12 @@ import { MOCK_EVENTS, MOCK_EXCEPTIONS } from '../mockData.ts';
 /**
  * Mengambil daftar events dari database SQLite (atau mock fallback).
  */
-export function getEventsFromDb(semesterId: string = 'sem-5'): Event[] {
+export function getEventsFromDb(semesterId?: string): Event[] {
+  const targetSemesterId = semesterId ?? 'sem-5';
   const db = getDb();
-  if (!db) return MOCK_EVENTS;
+  if (!db) {
+    return targetSemesterId ? MOCK_EVENTS.filter((e) => e.semesterId === targetSemesterId) : MOCK_EVENTS;
+  }
 
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -19,7 +22,7 @@ export function getEventsFromDb(semesterId: string = 'sem-5'): Event[] {
     const expoDb = openDatabaseSync('app.db');
     const rows = expoDb.getAllSync(
       `SELECT * FROM events WHERE semester_id = ? AND deleted_at IS NULL;`,
-      [semesterId]
+      [targetSemesterId]
     ) as any[];
 
     if (!rows || rows.length === 0) return [];
@@ -125,6 +128,8 @@ export interface CalendarViewData {
   conflicts: ConflictPair[];
   conflictSummary: string | null;
   kindCounts: Record<EventKind | 'ALL', number>;
+  monthDays: string[];
+  monthDots: Record<string, number>;
 }
 
 const INDONESIAN_DAY_NAMES: Record<number, string> = {
@@ -460,6 +465,28 @@ export function buildCalendarViewData(params: {
       ? enrichedDayOccs
       : enrichedDayOccs.filter((o) => o.kind === filterKind);
 
+  // 5. Ringkasan kalender bulanan (untuk mode expand grid)
+  const dObj = new Date(`${selectedDate}T00:00:00Z`);
+  const year = dObj.getUTCFullYear();
+  const monthIdx = dObj.getUTCMonth();
+  const firstDayOfMonth = `${year}-${String(monthIdx + 1).padStart(2, '0')}-01`;
+  const lastDayDate = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
+  const lastDayOfMonth = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(lastDayDate).padStart(2, '0')}`;
+  const monthDays = eachDate(firstDayOfMonth, lastDayOfMonth);
+
+  const monthOccs = expandOccurrences(allEvents, allExceptions, firstDayOfMonth, lastDayOfMonth, {
+    includeCancelled: false,
+  });
+  const monthDots: Record<string, number> = {};
+  for (const day of monthDays) {
+    monthDots[day] = 0;
+  }
+  for (const occ of monthOccs) {
+    if (monthDots[occ.date] !== undefined) {
+      monthDots[occ.date] = (monthDots[occ.date] ?? 0) + 1;
+    }
+  }
+
   return {
     selectedDate,
     monthTitle: formatMonthYear(selectedDate),
@@ -468,5 +495,7 @@ export function buildCalendarViewData(params: {
     conflicts,
     conflictSummary: summary,
     kindCounts,
+    monthDays,
+    monthDots,
   };
 }

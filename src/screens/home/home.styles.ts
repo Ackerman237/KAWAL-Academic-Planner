@@ -375,6 +375,7 @@ export const styles = StyleSheet.create({
 
   // Header Dinamis (Hero at Top -> Compact Sticky on Scroll)
   headerBase: {
+    minHeight: 64,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -384,7 +385,7 @@ export const styles = StyleSheet.create({
   },
   headerTop: {
     paddingTop: 12,
-    paddingBottom: 14,
+    paddingBottom: 12,
     borderBottomWidth: 0,
   },
   headerScrolled: {
@@ -404,9 +405,9 @@ export const styles = StyleSheet.create({
   },
   headerDateTop: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: '800',
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '700',
     color: THEME.colors.ink,
     letterSpacing: -0.5,
   },
@@ -420,12 +421,12 @@ export const styles = StyleSheet.create({
   headerActionButtons: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     flexShrink: 0,
   },
   compactIconButton: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: THEME.shapes.radius.card,
     backgroundColor: THEME.colors.surface,
     borderWidth: THEME.shapes.border.width,
@@ -882,5 +883,28 @@ export const styles = StyleSheet.create({
     color: THEME.colors.ink,
     opacity: 0.7,
     textAlign: 'center',
+  },
+  emptyCtaButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: THEME.colors.primary,
+    borderWidth: THEME.shapes.border.width,
+    borderColor: THEME.colors.ink,
+    borderRadius: THEME.shapes.radius.card,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    marginTop: 8,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  emptyCtaButtonText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '700',
+    color: THEME.colors.ink,
   },
 });

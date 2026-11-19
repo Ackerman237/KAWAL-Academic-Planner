@@ -337,91 +337,92 @@ export default function TasksScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      {/* 1. Header (Fixed Height 64px, Posisi Terkunci) */}
+      <View style={styles.header}>
+        <View style={styles.headerLeft}>
+          <Text style={styles.headerTitle}>Daftar Tugas</Text>
+          <View style={styles.activeCountBadge}>
+            <Text style={styles.activeCountText}>
+              {viewData.totalActiveCount} Aktif
+            </Text>
+          </View>
+        </View>
+        <View style={styles.headerActions}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.iconButton,
+              isFilterActive && { backgroundColor: THEME.colors.primary },
+              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Filter tugas"
+            onPress={() => setIsFilterModalOpen(true)}
+          >
+            <SlidersHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.iconButton,
+              isSearchOpen && { backgroundColor: THEME.colors.primary },
+              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Cari tugas"
+            onPress={() => {
+              setIsSearchOpen((prev) => !prev);
+              if (isSearchOpen) setSearchQuery('');
+            }}
+          >
+            <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.iconButton,
+              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Pengaturan Notifikasi & Alarm"
+            onPress={() => setIsNotifModalOpen(true)}
+          >
+            <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.iconButton,
+              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Buka Pengaturan"
+            onPress={() => router.push('/settings')}
+          >
+            <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          </Pressable>
+        </View>
+      </View>
+
+      {isSearchOpen && (
+        <View style={styles.searchBarContainer}>
+          <Input
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Cari tugas atau mata kuliah..."
+            leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
+            onClear={() => setSearchQuery('')}
+            autoFocus
+            accessibilityLabel="Kotak pencarian tugas"
+          />
+        </View>
+      )}
+
       <ScrollView
         ref={scrollViewRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. Header */}
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <Text style={styles.headerTitle}>Daftar Tugas</Text>
-            <View style={styles.activeCountBadge}>
-              <Text style={styles.activeCountText}>
-                {viewData.totalActiveCount} Aktif
-              </Text>
-            </View>
-          </View>
-          <View style={styles.headerActions}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.iconButton,
-                isFilterActive && { backgroundColor: THEME.colors.primary },
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Filter tugas"
-              onPress={() => setIsFilterModalOpen(true)}
-            >
-              <SlidersHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.iconButton,
-                isSearchOpen && { backgroundColor: THEME.colors.primary },
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Cari tugas"
-              onPress={() => {
-                setIsSearchOpen((prev) => !prev);
-                if (isSearchOpen) setSearchQuery('');
-              }}
-            >
-              <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.iconButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Pengaturan Notifikasi & Alarm"
-              onPress={() => setIsNotifModalOpen(true)}
-            >
-              <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.iconButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Buka Pengaturan"
-              onPress={() => router.push('/settings')}
-            >
-              <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-        </View>
-
-        {isSearchOpen && (
-          <View style={styles.searchBarContainer}>
-            <Input
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder="Cari tugas atau mata kuliah..."
-              leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
-              onClear={() => setSearchQuery('')}
-              autoFocus
-              accessibilityLabel="Kotak pencarian tugas"
-            />
-          </View>
-        )}
 
         {/* 2. Segmented Control Tabs */}
         <View style={styles.tabsContainer} accessibilityRole="tablist">

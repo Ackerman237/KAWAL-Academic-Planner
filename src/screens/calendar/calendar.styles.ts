@@ -12,6 +12,9 @@ export const styles = StyleSheet.create({
 
   // 1. App Header
   header: {
+    height: 64,
+    paddingTop: 12,
+    paddingBottom: 12,
     paddingHorizontal: THEME.spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
@@ -19,6 +22,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.paper,
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
+    zIndex: 10,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -523,25 +527,97 @@ export const styles = StyleSheet.create({
     color: THEME.colors.surface,
   },
 
-  // Ishoma Banner
+  // Ishoma / Break Banner
   ishomaBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 6,
+    paddingVertical: 8,
     paddingHorizontal: 12,
     backgroundColor: THEME.colors.lineSand,
     borderRadius: 8,
-    borderWidth: 1,
-    borderColor: THEME.overlay.ink(0.3),
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
     marginVertical: 6,
   },
   ishomaText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
     fontWeight: '700',
-    color: THEME.colors.muted,
+    color: THEME.colors.ink,
     letterSpacing: 0.5,
+  },
+
+  // Expandable Month Grid
+  monthExpandedCard: {
+    marginHorizontal: THEME.spacing.lg,
+    backgroundColor: THEME.colors.surface,
+    borderWidth: THEME.shapes.border.width,
+    borderColor: THEME.colors.ink,
+    borderRadius: THEME.shapes.radius.card,
+    padding: 12,
+    marginBottom: 12,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+  },
+  monthWeekdayRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  monthWeekdayHeader: {
+    width: '14.28%',
+    textAlign: 'center',
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 11,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+    opacity: 0.7,
+  },
+  monthDaysGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  monthCell: {
+    width: '14.28%',
+    aspectRatio: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: THEME.shapes.radius.micro,
+    marginVertical: 2,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  monthCellSelected: {
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.ink,
+    borderWidth: 1.5,
+  },
+  monthCellToday: {
+    borderWidth: 1.5,
+    borderColor: THEME.colors.ink,
+  },
+  monthCellText: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 12,
+    fontWeight: '600',
+    color: THEME.colors.ink,
+  },
+  monthCellTextSelected: {
+    fontWeight: '800',
+  },
+  monthCellTextSunday: {
+    color: THEME.colors.coral,
+  },
+  monthCellDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: THEME.colors.ink,
+    marginTop: 2,
   },
 
   // Event Cards
