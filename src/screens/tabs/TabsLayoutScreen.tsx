@@ -22,6 +22,9 @@ import {
   User,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
+import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
+import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { styles } from './tabs.styles.ts';
 
 /**
@@ -77,6 +80,7 @@ export default function TabsLayoutScreen() {
   const isAddScreen = pathname === '/add' || pathname.startsWith('/add');
 
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
   const isMenuOpenRef = useRef<boolean>(false);
 
   // SATU Animated.Value TUNGGAL yang menggerakkan tombol dan card secara serempak di NATIVE DRIVER (60 FPS)
@@ -116,6 +120,14 @@ export default function TabsLayoutScreen() {
 
   const handleSelectAction = (action: 'task' | 'schedule' | 'exam' | 'personal') => {
     closeMenu();
+    if (action === 'schedule') {
+      const activeSem = getSemestersFromDb().find((s) => s.isActive);
+      const courses = getCoursesFromDb(activeSem?.id);
+      if (courses.length === 0) {
+        setNoCourseModalVisible(true);
+        return;
+      }
+    }
     router.push({ pathname: '/(tabs)/add', params: { type: action } });
   };
 
@@ -376,6 +388,21 @@ export default function TabsLayoutScreen() {
           />
         </View>
       )}
+
+      {/* Modal Peringatan: Tambah Jadwal Membutuhkan Mata Kuliah */}
+      <KawalConfirmModal
+        visible={noCourseModalVisible}
+        title="Mata Kuliah Diperlukan"
+        message="Jadwal kuliah mingguan membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mengatur jadwal."
+        variant="warning"
+        confirmLabel="+ Tambah Mata Kuliah"
+        cancelLabel="Nanti Saja"
+        onConfirm={() => {
+          setNoCourseModalVisible(false);
+          router.push('/(tabs)/courses');
+        }}
+        onCancel={() => setNoCourseModalVisible(false)}
+      />
     </View>
   );
 }

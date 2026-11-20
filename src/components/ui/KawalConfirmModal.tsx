@@ -6,35 +6,98 @@ import {
   Pressable,
   StyleSheet,
 } from 'react-native';
-import { AlertTriangle } from 'lucide-react-native';
+import { AlertTriangle, Info, Check, Trash2 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export interface KawalConfirmModalProps {
   visible: boolean;
   title: string;
   message: string;
-  /** Tombol aman (tetap di halaman), warna primer. */
+  /** Tipe visual & semantik: 'warning' (default kuning), 'danger' (merah), 'info' (biru), 'success' (hijau mint) */
+  variant?: 'warning' | 'danger' | 'info' | 'success';
+  /** Tombol sekunder (misal 'Lanjut mengisi', 'Tutup', 'Batal'). Jika dihilangkan/undefined, modal berfungsi sebagai single-button alert. */
   cancelLabel?: string;
-  /** Tombol aksi destruktif (keluar / buang data). */
+  /** Tombol primer / aksi (misal 'Hapus', 'Batalkan', 'Mengerti', '+ Tambah Mata Kuliah'). */
   confirmLabel?: string;
+  /** Handler saat tombol sekunder atau backdrop ditekan. */
   onCancel: () => void;
-  onConfirm: () => void;
+  /** Handler saat tombol primer ditekan. Jika kosong pada single-button alert, akan memanggil onCancel. */
+  onConfirm?: () => void;
+  /** Ikon kustom opsional untuk menggantikan ikon default varian. */
+  icon?: React.ReactNode;
 }
 
 /**
- * Dialog konfirmasi Neo-Brutalist murni React Native.
- * Pengganti Alert.alert untuk path yang rawan "not attached to an Activity"
- * (dipanggil dari usePreventRemove / BackHandler saat transisi navigasi).
+ * Dialog konfirmasi dan notifikasi Neo-Brutalist universal KAWAL.
+ * Menghilangkan native Alert.alert dan mencegah transisi navigasi bermasalah di Android.
  */
 export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
   visible,
   title,
   message,
-  cancelLabel = 'Lanjut mengisi',
-  confirmLabel = 'Batalkan',
+  variant = 'warning',
+  cancelLabel,
+  confirmLabel,
   onCancel,
   onConfirm,
+  icon,
 }) => {
+  const isSingleButton = cancelLabel === undefined;
+  const resolvedConfirmLabel = confirmLabel ?? (isSingleButton ? 'Mengerti' : 'Lanjutkan');
+
+  const renderIcon = () => {
+    if (icon) return icon;
+    switch (variant) {
+      case 'danger':
+        return <AlertTriangle size={16} color={THEME.colors.surface} strokeWidth={2.5} />;
+      case 'info':
+        return <Info size={16} color={THEME.colors.ink} strokeWidth={2.5} />;
+      case 'success':
+        return <Check size={16} color={THEME.colors.ink} strokeWidth={3} />;
+      case 'warning':
+      default:
+        return <AlertTriangle size={16} color={THEME.colors.ink} strokeWidth={2.5} />;
+    }
+  };
+
+  const getBadgeStyle = () => {
+    switch (variant) {
+      case 'danger':
+        return styles.badgeDanger;
+      case 'info':
+        return styles.badgeInfo;
+      case 'success':
+        return styles.badgeSuccess;
+      case 'warning':
+      default:
+        return styles.badgeWarning;
+    }
+  };
+
+  const getConfirmButtonStyle = () => {
+    switch (variant) {
+      case 'danger':
+        return styles.buttonDanger;
+      case 'info':
+      case 'success':
+      case 'warning':
+      default:
+        return styles.buttonPrimary;
+    }
+  };
+
+  const getConfirmTextStyle = () => {
+    switch (variant) {
+      case 'danger':
+        return styles.buttonDangerText;
+      case 'info':
+      case 'success':
+      case 'warning':
+      default:
+        return styles.buttonPrimaryText;
+    }
+  };
+
   return (
     <Modal
       visible={visible}
@@ -46,37 +109,49 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
       <View style={styles.overlay}>
         <View style={styles.card}>
           <View style={styles.headerRow}>
-            <View style={styles.alertIconBadge}>
-              <AlertTriangle size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+            <View style={[styles.alertIconBadge, getBadgeStyle()]}>
+              {renderIcon()}
             </View>
             <Text style={styles.title}>{title}</Text>
           </View>
           <Text style={styles.message}>{message}</Text>
 
           <View style={styles.buttonRow}>
+            {!isSingleButton && (
+              <Pressable
+                style={({ pressed }) => [
+                  styles.button,
+                  styles.buttonCancel,
+                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                ]}
+                onPress={onCancel}
+                accessibilityRole="button"
+                accessibilityLabel={cancelLabel}
+              >
+                <Text style={styles.buttonCancelText}>{cancelLabel}</Text>
+              </Pressable>
+            )}
+
             <Pressable
               style={({ pressed }) => [
                 styles.button,
-                styles.buttonCancel,
+                isSingleButton ? styles.buttonFullWidth : null,
+                getConfirmButtonStyle(),
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
-              onPress={onCancel}
+              onPress={() => {
+                if (onConfirm) {
+                  onConfirm();
+                } else {
+                  onCancel();
+                }
+              }}
               accessibilityRole="button"
-              accessibilityLabel={cancelLabel}
+              accessibilityLabel={resolvedConfirmLabel}
             >
-              <Text style={styles.buttonCancelText}>{cancelLabel}</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.button,
-                styles.buttonConfirm,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={onConfirm}
-              accessibilityRole="button"
-              accessibilityLabel={confirmLabel}
-            >
-              <Text style={styles.buttonConfirmText}>{confirmLabel}</Text>
+              <Text style={[styles.buttonBaseText, getConfirmTextStyle()]}>
+                {resolvedConfirmLabel}
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -117,11 +192,22 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 6,
-    backgroundColor: THEME.colors.primary,
     borderWidth: 1.5,
     borderColor: THEME.colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  badgeWarning: {
+    backgroundColor: THEME.colors.primary,
+  },
+  badgeDanger: {
+    backgroundColor: THEME.colors.coral,
+  },
+  badgeInfo: {
+    backgroundColor: THEME.colors.periwinkle,
+  },
+  badgeSuccess: {
+    backgroundColor: THEME.colors.mint,
   },
   title: {
     flex: 1,
@@ -134,6 +220,7 @@ const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 13,
     color: THEME.colors.mutedStrong,
+    lineHeight: 18,
   },
   buttonRow: {
     flexDirection: 'row',
@@ -153,12 +240,24 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    paddingHorizontal: 8,
+  },
+  buttonFullWidth: {
+    width: '100%',
   },
   buttonCancel: {
+    backgroundColor: THEME.colors.surface,
+  },
+  buttonPrimary: {
     backgroundColor: THEME.colors.primary,
   },
-  buttonConfirm: {
-    backgroundColor: THEME.colors.surface,
+  buttonDanger: {
+    backgroundColor: THEME.colors.coral,
+  },
+  buttonBaseText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '700',
   },
   buttonCancelText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -166,10 +265,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: THEME.colors.ink,
   },
-  buttonConfirmText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '700',
+  buttonPrimaryText: {
     color: THEME.colors.ink,
+  },
+  buttonDangerText: {
+    color: THEME.colors.surface,
   },
 });

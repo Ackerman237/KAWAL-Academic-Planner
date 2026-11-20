@@ -35,6 +35,7 @@ import { Card } from '../../components/ui/Card.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { localTodayStr, isoWeekday, formatDateIndoShort } from '../../domain/time.ts';
 import type { EventKind, Task } from '../../domain/types.ts';
 import {
@@ -80,6 +81,7 @@ export default function CalendarScreen() {
   const [filterKind, setFilterKind] = useState<FilterKey>('ALL');
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+  const [isNoSearchModalOpen, setIsNoSearchModalOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
   const [isBreakConfigModalOpen, setIsBreakConfigModalOpen] = useState<boolean>(false);
@@ -367,17 +369,26 @@ export default function CalendarScreen() {
             style={({ pressed }) => [
               styles.compactIconButton,
               isSearchOpen && { backgroundColor: THEME.colors.primary },
+              allSemesterEvents.length === 0 && styles.compactIconButtonDisabled,
               pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             onPress={() => {
+              if (allSemesterEvents.length === 0) {
+                setIsNoSearchModalOpen(true);
+                return;
+              }
               setIsSearchOpen((prev) => !prev);
               if (isSearchOpen) setSearchQuery('');
             }}
             accessibilityRole="button"
             accessibilityLabel="Cari agenda atau jadwal"
           >
-            <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Search
+              size={18}
+              color={allSemesterEvents.length === 0 ? THEME.colors.muted : THEME.colors.ink}
+              strokeWidth={2.5}
+            />
           </Pressable>
           <Pressable
             style={({ pressed }) => [
@@ -1183,6 +1194,15 @@ export default function CalendarScreen() {
           setBreakSettingsState(getBreakSettings());
           setRefreshKey((k) => k + 1);
         }}
+      />
+      {/* Modal Peringatan: Pencarian Tidak Tersedia */}
+      <KawalConfirmModal
+        visible={isNoSearchModalOpen}
+        title="Pencarian Tidak Tersedia"
+        message="Belum ada jadwal kuliah atau kegiatan pada semester ini untuk dicari."
+        variant="info"
+        confirmLabel="Mengerti"
+        onCancel={() => setIsNoSearchModalOpen(false)}
       />
     </SafeAreaView>
   );
