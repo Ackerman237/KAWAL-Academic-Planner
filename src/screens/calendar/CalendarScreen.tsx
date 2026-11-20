@@ -703,13 +703,21 @@ export default function CalendarScreen() {
               Semester {activeSemester?.name ?? 'aktif'} belum memiliki jadwal kuliah, tugas, atau kegiatan pribadi.
             </Text>
             <Pressable
-              onPress={() => router.push('/(tabs)/add')}
+              onPress={() => {
+                if (courses.length === 0) {
+                  router.push('/(tabs)/courses');
+                  return;
+                }
+                router.push('/(tabs)/add');
+              }}
               style={styles.zeroDataCtaBtn}
               accessibilityRole="button"
-              accessibilityLabel="Tambah Agenda Baru"
+              accessibilityLabel={courses.length === 0 ? 'Tambah Mata Kuliah' : 'Tambah Agenda Baru'}
             >
               <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-              <Text style={styles.zeroDataCtaText}>Tambah Agenda Baru</Text>
+              <Text style={styles.zeroDataCtaText}>
+                {courses.length === 0 ? 'Tambah Mata Kuliah' : 'Tambah Agenda Baru'}
+              </Text>
             </Pressable>
           </View>
         ) : (

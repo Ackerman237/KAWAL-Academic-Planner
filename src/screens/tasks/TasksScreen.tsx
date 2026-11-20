@@ -89,6 +89,7 @@ export default function TasksScreen() {
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [isNoFilterModalOpen, setIsNoFilterModalOpen] = useState(false);
+  const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [filterOptions, setFilterOptions] = useState<TaskFilterOptions>({
     courseId: null,
@@ -604,19 +605,29 @@ export default function TasksScreen() {
                   {isFilterActive
                     ? 'Tidak ada tugas sesuai filter'
                     : tasks.length === 0
-                    ? 'Belum Ada Tugas'
+                    ? allCourses.length === 0
+                      ? 'Belum Ada Mata Kuliah'
+                      : 'Belum Ada Tugas'
                     : 'Semua tugas tuntas!'}
                 </Text>
                 <Text style={styles.emptySubtitle}>
                   {isFilterActive
                     ? 'Coba ubah kriteria filter untuk melihat tugas lainnya.'
                     : tasks.length === 0
-                    ? 'Semester ini belum memiliki tugas. Ketuk tombol di bawah untuk menambah tugas baru.'
+                    ? allCourses.length === 0
+                      ? 'Tambahkan mata kuliah terlebih dahulu sebelum kamu bisa mulai mencatat tugas di semester ini.'
+                      : 'Semester ini belum memiliki tugas. Ketuk tombol di bawah untuk menambah tugas baru.'
                     : 'Tidak ada tugas yang tertunda saat ini. Santai sejenak!'}
                 </Text>
                 {tasks.length === 0 && !isFilterActive && (
                   <Pressable
-                    onPress={() => router.push('/(tabs)/add')}
+                    onPress={() => {
+                      if (allCourses.length === 0) {
+                        router.push('/(tabs)/courses');
+                        return;
+                      }
+                      router.push('/(tabs)/add?type=task');
+                    }}
                     style={{
                       flexDirection: 'row',
                       alignItems: 'center',
@@ -631,7 +642,7 @@ export default function TasksScreen() {
                       alignSelf: 'center',
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel="Tambah Tugas Baru"
+                    accessibilityLabel={allCourses.length === 0 ? 'Tambah Mata Kuliah' : 'Tambah Tugas Baru'}
                   >
                     <Plus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
                     <Text
@@ -642,7 +653,7 @@ export default function TasksScreen() {
                         color: THEME.colors.ink,
                       }}
                     >
-                      Tambah Tugas
+                      {allCourses.length === 0 ? 'Tambah Mata Kuliah' : 'Tambah Tugas'}
                     </Text>
                   </Pressable>
                 )}
@@ -729,13 +740,32 @@ export default function TasksScreen() {
         title="Tidak Ada Tugas"
         message="Belum ada tugas di semester ini untuk difilter atau diurutkan. Silakan tambahkan tugas terlebih dahulu."
         variant="info"
-        confirmLabel="+ Tambah Tugas"
+        confirmLabel={allCourses.length === 0 ? '+ Tambah Mata Kuliah' : '+ Tambah Tugas'}
         cancelLabel="Tutup"
         onConfirm={() => {
           setIsNoFilterModalOpen(false);
+          if (allCourses.length === 0) {
+            router.push('/(tabs)/courses');
+            return;
+          }
           router.push('/(tabs)/add?type=task');
         }}
         onCancel={() => setIsNoFilterModalOpen(false)}
+      />
+
+      {/* Modal Peringatan: Tidak Ada Mata Kuliah untuk Tambah Tugas */}
+      <KawalConfirmModal
+        visible={isNoCourseModalOpen}
+        title="Mata Kuliah Diperlukan"
+        message="Kamu belum memiliki mata kuliah di semester ini. Tambahkan mata kuliah terlebih dahulu sebelum mencatat tugas!"
+        variant="warning"
+        confirmLabel="+ Tambah Mata Kuliah"
+        cancelLabel="Nanti Saja"
+        onConfirm={() => {
+          setIsNoCourseModalOpen(false);
+          router.push('/(tabs)/courses');
+        }}
+        onCancel={() => setIsNoCourseModalOpen(false)}
       />
     </SafeAreaView>
   );
