@@ -34,6 +34,7 @@ import { setConflictResolver } from '../conflictGate.ts';
 import ConflictWarningModal, { type ConflictModalData } from '../../modals/ConflictWarningModal.tsx';
 import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDropdownModal.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
+import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { styles } from '../add.styles.ts';
 
 interface ScheduleFormViewProps {
@@ -70,6 +71,7 @@ export function ScheduleFormView({
 
   // Picker Modals
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
+  const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
   const [isStartTimePickerOpen, setIsStartTimePickerOpen] = useState(false);
   const [isEndTimePickerOpen, setIsEndTimePickerOpen] = useState(false);
 
@@ -119,6 +121,11 @@ export function ScheduleFormView({
   };
 
   const handleSaveSchedule = () => {
+    if (!activeCourse) {
+      setIsNoCourseModalOpen(true);
+      return;
+    }
+
     const sMin = parseTimeToMinutes(scheduleStartTime);
     const eMin = parseTimeToMinutes(scheduleEndTime);
 
@@ -237,7 +244,10 @@ export function ScheduleFormView({
           <Pressable
             style={styles.courseSelector}
             onPress={() => {
-              if (availableCourses.length === 0) return;
+              if (availableCourses.length === 0) {
+                setIsNoCourseModalOpen(true);
+                return;
+              }
               setIsCourseModalOpen(true);
             }}
           >
@@ -456,6 +466,21 @@ export function ScheduleFormView({
         value={parseTimeToMinutes(scheduleEndTime)}
         onChange={(min) => setScheduleEndTime(formatMinutesToTime(min))}
         onClose={() => setIsEndTimePickerOpen(false)}
+      />
+
+      {/* Modal Peringatan: Tidak Ada Mata Kuliah */}
+      <KawalConfirmModal
+        visible={isNoCourseModalOpen}
+        title="Mata Kuliah Diperlukan"
+        message="Semester ini belum memiliki mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mengatur jadwal kuliah mingguan."
+        variant="warning"
+        confirmLabel="+ Buat Mata Kuliah"
+        cancelLabel="Kembali"
+        onConfirm={() => {
+          setIsNoCourseModalOpen(false);
+          router.push('/(tabs)/courses');
+        }}
+        onCancel={() => setIsNoCourseModalOpen(false)}
       />
     </SafeAreaView>
   );
