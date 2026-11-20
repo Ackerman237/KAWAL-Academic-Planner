@@ -326,6 +326,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 4,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   header: {
     flexDirection: 'row',
@@ -381,6 +382,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   semesterRowLeft: {
     flexDirection: 'row',
@@ -456,6 +458,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 1,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   makeActiveBtnText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -482,6 +485,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 1,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   activeToggleRow: {
     flexDirection: 'row',

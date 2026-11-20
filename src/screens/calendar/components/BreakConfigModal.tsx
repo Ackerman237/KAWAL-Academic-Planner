@@ -177,6 +177,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 4,
+    boxShadow: THEME.shadows.button.boxShadow,
   },
   header: {
     flexDirection: 'row',
@@ -323,6 +324,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 1,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   saveBtnText: {
     fontFamily: THEME.typography.fonts.headline,
