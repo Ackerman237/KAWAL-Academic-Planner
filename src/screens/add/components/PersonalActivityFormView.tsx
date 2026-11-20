@@ -30,6 +30,7 @@ import {
   localDateStr,
 } from '../../../domain/time.ts';
 import { insertEventToDb } from '../../../data/repositories/calendarRepo.ts';
+import { getActiveSemesterIdFromDb } from '../../../data/repositories/semestersRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { isPersonalFormDirty } from '../../../domain/validation.ts';
@@ -69,6 +70,7 @@ export function PersonalActivityFormView({
   const [notes, setNotes] = useState('');
   const [reminderTiming, setReminderTiming] = useState<'none' | '30menit' | '1jam'>('none');
   const [isSaved, setIsSaved] = useState(false);
+  const [titleEmptyAlertVisible, setTitleEmptyAlertVisible] = useState(false);
 
   // Modals
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
@@ -162,13 +164,13 @@ export function PersonalActivityFormView({
 
   const handleSave = () => {
     if (!title.trim()) {
-      Alert.alert('Nama Aktivitas Kosong', 'Harap masukkan nama aktivitas terlebih dahulu.');
+      setTitleEmptyAlertVisible(true);
       return;
     }
 
     const newEvent: Event = {
       id: `act-${Date.now()}`,
-      semesterId: 'sem-5',
+      semesterId: getActiveSemesterIdFromDb(),
       kind: 'PERSONAL',
       category,
       title: title.trim(),
@@ -203,12 +205,7 @@ export function PersonalActivityFormView({
     }
 
     setIsSaved(true);
-
-    Alert.alert(
-      'Sukses',
-      `Aktivitas "${newEvent.title}" berhasil ditambahkan ke kalender!`,
-      [{ text: 'OK', onPress: onSaved }]
-    );
+    onSaved();
   };
 
   return (
@@ -467,6 +464,16 @@ export function PersonalActivityFormView({
         cancelLabel="Lanjut mengisi"
         onConfirm={confirmExit}
         onCancel={() => setConfirmExitVisible(false)}
+      />
+
+      {/* Title Empty Warning Modal */}
+      <KawalConfirmModal
+        visible={titleEmptyAlertVisible}
+        title="Nama Aktivitas Kosong"
+        message="Harap masukkan nama aktivitas terlebih dahulu sebelum menyimpan."
+        variant="warning"
+        confirmLabel="Mengerti"
+        onCancel={() => setTitleEmptyAlertVisible(false)}
       />
     </SafeAreaView>
   );

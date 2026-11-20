@@ -75,6 +75,11 @@ export const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 2,
   },
+  iconButtonDisabled: {
+    opacity: 0.45,
+    shadowOpacity: 0,
+    elevation: 0,
+  },
   searchBarContainer: {
     paddingHorizontal: THEME.spacing.lg,
     marginBottom: 12,
@@ -93,17 +98,18 @@ export const styles = StyleSheet.create({
   },
   tabButton: {
     flex: 1,
-    paddingVertical: 8,
+    paddingVertical: 7,
+    paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 6,
   },
   tabButtonActive: {
     backgroundColor: THEME.colors.primary,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: THEME.colors.ink,
     shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 2, height: 2 },
+    shadowOffset: { width: 1.5, height: 1.5 },
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
@@ -114,9 +120,10 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
     color: THEME.colors.ink,
     opacity: 0.8,
+    textAlign: 'center',
   },
   tabTextActive: {
-    fontWeight: '700',
+    fontWeight: '800',
     opacity: 1,
   },
 

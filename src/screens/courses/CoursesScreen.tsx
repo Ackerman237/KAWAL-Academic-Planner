@@ -29,6 +29,7 @@ import {
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import {
   buildCoursesViewData,
   getCoursesFromDb,
@@ -124,6 +125,11 @@ export default function CoursesScreen() {
   // Modal Tambah MK State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
+  // Modal Peringatan & Konfirmasi Neo-Brutalist
+  const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
+  const [isNoSearchModalOpen, setIsNoSearchModalOpen] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+
   // Mode Seleksi Hapus Batch
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
@@ -161,27 +167,18 @@ export default function CoursesScreen() {
 
   const handleDeleteSelectedCourses = () => {
     if (selectedCourseIds.length === 0) return;
-    const count = selectedCourseIds.length;
-    Alert.alert(
-      'Hapus Mata Kuliah',
-      `Apakah Anda yakin ingin menghapus ${count} mata kuliah terpilih? Semua tugas terkait akan dipindahkan ke arsip.`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Hapus',
-          style: 'destructive',
-          onPress: () => {
-            try {
-              selectedCourseIds.forEach((id) => deleteCourseInDb(id));
-              exitSelectionMode();
-              setRefreshKey((k) => k + 1);
-            } catch (err: any) {
-              Alert.alert('Gagal Menghapus', err?.message || 'Terjadi kesalahan saat menghapus.');
-            }
-          },
-        },
-      ]
-    );
+    setIsDeleteConfirmOpen(true);
+  };
+
+  const executeDeleteCourses = () => {
+    try {
+      selectedCourseIds.forEach((id) => deleteCourseInDb(id));
+      exitSelectionMode();
+      setIsDeleteConfirmOpen(false);
+      setRefreshKey((k) => k + 1);
+    } catch {
+      setIsDeleteConfirmOpen(false);
+    }
   };
 
   // Back button handling untuk selection mode Android
@@ -390,30 +387,50 @@ export default function CoursesScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.iconButton,
+                viewData.courses.length === 0 && styles.iconButtonDisabled,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
-              onPress={() => enterSelectionMode()}
+              onPress={() => {
+                if (viewData.courses.length === 0) {
+                  setIsNoCourseModalOpen(true);
+                  return;
+                }
+                enterSelectionMode();
+              }}
               accessibilityRole="button"
               accessibilityLabel="Kelola atau Hapus Mata Kuliah"
             >
-              <Trash2 size={18} color={THEME.colors.ink} strokeWidth={2.2} />
+              <Trash2
+                size={18}
+                color={viewData.courses.length === 0 ? THEME.colors.muted : THEME.colors.ink}
+                strokeWidth={2.2}
+              />
             </Pressable>
             <Pressable
               style={({ pressed }) => [
                 styles.iconButton,
                 isSearchOpen && { backgroundColor: THEME.colors.primary },
+                viewData.courses.length === 0 && styles.iconButtonDisabled,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Cari Mata Kuliah"
               onPress={() => {
+                if (viewData.courses.length === 0) {
+                  setIsNoSearchModalOpen(true);
+                  return;
+                }
                 setIsSearchOpen((prev) => !prev);
                 if (isSearchOpen) setSearchQuery('');
               }}
             >
-              <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+              <Search
+                size={18}
+                color={viewData.courses.length === 0 ? THEME.colors.muted : THEME.colors.ink}
+                strokeWidth={2.5}
+              />
             </Pressable>
             <Pressable
               style={({ pressed }) => [
@@ -582,6 +599,43 @@ export default function CoursesScreen() {
           setRefreshKey((k) => k + 1);
         }}
         onClose={() => setIsSemesterModalOpen(false)}
+      />
+
+      {/* Modal Peringatan: Tidak Ada Mata Kuliah untuk Dihapus */}
+      <KawalConfirmModal
+        visible={isNoCourseModalOpen}
+        title="Tidak Ada Mata Kuliah"
+        message="Semester ini belum memiliki mata kuliah yang dapat dihapus. Silakan tambahkan mata kuliah terlebih dahulu."
+        variant="warning"
+        confirmLabel="+ Tambah Mata Kuliah"
+        cancelLabel="Tutup"
+        onConfirm={() => {
+          setIsNoCourseModalOpen(false);
+          setIsAddModalOpen(true);
+        }}
+        onCancel={() => setIsNoCourseModalOpen(false)}
+      />
+
+      {/* Modal Peringatan: Pencarian Tidak Tersedia */}
+      <KawalConfirmModal
+        visible={isNoSearchModalOpen}
+        title="Pencarian Tidak Tersedia"
+        message="Belum ada mata kuliah yang terdaftar di semester ini untuk dicari."
+        variant="info"
+        confirmLabel="Mengerti"
+        onCancel={() => setIsNoSearchModalOpen(false)}
+      />
+
+      {/* Modal Konfirmasi Hapus Mata Kuliah */}
+      <KawalConfirmModal
+        visible={isDeleteConfirmOpen}
+        title="Hapus Mata Kuliah"
+        message={`Apakah Anda yakin ingin menghapus ${selectedCourseIds.length} mata kuliah terpilih? Semua tugas dan jadwal terkait akan dipindahkan ke arsip.`}
+        variant="danger"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onConfirm={executeDeleteCourses}
+        onCancel={() => setIsDeleteConfirmOpen(false)}
       />
     </SafeAreaView>
   );

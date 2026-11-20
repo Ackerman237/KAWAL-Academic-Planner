@@ -1,5 +1,6 @@
 import type { Course, Event, Task } from '../../domain/types.ts';
 import { formatMinutesToTime } from '../../domain/time.ts';
+import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
 import { getDb } from '../db/client.ts';
 import { MOCK_COURSES } from '../mockData.ts';
 
@@ -29,7 +30,7 @@ const WEEKDAY_NAMES: Record<number, string> = {
  * Mengambil daftar mata kuliah dari database SQLite (atau mock fallback).
  */
 export function getCoursesFromDb(semesterId?: string): Course[] {
-  const targetSemesterId = semesterId ?? 'sem-5';
+  const targetSemesterId = semesterId ?? getActiveSemesterIdFromDb();
   const db = getDb();
   if (!db) {
     return targetSemesterId ? MOCK_COURSES.filter((c) => c.semesterId === targetSemesterId) : MOCK_COURSES;

@@ -1,4 +1,4 @@
-﻿import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -20,11 +20,13 @@ import {
   formatMinutesToTime,
 } from '../../../data/repositories/calendarRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
+import { getActiveSemesterIdFromDb } from '../../../data/repositories/semestersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { formatDateIndoShort, localTodayStr } from '../../../domain/time.ts';
 import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDropdownModal.tsx';
 import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
+import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { styles } from '../add.styles.ts';
 
 interface ExamFormViewProps {
@@ -48,6 +50,7 @@ export function ExamFormView({
 
   // Picker Modals
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
+  const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isStartTimePickerOpen, setIsStartTimePickerOpen] = useState(false);
   const [isEndTimePickerOpen, setIsEndTimePickerOpen] = useState(false);
@@ -90,7 +93,7 @@ export function ExamFormView({
 
     const newEvent: Event = {
       id: `ev-exam-${Date.now()}`,
-      semesterId: activeCourse?.semesterId ?? 'sem-5',
+      semesterId: activeCourse?.semesterId ?? getActiveSemesterIdFromDb(),
       courseId: activeCourse?.id,
       kind: 'EXAM',
       title: examTitle.trim(),
@@ -168,7 +171,10 @@ export function ExamFormView({
           <Pressable
             style={styles.courseSelector}
             onPress={() => {
-              if (availableCourses.length === 0) return;
+              if (availableCourses.length === 0) {
+                setIsNoCourseModalOpen(true);
+                return;
+              }
               setIsCourseModalOpen(true);
             }}
           >
@@ -325,6 +331,16 @@ export function ExamFormView({
         value={parseTimeToMinutes(examEndTime)}
         onChange={(min) => setExamEndTime(formatMinutesToTime(min))}
         onClose={() => setIsEndTimePickerOpen(false)}
+      />
+
+      {/* Modal Peringatan: Belum Ada Mata Kuliah */}
+      <KawalConfirmModal
+        visible={isNoCourseModalOpen}
+        title="Belum Ada Mata Kuliah"
+        message="Semester ini belum memiliki mata kuliah terdaftar. Anda tetap dapat mencatat agenda ujian umum tanpa mengaitkan ke mata kuliah tertentu."
+        variant="info"
+        confirmLabel="Mengerti"
+        onCancel={() => setIsNoCourseModalOpen(false)}
       />
     </SafeAreaView>
   );

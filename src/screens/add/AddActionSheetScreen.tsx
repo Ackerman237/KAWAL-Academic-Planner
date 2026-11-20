@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
+import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { TaskFormView } from './components/TaskFormView.tsx';
 import { ScheduleFormView } from './components/ScheduleFormView.tsx';
 import { ExamFormView } from './components/ExamFormView.tsx';
@@ -9,7 +10,11 @@ import { PersonalActivityFormView } from './components/PersonalActivityFormView.
 export default function AddActionSheetScreen() {
   const router = useRouter();
   const { type } = useLocalSearchParams<{ type?: string }>();
-  const availableCourses = useMemo(() => getCoursesFromDb(), []);
+  const activeSemester = useMemo(() => {
+    const sems = getSemestersFromDb();
+    return sems.find((s) => s.isActive) ?? sems[0];
+  }, []);
+  const availableCourses = useMemo(() => getCoursesFromDb(activeSemester?.id), [activeSemester]);
 
   const handleBack = () => {
     if (router.canGoBack()) {
