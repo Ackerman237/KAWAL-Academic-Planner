@@ -63,6 +63,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   overdueWrapper: {
     marginBottom: THEME.spacing.xl,
@@ -84,6 +85,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   overdueLeft: {
     flexDirection: 'row',
@@ -173,6 +175,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 1,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   liveDot: {
     width: 6,
@@ -339,6 +342,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   searchResultItem: {
     flexDirection: 'row',
@@ -438,6 +442,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
 
   // Calendar Card Interactive & Expandable
@@ -592,6 +597,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 6,
+    boxShadow: THEME.shadows.button.boxShadow,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -728,6 +734,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   modalPrimaryBtnText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -759,6 +766,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   modalStepperBtnText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -783,6 +791,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   modalFeedbackText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -806,6 +815,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   sectionLink: {
     fontFamily: THEME.typography.fonts.headline,
@@ -845,6 +855,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   modalCountdownLeft: {
     flexDirection: 'row',
@@ -888,6 +899,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   emptyStateTitle: {
     fontFamily: THEME.typography.fonts.headline,
@@ -918,6 +930,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   emptyCtaButtonText: {
     fontFamily: THEME.typography.fonts.headline,

@@ -304,6 +304,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   semesterItemText: {
     fontFamily: THEME.typography.fonts.headline,

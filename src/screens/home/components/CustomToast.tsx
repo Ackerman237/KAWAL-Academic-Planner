@@ -112,6 +112,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 6,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   toastText: {
     fontFamily: THEME.typography.fonts.headline,

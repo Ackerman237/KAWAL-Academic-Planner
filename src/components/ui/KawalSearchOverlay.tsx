@@ -244,6 +244,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 4,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   resultsScroll: {
     maxHeight: 280,
