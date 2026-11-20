@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
 import { Tabs, useRouter, usePathname } from 'expo-router';
 import {
   View,
@@ -20,6 +20,7 @@ import {
   ChevronRight,
   X,
   User,
+  Lock,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
@@ -81,7 +82,18 @@ export default function TabsLayoutScreen() {
 
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
+  const [noCourseModalConfig, setNoCourseModalConfig] = useState({
+    title: 'Mata Kuliah Diperlukan',
+    message: 'Jadwal kuliah mingguan membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mengatur jadwal.',
+  });
   const isMenuOpenRef = useRef<boolean>(false);
+
+  // Periksa apakah semester aktif memiliki mata kuliah terdaftar
+  const hasCourses = useMemo(() => {
+    const activeSem = getSemestersFromDb().find((s) => s.isActive);
+    const courses = getCoursesFromDb(activeSem?.id);
+    return courses.length > 0;
+  }, [isMenuOpen]);
 
   // SATU Animated.Value TUNGGAL yang menggerakkan tombol dan card secara serempak di NATIVE DRIVER (60 FPS)
   const menuAnim = useRef(new Animated.Value(0)).current;
@@ -120,10 +132,26 @@ export default function TabsLayoutScreen() {
 
   const handleSelectAction = (action: 'task' | 'schedule' | 'exam' | 'personal') => {
     closeMenu();
-    if (action === 'schedule') {
+    if (action !== 'personal') {
       const activeSem = getSemestersFromDb().find((s) => s.isActive);
       const courses = getCoursesFromDb(activeSem?.id);
       if (courses.length === 0) {
+        if (action === 'task') {
+          setNoCourseModalConfig({
+            title: 'Mata Kuliah Diperlukan',
+            message: 'Tugas akademik membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mencatat tugas.',
+          });
+        } else if (action === 'exam') {
+          setNoCourseModalConfig({
+            title: 'Mata Kuliah Diperlukan',
+            message: 'Agenda ujian dan praktikum membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum membuat jadwal ujian.',
+          });
+        } else {
+          setNoCourseModalConfig({
+            title: 'Mata Kuliah Diperlukan',
+            message: 'Jadwal kuliah mingguan membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mengatur jadwal.',
+          });
+        }
         setNoCourseModalVisible(true);
         return;
       }
@@ -295,81 +323,176 @@ export default function TabsLayoutScreen() {
 
               {/* Action Rows */}
               <View style={styles.popoverRows}>
-                {/* 1. Tugas Baru */}
-                <Pressable
-                  style={[styles.popoverRowItem, styles.popoverRowItemPrimary]}
-                  onPress={() => handleSelectAction('task')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Tambah tugas baru"
-                >
-                  <View style={styles.popoverRowLeft}>
-                    <View style={styles.popoverIconBox}>
-                      <CheckSquare size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </View>
-                    <View>
-                      <Text style={styles.popoverRowTitle}>Tugas baru</Text>
-                      <Text style={styles.popoverRowSubtitle}>Tugas, laporan, kuis, atau PR</Text>
-                    </View>
-                  </View>
-                  <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
+                {!hasCourses ? (
+                  // Skenario Saat Belum Ada Mata Kuliah:
+                  // 1. Aktivitas pribadi dipindah ke paling atas & berstatus aktif/primary
+                  // 2. Tugas, Jadwal, & Ujian di-disable dengan badge 'Butuh Matkul' & info edukatif
+                  <>
+                    {/* 1. Aktivitas Pribadi (Prioritas Utama & Aktif) */}
+                    <Pressable
+                      style={[styles.popoverRowItem, styles.popoverRowItemPrimary]}
+                      onPress={() => handleSelectAction('personal')}
+                      accessibilityRole="button"
+                      accessibilityLabel="Tambah aktivitas pribadi"
+                    >
+                      <View style={styles.popoverRowLeft}>
+                        <View style={styles.popoverIconBox}>
+                          <User size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                        </View>
+                        <View>
+                          <Text style={styles.popoverRowTitle}>Aktivitas pribadi</Text>
+                          <Text style={styles.popoverRowSubtitle}>Belajar mandiri, rapat, atau organisasi</Text>
+                        </View>
+                      </View>
+                      <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                    </Pressable>
 
-                {/* 2. Jadwal Kuliah */}
-                <Pressable
-                  style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
-                  onPress={() => handleSelectAction('schedule')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Tambah jadwal kuliah"
-                >
-                  <View style={styles.popoverRowLeft}>
-                    <View style={styles.popoverIconBox}>
-                      <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
-                    </View>
-                    <View>
-                      <Text style={styles.popoverRowTitle}>Jadwal kuliah</Text>
-                      <Text style={styles.popoverRowSubtitle}>Jadwal mingguan berulang</Text>
-                    </View>
-                  </View>
-                  <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
+                    {/* 2. Tugas baru (Disabled) */}
+                    <Pressable
+                      style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
+                      onPress={() => handleSelectAction('task')}
+                      accessibilityRole="button"
+                      accessibilityLabel="Tugas baru butuh mata kuliah"
+                    >
+                      <View style={styles.popoverRowLeft}>
+                        <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
+                          <CheckSquare size={18} color={THEME.colors.muted} strokeWidth={2} />
+                        </View>
+                        <View>
+                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>Tugas baru</Text>
+                          <Text style={styles.popoverRowSubtitle}>Belum ada matkul · Buat matkul dulu</Text>
+                        </View>
+                      </View>
+                      <View style={styles.popoverLockBadge}>
+                        <Lock size={10} color={THEME.colors.ink} strokeWidth={2.5} />
+                        <Text style={styles.popoverLockBadgeText}>Butuh Matkul</Text>
+                      </View>
+                    </Pressable>
 
-                {/* 3. Ujian / Praktikum */}
-                <Pressable
-                  style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
-                  onPress={() => handleSelectAction('exam')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Tambah ujian atau praktikum"
-                >
-                  <View style={styles.popoverRowLeft}>
-                    <View style={styles.popoverIconBox}>
-                      <FlaskConical size={18} color={THEME.colors.ink} strokeWidth={2} />
-                    </View>
-                    <View>
-                      <Text style={styles.popoverRowTitle}>Ujian / Praktikum</Text>
-                      <Text style={styles.popoverRowSubtitle}>Agenda khusus satu kali</Text>
-                    </View>
-                  </View>
-                  <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
+                    {/* 3. Jadwal kuliah (Disabled) */}
+                    <Pressable
+                      style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
+                      onPress={() => handleSelectAction('schedule')}
+                      accessibilityRole="button"
+                      accessibilityLabel="Jadwal kuliah butuh mata kuliah"
+                    >
+                      <View style={styles.popoverRowLeft}>
+                        <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
+                          <CalendarIcon size={18} color={THEME.colors.muted} strokeWidth={2} />
+                        </View>
+                        <View>
+                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>Jadwal kuliah</Text>
+                          <Text style={styles.popoverRowSubtitle}>Belum ada matkul · Buat matkul dulu</Text>
+                        </View>
+                      </View>
+                      <View style={styles.popoverLockBadge}>
+                        <Lock size={10} color={THEME.colors.ink} strokeWidth={2.5} />
+                        <Text style={styles.popoverLockBadgeText}>Butuh Matkul</Text>
+                      </View>
+                    </Pressable>
 
-                {/* 4. Aktivitas Pribadi */}
-                <Pressable
-                  style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
-                  onPress={() => handleSelectAction('personal')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Tambah aktivitas pribadi"
-                >
-                  <View style={styles.popoverRowLeft}>
-                    <View style={styles.popoverIconBox}>
-                      <User size={18} color={THEME.colors.ink} strokeWidth={2} />
-                    </View>
-                    <View>
-                      <Text style={styles.popoverRowTitle}>Aktivitas pribadi</Text>
-                      <Text style={styles.popoverRowSubtitle}>Belajar mandiri, rapat, atau organisasi</Text>
-                    </View>
-                  </View>
-                  <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
+                    {/* 4. Ujian / Praktikum (Disabled) */}
+                    <Pressable
+                      style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
+                      onPress={() => handleSelectAction('exam')}
+                      accessibilityRole="button"
+                      accessibilityLabel="Ujian atau praktikum butuh mata kuliah"
+                    >
+                      <View style={styles.popoverRowLeft}>
+                        <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
+                          <FlaskConical size={18} color={THEME.colors.muted} strokeWidth={2} />
+                        </View>
+                        <View>
+                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>Ujian / Praktikum</Text>
+                          <Text style={styles.popoverRowSubtitle}>Belum ada matkul · Buat matkul dulu</Text>
+                        </View>
+                      </View>
+                      <View style={styles.popoverLockBadge}>
+                        <Lock size={10} color={THEME.colors.ink} strokeWidth={2.5} />
+                        <Text style={styles.popoverLockBadgeText}>Butuh Matkul</Text>
+                      </View>
+                    </Pressable>
+                  </>
+                ) : (
+                  // Skenario Normal: Seluruh opsi tersedia aktif
+                  <>
+                    {/* 1. Tugas Baru */}
+                    <Pressable
+                      style={[styles.popoverRowItem, styles.popoverRowItemPrimary]}
+                      onPress={() => handleSelectAction('task')}
+                      accessibilityRole="button"
+                      accessibilityLabel="Tambah tugas baru"
+                    >
+                      <View style={styles.popoverRowLeft}>
+                        <View style={styles.popoverIconBox}>
+                          <CheckSquare size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                        </View>
+                        <View>
+                          <Text style={styles.popoverRowTitle}>Tugas baru</Text>
+                          <Text style={styles.popoverRowSubtitle}>Tugas, laporan, kuis, atau PR</Text>
+                        </View>
+                      </View>
+                      <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                    </Pressable>
+
+                    {/* 2. Jadwal Kuliah */}
+                    <Pressable
+                      style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
+                      onPress={() => handleSelectAction('schedule')}
+                      accessibilityRole="button"
+                      accessibilityLabel="Tambah jadwal kuliah"
+                    >
+                      <View style={styles.popoverRowLeft}>
+                        <View style={styles.popoverIconBox}>
+                          <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
+                        </View>
+                        <View>
+                          <Text style={styles.popoverRowTitle}>Jadwal kuliah</Text>
+                          <Text style={styles.popoverRowSubtitle}>Jadwal mingguan berulang</Text>
+                        </View>
+                      </View>
+                      <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                    </Pressable>
+
+                    {/* 3. Ujian / Praktikum */}
+                    <Pressable
+                      style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
+                      onPress={() => handleSelectAction('exam')}
+                      accessibilityRole="button"
+                      accessibilityLabel="Tambah ujian atau praktikum"
+                    >
+                      <View style={styles.popoverRowLeft}>
+                        <View style={styles.popoverIconBox}>
+                          <FlaskConical size={18} color={THEME.colors.ink} strokeWidth={2} />
+                        </View>
+                        <View>
+                          <Text style={styles.popoverRowTitle}>Ujian / Praktikum</Text>
+                          <Text style={styles.popoverRowSubtitle}>Agenda khusus satu kali</Text>
+                        </View>
+                      </View>
+                      <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                    </Pressable>
+
+                    {/* 4. Aktivitas Pribadi */}
+                    <Pressable
+                      style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
+                      onPress={() => handleSelectAction('personal')}
+                      accessibilityRole="button"
+                      accessibilityLabel="Tambah aktivitas pribadi"
+                    >
+                      <View style={styles.popoverRowLeft}>
+                        <View style={styles.popoverIconBox}>
+                          <User size={18} color={THEME.colors.ink} strokeWidth={2} />
+                        </View>
+                        <View>
+                          <Text style={styles.popoverRowTitle}>Aktivitas pribadi</Text>
+                          <Text style={styles.popoverRowSubtitle}>Belajar mandiri, rapat, atau organisasi</Text>
+                        </View>
+                      </View>
+                      <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                    </Pressable>
+                  </>
+                )}
               </View>
 
               {/* Segitiga Panah ke Bawah (-----v-----) yang Menunjuk Tepat ke Tombol + */}
@@ -389,11 +512,11 @@ export default function TabsLayoutScreen() {
         </View>
       )}
 
-      {/* Modal Peringatan: Tambah Jadwal Membutuhkan Mata Kuliah */}
+      {/* Modal Peringatan: Tambah Agenda Membutuhkan Mata Kuliah */}
       <KawalConfirmModal
         visible={noCourseModalVisible}
-        title="Mata Kuliah Diperlukan"
-        message="Jadwal kuliah mingguan membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mengatur jadwal."
+        title={noCourseModalConfig.title}
+        message={noCourseModalConfig.message}
         variant="warning"
         confirmLabel="+ Tambah Mata Kuliah"
         cancelLabel="Nanti Saja"

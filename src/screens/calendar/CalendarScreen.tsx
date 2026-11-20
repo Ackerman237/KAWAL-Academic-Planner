@@ -547,7 +547,7 @@ export default function CalendarScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Tutup kalender bulanan"
               >
-                <Text style={styles.monthCollapseBtnText}>Tutup ^</Text>
+                <Text style={styles.monthCollapseBtnText}>Tutup</Text>
               </Pressable>
             </View>
           </View>
@@ -692,29 +692,9 @@ export default function CalendarScreen() {
           </Pressable>
         )}
 
-        {/* 6. Hourly Timeline Grid atau Zero Data State */}
-        {courses.length === 0 && allSemesterEvents.length === 0 ? (
-          <View style={styles.zeroDataCard}>
-            <View style={styles.zeroDataIconBox}>
-              <CalendarIcon size={28} color={THEME.colors.ink} strokeWidth={2.5} />
-            </View>
-            <Text style={styles.zeroDataTitle}>Belum Ada Agenda Semester</Text>
-            <Text style={styles.zeroDataSubtitle}>
-              Semester {activeSemester?.name ?? 'aktif'} belum memiliki jadwal kuliah, tugas, atau kegiatan pribadi.
-            </Text>
-            <Pressable
-              onPress={() => router.push('/(tabs)/add')}
-              style={styles.zeroDataCtaBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Tambah Agenda Baru"
-            >
-              <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-              <Text style={styles.zeroDataCtaText}>Tambah Agenda Baru</Text>
-            </Pressable>
-          </View>
-        ) : (
-          <View style={styles.timelineSection}>
-            {TIMELINE_HOURS.map((hour) => {
+        {/* 6. Hourly Timeline Grid (Selalu Tampil untuk Menampung Aktivitas Pribadi & Kuliah) */}
+        <View style={styles.timelineSection}>
+          {TIMELINE_HOURS.map((hour) => {
               const hourFormatted = `${hour.toString().padStart(2, '0')}:00`;
               const occsInHour = occurrencesByHour.get(hour) ?? [];
               const tasksInHour = tasksByHour.get(hour) ?? [];
@@ -1094,13 +1074,12 @@ export default function CalendarScreen() {
             );
           })}
         </View>
-        )}
 
-        {/* Empty state bila tidak ada agenda sama sekali hari ini (hanya jika semester sudah punya agenda) */}
-        {(courses.length > 0 || allSemesterEvents.length > 0) && viewData.dayOccurrences.length === 0 && (
+        {/* Empty state informatif di bagian bawah timeline bila hari ini bersih dari agenda */}
+        {viewData.dayOccurrences.length === 0 && (
           <View style={styles.emptyContainer}>
             <Card style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>Tidak ada agenda kegiatan</Text>
+              <Text style={styles.emptyTitle}>Bebas Agenda Hari Ini</Text>
               <Text style={styles.emptySubtitle}>
                 Belum ada jadwal kuliah, tugas, atau kegiatan pribadi yang tercatat pada hari ini.
               </Text>
