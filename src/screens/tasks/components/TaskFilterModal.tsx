@@ -166,39 +166,41 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
                 showsVerticalScrollIndicator={true}
               >
                 <View style={styles.courseListWrapper}>
-                  {/* Opsi: Semua Mata Kuliah */}
-                  <Pressable
-                    style={[
-                      styles.courseRowCard,
-                      localFilters.courseId === null && styles.courseRowCardSelected,
-                    ]}
-                    onPress={() => setLocalFilters((prev) => ({ ...prev, courseId: null }))}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: localFilters.courseId === null }}
-                  >
-                    <View style={styles.courseRowLeft}>
-                      <View style={[styles.courseDot, { backgroundColor: THEME.colors.ink }]} />
-                      <Text
-                        style={[
-                          styles.courseRowText,
-                          localFilters.courseId === null && styles.courseRowTextSelected,
-                        ]}
-                        numberOfLines={1}
-                      >
-                        Semua Mata Kuliah
-                      </Text>
-                    </View>
-                    <View
+                  {/* Opsi: Semua Mata Kuliah (Hanya tampil jika ada mata kuliah di semester aktif) */}
+                  {courses.length > 0 && (
+                    <Pressable
                       style={[
-                        styles.radioCircle,
-                        localFilters.courseId === null && styles.radioCircleSelected,
+                        styles.courseRowCard,
+                        localFilters.courseId === null && styles.courseRowCardSelected,
                       ]}
+                      onPress={() => setLocalFilters((prev) => ({ ...prev, courseId: null }))}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: localFilters.courseId === null }}
                     >
-                      {localFilters.courseId === null && (
-                        <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
-                      )}
-                    </View>
-                  </Pressable>
+                      <View style={styles.courseRowLeft}>
+                        <View style={[styles.courseDot, { backgroundColor: THEME.colors.ink }]} />
+                        <Text
+                          style={[
+                            styles.courseRowText,
+                            localFilters.courseId === null && styles.courseRowTextSelected,
+                          ]}
+                          numberOfLines={1}
+                        >
+                          Semua Mata Kuliah
+                        </Text>
+                      </View>
+                      <View
+                        style={[
+                          styles.radioCircle,
+                          localFilters.courseId === null && styles.radioCircleSelected,
+                        ]}
+                      >
+                        {localFilters.courseId === null && (
+                          <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
+                        )}
+                      </View>
+                    </Pressable>
+                  )}
 
                   {/* Opsi per mata kuliah */}
                   {courses.length === 0 ? (
@@ -223,7 +225,12 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
                             styles.courseRowCard,
                             isSelected && styles.courseRowCardSelected,
                           ]}
-                          onPress={() => setLocalFilters((prev) => ({ ...prev, courseId: c.id }))}
+                          onPress={() =>
+                            setLocalFilters((prev) => ({
+                              ...prev,
+                              courseId: prev.courseId === c.id ? null : c.id,
+                            }))
+                          }
                           accessibilityRole="button"
                           accessibilityState={{ selected: isSelected }}
                         >

@@ -383,7 +383,7 @@ export const styles = StyleSheet.create({
   // Completed Pill
   donePill: {
     backgroundColor: THEME.colors.mint,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: THEME.colors.ink,
     borderRadius: 4,
     paddingHorizontal: 6,
