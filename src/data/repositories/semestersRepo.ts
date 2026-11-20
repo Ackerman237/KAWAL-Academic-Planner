@@ -1,6 +1,58 @@
 import type { Semester } from '../../domain/types.ts';
 import { getDb } from '../db/client.ts';
 
+/** Kolom yang ditulis saat menyimpan semester, dengan upsert per-PK. */
+export const SEMESTER_UPSERT_SQL = `
+  INSERT INTO semesters (id, name, start_date, end_date, is_active, archived_at, created_at, updated_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  ON CONFLICT(id) DO UPDATE SET
+    name = excluded.name,
+    start_date = excluded.start_date,
+    end_date = excluded.end_date,
+    is_active = excluded.is_active,
+    archived_at = excluded.archived_at,
+    updated_at = excluded.updated_at;
+`;
+
+export const SEMESTER_DEACTIVATE_ALL_SQL =
+  'UPDATE semesters SET is_active = 0, updated_at = ? WHERE is_active = 1;';
+
+export const SEMESTER_ACTIVATE_SQL =
+  'UPDATE semesters SET is_active = 1, updated_at = ? WHERE id = ?;';
+
+export type SqlParam = string | number | null;
+export type SqlRunner = (sql: string, params: SqlParam[]) => void;
+
+/**
+ * Urutan tulis semester baru: selalu masuk sebagai non-aktif lebih dulu, baru
+ * diaktifkan. Wajib begitu karena `ux_semesters_one_active` hanya mengizinkan
+ * satu baris `is_active = 1`; menulis langsung `is_active = 1` akan memicu
+ * konflik indeks dan (pada `INSERT OR REPLACE`) menghapus semester lama.
+ */
+export function applySemesterCreate(
+  run: SqlRunner,
+  semester: Semester,
+  makeActive: boolean
+): void {
+  const now = semester.updatedAt || Date.now();
+
+  run(SEMESTER_UPSERT_SQL, [
+    semester.id,
+    semester.name,
+    semester.startDate ?? null,
+    semester.endDate ?? null,
+    0,
+    semester.archivedAt ?? null,
+    semester.createdAt,
+    now,
+  ]);
+
+  if (makeActive) {
+    run(SEMESTER_DEACTIVATE_ALL_SQL, [now]);
+    run(SEMESTER_ACTIVATE_SQL, [now, semester.id]);
+  }
+}
+
 /**
  * Mengambil seluruh semester dari SQLite lokal.
  * Fallback [] ketika DB tidak siap (test runner / native belum termuat).
@@ -36,7 +88,10 @@ export function getSemestersFromDb(): Semester[] {
 }
 
 /**
- * Menyimpan semester ke SQLite (upsert), dipakai saat restore backup.
+ * Menyimpan semester ke SQLite (upsert per-id), dipakai saat restore backup.
+ * Sengaja TIDAK memakai `INSERT OR REPLACE`: REPLACE menghapus baris yang
+ * bentrok lebih dulu, sehingga menabrak FK `ON DELETE RESTRICT` dari
+ * courses/events/tasks (dan bisa menghapus data tanpa error).
  */
 export function upsertSemesterToDb(semester: Semester): void {
   const db = getDb();
@@ -46,22 +101,43 @@ export function upsertSemesterToDb(semester: Semester): void {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
-    expoDb.runSync(
-      `INSERT OR REPLACE INTO semesters (id, name, start_date, end_date, is_active, archived_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
-      [
-        semester.id,
-        semester.name,
-        semester.startDate ?? null,
-        semester.endDate ?? null,
-        semester.isActive ? 1 : 0,
-        semester.archivedAt ?? null,
-        semester.createdAt,
-        semester.updatedAt,
-      ]
-    );
+    expoDb.runSync(SEMESTER_UPSERT_SQL, [
+      semester.id,
+      semester.name,
+      semester.startDate ?? null,
+      semester.endDate ?? null,
+      semester.isActive ? 1 : 0,
+      semester.archivedAt ?? null,
+      semester.createdAt,
+      semester.updatedAt,
+    ]);
   } catch (err) {
     console.error('Failed to upsert semester to SQLite:', err);
+    throw err;
+  }
+}
+
+/**
+ * Membuat semester baru dan (opsional) langsung mengaktifkannya dalam satu
+ * transaksi, sehingga tidak pernah ada state "tersimpan tapi tidak aktif".
+ */
+export function createSemesterInDb(semester: Semester, makeActive: boolean): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.withTransactionSync(() => {
+      applySemesterCreate(
+        (sql: string, params: SqlParam[]) => expoDb.runSync(sql, params),
+        semester,
+        makeActive
+      );
+    });
+  } catch (err) {
+    console.error('Failed to create semester in SQLite:', err);
     throw err;
   }
 }
@@ -79,8 +155,8 @@ export function setActiveSemesterInDb(semesterId: string): void {
     const expoDb = openDatabaseSync('app.db');
     const now = Date.now();
     expoDb.withTransactionSync(() => {
-      expoDb.runSync(`UPDATE semesters SET is_active = 0, updated_at = ?;`, [now]);
-      expoDb.runSync(`UPDATE semesters SET is_active = 1, updated_at = ? WHERE id = ?;`, [now, semesterId]);
+      expoDb.runSync(SEMESTER_DEACTIVATE_ALL_SQL, [now]);
+      expoDb.runSync(SEMESTER_ACTIVATE_SQL, [now, semesterId]);
     });
   } catch (err) {
     console.error('Failed to set active semester in SQLite:', err);
