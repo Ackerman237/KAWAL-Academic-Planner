@@ -89,6 +89,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   deleteSelectedBtnDisabled: {
     opacity: 0.45,
@@ -129,6 +130,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   iconButtonDisabled: {
     opacity: 0.45,
@@ -159,6 +161,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   semesterButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -182,6 +185,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   summaryLeft: {
     flexDirection: 'row',
@@ -213,6 +217,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   addCourseButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -237,6 +242,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   colorStrip: {
     width: 12,
@@ -361,10 +367,11 @@ export const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
     shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 2, height: 2 },
+    shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
     shadowRadius: 0,
-    elevation: 2,
+    elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
     marginTop: 8,
   },
   emptyIconBox: {
@@ -382,6 +389,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   emptyTitle: {
     fontFamily: THEME.typography.fonts.headline,
@@ -415,6 +423,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   emptyAddButtonText: {
     fontFamily: THEME.typography.fonts.headline,

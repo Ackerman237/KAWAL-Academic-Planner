@@ -114,22 +114,32 @@ export const SHADOWS = {
     width: 3,
     height: 3,
     color: COLORS.ink,
+    boxShadow: '3px 3px 0px #171717',
   },
   button: {
     width: 4,
     height: 4,
     color: COLORS.ink,
+    boxShadow: '4px 4px 0px #171717',
+  },
+  sm: {
+    width: 2,
+    height: 2,
+    color: COLORS.ink,
+    boxShadow: '2px 2px 0px #171717',
   },
   badge: {
     width: 1,
     height: 1,
     color: COLORS.ink,
+    boxShadow: '1px 1px 0px #171717',
   },
   // Dark mode shadow: border-color offset
   darkCard: {
     width: 3,
     height: 3,
     color: COLORS.dark.border,
+    boxShadow: '3px 3px 0px #404040',
   },
 } as const;
 
