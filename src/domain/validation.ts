@@ -54,6 +54,37 @@ export function validateSemesterName(
   return { isValid: true, name };
 }
 
+export interface SemesterPeriodValidationResult {
+  isValid: boolean;
+  error?: string;
+}
+
+/**
+ * Validasi periode semester ('YYYY-MM-DD'). Kedua tanggal wajib diisi dan
+ * tanggal selesai harus setelah tanggal mulai — format ISO terurut secara
+ * leksikografis, jadi cukup dibandingkan sebagai string.
+ */
+export function validateSemesterPeriod(
+  startDate: string,
+  endDate: string
+): SemesterPeriodValidationResult {
+  if (!startDate || !endDate) {
+    return {
+      isValid: false,
+      error: 'Tanggal mulai dan tanggal selesai wajib diisi.',
+    };
+  }
+
+  if (endDate <= startDate) {
+    return {
+      isValid: false,
+      error: 'Tanggal selesai harus setelah tanggal mulai.',
+    };
+  }
+
+  return { isValid: true };
+}
+
 export interface TaskFormState {
   title: string;
   notes: string;

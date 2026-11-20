@@ -21,6 +21,17 @@ export const SEMESTER_DEACTIVATE_ALL_SQL =
 export const SEMESTER_ACTIVATE_SQL =
   'UPDATE semesters SET is_active = 1, updated_at = ? WHERE id = ?;';
 
+export const SEMESTER_PERIOD_UPDATE_SQL =
+  'UPDATE semesters SET start_date = ?, end_date = ?, updated_at = ? WHERE id = ?;';
+
+/**
+ * Event kuliah menyalin `valid_until` dari periode semester saat dibuat, jadi
+ * batas akhirnya harus ikut digeser saat periode semester diperbarui —
+ * kalau tidak, Kalender tetap memakai tanggal lama tanpa terlihat.
+ */
+export const SEMESTER_EVENT_PERIOD_SYNC_SQL =
+  'UPDATE events SET valid_until = ?, updated_at = ? WHERE semester_id = ? AND course_id IS NOT NULL;';
+
 export type SqlParam = string | number | null;
 export type SqlRunner = (sql: string, params: SqlParam[]) => void;
 
@@ -163,6 +174,33 @@ export function setActiveSemesterInDb(semesterId: string): void {
     });
   } catch (err) {
     console.error('Failed to set active semester in SQLite:', err);
+    throw err;
+  }
+}
+
+/**
+ * Memperbarui periode semester dan menyamakan batas akhir event kuliahnya
+ * dalam satu transaksi, sehingga Kalender ikut bergeser.
+ */
+export function updateSemesterPeriodInDb(
+  semesterId: string,
+  startDate: string,
+  endDate: string
+): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    const now = Date.now();
+    expoDb.withTransactionSync(() => {
+      expoDb.runSync(SEMESTER_PERIOD_UPDATE_SQL, [startDate, endDate, now, semesterId]);
+      expoDb.runSync(SEMESTER_EVENT_PERIOD_SYNC_SQL, [endDate, now, semesterId]);
+    });
+  } catch (err) {
+    console.error('Failed to update semester period in SQLite:', err);
     throw err;
   }
 }
