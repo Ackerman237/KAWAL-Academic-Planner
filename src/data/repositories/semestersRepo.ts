@@ -1,4 +1,5 @@
 import type { Semester } from '../../domain/types.ts';
+import { sortSemestersByDisplayOrder } from '../../domain/semesterOrder.ts';
 import { getDb } from '../db/client.ts';
 
 /** Kolom yang ditulis saat menyimpan semester, dengan upsert per-PK. */
@@ -71,16 +72,18 @@ export function getSemestersFromDb(): Semester[] {
 
     if (!rows) return [];
 
-    return rows.map((r: any) => ({
-      id: r.id,
-      name: r.name,
-      startDate: r.start_date ?? undefined,
-      endDate: r.end_date ?? undefined,
-      isActive: r.is_active === 1,
-      archivedAt: r.archived_at ?? undefined,
-      createdAt: r.created_at,
-      updatedAt: r.updated_at,
-    }));
+    return sortSemestersByDisplayOrder(
+      rows.map((r: any) => ({
+        id: r.id,
+        name: r.name,
+        startDate: r.start_date ?? undefined,
+        endDate: r.end_date ?? undefined,
+        isActive: r.is_active === 1,
+        archivedAt: r.archived_at ?? undefined,
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+      }))
+    );
   } catch (err) {
     console.error('Failed to load semesters from SQLite:', err);
     return [];
