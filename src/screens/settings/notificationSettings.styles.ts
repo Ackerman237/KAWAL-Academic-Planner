@@ -68,6 +68,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   sectionTitle: {
     fontFamily: THEME.typography.fonts.headline,
@@ -99,6 +100,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   testButtonText: {
     fontFamily: THEME.typography.fonts.headline,
