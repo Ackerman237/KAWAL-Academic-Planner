@@ -25,9 +25,10 @@ export const styles = StyleSheet.create({
     paddingBottom: 24,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
+    shadowOpacity: 1,
+    shadowRadius: 0,
     elevation: 8,
+    boxShadow: '0px -3px 0px #171717',
   },
   dragHandleContainer: {
     width: '100%',
@@ -77,6 +78,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
 
   // Action Rows
@@ -97,6 +99,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   actionRowPrimary: {
     backgroundColor: THEME.colors.primary,
@@ -170,6 +173,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   formHeaderTitle: {
     fontFamily: THEME.typography.fonts.headline,
@@ -190,6 +194,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   resetButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -235,6 +240,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   textAreaInput: {
     minHeight: 80,
@@ -252,6 +258,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
 
   // Course Selector in Form
@@ -270,6 +277,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   courseSelectorLeft: {
     flexDirection: 'row',
@@ -313,6 +321,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   pickerDisabled: {
     opacity: 0.45,
@@ -366,6 +375,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   recurringSegment: {
     flexDirection: 'row',
@@ -385,6 +395,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 1,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   recurringBtnActive: {
     backgroundColor: THEME.colors.primary,
@@ -501,6 +512,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   priorityBtnActiveRendah: {
     backgroundColor: THEME.colors.tintPeriwinkle,
@@ -541,6 +553,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   reminderHeader: {
     flexDirection: 'row',
@@ -601,6 +614,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 1,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   timingChipActive: {
     backgroundColor: THEME.colors.primary,
@@ -631,6 +645,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
     marginTop: 6,
   },
   saveButtonText: {

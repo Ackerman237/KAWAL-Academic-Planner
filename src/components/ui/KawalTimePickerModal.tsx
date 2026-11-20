@@ -361,6 +361,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 4,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   topRow: {
     flexDirection: 'row',
@@ -404,6 +405,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   timeBox: {
     minWidth: 64,
@@ -420,6 +422,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   timeBoxEditing: {
     backgroundColor: THEME.colors.primary,
@@ -461,6 +464,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 1,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   smallStepperText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -485,6 +489,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 1,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   presetChipActive: {
     backgroundColor: THEME.colors.primary,
@@ -517,6 +522,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   confirmButtonText: {
     fontFamily: THEME.typography.fonts.headline,

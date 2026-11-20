@@ -127,9 +127,10 @@ const styles = StyleSheet.create({
     maxHeight: '70%',
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
+    shadowOpacity: 1,
+    shadowRadius: 0,
     elevation: 8,
+    boxShadow: '0px -3px 0px #171717',
   },
   sheetHeader: {
     flexDirection: 'row',
@@ -162,6 +163,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   closeButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -190,6 +192,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   rowActive: {
     backgroundColor: THEME.colors.tintYellow,

@@ -68,6 +68,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
     marginBottom: 20,
     position: 'relative',
     overflow: 'hidden',
@@ -186,6 +187,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   scheduleLeft: {
     flexDirection: 'row',
@@ -255,6 +257,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   taskItemContent: {
     flex: 1,
@@ -320,6 +323,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   addTaskButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -411,6 +415,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 6,
+    boxShadow: THEME.shadows.button.boxShadow,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -583,6 +588,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   modalPrimaryBtnText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -610,6 +616,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   modalStepperBtnText: {
     fontFamily: THEME.typography.fonts.headline,

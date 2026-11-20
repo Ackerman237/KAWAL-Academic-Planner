@@ -21,6 +21,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 6,
+    boxShadow: THEME.shadows.button.boxShadow,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -79,6 +80,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   modalCountdownLeft: {
     flexDirection: 'row',
@@ -108,6 +110,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   modalFeedbackText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -214,6 +217,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   modalPrimaryBtnText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -241,6 +245,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   modalStepperBtnText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -264,6 +269,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   modalSecondaryBtnText: {
     fontFamily: THEME.typography.fonts.headline,

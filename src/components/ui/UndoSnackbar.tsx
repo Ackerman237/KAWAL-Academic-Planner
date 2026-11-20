@@ -138,6 +138,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 6,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   contentRow: {
     flexDirection: 'row',
@@ -185,6 +186,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   undoText: {
     fontFamily: THEME.typography.fonts.headline,

@@ -104,6 +104,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 8,
+    boxShadow: THEME.shadows.button.boxShadow,
     position: 'relative',
   },
   // Panah segitiga ke bawah (-----v-----) yang menyatu dengan border kartu
@@ -158,6 +159,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   popoverRowItemPrimary: {
     backgroundColor: THEME.colors.primary,

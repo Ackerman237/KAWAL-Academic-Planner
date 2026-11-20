@@ -117,6 +117,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   monthText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -142,6 +143,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   monthRight: {
     flexDirection: 'row',
@@ -160,6 +162,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   todayButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -181,6 +184,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
 
   // 3. Weekly 7-Day Strip
@@ -209,6 +213,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   dayStripCellSelected: {
     backgroundColor: THEME.colors.primary,
@@ -217,6 +222,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   dayStripCellSunday: {
     backgroundColor: THEME.colors.coral,
@@ -225,6 +231,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   dayStripCellSundaySelected: {
     backgroundColor: THEME.colors.coral,
@@ -233,6 +240,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   dayNameText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -391,6 +399,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   tabText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -424,6 +433,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   alertLeft: {
     flexDirection: 'row',
@@ -555,6 +565,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   ishomaText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -578,6 +589,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   monthWeekdayRow: {
     flexDirection: 'row',
@@ -710,6 +722,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   zeroDataIconBox: {
     width: 56,
@@ -776,6 +789,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   conflictedCard: {
     backgroundColor: THEME.colors.tintCoralWash,
@@ -788,6 +802,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   cancelledCard: {
     backgroundColor: THEME.colors.surfaceVariant,
@@ -800,6 +815,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
 
   cardHeader: {
@@ -1034,6 +1050,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   timelineTaskDone: {
     backgroundColor: THEME.colors.surface,
