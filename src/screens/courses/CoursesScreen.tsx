@@ -29,6 +29,8 @@ import {
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
+import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
 import {
   buildCoursesViewData,
   getCoursesFromDb,
@@ -82,7 +84,6 @@ export default function CoursesScreen() {
   const currentSemesterId = currentSemester?.id ?? 'sem-5';
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
 
   // Hitung view data secara reaktif
   const viewData = useMemo(() => {
@@ -94,17 +95,7 @@ export default function CoursesScreen() {
     });
   }, [refreshKey, currentSemesterId]);
 
-  const displayedCourses = useMemo(() => {
-    if (!searchQuery.trim()) return viewData.courses;
-    const q = searchQuery.trim().toLowerCase();
-    return viewData.courses.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        (c.code && c.code.toLowerCase().includes(q)) ||
-        (c.lecturer && c.lecturer.toLowerCase().includes(q)) ||
-        (c.room && c.room.toLowerCase().includes(q))
-    );
-  }, [viewData.courses, searchQuery]);
+  const displayedCourses = viewData.courses;
 
   // Ref scroll-to-top on tab re-tap
   const coursesScrollRef = useRef<ScrollView>(null);
@@ -117,6 +108,10 @@ export default function CoursesScreen() {
 
   // Modal Tambah MK State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
+  // Modal Peringatan & Konfirmasi Neo-Brutalist
+  const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 
   // Mode Seleksi Hapus Batch
   const [isSelectionMode, setIsSelectionMode] = useState(false);
@@ -155,27 +150,18 @@ export default function CoursesScreen() {
 
   const handleDeleteSelectedCourses = () => {
     if (selectedCourseIds.length === 0) return;
-    const count = selectedCourseIds.length;
-    Alert.alert(
-      'Hapus Mata Kuliah',
-      `Apakah Anda yakin ingin menghapus ${count} mata kuliah terpilih? Semua tugas terkait akan dipindahkan ke arsip.`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Hapus',
-          style: 'destructive',
-          onPress: () => {
-            try {
-              selectedCourseIds.forEach((id) => deleteCourseInDb(id));
-              exitSelectionMode();
-              setRefreshKey((k) => k + 1);
-            } catch (err: any) {
-              Alert.alert('Gagal Menghapus', err?.message || 'Terjadi kesalahan saat menghapus.');
-            }
-          },
-        },
-      ]
-    );
+    setIsDeleteConfirmOpen(true);
+  };
+
+  const executeDeleteCourses = () => {
+    try {
+      selectedCourseIds.forEach((id) => deleteCourseInDb(id));
+      exitSelectionMode();
+      setIsDeleteConfirmOpen(false);
+      setRefreshKey((k) => k + 1);
+    } catch {
+      setIsDeleteConfirmOpen(false);
+    }
   };
 
   // Back button handling untuk selection mode Android
@@ -384,14 +370,25 @@ export default function CoursesScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.iconButton,
+                viewData.courses.length === 0 && styles.iconButtonDisabled,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
-              onPress={() => enterSelectionMode()}
+              onPress={() => {
+                if (viewData.courses.length === 0) {
+                  setIsNoCourseModalOpen(true);
+                  return;
+                }
+                enterSelectionMode();
+              }}
               accessibilityRole="button"
               accessibilityLabel="Kelola atau Hapus Mata Kuliah"
             >
-              <Trash2 size={18} color={THEME.colors.ink} strokeWidth={2.2} />
+              <Trash2
+                size={18}
+                color={viewData.courses.length === 0 ? THEME.colors.muted : THEME.colors.ink}
+                strokeWidth={2.2}
+              />
             </Pressable>
             <Pressable
               style={({ pressed }) => [
@@ -402,10 +399,7 @@ export default function CoursesScreen() {
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Cari Mata Kuliah"
-              onPress={() => {
-                setIsSearchOpen((prev) => !prev);
-                if (isSearchOpen) setSearchQuery('');
-              }}
+              onPress={() => setIsSearchOpen((prev) => !prev)}
             >
               <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -437,19 +431,12 @@ export default function CoursesScreen() {
         </View>
       )}
 
-      {isSearchOpen && (
-        <View style={styles.searchBarContainer}>
-          <Input
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Cari mata kuliah, kode, atau dosen..."
-            leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
-            onClear={() => setSearchQuery('')}
-            autoFocus
-            accessibilityLabel="Kotak pencarian mata kuliah"
-          />
-        </View>
-      )}
+      {/* Overlay Pencarian Akademik Global Universal */}
+      <KawalSearchOverlay
+        visible={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        semesterId={currentSemesterId}
+      />
 
       <ScrollView
         ref={coursesScrollRef}
@@ -517,33 +504,29 @@ export default function CoursesScreen() {
                 <Layers size={24} color={THEME.colors.ink} strokeWidth={2.5} />
               </View>
               <Text style={styles.emptyTitle}>
-                {searchQuery.trim() ? 'Tidak Ada Mata Kuliah Ditemukan' : 'Belum Ada Mata Kuliah'}
+                Belum Ada Mata Kuliah
               </Text>
               <Text style={styles.emptySubtitle}>
-                {searchQuery.trim()
-                  ? `Tidak ada mata kuliah yang cocok dengan "${searchQuery.trim()}".`
-                  : 'Tambahkan mata kuliah untuk semester ini.'}
+                Tambahkan mata kuliah untuk semester ini.
               </Text>
-              {!searchQuery.trim() && (
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.emptyAddButton,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                  ]}
-                  onPress={() => {
-                    if (!activeSemester) {
-                      Alert.alert('Perhatian', 'Belum ada semester aktif.');
-                      return;
-                    }
-                    setIsAddModalOpen(true);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Tambah Mata Kuliah"
-                >
-                  <Plus size={16} color={THEME.colors.ink} strokeWidth={3} />
-                  <Text style={styles.emptyAddButtonText}>Tambah Mata Kuliah</Text>
-                </Pressable>
-              )}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.emptyAddButton,
+                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                ]}
+                onPress={() => {
+                  if (!activeSemester) {
+                    Alert.alert('Perhatian', 'Belum ada semester aktif.');
+                    return;
+                  }
+                  setIsAddModalOpen(true);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Tambah Mata Kuliah"
+              >
+                <Plus size={16} color={THEME.colors.ink} strokeWidth={3} />
+                <Text style={styles.emptyAddButtonText}>Tambah Mata Kuliah</Text>
+              </Pressable>
             </View>
           ) : (
             displayedCourses.map((c) => renderCourseCard(c))
@@ -576,6 +559,33 @@ export default function CoursesScreen() {
           setRefreshKey((k) => k + 1);
         }}
         onClose={() => setIsSemesterModalOpen(false)}
+      />
+
+      {/* Modal Peringatan: Tidak Ada Mata Kuliah untuk Dihapus */}
+      <KawalConfirmModal
+        visible={isNoCourseModalOpen}
+        title="Tidak Ada Mata Kuliah"
+        message="Semester ini belum memiliki mata kuliah yang dapat dihapus. Silakan tambahkan mata kuliah terlebih dahulu."
+        variant="warning"
+        confirmLabel="+ Tambah Mata Kuliah"
+        cancelLabel="Tutup"
+        onConfirm={() => {
+          setIsNoCourseModalOpen(false);
+          setIsAddModalOpen(true);
+        }}
+        onCancel={() => setIsNoCourseModalOpen(false)}
+      />
+
+      {/* Modal Konfirmasi Hapus Mata Kuliah */}
+      <KawalConfirmModal
+        visible={isDeleteConfirmOpen}
+        title="Hapus Mata Kuliah"
+        message={`Apakah Anda yakin ingin menghapus ${selectedCourseIds.length} mata kuliah terpilih? Semua tugas dan jadwal terkait akan dipindahkan ke arsip.`}
+        variant="danger"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onConfirm={executeDeleteCourses}
+        onCancel={() => setIsDeleteConfirmOpen(false)}
       />
     </SafeAreaView>
   );

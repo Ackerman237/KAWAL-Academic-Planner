@@ -35,6 +35,8 @@ import { Card } from '../../components/ui/Card.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
+import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
 import { localTodayStr, isoWeekday, formatDateIndoShort } from '../../domain/time.ts';
 import type { EventKind, Task } from '../../domain/types.ts';
 import {
@@ -80,7 +82,6 @@ export default function CalendarScreen() {
   const [filterKind, setFilterKind] = useState<FilterKey>('ALL');
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
-  const [searchQuery, setSearchQuery] = useState<string>('');
   const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
   const [isBreakConfigModalOpen, setIsBreakConfigModalOpen] = useState<boolean>(false);
   const [breakSettings, setBreakSettingsState] = useState(() => getBreakSettings());
@@ -209,16 +210,8 @@ export default function CalendarScreen() {
       return map;
     }
 
-    const cleanQuery = searchQuery.trim().toLowerCase();
     const dayTasks = tasks.filter((t) => {
       if (!t.dueAt || t.deletedAt) return false;
-      if (cleanQuery) {
-        const course = t.courseId ? courseMap.get(t.courseId) : undefined;
-        const match =
-          t.title.toLowerCase().includes(cleanQuery) ||
-          (course?.name && course.name.toLowerCase().includes(cleanQuery));
-        if (!match) return false;
-      }
       return localTodayStr(t.dueAt) === selectedDate;
     });
 
@@ -239,7 +232,7 @@ export default function CalendarScreen() {
       }
     }
     return map;
-  }, [tasks, selectedDate, filterKind, courseMap, searchQuery]);
+  }, [tasks, selectedDate, filterKind, courseMap]);
 
   // Hitung jumlah agenda & tugas per kategori untuk filter chip
   const filterCounts = useMemo(() => {
@@ -311,15 +304,7 @@ export default function CalendarScreen() {
       return map;
     }
 
-    const cleanQuery = searchQuery.trim().toLowerCase();
     for (const occ of viewData.dayOccurrences) {
-      if (cleanQuery) {
-        const match =
-          (occ.courseName && occ.courseName.toLowerCase().includes(cleanQuery)) ||
-          (occ.room && occ.room.toLowerCase().includes(cleanQuery)) ||
-          (occ.lecturer && occ.lecturer.toLowerCase().includes(cleanQuery));
-        if (!match) continue;
-      }
       const startHour = Math.floor(occ.startMin / 60);
       const list = map.get(startHour);
       if (list) {
@@ -329,7 +314,7 @@ export default function CalendarScreen() {
       }
     }
     return map;
-  }, [viewData.dayOccurrences, filterKind, searchQuery]);
+  }, [viewData.dayOccurrences, filterKind]);
 
   // Interpolasi Header Compact saat Scroll
   const headerPaddingVertical = scrollY.interpolate({
@@ -370,10 +355,7 @@ export default function CalendarScreen() {
               pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
-            onPress={() => {
-              setIsSearchOpen((prev) => !prev);
-              if (isSearchOpen) setSearchQuery('');
-            }}
+            onPress={() => setIsSearchOpen((prev) => !prev)}
             accessibilityRole="button"
             accessibilityLabel="Cari agenda atau jadwal"
           >
@@ -406,19 +388,12 @@ export default function CalendarScreen() {
         </View>
       </Animated.View>
 
-      {isSearchOpen && (
-        <View style={styles.searchBarContainer}>
-          <Input
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Cari jadwal, agenda, atau matkul..."
-            leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
-            onClear={() => setSearchQuery('')}
-            autoFocus
-            accessibilityLabel="Cari agenda"
-          />
-        </View>
-      )}
+      {/* Overlay Pencarian Akademik Global Universal */}
+      <KawalSearchOverlay
+        visible={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        semesterId={activeSemester?.id}
+      />
 
       <Animated.ScrollView
         ref={scrollViewRef}

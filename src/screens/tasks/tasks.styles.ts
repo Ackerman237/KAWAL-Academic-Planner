@@ -75,6 +75,11 @@ export const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 2,
   },
+  iconButtonDisabled: {
+    opacity: 0.45,
+    shadowOpacity: 0,
+    elevation: 0,
+  },
   searchBarContainer: {
     paddingHorizontal: THEME.spacing.lg,
     marginBottom: 12,

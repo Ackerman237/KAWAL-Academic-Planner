@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import {
   ArrowLeft,
@@ -54,6 +54,7 @@ export function TaskFormView({
   onSaved,
 }: TaskFormViewProps) {
   const navigation = useNavigation();
+  const router = useRouter();
 
   // Form State
   const [title, setTitle] = useState('');
@@ -79,6 +80,7 @@ export function TaskFormView({
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
   const [confirmExitVisible, setConfirmExitVisible] = useState(false);
+  const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
   const pendingExitActionRef = useRef<
     Parameters<Parameters<typeof usePreventRemove>[1]>[0]['data']['action'] | null
   >(null);
@@ -152,7 +154,7 @@ export function TaskFormView({
 
   const handleSaveTask = () => {
     if (!selectedCourse) {
-      Alert.alert('Perhatian', 'Belum ada mata kuliah. Tambahkan mata kuliah terlebih dahulu.');
+      setIsNoCourseModalOpen(true);
       return;
     }
     if (!title.trim()) {
@@ -289,7 +291,10 @@ export function TaskFormView({
           <Pressable
             style={styles.courseSelector}
             onPress={() => {
-              if (availableCourses.length === 0) return;
+              if (availableCourses.length === 0) {
+                setIsNoCourseModalOpen(true);
+                return;
+              }
               setIsCourseModalOpen(true);
             }}
           >
@@ -662,6 +667,21 @@ export function TaskFormView({
         confirmLabel="Batalkan & keluar"
         onCancel={() => setConfirmExitVisible(false)}
         onConfirm={confirmExit}
+      />
+
+      {/* Modal Peringatan: Tidak Ada Mata Kuliah */}
+      <KawalConfirmModal
+        visible={isNoCourseModalOpen}
+        title="Mata Kuliah Diperlukan"
+        message="Tugas akademik membutuhkan mata kuliah terkait. Silakan tambahkan mata kuliah terlebih dahulu sebelum membuat tugas."
+        variant="warning"
+        confirmLabel="+ Buat Mata Kuliah"
+        cancelLabel="Kembali"
+        onConfirm={() => {
+          setIsNoCourseModalOpen(false);
+          router.push('/(tabs)/courses');
+        }}
+        onCancel={() => setIsNoCourseModalOpen(false)}
       />
     </SafeAreaView>
   );
