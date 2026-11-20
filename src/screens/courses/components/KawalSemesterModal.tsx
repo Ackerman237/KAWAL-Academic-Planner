@@ -6,18 +6,17 @@ import {
   Pressable,
   ScrollView,
   TextInput,
-  Alert,
   StyleSheet,
   TouchableWithoutFeedback,
 } from 'react-native';
-import { X, Check, Plus, Calendar, Layers, Trash2 } from 'lucide-react-native';
+import { X, Check, Plus, Layers, Trash2 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import type { Semester } from '../../../domain/types.ts';
-import { normalizeSemesterName } from '../../../domain/sanitizer.ts';
+import { validateSemesterName, SEMESTER_NAME_MAX_LENGTH } from '../../../domain/validation.ts';
 import {
   getSemestersFromDb,
-  upsertSemesterToDb,
+  createSemesterInDb,
   setActiveSemesterInDb,
   deleteSemesterFromDb,
   getSemesterStats,
@@ -48,9 +47,10 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
   };
 
   const handleCreateSemester = () => {
-    const normalized = normalizeSemesterName(newSemesterName);
-    if (!normalized) {
-      setWarningMessage('Nama semester tidak boleh kosong.');
+    const existingNames = getSemestersFromDb().map((s) => s.name);
+    const validation = validateSemesterName(newSemesterName, existingNames);
+    if (!validation.isValid || !validation.name) {
+      setWarningMessage(validation.error ?? 'Nama semester tidak valid.');
       return;
     }
 
@@ -58,23 +58,20 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
     const newId = `sem-${Date.now().toString(36)}`;
     const newSem: Semester = {
       id: newId,
-      name: normalized,
+      name: validation.name,
       isActive: setAsActiveImmediately,
       createdAt: now,
       updatedAt: now,
     };
 
     try {
-      upsertSemesterToDb(newSem);
-      if (setAsActiveImmediately) {
-        setActiveSemesterInDb(newId);
-      }
+      createSemesterInDb(newSem, setAsActiveImmediately);
       setNewSemesterName('');
       setIsAddingNew(false);
       refreshList();
       onSelectSemester(newId);
-    } catch (err: any) {
-      setWarningMessage(err?.message || 'Tidak dapat membuat semester baru.');
+    } catch {
+      setWarningMessage('Tidak dapat menyimpan semester. Silakan coba lagi.');
     }
   };
 
@@ -173,6 +170,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                                 styles.semesterNameText,
                                 isSelected && styles.semesterNameTextSelected,
                               ]}
+                              numberOfLines={2}
                             >
                               {sem.name}
                             </Text>
@@ -229,10 +227,11 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                   <Text style={styles.inputLabel}>NAMA SEMESTER BARU</Text>
                   <TextInput
                     style={styles.textInput}
-                    placeholder="Contoh: Semester 6 (Genap 2026/2027)"
+                    placeholder="Contoh: Semester 6 atau Semester Antara"
                     placeholderTextColor={THEME.colors.mutedFaint}
                     value={newSemesterName}
                     onChangeText={setNewSemesterName}
+                    maxLength={SEMESTER_NAME_MAX_LENGTH}
                     autoFocus
                   />
                   <Pressable
@@ -431,20 +430,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '800',
     color: THEME.colors.ink,
-  },
-  archiveBadge: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: THEME.colors.ink,
-    backgroundColor: THEME.colors.paper,
-  },
-  archiveBadgeText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 10,
-    fontWeight: '600',
-    color: THEME.colors.mutedStrong,
   },
   makeActiveBtn: {
     paddingHorizontal: 8,
