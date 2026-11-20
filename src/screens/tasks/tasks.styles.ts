@@ -48,6 +48,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 1,
+    boxShadow: THEME.shadows.badge.boxShadow,
   },
   activeCountText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -74,6 +75,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   iconButtonDisabled: {
     opacity: 0.45,
@@ -113,6 +115,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   tabText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -152,6 +155,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   overdueHeaderText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -216,6 +220,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   taskCardCompleted: {
     backgroundColor: THEME.colors.surfaceWarm,
@@ -228,6 +233,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
     opacity: 0.85,
   },
   taskCardTopRow: {
@@ -353,6 +359,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   rescheduleButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -372,6 +379,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   completeQuickButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -405,10 +413,11 @@ export const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
     shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 2, height: 2 },
+    shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.card.boxShadow,
     marginTop: 12,
   },
   emptyTitle: {

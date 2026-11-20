@@ -325,6 +325,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 8,
+    boxShadow: '0px -3px 0px #171717',
   },
   headerRow: {
     flexDirection: 'row',
@@ -542,6 +543,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   actionButtonPrimary: {
     flexDirection: 'row',
@@ -558,6 +560,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   actionButtonText: {
     fontFamily: THEME.typography.fonts.headline,

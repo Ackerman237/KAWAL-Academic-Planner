@@ -182,6 +182,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 4,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   headerRow: {
     flexDirection: 'row',
@@ -240,6 +241,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
     paddingHorizontal: 8,
   },
   buttonFullWidth: {

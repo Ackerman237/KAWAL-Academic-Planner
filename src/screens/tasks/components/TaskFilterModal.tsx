@@ -322,6 +322,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 4,
+    boxShadow: THEME.shadows.card.boxShadow,
   },
   header: {
     flexDirection: 'row',
@@ -389,6 +390,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   gridBtnText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -437,6 +439,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 1,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   courseRowLeft: {
     flexDirection: 'row',
@@ -515,6 +518,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   applyButtonText: {
     fontFamily: THEME.typography.fonts.headline,
