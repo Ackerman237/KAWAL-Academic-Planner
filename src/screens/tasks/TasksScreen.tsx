@@ -37,6 +37,7 @@ import { NotificationSettingsModal } from '../settings/NotificationSettingsModal
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
+import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from './TaskDetailModal.tsx';
 import { TaskFilterModal, type TaskFilterOptions } from './components/TaskFilterModal.tsx';
 import { styles } from './tasks.styles.ts';
@@ -88,9 +89,7 @@ export default function TasksScreen() {
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [isNoFilterModalOpen, setIsNoFilterModalOpen] = useState(false);
-  const [isNoSearchModalOpen, setIsNoSearchModalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const [filterOptions, setFilterOptions] = useState<TaskFilterOptions>({
     courseId: null,
     priority: null,
@@ -180,14 +179,6 @@ export default function TasksScreen() {
   const applyFilterAndSort = useCallback(
     (items: EnrichedTaskItem[]) => {
       let result = items;
-      if (searchQuery.trim()) {
-        const q = searchQuery.trim().toLowerCase();
-        result = result.filter(
-          (t) =>
-            t.title.toLowerCase().includes(q) ||
-            (t.courseName && t.courseName.toLowerCase().includes(q))
-        );
-      }
       if (filterOptions.courseId !== null) {
         result = result.filter((t) => t.courseId === filterOptions.courseId);
       }
@@ -201,7 +192,7 @@ export default function TasksScreen() {
       }
       return result;
     },
-    [filterOptions, searchQuery]
+    [filterOptions]
   );
 
   const displayedOverdueTasks = useMemo(
@@ -408,30 +399,14 @@ export default function TasksScreen() {
             style={({ pressed }) => [
               styles.iconButton,
               isSearchOpen && { backgroundColor: THEME.colors.primary },
-              (viewData.totalActiveCount + viewData.doneTasks.length === 0) && styles.iconButtonDisabled,
               pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Cari tugas"
-            onPress={() => {
-              if (viewData.totalActiveCount + viewData.doneTasks.length === 0) {
-                setIsNoSearchModalOpen(true);
-                return;
-              }
-              setIsSearchOpen((prev) => !prev);
-              if (isSearchOpen) setSearchQuery('');
-            }}
+            accessibilityLabel="Cari tugas atau mata kuliah"
+            onPress={() => setIsSearchOpen((prev) => !prev)}
           >
-            <Search
-              size={18}
-              color={
-                viewData.totalActiveCount + viewData.doneTasks.length === 0
-                  ? THEME.colors.muted
-                  : THEME.colors.ink
-              }
-              strokeWidth={2.5}
-            />
+            <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
           <Pressable
             style={({ pressed }) => [
@@ -460,19 +435,12 @@ export default function TasksScreen() {
         </View>
       </View>
 
-      {isSearchOpen && (
-        <View style={styles.searchBarContainer}>
-          <Input
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Cari tugas atau mata kuliah..."
-            leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
-            onClear={() => setSearchQuery('')}
-            autoFocus
-            accessibilityLabel="Kotak pencarian tugas"
-          />
-        </View>
-      )}
+      {/* Overlay Pencarian Akademik Global Universal */}
+      <KawalSearchOverlay
+        visible={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        semesterId={activeSemester?.id}
+      />
 
       <ScrollView
         ref={scrollViewRef}
@@ -768,16 +736,6 @@ export default function TasksScreen() {
           router.push('/(tabs)/add?type=task');
         }}
         onCancel={() => setIsNoFilterModalOpen(false)}
-      />
-
-      {/* Modal Peringatan: Pencarian Tidak Tersedia */}
-      <KawalConfirmModal
-        visible={isNoSearchModalOpen}
-        title="Pencarian Tidak Tersedia"
-        message="Belum ada tugas yang terdaftar di semester ini untuk dicari."
-        variant="info"
-        confirmLabel="Mengerti"
-        onCancel={() => setIsNoSearchModalOpen(false)}
       />
     </SafeAreaView>
   );

@@ -41,6 +41,7 @@ import { Card, PressableCard } from '../../components/ui/Card.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
 import {
   toggleTaskDoneInDb,
 } from '../../data/repositories/tasksRepo.ts';
@@ -162,12 +163,8 @@ export default function HomeScreen() {
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
 
-  // State & Animasi Transisi Halus Search Bar
+  // State Search Bar
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  // Debounce: mengetik cepat tidak memicu query SQLite di setiap ketukan.
-  const [debouncedQuery, setDebouncedQuery] = useState('');
-  const searchAnim = useRef(new Animated.Value(0)).current;
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
 
   // State Custom Toast Neo-Brutalist
@@ -196,29 +193,6 @@ export default function HomeScreen() {
   const pendingBatchRef = useRef<TaskDetailModalTask[]>([]);
 
   const [refreshKey, setRefreshKey] = useState<number>(0);
-
-  // Animasi Halus Buka / Tutup Kolom Pencarian
-  const openSearch = () => {
-    setIsSearchOpen(true);
-    Animated.spring(searchAnim, {
-      toValue: 1,
-      friction: 8,
-      tension: 70,
-      useNativeDriver: true,
-    }).start();
-  };
-
-  const closeSearch = () => {
-    Keyboard.dismiss();
-    Animated.timing(searchAnim, {
-      toValue: 0,
-      duration: 180,
-      useNativeDriver: true,
-    }).start(() => {
-      setIsSearchOpen(false);
-      setSearchQuery('');
-    });
-  };
 
   // Sinkronisasi ref untuk pending batch
   useEffect(() => {
@@ -280,21 +254,6 @@ export default function HomeScreen() {
     () => getSemestersFromDb().find((s) => s.isActive),
     [refreshKey]
   );
-
-  useEffect(() => {
-    const next = searchQuery.trim();
-    if (!next) {
-      setDebouncedQuery('');
-      return;
-    }
-    const timer = setTimeout(() => setDebouncedQuery(next), 250);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
-
-  const searchResults = useMemo(() => {
-    if (!debouncedQuery) return [];
-    return searchAcademicEntities(debouncedQuery, activeSemester?.id ?? '');
-  }, [debouncedQuery, activeSemester]);
 
   const currentSemesterCourses = useMemo(
     () => getCoursesFromDb(activeSemester?.id),
@@ -543,13 +502,7 @@ export default function HomeScreen() {
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Cari jadwal atau tugas"
-            onPress={() => {
-              if (isSearchOpen) {
-                closeSearch();
-              } else {
-                openSearch();
-              }
-            }}
+            onPress={() => setIsSearchOpen((prev) => !prev)}
           >
             <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
@@ -574,113 +527,12 @@ export default function HomeScreen() {
         </View>
       </Animated.View>
 
-      {/* Transisi Halus Kolom Pencarian (Slide Down & Fade In) */}
-      {isSearchOpen && (
-        <>
-          {/* Dim Backdrop tipis di bawah search bar: Ketuk di mana saja di luar untuk menutup */}
-          <TouchableWithoutFeedback onPress={closeSearch}>
-            <Animated.View
-              style={[
-                styles.searchBackdrop,
-                {
-                  opacity: searchAnim,
-                },
-              ]}
-            />
-          </TouchableWithoutFeedback>
-
-          <Animated.View
-            style={[
-              styles.searchWrapper,
-              {
-                opacity: searchAnim,
-                transform: [
-                  {
-                    translateY: searchAnim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [-12, 0],
-                    }),
-                  },
-                ],
-              },
-            ]}
-          >
-            <Input
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder="Cari tugas, dosen, mata kuliah, atau ruangan..."
-              leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
-              onClear={() => setSearchQuery('')}
-              autoFocus
-              autoCorrect={false}
-              spellCheck={false}
-              autoComplete="off"
-              importantForAutofill="no"
-              accessibilityLabel="Kotak pencarian akademik"
-            />
-
-            {debouncedQuery.length > 0 && (
-              <View style={styles.searchResultsCard}>
-                {searchResults.length === 0 ? (
-                  <Text style={styles.emptySearchText}>
-                    Tidak ditemukan hasil untuk "{debouncedQuery}"
-                  </Text>
-                ) : (
-                  searchResults.map((item) => (
-                    <Pressable
-                      key={`${item.type}-${item.id}`}
-                      style={styles.searchResultItem}
-                      onPress={() => {
-                        closeSearch();
-                        if (item.type === 'task') {
-                          router.push('/(tabs)/tasks');
-                        } else if (item.type === 'course') {
-                          router.push({
-                            pathname: '/course/[id]',
-                            params: { id: item.id },
-                          });
-                        } else if (item.type === 'event') {
-                          router.push('/(tabs)/calendar');
-                        }
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${item.type}: ${item.title}`}
-                    >
-                      <View style={styles.searchResultLeft}>
-                        <Text style={styles.searchResultTitle} numberOfLines={1}>
-                          {item.title}
-                        </Text>
-                        {item.subtitle && (
-                          <Text style={styles.searchResultSubtitle} numberOfLines={1}>
-                            {item.subtitle}
-                          </Text>
-                        )}
-                      </View>
-                      <Badge
-                        label={
-                          item.type === 'task'
-                            ? 'TUGAS'
-                            : item.type === 'course'
-                              ? 'MATKUL'
-                              : 'JADWAL'
-                        }
-                        variant={
-                          item.type === 'task'
-                            ? 'mint'
-                            : item.type === 'course'
-                              ? 'periwinkle'
-                              : 'peach'
-                        }
-                        size="sm"
-                      />
-                    </Pressable>
-                  ))
-                )}
-              </View>
-            )}
-          </Animated.View>
-        </>
-      )}
+      {/* Overlay Pencarian Akademik Global Universal */}
+      <KawalSearchOverlay
+        visible={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        semesterId={activeSemester?.id}
+      />
 
       {/* Konten Scroll Beranda */}
       <ScrollView
@@ -693,11 +545,10 @@ export default function HomeScreen() {
           useNativeDriver: false,
         })}
         onScrollBeginDrag={() => {
-          if (isSearchOpen && !searchQuery.trim()) {
-            closeSearch();
-          } else {
-            Keyboard.dismiss();
+          if (isSearchOpen) {
+            setIsSearchOpen(false);
           }
+          Keyboard.dismiss();
         }}
       >
         {/* 2. Overdue Banner (Tugas Terlambat) */}
