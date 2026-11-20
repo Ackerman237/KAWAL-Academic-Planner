@@ -35,6 +35,7 @@ import { Card } from '../../components/ui/Card.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { localTodayStr, isoWeekday, formatDateIndoShort } from '../../domain/time.ts';
 import type { EventKind, Task } from '../../domain/types.ts';
 import {
@@ -80,6 +81,7 @@ export default function CalendarScreen() {
   const [filterKind, setFilterKind] = useState<FilterKey>('ALL');
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+  const [isNoSearchModalOpen, setIsNoSearchModalOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
   const [isBreakConfigModalOpen, setIsBreakConfigModalOpen] = useState<boolean>(false);
@@ -367,17 +369,26 @@ export default function CalendarScreen() {
             style={({ pressed }) => [
               styles.compactIconButton,
               isSearchOpen && { backgroundColor: THEME.colors.primary },
+              allSemesterEvents.length === 0 && styles.compactIconButtonDisabled,
               pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             onPress={() => {
+              if (allSemesterEvents.length === 0) {
+                setIsNoSearchModalOpen(true);
+                return;
+              }
               setIsSearchOpen((prev) => !prev);
               if (isSearchOpen) setSearchQuery('');
             }}
             accessibilityRole="button"
             accessibilityLabel="Cari agenda atau jadwal"
           >
-            <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Search
+              size={18}
+              color={allSemesterEvents.length === 0 ? THEME.colors.muted : THEME.colors.ink}
+              strokeWidth={2.5}
+            />
           </Pressable>
           <Pressable
             style={({ pressed }) => [
@@ -563,7 +574,7 @@ export default function CalendarScreen() {
                 <Text style={styles.monthSummaryCount}>
                   {viewData.dayOccurrences.length > 0
                     ? `• ${viewData.dayOccurrences.length} Kegiatan Hari Ini`
-                    : '• Bebas Jadwal Kuliah'}
+                    : '• Bebas Agenda'}
                 </Text>
               </View>
               <Pressable
@@ -654,41 +665,36 @@ export default function CalendarScreen() {
           </View>
         )}
 
-        {/* 4. Filter Chips Strip (Horizontal Scrollable, Standalone Neo-Brutalist Chips) */}
-        <View style={styles.chipsContainer}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chipsScrollContent}
-          >
-            {FILTER_ITEMS.map((item) => {
-              const isActive = filterKind === item.key;
-              const count = filterCounts[item.key] ?? 0;
-              return (
-                <Pressable
-                  key={item.key}
-                  onPress={() => setFilterKind(item.key)}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                  accessibilityLabel={`Filter ${item.label} (${count})`}
-                  style={({ pressed }) => [
-                    styles.filterChip,
-                    isActive ? styles.filterChipActive : styles.filterChipInactive,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+        {/* 4. Segmented Control Filter Tabs (Pas di Layar, Tanpa Scroll Horizontal) */}
+        <View style={styles.tabsContainer} accessibilityRole="tablist">
+          {FILTER_ITEMS.map((item) => {
+            const isActive = filterKind === item.key;
+            const count = filterCounts[item.key] ?? 0;
+            return (
+              <Pressable
+                key={item.key}
+                onPress={() => setFilterKind(item.key)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                accessibilityLabel={`Filter ${item.label} (${count})`}
+                style={({ pressed }) => [
+                  styles.tabButton,
+                  isActive && styles.tabButtonActive,
+                  pressed && !isActive && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.tabText,
+                    isActive && styles.tabTextActive,
                   ]}
+                  numberOfLines={1}
                 >
-                  <Text
-                    style={[
-                      styles.filterChipText,
-                      isActive && styles.filterChipTextActive,
-                    ]}
-                  >
-                    {`${item.label} (${count})`}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+                  {item.label} ({count})
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
 
         {/* 5. Agenda Conflict Warning Card (Hanya muncul jika ada bentrok) */}
@@ -728,18 +734,18 @@ export default function CalendarScreen() {
             <View style={styles.zeroDataIconBox}>
               <CalendarIcon size={28} color={THEME.colors.ink} strokeWidth={2.5} />
             </View>
-            <Text style={styles.zeroDataTitle}>Belum Ada Jadwal Kuliah</Text>
+            <Text style={styles.zeroDataTitle}>Belum Ada Agenda Semester</Text>
             <Text style={styles.zeroDataSubtitle}>
-              Semester {activeSemester?.name ?? 'aktif'} belum memiliki mata kuliah atau agenda kegiatan.
+              Semester {activeSemester?.name ?? 'aktif'} belum memiliki jadwal kuliah, tugas, atau kegiatan pribadi.
             </Text>
             <Pressable
               onPress={() => router.push('/(tabs)/add')}
               style={styles.zeroDataCtaBtn}
               accessibilityRole="button"
-              accessibilityLabel="Tambah Mata Kuliah Baru"
+              accessibilityLabel="Tambah Agenda Baru"
             >
               <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-              <Text style={styles.zeroDataCtaText}>Tambah Mata Kuliah</Text>
+              <Text style={styles.zeroDataCtaText}>Tambah Agenda Baru</Text>
             </Pressable>
           </View>
         ) : (
@@ -1126,13 +1132,13 @@ export default function CalendarScreen() {
         </View>
         )}
 
-        {/* Empty state bila tidak ada jadwal sama sekali hari ini (hanya jika semester sudah punya mata kuliah) */}
-        {courses.length > 0 && viewData.dayOccurrences.length === 0 && (
+        {/* Empty state bila tidak ada agenda sama sekali hari ini (hanya jika semester sudah punya agenda) */}
+        {(courses.length > 0 || allSemesterEvents.length > 0) && viewData.dayOccurrences.length === 0 && (
           <View style={styles.emptyContainer}>
             <Card style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>Tidak ada jadwal perkuliahan</Text>
+              <Text style={styles.emptyTitle}>Tidak ada agenda kegiatan</Text>
               <Text style={styles.emptySubtitle}>
-                Manfaatkan waktu luang untuk belajar mandiri atau mengerjakan tugas!
+                Belum ada jadwal kuliah, tugas, atau kegiatan pribadi yang tercatat pada hari ini.
               </Text>
             </Card>
           </View>
@@ -1188,6 +1194,15 @@ export default function CalendarScreen() {
           setBreakSettingsState(getBreakSettings());
           setRefreshKey((k) => k + 1);
         }}
+      />
+      {/* Modal Peringatan: Pencarian Tidak Tersedia */}
+      <KawalConfirmModal
+        visible={isNoSearchModalOpen}
+        title="Pencarian Tidak Tersedia"
+        message="Belum ada jadwal kuliah atau kegiatan pada semester ini untuk dicari."
+        variant="info"
+        confirmLabel="Mengerti"
+        onCancel={() => setIsNoSearchModalOpen(false)}
       />
     </SafeAreaView>
   );

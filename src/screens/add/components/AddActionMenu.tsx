@@ -157,8 +157,6 @@ export function AddActionMenu({
             onPress={() => {
               if (onSelectPersonal) {
                 onSelectPersonal();
-              } else {
-                alert('Pilih aktivitas pribadi.');
               }
             }}
             accessibilityLabel="Tambah aktivitas pribadi"
