@@ -547,7 +547,7 @@ export default function CalendarScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Tutup kalender bulanan"
               >
-                <Text style={styles.monthCollapseBtnText}>Tutup ^</Text>
+                <Text style={styles.monthCollapseBtnText}>Tutup</Text>
               </Pressable>
             </View>
           </View>
