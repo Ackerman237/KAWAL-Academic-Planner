@@ -295,7 +295,7 @@ export const styles = StyleSheet.create({
     height: 7,
     borderRadius: 4,
     backgroundColor: THEME.colors.primary,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: THEME.colors.ink,
   },
   taskPillText: {
@@ -315,8 +315,8 @@ export const styles = StyleSheet.create({
   },
   dividerLine: {
     width: '100%',
-    height: 1.5,
-    backgroundColor: THEME.overlay.ink(0.12),
+    height: 2,
+    backgroundColor: '#DCDAD4',
   },
 
   detailsCol: {
