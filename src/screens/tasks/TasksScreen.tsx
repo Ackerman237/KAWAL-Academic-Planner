@@ -36,6 +36,7 @@ import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from './TaskDetailModal.tsx';
 import { TaskFilterModal, type TaskFilterOptions } from './components/TaskFilterModal.tsx';
 import { styles } from './tasks.styles.ts';
@@ -86,6 +87,8 @@ export default function TasksScreen() {
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [isNoFilterModalOpen, setIsNoFilterModalOpen] = useState(false);
+  const [isNoSearchModalOpen, setIsNoSearchModalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterOptions, setFilterOptions] = useState<TaskFilterOptions>({
@@ -377,30 +380,58 @@ export default function TasksScreen() {
             style={({ pressed }) => [
               styles.iconButton,
               isFilterActive && { backgroundColor: THEME.colors.primary },
+              (viewData.totalActiveCount + viewData.doneTasks.length === 0) && styles.iconButtonDisabled,
               pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Filter tugas"
-            onPress={() => setIsFilterModalOpen(true)}
+            onPress={() => {
+              if (viewData.totalActiveCount + viewData.doneTasks.length === 0) {
+                setIsNoFilterModalOpen(true);
+                return;
+              }
+              setIsFilterModalOpen(true);
+            }}
           >
-            <SlidersHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            <SlidersHorizontal
+              size={18}
+              color={
+                viewData.totalActiveCount + viewData.doneTasks.length === 0
+                  ? THEME.colors.muted
+                  : THEME.colors.ink
+              }
+              strokeWidth={2.5}
+            />
           </Pressable>
           <Pressable
             style={({ pressed }) => [
               styles.iconButton,
               isSearchOpen && { backgroundColor: THEME.colors.primary },
+              (viewData.totalActiveCount + viewData.doneTasks.length === 0) && styles.iconButtonDisabled,
               pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Cari tugas"
             onPress={() => {
+              if (viewData.totalActiveCount + viewData.doneTasks.length === 0) {
+                setIsNoSearchModalOpen(true);
+                return;
+              }
               setIsSearchOpen((prev) => !prev);
               if (isSearchOpen) setSearchQuery('');
             }}
           >
-            <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Search
+              size={18}
+              color={
+                viewData.totalActiveCount + viewData.doneTasks.length === 0
+                  ? THEME.colors.muted
+                  : THEME.colors.ink
+              }
+              strokeWidth={2.5}
+            />
           </Pressable>
           <Pressable
             style={({ pressed }) => [
@@ -722,6 +753,31 @@ export default function TasksScreen() {
       <NotificationSettingsModal
         visible={isNotifModalOpen}
         onClose={() => setIsNotifModalOpen(false)}
+      />
+
+      {/* Modal Peringatan: Tidak Ada Tugas untuk Difilter */}
+      <KawalConfirmModal
+        visible={isNoFilterModalOpen}
+        title="Tidak Ada Tugas"
+        message="Belum ada tugas di semester ini untuk difilter atau diurutkan. Silakan tambahkan tugas terlebih dahulu."
+        variant="info"
+        confirmLabel="+ Tambah Tugas"
+        cancelLabel="Tutup"
+        onConfirm={() => {
+          setIsNoFilterModalOpen(false);
+          router.push('/(tabs)/add?type=task');
+        }}
+        onCancel={() => setIsNoFilterModalOpen(false)}
+      />
+
+      {/* Modal Peringatan: Pencarian Tidak Tersedia */}
+      <KawalConfirmModal
+        visible={isNoSearchModalOpen}
+        title="Pencarian Tidak Tersedia"
+        message="Belum ada tugas yang terdaftar di semester ini untuk dicari."
+        variant="info"
+        confirmLabel="Mengerti"
+        onCancel={() => setIsNoSearchModalOpen(false)}
       />
     </SafeAreaView>
   );

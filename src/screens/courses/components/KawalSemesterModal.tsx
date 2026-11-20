@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { X, Check, Plus, Calendar, Layers, Trash2 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
+import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import type { Semester } from '../../../domain/types.ts';
 import { normalizeSemesterName } from '../../../domain/sanitizer.ts';
 import {
@@ -39,6 +40,8 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [newSemesterName, setNewSemesterName] = useState('');
   const [setAsActiveImmediately, setSetAsActiveImmediately] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string; msg: string } | null>(null);
+  const [warningMessage, setWarningMessage] = useState<string | null>(null);
 
   const refreshList = () => {
     setSemesters(getSemestersFromDb());
@@ -47,7 +50,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
   const handleCreateSemester = () => {
     const normalized = normalizeSemesterName(newSemesterName);
     if (!normalized) {
-      Alert.alert('Perhatian', 'Nama semester tidak boleh kosong.');
+      setWarningMessage('Nama semester tidak boleh kosong.');
       return;
     }
 
@@ -71,7 +74,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
       refreshList();
       onSelectSemester(newId);
     } catch (err: any) {
-      Alert.alert('Gagal', err?.message || 'Tidak dapat membuat semester baru.');
+      setWarningMessage(err?.message || 'Tidak dapat membuat semester baru.');
     }
   };
 
@@ -82,34 +85,32 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
         ? `Semester ini memiliki ${stats.courseCount} mata kuliah dan ${stats.taskCount} tugas. Seluruh data tersebut akan dihapus secara permanen.`
         : 'Semester ini belum memiliki data mata kuliah atau tugas.';
 
-    Alert.alert(
-      `Hapus ${semName}?`,
-      `${detailMsg}\n\nApakah Anda yakin ingin menghapus semester ini?`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Hapus',
-          style: 'destructive',
-          onPress: () => {
-            try {
-              deleteSemesterFromDb(semId);
-              refreshList();
-              if (semId === selectedSemesterId) {
-                const remaining = getSemestersFromDb();
-                const active = remaining.find((s) => s.isActive);
-                if (active) onSelectSemester(active.id);
-              }
-            } catch (err: any) {
-              Alert.alert('Gagal Menghapus', err?.message || 'Tidak dapat menghapus semester.');
-            }
-          },
-        },
-      ]
-    );
+    setDeleteTarget({
+      id: semId,
+      name: semName,
+      msg: `${detailMsg}\n\nApakah Anda yakin ingin menghapus semester ini?`,
+    });
+  };
+
+  const confirmDeleteSemester = () => {
+    if (!deleteTarget) return;
+    try {
+      deleteSemesterFromDb(deleteTarget.id);
+      refreshList();
+      if (deleteTarget.id === selectedSemesterId) {
+        const remaining = getSemestersFromDb();
+        const active = remaining.find((s) => s.isActive);
+        if (active) onSelectSemester(active.id);
+      }
+      setDeleteTarget(null);
+    } catch {
+      setDeleteTarget(null);
+    }
   };
 
   return (
-    <Modal
+    <>
+      <Modal
       visible={visible}
       transparent
       animationType="fade"
@@ -277,7 +278,30 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
         </View>
       </TouchableWithoutFeedback>
     </Modal>
-  );
+
+    {/* Modal Konfirmasi Hapus Semester */}
+    <KawalConfirmModal
+      visible={deleteTarget !== null}
+      title={`Hapus ${deleteTarget?.name ?? 'Semester'}?`}
+      message={deleteTarget?.msg ?? ''}
+      variant="danger"
+      confirmLabel="Hapus"
+      cancelLabel="Batal"
+      onConfirm={confirmDeleteSemester}
+      onCancel={() => setDeleteTarget(null)}
+    />
+
+    {/* Modal Peringatan Validasi */}
+    <KawalConfirmModal
+      visible={warningMessage !== null}
+      title="Perhatian"
+      message={warningMessage ?? ''}
+      variant="warning"
+      confirmLabel="Mengerti"
+      onCancel={() => setWarningMessage(null)}
+    />
+  </>
+);
 };
 
 const styles = StyleSheet.create({

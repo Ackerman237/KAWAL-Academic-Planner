@@ -62,6 +62,11 @@ export const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 2,
   },
+  compactIconButtonDisabled: {
+    opacity: 0.45,
+    shadowOpacity: 0,
+    elevation: 0,
+  },
   iconButton: {
     width: 40,
     height: 40,
