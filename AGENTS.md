@@ -24,6 +24,11 @@ Jika sumber bertentangan, ikuti urutan di atas.
    - `index.ts`: Barrel export.
    - Sub-komponen spesifik layar diletakkan di folder `src/screens/<feature>/components/`.
 8. Tidak ada pendobelan penulisan kode: Logika kalkulasi, query data, dan dataset mock dipusatkan di `src/domain/` dan `src/data/`, dilarang diduplikasi atau ditulis inline di file layar.
+9. Jiwa dan Karakter Neo-Brutalism (WAJIB): Desain aplikasi ini berakar kuat pada estetika Neo-Brutalism yang tegas, industrial, dan berani:
+   - **Border Tegas & Solid**: Semua card, tombol, badge, input, modal, dan container wajib menggunakan border hitam solid (`#171717` atau `THEME.colors.ink`) dengan ketebalan standar 2px (`THEME.shapes.border.width`) atau minimal 1.5px. DILARANG membuat elemen tanpa border (borderless), border tipis 0.5px/1px, atau border transparan pudar.
+   - **Mechanical Hard Drop Shadows (Bayangan Mati)**: Seluruh elevasi visual wajib berupa bayangan mekanikal mati tanpa blur (`shadowColor: THEME.colors.ink`, `shadowOffset: { width: 2, height: 2 }` hingga `{ width: 4, height: 4 }`, `shadowOpacity: 1`, `shadowRadius: 0`, `elevation: 2-4`). DILARANG memakai soft blur shadow atau glassmorphism yang menghilangkan jiwa brutalist.
+   - **Divider & Sumbu Grid Tegas**: Garis penanda jam, sumbu vertikal linimasa (*timeline vertical spine*), dan batas seksi wajib berupa garis solid kontras tinggi (minimal 2px solid `#DCDAD4` atau hitam solid `#171717`), DILARANG menggunakan garis abu-abu samar pudar 10-15% yang membuat layar terkesan polos seperti kertas catatan biasa.
+   - **Tipografi Berani & Micro-Badging**: Judul dan angka wajib memakai font tegas (`THEME.typography.fonts.headline` dengan `fontWeight: '700'` atau `'800'`). Badge status harus tegas berbingkai hitam dengan warna pastel/fungsional yang kontras.
 
 ## Cara kerja
 - Kerjakan satu hal per sesi (satu langkah, atau satu layar).
