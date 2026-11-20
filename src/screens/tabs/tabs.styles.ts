@@ -165,6 +165,28 @@ export const styles = StyleSheet.create({
   popoverRowItemSurface: {
     backgroundColor: THEME.colors.surface,
   },
+  popoverRowItemDisabled: {
+    backgroundColor: '#EBEBE9',
+    opacity: 0.72,
+  },
+  popoverLockBadge: {
+    backgroundColor: '#E2E2DF',
+    borderWidth: 1.2,
+    borderColor: THEME.colors.ink,
+    borderRadius: THEME.shapes.radius.micro,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  popoverLockBadgeText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 9.5,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+    letterSpacing: 0.2,
+  },
   popoverRowLeft: {
     flexDirection: 'row',
     alignItems: 'center',
