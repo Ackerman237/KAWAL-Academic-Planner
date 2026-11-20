@@ -30,6 +30,7 @@ import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
+import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
 import {
   buildCoursesViewData,
   getCoursesFromDb,
@@ -83,7 +84,6 @@ export default function CoursesScreen() {
   const currentSemesterId = currentSemester?.id ?? 'sem-5';
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
 
   // Hitung view data secara reaktif
   const viewData = useMemo(() => {
@@ -95,17 +95,7 @@ export default function CoursesScreen() {
     });
   }, [refreshKey, currentSemesterId]);
 
-  const displayedCourses = useMemo(() => {
-    if (!searchQuery.trim()) return viewData.courses;
-    const q = searchQuery.trim().toLowerCase();
-    return viewData.courses.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        (c.code && c.code.toLowerCase().includes(q)) ||
-        (c.lecturer && c.lecturer.toLowerCase().includes(q)) ||
-        (c.room && c.room.toLowerCase().includes(q))
-    );
-  }, [viewData.courses, searchQuery]);
+  const displayedCourses = viewData.courses;
 
   // Ref scroll-to-top on tab re-tap
   const coursesScrollRef = useRef<ScrollView>(null);
@@ -121,7 +111,6 @@ export default function CoursesScreen() {
 
   // Modal Peringatan & Konfirmasi Neo-Brutalist
   const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
-  const [isNoSearchModalOpen, setIsNoSearchModalOpen] = useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 
   // Mode Seleksi Hapus Batch
@@ -405,26 +394,14 @@ export default function CoursesScreen() {
               style={({ pressed }) => [
                 styles.iconButton,
                 isSearchOpen && { backgroundColor: THEME.colors.primary },
-                viewData.courses.length === 0 && styles.iconButtonDisabled,
                 pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Cari Mata Kuliah"
-              onPress={() => {
-                if (viewData.courses.length === 0) {
-                  setIsNoSearchModalOpen(true);
-                  return;
-                }
-                setIsSearchOpen((prev) => !prev);
-                if (isSearchOpen) setSearchQuery('');
-              }}
+              onPress={() => setIsSearchOpen((prev) => !prev)}
             >
-              <Search
-                size={18}
-                color={viewData.courses.length === 0 ? THEME.colors.muted : THEME.colors.ink}
-                strokeWidth={2.5}
-              />
+              <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
             <Pressable
               style={({ pressed }) => [
@@ -454,19 +431,12 @@ export default function CoursesScreen() {
         </View>
       )}
 
-      {isSearchOpen && (
-        <View style={styles.searchBarContainer}>
-          <Input
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Cari mata kuliah, kode, atau dosen..."
-            leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
-            onClear={() => setSearchQuery('')}
-            autoFocus
-            accessibilityLabel="Kotak pencarian mata kuliah"
-          />
-        </View>
-      )}
+      {/* Overlay Pencarian Akademik Global Universal */}
+      <KawalSearchOverlay
+        visible={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        semesterId={currentSemesterId}
+      />
 
       <ScrollView
         ref={coursesScrollRef}
@@ -534,33 +504,29 @@ export default function CoursesScreen() {
                 <Layers size={24} color={THEME.colors.ink} strokeWidth={2.5} />
               </View>
               <Text style={styles.emptyTitle}>
-                {searchQuery.trim() ? 'Tidak Ada Mata Kuliah Ditemukan' : 'Belum Ada Mata Kuliah'}
+                Belum Ada Mata Kuliah
               </Text>
               <Text style={styles.emptySubtitle}>
-                {searchQuery.trim()
-                  ? `Tidak ada mata kuliah yang cocok dengan "${searchQuery.trim()}".`
-                  : 'Tambahkan mata kuliah untuk semester ini.'}
+                Tambahkan mata kuliah untuk semester ini.
               </Text>
-              {!searchQuery.trim() && (
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.emptyAddButton,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                  ]}
-                  onPress={() => {
-                    if (!activeSemester) {
-                      Alert.alert('Perhatian', 'Belum ada semester aktif.');
-                      return;
-                    }
-                    setIsAddModalOpen(true);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Tambah Mata Kuliah"
-                >
-                  <Plus size={16} color={THEME.colors.ink} strokeWidth={3} />
-                  <Text style={styles.emptyAddButtonText}>Tambah Mata Kuliah</Text>
-                </Pressable>
-              )}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.emptyAddButton,
+                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                ]}
+                onPress={() => {
+                  if (!activeSemester) {
+                    Alert.alert('Perhatian', 'Belum ada semester aktif.');
+                    return;
+                  }
+                  setIsAddModalOpen(true);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Tambah Mata Kuliah"
+              >
+                <Plus size={16} color={THEME.colors.ink} strokeWidth={3} />
+                <Text style={styles.emptyAddButtonText}>Tambah Mata Kuliah</Text>
+              </Pressable>
             </View>
           ) : (
             displayedCourses.map((c) => renderCourseCard(c))
@@ -608,16 +574,6 @@ export default function CoursesScreen() {
           setIsAddModalOpen(true);
         }}
         onCancel={() => setIsNoCourseModalOpen(false)}
-      />
-
-      {/* Modal Peringatan: Pencarian Tidak Tersedia */}
-      <KawalConfirmModal
-        visible={isNoSearchModalOpen}
-        title="Pencarian Tidak Tersedia"
-        message="Belum ada mata kuliah yang terdaftar di semester ini untuk dicari."
-        variant="info"
-        confirmLabel="Mengerti"
-        onCancel={() => setIsNoSearchModalOpen(false)}
       />
 
       {/* Modal Konfirmasi Hapus Mata Kuliah */}
