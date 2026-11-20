@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -86,6 +86,12 @@ export function TaskFormView({
   >(null);
 
   const selectedCourse = availableCourses[selectedCourseIndex] ?? availableCourses[0];
+
+  useEffect(() => {
+    if (availableCourses.length === 0) {
+      setIsNoCourseModalOpen(true);
+    }
+  }, [availableCourses.length]);
 
   const isDirty = !isSaved && isTaskFormDirty({
     title,
@@ -312,7 +318,9 @@ export function TaskFormView({
                 ]}
               />
               <Text style={styles.courseSelectorText} numberOfLines={1}>
-                {selectedCourse?.code} - {selectedCourse?.name}
+                {selectedCourse
+                  ? `${selectedCourse.code} - ${selectedCourse.name}`
+                  : 'Belum ada mata kuliah'}
               </Text>
             </View>
             <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -679,9 +687,12 @@ export function TaskFormView({
         cancelLabel="Kembali"
         onConfirm={() => {
           setIsNoCourseModalOpen(false);
-          router.push('/(tabs)/courses');
+          router.replace('/(tabs)/courses');
         }}
-        onCancel={() => setIsNoCourseModalOpen(false)}
+        onCancel={() => {
+          setIsNoCourseModalOpen(false);
+          onBack();
+        }}
       />
     </SafeAreaView>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -80,6 +80,12 @@ export function ScheduleFormView({
   const [conflictModalData, setConflictModalData] = useState<ConflictModalData | null>(null);
 
   const activeCourse = availableCourses[scheduleCourseIndex] ?? availableCourses[0];
+
+  useEffect(() => {
+    if (availableCourses.length === 0) {
+      setIsNoCourseModalOpen(true);
+    }
+  }, [availableCourses.length]);
 
   // Back button handler untuk Android
   useFocusEffect(
@@ -478,9 +484,12 @@ export function ScheduleFormView({
         cancelLabel="Kembali"
         onConfirm={() => {
           setIsNoCourseModalOpen(false);
-          router.push('/(tabs)/courses');
+          router.replace('/(tabs)/courses');
         }}
-        onCancel={() => setIsNoCourseModalOpen(false)}
+        onCancel={() => {
+          setIsNoCourseModalOpen(false);
+          onBack();
+        }}
       />
     </SafeAreaView>
   );

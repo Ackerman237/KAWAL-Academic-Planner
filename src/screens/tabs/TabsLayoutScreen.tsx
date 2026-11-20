@@ -81,6 +81,10 @@ export default function TabsLayoutScreen() {
 
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
+  const [noCourseModalConfig, setNoCourseModalConfig] = useState({
+    title: 'Mata Kuliah Diperlukan',
+    message: 'Jadwal kuliah mingguan membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mengatur jadwal.',
+  });
   const isMenuOpenRef = useRef<boolean>(false);
 
   // SATU Animated.Value TUNGGAL yang menggerakkan tombol dan card secara serempak di NATIVE DRIVER (60 FPS)
@@ -120,10 +124,26 @@ export default function TabsLayoutScreen() {
 
   const handleSelectAction = (action: 'task' | 'schedule' | 'exam' | 'personal') => {
     closeMenu();
-    if (action === 'schedule') {
+    if (action !== 'personal') {
       const activeSem = getSemestersFromDb().find((s) => s.isActive);
       const courses = getCoursesFromDb(activeSem?.id);
       if (courses.length === 0) {
+        if (action === 'task') {
+          setNoCourseModalConfig({
+            title: 'Mata Kuliah Diperlukan',
+            message: 'Tugas akademik membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mencatat tugas.',
+          });
+        } else if (action === 'exam') {
+          setNoCourseModalConfig({
+            title: 'Mata Kuliah Diperlukan',
+            message: 'Agenda ujian dan praktikum membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum membuat jadwal ujian.',
+          });
+        } else {
+          setNoCourseModalConfig({
+            title: 'Mata Kuliah Diperlukan',
+            message: 'Jadwal kuliah mingguan membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mengatur jadwal.',
+          });
+        }
         setNoCourseModalVisible(true);
         return;
       }
@@ -389,11 +409,11 @@ export default function TabsLayoutScreen() {
         </View>
       )}
 
-      {/* Modal Peringatan: Tambah Jadwal Membutuhkan Mata Kuliah */}
+      {/* Modal Peringatan: Tambah Agenda Membutuhkan Mata Kuliah */}
       <KawalConfirmModal
         visible={noCourseModalVisible}
-        title="Mata Kuliah Diperlukan"
-        message="Jadwal kuliah mingguan membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mengatur jadwal."
+        title={noCourseModalConfig.title}
+        message={noCourseModalConfig.message}
         variant="warning"
         confirmLabel="+ Tambah Mata Kuliah"
         cancelLabel="Nanti Saja"

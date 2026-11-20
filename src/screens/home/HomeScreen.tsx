@@ -42,6 +42,7 @@ import { Badge } from '../../components/ui/Badge.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
+import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import {
   toggleTaskDoneInDb,
 } from '../../data/repositories/tasksRepo.ts';
@@ -166,6 +167,9 @@ export default function HomeScreen() {
   // State Search Bar
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
+
+  // State Dialog Peringatan Mata Kuliah Diperlukan
+  const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
 
   // State Custom Toast Neo-Brutalist
   const [toastInfo, setToastInfo] = useState<{
@@ -943,18 +947,30 @@ export default function HomeScreen() {
             {currentSemesterTasks.length === 0 ? (
               <View style={styles.emptyStateBox}>
                 <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.emptyStateTitle}>Belum ada tugas</Text>
+                <Text style={styles.emptyStateTitle}>
+                  {currentSemesterCourses.length === 0 ? 'Belum ada mata kuliah' : 'Belum ada tugas'}
+                </Text>
                 <Text style={styles.emptyStateSubtitle}>
-                  Belum ada tugas di semester ini. Mulai catat tugas pertamamu!
+                  {currentSemesterCourses.length === 0
+                    ? 'Tambahkan mata kuliah terlebih dahulu sebelum mulai mencatat tugas di semester ini.'
+                    : 'Belum ada tugas di semester ini. Mulai catat tugas pertamamu!'}
                 </Text>
                 <Pressable
                   style={styles.emptyCtaButton}
-                  onPress={() => router.push('/(tabs)/add')}
+                  onPress={() => {
+                    if (currentSemesterCourses.length === 0) {
+                      router.push('/(tabs)/courses');
+                      return;
+                    }
+                    router.push('/(tabs)/add?type=task');
+                  }}
                   accessibilityRole="button"
-                  accessibilityLabel="Tambah Tugas"
+                  accessibilityLabel={currentSemesterCourses.length === 0 ? 'Tambah Mata Kuliah' : 'Tambah Tugas'}
                 >
                   <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.emptyCtaButtonText}>Tambah Tugas</Text>
+                  <Text style={styles.emptyCtaButtonText}>
+                    {currentSemesterCourses.length === 0 ? 'Tambah Mata Kuliah' : 'Tambah Tugas'}
+                  </Text>
                 </Pressable>
               </View>
             ) : visibleNearestTasks.length === 0 ? (
@@ -1043,6 +1059,21 @@ export default function HomeScreen() {
       <NotificationSettingsModal
         visible={isNotifModalOpen}
         onClose={() => setIsNotifModalOpen(false)}
+      />
+
+      {/* 9. Modal Peringatan: Mata Kuliah Diperlukan */}
+      <KawalConfirmModal
+        visible={noCourseModalVisible}
+        title="Mata Kuliah Diperlukan"
+        message="Kamu belum memiliki mata kuliah di semester ini. Tambahkan mata kuliah terlebih dahulu sebelum mencatat tugas!"
+        variant="warning"
+        confirmLabel="+ Tambah Mata Kuliah"
+        cancelLabel="Nanti Saja"
+        onConfirm={() => {
+          setNoCourseModalVisible(false);
+          router.push('/(tabs)/courses');
+        }}
+        onCancel={() => setNoCourseModalVisible(false)}
       />
     </SafeAreaView>
   );
