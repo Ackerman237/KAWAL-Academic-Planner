@@ -119,7 +119,7 @@ export default function CourseDetailScreen() {
         type: 'LIVE' as const,
         eventId: ongoingEvent.id,
         badgeLabel: 'LIVE',
-        dotColor: '#10B981',
+        dotColor: THEME.colors.mint,
         title: `Sisa ${remainingMin} menit lagi`,
         subtitle: `Selesai pukul ${formatMinutesToTime(ongoingEvent.endMin)}${ongoingEvent.room ? ` • ${ongoingEvent.room}` : ''}`,
       };
