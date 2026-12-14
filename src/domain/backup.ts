@@ -47,6 +47,27 @@ export type ValidateBackupResult =
   | { isValid: false; error: string };
 
 /**
+ * Membuang baris yatim dari data cadangan agar restore tidak melanggar foreign key:
+ * - pengecualian jadwal yang event induknya tidak ikut diekspor (mis. event soft-deleted)
+ * - pengingat EVENT/TASK yang targetnya tidak ikut diekspor
+ * Pengingat tanpa target (STANDALONE / diagnostik) tetap dipertahankan.
+ */
+export function pruneOrphanBackupRows(data: BackupData): BackupData {
+  const eventIds = new Set(data.events.map((e) => e.id));
+  const taskIds = new Set(data.tasks.map((t) => t.id));
+
+  return {
+    ...data,
+    eventExceptions: data.eventExceptions.filter((x) => eventIds.has(x.eventId)),
+    reminders: data.reminders.filter(
+      (r) =>
+        (!r.eventId || eventIds.has(r.eventId)) &&
+        (!r.taskId || taskIds.has(r.taskId))
+    ),
+  };
+}
+
+/**
  * Membuat objek amplop (envelope) cadangan ber-versi murni.
  */
 export function createBackupEnvelope(

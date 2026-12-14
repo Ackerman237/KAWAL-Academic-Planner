@@ -27,6 +27,7 @@ import {
 import { THEME } from '../../theme/tokens.ts';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
+import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import {
   getEventsFromDb,
@@ -81,6 +82,7 @@ export default function CourseDetailScreen() {
     if (!id) return [];
     return getTasksFromDb().filter((t) => t.courseId === id && !t.deletedAt);
   });
+  const [undoTask, setUndoTask] = useState<{ taskId: string; title: string } | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -263,6 +265,31 @@ export default function CourseDetailScreen() {
           : t
       )
     );
+    if (isNowDone) {
+      setUndoTask({ taskId, title: task.title });
+    }
+  };
+
+  const handleUndoTaskDone = () => {
+    if (!undoTask) return;
+    try {
+      toggleTaskDoneInDb(undoTask.taskId, false);
+    } catch {
+      return;
+    }
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === undoTask.taskId
+          ? {
+              ...t,
+              status: 'TODO',
+              completedAt: undefined,
+            }
+          : t
+      )
+    );
+    setUndoTask(null);
   };
 
   if (!course) {
@@ -682,6 +709,14 @@ export default function CourseDetailScreen() {
           </TouchableWithoutFeedback>
         </Modal>
       )}
+
+      {/* Undo Toast saat Tugas Dicentang Selesai */}
+      <UndoSnackbar
+        visible={undoTask !== null}
+        message={undoTask ? `Tugas "${undoTask.title}" selesai` : ''}
+        onUndo={handleUndoTaskDone}
+        onDismiss={() => setUndoTask(null)}
+      />
     </SafeAreaView>
   );
 }

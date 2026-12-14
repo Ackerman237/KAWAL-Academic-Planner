@@ -6,21 +6,27 @@ import {
   Pressable,
   ScrollView,
   TextInput,
-  Alert,
   StyleSheet,
   TouchableWithoutFeedback,
 } from 'react-native';
-import { X, Check, Plus, Calendar, Layers, Trash2 } from 'lucide-react-native';
+import { X, Check, Plus, Layers, Trash2 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
+import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import type { Semester } from '../../../domain/types.ts';
-import { normalizeSemesterName } from '../../../domain/sanitizer.ts';
+import {
+  validateSemesterName,
+  validateSemesterPeriod,
+  SEMESTER_NAME_MAX_LENGTH,
+} from '../../../domain/validation.ts';
+import { formatDateIndoMedium, localTodayStr } from '../../../domain/time.ts';
 import {
   getSemestersFromDb,
-  upsertSemesterToDb,
+  createSemesterInDb,
   setActiveSemesterInDb,
   deleteSemesterFromDb,
   getSemesterStats,
+  updateSemesterPeriodInDb,
 } from '../../../data/repositories/semestersRepo.ts';
 
 export interface KawalSemesterModalProps {
@@ -42,15 +48,46 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
   const [setAsActiveImmediately, setSetAsActiveImmediately] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string; msg: string } | null>(null);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
+  const [editingPeriodId, setEditingPeriodId] = useState<string | null>(null);
+  const [periodStart, setPeriodStart] = useState('');
+  const [periodEnd, setPeriodEnd] = useState('');
+  const [datePickerTarget, setDatePickerTarget] = useState<'start' | 'end' | null>(null);
 
   const refreshList = () => {
     setSemesters(getSemestersFromDb());
   };
 
+  const openPeriodEditor = (sem: Semester) => {
+    const today = localTodayStr(Date.now());
+    setPeriodStart(sem.startDate ?? today);
+    setPeriodEnd(sem.endDate ?? today);
+    setEditingPeriodId(sem.id);
+    setIsAddingNew(false);
+  };
+
+  const handleSavePeriod = () => {
+    if (!editingPeriodId) return;
+
+    const validation = validateSemesterPeriod(periodStart, periodEnd);
+    if (!validation.isValid) {
+      setWarningMessage(validation.error ?? 'Periode semester tidak valid.');
+      return;
+    }
+
+    try {
+      updateSemesterPeriodInDb(editingPeriodId, periodStart, periodEnd);
+      setEditingPeriodId(null);
+      refreshList();
+    } catch {
+      setWarningMessage('Tidak dapat menyimpan periode semester. Silakan coba lagi.');
+    }
+  };
+
   const handleCreateSemester = () => {
-    const normalized = normalizeSemesterName(newSemesterName);
-    if (!normalized) {
-      setWarningMessage('Nama semester tidak boleh kosong.');
+    const existingNames = getSemestersFromDb().map((s) => s.name);
+    const validation = validateSemesterName(newSemesterName, existingNames);
+    if (!validation.isValid || !validation.name) {
+      setWarningMessage(validation.error ?? 'Nama semester tidak valid.');
       return;
     }
 
@@ -58,23 +95,20 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
     const newId = `sem-${Date.now().toString(36)}`;
     const newSem: Semester = {
       id: newId,
-      name: normalized,
+      name: validation.name,
       isActive: setAsActiveImmediately,
       createdAt: now,
       updatedAt: now,
     };
 
     try {
-      upsertSemesterToDb(newSem);
-      if (setAsActiveImmediately) {
-        setActiveSemesterInDb(newId);
-      }
+      createSemesterInDb(newSem, setAsActiveImmediately);
       setNewSemesterName('');
       setIsAddingNew(false);
       refreshList();
       onSelectSemester(newId);
-    } catch (err: any) {
-      setWarningMessage(err?.message || 'Tidak dapat membuat semester baru.');
+    } catch {
+      setWarningMessage('Tidak dapat menyimpan semester. Silakan coba lagi.');
     }
   };
 
@@ -167,20 +201,32 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                               <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
                             )}
                           </View>
-                          <View>
+                          <View style={styles.semesterRowTextCol}>
                             <Text
                               style={[
                                 styles.semesterNameText,
                                 isSelected && styles.semesterNameTextSelected,
                               ]}
+                              numberOfLines={2}
                             >
                               {sem.name}
                             </Text>
-                            {sem.startDate && sem.endDate && (
-                              <Text style={styles.semesterDateText}>
-                                {sem.startDate} s.d. {sem.endDate}
+                            <Pressable
+                              style={styles.semesterPeriodChip}
+                              onPress={(e) => {
+                                e.stopPropagation();
+                                openPeriodEditor(sem);
+                              }}
+                              hitSlop={10}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Ubah periode ${sem.name}`}
+                            >
+                              <Text style={styles.semesterPeriodText} numberOfLines={1}>
+                                {sem.startDate && sem.endDate
+                                  ? `${formatDateIndoMedium(sem.startDate)} – ${formatDateIndoMedium(sem.endDate)}`
+                                  : 'Atur periode'}
                               </Text>
-                            )}
+                            </Pressable>
                           </View>
                         </View>
                         {sem.isActive ? (
@@ -223,16 +269,52 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                 </View>
               </ScrollView>
 
+              {/* Editor Periode Semester */}
+              {editingPeriodId !== null && (
+                <View style={styles.addNewBox}>
+                  <Text style={styles.inputLabel}>PERIODE SEMESTER</Text>
+                  <View style={styles.periodRow}>
+                    <Pressable
+                      style={styles.periodDateBtn}
+                      onPress={() => setDatePickerTarget('start')}
+                      accessibilityRole="button"
+                      accessibilityLabel="Pilih tanggal mulai semester"
+                    >
+                      <Text style={styles.periodDateLabel}>MULAI</Text>
+                      <Text style={styles.periodDateValue}>{formatDateIndoMedium(periodStart)}</Text>
+                    </Pressable>
+                    <Pressable
+                      style={styles.periodDateBtn}
+                      onPress={() => setDatePickerTarget('end')}
+                      accessibilityRole="button"
+                      accessibilityLabel="Pilih tanggal selesai semester"
+                    >
+                      <Text style={styles.periodDateLabel}>SELESAI</Text>
+                      <Text style={styles.periodDateValue}>{formatDateIndoMedium(periodEnd)}</Text>
+                    </Pressable>
+                  </View>
+                  <View style={styles.addNewActionsRow}>
+                    <Pressable style={styles.cancelBtn} onPress={() => setEditingPeriodId(null)}>
+                      <Text style={styles.cancelBtnText}>Batal</Text>
+                    </Pressable>
+                    <Pressable style={styles.confirmAddBtn} onPress={handleSavePeriod}>
+                      <Text style={styles.confirmAddBtnText}>Simpan</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              )}
+
               {/* Add New Semester Section */}
               {isAddingNew ? (
                 <View style={styles.addNewBox}>
                   <Text style={styles.inputLabel}>NAMA SEMESTER BARU</Text>
                   <TextInput
                     style={styles.textInput}
-                    placeholder="Contoh: Semester 6 (Genap 2026/2027)"
+                    placeholder="Contoh: Semester 6 atau Semester Antara"
                     placeholderTextColor={THEME.colors.mutedFaint}
                     value={newSemesterName}
                     onChangeText={setNewSemesterName}
+                    maxLength={SEMESTER_NAME_MAX_LENGTH}
                     autoFocus
                   />
                   <Pressable
@@ -265,7 +347,10 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
               ) : (
                 <Pressable
                   style={styles.addSemesterBtn}
-                  onPress={() => setIsAddingNew(true)}
+                  onPress={() => {
+                    setEditingPeriodId(null);
+                    setIsAddingNew(true);
+                  }}
                   accessibilityRole="button"
                   accessibilityLabel="Buat semester baru"
                 >
@@ -278,6 +363,18 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
         </View>
       </TouchableWithoutFeedback>
     </Modal>
+
+    {/* Modal Pemilih Tanggal Periode Semester */}
+    <KawalDatePickerModal
+      visible={datePickerTarget !== null}
+      value={datePickerTarget === 'end' ? periodEnd : periodStart}
+      onChange={(dateStr) => {
+        if (datePickerTarget === 'end') setPeriodEnd(dateStr);
+        else setPeriodStart(dateStr);
+        setDatePickerTarget(null);
+      }}
+      onClose={() => setDatePickerTarget(null)}
+    />
 
     {/* Modal Konfirmasi Hapus Semester */}
     <KawalConfirmModal
@@ -413,10 +510,30 @@ const styles = StyleSheet.create({
   semesterNameTextSelected: {
     fontWeight: '800',
   },
-  semesterDateText: {
+  semesterRowTextCol: {
+    flex: 1,
+  },
+  semesterPeriodChip: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surfacePure,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
+  },
+  semesterPeriodText: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 11,
-    color: THEME.colors.mutedStrong,
+    fontWeight: '700',
+    color: THEME.colors.ink,
   },
   activeBadge: {
     paddingHorizontal: 6,
@@ -431,20 +548,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '800',
     color: THEME.colors.ink,
-  },
-  archiveBadge: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: THEME.colors.ink,
-    backgroundColor: THEME.colors.paper,
-  },
-  archiveBadgeText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 10,
-    fontWeight: '600',
-    color: THEME.colors.mutedStrong,
   },
   makeActiveBtn: {
     paddingHorizontal: 8,
@@ -525,6 +628,39 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   addSemesterBtnText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  periodRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  periodDateBtn: {
+    flex: 1,
+    height: 40,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.surface,
+    paddingHorizontal: 8,
+    justifyContent: 'center',
+    gap: 2,
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
+  },
+  periodDateLabel: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 9,
+    fontWeight: '800',
+    color: THEME.colors.mutedStrong,
+  },
+  periodDateValue: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
     fontWeight: '700',

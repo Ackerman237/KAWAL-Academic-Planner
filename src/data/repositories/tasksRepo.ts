@@ -2,7 +2,7 @@ import type { Course, Task, TaskPriority, TaskType } from '../../domain/types.ts
 import { urgencyScore } from '../../domain/urgency.ts';
 import { createCourseMap } from './coursesRepo.ts';
 import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
-import { getDb } from '../db/client.ts';
+import { getDb, runInTransaction } from '../db/client.ts';
 import { MOCK_TASKS } from '../mockData.ts';
 
 export interface CreateTaskInput {
@@ -140,8 +140,12 @@ export function insertTaskSeriesToDb(
       dueAt: taskDueDate,
     };
     createdTasks.push(taskItem);
-    insertTaskToDb(taskItem);
   }
+
+  // Satu transaksi: gagal di tengah seri tidak meninggalkan seri setengah jadi
+  runInTransaction(() => {
+    for (const t of createdTasks) insertTaskToDb(t);
+  });
 
   return createdTasks;
 }

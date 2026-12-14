@@ -34,7 +34,6 @@ import {
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
-import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
@@ -117,10 +116,6 @@ export default function TasksScreen() {
     });
     return () => sub.remove();
   }, []);
-  // Undo hanya untuk aksi "tandai selesai"; status asli dipulihkan repo
-  // lewat kolom prev_status, bukan dipaksa TODO.
-  const [undoTask, setUndoTask] = useState<{ taskId: string; title: string } | null>(null);
-
   // Sinkronisasi data tugas dari SQLite saat layar difokuskan
   useFocusEffect(
     useCallback(() => {
@@ -147,24 +142,6 @@ export default function TasksScreen() {
       return;
     }
     setTasks(getTasksFromDb(activeSemester?.id));
-
-    if (isNowDone) {
-      setUndoTask({ taskId, title: task.title });
-    } else {
-      setUndoTask(null);
-    }
-  };
-
-  const handleUndoTaskDone = () => {
-    if (!undoTask) return;
-    try {
-      toggleTaskDoneInDb(undoTask.taskId, false);
-    } catch (err: any) {
-      Alert.alert('Gagal Membatalkan', err?.message || 'Tidak dapat mengembalikan status tugas.');
-      return;
-    }
-    setTasks(getTasksFromDb(activeSemester?.id));
-    setUndoTask(null);
   };
 
   // Hitung view data secara reaktif
@@ -719,13 +696,6 @@ export default function TasksScreen() {
         filters={filterOptions}
         onApply={setFilterOptions}
         onClose={() => setIsFilterModalOpen(false)}
-      />
-
-      <UndoSnackbar
-        visible={undoTask !== null}
-        message={undoTask ? `Tugas "${undoTask.title}" selesai` : ''}
-        onUndo={handleUndoTaskDone}
-        onDismiss={() => setUndoTask(null)}
       />
 
       {/* Modal Pengaturan Alarm & Notifikasi */}
