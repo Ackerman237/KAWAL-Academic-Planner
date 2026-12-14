@@ -39,6 +39,7 @@ import {
 import { insertTaskToDb, insertTaskSeriesToDb } from '../../../data/repositories/tasksRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
+import { runInTransaction } from '../../../data/db/client.ts';
 import { isTaskFormDirty } from '../../../domain/validation.ts';
 import { styles } from '../add.styles.ts';
 
@@ -168,14 +169,17 @@ export function TaskFormView({
       return;
     }
 
-    // Gabungkan tanggal + jam terpilih menjadi timestamp lokal
+    // Gabungkan tanggal + jam terpilih menjadi timestamp lokal.
+    // "Sepanjang hari" menyembunyikan jam, jadi tenggatnya akhir hari (23:59),
+    // bukan jam yang mungkin sempat dipilih sebelum checkbox dicentang.
     const [y, mo, d] = dueDate.split('-').map(Number);
+    const effectiveMinutes = allDay ? 23 * 60 + 59 : dueMinutes;
     const dueTimestamp = new Date(
       y ?? 2026,
       (mo ?? 1) - 1,
       d ?? 1,
-      Math.floor(dueMinutes / 60),
-      dueMinutes % 60
+      Math.floor(effectiveMinutes / 60),
+      effectiveMinutes % 60
     ).getTime();
 
     const sanitizedTitle = toAcademicTitleCase(title);
@@ -198,14 +202,32 @@ export function TaskFormView({
     try {
       const offsetMin = reminderTiming === '1hari' ? 1440 : reminderTiming === '3jam' ? 180 : 30;
 
-      if (isRecurring) {
-        const createdTasks = insertTaskSeriesToDb(newTask, recurringCount, recurringInterval);
-        for (const t of createdTasks) {
+      // Tugas + pengingatnya tersimpan bersama atau tidak sama sekali,
+      // agar simpan ulang setelah gagal tidak membuat tugas dobel.
+      runInTransaction(() => {
+        if (isRecurring) {
+          const createdTasks = insertTaskSeriesToDb(newTask, recurringCount, recurringInterval);
+          for (const t of createdTasks) {
+            const newReminder: Reminder = {
+              id: `rem-${t.id}`,
+              targetType: 'TASK',
+              taskId: t.id,
+              title: t.title,
+              channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
+              offsetMin,
+              isEnabled: true,
+              createdAt: Date.now(),
+              updatedAt: Date.now(),
+            };
+            insertReminderToDb(newReminder);
+          }
+        } else {
+          insertTaskToDb(newTask);
           const newReminder: Reminder = {
-            id: `rem-${t.id}`,
+            id: `rem-${newTask.id}`,
             targetType: 'TASK',
-            taskId: t.id,
-            title: t.title,
+            taskId: newTask.id,
+            title: newTask.title,
             channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
             offsetMin,
             isEnabled: true,
@@ -214,21 +236,7 @@ export function TaskFormView({
           };
           insertReminderToDb(newReminder);
         }
-      } else {
-        insertTaskToDb(newTask);
-        const newReminder: Reminder = {
-          id: `rem-${newTask.id}`,
-          targetType: 'TASK',
-          taskId: newTask.id,
-          title: newTask.title,
-          channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
-          offsetMin,
-          isEnabled: true,
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-        };
-        insertReminderToDb(newReminder);
-      }
+      });
 
       reconcileAlarmQueue();
     } catch (err: any) {
