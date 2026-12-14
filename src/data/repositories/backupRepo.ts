@@ -1,5 +1,6 @@
 import {
   createBackupEnvelope,
+  pruneOrphanBackupRows,
   validateBackupEnvelope,
   type BackupData,
   type BackupSummary,
@@ -43,24 +44,29 @@ export function exportBackupToJson(appVersion: string = '0.1.0'): {
   summary: BackupSummary;
 } {
   const semesters = getSemestersFromDb();
-  const courses = getCoursesFromDb();
-  const events = getEventsFromDb();
-  const tasks = getTasksFromDb();
-  const reminders = getRemindersFromDb();
-  const eventExceptions = getExceptionsFromDb();
 
-  const backupData: BackupData = {
+  // Ekspor data SELURUH semester, bukan hanya semester aktif: restore
+  // mengosongkan semua tabel, sehingga semester yang tidak ikut diekspor
+  // akan hilang permanen. Tanpa semester (mode mock) pakai getter default.
+  const semesterIds: (string | undefined)[] =
+    semesters.length > 0 ? semesters.map((s) => s.id) : [undefined];
+  const courses = semesterIds.flatMap((id) => getCoursesFromDb(id));
+  const events = semesterIds.flatMap((id) => getEventsFromDb(id));
+  const tasks = semesterIds.flatMap((id) => getTasksFromDb(id));
+
+  const backupData: BackupData = pruneOrphanBackupRows({
     semesters,
     courses,
     events,
-    eventExceptions,
+    eventExceptions: getExceptionsFromDb(),
     tasks,
-    reminders,
+    reminders: getRemindersFromDb(),
     prefs: {
       theme: getThemePreference(),
       deviceTier: deviceTierRepo.getPreference(),
     },
-  };
+  });
+  const { reminders } = backupData;
 
   const envelope = createBackupEnvelope(backupData, appVersion);
   const rawJson = JSON.stringify(envelope, null, 2);
