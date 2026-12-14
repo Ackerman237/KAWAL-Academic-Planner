@@ -209,3 +209,39 @@ test('planAlarms: respects capacity limit (CAP)', () => {
   // Harus terurut dari yang paling dekat
   assert.ok((drafts[0]?.fireAt ?? 0) < (drafts[1]?.fireAt ?? 0));
 });
+
+test('planAlarms: task occurrenceKey changes when dueAt changes (reschedule after fired)', () => {
+  const now = 1_700_000_000_000;
+  const base = { semesterId: 'sem-1', title: 'T', type: 'ASSIGNMENT' as const, dueHasTime: true, priority: 1 as const, status: 'TODO' as const, createdAt: 0, updatedAt: 0 };
+  const reminders: Reminder[] = [
+    { id: 'rem-t', targetType: 'TASK', taskId: 't', channel: 'NOTIFICATION', offsetMin: 0, isEnabled: true, createdAt: 0, updatedAt: 0 },
+  ];
+  const plan = (dueAt: number) =>
+    planAlarms({ reminders, events: [], exceptions: [], tasks: [{ id: 't', dueAt, ...base }], now, todayStr: '2026-11-16' });
+
+  const before = plan(now + 3_600_000)[0]?.occurrenceKey;
+  const after = plan(now + 7 * 86_400_000)[0]?.occurrenceKey;
+  assert.ok(before && after);
+  assert.notEqual(before, after);
+});
+
+test('planAlarms: MOVED occurrence on a regular date of the same event gets a distinct occurrenceKey', () => {
+  const todayStr = '2026-11-16';
+  const now = new Date(2026, 10, 16).getTime(); // 00:00 lokal
+  const lecture: Event = {
+    id: 'evt', semesterId: 'sem-1', kind: 'LECTURE', title: 'Kuliah', repeat: 'WEEKLY', weekday: 1, intervalWeeks: 1,
+    validFrom: '2026-11-02', startMin: 480, endMin: 580, createdAt: 0, updatedAt: 0,
+  };
+  // Pertemuan 16 Nov dipindah ke Senin 23 Nov jam 13:00 (23 Nov tetap ada kelas rutin 08:00)
+  const exceptions: EventException[] = [
+    { id: 'x', eventId: 'evt', date: '2026-11-16', type: 'MOVED', newDate: '2026-11-23', newStartMin: 780, newEndMin: 880, createdAt: 0 },
+  ];
+  const reminders: Reminder[] = [
+    { id: 'rem-e', targetType: 'EVENT', eventId: 'evt', channel: 'ALARM', offsetMin: 0, isEnabled: true, createdAt: 0, updatedAt: 0 },
+  ];
+
+  const drafts = planAlarms({ reminders, events: [lecture], exceptions, tasks: [], now, todayStr, horizonDays: 7 });
+  const on23 = drafts.filter((d) => d.fireAt >= new Date(2026, 10, 23).getTime());
+  assert.equal(on23.length, 2);
+  assert.equal(new Set(on23.map((d) => d.occurrenceKey)).size, 2);
+});

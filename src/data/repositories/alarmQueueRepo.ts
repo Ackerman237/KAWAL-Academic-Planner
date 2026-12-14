@@ -44,7 +44,9 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
 
     // 1. Bersihkan antrean yang belum fired dan fire_at > now agar idempoten
     expoDb.runSync(
-      `DELETE FROM alarm_queue WHERE fire_at > ? AND fired_at IS NULL;`,
+      // Alarm uji diagnostik (occurrence_key 'test') tidak punya target untuk
+      // direncanakan ulang, jadi jangan ikut dihapus sebelum sempat berbunyi.
+      `DELETE FROM alarm_queue WHERE fire_at > ? AND fired_at IS NULL AND occurrence_key != 'test';`,
       [now]
     );
 
