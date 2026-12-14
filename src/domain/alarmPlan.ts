@@ -81,7 +81,9 @@ export function planAlarms(params: PlanAlarmsParams): AlarmDraft[] {
       if (fireAt > now) {
         drafts.push({
           reminderId: reminder.id,
-          occurrenceKey: 'once',
+          // Kunci ikut dueAt: tenggat yang diundur menghasilkan baris antrean baru,
+          // tidak tertahan oleh baris lama yang sudah fired (INSERT OR IGNORE).
+          occurrenceKey: `due:${task.dueAt}`,
           fireAt,
           channel: reminder.channel,
           title: task.title,
@@ -106,7 +108,8 @@ export function planAlarms(params: PlanAlarmsParams): AlarmDraft[] {
         if (fireAt > now) {
           drafts.push({
             reminderId: reminder.id,
-            occurrenceKey: occ.date,
+            // Pertemuan pindahan bisa jatuh di tanggal pertemuan rutin event yang sama
+            occurrenceKey: occ.isMoved ? `${occ.date}@moved` : occ.date,
             fireAt,
             channel: reminder.channel,
             title: event.title,
