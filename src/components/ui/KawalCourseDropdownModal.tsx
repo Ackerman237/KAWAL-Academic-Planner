@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   closeButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   list: {
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   rowSubtitle: {

@@ -68,7 +68,7 @@ export function LanguageSettingsModal({
                         style={{
                           fontFamily: THEME.typography.fonts.headline,
                           fontSize: 13,
-                          fontWeight: '800',
+                          fontWeight: '600',
                           color: THEME.colors.ink,
                         }}
                       >

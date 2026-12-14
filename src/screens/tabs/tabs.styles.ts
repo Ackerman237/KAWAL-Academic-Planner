@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
   tabLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   tabItem: {
@@ -132,7 +132,7 @@ export const styles = StyleSheet.create({
   popoverTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: -0.2,
   },
@@ -185,7 +185,7 @@ export const styles = StyleSheet.create({
   popoverLockBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 9.5,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: 0.2,
   },
@@ -207,7 +207,7 @@ export const styles = StyleSheet.create({
   popoverRowTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   popoverRowSubtitle: {

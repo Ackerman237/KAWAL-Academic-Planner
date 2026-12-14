@@ -316,6 +316,19 @@ export default function CalendarScreen() {
     return map;
   }, [viewData.dayOccurrences, filterKind]);
 
+  // Jumlah item yang benar-benar tampil di timeline (agenda + tugas) setelah filter
+  const visibleItemCount = useMemo(() => {
+    let total = 0;
+    occurrencesByHour.forEach((list) => {
+      total += list.length;
+    });
+    tasksByHour.forEach((list) => {
+      total += list.length;
+    });
+    return total;
+  }, [occurrencesByHour, tasksByHour]);
+  const activeFilterLabel = FILTER_ITEMS.find((f) => f.key === filterKind)?.label ?? '';
+
   // Interpolasi Header Compact saat Scroll
   const headerPaddingVertical = scrollY.interpolate({
     inputRange: [0, 35],
@@ -1076,12 +1089,18 @@ export default function CalendarScreen() {
         </View>
 
         {/* Empty state informatif di bagian bawah timeline bila hari ini bersih dari agenda */}
-        {viewData.dayOccurrences.length === 0 && (
+        {visibleItemCount === 0 && (
           <View style={styles.emptyContainer}>
             <Card style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>Bebas Agenda Hari Ini</Text>
+              <Text style={styles.emptyTitle}>
+                {filterKind === 'ALL'
+                  ? 'Bebas Agenda Hari Ini'
+                  : `Tidak ada ${activeFilterLabel.toLowerCase()} pada hari ini`}
+              </Text>
               <Text style={styles.emptySubtitle}>
-                Belum ada jadwal kuliah, tugas, atau kegiatan pribadi yang tercatat pada hari ini.
+                {filterKind === 'ALL'
+                  ? 'Belum ada jadwal kuliah, tugas, atau kegiatan pribadi yang tercatat pada hari ini.'
+                  : 'Coba pilih filter "Semua" atau tanggal lain untuk melihat agenda lainnya.'}
               </Text>
             </Card>
           </View>

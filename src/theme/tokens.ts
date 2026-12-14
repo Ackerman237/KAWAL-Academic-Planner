@@ -165,6 +165,21 @@ export const FAB = {
   shadowOffset: 4,
 } as const;
 
+/**
+ * Token gerak (motion). Karakter brutalist: tegas, pendek, tanpa membal.
+ * Semua animasi layar memakai durasi dari sini agar terasa seragam.
+ */
+export const MOTION = {
+  duration: {
+    press: 90, // tekan / lepas tombol
+    fast: 150, // pindah tab, tutup menu
+    base: 200, // buka menu, modal
+    slow: 280, // transisi layar penuh
+  },
+  stagger: 30, // jeda antar item daftar saat masuk (ms)
+  staggerMaxItems: 6, // item setelahnya muncul serentak
+} as const;
+
 export const THEME = {
   colors: COLORS,
   typography: TYPOGRAPHY,
@@ -173,6 +188,7 @@ export const THEME = {
   spacing: SPACING,
   overlay: OVERLAY,
   fab: FAB,
+  motion: MOTION,
 } as const;
 
 export default THEME;

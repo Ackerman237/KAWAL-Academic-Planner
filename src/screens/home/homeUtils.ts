@@ -24,9 +24,9 @@ export function calculateCountdown(targetEpochMs: number, nowTime: number): Coun
 
     const overdueStr =
       days > 0
-        ? `Terlambat ${days}h ${hours}j`
+        ? `Terlambat ${days} hari ${hours} jam`
         : hours > 0
-          ? `Terlambat ${hours}j ${minutes}m`
+          ? `Terlambat ${hours} jam ${minutes} mnt`
           : `Terlambat ${minutes} menit`;
 
     return {

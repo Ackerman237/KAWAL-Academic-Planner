@@ -51,7 +51,7 @@ export const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: -0.25,
   },
@@ -102,19 +102,19 @@ export const styles = StyleSheet.create({
   codeBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   classSksText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   heroTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 22,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     lineHeight: 28,
     marginBottom: 12,
@@ -148,7 +148,7 @@ export const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -164,7 +164,7 @@ export const styles = StyleSheet.create({
   sectionBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
@@ -205,13 +205,13 @@ export const styles = StyleSheet.create({
   dayBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   scheduleTimeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   scheduleRoomRow: {
@@ -237,7 +237,7 @@ export const styles = StyleSheet.create({
   completedHeaderTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.muted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -265,14 +265,14 @@ export const styles = StyleSheet.create({
   taskItemTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginBottom: 2,
   },
   taskItemTitleDone: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     opacity: 0.45,
     textDecorationLine: 'line-through',
@@ -328,7 +328,7 @@ export const styles = StyleSheet.create({
   addTaskButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
@@ -367,14 +367,14 @@ export const styles = StyleSheet.create({
   heroStatusBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: 0.5,
   },
   heroStatusCountdown: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   scheduleLiveBadge: {
@@ -391,7 +391,7 @@ export const styles = StyleSheet.create({
   scheduleLiveText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 9,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
@@ -441,7 +441,7 @@ export const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     lineHeight: 24,
     marginBottom: THEME.spacing.sm,
@@ -467,7 +467,7 @@ export const styles = StyleSheet.create({
   modalCountdownText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalFeedbackPill: {
@@ -486,7 +486,7 @@ export const styles = StyleSheet.create({
   modalFeedbackText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalNotesBox: {
@@ -506,7 +506,7 @@ export const styles = StyleSheet.create({
   modalNotesLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -521,7 +521,7 @@ export const styles = StyleSheet.create({
   modalNotesEditText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalNotesInput: {
@@ -561,7 +561,7 @@ export const styles = StyleSheet.create({
   modalNotesBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalNotesText: {
@@ -593,7 +593,7 @@ export const styles = StyleSheet.create({
   modalPrimaryBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalStepperRow: {
@@ -621,7 +621,7 @@ export const styles = StyleSheet.create({
   modalStepperBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 });

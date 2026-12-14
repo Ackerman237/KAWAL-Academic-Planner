@@ -32,7 +32,7 @@ export const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: -0.25,
   },
@@ -53,7 +53,7 @@ export const styles = StyleSheet.create({
   activeCountText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   headerActions: {
@@ -160,7 +160,7 @@ export const styles = StyleSheet.create({
   overdueHeaderText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -168,7 +168,7 @@ export const styles = StyleSheet.create({
   sectionHeaderTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -192,7 +192,7 @@ export const styles = StyleSheet.create({
   completedHeaderText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.muted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -200,7 +200,7 @@ export const styles = StyleSheet.create({
   toggleHideText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textDecorationLine: 'underline',
   },
@@ -262,7 +262,7 @@ export const styles = StyleSheet.create({
   courseBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -280,7 +280,7 @@ export const styles = StyleSheet.create({
   priorityText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -304,7 +304,7 @@ export const styles = StyleSheet.create({
   taskTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     lineHeight: 20,
     marginBottom: 6,
@@ -312,7 +312,7 @@ export const styles = StyleSheet.create({
   taskTitleDone: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.mutedFaint,
     lineHeight: 20,
     textDecorationLine: 'line-through',
@@ -332,7 +332,7 @@ export const styles = StyleSheet.create({
   dueTextOverdue: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.coral,
   },
 
@@ -351,20 +351,15 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
+    // Tanpa bayangan: tombol ini berada di dalam kartu yang sudah berbayangan
     backgroundColor: THEME.colors.surface,
     borderWidth: 2,
     borderColor: THEME.colors.ink,
-    shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
   },
   rescheduleButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   completeQuickButton: {
@@ -374,17 +369,11 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.mint,
     borderWidth: 2,
     borderColor: THEME.colors.ink,
-    shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
   },
   completeQuickButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
@@ -400,7 +389,7 @@ export const styles = StyleSheet.create({
   donePillText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 9,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
@@ -423,7 +412,7 @@ export const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginBottom: 4,
   },

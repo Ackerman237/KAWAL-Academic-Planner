@@ -4,20 +4,22 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { THEME } from '../src/theme/tokens.ts';
 import { useOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
+import { useAppFonts } from '../src/hooks/useAppFonts.ts';
 
 // Tahan splash screen sampai status onboarding selesai dibaca
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const { status } = useOnboardingStatus();
+  const fontsReady = useAppFonts();
 
   useEffect(() => {
-    if (status !== 'loading') {
+    if (status !== 'loading' && fontsReady) {
       SplashScreen.hideAsync();
     }
-  }, [status]);
+  }, [status, fontsReady]);
 
-  if (status === 'loading') {
+  if (status === 'loading' || !fontsReady) {
     return null;
   }
 

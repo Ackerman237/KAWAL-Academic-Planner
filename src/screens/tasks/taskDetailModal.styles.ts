@@ -47,7 +47,7 @@ export const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     lineHeight: 24,
     marginBottom: THEME.spacing.sm,
@@ -62,7 +62,7 @@ export const styles = StyleSheet.create({
   taskDueText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalCountdownBox: {
@@ -90,7 +90,7 @@ export const styles = StyleSheet.create({
   modalCountdownText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalFeedbackPill: {
@@ -115,7 +115,7 @@ export const styles = StyleSheet.create({
   modalFeedbackText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalNotesBox: {
@@ -135,7 +135,7 @@ export const styles = StyleSheet.create({
   modalNotesLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -150,7 +150,7 @@ export const styles = StyleSheet.create({
   modalNotesEditText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalNotesInput: {
@@ -190,7 +190,7 @@ export const styles = StyleSheet.create({
   modalNotesBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalNotesText: {
@@ -222,7 +222,7 @@ export const styles = StyleSheet.create({
   modalPrimaryBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalStepperRow: {
@@ -250,7 +250,7 @@ export const styles = StyleSheet.create({
   modalStepperBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   modalSecondaryBtn: {
@@ -274,7 +274,7 @@ export const styles = StyleSheet.create({
   modalSecondaryBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 });

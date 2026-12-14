@@ -626,7 +626,7 @@ export default function TasksScreen() {
                       style={{
                         fontFamily: THEME.typography.fonts.headline,
                         fontSize: 12,
-                        fontWeight: '700',
+                        fontWeight: '600',
                         color: THEME.colors.ink,
                       }}
                     >

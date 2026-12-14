@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
   sheetTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   sheetSubtitle: {
@@ -129,7 +129,7 @@ export const styles = StyleSheet.create({
   actionTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   actionSubtitle: {
@@ -178,7 +178,7 @@ export const styles = StyleSheet.create({
   formHeaderTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -199,7 +199,7 @@ export const styles = StyleSheet.create({
   resetButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -217,7 +217,7 @@ export const styles = StyleSheet.create({
   fieldLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -332,14 +332,14 @@ export const styles = StyleSheet.create({
   pickerMiniLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 9,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.muted,
     textTransform: 'uppercase',
   },
   pickerValueText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
@@ -404,7 +404,7 @@ export const styles = StyleSheet.create({
   recurringBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   recurringBtnTextActive: {
@@ -421,7 +421,7 @@ export const styles = StyleSheet.create({
   recurringSubLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: 0.5,
   },
@@ -445,7 +445,7 @@ export const styles = StyleSheet.create({
   recurringChipText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   stepperRow: {
@@ -477,7 +477,7 @@ export const styles = StyleSheet.create({
   stepperValueText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     minWidth: 70,
     textAlign: 'center',
@@ -571,7 +571,7 @@ export const styles = StyleSheet.create({
   reminderTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -594,7 +594,7 @@ export const styles = StyleSheet.create({
   typeToggleText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   chipsRow: {
@@ -651,7 +651,7 @@ export const styles = StyleSheet.create({
   saveButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -678,7 +678,7 @@ export const styles = StyleSheet.create({
   weekdayChipText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   weekdayChipTextActive: {
@@ -706,7 +706,7 @@ export const styles = StyleSheet.create({
   timeInputText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textAlign: 'center',
   },
@@ -725,7 +725,7 @@ export const styles = StyleSheet.create({
   conflictWarningTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.coral,
     marginBottom: 2,
   },

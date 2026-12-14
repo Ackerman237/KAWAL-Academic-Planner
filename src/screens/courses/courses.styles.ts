@@ -27,7 +27,7 @@ export const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: -0.5,
   },
@@ -65,13 +65,13 @@ export const styles = StyleSheet.create({
   cancelSelectionText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   selectionCountText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   deleteSelectedBtn: {
@@ -99,7 +99,7 @@ export const styles = StyleSheet.create({
   deleteSelectedText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   courseItemRow: {
@@ -166,7 +166,7 @@ export const styles = StyleSheet.create({
   semesterButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
@@ -196,7 +196,7 @@ export const styles = StyleSheet.create({
   summaryText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   summaryDot: {
@@ -222,7 +222,7 @@ export const styles = StyleSheet.create({
   addCourseButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
@@ -276,7 +276,7 @@ export const styles = StyleSheet.create({
   codeBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   classSksText: {
@@ -307,14 +307,14 @@ export const styles = StyleSheet.create({
   taskPillText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
   courseTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     lineHeight: 22,
     letterSpacing: -0.25,
@@ -394,7 +394,7 @@ export const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginBottom: 6,
     textAlign: 'center',
@@ -428,7 +428,7 @@ export const styles = StyleSheet.create({
   emptyAddButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 });

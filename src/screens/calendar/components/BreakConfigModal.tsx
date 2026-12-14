@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   closeBtn: {
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   toggleLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   toggleSublabel: {
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   sectionHeader: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.mutedStrong,
     letterSpacing: 0.5,
     marginBottom: 8,
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 });

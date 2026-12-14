@@ -42,7 +42,7 @@ export const styles = StyleSheet.create({
   title: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   closeButtonContainer: {
@@ -78,7 +78,7 @@ export const styles = StyleSheet.create({
   inputLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -115,7 +115,7 @@ export const styles = StyleSheet.create({
   sksChipText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   sksChipTextActive: {
@@ -148,7 +148,7 @@ export const styles = StyleSheet.create({
   scheduleHeaderLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -181,7 +181,7 @@ export const styles = StyleSheet.create({
   dayChipText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   timeRows: {
@@ -212,7 +212,7 @@ export const styles = StyleSheet.create({
   timeValue: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   scheduleError: {
@@ -256,7 +256,7 @@ export const styles = StyleSheet.create({
   saveButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,

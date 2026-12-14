@@ -95,7 +95,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
           <Pressable
             style={({ pressed }) => [
               styles.undoButton,
-              pressed && { transform: [{ scale: 0.94 }] },
+              pressed && { transform: [{ translateY: 2 }] },
             ]}
             onPress={() => onUndoRef.current()}
             hitSlop={8}
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   messageText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     flex: 1,
   },
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   undoText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: 0.3,
   },

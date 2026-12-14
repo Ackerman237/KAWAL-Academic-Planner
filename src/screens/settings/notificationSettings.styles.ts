@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -73,7 +73,7 @@ export const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginBottom: 6,
   },
@@ -105,7 +105,7 @@ export const styles = StyleSheet.create({
   testButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -136,7 +136,7 @@ export const styles = StyleSheet.create({
   brandName: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   brandTip: {
@@ -161,7 +161,7 @@ export const styles = StyleSheet.create({
   queueInfoText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   queueBadge: {
@@ -175,7 +175,7 @@ export const styles = StyleSheet.create({
   queueBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 });

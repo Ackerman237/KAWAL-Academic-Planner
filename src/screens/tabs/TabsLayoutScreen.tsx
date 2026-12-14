@@ -45,10 +45,19 @@ function FabCenterButton({
     outputRange: ['0deg', '45deg'],
   });
 
+  // Efek tekan neo-brutalist: tombol "masuk" ke bayangannya (bayangan runtuh)
+  const [pressed, setPressed] = useState(false);
+  const pressShift = pressed ? THEME.fab.shadowOffset : 0;
+
   return (
     <View style={styles.fabContainer}>
       <View style={styles.fabShadow} />
-      <View style={styles.fabButton}>
+      <View
+        style={[
+          styles.fabButton,
+          { transform: [{ translateX: pressShift }, { translateY: pressShift }] },
+        ]}
+      >
         {/* Layer Coral Beranimasi Opacity di Native Driver */}
         <Animated.View
           style={[
@@ -59,10 +68,9 @@ function FabCenterButton({
         />
         <Pressable
           onPress={onPress}
-          style={({ pressed }) => [
-            { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' },
-            pressed && { transform: [{ scale: 0.92 }] },
-          ]}
+          onPressIn={() => setPressed(true)}
+          onPressOut={() => setPressed(false)}
+          style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
           accessibilityRole="button"
           accessibilityLabel="Menu Tambah Baru"
         >
@@ -102,10 +110,11 @@ export default function TabsLayoutScreen() {
     isMenuOpenRef.current = true;
     setIsMenuOpen(true);
 
-    Animated.spring(menuAnim, {
+    // Tegas dan tanpa membal (bukan spring) agar selaras dengan karakter brutalist
+    Animated.timing(menuAnim, {
       toValue: 1,
-      friction: 8,
-      tension: 75,
+      duration: THEME.motion.duration.base,
+      easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
   }, [menuAnim]);
@@ -116,7 +125,7 @@ export default function TabsLayoutScreen() {
 
     Animated.timing(menuAnim, {
       toValue: 0,
-      duration: 180,
+      duration: THEME.motion.duration.fast,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -162,7 +171,7 @@ export default function TabsLayoutScreen() {
   // Interpolasi transformasi Popover Card serempak dengan tombol (Native Driver)
   const popoverScale = menuAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [0.88, 1],
+    outputRange: [0.94, 1],
   });
 
   const popoverTranslateY = menuAnim.interpolate({
@@ -176,6 +185,12 @@ export default function TabsLayoutScreen() {
         backBehavior="firstRoute"
         screenOptions={{
           headerShown: false,
+          // Transisi pindah tab: fade cepat (sebelumnya potong langsung tanpa animasi)
+          animation: 'fade',
+          transitionSpec: {
+            animation: 'timing',
+            config: { duration: THEME.motion.duration.fast },
+          },
           tabBarShowLabel: true,
           tabBarStyle: styles.tabBar,
           tabBarActiveTintColor: THEME.colors.ink,
@@ -186,7 +201,7 @@ export default function TabsLayoutScreen() {
               {...props}
               style={({ pressed }) => [
                 props.style,
-                pressed && { transform: [{ scale: 0.95 }] },
+                pressed && { transform: [{ translateY: 2 }] },
               ]}
             />
           ),

@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   message: {
@@ -259,12 +259,12 @@ const styles = StyleSheet.create({
   buttonBaseText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   buttonCancelText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   buttonPrimaryText: {

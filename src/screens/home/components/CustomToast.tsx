@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   toastText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textAlign: 'center',
   },

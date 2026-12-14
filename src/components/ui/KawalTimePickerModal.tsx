@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: 0.5,
   },
@@ -430,18 +430,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 32,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   timeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 32,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   timeSeparator: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 28,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   minuteRow: {
@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
   smallStepperText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   presetRow: {
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
   presetLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 9,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.muted,
     textTransform: 'uppercase',
   },
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
   presetTime: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   confirmButton: {
@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
   confirmButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 });

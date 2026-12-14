@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   closeBtn: {
@@ -530,9 +530,9 @@ const styles = StyleSheet.create({
     boxShadow: THEME.shadows.sm.boxShadow,
   },
   semesterPeriodText: {
-    fontFamily: THEME.typography.fonts.body,
+    fontFamily: THEME.typography.fonts.bodyBold,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   activeBadge: {
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   activeBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   makeActiveBtn: {
@@ -566,7 +566,7 @@ const styles = StyleSheet.create({
   makeActiveBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   nonActiveActionsRow: {
@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
   addSemesterBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   periodRow: {
@@ -657,13 +657,13 @@ const styles = StyleSheet.create({
   periodDateLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 9,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.mutedStrong,
   },
   periodDateValue: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   addNewBox: {
@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.mutedStrong,
   },
   textInput: {
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
   cancelBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   confirmAddBtn: {
@@ -725,7 +725,7 @@ const styles = StyleSheet.create({
   confirmAddBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 });

@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   headerSubtitle: {
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   courseCodeBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -401,13 +401,13 @@ const styles = StyleSheet.create({
   timeTagText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   occurrenceTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginBottom: 6,
   },
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   cancelledPillText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   cancelledReasonDisplay: {
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
   actionButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   infoBanner: {

@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   searchResultTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   searchResultSubtitle: {

@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: 0.5,
   },
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   monthLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.muted,
     textTransform: 'uppercase',
   },

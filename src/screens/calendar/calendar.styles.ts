@@ -38,7 +38,7 @@ export const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: -0.25,
   },
@@ -122,7 +122,7 @@ export const styles = StyleSheet.create({
   monthText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   navButtonGroup: {
@@ -167,7 +167,7 @@ export const styles = StyleSheet.create({
   todayButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   tuneButton: {
@@ -224,8 +224,9 @@ export const styles = StyleSheet.create({
     elevation: 3,
     boxShadow: THEME.shadows.card.boxShadow,
   },
+  // Minggu: kartu biasa dengan teks merah tua. Coral penuh dicadangkan untuk "terlambat/bentrok"
   dayStripCellSunday: {
-    backgroundColor: THEME.colors.coral,
+    backgroundColor: THEME.colors.surface,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
@@ -234,7 +235,7 @@ export const styles = StyleSheet.create({
     boxShadow: THEME.shadows.sm.boxShadow,
   },
   dayStripCellSundaySelected: {
-    backgroundColor: THEME.colors.coral,
+    backgroundColor: THEME.colors.primary,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
@@ -252,49 +253,49 @@ export const styles = StyleSheet.create({
   dayNameTextSunday: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
-    color: THEME.colors.surface,
+    fontWeight: '600',
+    color: THEME.colors.coralInk,
     textTransform: 'uppercase',
   },
   dayNameTextSundaySelected: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
   dayNameTextSelected: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
   dayNumberText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginVertical: 4,
   },
   dayNumberTextSunday: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 20,
-    fontWeight: '800',
-    color: THEME.colors.surface,
+    fontWeight: '600',
+    color: THEME.colors.coralInk,
     marginVertical: 4,
   },
   dayNumberTextSundaySelected: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginVertical: 4,
   },
   dayNumberTextSelected: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginVertical: 4,
   },
@@ -316,7 +317,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.ink,
   },
   dotSunday: {
-    backgroundColor: THEME.colors.surface,
+    backgroundColor: THEME.colors.coralInk,
   },
   dotSundaySelected: {
     backgroundColor: THEME.colors.ink,
@@ -361,7 +362,7 @@ export const styles = StyleSheet.create({
   segmentedTabText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10.5,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.muted,
     textAlign: 'center',
   },
@@ -457,7 +458,7 @@ export const styles = StyleSheet.create({
   alertTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   alertSubtitle: {
@@ -477,7 +478,7 @@ export const styles = StyleSheet.create({
   alertBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.coral,
   },
 
@@ -497,7 +498,7 @@ export const styles = StyleSheet.create({
   hourText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   hourContentCol: {
@@ -544,7 +545,7 @@ export const styles = StyleSheet.create({
   nowBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.surface,
   },
 
@@ -570,7 +571,7 @@ export const styles = StyleSheet.create({
   ishomaText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: 0.5,
   },
@@ -599,9 +600,9 @@ export const styles = StyleSheet.create({
   monthWeekdayHeader: {
     width: '14.28%',
     textAlign: 'center',
-    fontFamily: THEME.typography.fonts.body,
+    fontFamily: THEME.typography.fonts.bodyBold,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     opacity: 0.7,
   },
@@ -683,7 +684,7 @@ export const styles = StyleSheet.create({
   monthSummaryDate: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   monthSummaryCount: {
@@ -702,7 +703,7 @@ export const styles = StyleSheet.create({
   monthCollapseBtnText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
@@ -738,7 +739,7 @@ export const styles = StyleSheet.create({
   zeroDataTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textAlign: 'center',
     marginBottom: 6,
@@ -771,7 +772,7 @@ export const styles = StyleSheet.create({
   zeroDataCtaText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
@@ -833,7 +834,7 @@ export const styles = StyleSheet.create({
   codeBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.surface,
     textTransform: 'uppercase',
   },
@@ -845,19 +846,19 @@ export const styles = StyleSheet.create({
   timeTagText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   timeTagTextConflict: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.coral,
   },
   timeTagTextCancelled: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textDecorationLine: 'line-through',
   },
@@ -884,7 +885,7 @@ export const styles = StyleSheet.create({
   conflictBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.surface,
   },
   overlapPill: {
@@ -896,9 +897,9 @@ export const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   overlapPillText: {
-    fontFamily: THEME.typography.fonts.body,
+    fontFamily: THEME.typography.fonts.bodyBold,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.coral,
   },
 
@@ -916,21 +917,21 @@ export const styles = StyleSheet.create({
   cancelledBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 
   cardTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginBottom: 8,
   },
   conflictedCardTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginBottom: 4,
   },
@@ -944,7 +945,7 @@ export const styles = StyleSheet.create({
   cancelledCardTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textDecorationLine: 'line-through',
     marginBottom: 4,
@@ -988,7 +989,7 @@ export const styles = StyleSheet.create({
   footerTextBold: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   footerTextCancelled: {
@@ -1025,7 +1026,7 @@ export const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginBottom: 6,
   },
@@ -1065,7 +1066,7 @@ export const styles = StyleSheet.create({
   timelineTaskTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     flex: 1,
     marginLeft: 8,
@@ -1088,7 +1089,7 @@ export const styles = StyleSheet.create({
   timelineTaskDueText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   personalBadge: {
@@ -1105,7 +1106,7 @@ export const styles = StyleSheet.create({
   personalBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     backgroundColor: THEME.colors.course.sky,
     paddingHorizontal: 4,
@@ -1117,7 +1118,7 @@ export const styles = StyleSheet.create({
   occCategoryText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginBottom: 4,
   },

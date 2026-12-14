@@ -309,7 +309,7 @@ export const styles = StyleSheet.create({
   semesterItemText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   semesterItemTextActive: {

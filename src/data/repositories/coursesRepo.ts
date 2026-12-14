@@ -271,7 +271,9 @@ export function buildCoursesViewData(params: {
 
     // Format schedule summary (e.g. "Sen 07:30 - 09:10 · Kam 10:00 - 11:40")
     const scheduleParts: string[] = [];
-    let primaryRoom = c.className;
+    // Ruang diambil dari jadwal, BUKAN dari nama kelas. Bila ruang sama persis dengan
+    // nama kelas (sudah tampil di chip kartu), jangan ditampilkan dua kali.
+    let primaryRoom: string | undefined;
 
     for (const ev of courseEvents) {
       if (ev.weekday) {
@@ -279,7 +281,7 @@ export function buildCoursesViewData(params: {
         const timeRange = `${formatMinutesToTime(ev.startMin)} - ${formatMinutesToTime(ev.endMin)}`;
         scheduleParts.push(`${dayName} ${timeRange}`);
       }
-      if (ev.room && !primaryRoom) {
+      if (ev.room && !primaryRoom && ev.room !== c.className) {
         primaryRoom = ev.room;
       }
     }
@@ -291,7 +293,7 @@ export function buildCoursesViewData(params: {
       ...c,
       activeTaskCount,
       scheduleSummary,
-      room: primaryRoom ?? 'Ruang belum diatur',
+      room: primaryRoom,
     });
   }
 

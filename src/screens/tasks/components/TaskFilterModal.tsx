@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   closeButton: {
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.mutedStrong,
     letterSpacing: 0.5,
     marginBottom: 8,
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
   },
   courseRowTextSelected: {
     fontFamily: THEME.typography.fonts.headline,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   radioCircle: {
     width: 18,
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
   resetButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   applyButton: {
@@ -523,7 +523,7 @@ const styles = StyleSheet.create({
   applyButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   emptyCoursesContainer: {
