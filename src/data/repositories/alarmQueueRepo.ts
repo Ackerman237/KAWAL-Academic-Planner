@@ -32,10 +32,11 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
   const db = getDb();
   if (!db) return drafts;
 
+  let expoDb: any = null;
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
-    const expoDb = openDatabaseSync('app.db');
+    expoDb = openDatabaseSync('app.db');
 
     // Transaksi: DELETE + INSERT ulang harus atomik, agar crash di tengah
     // rekonsiliasi tidak menghilangkan seluruh alarm terjadwal.
@@ -68,6 +69,13 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
 
     expoDb.execSync('COMMIT;');
   } catch (err) {
+    // Koneksi SQLite dipakai bersama (cache expo-sqlite): transaksi yang
+    // dibiarkan terbuka akan mengunci seluruh penulisan berikutnya.
+    try {
+      expoDb?.execSync('ROLLBACK;');
+    } catch {
+      // Tidak ada transaksi aktif (gagal sebelum BEGIN)
+    }
     console.error('Failed to reconcile alarm queue:', err);
   }
 

@@ -91,6 +91,15 @@ export function formatDateIndoShort(dateStr: string): string {
 }
 
 /**
+ * Label tanggal Indonesia lengkap dengan tahun dari 'YYYY-MM-DD': "1 Sep 2026".
+ */
+export function formatDateIndoMedium(dateStr: string): string {
+  const d = parseDateUtc(dateStr);
+  const monthShort = (MONTHS_FULL_ID[d.getUTCMonth()] ?? '').slice(0, 3);
+  return `${d.getUTCDate()} ${monthShort} ${d.getUTCFullYear()}`;
+}
+
+/**
  * Menghitung selisih minggu penuh dari Senin referensi ke tanggal target.
  */
 export function weeksSince(mondayRef: string, targetDate: string): number {

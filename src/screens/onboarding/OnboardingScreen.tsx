@@ -6,6 +6,7 @@ import {
   Pressable,
   BackHandler,
   Platform,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect, Redirect } from 'expo-router';
@@ -18,7 +19,7 @@ import {
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { useOnboardingStatus } from '../../hooks/useOnboardingStatus.ts';
-import { upsertSemesterToDb } from '../../data/repositories/semestersRepo.ts';
+import { createSemesterInDb } from '../../data/repositories/semestersRepo.ts';
 import { styles } from './onboarding.styles.ts';
 
 export default function OnboardingScreen() {
@@ -53,21 +54,40 @@ export default function OnboardingScreen() {
     }, [step])
   );
 
+  const finishOnboarding = () => {
+    completeOnboarding();
+    router.replace('/(tabs)');
+  };
+
   const handleFinishOnboarding = () => {
     const now = Date.now();
     try {
-      upsertSemesterToDb({
-        id: `sem-${chosenSemester}`,
-        name: `Semester ${chosenSemester}`,
-        startDate: '2026-09-01',
-        endDate: '2027-01-31',
-        isActive: true,
-        createdAt: now,
-        updatedAt: now,
-      });
-    } catch {}
-    completeOnboarding();
-    router.replace('/(tabs)');
+      createSemesterInDb(
+        {
+          id: `sem-${chosenSemester}`,
+          name: `Semester ${chosenSemester}`,
+          startDate: '2026-09-01',
+          endDate: '2027-01-31',
+          isActive: true,
+          createdAt: now,
+          updatedAt: now,
+        },
+        true
+      );
+    } catch {
+      // Jangan tandai onboarding selesai bila semester gagal tersimpan:
+      // user harus tahu pilihannya belum masuk, dan boleh melanjutkan tanpa itu.
+      Alert.alert(
+        'Gagal Menyimpan Semester',
+        'Semester pilihanmu belum tersimpan. Kamu bisa mencoba lagi atau melanjutkan dan mengaturnya nanti di menu Mata Kuliah.',
+        [
+          { text: 'Coba Lagi', onPress: handleFinishOnboarding },
+          { text: 'Lewati', style: 'cancel', onPress: finishOnboarding },
+        ]
+      );
+      return;
+    }
+    finishOnboarding();
   };
 
   const handleNextStep = () => {

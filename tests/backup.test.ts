@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createBackupEnvelope,
+  pruneOrphanBackupRows,
   validateBackupEnvelope,
   CURRENT_SCHEMA_VERSION,
   type BackupData,
@@ -113,6 +114,34 @@ test('backup: validateBackupEnvelope rejects invalid magic, malformed JSON, and 
   if (!newerSchema.isValid) {
     assert.ok(newerSchema.error.includes('lebih baru'));
   }
+});
+
+test('backup: pruneOrphanBackupRows drops exceptions/reminders whose target is not exported', () => {
+  const base = { createdAt: 0, updatedAt: 0 };
+  const pruned = pruneOrphanBackupRows({
+    semesters: [],
+    courses: [],
+    events: [
+      { id: 'e1', semesterId: 's1', kind: 'LECTURE', title: 'A', repeat: 'WEEKLY', intervalWeeks: 1, startMin: 0, endMin: 60, ...base },
+    ],
+    eventExceptions: [
+      { id: 'x1', eventId: 'e1', date: '2026-01-05', type: 'CANCELLED', createdAt: 0 },
+      { id: 'x2', eventId: 'e-gone', date: '2026-01-05', type: 'CANCELLED', createdAt: 0 },
+    ],
+    tasks: [
+      { id: 't1', semesterId: 's1', title: 'T', type: 'ASSIGNMENT', dueAt: 0, dueHasTime: true, priority: 1, status: 'TODO', ...base },
+    ],
+    reminders: [
+      { id: 'r1', targetType: 'TASK', taskId: 't1', channel: 'NOTIFICATION', offsetMin: 0, isEnabled: true, ...base },
+      { id: 'r2', targetType: 'TASK', taskId: 't-gone', channel: 'NOTIFICATION', offsetMin: 0, isEnabled: true, ...base },
+      { id: 'r3', targetType: 'EVENT', eventId: 'e-gone', channel: 'NOTIFICATION', offsetMin: 0, isEnabled: true, ...base },
+      { id: 'r4', targetType: 'STANDALONE', title: 'Bebas', channel: 'ALARM', offsetMin: 0, isEnabled: true, ...base },
+    ],
+    prefs: {},
+  });
+
+  assert.deepEqual(pruned.eventExceptions.map((x) => x.id), ['x1']);
+  assert.deepEqual(pruned.reminders.map((r) => r.id), ['r1', 'r4']);
 });
 
 test('backupRepo: exportBackupToJson and restoreBackupFromJson round-trip safely', () => {
