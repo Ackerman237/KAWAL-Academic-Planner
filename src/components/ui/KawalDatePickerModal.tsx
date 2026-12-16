@@ -2,15 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { daysShort } from '../../i18n/dateNames.ts';
 import React, { useEffect, useState } from 'react';
 import {
-  Modal,
   View,
   Text,
   Pressable,
   StyleSheet,
 } from 'react-native';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
-import { modalAnimation, isTactileEnabled } from '../../features/device/motion.ts';
+import { isTactileEnabled } from '../../features/device/motion.ts';
+import { KawalDialog } from './KawalDialog.tsx';
 import { monthsFull } from '../../i18n/dateNames.ts';
 import { isoWeekday, localDateStr } from '../../domain/time.ts';
 
@@ -69,32 +69,12 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
   };
 
   return (
-    <Modal
+    <KawalDialog
       visible={visible}
-      transparent
-      animationType={modalAnimation('fade')}
-      onRequestClose={onClose}
-      statusBarTranslucent
+      onClose={onClose}
+      title={t('pickers.dateTitle')}
+      closeLabel={t('pickers.dateCloseA11y')}
     >
-      <View style={styles.overlay}>
-        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel={t('pickers.dateCloseA11y')} />
-        <View style={styles.card}>
-          {/* Baris judul & tombol tutup X */}
-          <View style={styles.topRow}>
-            <Text style={styles.title}>{t('pickers.dateTitle')}</Text>
-            <Pressable
-              style={({ pressed }) => [
-                styles.closeButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel={t('pickers.dateCloseA11y')}
-            >
-              <X size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-
           {/* Header bulan & navigasi */}
           <View style={styles.headerRow}>
             <Pressable
@@ -186,9 +166,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
           >
             <Text style={styles.todayButtonText}>{t('pickers.today')}</Text>
           </Pressable>
-        </View>
-      </View>
-    </Modal>
+    </KawalDialog>
   );
 };
 
@@ -196,60 +174,6 @@ const BORDER = THEME.shapes.border.width;
 const SIZES = THEME.typography.sizes;
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: THEME.overlay.ink(0.55),
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: THEME.spacing.lg,
-  },
-  backdropTouch: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: THEME.colors.paper,
-    borderWidth: BORDER,
-    borderColor: THEME.colors.line,
-    borderRadius: THEME.shapes.radius.card,
-    padding: 20,
-    gap: 16,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 4, height: 4 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 4,
-    boxShadow: THEME.shadows.button.boxShadow,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  title: {
-    fontFamily: THEME.typography.fonts.headline,
-    ...SIZES.titleMd,
-    fontWeight: '800',
-    color: THEME.colors.ink,
-    letterSpacing: 0.5,
-  },
-  closeButton: {
-    width: 40,
-    height: 40,
-    borderRadius: THEME.shapes.radius.input,
-    borderWidth: BORDER,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',

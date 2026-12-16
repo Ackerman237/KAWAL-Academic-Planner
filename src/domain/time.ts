@@ -103,6 +103,16 @@ export function weeksSince(mondayRef: string, targetDate: string): number {
 /**
  * Memformat menit dalam sehari (0 - 1440) menjadi format jam "HH:MM" (misal 600 -> "10:00").
  */
+/** Batasi jam ke 0-23. Input tak valid menjadi 0. */
+export function clampHour(h: number): number {
+  return Number.isFinite(h) ? Math.min(23, Math.max(0, Math.trunc(h))) : 0;
+}
+
+/** Batasi menit ke 0-59. Input tak valid menjadi 0. */
+export function clampMinute(m: number): number {
+  return Number.isFinite(m) ? Math.min(59, Math.max(0, Math.trunc(m))) : 0;
+}
+
 export function formatMinutesToTime(min: number): string {
   const h = Math.floor(min / 60);
   const m = min % 60;

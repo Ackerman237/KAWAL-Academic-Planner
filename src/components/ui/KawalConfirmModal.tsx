@@ -1,15 +1,16 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Modal,
   View,
   Text,
   Pressable,
   StyleSheet,
 } from 'react-native';
-import { AlertTriangle, Info, Check, Trash2 } from 'lucide-react-native';
+import { AlertTriangle, Info, Check } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
-import { modalAnimation, isTactileEnabled } from '../../features/device/motion.ts';
+import { isTactileEnabled } from '../../features/device/motion.ts';
+import { KawalDialog } from './KawalDialog.tsx';
+import { ModalActions } from './ModalActions.tsx';
 
 export interface KawalConfirmModalProps {
   visible: boolean;
@@ -102,15 +103,7 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType={modalAnimation('fade')}
-      onRequestClose={onCancel}
-      statusBarTranslucent
-    >
-      <View style={styles.overlay}>
-        <View style={styles.card}>
+    <KawalDialog visible={visible} onClose={onCancel} dismissOnScrim={false}>
           <View style={styles.headerRow}>
             <View style={[styles.alertIconBadge, getBadgeStyle()]}>
               {renderIcon()}
@@ -119,7 +112,7 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
           </View>
           <Text style={styles.message}>{message}</Text>
 
-          <View style={styles.buttonRow}>
+          <ModalActions>
             {!isSingleButton && (
               <Pressable
                 style={({ pressed }) => [
@@ -156,37 +149,12 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
                 {resolvedConfirmLabel}
               </Text>
             </Pressable>
-          </View>
-        </View>
-      </View>
-    </Modal>
+          </ModalActions>
+    </KawalDialog>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: THEME.overlay.ink(0.55),
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: THEME.spacing.xl,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: THEME.colors.paper,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    borderRadius: THEME.shapes.radius.card,
-    padding: 24,
-    gap: 16,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 3, height: 3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 4,
-    boxShadow: THEME.shadows.card.boxShadow,
-  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -225,11 +193,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: THEME.colors.mutedStrong,
     lineHeight: 23,
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 4,
   },
   button: {
     flex: 1,

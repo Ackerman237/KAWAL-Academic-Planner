@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Modal,
   View,
   Text,
   Pressable,
   TextInput,
   StyleSheet,
 } from 'react-native';
-import { Minus, Plus, X } from 'lucide-react-native';
+import { Minus, Plus } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
-import { modalAnimation, isTactileEnabled } from '../../features/device/motion.ts';
-import { formatMinutesToTime } from '../../domain/time.ts';
+import { isTactileEnabled } from '../../features/device/motion.ts';
+import { KawalDialog } from './KawalDialog.tsx';
+import { clampHour, clampMinute, formatMinutesToTime } from '../../domain/time.ts';
 
 export interface KawalTimePickerModalProps {
   visible: boolean;
@@ -77,7 +77,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
     if (cleaned.length > 0) {
       const parsed = parseInt(cleaned, 10);
       if (!isNaN(parsed)) {
-        const clampedH = Math.min(23, Math.max(0, parsed));
+        const clampedH = clampHour(parsed);
         // Teks yang tampil ikut dibatasi, agar "80" tidak terlihat padahal tersimpan 23.
         setHourInputText(parsed > 23 ? String(clampedH) : cleaned);
         setTempMinutes(clampedH * 60 + (tempMinutes % 60));
@@ -91,7 +91,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
     const raw = typeof text === 'string' ? text : hourInputText;
     const parsed = parseInt(raw.replace(/[^0-9]/g, ''), 10);
     if (!isNaN(parsed)) {
-      const clampedH = Math.min(23, Math.max(0, parsed));
+      const clampedH = clampHour(parsed);
       setTempMinutes(clampedH * 60 + (tempMinutes % 60));
     }
     setEditingField(null);
@@ -107,7 +107,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
     if (cleaned.length > 0) {
       const parsed = parseInt(cleaned, 10);
       if (!isNaN(parsed)) {
-        const clampedM = Math.min(59, Math.max(0, parsed));
+        const clampedM = clampMinute(parsed);
         setMinuteInputText(parsed > 59 ? String(clampedM) : cleaned);
         setTempMinutes(Math.floor(tempMinutes / 60) * 60 + clampedM);
         return;
@@ -120,7 +120,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
     const raw = typeof text === 'string' ? text : minuteInputText;
     const parsed = parseInt(raw.replace(/[^0-9]/g, ''), 10);
     if (!isNaN(parsed)) {
-      const clampedM = Math.min(59, Math.max(0, parsed));
+      const clampedM = clampMinute(parsed);
       setTempMinutes(Math.floor(tempMinutes / 60) * 60 + clampedM);
     }
     setEditingField(null);
@@ -131,10 +131,10 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
     let finalMinute = tempMinutes % 60;
     if (editingField === 'hour' && hourInputText.trim().length > 0) {
       const parsed = parseInt(hourInputText.replace(/[^0-9]/g, ''), 10);
-      if (!isNaN(parsed)) finalHour = Math.min(23, Math.max(0, parsed));
+      if (!isNaN(parsed)) finalHour = clampHour(parsed);
     } else if (editingField === 'minute' && minuteInputText.trim().length > 0) {
       const parsed = parseInt(minuteInputText.replace(/[^0-9]/g, ''), 10);
-      if (!isNaN(parsed)) finalMinute = Math.min(59, Math.max(0, parsed));
+      if (!isNaN(parsed)) finalMinute = clampMinute(parsed);
     }
     const finalMinutes = finalHour * 60 + finalMinute;
     onChange(finalMinutes);
@@ -142,32 +142,12 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
   };
 
   return (
-    <Modal
+    <KawalDialog
       visible={visible}
-      transparent
-      animationType={modalAnimation('fade')}
-      onRequestClose={onClose}
-      statusBarTranslucent
+      onClose={onClose}
+      title={t('pickers.timeTitle')}
+      closeLabel={t('pickers.timeCloseA11y')}
     >
-      <View style={styles.overlay}>
-        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel={t('pickers.timeCloseA11y')} />
-        <View style={styles.card}>
-          {/* Header & tombol tutup X */}
-          <View style={styles.topRow}>
-            <Text style={styles.title}>{t('pickers.timeTitle')}</Text>
-            <Pressable
-              style={({ pressed }) => [
-                styles.closeButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel={t('pickers.timeCloseA11y')}
-            >
-              <X size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-
           {/* Tampilan besar HH : MM dengan kemampuan edit angka langsung */}
           <View style={styles.timeRow}>
             <Pressable
@@ -338,61 +318,11 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
               {t('pickers.pick', { time: formatMinutesToTime(tempMinutes) })}
             </Text>
           </Pressable>
-        </View>
-      </View>
-    </Modal>
+    </KawalDialog>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: THEME.overlay.ink(0.55),
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: THEME.spacing.xl,
-  },
-  backdropTouch: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: THEME.colors.paper,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    borderRadius: THEME.shapes.radius.card,
-    padding: 20,
-    gap: 18,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 3, height: 3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 4,
-    boxShadow: THEME.shadows.card.boxShadow,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  title: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 17,
-    fontWeight: '800',
-    color: THEME.colors.ink,
-    letterSpacing: 0.5,
-  },
-  closeButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   timeRow: {
     flexDirection: 'row',
     alignItems: 'center',

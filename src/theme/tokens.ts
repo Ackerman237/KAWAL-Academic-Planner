@@ -312,7 +312,27 @@ export const MOTION = {
   staggerMaxItems: 6, // item setelahnya muncul serentak
 } as const;
 
+/**
+ * Token popup (KawalSheet & KawalDialog). Nilai sheet mengikuti design-refs
+ * (action-sheet-peringatan-bentrok): radius atas 10, padding 12/20/32, tombol tutup 32.
+ */
+export const MODAL = {
+  /** Opasitas scrim tunggal untuk semua popup. */
+  scrim: 0.5,
+  /** Radius sudut atas sheet bawah. */
+  sheetRadius: 10,
+  /** Sisi tombol tutup (kotak berbingkai + bayangan keras). */
+  closeSize: 32,
+  /** Lebar dialog tengah. */
+  dialogWidth: 360,
+  sheetPadding: { top: 12, horizontal: 20, bottom: 32 },
+  /** Batas tinggi sheet terhadap tinggi layar. */
+  sheetMaxHeight: 0.85,
+  handle: { width: 40, height: 4 },
+} as const;
+
 export const THEME = {
+  modal: MODAL,
   colors: COLORS,
   typography: TYPOGRAPHY,
   shapes: SHAPES,
