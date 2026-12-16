@@ -5,10 +5,10 @@ import {
   ScrollView,
   Pressable,
   Modal,
-  Alert,
 } from 'react-native';
 import { Bell, X, ShieldAlert, Timer, BatteryCharging } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { createTestAlarm, getActiveAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { styles } from './notificationSettings.styles.ts';
 
@@ -37,6 +37,7 @@ const BRAND_TIPS = [
 ];
 
 export function NotificationSettingsModal({ visible, onClose }: NotificationSettingsModalProps) {
+  const { showAlert, alertElement } = useKawalAlert();
   const [activeQueueCount, setActiveQueueCount] = useState<number>(() => {
     return getActiveAlarmQueue().length;
   });
@@ -46,13 +47,13 @@ export function NotificationSettingsModal({ visible, onClose }: NotificationSett
     const draft = createTestAlarm(60_000, 'ALARM');
     setActiveQueueCount(getActiveAlarmQueue().length);
     setTestStatus('Alarm uji dijadwalkan dalam 1 menit!');
-    Alert.alert(
-      'Uji Coba Berhasil Dijadwalkan',
-      `Alarm uji coba "${draft.title}" telah ditambahkan ke antrean sistem (fire at ${new Date(
+    showAlert({
+      title: 'Uji Coba Berhasil Dijadwalkan',
+      message: `Alarm uji coba "${draft.title}" telah ditambahkan ke antrean sistem (fire at ${new Date(
         draft.fireAt
       ).toLocaleTimeString('id-ID')}).`,
-      [{ text: 'Mengerti' }]
-    );
+      variant: 'success',
+    });
   };
 
   return (
@@ -130,6 +131,7 @@ export function NotificationSettingsModal({ visible, onClose }: NotificationSett
           </ScrollView>
         </View>
       </View>
+      {alertElement}
     </Modal>
   );
 }

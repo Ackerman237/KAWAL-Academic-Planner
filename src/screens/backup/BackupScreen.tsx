@@ -6,7 +6,6 @@ import {
   Pressable,
   TextInput,
   ActivityIndicator,
-  Alert,
   BackHandler,
   Platform,
   Animated,
@@ -29,6 +28,7 @@ import {
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { validatePassword } from '../../domain/validation.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import {
@@ -50,6 +50,7 @@ type BackupStatus = 'idle' | 'syncing' | 'success';
 
 export default function BackupScreen() {
   const router = useRouter();
+  const { showAlert, alertElement } = useKawalAlert();
 
   const { capabilities } = useDeviceTier();
 
@@ -108,23 +109,19 @@ export default function BackupScreen() {
 
   const handleDismissPasswordModal = () => {
     if (isPasswordDirty) {
-      Alert.alert(
-        'Batalkan perubahan sandi?',
-        'Kata sandi yang kamu masukkan belum disimpan.',
-        [
-          { text: 'Lanjut mengisi', style: 'cancel' },
-          {
-            text: 'Batalkan',
-            style: 'destructive',
-            onPress: () => {
-              closePasswordModal(() => {
-                setNewPassword('');
-                setConfirmPassword('');
-              });
-            },
-          },
-        ]
-      );
+      showAlert({
+        title: 'Batalkan perubahan sandi?',
+        message: 'Kata sandi yang kamu masukkan belum disimpan.',
+        variant: 'danger',
+        cancelLabel: 'Lanjut mengisi',
+        confirmLabel: 'Batalkan',
+        onConfirm: () => {
+          closePasswordModal(() => {
+            setNewPassword('');
+            setConfirmPassword('');
+          });
+        },
+      });
     } else {
       closePasswordModal();
     }
@@ -153,57 +150,60 @@ export default function BackupScreen() {
     closePasswordModal(() => {
       setNewPassword('');
       setConfirmPassword('');
-      Alert.alert('Sukses', 'Kata sandi enkripsi berhasil diperbarui.');
+      showAlert({
+        title: 'Berhasil Disimpan',
+        message: 'Kata sandi enkripsi berhasil diperbarui.',
+        variant: 'success',
+      });
     });
   };
 
   const handleToggleAccount = () => {
     if (driveAccount.isConnected) {
-      Alert.alert(
-        'Putuskan Google Drive?',
-        `Akun ${driveAccount.email} akan diputus dari sinkronisasi cadangan otomatis.`,
-        [
-          { text: 'Batal', style: 'cancel' },
-          {
-            text: 'Putuskan',
-            style: 'destructive',
-            onPress: async () => {
-              await disconnectGoogleDrive();
-              setDriveAccount(getDriveAccountInfo());
-            },
-          },
-        ]
-      );
+      showAlert({
+        title: 'Putuskan Google Drive?',
+        message: `Akun ${driveAccount.email} akan diputus dari sinkronisasi cadangan otomatis.`,
+        variant: 'danger',
+        cancelLabel: 'Batal',
+        confirmLabel: 'Putuskan',
+        onConfirm: async () => {
+          await disconnectGoogleDrive();
+          setDriveAccount(getDriveAccountInfo());
+        },
+      });
     } else {
-      Alert.alert(
-        'Hubungkan Google Drive',
-        'Aplikasi akan meminta izin menyimpan cadangan terenkripsi ke folder Google Drive pribadi.',
-        [
-          { text: 'Batal', style: 'cancel' },
-          {
-            text: 'Hubungkan Akun',
-            onPress: async () => {
-              const res = await connectGoogleDrive();
-              setDriveAccount(res);
-              Alert.alert('Terhubung', `Berhasil menghubungkan akun ${res.email}`);
-            },
-          },
-        ]
-      );
+      showAlert({
+        title: 'Hubungkan Google Drive',
+        message:
+          'Aplikasi akan meminta izin menyimpan cadangan terenkripsi ke folder Google Drive pribadi.',
+        variant: 'info',
+        cancelLabel: 'Batal',
+        confirmLabel: 'Hubungkan Akun',
+        onConfirm: async () => {
+          const res = await connectGoogleDrive();
+          setDriveAccount(res);
+          showAlert({
+            title: 'Terhubung',
+            message: `Berhasil menghubungkan akun ${res.email}`,
+            variant: 'success',
+          });
+        },
+      });
     }
   };
 
   const handleBackupNow = async () => {
     if (backupStatus !== 'idle') return;
     if (!driveAccount.isConnected) {
-      Alert.alert(
-        'Akun Belum Terhubung',
-        'Silakan hubungkan akun Google Drive terlebih dahulu untuk menyimpan cadangan ke cloud.',
-        [
-          { text: 'Batal', style: 'cancel' },
-          { text: 'Hubungkan', onPress: handleToggleAccount },
-        ]
-      );
+      showAlert({
+        title: 'Akun Belum Terhubung',
+        message:
+          'Silakan hubungkan akun Google Drive terlebih dahulu untuk menyimpan cadangan ke cloud.',
+        variant: 'info',
+        cancelLabel: 'Batal',
+        confirmLabel: 'Hubungkan',
+        onConfirm: handleToggleAccount,
+      });
       return;
     }
 
@@ -213,82 +213,89 @@ export default function BackupScreen() {
       const driveRes = await uploadBackupToDrive(rawJson);
       setLastBackupMeta(getLastBackupMetadata());
       setBackupStatus('success');
-      Alert.alert(
-        'Cadangan Berhasil Diunggah ke Drive',
-        `Data tersimpan: ${summary.courseCount} mata kuliah, ${summary.taskCount} tugas, dan ${summary.eventCount} jadwal (${(summary.sizeBytes / 1024).toFixed(1)} KB) di folder cadangan Google Drive (total ${driveRes.totalBackups} versi tersimpan).`,
-        [{ text: 'OK' }]
-      );
+      showAlert({
+        title: 'Cadangan Berhasil Diunggah ke Drive',
+        message: `Data tersimpan: ${summary.courseCount} mata kuliah, ${summary.taskCount} tugas, dan ${summary.eventCount} jadwal (${(summary.sizeBytes / 1024).toFixed(1)} KB) di folder cadangan Google Drive (total ${driveRes.totalBackups} versi tersimpan).`,
+        variant: 'success',
+      });
       setTimeout(() => {
         setBackupStatus('idle');
       }, 3000);
     } catch (err: any) {
       setBackupStatus('idle');
-      Alert.alert('Gagal Mencadangkan', err?.message || 'Terjadi kesalahan saat mengunggah cadangan ke Google Drive.');
+      showAlert({
+        title: 'Gagal Mencadangkan',
+        message: err?.message || 'Terjadi kesalahan saat mengunggah cadangan ke Google Drive.',
+        variant: 'danger',
+      });
     }
   };
 
   const handleRestore = () => {
     // Konfirmasi Dua Langkah (Master Plan Â§9.3)
     // Langkah 1: Peringatan awal
-    Alert.alert(
-      'Pulihkan Data Cadangan?',
-      'Apakah kamu yakin ingin memulihkan cadangan dari Google Drive? Data lokal saat ini akan ditimpa.',
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Lanjutkan',
-          style: 'default',
-          onPress: () => {
-            // Langkah 2: Konfirmasi final penimpaan data lokal
-            Alert.alert(
-              'Konfirmasi Penimpaan Data',
-              'Perubahan tugas atau jadwal lokal yang belum dicadangkan akan hilang. Yakin ingin menimpa sekarang?',
-              [
-                { text: 'Batal', style: 'cancel' },
-                {
-                  text: 'Ya, Timpa Data',
-                  style: 'destructive',
-                  onPress: () => {
-                    void (async () => {
-                      try {
-                        const files = await listDriveBackups();
-                        const latest = files[0];
-                        if (!latest) {
-                          Alert.alert(
-                            'Tidak Ada Cadangan',
-                            'Belum ada berkas cadangan di Google Drive. Buat cadangan terlebih dahulu.'
-                          );
-                          return;
-                        }
-                        const content = await getDriveBackupContent(latest.id);
-                        if (!content) {
-                          Alert.alert(
-                            'Gagal Memulihkan',
-                            'Isi berkas cadangan tidak dapat dibaca dari penyimpanan.'
-                          );
-                          return;
-                        }
-                        const result = restoreBackupFromJson(content);
-                        if (result.success) {
-                          Alert.alert('Pemulihan Sukses', result.message, [{ text: 'Selesai' }]);
-                        } else {
-                          Alert.alert('Pemulihan Gagal', result.message);
-                        }
-                      } catch (err: any) {
-                        Alert.alert(
-                          'Pemulihan Gagal',
-                          err?.message || 'Terjadi kesalahan saat mengambil cadangan dari Google Drive.'
-                        );
-                      }
-                    })();
-                  },
-                },
-              ]
-            );
+    showAlert({
+      title: 'Pulihkan Data Cadangan?',
+      message:
+        'Apakah kamu yakin ingin memulihkan cadangan dari Google Drive? Data lokal saat ini akan ditimpa.',
+      variant: 'warning',
+      cancelLabel: 'Batal',
+      confirmLabel: 'Lanjutkan',
+      onConfirm: () => {
+        // Langkah 2: Konfirmasi final penimpaan data lokal
+        showAlert({
+          title: 'Konfirmasi Penimpaan Data',
+          message:
+            'Perubahan tugas atau jadwal lokal yang belum dicadangkan akan hilang. Yakin ingin menimpa sekarang?',
+          variant: 'danger',
+          cancelLabel: 'Batal',
+          confirmLabel: 'Ya, Timpa Data',
+          onConfirm: () => {
+            void (async () => {
+              try {
+                const files = await listDriveBackups();
+                const latest = files[0];
+                if (!latest) {
+                  showAlert({
+                    title: 'Tidak Ada Cadangan',
+                    message: 'Belum ada berkas cadangan di Google Drive. Buat cadangan terlebih dahulu.',
+                    variant: 'info',
+                  });
+                  return;
+                }
+                const content = await getDriveBackupContent(latest.id);
+                if (!content) {
+                  showAlert({
+                    title: 'Gagal Memulihkan',
+                    message: 'Isi berkas cadangan tidak dapat dibaca dari penyimpanan.',
+                    variant: 'danger',
+                  });
+                  return;
+                }
+                const result = restoreBackupFromJson(content);
+                if (result.success) {
+                  showAlert({
+                    title: 'Pemulihan Sukses',
+                    message: result.message,
+                    variant: 'success',
+                    confirmLabel: 'Selesai',
+                  });
+                } else {
+                  showAlert({ title: 'Pemulihan Gagal', message: result.message, variant: 'danger' });
+                }
+              } catch (err: any) {
+                showAlert({
+                  title: 'Pemulihan Gagal',
+                  message:
+                    err?.message || 'Terjadi kesalahan saat mengambil cadangan dari Google Drive.',
+                  variant: 'danger',
+                });
+              }
+            })();
           },
-        },
-      ]
-    );
+        });
+      },
+    });
   };
 
   const handleChangePassword = () => {
@@ -587,6 +594,7 @@ export default function BackupScreen() {
           </Animated.View>
         </View>
       )}
+      {alertElement}
     </SafeAreaView>
   );
 }

@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   Pressable,
-  Alert,
   Animated,
   AppState,
   DeviceEventEmitter,
@@ -31,6 +30,7 @@ import {
   Plus,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
@@ -77,6 +77,7 @@ const FILTER_ITEMS: { key: FilterKey; label: string }[] = [
 ];
 
 export default function CalendarScreen() {
+  const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   // Default tanggal: hari ini menurut perangkat
   const [selectedDate, setSelectedDate] = useState<string>(() => localTodayStr(Date.now()));
@@ -262,7 +263,7 @@ export default function CalendarScreen() {
     try {
       toggleTaskDoneInDb(task.id, isNowDone);
     } catch (err: any) {
-      Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
+      showAlert({ title: 'Gagal Memperbarui', message: err?.message || 'Tidak dapat mengubah status tugas.', variant: 'danger' });
       return;
     }
     setRefreshKey((k) => k + 1);
@@ -1163,6 +1164,7 @@ export default function CalendarScreen() {
           setRefreshKey((k) => k + 1);
         }}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }

@@ -4,13 +4,13 @@ import {
   Text,
   Modal,
   Pressable,
-  Alert,
   TextInput,
   TouchableWithoutFeedback,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { X, Check, Timer, Clock, Minus, Plus } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import type { Task } from '../../domain/types.ts';
 import {
@@ -41,6 +41,7 @@ export function TaskDetailModal({
   onToggleDone,
   onTaskUpdated,
 }: TaskDetailModalProps) {
+  const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
 
   // Local state agar modal reaktif secara instan terhadap perubahan tenggat & catatan
@@ -84,7 +85,7 @@ export function TaskDetailModal({
     try {
       updateTaskDueAtInDb(activeTask.id, newDue);
     } catch (err: any) {
-      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat memperbarui tenggat tugas.');
+      showAlert({ title: 'Gagal Menyimpan', message: err?.message || 'Tidak dapat memperbarui tenggat tugas.', variant: 'danger' });
       return;
     }
 
@@ -105,7 +106,7 @@ export function TaskDetailModal({
     try {
       updateTaskNotesInDb(activeTask.id, editedNotes);
     } catch (err: any) {
-      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat memperbarui catatan.');
+      showAlert({ title: 'Gagal Menyimpan', message: err?.message || 'Tidak dapat memperbarui catatan.', variant: 'danger' });
       return;
     }
     const updated: TaskDetailModalTask = { ...activeTask, notes: editedNotes };
@@ -365,6 +366,7 @@ export function TaskDetailModal({
           </TouchableWithoutFeedback>
         </View>
       </TouchableWithoutFeedback>
+      {alertElement}
     </Modal>
   );
 }

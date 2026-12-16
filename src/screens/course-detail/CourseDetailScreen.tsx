@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   Pressable,
-  Alert,
   Modal,
   TextInput,
   TouchableWithoutFeedback,
@@ -25,6 +24,7 @@ import {
   Calendar,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
@@ -55,6 +55,7 @@ const WEEKDAY_NAMES: Record<number, string> = {
 };
 
 export default function CourseDetailScreen() {
+  const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -198,7 +199,7 @@ export default function CourseDetailScreen() {
     try {
       updateTaskDueAtInDb(selectedTask.id, newDue);
     } catch (err: any) {
-      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat memperbarui tenggat tugas.');
+      showAlert({ title: 'Gagal Menyimpan', message: err?.message || 'Tidak dapat memperbarui tenggat tugas.', variant: 'danger' });
       return;
     }
 
@@ -214,7 +215,7 @@ export default function CourseDetailScreen() {
     try {
       updateTaskNotesInDb(selectedTask.id, editedNotes.trim());
     } catch (err: any) {
-      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat memperbarui catatan.');
+      showAlert({ title: 'Gagal Menyimpan', message: err?.message || 'Tidak dapat memperbarui catatan.', variant: 'danger' });
       return;
     }
     const updated = { ...selectedTask, notes: editedNotes.trim() };
@@ -230,7 +231,7 @@ export default function CourseDetailScreen() {
     try {
       toggleTaskDoneInDb(selectedTask.id, isNowDone);
     } catch (err: any) {
-      Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
+      showAlert({ title: 'Gagal Memperbarui', message: err?.message || 'Tidak dapat mengubah status tugas.', variant: 'danger' });
       return;
     }
     const updated = {
@@ -250,7 +251,7 @@ export default function CourseDetailScreen() {
     try {
       toggleTaskDoneInDb(taskId, isNowDone);
     } catch (err: any) {
-      Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
+      showAlert({ title: 'Gagal Memperbarui', message: err?.message || 'Tidak dapat mengubah status tugas.', variant: 'danger' });
       return;
     }
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -717,6 +718,7 @@ export default function CourseDetailScreen() {
         onUndo={handleUndoTaskDone}
         onDismiss={() => setUndoTask(null)}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }

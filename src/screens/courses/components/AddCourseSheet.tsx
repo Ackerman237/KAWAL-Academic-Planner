@@ -5,7 +5,6 @@ import {
   TextInput,
   Pressable,
   ScrollView,
-  Alert,
   Animated,
   PanResponder,
   BackHandler,
@@ -15,6 +14,7 @@ import {
 } from 'react-native';
 import { X, Clock } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
+import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../../components/ui/Checkbox.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import type { Course, Event, Semester } from '../../../domain/types.ts';
@@ -66,6 +66,7 @@ export interface AddCourseSheetProps {
 }
 
 export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCourseSheetProps) {
+  const { showAlert, alertElement } = useKawalAlert();
   // Portrait-locked app: simpan tinggi sekali agar sheet tidak melompat saat keyboard terbuka.
   const screenHeight = useRef(Dimensions.get('window').height).current;
   const compactHeight = Math.round(screenHeight * COMPACT_HEIGHT_RATIO);
@@ -213,15 +214,15 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
   const handleSave = () => {
     if (submitLockRef.current) return;
     if (!courseName.trim()) {
-      Alert.alert('Perhatian', 'Nama mata kuliah wajib diisi.');
+      showAlert({ title: 'Perhatian', message: 'Nama mata kuliah wajib diisi.' });
       return;
     }
     if (!semester) {
-      Alert.alert('Perhatian', 'Belum ada semester aktif.');
+      showAlert({ title: 'Perhatian', message: 'Belum ada semester aktif.' });
       return;
     }
     if (isScheduleEnabled && !endMin.value) {
-      Alert.alert('Perhatian', endMin.error ?? 'Jadwal kuliah tidak valid.');
+      showAlert({ title: 'Perhatian', message: endMin.error ?? 'Jadwal kuliah tidak valid.' });
       return;
     }
 
@@ -262,7 +263,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
     } catch (err: any) {
       submitLockRef.current = false;
       setIsSubmitting(false);
-      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan mata kuliah.');
+      showAlert({ title: 'Gagal Menyimpan', message: err?.message || 'Tidak dapat menyimpan mata kuliah.', variant: 'danger' });
       return;
     }
 
@@ -546,6 +547,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
         }}
         onClose={() => setIsEndTimePickerOpen(false)}
       />
+      {alertElement}
     </View>
   );
 }

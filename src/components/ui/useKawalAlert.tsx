@@ -5,14 +5,21 @@ export interface KawalAlertOptions {
   title: string;
   message: string;
   variant?: 'warning' | 'danger' | 'info' | 'success';
-  /** Label tombol tunggal. Default: 'Mengerti' (atau 'OK' untuk success). */
-  buttonLabel?: string;
-  /** Dipanggil setelah pengguna menutup dialog. */
+  /**
+   * Jika diisi, dialog menjadi konfirmasi dua tombol (tombol sekunder = batal).
+   * Jika kosong, dialog satu tombol seperti Alert.alert biasa.
+   */
+  cancelLabel?: string;
+  /** Label tombol utama. Default: 'Mengerti' (satu tombol), 'OK' (success), 'Lanjutkan' (dua tombol). */
+  confirmLabel?: string;
+  /** Dipanggil saat tombol utama ditekan pada dialog dua tombol. */
+  onConfirm?: () => void;
+  /** Dipanggil saat dialog ditutup (satu tombol) atau saat batal ditekan (dua tombol). */
   onClose?: () => void;
 }
 
 /**
- * Pengganti Alert.alert bawaan: dialog Neo-Brutalist satu tombol.
+ * Pengganti Alert.alert bawaan: dialog Neo-Brutalist satu atau dua tombol.
  * Pakai: `const { showAlert, alertElement } = useKawalAlert();` lalu render
  * `{alertElement}` di JSX layar dan panggil `showAlert({ title, message })`.
  */
@@ -23,11 +30,28 @@ export function useKawalAlert() {
     setOptions(opts);
   }, []);
 
-  const handleClose = useCallback(() => {
+  const handleCancel = useCallback(() => {
     const onClose = options?.onClose;
     setOptions(null);
     onClose?.();
   }, [options]);
+
+  const handleConfirm = useCallback(() => {
+    const current = options;
+    setOptions(null);
+    if (current?.cancelLabel !== undefined) {
+      current.onConfirm?.();
+    } else {
+      current?.onClose?.();
+    }
+  }, [options]);
+
+  const isTwoButton = options?.cancelLabel !== undefined;
+  const defaultConfirm = isTwoButton
+    ? 'Lanjutkan'
+    : options?.variant === 'success'
+      ? 'OK'
+      : 'Mengerti';
 
   const alertElement = (
     <KawalConfirmModal
@@ -35,9 +59,10 @@ export function useKawalAlert() {
       title={options?.title ?? ''}
       message={options?.message ?? ''}
       variant={options?.variant ?? 'warning'}
-      confirmLabel={options?.buttonLabel ?? (options?.variant === 'success' ? 'OK' : 'Mengerti')}
-      onCancel={handleClose}
-      onConfirm={handleClose}
+      cancelLabel={options?.cancelLabel}
+      confirmLabel={options?.confirmLabel ?? defaultConfirm}
+      onCancel={handleCancel}
+      onConfirm={handleConfirm}
     />
   );
 

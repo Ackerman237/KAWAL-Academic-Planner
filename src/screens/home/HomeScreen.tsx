@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   Pressable,
-  Alert,
   BackHandler,
   Platform,
   Modal,
@@ -37,6 +36,7 @@ import {
   Timer,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Card, PressableCard } from '../../components/ui/Card.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
@@ -74,6 +74,7 @@ import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailMo
 const WEEKDAY_NAMES_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
 export default function HomeScreen() {
+  const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const lastBackPressRef = useRef<number>(0);
 
@@ -216,7 +217,7 @@ export default function HomeScreen() {
           toggleTaskDoneInDb(t.id, true);
         }
       } catch (err: any) {
-        Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat menandai tugas selesai.');
+        showAlert({ title: 'Gagal Memperbarui', message: err?.message || 'Tidak dapat menandai tugas selesai.', variant: 'danger' });
         return;
       }
       setPendingBatch([]);
@@ -1077,6 +1078,7 @@ export default function HomeScreen() {
         }}
         onCancel={() => setNoCourseModalVisible(false)}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }

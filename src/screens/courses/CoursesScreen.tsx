@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   Pressable,
-  Alert,
   BackHandler,
   Platform,
   Animated,
@@ -27,6 +26,7 @@ import {
   Bell,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
@@ -55,6 +55,7 @@ const COURSE_COLORS = [
 ] as const;
 
 export default function CoursesScreen() {
+  const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -480,7 +481,7 @@ export default function CoursesScreen() {
                 ]}
                 onPress={() => {
                   if (!activeSemester) {
-                    Alert.alert('Perhatian', 'Belum ada semester aktif.');
+                    showAlert({ title: 'Perhatian', message: 'Belum ada semester aktif.' });
                     return;
                   }
                   setIsAddModalOpen(true);
@@ -516,7 +517,7 @@ export default function CoursesScreen() {
                 ]}
                 onPress={() => {
                   if (!activeSemester) {
-                    Alert.alert('Perhatian', 'Belum ada semester aktif.');
+                    showAlert({ title: 'Perhatian', message: 'Belum ada semester aktif.' });
                     return;
                   }
                   setIsAddModalOpen(true);
@@ -587,6 +588,7 @@ export default function CoursesScreen() {
         onConfirm={executeDeleteCourses}
         onCancel={() => setIsDeleteConfirmOpen(false)}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }

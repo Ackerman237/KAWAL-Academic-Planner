@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   Pressable,
-  Alert,
   DeviceEventEmitter,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +20,7 @@ import {
   Plus,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import type { Task, TaskPriority } from '../../domain/types.ts';
 import {
@@ -68,6 +68,7 @@ function PriorityIndicator({ priority }: { priority: TaskPriority }) {
 }
 
 export default function TasksScreen() {
+  const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TasksTab>('ALL');
   const [hideCompleted, setHideCompleted] = useState<boolean>(false);
@@ -138,7 +139,7 @@ export default function TasksScreen() {
     try {
       toggleTaskDoneInDb(taskId, isNowDone);
     } catch (err: any) {
-      Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
+      showAlert({ title: 'Gagal Memperbarui', message: err?.message || 'Tidak dapat mengubah status tugas.', variant: 'danger' });
       return;
     }
     setTasks(getTasksFromDb(activeSemester?.id));
@@ -737,6 +738,7 @@ export default function TasksScreen() {
         }}
         onCancel={() => setIsNoCourseModalOpen(false)}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }

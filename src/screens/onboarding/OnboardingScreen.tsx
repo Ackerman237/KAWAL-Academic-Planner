@@ -6,7 +6,6 @@ import {
   Pressable,
   BackHandler,
   Platform,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect, Redirect } from 'expo-router';
@@ -18,11 +17,13 @@ import {
   Sparkles,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { useOnboardingStatus } from '../../hooks/useOnboardingStatus.ts';
 import { createSemesterInDb } from '../../data/repositories/semestersRepo.ts';
 import { styles } from './onboarding.styles.ts';
 
 export default function OnboardingScreen() {
+  const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const { status, completeOnboarding } = useOnboardingStatus();
   const [step, setStep] = useState<number>(1);
@@ -77,14 +78,16 @@ export default function OnboardingScreen() {
     } catch {
       // Jangan tandai onboarding selesai bila semester gagal tersimpan:
       // user harus tahu pilihannya belum masuk, dan boleh melanjutkan tanpa itu.
-      Alert.alert(
-        'Gagal Menyimpan Semester',
-        'Semester pilihanmu belum tersimpan. Kamu bisa mencoba lagi atau melanjutkan dan mengaturnya nanti di menu Mata Kuliah.',
-        [
-          { text: 'Coba Lagi', onPress: handleFinishOnboarding },
-          { text: 'Lewati', style: 'cancel', onPress: finishOnboarding },
-        ]
-      );
+      showAlert({
+        title: 'Gagal Menyimpan Semester',
+        message:
+          'Semester pilihanmu belum tersimpan. Kamu bisa mencoba lagi atau melanjutkan dan mengaturnya nanti di menu Mata Kuliah.',
+        variant: 'danger',
+        cancelLabel: 'Lewati',
+        confirmLabel: 'Coba Lagi',
+        onConfirm: handleFinishOnboarding,
+        onClose: finishOnboarding,
+      });
       return;
     }
     finishOnboarding();
@@ -314,6 +317,7 @@ export default function OnboardingScreen() {
           </View>
         </View>
       </ScrollView>
+      {alertElement}
     </SafeAreaView>
   );
 }
