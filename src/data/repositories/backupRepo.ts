@@ -1,4 +1,5 @@
 import { encodeKbk, decodeKbk } from '../../domain/backupCrypto.ts';
+import { formatBytes, type DataCounts } from '../../domain/storageInfo.ts';
 import {
   CURRENT_SCHEMA_VERSION,
   createBackupEnvelope,
@@ -27,25 +28,14 @@ let cachedLastBackupMeta: { timestamp: number; sizeBytes: number } | null = null
 export function getLastBackupMetadata(): { timestamp: number; sizeBytes: number; formattedSize: string } {
   const meta = cachedLastBackupMeta ?? { timestamp: 0, sizeBytes: 0 };
 
-  const sizeKb = meta.sizeBytes / 1024;
-  const formattedSize =
-    sizeKb >= 1024
-      ? `${(sizeKb / 1024).toFixed(1).replace('.', ',')} MB`
-      : `${Math.round(sizeKb)} KB`;
-
   return {
     ...meta,
-    formattedSize,
+    formattedSize: formatBytes(meta.sizeBytes),
   };
 }
 
-/**
- * Mengekspor seluruh data akademik lokal ke format JSON terstruktur (Master Plan §9.1).
- */
-export function exportBackupToJson(appVersion: string = '0.1.0'): {
-  rawJson: string;
-  summary: BackupSummary;
-} {
+/** Mengumpulkan seluruh data akademik lokal (semua semester) untuk diekspor. */
+function collectBackupData(): BackupData {
   const semesters = getSemestersFromDb();
 
   // Ekspor data SELURUH semester, bukan hanya semester aktif: restore
@@ -57,7 +47,7 @@ export function exportBackupToJson(appVersion: string = '0.1.0'): {
   const events = semesterIds.flatMap((id) => getEventsFromDb(id));
   const tasks = semesterIds.flatMap((id) => getTasksFromDb(id));
 
-  const backupData: BackupData = pruneOrphanBackupRows({
+  return pruneOrphanBackupRows({
     semesters,
     courses,
     events,
@@ -69,7 +59,28 @@ export function exportBackupToJson(appVersion: string = '0.1.0'): {
       deviceTier: deviceTierRepo.getPreference(),
     },
   });
-  const { reminders } = backupData;
+}
+
+/** Jumlah data yang tersimpan di perangkat, untuk info penyimpanan. */
+export function getDataCounts(): DataCounts {
+  const data = collectBackupData();
+  return {
+    semesters: data.semesters.length,
+    courses: data.courses.length,
+    events: data.events.length,
+    tasks: data.tasks.length,
+    reminders: data.reminders.length,
+  };
+}
+
+/**
+ * Mengekspor seluruh data akademik lokal ke format JSON terstruktur (Master Plan §9.1).
+ */
+export function exportBackupToJson(appVersion: string = '0.1.0'): {
+  rawJson: string;
+  summary: BackupSummary;
+} {
+  const backupData = collectBackupData();
 
   const envelope = createBackupEnvelope(backupData, appVersion);
   const rawJson = JSON.stringify(envelope, null, 2);
@@ -81,11 +92,11 @@ export function exportBackupToJson(appVersion: string = '0.1.0'): {
   };
 
   const summary: BackupSummary = {
-    semesterCount: semesters.length,
-    courseCount: courses.length,
-    eventCount: events.length,
-    taskCount: tasks.length,
-    reminderCount: reminders.length,
+    semesterCount: backupData.semesters.length,
+    courseCount: backupData.courses.length,
+    eventCount: backupData.events.length,
+    taskCount: backupData.tasks.length,
+    reminderCount: backupData.reminders.length,
     createdAt: envelope.createdAt,
     sizeBytes,
   };

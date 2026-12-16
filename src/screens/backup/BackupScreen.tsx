@@ -46,6 +46,7 @@ import { shareBackupFile, pickBackupFile } from '../../services/backupFileServic
 import { peekKbkHeader } from '../../domain/backupCrypto.ts';
 import { MAX_BACKUP_BYTES } from '../../domain/backup.ts';
 import { getLocaleTag } from '../../i18n/index.ts';
+import { StorageCard } from './components/StorageCard.tsx';
 import { PasswordSheet, type PasswordSheetMode } from './components/PasswordSheet.tsx';
 import { styles } from './backup.styles.ts';
 
@@ -570,6 +571,20 @@ export default function BackupScreen() {
               </Text>
             </View>
           </Card>
+
+          {/* Card 4: Info penyimpanan */}
+          <StorageCard
+            lastBackupText={
+              lastBackupMeta.timestamp === 0
+                ? t('backup.storageLastNone')
+                : new Date(lastBackupMeta.timestamp).toLocaleDateString(getLocaleTag(), {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })
+            }
+            showAlert={showAlert}
+          />
 
           {/* Storage Notice Line */}
           <View style={styles.storageNotice}>

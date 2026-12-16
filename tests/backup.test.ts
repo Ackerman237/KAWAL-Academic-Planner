@@ -13,7 +13,9 @@ import {
   restoreBackupFromJson,
   restoreBackupFromKbk,
   getLastBackupMetadata,
+  getDataCounts,
 } from '../src/data/repositories/backupRepo.ts';
+import { formatBytes } from '../src/domain/storageInfo.ts';
 import { bytesToBase64, base64ToBytes } from '../src/domain/base64.ts';
 import { BRAND } from '../src/config/brand.ts';
 
@@ -168,6 +170,24 @@ test('backupRepo: exportBackupToKbk/restoreBackupFromKbk round-trip polos dan te
     const ok = await restoreBackupFromKbk(enc.bytes, 'password-uji-123');
     assert.equal(ok.success, true);
   }
+});
+
+test('storageInfo: formatBytes memakai KB di bawah 1 MB dan MB berkoma di atasnya', () => {
+  assert.equal(formatBytes(0), '0 KB');
+  assert.equal(formatBytes(2048), '2 KB');
+  assert.equal(formatBytes(1024 * 1024), '1,0 MB');
+  assert.equal(formatBytes(2.1 * 1024 * 1024), '2,1 MB');
+  assert.equal(formatBytes(-5), '0 KB');
+});
+
+test('backupRepo: getDataCounts sama dengan ringkasan ekspor', () => {
+  const counts = getDataCounts();
+  const { summary } = exportBackupToJson();
+  assert.equal(counts.semesters, summary.semesterCount);
+  assert.equal(counts.courses, summary.courseCount);
+  assert.equal(counts.events, summary.eventCount);
+  assert.equal(counts.tasks, summary.taskCount);
+  assert.equal(counts.reminders, summary.reminderCount);
 });
 
 test('base64: round-trip untuk berbagai panjang byte', () => {
