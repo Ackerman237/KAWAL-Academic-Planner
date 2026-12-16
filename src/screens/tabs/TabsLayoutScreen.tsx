@@ -119,17 +119,30 @@ export default function TabsLayoutScreen() {
     }).start();
   }, [menuAnim]);
 
-  const closeMenu = useCallback(() => {
-    isMenuOpenRef.current = false;
-    setIsMenuOpen(false);
+  const closeMenu = useCallback(
+    (immediate = false) => {
+      isMenuOpenRef.current = false;
+      setIsMenuOpen(false);
 
-    Animated.timing(menuAnim, {
-      toValue: 0,
-      duration: THEME.motion.duration.fast,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [menuAnim]);
+      // Saat pindah layar, animasi native bisa terpotong dan menyisakan kartu samar:
+      // hentikan dan nol-kan nilainya langsung.
+      if (immediate) {
+        menuAnim.stopAnimation();
+        menuAnim.setValue(0);
+        return;
+      }
+
+      Animated.timing(menuAnim, {
+        toValue: 0,
+        duration: THEME.motion.duration.fast,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (!finished && !isMenuOpenRef.current) menuAnim.setValue(0);
+      });
+    },
+    [menuAnim]
+  );
 
   const toggleMenu = useCallback(() => {
     if (isMenuOpenRef.current) {
@@ -140,7 +153,7 @@ export default function TabsLayoutScreen() {
   }, [openMenu, closeMenu]);
 
   const handleSelectAction = (action: 'task' | 'schedule' | 'exam' | 'personal') => {
-    closeMenu();
+    closeMenu(true);
     if (action !== 'personal') {
       const activeSem = getSemestersFromDb().find((s) => s.isActive);
       const courses = getCoursesFromDb(activeSem?.id);
@@ -300,7 +313,7 @@ export default function TabsLayoutScreen() {
           { opacity: menuAnim },
         ]}
       >
-        <TouchableWithoutFeedback onPress={closeMenu}>
+        <TouchableWithoutFeedback onPress={() => closeMenu()}>
           <View style={StyleSheet.absoluteFillObject} />
         </TouchableWithoutFeedback>
       </Animated.View>
@@ -327,12 +340,12 @@ export default function TabsLayoutScreen() {
                   <Text style={styles.popoverSubtitle}>Pilih jenis agenda yang ingin ditambahkan</Text>
                 </View>
                 <Pressable
-                  onPress={closeMenu}
+                  onPress={() => closeMenu()}
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel="Tutup menu tambah"
                 >
-                  <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <X size={24} color={THEME.colors.ink} strokeWidth={2.5} />
                 </Pressable>
               </View>
 
@@ -352,14 +365,14 @@ export default function TabsLayoutScreen() {
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
-                          <User size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                          <User size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                         </View>
                         <View>
                           <Text style={styles.popoverRowTitle}>Aktivitas pribadi</Text>
                           <Text style={styles.popoverRowSubtitle}>Belajar mandiri, rapat, atau organisasi</Text>
                         </View>
                       </View>
-                      <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                     </Pressable>
 
                     {/* 2. Tugas baru (Disabled) */}
@@ -371,7 +384,7 @@ export default function TabsLayoutScreen() {
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
-                          <CheckSquare size={18} color={THEME.colors.muted} strokeWidth={2} />
+                          <CheckSquare size={26} color={THEME.colors.muted} strokeWidth={2} />
                         </View>
                         <View>
                           <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>Tugas baru</Text>
@@ -393,7 +406,7 @@ export default function TabsLayoutScreen() {
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
-                          <CalendarIcon size={18} color={THEME.colors.muted} strokeWidth={2} />
+                          <CalendarIcon size={26} color={THEME.colors.muted} strokeWidth={2} />
                         </View>
                         <View>
                           <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>Jadwal kuliah</Text>
@@ -415,7 +428,7 @@ export default function TabsLayoutScreen() {
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
-                          <FlaskConical size={18} color={THEME.colors.muted} strokeWidth={2} />
+                          <FlaskConical size={26} color={THEME.colors.muted} strokeWidth={2} />
                         </View>
                         <View>
                           <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>Ujian / Praktikum</Text>
@@ -440,14 +453,14 @@ export default function TabsLayoutScreen() {
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
-                          <CheckSquare size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                          <CheckSquare size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                         </View>
                         <View>
                           <Text style={styles.popoverRowTitle}>Tugas baru</Text>
                           <Text style={styles.popoverRowSubtitle}>Tugas, laporan, kuis, atau PR</Text>
                         </View>
                       </View>
-                      <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                     </Pressable>
 
                     {/* 2. Jadwal Kuliah */}
@@ -459,14 +472,14 @@ export default function TabsLayoutScreen() {
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
-                          <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
+                          <CalendarIcon size={26} color={THEME.colors.ink} strokeWidth={2} />
                         </View>
                         <View>
                           <Text style={styles.popoverRowTitle}>Jadwal kuliah</Text>
                           <Text style={styles.popoverRowSubtitle}>Jadwal mingguan berulang</Text>
                         </View>
                       </View>
-                      <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                     </Pressable>
 
                     {/* 3. Ujian / Praktikum */}
@@ -478,14 +491,14 @@ export default function TabsLayoutScreen() {
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
-                          <FlaskConical size={18} color={THEME.colors.ink} strokeWidth={2} />
+                          <FlaskConical size={26} color={THEME.colors.ink} strokeWidth={2} />
                         </View>
                         <View>
                           <Text style={styles.popoverRowTitle}>Ujian / Praktikum</Text>
                           <Text style={styles.popoverRowSubtitle}>Agenda khusus satu kali</Text>
                         </View>
                       </View>
-                      <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                     </Pressable>
 
                     {/* 4. Aktivitas Pribadi */}
@@ -497,14 +510,14 @@ export default function TabsLayoutScreen() {
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
-                          <User size={18} color={THEME.colors.ink} strokeWidth={2} />
+                          <User size={26} color={THEME.colors.ink} strokeWidth={2} />
                         </View>
                         <View>
                           <Text style={styles.popoverRowTitle}>Aktivitas pribadi</Text>
                           <Text style={styles.popoverRowSubtitle}>Belajar mandiri, rapat, atau organisasi</Text>
                         </View>
                       </View>
-                      <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                     </Pressable>
                   </>
                 )}
