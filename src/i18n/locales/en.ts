@@ -101,6 +101,10 @@ export const en: Widen<typeof id> = {
     testDoneTitle: 'Test Scheduled Successfully',
     testDoneMessage:
       'The test alarm "{{title}}" was added to the system queue (fire at {{time}}).',
+    actionSnoozeAlarm: 'Snooze {{min}} min',
+    actionSnooze: 'Snooze',
+    actionOpenSchedule: 'Open Schedule',
+    actionView: 'View',
     channelReminder: 'Reminders',
     channelAlarm: 'Alarms',
     permissionDeniedTitle: 'Notification Permission Is Off',

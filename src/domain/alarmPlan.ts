@@ -23,6 +23,22 @@ function localMidnightEpoch(dateStr: string): number {
   return new Date(y, m - 1, d).getTime();
 }
 
+/** Menit-sejak-tengah-malam → 'HH:MM'. */
+export function formatClock(totalMin: number): string {
+  const h = Math.floor(totalMin / 60) % 24;
+  const m = totalMin % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+/** Isi notifikasi jadwal kuliah, mis. "Mulai dalam 15 menit (08:00) • Ruang R.302". */
+export function buildEventBody(offsetMin: number, startMin: number, room?: string): string {
+  const lead =
+    offsetMin > 0
+      ? `Mulai dalam ${offsetMin} menit (${formatClock(startMin)})`
+      : `Mulai sekarang (${formatClock(startMin)})`;
+  return room ? `${lead} • Ruang ${room}` : lead;
+}
+
 export interface PlanAlarmsParams {
   reminders: Reminder[];
   events: Event[];
@@ -87,8 +103,10 @@ export function planAlarms(params: PlanAlarmsParams): AlarmDraft[] {
           fireAt,
           channel: reminder.channel,
           title: task.title,
-          body: reminder.channel === 'ALARM' ? 'Alarm tugas' : 'Tenggat tugas mendekat',
+          body: `Tenggat pukul ${formatClock(new Date(task.dueAt).getHours() * 60 + new Date(task.dueAt).getMinutes())}`,
+          // Jam lokal perangkat, konsisten dengan startMin jadwal kuliah.
           deepLink: `${BRAND.urlScheme}://task/${task.id}`,
+          targetType: 'TASK',
         });
       }
       continue;
@@ -113,8 +131,9 @@ export function planAlarms(params: PlanAlarmsParams): AlarmDraft[] {
             fireAt,
             channel: reminder.channel,
             title: event.title,
-            body: occ.room ? `Ruang: ${occ.room}` : 'Jadwal perkuliahan',
+            body: buildEventBody(reminder.offsetMin, occ.startMin, occ.room),
             deepLink: `${BRAND.urlScheme}://event/${event.id}`,
+            targetType: 'EVENT',
           });
         }
       }

@@ -1,9 +1,18 @@
-import i18n from '../i18n/index.ts';
+﻿import i18n from '../i18n/index.ts';
 import type { AlarmDraft } from '../domain/types.ts';
-import { alarmIdentifier, planOsSync } from '../domain/alarmOsSync.ts';
+import { THEME } from '../theme/tokens.ts';
+import {
+  alarmIdentifier,
+  planOsSync,
+  snoozeIdentifier,
+  routeForDeepLink,
+  SNOOZE_MINUTES,
+} from '../domain/alarmOsSync.ts';
 
 const CHANNEL_NOTIFICATION = 'kawal-reminder';
 const CHANNEL_ALARM = 'kawal-alarm';
+const CATEGORY_NOTIFICATION = 'kawal-reminder-actions';
+const CATEGORY_ALARM = 'kawal-alarm-actions';
 
 type NotificationsModule = typeof import('expo-notifications');
 
@@ -56,6 +65,78 @@ async function ensureChannels(N: NotificationsModule): Promise<void> {
       contentType: N.AndroidAudioContentType.SONIFICATION,
     },
   });
+  // Tombol aksi sesuai desain: alarm "Tunda 10 mnt" + "Buka Jadwal", pengingat "Tunda" + "Lihat".
+  await N.setNotificationCategoryAsync(CATEGORY_ALARM, [
+    {
+      identifier: 'snooze',
+      buttonTitle: i18n.t('notif.actionSnoozeAlarm', { min: SNOOZE_MINUTES }),
+      options: { opensAppToForeground: false },
+    },
+    {
+      identifier: 'open',
+      buttonTitle: i18n.t('notif.actionOpenSchedule'),
+      options: { opensAppToForeground: true },
+    },
+  ]);
+  await N.setNotificationCategoryAsync(CATEGORY_NOTIFICATION, [
+    {
+      identifier: 'snooze',
+      buttonTitle: i18n.t('notif.actionSnooze'),
+      options: { opensAppToForeground: false },
+    },
+    {
+      identifier: 'open',
+      buttonTitle: i18n.t('notif.actionView'),
+      options: { opensAppToForeground: true },
+    },
+  ]);
+}
+
+/** Tugas tampil tanpa tombol aksi (sesuai desain); jadwal dan alarm uji memakainya. */
+function categoryFor(d: Pick<AlarmDraft, 'channel' | 'targetType'>): string | undefined {
+  if (d.targetType === 'TASK') return undefined;
+  return d.channel === 'ALARM' ? CATEGORY_ALARM : CATEGORY_NOTIFICATION;
+}
+
+interface NotificationData {
+  deepLink?: string;
+  reminderId?: string;
+  channel?: AlarmDraft['channel'];
+  targetType?: AlarmDraft['targetType'];
+}
+
+/**
+ * Dengarkan ketukan notifikasi dan tombol aksinya.
+ * "Tunda" menjadwalkan ulang SNOOZE_MINUTES ke depan; selain itu membuka rute terkait.
+ * @returns fungsi untuk berhenti mendengarkan.
+ */
+export function registerNotificationActions(navigate: (route: string) => void): () => void {
+  const N = getNotifications();
+  if (!N) return () => {};
+  const sub = N.addNotificationResponseReceivedListener((response) => {
+    const { content, identifier } = response.notification.request;
+    const data = (content.data ?? {}) as NotificationData;
+
+    if (response.actionIdentifier === 'snooze') {
+      void N.dismissNotificationAsync(identifier);
+      const now = Date.now();
+      void scheduleOne(N, {
+        reminderId: data.reminderId ?? 'snooze',
+        occurrenceKey: 'snooze',
+        fireAt: now + SNOOZE_MINUTES * 60_000,
+        channel: data.channel ?? 'NOTIFICATION',
+        title: content.title ?? '',
+        body: content.body ?? undefined,
+        deepLink: data.deepLink,
+        targetType: data.targetType,
+      }, snoozeIdentifier(data.reminderId ?? 'snooze', now));
+      return;
+    }
+
+    const route = routeForDeepLink(data.deepLink);
+    if (route) navigate(route);
+  });
+  return () => sub.remove();
 }
 
 /**
@@ -107,14 +188,26 @@ export async function syncAlarmsToOs(
   }
 }
 
-function scheduleOne(N: NotificationsModule, d: AlarmDraft): Promise<string> {
+function scheduleOne(
+  N: NotificationsModule,
+  d: AlarmDraft,
+  identifier: string = alarmIdentifier(d)
+): Promise<string> {
+  const data: NotificationData = {
+    deepLink: d.deepLink,
+    reminderId: d.reminderId,
+    channel: d.channel,
+    targetType: d.targetType,
+  };
   return N.scheduleNotificationAsync({
-    identifier: alarmIdentifier(d),
+    identifier,
     content: {
       title: d.title,
       body: d.body,
       sound: true,
-      data: { deepLink: d.deepLink, reminderId: d.reminderId },
+      color: THEME.colors.primary,
+      categoryIdentifier: categoryFor(d),
+      data: data as Record<string, unknown>,
     },
     trigger: {
       type: N.SchedulableTriggerInputTypes.DATE,

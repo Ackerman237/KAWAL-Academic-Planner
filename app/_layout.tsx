@@ -1,18 +1,19 @@
 import React, { useEffect } from 'react';
-import { Stack, Redirect, SplashScreen } from 'expo-router';
+import { Stack, Redirect, SplashScreen, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../src/i18n/index.ts';
 import { THEME } from '../src/theme/tokens.ts';
 import { useOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
 import { useAppFonts } from '../src/hooks/useAppFonts.ts';
-import { configureNotificationHandler } from '../src/services/alarmScheduler.ts';
+import { configureNotificationHandler, registerNotificationActions } from '../src/services/alarmScheduler.ts';
 import { reconcileAlarmQueue } from '../src/data/repositories/alarmQueueRepo.ts';
 
 // Tahan splash screen sampai status onboarding selesai dibaca
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const router = useRouter();
   const { status } = useOnboardingStatus();
   const fontsReady = useAppFonts();
 
@@ -21,7 +22,8 @@ export default function RootLayout() {
   useEffect(() => {
     configureNotificationHandler();
     reconcileAlarmQueue();
-  }, []);
+    return registerNotificationActions((route) => router.push(route as never));
+  }, [router]);
 
   useEffect(() => {
     if (status !== 'loading' && fontsReady) {

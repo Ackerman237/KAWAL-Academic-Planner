@@ -94,6 +94,10 @@ export const id = {
     testDoneTitle: 'Uji Coba Berhasil Dijadwalkan',
     testDoneMessage:
       'Alarm uji coba "{{title}}" telah ditambahkan ke antrean sistem (fire at {{time}}).',
+    actionSnoozeAlarm: 'Tunda {{min}} mnt',
+    actionSnooze: 'Tunda',
+    actionOpenSchedule: 'Buka Jadwal',
+    actionView: 'Lihat',
     channelReminder: 'Pengingat',
     channelAlarm: 'Alarm',
     permissionDeniedTitle: 'Izin Notifikasi Belum Aktif',
