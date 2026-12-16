@@ -3,16 +3,13 @@ import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
-  Modal,
   Pressable,
   TextInput,
-  ScrollView,
   StyleSheet,
-  TouchableWithoutFeedback,
 } from 'react-native';
-import { X, Check, Utensils, Clock } from 'lucide-react-native';
+import { Check, Utensils, Clock } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
-import { modalAnimation } from '../../../features/device/motion.ts';
+import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import { formatMinutesToTime } from '../../../domain/time.ts';
 import { BREAK_PRESETS, isBreakPreset } from '../../../domain/breakLabels.ts';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
@@ -100,38 +97,27 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
   };
 
   return (
-    <Modal
+    <KawalSheet
       visible={visible}
-      transparent
-      animationType={modalAnimation('fade')}
-      onRequestClose={onClose}
+      onClose={onClose}
+      closeLabel={t('session.closeA11y')}
+      headerLeft={
+        <View style={styles.headerTitleRow}>
+          <Utensils size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          <Text style={styles.headerTitle}>{t('breakCfg.title')}</Text>
+        </View>
+      }
+      footer={
+        <View style={styles.actionsRow}>
+          <Pressable style={styles.cancelBtn} onPress={onClose}>
+            <Text style={styles.cancelBtnText}>{t('actions.cancel')}</Text>
+          </Pressable>
+          <Pressable style={styles.saveBtn} onPress={handleSave}>
+            <Text style={styles.saveBtnText}>{t('breakCfg.save')}</Text>
+          </Pressable>
+        </View>
+      }
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <View style={styles.card}>
-              {/* Header */}
-              <View style={styles.header}>
-                <View style={styles.headerTitleRow}>
-                  <Utensils size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.headerTitle}>{t('breakCfg.title')}</Text>
-                </View>
-                <Pressable
-                  style={styles.closeBtn}
-                  onPress={onClose}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('session.closeA11y')}
-                >
-                  <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
-              </View>
-
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                style={styles.bodyScroll}
-              >
                 <Text style={styles.description}>
                   {t('breakCfg.desc')}
                 </Text>
@@ -292,65 +278,17 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                 />
 
                 {errorMsg && <Text style={styles.errorText}>{errorMsg}</Text>}
-              </ScrollView>
-
-              {/* Actions */}
-              <View style={styles.actionsRow}>
-                <Pressable style={styles.cancelBtn} onPress={onClose}>
-                  <Text style={styles.cancelBtnText}>{t('actions.cancel')}</Text>
-                </Pressable>
-                <Pressable style={styles.saveBtn} onPress={handleSave}>
-                  <Text style={styles.saveBtnText}>{t('breakCfg.save')}</Text>
-                </Pressable>
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
-
       <KawalTimePickerModal
         visible={activeTimeField !== null}
         value={activeTimeField ? settings[activeTimeField] : settings.startMin}
         onChange={handleTimeChange}
         onClose={() => setActiveTimeField(null)}
       />
-    </Modal>
+    </KawalSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 380,
-    maxHeight: '86%',
-    backgroundColor: THEME.colors.surface,
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    borderRadius: THEME.shapes.radius.card,
-    padding: THEME.spacing.lg,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 4, height: 4 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 4,
-    boxShadow: THEME.shadows.card.boxShadow,
-  },
-  bodyScroll: {
-    flexGrow: 0,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
   headerTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -358,16 +296,9 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
-    fontWeight: '600',
+    ...THEME.typography.sizes.titleMd,
+    fontWeight: '800',
     color: THEME.colors.ink,
-  },
-  closeBtn: {
-    padding: 4,
-    borderRadius: 4,
-    backgroundColor: THEME.colors.surfacePure,
-    borderWidth: 1,
-    borderColor: THEME.colors.line,
   },
   description: {
     fontFamily: THEME.typography.fonts.body,

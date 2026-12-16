@@ -4,9 +4,7 @@ import {
   Text,
   ScrollView,
   Pressable,
-  Modal,
   TextInput,
-  TouchableWithoutFeedback,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -19,11 +17,11 @@ import {
   Minus,
   Check,
   Timer,
-  X,
   Calendar,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
-import { modalAnimation, layoutAnimateNext, isTactileEnabled } from '../../features/device/motion.ts';
+import { layoutAnimateNext, isTactileEnabled } from '../../features/device/motion.ts';
+import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
@@ -537,18 +535,11 @@ export default function CourseDetailScreen() {
 
       {/* 5. Modal Detail Tugas Interaktif */}
       {selectedTask && (
-        <Modal
-          visible={true}
-          transparent={true}
-          animationType={modalAnimation('fade')}
-          onRequestClose={closeTaskModal}
-        >
-          <TouchableWithoutFeedback onPress={closeTaskModal}>
-            <View style={styles.modalOverlay}>
-              <TouchableWithoutFeedback>
-                <View style={styles.modalContent}>
-                  {/* Header Modal */}
-                  <View style={styles.modalHeader}>
+        <KawalSheet
+          visible
+          onClose={closeTaskModal}
+          closeLabel={t('tasks.closeA11y')}
+          headerLeft={
                     <View style={styles.modalHeaderBadges}>
                       <Badge label={t('courses.taskBadge')} variant="mint" size="sm" />
                       {course && (
@@ -559,16 +550,48 @@ export default function CourseDetailScreen() {
                         />
                       )}
                     </View>
+          }
+          footer={
+                  <View style={styles.modalActionButtons}>
+                    {/* Tombol Tandai Selesai */}
                     <Pressable
-                      style={styles.modalCloseBtn}
-                      onPress={closeTaskModal}
+                      style={[
+                        styles.modalPrimaryBtn,
+                        selectedTask.status === 'DONE' && { backgroundColor: THEME.colors.mint },
+                      ]}
+                      onPress={handleToggleTaskDoneFromModal}
                       accessibilityRole="button"
-                      accessibilityLabel={t('tasks.closeA11y')}
                     >
-                      <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
+                      <Text style={styles.modalPrimaryBtnText}>
+                        {selectedTask.status === 'DONE' ? t('courses.undoDone') : t('tasks.markDone')}
+                      </Text>
                     </Pressable>
-                  </View>
 
+                    {/* Stepper Geser Tenggat (-1 Hari / +1 Hari) */}
+                    <View style={styles.modalStepperRow}>
+                      <Pressable
+                        style={styles.modalStepperBtn}
+                        onPress={() => handleAdjustDueDate(-1)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('courses.advanceA11y')}
+                      >
+                        <Minus size={14} color={THEME.colors.ink} strokeWidth={3} />
+                        <Text style={styles.modalStepperBtnText}>{t('tasks.minusDay')}</Text>
+                      </Pressable>
+                      <Pressable
+                        style={styles.modalStepperBtn}
+                        onPress={() => handleAdjustDueDate(1)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('courses.postponeA11y')}
+                      >
+                        <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
+                        <Text style={styles.modalStepperBtnText}>{t('tasks.plusDay')}</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+          }
+        >
                   {/* Feedback Pill Inline */}
                   {modalFeedbackMessage && (
                     <View style={styles.modalFeedbackPill}>
@@ -666,50 +689,7 @@ export default function CourseDetailScreen() {
                     )}
                   </View>
 
-                  {/* Tombol Aksi */}
-                  <View style={styles.modalActionButtons}>
-                    {/* Tombol Tandai Selesai */}
-                    <Pressable
-                      style={[
-                        styles.modalPrimaryBtn,
-                        selectedTask.status === 'DONE' && { backgroundColor: THEME.colors.mint },
-                      ]}
-                      onPress={handleToggleTaskDoneFromModal}
-                      accessibilityRole="button"
-                    >
-                      <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
-                      <Text style={styles.modalPrimaryBtnText}>
-                        {selectedTask.status === 'DONE' ? t('courses.undoDone') : t('tasks.markDone')}
-                      </Text>
-                    </Pressable>
-
-                    {/* Stepper Geser Tenggat (-1 Hari / +1 Hari) */}
-                    <View style={styles.modalStepperRow}>
-                      <Pressable
-                        style={styles.modalStepperBtn}
-                        onPress={() => handleAdjustDueDate(-1)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('courses.advanceA11y')}
-                      >
-                        <Minus size={14} color={THEME.colors.ink} strokeWidth={3} />
-                        <Text style={styles.modalStepperBtnText}>{t('tasks.minusDay')}</Text>
-                      </Pressable>
-                      <Pressable
-                        style={styles.modalStepperBtn}
-                        onPress={() => handleAdjustDueDate(1)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('courses.postponeA11y')}
-                      >
-                        <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
-                        <Text style={styles.modalStepperBtnText}>{t('tasks.plusDay')}</Text>
-                      </Pressable>
-                    </View>
-                  </View>
-                </View>
-              </TouchableWithoutFeedback>
-            </View>
-          </TouchableWithoutFeedback>
-        </Modal>
+        </KawalSheet>
       )}
 
       {/* Undo Toast saat Tugas Dicentang Selesai */}

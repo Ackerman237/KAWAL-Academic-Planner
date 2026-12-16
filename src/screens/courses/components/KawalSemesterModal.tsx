@@ -3,16 +3,13 @@ import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
-  Modal,
   Pressable,
-  ScrollView,
   TextInput,
   StyleSheet,
-  TouchableWithoutFeedback,
 } from 'react-native';
-import { X, Check, Plus, Layers, Trash2 } from 'lucide-react-native';
+import { Check, Plus, Layers, Trash2 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
-import { modalAnimation } from '../../../features/device/motion.ts';
+import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import type { Semester } from '../../../domain/types.ts';
@@ -147,35 +144,18 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
 
   return (
     <>
-      <Modal
-      visible={visible}
-      transparent
-      animationType={modalAnimation('fade')}
-      onRequestClose={onClose}
-    >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <View style={styles.card}>
-              {/* Header */}
-              <View style={styles.header}>
-                <View style={styles.headerTitleRow}>
-                  <Layers size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.headerTitle}>{t('semesterModal.title')}</Text>
-                </View>
-                <Pressable
-                  style={styles.closeBtn}
-                  onPress={onClose}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('semesterModal.closeA11y')}
-                >
-                  <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
-              </View>
-
+      <KawalSheet
+        visible={visible}
+        onClose={onClose}
+        closeLabel={t('semesterModal.closeA11y')}
+        headerLeft={
+          <View style={styles.headerTitleRow}>
+            <Layers size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Text style={styles.headerTitle}>{t('semesterModal.title')}</Text>
+          </View>
+        }
+      >
               {/* Semester List */}
-              <ScrollView style={styles.scrollList} showsVerticalScrollIndicator={false}>
                 <View style={styles.listContainer}>
                   {semesters.map((sem) => {
                     const isSelected = (selectedSemesterId ?? '') === sem.id;
@@ -270,7 +250,6 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                     );
                   })}
                 </View>
-              </ScrollView>
 
               {/* Editor Periode Semester */}
               {editingPeriodId !== null && (
@@ -361,11 +340,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                   <Text style={styles.addSemesterBtnText}>{t('semesterPage.add')}</Text>
                 </Pressable>
               )}
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
-    </Modal>
+      </KawalSheet>
 
     {/* Modal Pemilih Tanggal Periode Semester */}
     <KawalDatePickerModal
@@ -405,37 +380,6 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: THEME.overlay.ink(0.55),
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: THEME.spacing.lg,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 360,
-    maxHeight: '80%',
-    backgroundColor: THEME.colors.paper,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    borderRadius: THEME.shapes.radius.card,
-    padding: 16,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 3, height: 3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 4,
-    boxShadow: THEME.shadows.card.boxShadow,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingBottom: 12,
-    borderBottomWidth: 1.5,
-    borderBottomColor: THEME.overlay.tint(0.12),
-  },
   headerTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -443,23 +387,9 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
-    fontWeight: '600',
+    ...THEME.typography.sizes.titleMd,
+    fontWeight: '800',
     color: THEME.colors.ink,
-  },
-  closeBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scrollList: {
-    maxHeight: 220,
-    marginVertical: 12,
   },
   listContainer: {
     gap: 8,

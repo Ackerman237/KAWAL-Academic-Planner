@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Modal,
   View,
   Text,
   Pressable,
   ScrollView,
   StyleSheet,
 } from 'react-native';
-import { X, Check } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
-import { modalAnimation, isTactileEnabled } from '../../../features/device/motion.ts';
+import { isTactileEnabled } from '../../../features/device/motion.ts';
+import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
+import { ModalActions } from '../../../components/ui/ModalActions.tsx';
 import type { TaskPriority } from '../../../domain/types.ts';
 
 export interface TaskFilterOptions {
@@ -63,33 +64,38 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
   };
 
   return (
-    <Modal
+    <KawalSheet
       visible={visible}
-      transparent
-      animationType={modalAnimation('fade')}
-      onRequestClose={onClose}
-      statusBarTranslucent
+      onClose={onClose}
+      title={t('tasks.filterTitle')}
+      closeLabel={t('tasks.close')}
+      footer={
+        <ModalActions>
+          <Pressable
+            style={({ pressed }) => [
+              styles.resetButton,
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            onPress={handleReset}
+            accessibilityRole="button"
+            accessibilityLabel={t('tasks.resetA11y')}
+          >
+            <Text style={styles.resetButtonText}>{t('actions.reset')}</Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.applyButton,
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            onPress={handleApply}
+            accessibilityRole="button"
+            accessibilityLabel={t('tasks.applyA11y')}
+          >
+            <Text style={styles.applyButtonText}>{t('tasks.apply')}</Text>
+          </Pressable>
+        </ModalActions>
+      }
     >
-      <View style={styles.overlay}>
-        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('tasks.closeFilterA11y')} />
-        <View style={styles.card}>
-          {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.title}>{t('tasks.filterTitle')}</Text>
-            <Pressable
-              style={({ pressed }) => [
-                styles.closeButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel={t('tasks.close')}
-            >
-              <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-
-          <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false}>
             {/* 1. Urutkan Berdasarkan */}
             <View style={styles.section}>
               <Text style={styles.sectionLabel}>{t('tasks.sortBy')}</Text>
@@ -267,95 +273,12 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
                 </View>
               </ScrollView>
             </View>
-          </ScrollView>
-
-          {/* Footer Buttons */}
-          <View style={styles.footerRow}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.resetButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={handleReset}
-              accessibilityRole="button"
-              accessibilityLabel={t('tasks.resetA11y')}
-            >
-              <Text style={styles.resetButtonText}>{t('actions.reset')}</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.applyButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={handleApply}
-              accessibilityRole="button"
-              accessibilityLabel={t('tasks.applyA11y')}
-            >
-              <Text style={styles.applyButtonText}>{t('tasks.apply')}</Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
-    </Modal>
+    </KawalSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: THEME.overlay.ink(0.55),
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: THEME.spacing.lg,
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 360,
-    maxHeight: '85%',
-    backgroundColor: THEME.colors.paper,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    borderRadius: THEME.shapes.radius.card,
-    padding: 18,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 3, height: 3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 4,
-    boxShadow: THEME.shadows.card.boxShadow,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingBottom: 12,
-    borderBottomWidth: 1.5,
-    borderBottomColor: THEME.overlay.tint(0.12),
-  },
-  title: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-  },
-  closeButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scrollBody: {
-    marginVertical: 12,
-  },
   section: {
-    marginBottom: 16,
   },
   sectionLabel: {
     fontFamily: THEME.typography.fonts.headline,
@@ -483,13 +406,6 @@ const styles = StyleSheet.create({
   },
   radioCircleSelected: {
     backgroundColor: THEME.colors.surfacePure,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    gap: 10,
-    paddingTop: 12,
-    borderTopWidth: 1.5,
-    borderTopColor: THEME.overlay.tint(0.12),
   },
   resetButton: {
     flex: 1,

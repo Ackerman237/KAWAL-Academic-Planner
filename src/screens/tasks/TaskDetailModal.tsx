@@ -2,16 +2,14 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  Modal,
   Pressable,
   TextInput,
-  TouchableWithoutFeedback,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { X, Check, Timer, Clock, Minus, Plus } from 'lucide-react-native';
+import { Check, Timer, Clock, Minus, Plus } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
-import { modalAnimation } from '../../features/device/motion.ts';
+import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import type { Task } from '../../domain/types.ts';
@@ -129,60 +127,92 @@ export function TaskDetailModal({
     onClose();
   };
 
+  const handleClose = () => {
+    setIsEditingNotes(false);
+    onClose();
+  };
+
   return (
-    <Modal
+    <KawalSheet
       visible={visible}
-      transparent
-      animationType={modalAnimation('fade')}
-      onRequestClose={() => {
-        setIsEditingNotes(false);
-        onClose();
-      }}
-      statusBarTranslucent
-    >
-      <TouchableWithoutFeedback
-        onPress={() => {
-          setIsEditingNotes(false);
-          onClose();
-        }}
-      >
-        <View style={styles.modalOverlay}>
-          <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-            <View style={styles.modalContent}>
-              {/* Header Modal: Tipe & Prioritas & Tombol Tutup */}
-              <View style={styles.modalHeader}>
-                <View style={styles.modalHeaderBadges}>
-                  <Badge
-                    label={activeTask.type ? t(`tasks.type${activeTask.type}`) : t('tasks.typeDefault')}
-                    variant={
-                      activeTask.type === 'ASSIGNMENT'
-                        ? 'mint'
-                        : activeTask.type === 'REPORT'
-                          ? 'yellow'
-                          : activeTask.type === 'QUIZ'
-                            ? 'coral'
-                            : 'periwinkle'
-                    }
-                    size="sm"
-                  />
-                  {activeTask.priority === 2 && (
-                    <Badge label={t('tasks.highPriority')} variant="coral" size="sm" />
-                  )}
-                </View>
+      onClose={handleClose}
+      closeLabel={t('tasks.closeA11y')}
+      headerLeft={
+        <View style={styles.modalHeaderBadges}>
+          <Badge
+            label={activeTask.type ? t(`tasks.type${activeTask.type}`) : t('tasks.typeDefault')}
+            variant={
+              activeTask.type === 'ASSIGNMENT'
+                ? 'mint'
+                : activeTask.type === 'REPORT'
+                  ? 'yellow'
+                  : activeTask.type === 'QUIZ'
+                    ? 'coral'
+                    : 'periwinkle'
+            }
+            size="sm"
+          />
+          {activeTask.priority === 2 && (
+            <Badge label={t('tasks.highPriority')} variant="coral" size="sm" />
+          )}
+        </View>
+      }
+      footer={
+              <View style={styles.modalActionButtons}>
+                {/* Tombol Utama: Tandai Selesai / Buka Kembali */}
                 <Pressable
-                  style={styles.modalCloseBtn}
-                  onPress={() => {
-                    setIsEditingNotes(false);
-                    onClose();
-                  }}
-                  hitSlop={8}
+                  style={[
+                    styles.modalPrimaryBtn,
+                    isDone && { backgroundColor: THEME.colors.surface },
+                  ]}
+                  onPress={handleToggle}
                   accessibilityRole="button"
-                  accessibilityLabel={t('tasks.closeA11y')}
+                  accessibilityLabel={isDone ? t('tasks.reopenA11y') : t('tasks.markDoneA11y')}
                 >
-                  <X size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
+                  <Text style={styles.modalPrimaryBtnText}>
+                    {isDone ? t('tasks.reopen') : t('tasks.markDone')}
+                  </Text>
+                </Pressable>
+
+                {/* Stepper Penyesuaian Tenggat: Tombol -1 Hari dan +1 Hari */}
+                <View style={styles.modalStepperRow}>
+                  <Pressable
+                    style={styles.modalStepperBtn}
+                    onPress={() => handleAdjustDue(-1)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('tasks.minusDayA11y')}
+                  >
+                    <Minus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <Text style={styles.modalStepperBtnText}>{t('tasks.minusDay')}</Text>
+                  </Pressable>
+
+                  <Pressable
+                    style={styles.modalStepperBtn}
+                    onPress={() => handleAdjustDue(1)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('tasks.plusDayA11y')}
+                  >
+                    <Plus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <Text style={styles.modalStepperBtnText}>{t('tasks.plusDay')}</Text>
+                  </Pressable>
+                </View>
+
+                {/* Pintasan ke Layar Tugas */}
+                <Pressable
+                  style={styles.modalSecondaryBtn}
+                  onPress={() => {
+                    onClose();
+                    router.push('/(tabs)/tasks');
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('tasks.openTasksA11y')}
+                >
+                  <Text style={styles.modalSecondaryBtnText}>{t('tasks.openTasks')}</Text>
                 </Pressable>
               </View>
-
+      }
+    >
               {/* Judul Tugas */}
               <Text style={styles.modalTitle}>{activeTask.title}</Text>
 
@@ -311,65 +341,7 @@ export function TaskDetailModal({
                 )}
               </View>
 
-              {/* Action Buttons Neo-Brutalist */}
-              <View style={styles.modalActionButtons}>
-                {/* Tombol Utama: Tandai Selesai / Buka Kembali */}
-                <Pressable
-                  style={[
-                    styles.modalPrimaryBtn,
-                    isDone && { backgroundColor: THEME.colors.surface },
-                  ]}
-                  onPress={handleToggle}
-                  accessibilityRole="button"
-                  accessibilityLabel={isDone ? t('tasks.reopenA11y') : t('tasks.markDoneA11y')}
-                >
-                  <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
-                  <Text style={styles.modalPrimaryBtnText}>
-                    {isDone ? t('tasks.reopen') : t('tasks.markDone')}
-                  </Text>
-                </Pressable>
-
-                {/* Stepper Penyesuaian Tenggat: Tombol -1 Hari dan +1 Hari */}
-                <View style={styles.modalStepperRow}>
-                  <Pressable
-                    style={styles.modalStepperBtn}
-                    onPress={() => handleAdjustDue(-1)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('tasks.minusDayA11y')}
-                  >
-                    <Minus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
-                    <Text style={styles.modalStepperBtnText}>{t('tasks.minusDay')}</Text>
-                  </Pressable>
-
-                  <Pressable
-                    style={styles.modalStepperBtn}
-                    onPress={() => handleAdjustDue(1)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('tasks.plusDayA11y')}
-                  >
-                    <Plus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
-                    <Text style={styles.modalStepperBtnText}>{t('tasks.plusDay')}</Text>
-                  </Pressable>
-                </View>
-
-                {/* Pintasan ke Layar Tugas */}
-                <Pressable
-                  style={styles.modalSecondaryBtn}
-                  onPress={() => {
-                    onClose();
-                    router.push('/(tabs)/tasks');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('tasks.openTasksA11y')}
-                >
-                  <Text style={styles.modalSecondaryBtnText}>{t('tasks.openTasks')}</Text>
-                </Pressable>
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
       {alertElement}
-    </Modal>
+    </KawalSheet>
   );
 }

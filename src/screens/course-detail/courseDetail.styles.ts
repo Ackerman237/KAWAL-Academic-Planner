@@ -396,47 +396,10 @@ export const styles = StyleSheet.create({
   },
 
   // 8. Task Detail Modal Neo-Brutalist
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: THEME.spacing.lg,
-  },
-  modalContent: {
-    width: '100%',
-    backgroundColor: THEME.colors.paper,
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    borderRadius: THEME.shapes.radius.card,
-    padding: THEME.spacing.lg,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 4, height: 4 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 6,
-    boxShadow: THEME.shadows.button.boxShadow,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: THEME.spacing.sm,
-  },
   modalHeaderBadges: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: THEME.spacing.xs,
-  },
-  modalCloseBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: THEME.shapes.radius.pill,
-    backgroundColor: THEME.colors.surface,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.line,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   modalTitle: {
     fontFamily: THEME.typography.fonts.headline,
@@ -444,14 +407,12 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
     color: THEME.colors.ink,
     lineHeight: 24,
-    marginBottom: THEME.spacing.sm,
   },
   modalMetaRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: THEME.spacing.sm,
-    marginBottom: THEME.spacing.md,
   },
   modalCountdownBox: {
     flexDirection: 'row',
