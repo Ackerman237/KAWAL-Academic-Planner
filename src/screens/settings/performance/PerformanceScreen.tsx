@@ -1,10 +1,11 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Cpu, BatteryLow, Gauge, Zap } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { OptionCard } from '../../../components/ui/OptionCard.tsx';
 import { useDeviceTier } from '../../../features/device/useDeviceTier.ts';
-import { DEVICE_TIER_OPTIONS } from '../../../domain/settingsLabels.ts';
+import { getDeviceTierOptions } from '../../../domain/settingsLabels.ts';
 import type { DeviceTierPreference } from '../../../domain/deviceTier.ts';
 
 const ICONS: Record<DeviceTierPreference, React.ReactNode> = {
@@ -16,10 +17,11 @@ const ICONS: Record<DeviceTierPreference, React.ReactNode> = {
 
 export default function PerformanceScreen() {
   const { preference, setPreference } = useDeviceTier();
+  const { t } = useTranslation();
 
   return (
-    <SettingsPage title="Mode Performa HP" subtitle="Sesuaikan animasi dengan kemampuan HP">
-      {DEVICE_TIER_OPTIONS.map((opt) => (
+    <SettingsPage title={t('settings.performance')} subtitle={t('settings.performanceSub')}>
+      {getDeviceTierOptions().map((opt) => (
         <OptionCard
           key={opt.key}
           title={opt.title}

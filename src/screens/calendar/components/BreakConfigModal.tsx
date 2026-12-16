@@ -1,16 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   Modal,
   Pressable,
   TextInput,
+  ScrollView,
   StyleSheet,
   TouchableWithoutFeedback,
 } from 'react-native';
-import { X, Check, Utensils } from 'lucide-react-native';
+import { X, Check, Utensils, Clock } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
 import { modalAnimation } from '../../../features/device/motion.ts';
+import { formatMinutesToTime } from '../../../domain/time.ts';
+import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import {
   getBreakSettings,
   setBreakSettings,
@@ -29,6 +32,8 @@ const PRESET_LABELS = [
   'Istirahat Makan Siang',
 ];
 
+type TimePickerField = 'startMin' | 'endMin' | 'fridayStartMin' | 'fridayEndMin';
+
 export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
   visible,
   onClose,
@@ -38,9 +43,28 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
   const [customLabel, setCustomLabel] = useState(
     PRESET_LABELS.includes(settings.label) ? '' : settings.label
   );
+  const [activeTimeField, setActiveTimeField] = useState<TimePickerField | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!visible) return;
+    const latest = getBreakSettings();
+    setSettingsState(latest);
+    setCustomLabel(PRESET_LABELS.includes(latest.label) ? '' : latest.label);
+    setErrorMsg(null);
+    setActiveTimeField(null);
+  }, [visible]);
 
   const handleToggle = () => {
     setSettingsState((prev) => ({ ...prev, enabled: !prev.enabled }));
+  };
+
+  const handleToggleFridaySpecial = () => {
+    setSettingsState((prev) => ({
+      ...prev,
+      fridaySpecialEnabled: !prev.fridaySpecialEnabled,
+    }));
+    setErrorMsg(null);
   };
 
   const handleSelectLabel = (lbl: string) => {
@@ -48,7 +72,26 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
     setCustomLabel('');
   };
 
+  const handleTimeChange = (minutes: number) => {
+    if (!activeTimeField) return;
+    setSettingsState((prev) => ({ ...prev, [activeTimeField]: minutes }));
+    setErrorMsg(null);
+  };
+
   const handleSave = () => {
+    if (settings.enabled && settings.endMin <= settings.startMin) {
+      setErrorMsg('Jam selesai istirahat reguler harus lebih lambat dari jam mulai.');
+      return;
+    }
+    if (
+      settings.enabled &&
+      settings.fridaySpecialEnabled &&
+      settings.fridayEndMin <= settings.fridayStartMin
+    ) {
+      setErrorMsg('Jam selesai istirahat Jumat harus lebih lambat dari jam mulai.');
+      return;
+    }
+
     const finalLabel = customLabel.trim() || settings.label;
     const toSave: BreakSettings = {
       ...settings,
@@ -87,58 +130,169 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                 </Pressable>
               </View>
 
-              <Text style={styles.description}>
-                Atur jadwal dan penamaan jeda istirahat pada timeline agenda harianmu agar jadwal kuliah tidak menumpuk waktu makan siang.
-              </Text>
-
-              {/* Toggle Aktif */}
-              <Pressable
-                style={styles.toggleRow}
-                onPress={handleToggle}
-                accessibilityRole="switch"
-                accessibilityState={{ checked: settings.enabled }}
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                style={styles.bodyScroll}
               >
-                <View style={[styles.checkbox, settings.enabled && styles.checkboxActive]}>
-                  {settings.enabled && <Check size={12} color={THEME.colors.ink} strokeWidth={3} />}
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.toggleLabel}>Tampilkan banner istirahat di timeline</Text>
-                  <Text style={styles.toggleSublabel}>Muncul di jam 12:00 (Jumat: 11:30)</Text>
-                </View>
-              </Pressable>
+                <Text style={styles.description}>
+                  Atur status aktif, jam istirahat reguler, jadwal khusus Jumat, dan label penanda di timeline agenda.
+                </Text>
 
-              {/* Pilihan Label Universal */}
-              <Text style={styles.sectionHeader}>PENAMAAN LABEL</Text>
-              <View style={styles.labelChoices}>
-                {PRESET_LABELS.map((lbl) => {
-                  const isSelected = settings.label === lbl && !customLabel;
-                  return (
-                    <Pressable
-                      key={lbl}
-                      style={[styles.labelChip, isSelected && styles.labelChipSelected]}
-                      onPress={() => handleSelectLabel(lbl)}
-                    >
-                      <Text style={[styles.labelChipText, isSelected && styles.labelChipTextSelected]}>
-                        {lbl}
+                {/* Toggle Aktif */}
+                <Pressable
+                  style={styles.toggleRow}
+                  onPress={handleToggle}
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: settings.enabled }}
+                >
+                  <View style={[styles.checkbox, settings.enabled && styles.checkboxActive]}>
+                    {settings.enabled && <Check size={12} color={THEME.colors.ink} strokeWidth={3} />}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.toggleLabel}>Tampilkan penanda istirahat di timeline</Text>
+                    <Text style={styles.toggleSublabel}>
+                      {settings.enabled
+                        ? `Aktif (${formatMinutesToTime(settings.startMin)} - ${formatMinutesToTime(settings.endMin)})`
+                        : 'Nonaktif — aktifkan lagi kapan saja dari menu ini'}
+                    </Text>
+                  </View>
+                </Pressable>
+
+                {/* Jam Istirahat Reguler */}
+                <Text style={styles.sectionHeader}>JAM ISTIRAHAT REGULER</Text>
+                <View style={[styles.timePairRow, !settings.enabled && styles.sectionDisabled]}>
+                  <Pressable
+                    style={styles.timePickerBtn}
+                    disabled={!settings.enabled}
+                    onPress={() => setActiveTimeField('startMin')}
+                    accessibilityRole="button"
+                    accessibilityLabel="Ubah jam mulai istirahat reguler"
+                  >
+                    <Text style={styles.timePickerCaption}>Mulai</Text>
+                    <View style={styles.timeValueRow}>
+                      <Clock size={13} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <Text style={styles.timePickerValue}>
+                        {formatMinutesToTime(settings.startMin)}
                       </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+                    </View>
+                  </Pressable>
+                  <Text style={styles.timeSeparator}>—</Text>
+                  <Pressable
+                    style={styles.timePickerBtn}
+                    disabled={!settings.enabled}
+                    onPress={() => setActiveTimeField('endMin')}
+                    accessibilityRole="button"
+                    accessibilityLabel="Ubah jam selesai istirahat reguler"
+                  >
+                    <Text style={styles.timePickerCaption}>Selesai</Text>
+                    <View style={styles.timeValueRow}>
+                      <Clock size={13} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <Text style={styles.timePickerValue}>
+                        {formatMinutesToTime(settings.endMin)}
+                      </Text>
+                    </View>
+                  </Pressable>
+                </View>
 
-              {/* Custom Label Input */}
-              <TextInput
-                style={styles.customInput}
-                placeholder="Atau ketik penamaan kustom..."
-                placeholderTextColor={THEME.colors.mutedFaint}
-                value={customLabel}
-                onChangeText={(text) => {
-                  setCustomLabel(text);
-                  if (text) {
-                    setSettingsState((prev) => ({ ...prev, label: text }));
-                  }
-                }}
-              />
+                {/* Jadwal Khusus Hari Jumat */}
+                <Text style={styles.sectionHeader}>KHUSUS HARI JUMAT</Text>
+                <View style={!settings.enabled && styles.sectionDisabled}>
+                  <Pressable
+                    style={styles.toggleRowCompact}
+                    disabled={!settings.enabled}
+                    onPress={handleToggleFridaySpecial}
+                    accessibilityRole="switch"
+                    accessibilityState={{ checked: settings.fridaySpecialEnabled }}
+                  >
+                    <View
+                      style={[
+                        styles.checkbox,
+                        settings.fridaySpecialEnabled && styles.checkboxActive,
+                      ]}
+                    >
+                      {settings.fridaySpecialEnabled && (
+                        <Check size={12} color={THEME.colors.ink} strokeWidth={3} />
+                      )}
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.toggleLabel}>Bedakan jam istirahat hari Jumat</Text>
+                      <Text style={styles.toggleSublabel}>Menyesuaikan waktu salat Jumat</Text>
+                    </View>
+                  </Pressable>
+
+                  {settings.fridaySpecialEnabled && (
+                    <View style={styles.timePairRow}>
+                      <Pressable
+                        style={styles.timePickerBtn}
+                        disabled={!settings.enabled}
+                        onPress={() => setActiveTimeField('fridayStartMin')}
+                        accessibilityRole="button"
+                        accessibilityLabel="Ubah jam mulai istirahat Jumat"
+                      >
+                        <Text style={styles.timePickerCaption}>Mulai Jumat</Text>
+                        <View style={styles.timeValueRow}>
+                          <Clock size={13} color={THEME.colors.ink} strokeWidth={2.5} />
+                          <Text style={styles.timePickerValue}>
+                            {formatMinutesToTime(settings.fridayStartMin)}
+                          </Text>
+                        </View>
+                      </Pressable>
+                      <Text style={styles.timeSeparator}>—</Text>
+                      <Pressable
+                        style={styles.timePickerBtn}
+                        disabled={!settings.enabled}
+                        onPress={() => setActiveTimeField('fridayEndMin')}
+                        accessibilityRole="button"
+                        accessibilityLabel="Ubah jam selesai istirahat Jumat"
+                      >
+                        <Text style={styles.timePickerCaption}>Selesai Jumat</Text>
+                        <View style={styles.timeValueRow}>
+                          <Clock size={13} color={THEME.colors.ink} strokeWidth={2.5} />
+                          <Text style={styles.timePickerValue}>
+                            {formatMinutesToTime(settings.fridayEndMin)}
+                          </Text>
+                        </View>
+                      </Pressable>
+                    </View>
+                  )}
+                </View>
+
+                {/* Pilihan Label Universal */}
+                <Text style={styles.sectionHeader}>PENAMAAN LABEL</Text>
+                <View style={styles.labelChoices}>
+                  {PRESET_LABELS.map((lbl) => {
+                    const isSelected = settings.label === lbl && !customLabel;
+                    return (
+                      <Pressable
+                        key={lbl}
+                        style={[styles.labelChip, isSelected && styles.labelChipSelected]}
+                        onPress={() => handleSelectLabel(lbl)}
+                      >
+                        <Text style={[styles.labelChipText, isSelected && styles.labelChipTextSelected]}>
+                          {lbl}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                {/* Custom Label Input */}
+                <TextInput
+                  style={styles.customInput}
+                  placeholder="Atau ketik penamaan kustom..."
+                  placeholderTextColor={THEME.colors.mutedFaint}
+                  value={customLabel}
+                  onChangeText={(text) => {
+                    setCustomLabel(text);
+                    if (text) {
+                      setSettingsState((prev) => ({ ...prev, label: text }));
+                    }
+                  }}
+                />
+
+                {errorMsg && <Text style={styles.errorText}>{errorMsg}</Text>}
+              </ScrollView>
 
               {/* Actions */}
               <View style={styles.actionsRow}>
@@ -153,6 +307,13 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
           </TouchableWithoutFeedback>
         </View>
       </TouchableWithoutFeedback>
+
+      <KawalTimePickerModal
+        visible={activeTimeField !== null}
+        value={activeTimeField ? settings[activeTimeField] : settings.startMin}
+        onChange={handleTimeChange}
+        onClose={() => setActiveTimeField(null)}
+      />
     </Modal>
   );
 };
@@ -168,6 +329,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 380,
+    maxHeight: '86%',
     backgroundColor: THEME.colors.surface,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.line,
@@ -178,7 +340,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 4,
-    boxShadow: THEME.shadows.button.boxShadow,
+    boxShadow: THEME.shadows.card.boxShadow,
+  },
+  bodyScroll: {
+    flexGrow: 0,
   },
   header: {
     flexDirection: 'row',
@@ -222,6 +387,59 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: THEME.colors.line,
     marginBottom: 14,
+  },
+  toggleRowCompact: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: THEME.colors.paper,
+    padding: 10,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.line,
+    marginBottom: 8,
+  },
+  sectionDisabled: {
+    opacity: 0.45,
+  },
+  timePairRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 14,
+  },
+  timePickerBtn: {
+    flex: 1,
+    backgroundColor: THEME.colors.surfacePure,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.line,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    boxShadow: THEME.shadows.badge.boxShadow,
+  },
+  timePickerCaption: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 10,
+    color: THEME.colors.mutedStrong,
+    marginBottom: 2,
+  },
+  timeValueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  timePickerValue: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 13,
+    fontWeight: '700',
+    color: THEME.colors.ink,
+  },
+  timeSeparator: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 14,
+    fontWeight: '700',
+    color: THEME.colors.ink,
   },
   checkbox: {
     width: 20,
@@ -292,12 +510,20 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    marginBottom: 16,
+    marginBottom: 12,
+  },
+  errorText: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: THEME.colors.coral,
+    marginBottom: 12,
   },
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
     gap: 8,
+    marginTop: 4,
   },
   cancelBtn: {
     paddingHorizontal: 14,

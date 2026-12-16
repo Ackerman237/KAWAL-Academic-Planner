@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../../../components/ui/Button.tsx';
 import { Bell, Timer, BatteryCharging } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
@@ -7,29 +8,18 @@ import { Card } from '../../../components/ui/Card.tsx';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { createTestAlarm, getActiveAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
+import { getLocaleTag } from '../../../i18n/index.ts';
 import { styles } from './notifications.styles.ts';
 
 const BRAND_TIPS = [
-  {
-    brand: 'Xiaomi / POCO (MIUI / HyperOS)',
-    tip: 'Buka Info Aplikasi > Autostart (Mulai Otomatis) aktifkan. Ubah Penghemat Baterai ke "Tidak ada pembatasan".',
-  },
-  {
-    brand: 'Oppo / Realme (ColorOS / RealmeUI)',
-    tip: 'Pengaturan > Baterai > Penggunaan Baterai Aplikasi > Izinkan aktivitas latar belakang & Izinkan mulai otomatis.',
-  },
-  {
-    brand: 'Vivo / iQOO (Funtouch OS)',
-    tip: 'Pengaturan > Baterai > Pengelolaan konsumsi daya tinggi di latar belakang > Aktifkan izin untuk aplikasi ini.',
-  },
-  {
-    brand: 'Samsung (One UI)',
-    tip: 'Pengaturan > Perawatan Perangkat > Baterai > Batas Penggunaan Latar Belakang > Tambahkan ke "Aplikasi tidak pernah tidur".',
-  },
-];
-
+  { brand: 'Xiaomi / POCO (MIUI / HyperOS)', tipKey: 'notif.tipXiaomi' },
+  { brand: 'Oppo / Realme (ColorOS / RealmeUI)', tipKey: 'notif.tipOppo' },
+  { brand: 'Vivo / iQOO (Funtouch OS)', tipKey: 'notif.tipVivo' },
+  { brand: 'Samsung (One UI)', tipKey: 'notif.tipSamsung' },
+] as const;
 export default function NotificationsScreen() {
   const { showAlert, alertElement } = useKawalAlert();
+  const { t } = useTranslation();
   const [activeQueueCount, setActiveQueueCount] = useState<number>(() => getActiveAlarmQueue().length);
   const [testScheduled, setTestScheduled] = useState(false);
 
@@ -38,33 +28,33 @@ export default function NotificationsScreen() {
     setActiveQueueCount(getActiveAlarmQueue().length);
     setTestScheduled(true);
     showAlert({
-      title: 'Uji Coba Berhasil Dijadwalkan',
-      message: `Alarm uji coba "${draft.title}" telah ditambahkan ke antrean sistem (fire at ${new Date(
-        draft.fireAt
-      ).toLocaleTimeString('id-ID')}).`,
+      title: t('notif.testDoneTitle'),
+      message: t('notif.testDoneMessage', {
+        title: draft.title,
+        time: new Date(draft.fireAt).toLocaleTimeString(getLocaleTag()),
+      }),
       variant: 'success',
     });
   };
 
   return (
     <SettingsPage
-      title="Notifikasi & Alarm"
-      subtitle="Pengingat kuliah, tugas, ujian"
+      title={t('settings.notifications')}
+      subtitle={t('settings.notificationsSub')}
       overlay={alertElement}
     >
       <Card backgroundColor={THEME.colors.surfacePure}>
         <View style={styles.titleRow}>
           <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          <Text style={styles.sectionTitle}>Antrean Pengingat Sistem</Text>
+          <Text style={styles.sectionTitle}>{t('notif.queueTitle')}</Text>
         </View>
         <Text style={styles.sectionDesc}>
-          Semua pengingat disinkronkan secara otomatis ke jendela bergulir (rolling window 14 hari)
-          sesuai jadwal kuliah dan tugas terdekat.
+          {t('notif.queueDesc')}
         </Text>
         <View style={styles.queueInfo}>
-          <Text style={styles.queueInfoText}>Alarm aktif terjadwal:</Text>
+          <Text style={styles.queueInfoText}>{t('notif.queueActive')}</Text>
           <View style={styles.queueBadge}>
-            <Text style={styles.queueBadgeText}>{activeQueueCount} Terjadwal</Text>
+            <Text style={styles.queueBadgeText}>{t('notif.queueCount', { count: activeQueueCount })}</Text>
           </View>
         </View>
       </Card>
@@ -72,14 +62,13 @@ export default function NotificationsScreen() {
       <Card backgroundColor={THEME.colors.surfacePure}>
         <View style={styles.titleRow}>
           <Timer size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          <Text style={styles.sectionTitle}>Tes Alarm 1 Menit</Text>
+          <Text style={styles.sectionTitle}>{t('notif.testTitle')}</Text>
         </View>
         <Text style={styles.sectionDesc}>
-          Pastikan perangkatmu dapat membangunkan layar dan membunyikan alarm saat ponsel dalam mode
-          terkunci (Doze mode).
+          {t('notif.testDesc')}
         </Text>
         <Button
-          title={testScheduled ? 'Jadwalkan Ulang Tes' : 'Jadwalkan Tes Alarm'}
+          title={testScheduled ? t('notif.testReschedule') : t('notif.testSchedule')}
           onPress={handleTestAlarm}
         />
       </Card>
@@ -87,11 +76,10 @@ export default function NotificationsScreen() {
       <Card backgroundColor={THEME.colors.surfacePure}>
         <View style={styles.titleRow}>
           <BatteryCharging size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          <Text style={styles.sectionTitle}>Pastikan Pengingat Tidak Terlambat</Text>
+          <Text style={styles.sectionTitle}>{t('notif.batteryTitle')}</Text>
         </View>
         <Text style={styles.sectionDesc}>
-          Sistem optimasi baterai Android agresif mematikan proses di latar belakang. Ikuti
-          pengaturan khusus untuk perangkatmu:
+          {t('notif.batteryDesc')}
         </Text>
         <View style={styles.brandList}>
           {BRAND_TIPS.map((item) => (
@@ -99,7 +87,7 @@ export default function NotificationsScreen() {
               <View style={styles.brandDot} />
               <View style={styles.brandTextGroup}>
                 <Text style={styles.brandName}>{item.brand}</Text>
-                <Text style={styles.brandTip}>{item.tip}</Text>
+                <Text style={styles.brandTip}>{t(item.tipKey)}</Text>
               </View>
             </View>
           ))}

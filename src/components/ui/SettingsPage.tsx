@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { THEME } from '../../theme/tokens.ts';
 
 export interface SettingsPageProps {
@@ -24,6 +25,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   overlay,
 }) => {
   const router = useRouter();
+  const { t } = useTranslation();
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -34,7 +36,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <Pressable
               onPress={() => router.back()}
               style={styles.backButton}
-              accessibilityLabel="Kembali"
+              accessibilityLabel={t('settings.back')}
             >
               <ArrowLeft size={20} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>

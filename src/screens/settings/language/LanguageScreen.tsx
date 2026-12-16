@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Text } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { THEME } from '../../../theme/tokens.ts';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { OptionCard } from '../../../components/ui/OptionCard.tsx';
@@ -9,10 +10,11 @@ import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '../../../domain/lan
 import { styles } from './language.styles.ts';
 
 export default function LanguageScreen() {
+  const { t } = useTranslation();
   const [lang, setLang] = useState<SupportedLanguage>(() => getLanguagePreference());
 
   return (
-    <SettingsPage title="Bahasa" subtitle="Pilih bahasa aplikasi">
+    <SettingsPage title={t('settings.language')} subtitle={t('settings.languageSub')}>
       {SUPPORTED_LANGUAGES.map((opt) => (
         <OptionCard
           key={opt.code}

@@ -58,3 +58,37 @@ test('i18n: changeAppLanguage executes without errors', () => {
     changeAppLanguage('id');
   });
 });
+
+function flattenKeys(obj: unknown, prefix = ''): string[] {
+  if (typeof obj !== 'object' || obj === null) return [prefix];
+  return Object.entries(obj as Record<string, unknown>).flatMap(([k, v]) =>
+    flattenKeys(v, prefix ? `${prefix}.${k}` : k)
+  );
+}
+
+test('i18n: id and en have identical keys and interpolation placeholders', () => {
+  const idKeys = flattenKeys(resources.id.translation).sort();
+  const enKeys = flattenKeys(resources.en.translation).sort();
+  assert.deepEqual(enKeys, idKeys);
+
+  const get = (o: unknown, path: string) =>
+    path.split('.').reduce<unknown>((acc, k) => (acc as Record<string, unknown>)[k], o) as string;
+  for (const key of idKeys) {
+    const ph = (s: string) => (s.match(/\{\{\w+\}\}/g) ?? []).sort().join(',');
+    assert.equal(
+      ph(get(resources.en.translation, key)),
+      ph(get(resources.id.translation, key)),
+      `placeholder mismatch: ${key}`
+    );
+  }
+});
+
+test('settingsLabels: labels follow the active language', async () => {
+  const { getThemePreferenceOptions, getDeviceTierLabel } = await import('../src/domain/settingsLabels.ts');
+  const i18n = (await import('../src/i18n/index.ts')).default;
+  await i18n.changeLanguage('en');
+  assert.equal(getThemePreferenceOptions()[2]?.title, 'Follow System');
+  assert.equal(getDeviceTierLabel('LOW_END'), 'Battery Saver (Low-End Phone)');
+  await i18n.changeLanguage('id');
+  assert.equal(getThemePreferenceOptions()[2]?.title, 'Ikuti Sistem');
+});

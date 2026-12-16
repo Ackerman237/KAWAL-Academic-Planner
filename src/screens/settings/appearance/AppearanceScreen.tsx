@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sun, Moon, Smartphone } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
 import { schemeFor } from '../../../theme/scheme.ts';
@@ -7,7 +8,7 @@ import { OptionCard } from '../../../components/ui/OptionCard.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { canRestartApp, exitApp } from '../../../services/appControl.ts';
 import { getThemePreference, setThemePreference } from '../../../data/repositories/themeRepo.ts';
-import { THEME_PREFERENCE_OPTIONS } from '../../../domain/settingsLabels.ts';
+import { getThemePreferenceOptions } from '../../../domain/settingsLabels.ts';
 import type { ThemePreference } from '../../../domain/theme.ts';
 
 const ICONS: Record<ThemePreference, React.ReactNode> = {
@@ -19,6 +20,7 @@ const ICONS: Record<ThemePreference, React.ReactNode> = {
 export default function AppearanceScreen() {
   const [pref, setPref] = useState<ThemePreference>(() => getThemePreference());
   const { showAlert, alertElement } = useKawalAlert();
+  const { t } = useTranslation();
 
   const handleSelect = (next: ThemePreference) => {
     if (next === pref) return;
@@ -29,19 +31,17 @@ export default function AppearanceScreen() {
     if ((schemeFor(next) === 'dark') !== THEME.isDark) {
       if (canRestartApp()) {
         showAlert({
-          title: 'Aplikasi Akan Ditutup',
-          message:
-            'Agar tema baru berlaku, aplikasi ditutup otomatis. Buka lagi dari daftar aplikasi setelah ini.',
+          title: t('theme.closeTitle'),
+          message: t('theme.closeMessage'),
           variant: 'info',
-          confirmLabel: 'Tutup Sekarang',
+          confirmLabel: t('theme.closeConfirm'),
           onClose: exitApp,
         });
       } else {
         // Build lama tanpa modul native: menutup layar saja tidak membuang JS lama.
         showAlert({
-          title: 'Buka Ulang Aplikasi',
-          message:
-            'Tema tersimpan. Agar berlaku, hapus aplikasi dari daftar aplikasi terbuka (geser keluar), lalu buka lagi.',
+          title: t('theme.reopenTitle'),
+          message: t('theme.reopenMessage'),
           variant: 'info',
         });
       }
@@ -50,11 +50,11 @@ export default function AppearanceScreen() {
 
   return (
     <SettingsPage
-      title="Tampilan"
-      subtitle="Terang, gelap, atau ikuti sistem"
+      title={t('settings.appearance')}
+      subtitle={t('settings.appearanceSub')}
       overlay={alertElement}
     >
-      {THEME_PREFERENCE_OPTIONS.map((opt) => (
+      {getThemePreferenceOptions().map((opt) => (
         <OptionCard
           key={opt.key}
           title={opt.title}

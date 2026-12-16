@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Stack, Redirect, SplashScreen } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import '../src/i18n/index.ts';
 import { THEME } from '../src/theme/tokens.ts';
 import { useOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
 import { useAppFonts } from '../src/hooks/useAppFonts.ts';

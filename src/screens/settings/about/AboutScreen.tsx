@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, Text } from 'react-native';
 import { Info } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
@@ -9,8 +10,9 @@ import { APP_VERSION } from '../../../config/appVersion.ts';
 import { styles } from './about.styles.ts';
 
 export default function AboutScreen() {
+  const { t } = useTranslation();
   return (
-    <SettingsPage title="Tentang" subtitle={BRAND.appName}>
+    <SettingsPage title={t('settings.about')} subtitle={BRAND.appName}>
       <Card backgroundColor={THEME.colors.surfacePure}>
         <View style={styles.titleRow}>
           <View style={styles.iconBox}>
@@ -18,14 +20,14 @@ export default function AboutScreen() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.title}>{BRAND.appName}</Text>
-            <Text style={styles.tagline}>{BRAND.tagline}</Text>
+            <Text style={styles.tagline}>{t('about.tagline')}</Text>
           </View>
         </View>
-        <Text style={styles.description}>{BRAND.description}</Text>
+        <Text style={styles.description}>{t('about.description')}</Text>
       </Card>
 
       <View style={styles.infoRow}>
-        <Text style={styles.infoLabel}>Versi</Text>
+        <Text style={styles.infoLabel}>{t('about.versionLabel')}</Text>
         <Text style={styles.infoValue}>{APP_VERSION}</Text>
       </View>
     </SettingsPage>

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   Palette,
@@ -23,6 +24,7 @@ import { getLanguagePreference } from '../../data/repositories/languageRepo.ts';
 import { getLastBackupMetadata } from '../../data/repositories/backupRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { getThemePreferenceLabel, getDeviceTierLabel } from '../../domain/settingsLabels.ts';
+import { getLocaleTag } from '../../i18n/index.ts';
 import { styles } from './settings.styles.ts';
 
 interface SettingsMenuItem {
@@ -37,6 +39,7 @@ const ICON_PROPS = { size: 20, color: THEME.colors.ink, strokeWidth: 2.5 } as co
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { preference } = useDeviceTier();
   // Paksa render ulang saat layar kembali fokus agar subjudul ikut berubah setelah pilihan diubah.
   const [, setTick] = React.useState(0);
@@ -52,56 +55,58 @@ export default function SettingsScreen() {
   const menuItems: SettingsMenuItem[] = [
     {
       id: 'performance',
-      title: 'Mode Performa HP',
+      title: t('settings.performance'),
       subtitle: getDeviceTierLabel(preference),
       icon: <Cpu {...ICON_PROPS} />,
       route: '/settings/performance',
     },
     {
       id: 'appearance',
-      title: 'Tampilan',
+      title: t('settings.appearance'),
       subtitle: getThemePreferenceLabel(getThemePreference()),
       icon: <Palette {...ICON_PROPS} />,
       route: '/settings/appearance',
     },
     {
       id: 'language',
-      title: 'Bahasa',
+      title: t('settings.language'),
       subtitle: getLanguagePreference() === 'id' ? 'Bahasa Indonesia' : 'English',
       icon: <Languages {...ICON_PROPS} />,
       route: '/settings/language',
     },
     {
       id: 'notifications',
-      title: 'Notifikasi & Alarm',
-      subtitle: 'Pengingat kuliah, tugas, ujian',
+      title: t('settings.notifications'),
+      subtitle: t('settings.notificationsSub'),
       icon: <Bell {...ICON_PROPS} />,
       route: '/settings/notifications',
     },
     {
       id: 'semester',
-      title: 'Semester',
-      subtitle: activeSemester?.name ?? 'Belum ada semester',
+      title: t('settings.semester'),
+      subtitle: activeSemester?.name ?? t('settings.noSemester'),
       icon: <Calendar {...ICON_PROPS} />,
       route: '/settings/semester',
     },
     {
       id: 'backup',
-      title: 'Backup & Penyimpanan',
+      title: t('settings.backup'),
       subtitle:
         lastBackupMeta.timestamp === 0
-          ? 'Belum ada cadangan'
-          : `Terakhir: ${new Date(lastBackupMeta.timestamp).toLocaleDateString('id-ID', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            })}`,
+          ? t('settings.noBackup')
+          : t('settings.lastBackup', {
+              date: new Date(lastBackupMeta.timestamp).toLocaleDateString(getLocaleTag(), {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              }),
+            }),
       icon: <Cloud {...ICON_PROPS} />,
       route: '/settings/backup',
     },
     {
       id: 'about',
-      title: 'Tentang',
+      title: t('settings.about'),
       subtitle: BRAND.appName,
       icon: <Info {...ICON_PROPS} />,
       route: '/settings/about',
@@ -118,12 +123,12 @@ export default function SettingsScreen() {
             <Pressable
               onPress={() => router.back()}
               style={styles.backButton}
-              accessibilityLabel="Kembali"
+              accessibilityLabel={t('settings.back')}
             >
               <ArrowLeft size={20} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
           </View>
-          <Text style={styles.headerTitle}>PENGATURAN</Text>
+          <Text style={styles.headerTitle}>{t('settings.title').toUpperCase()}</Text>
         </View>
 
         {/* Menu Items */}
@@ -151,7 +156,7 @@ export default function SettingsScreen() {
 
         {/* Versi Aplikasi */}
         <View style={styles.versionContainer}>
-          <Text style={styles.versionText}>Versi {APP_VERSION}</Text>
+          <Text style={styles.versionText}>{t('settings.version', { version: APP_VERSION })}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
