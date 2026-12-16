@@ -40,16 +40,17 @@ export const Input: React.FC<InputProps> = ({
   accessibilityLabel,
   ...rest
 }) => {
+  const isMultiline = rest.multiline === true;
   return (
-    <View style={[styles.container, containerStyle]}>
+    <View style={[styles.container, isMultiline && styles.containerMultiline, containerStyle]}>
       {leftIcon && <View style={styles.iconLeft}>{leftIcon}</View>}
 
       <TextInput
-        style={[styles.input, inputStyle]}
+        style={[styles.input, isMultiline && styles.inputMultiline, inputStyle]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="rgba(23, 23, 23, 0.45)"
+        placeholderTextColor={THEME.colors.mutedFaint}
         accessibilityLabel={accessibilityLabel ?? placeholder}
         autoCorrect={false}
         spellCheck={false}
@@ -77,14 +78,14 @@ export const Input: React.FC<InputProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: 46,
+    height: 52,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: THEME.colors.surface,
-    borderWidth: 2,
+    borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
-    borderRadius: 6,
-    paddingHorizontal: 12,
+    borderRadius: THEME.shapes.radius.input,
+    paddingHorizontal: 16,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
@@ -92,13 +93,25 @@ const styles = StyleSheet.create({
     elevation: 2,
     boxShadow: THEME.shadows.sm.boxShadow,
   },
+  containerMultiline: {
+    height: undefined,
+    minHeight: 104,
+    alignItems: 'flex-start',
+    paddingVertical: 14,
+  },
   input: {
     flex: 1,
     height: '100%',
     fontFamily: THEME.typography.fonts.body,
-    fontSize: 14,
+    fontSize: THEME.typography.sizes.bodyLg.fontSize,
     color: THEME.colors.ink,
     paddingVertical: 0,
+    paddingHorizontal: 0,
+  },
+  inputMultiline: {
+    height: undefined,
+    minHeight: 76,
+    textAlignVertical: 'top',
   },
   iconLeft: {
     marginRight: 8,

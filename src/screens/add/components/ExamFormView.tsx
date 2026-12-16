@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   Pressable,
-  TextInput,
   BackHandler,
   Platform,
 } from 'react-native';
@@ -27,6 +26,7 @@ import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModa
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
+import { Input } from '../../../components/ui/Input.tsx';
 import { styles } from '../add.styles.ts';
 
 interface ExamFormViewProps {
@@ -211,10 +211,8 @@ export function ExamFormView({
           <Text style={styles.fieldLabel}>
             Nama Agenda Ujian / Praktikum <Text style={styles.requiredStar}>*</Text>
           </Text>
-          <TextInput
-            style={styles.textInput}
+          <Input
             placeholder="Contoh: UTS Rekayasa Perangkat Lunak"
-            placeholderTextColor={THEME.colors.mutedFaint}
             value={examTitle}
             onChangeText={setExamTitle}
             spellCheck={false}
@@ -276,10 +274,8 @@ export function ExamFormView({
         {/* Field 5: Ruangan */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>Ruang / Lokasi Ujian</Text>
-          <TextInput
-            style={styles.textInput}
+          <Input
             placeholder="Contoh: Ruang Ujian 2.04"
-            placeholderTextColor={THEME.colors.mutedFaint}
             value={examRoom}
             onChangeText={setExamRoom}
             spellCheck={false}

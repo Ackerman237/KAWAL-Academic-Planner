@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   Pressable,
-  TextInput,
   BackHandler,
   Platform,
 } from 'react-native';
@@ -21,6 +20,7 @@ import {
 import { THEME } from '../../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
+import { Input } from '../../../components/ui/Input.tsx';
 import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import type { Event, EventCategory, Reminder } from '../../../domain/types.ts';
@@ -263,10 +263,8 @@ export function PersonalActivityFormView({
           <Text style={styles.fieldLabel}>
             NAMA AKTIVITAS <Text style={styles.requiredStar}>*</Text>
           </Text>
-          <TextInput
-            style={styles.textInput}
+          <Input
             placeholder="Contoh: Rapat BEM, Belajar Mandiri UTS, Olahraga"
-            placeholderTextColor={THEME.colors.muted}
             value={title}
             onChangeText={setTitle}
             maxLength={100}
@@ -370,10 +368,8 @@ export function PersonalActivityFormView({
         {/* Lokasi / Tautan Pertemuan */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>LOKASI / TEMPAT (OPSIONAL)</Text>
-          <TextInput
-            style={styles.textInput}
+          <Input
             placeholder="Contoh: Gedung PKM Lt. 2 / Google Meet"
-            placeholderTextColor={THEME.colors.muted}
             value={room}
             onChangeText={setRoom}
             maxLength={100}
@@ -386,10 +382,8 @@ export function PersonalActivityFormView({
         {/* Catatan Tambahan */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>CATATAN (OPSIONAL)</Text>
-          <TextInput
-            style={styles.textAreaInput}
+          <Input
             placeholder="Tulis detail agenda atau catatan perlengkapan..."
-            placeholderTextColor={THEME.colors.muted}
             value={notes}
             onChangeText={setNotes}
             multiline

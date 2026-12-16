@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   Pressable,
-  TextInput,
   BackHandler,
   Platform,
 } from 'react-native';
@@ -35,6 +34,7 @@ import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDrop
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
+import { Input } from '../../../components/ui/Input.tsx';
 import { styles } from '../add.styles.ts';
 
 interface ScheduleFormViewProps {
@@ -392,10 +392,8 @@ export function ScheduleFormView({
         {/* Field 4: Ruangan */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>Ruang Kuliah</Text>
-          <TextInput
-            style={styles.textInput}
+          <Input
             placeholder={activeCourse?.className || 'Contoh: Lab Komputer 3, Gedung C'}
-            placeholderTextColor={THEME.colors.mutedFaint}
             value={scheduleRoom}
             onChangeText={setScheduleRoom}
             spellCheck={false}

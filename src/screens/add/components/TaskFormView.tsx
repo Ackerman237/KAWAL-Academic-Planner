@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   Pressable,
-  TextInput,
   BackHandler,
   Platform,
 } from 'react-native';
@@ -26,6 +25,7 @@ import { THEME } from '../../../theme/tokens.ts';
 import { Checkbox } from '../../../components/ui/Checkbox.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
+import { Input } from '../../../components/ui/Input.tsx';
 import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDropdownModal.tsx';
 import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
@@ -312,10 +312,8 @@ export function TaskFormView({
           <Text style={styles.fieldLabel}>
             Judul Tugas <Text style={styles.requiredStar}>*</Text>
           </Text>
-          <TextInput
-            style={styles.textInput}
+          <Input
             placeholder="Contoh: Laporan Praktikum Modul 5"
-            placeholderTextColor={THEME.colors.mutedFaint}
             value={title}
             onChangeText={setTitle}
             spellCheck={false}
@@ -561,10 +559,8 @@ export function TaskFormView({
         {/* Field 5: Catatan Tambahan */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>Catatan Tambahan</Text>
-          <TextInput
-            style={styles.textAreaInput}
+          <Input
             placeholder="Tuliskan instruksi tugas atau tautan materi..."
-            placeholderTextColor={THEME.colors.mutedFaint}
             multiline
             numberOfLines={3}
             value={notes}
