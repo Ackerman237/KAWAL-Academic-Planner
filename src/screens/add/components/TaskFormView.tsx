@@ -66,6 +66,7 @@ export function TaskFormView({
   const [reminderType, setReminderType] = useState<'notif' | 'alarm'>('notif');
   const [reminderTiming, setReminderTiming] = useState<'1hari' | '3jam' | '30menit'>('3jam');
   const [isSaved, setIsSaved] = useState(false);
+  const isSavingRef = useRef(false);
 
   // Seri Pengulangan Tugas
   const [isRecurring, setIsRecurring] = useState(false);
@@ -157,9 +158,20 @@ export function TaskFormView({
     setAllDay(false);
     setPriority(1);
     setNotes('');
+    setSelectedCourseIndex(0);
+    setReminderType('notif');
+    setReminderTiming('3jam');
+    setIsRecurring(false);
+    setRecurringInterval(1);
+    setRecurringCount(8);
+    setDueDate(localDateStr(Date.now() + 86_400_000));
+    setDueMinutes(23 * 60 + 59);
+    setIsSaved(false);
   };
 
   const handleSaveTask = () => {
+    // Cegah simpan ganda (tap cepat / tap lagi saat form belum bersih).
+    if (isSavingRef.current) return;
     if (!selectedCourse) {
       setIsNoCourseModalOpen(true);
       return;
@@ -199,6 +211,7 @@ export function TaskFormView({
       updatedAt: Date.now(),
     };
 
+    isSavingRef.current = true;
     try {
       const offsetMin = reminderTiming === '1hari' ? 1440 : reminderTiming === '3jam' ? 180 : 30;
 
@@ -240,15 +253,19 @@ export function TaskFormView({
 
       reconcileAlarmQueue();
     } catch (err: any) {
+      isSavingRef.current = false;
       Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan tugas.');
       return;
     }
 
-    setIsSaved(true);
-
     const successMsg = isRecurring
       ? `Seri ${recurringCount} tugas untuk ${selectedCourse.name} berhasil disimpan!`
       : `Tugas "${title.trim()}" untuk ${selectedCourse.name} berhasil disimpan!`;
+
+    // Tab form tetap ter-mount setelah simpan, jadi kosongkan seluruh isian
+    // agar pembukaan berikutnya tidak membawa data lama (dan tidak bisa tersimpan dobel).
+    handleReset();
+    isSavingRef.current = false;
 
     Alert.alert('Sukses', successMsg, [{ text: 'OK', onPress: onSaved }]);
   };

@@ -71,14 +71,17 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
 
   const handleHourTextChange = (text: string) => {
     const cleaned = text.replace(/[^0-9]/g, '').slice(0, 2);
-    setHourInputText(cleaned);
     if (cleaned.length > 0) {
       const parsed = parseInt(cleaned, 10);
       if (!isNaN(parsed)) {
         const clampedH = Math.min(23, Math.max(0, parsed));
+        // Teks yang tampil ikut dibatasi, agar "80" tidak terlihat padahal tersimpan 23.
+        setHourInputText(parsed > 23 ? String(clampedH) : cleaned);
         setTempMinutes(clampedH * 60 + (tempMinutes % 60));
+        return;
       }
     }
+    setHourInputText(cleaned);
   };
 
   const finishEditHour = (text?: string) => {
@@ -98,14 +101,16 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
 
   const handleMinuteTextChange = (text: string) => {
     const cleaned = text.replace(/[^0-9]/g, '').slice(0, 2);
-    setMinuteInputText(cleaned);
     if (cleaned.length > 0) {
       const parsed = parseInt(cleaned, 10);
       if (!isNaN(parsed)) {
         const clampedM = Math.min(59, Math.max(0, parsed));
+        setMinuteInputText(parsed > 59 ? String(clampedM) : cleaned);
         setTempMinutes(Math.floor(tempMinutes / 60) * 60 + clampedM);
+        return;
       }
     }
+    setMinuteInputText(cleaned);
   };
 
   const finishEditMinute = (text?: string) => {

@@ -71,6 +71,8 @@ export function PersonalActivityFormView({
   const [reminderTiming, setReminderTiming] = useState<'none' | '30menit' | '1jam'>('none');
   const [isSaved, setIsSaved] = useState(false);
   const [titleEmptyAlertVisible, setTitleEmptyAlertVisible] = useState(false);
+  const [timeInvalidAlertVisible, setTimeInvalidAlertVisible] = useState(false);
+  const isSavingRef = useRef(false);
 
   // Modals
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
@@ -97,6 +99,7 @@ export function PersonalActivityFormView({
     setRoom('');
     setNotes('');
     setReminderTiming('none');
+    setIsSaved(false);
   };
 
   const requestExit = useCallback(
@@ -163,10 +166,16 @@ export function PersonalActivityFormView({
   );
 
   const handleSave = () => {
+    if (isSavingRef.current) return;
     if (!title.trim()) {
       setTitleEmptyAlertVisible(true);
       return;
     }
+    if (endMin <= startMin) {
+      setTimeInvalidAlertVisible(true);
+      return;
+    }
+    isSavingRef.current = true;
 
     const newEvent: Event = {
       id: `act-${Date.now()}`,
@@ -180,12 +189,18 @@ export function PersonalActivityFormView({
       date: selectedDate,
       intervalWeeks: 1,
       startMin,
-      endMin: endMin > startMin ? endMin : Math.min(1439, startMin + 60),
+      endMin,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
 
-    insertEventToDb(newEvent);
+    try {
+      insertEventToDb(newEvent);
+    } catch (err: any) {
+      isSavingRef.current = false;
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan aktivitas.');
+      return;
+    }
 
     if (reminderTiming !== 'none') {
       const offsetMin = reminderTiming === '1jam' ? 60 : 30;
@@ -204,7 +219,9 @@ export function PersonalActivityFormView({
       reconcileAlarmQueue();
     }
 
-    setIsSaved(true);
+    // Tab form tetap ter-mount: kosongkan isian agar tidak tersimpan dobel.
+    handleReset();
+    isSavingRef.current = false;
     onSaved();
   };
 
@@ -474,6 +491,16 @@ export function PersonalActivityFormView({
         variant="warning"
         confirmLabel="Mengerti"
         onCancel={() => setTitleEmptyAlertVisible(false)}
+      />
+
+      {/* Jam Tidak Valid Warning Modal */}
+      <KawalConfirmModal
+        visible={timeInvalidAlertVisible}
+        title="Jam Tidak Valid"
+        message="Jam selesai harus setelah jam mulai."
+        variant="warning"
+        confirmLabel="Mengerti"
+        onCancel={() => setTimeInvalidAlertVisible(false)}
       />
     </SafeAreaView>
   );

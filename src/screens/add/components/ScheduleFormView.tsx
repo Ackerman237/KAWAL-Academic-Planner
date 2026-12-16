@@ -79,7 +79,27 @@ export function ScheduleFormView({
   const [conflictModalVisible, setConflictModalVisible] = useState(false);
   const [conflictModalData, setConflictModalData] = useState<ConflictModalData | null>(null);
 
+  const [confirmExitVisible, setConfirmExitVisible] = useState(false);
+  const isSavingRef = useRef(false);
+
   const activeCourse = availableCourses[scheduleCourseIndex] ?? availableCourses[0];
+
+  const isDirty =
+    scheduleCourseIndex !== 0 ||
+    scheduleWeekday !== 1 ||
+    scheduleStartTime !== '08:00' ||
+    scheduleEndTime !== '09:40' ||
+    scheduleRoom.trim().length > 0 ||
+    scheduleInterval !== 1;
+
+  // Keluar form: bila ada isian belum disimpan, minta konfirmasi dulu.
+  const requestExit = () => {
+    if (isDirty) {
+      setConfirmExitVisible(true);
+      return;
+    }
+    onBack();
+  };
 
   useEffect(() => {
     if (availableCourses.length === 0) {
@@ -92,12 +112,12 @@ export function ScheduleFormView({
     useCallback(() => {
       if (Platform.OS !== 'android') return;
       const onBackPress = () => {
-        onBack();
+        requestExit();
         return true;
       };
       const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
       return () => subscription.remove();
-    }, [onBack])
+    }, [onBack, isDirty])
   );
 
   // Realtime Conflict Detection
@@ -120,6 +140,8 @@ export function ScheduleFormView({
   }, [scheduleStartTime, scheduleEndTime, scheduleWeekday]);
 
   const handleReset = () => {
+    setScheduleCourseIndex(0);
+    setScheduleWeekday(1);
     setScheduleStartTime('08:00');
     setScheduleEndTime('09:40');
     setScheduleRoom('');
@@ -127,6 +149,7 @@ export function ScheduleFormView({
   };
 
   const handleSaveSchedule = () => {
+    if (isSavingRef.current) return;
     if (!activeCourse) {
       setIsNoCourseModalOpen(true);
       return;
@@ -186,9 +209,11 @@ export function ScheduleFormView({
       updatedAt: Date.now(),
     };
 
+    isSavingRef.current = true;
     try {
       insertEventToDb(newEvent);
     } catch (err: any) {
+      isSavingRef.current = false;
       Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan jadwal.');
       return;
     }
@@ -208,6 +233,10 @@ export function ScheduleFormView({
     insertReminderToDb(scheduleReminder);
     reconcileAlarmQueue();
 
+    // Tab form tetap ter-mount: kosongkan isian agar tidak tersimpan dobel.
+    handleReset();
+    isSavingRef.current = false;
+
     Alert.alert(
       'Sukses',
       `Jadwal ${newEvent.title} berhasil disimpan ke kalender!`,
@@ -222,7 +251,7 @@ export function ScheduleFormView({
         <View style={styles.formHeaderLeft}>
           <Pressable
             style={styles.backButton}
-            onPress={onBack}
+            onPress={requestExit}
             accessibilityLabel="Kembali ke pilihan"
           >
             <ArrowLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -431,6 +460,21 @@ export function ScheduleFormView({
             handleSaveSchedule();
             forceSaveRef.current = false;
           }
+        }}
+      />
+
+      {/* Dialog konfirmasi keluar form */}
+      <KawalConfirmModal
+        visible={confirmExitVisible}
+        title="Batalkan jadwal ini?"
+        message="Data yang kamu isi belum disimpan."
+        cancelLabel="Lanjut mengisi"
+        confirmLabel="Batalkan & keluar"
+        onCancel={() => setConfirmExitVisible(false)}
+        onConfirm={() => {
+          setConfirmExitVisible(false);
+          handleReset();
+          onBack();
         }}
       />
 
