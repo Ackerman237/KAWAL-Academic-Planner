@@ -192,6 +192,8 @@ export default function TabsLayoutScreen() {
             config: { duration: motion.ms(THEME.motion.duration.fast) },
           },
           tabBarShowLabel: true,
+          // Manifest memakai adjustResize, jadi tab bar ikut terdorong keyboard. Sembunyikan saat keyboard terbuka.
+          tabBarHideOnKeyboard: true,
           tabBarStyle: styles.tabBar,
           tabBarActiveTintColor: THEME.colors.ink,
           tabBarInactiveTintColor: THEME.colors.ink,
