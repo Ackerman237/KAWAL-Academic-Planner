@@ -1,3 +1,5 @@
+import i18n from '../../i18n/index.ts';
+import { daysFull, monthsAbbr } from '../../i18n/dateNames.ts';
 import type { Course, Task, TaskPriority, TaskType } from '../../domain/types.ts';
 import { urgencyScore } from '../../domain/urgency.ts';
 import { createCourseMap } from './coursesRepo.ts';
@@ -248,27 +250,27 @@ export interface TasksViewData {
   urgentTasks: EnrichedTaskItem[];
 }
 
-const INDONESIAN_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const INDONESIAN_MONTHS = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-  'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des',
-];
 
 /**
  * Format timestamp milidetik ke string tampilan waktu yang rapi (UTC / Local)
  */
 export function formatTaskDueDate(epochMs: number, dueHasTime: boolean = true): string {
   const d = new Date(epochMs);
-  const dayName = INDONESIAN_DAYS[d.getDay()] ?? '';
+  const dayName = daysFull()[d.getDay()] ?? '';
   const dateNum = d.getDate();
-  const monthName = INDONESIAN_MONTHS[d.getMonth()] ?? '';
+  const monthName = monthsAbbr()[d.getMonth()] ?? '';
   const hours = d.getHours().toString().padStart(2, '0');
   const minutes = d.getMinutes().toString().padStart(2, '0');
 
   if (!dueHasTime) {
-    return `${dayName}, ${dateNum} ${monthName}`;
+    return i18n.t('tasks.dueDate', { day: dayName, date: dateNum, month: monthName });
   }
-  return `${dayName}, ${dateNum} ${monthName} • ${hours}:${minutes}`;
+  return i18n.t('tasks.dueDateTime', {
+    day: dayName,
+    date: dateNum,
+    month: monthName,
+    time: `${hours}:${minutes}`,
+  });
 }
 
 /**
@@ -357,10 +359,10 @@ export function buildTasksViewData(params: {
 
       overdueText =
         days > 0
-          ? `Terlambat ${days} hari`
+          ? i18n.t('tasks.overdueDays', { count: days })
           : hours > 0
-            ? `Terlambat ${hours} jam ${minutes} mnt`
-            : `Terlambat ${minutes} mnt`;
+            ? i18n.t('tasks.overdueHours', { hours, minutes })
+            : i18n.t('tasks.overdueMin', { minutes });
     }
 
     return {

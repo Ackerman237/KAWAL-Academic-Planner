@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Modal,
   View,
@@ -39,6 +40,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
   onApply,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [localFilters, setLocalFilters] = useState<TaskFilterOptions>(filters);
 
   useEffect(() => {
@@ -69,11 +71,11 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
       statusBarTranslucent
     >
       <View style={styles.overlay}>
-        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Tutup filter" />
+        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('tasks.closeFilterA11y')} />
         <View style={styles.card}>
           {/* Header */}
           <View style={styles.header}>
-            <Text style={styles.title}>Filter & Urutkan</Text>
+            <Text style={styles.title}>{t('tasks.filterTitle')}</Text>
             <Pressable
               style={({ pressed }) => [
                 styles.closeButton,
@@ -81,7 +83,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
               ]}
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Tutup"
+              accessibilityLabel={t('tasks.close')}
             >
               <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -90,12 +92,12 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
           <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false}>
             {/* 1. Urutkan Berdasarkan */}
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>URUTKAN BERDASARKAN</Text>
+              <Text style={styles.sectionLabel}>{t('tasks.sortBy')}</Text>
               <View style={styles.gridRow3}>
                 {[
-                  { key: 'deadline' as const, label: 'Tenggat' },
-                  { key: 'priority' as const, label: 'Prioritas' },
-                  { key: 'course' as const, label: 'Nama MK' },
+                  { key: 'deadline' as const, label: t('tasks.sortDeadline') },
+                  { key: 'priority' as const, label: t('tasks.sortPriority') },
+                  { key: 'course' as const, label: t('tasks.sortCourse') },
                 ].map((item) => {
                   const isSelected = localFilters.sortBy === item.key;
                   return (
@@ -117,7 +119,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
 
             {/* 2. Filter Prioritas */}
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>PRIORITAS</Text>
+              <Text style={styles.sectionLabel}>{t('tasks.priorityHeader')}</Text>
               <View style={styles.gridRow4}>
                 <Pressable
                   style={[styles.gridBtn, localFilters.priority === null && styles.gridBtnActive]}
@@ -131,13 +133,13 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
                       localFilters.priority === null && styles.gridBtnTextActive,
                     ]}
                   >
-                    Semua
+                    {t('status.all')}
                   </Text>
                 </Pressable>
                 {[
-                  { value: 2 as TaskPriority, label: 'Tinggi', color: THEME.colors.coral },
-                  { value: 1 as TaskPriority, label: 'Sedang', color: THEME.colors.primary },
-                  { value: 0 as TaskPriority, label: 'Rendah', color: THEME.colors.tintPeriwinkle },
+                  { value: 2 as TaskPriority, label: t('priority.high'), color: THEME.colors.coral },
+                  { value: 1 as TaskPriority, label: t('priority.medium'), color: THEME.colors.primary },
+                  { value: 0 as TaskPriority, label: t('priority.low'), color: THEME.colors.tintPeriwinkle },
                 ].map((item) => {
                   const isSelected = localFilters.priority === item.value;
                   return (
@@ -160,7 +162,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
 
             {/* 3. Filter Mata Kuliah */}
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>MATA KULIAH</Text>
+              <Text style={styles.sectionLabel}>{t('tasks.courseHeader')}</Text>
               <ScrollView
                 style={styles.courseScrollContainer}
                 nestedScrollEnabled
@@ -187,7 +189,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
                           ]}
                           numberOfLines={1}
                         >
-                          Semua Mata Kuliah
+                          {t('tasks.allCourses')}
                         </Text>
                       </View>
                       <View
@@ -207,7 +209,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
                   {courses.length === 0 ? (
                     <View style={styles.emptyCoursesContainer}>
                       <Text style={styles.emptyCoursesText}>
-                        Belum ada mata kuliah di semester aktif
+                        {t('tasks.noCourses')}
                       </Text>
                     </View>
                   ) : (
@@ -276,9 +278,9 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
               ]}
               onPress={handleReset}
               accessibilityRole="button"
-              accessibilityLabel="Reset filter"
+              accessibilityLabel={t('tasks.resetA11y')}
             >
-              <Text style={styles.resetButtonText}>Reset</Text>
+              <Text style={styles.resetButtonText}>{t('actions.reset')}</Text>
             </Pressable>
             <Pressable
               style={({ pressed }) => [
@@ -287,9 +289,9 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
               ]}
               onPress={handleApply}
               accessibilityRole="button"
-              accessibilityLabel="Terapkan filter"
+              accessibilityLabel={t('tasks.applyA11y')}
             >
-              <Text style={styles.applyButtonText}>Terapkan</Text>
+              <Text style={styles.applyButtonText}>{t('tasks.apply')}</Text>
             </Pressable>
           </View>
         </View>

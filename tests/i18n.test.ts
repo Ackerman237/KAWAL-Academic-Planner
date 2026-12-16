@@ -123,3 +123,15 @@ test('plural forms: singular and plural in English', async () => {
   await i18n.changeLanguage('id');
   assert.equal(i18n.t('home.overdueText', { count: 1 }), '1 tugas terlambat');
 });
+
+test('tasks: due date and overdue text follow the language', async () => {
+  const i18n = (await import('../src/i18n/index.ts')).default;
+  const { formatTaskDueDate } = await import('../src/data/repositories/tasksRepo.ts');
+  const ts = new Date(2026, 10, 20, 9, 5).getTime(); // Fri 20 Nov 2026
+  await i18n.changeLanguage('en');
+  assert.equal(formatTaskDueDate(ts, true), 'Friday, 20 Nov • 09:05');
+  assert.equal(i18n.t('tasks.overdueDays', { count: 1 }), 'Overdue 1 day');
+  assert.equal(i18n.t('tasks.overdueDays', { count: 2 }), 'Overdue 2 days');
+  await i18n.changeLanguage('id');
+  assert.equal(formatTaskDueDate(ts, false), 'Jumat, 20 Nov');
+});

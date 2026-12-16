@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import {
   Search,
   SlidersHorizontal,
@@ -43,7 +44,9 @@ import { TaskFilterModal, type TaskFilterOptions } from './components/TaskFilter
 import { styles } from './tasks.styles.ts';
 
 function PriorityIndicator({ priority }: { priority: TaskPriority }) {
-  const label = priority === 2 ? 'Tinggi' : priority === 1 ? 'Sedang' : 'Rendah';
+  const { t } = useTranslation();
+  const label =
+    priority === 2 ? t('priority.high') : priority === 1 ? t('priority.medium') : t('priority.low');
   return (
     <View style={styles.priorityBadge}>
       <Text style={styles.priorityText}>{label}</Text>
@@ -69,6 +72,7 @@ function PriorityIndicator({ priority }: { priority: TaskPriority }) {
 }
 
 export default function TasksScreen() {
+  const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TasksTab>('ALL');
@@ -140,7 +144,7 @@ export default function TasksScreen() {
     try {
       toggleTaskDoneInDb(taskId, isNowDone);
     } catch (err: any) {
-      showAlert({ title: 'Gagal Memperbarui', message: err?.message || 'Tidak dapat mengubah status tugas.', variant: 'danger' });
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t('tasks.updateFailed'), variant: 'danger' });
       return;
     }
     setTasks(getTasksFromDb(activeSemester?.id));
@@ -214,7 +218,7 @@ export default function TasksScreen() {
             style={styles.taskMainCol}
             onPress={() => setSelectedTask(task)}
             accessibilityRole="button"
-            accessibilityLabel={`Buka detail tugas ${task.title}`}
+            accessibilityLabel={t('tasks.openDetailA11y', { title: task.title })}
           >
             {/* Meta row: Course & Priority */}
             <View style={styles.taskMetaRow}>
@@ -225,7 +229,7 @@ export default function TasksScreen() {
                 ]}
               >
                 <Text numberOfLines={1} style={styles.courseBadgeText}>
-                  {task.courseName ?? 'Umum'}
+                  {task.courseName ?? t('tasks.general')}
                 </Text>
               </View>
               <PriorityIndicator priority={task.priority} />
@@ -271,9 +275,9 @@ export default function TasksScreen() {
                   });
                 }
               }}
-              accessibilityLabel="Jadwal ulang tugas"
+              accessibilityLabel={t('tasks.rescheduleA11y')}
             >
-              <Text style={styles.rescheduleButtonText}>Jadwal ulang</Text>
+              <Text style={styles.rescheduleButtonText}>{t('tasks.reschedule')}</Text>
             </Pressable>
             <Pressable
               style={({ pressed }) => [
@@ -281,9 +285,9 @@ export default function TasksScreen() {
                 pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
               ]}
               onPress={() => toggleTaskStatus(task.id)}
-              accessibilityLabel="Tandai tugas selesai"
+              accessibilityLabel={t('tasks.completeA11y')}
             >
-              <Text style={styles.completeQuickButtonText}>Selesai</Text>
+              <Text style={styles.completeQuickButtonText}>{t('tasks.complete')}</Text>
             </Pressable>
           </View>
         )}
@@ -309,7 +313,7 @@ export default function TasksScreen() {
             style={styles.taskMainCol}
             onPress={() => setSelectedTask(task)}
             accessibilityRole="button"
-            accessibilityLabel={`Buka detail tugas ${task.title}`}
+            accessibilityLabel={t('tasks.openDetailA11y', { title: task.title })}
           >
             <View style={styles.taskMetaRow}>
               <View
@@ -319,11 +323,11 @@ export default function TasksScreen() {
                 ]}
               >
                 <Text numberOfLines={1} style={styles.courseBadgeText}>
-                  {task.courseName ?? 'Umum'}
+                  {task.courseName ?? t('tasks.general')}
                 </Text>
               </View>
               <View style={styles.donePill}>
-                <Text style={styles.donePillText}>SELESAI</Text>
+                <Text style={styles.donePillText}>{t('tasks.donePill')}</Text>
               </View>
             </View>
 
@@ -339,10 +343,10 @@ export default function TasksScreen() {
       {/* 1. Header (Fixed Height 64px, Posisi Terkunci) */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Text style={styles.headerTitle}>Daftar Tugas</Text>
+          <Text style={styles.headerTitle}>{t('tasks.title')}</Text>
           <View style={styles.activeCountBadge}>
             <Text style={styles.activeCountText}>
-              {viewData.totalActiveCount} Aktif
+              {t('tasks.activeCount', { count: viewData.totalActiveCount })}
             </Text>
           </View>
         </View>
@@ -356,7 +360,7 @@ export default function TasksScreen() {
             ]}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Filter tugas"
+            accessibilityLabel={t('tasks.filterA11y')}
             onPress={() => {
               if (viewData.totalActiveCount + viewData.doneTasks.length === 0) {
                 setIsNoFilterModalOpen(true);
@@ -383,7 +387,7 @@ export default function TasksScreen() {
             ]}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Cari tugas atau mata kuliah"
+            accessibilityLabel={t('tasks.searchA11y')}
             onPress={() => setIsSearchOpen((prev) => !prev)}
           >
             <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -395,7 +399,7 @@ export default function TasksScreen() {
             ]}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Pengaturan Notifikasi & Alarm"
+            accessibilityLabel={t('home.notifLabel')}
             onPress={() => setIsNotifModalOpen(true)}
           >
             <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -407,7 +411,7 @@ export default function TasksScreen() {
             ]}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Buka Pengaturan"
+            accessibilityLabel={t('home.settingsLabel')}
             onPress={() => router.push('/settings')}
           >
             <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -434,7 +438,7 @@ export default function TasksScreen() {
             onPress={() => setActiveTab('ALL')}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeTab === 'ALL' }}
-            accessibilityLabel={`Semua tugas, ${viewData.totalActiveCount} aktif`}
+            accessibilityLabel={t('tasks.tabAllA11y', { count: viewData.totalActiveCount })}
             style={({ pressed }) => [
               styles.tabButton,
               activeTab === 'ALL' && styles.tabButtonActive,
@@ -448,14 +452,14 @@ export default function TasksScreen() {
                 activeTab === 'ALL' && styles.tabTextActive,
               ]}
             >
-              Semua ({viewData.totalActiveCount})
+              {t('tasks.tabAll', { count: viewData.totalActiveCount })}
             </Text>
           </Pressable>
           <Pressable
             onPress={() => setActiveTab('URGENT')}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeTab === 'URGENT' }}
-            accessibilityLabel={`Tugas mendesak, ${viewData.urgentCount} tugas`}
+            accessibilityLabel={t('tasks.tabUrgentA11y', { count: viewData.urgentCount })}
             style={({ pressed }) => [
               styles.tabButton,
               activeTab === 'URGENT' && styles.tabButtonActive,
@@ -469,14 +473,14 @@ export default function TasksScreen() {
                 activeTab === 'URGENT' && styles.tabTextActive,
               ]}
             >
-              Mendesak ({viewData.urgentCount})
+              {t('tasks.tabUrgent', { count: viewData.urgentCount })}
             </Text>
           </Pressable>
           <Pressable
             onPress={() => setActiveTab('DONE')}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeTab === 'DONE' }}
-            accessibilityLabel={`Tugas selesai, ${viewData.doneCount} tugas`}
+            accessibilityLabel={t('tasks.tabDoneA11y', { count: viewData.doneCount })}
             style={({ pressed }) => [
               styles.tabButton,
               activeTab === 'DONE' && styles.tabButtonActive,
@@ -490,7 +494,7 @@ export default function TasksScreen() {
                 activeTab === 'DONE' && styles.tabTextActive,
               ]}
             >
-              Selesai ({viewData.doneCount})
+              {t('tasks.tabDone', { count: viewData.doneCount })}
             </Text>
           </Pressable>
         </View>
@@ -505,7 +509,7 @@ export default function TasksScreen() {
                   <View style={styles.overdueHeaderBadge}>
                     <AlertTriangle size={14} color={THEME.colors.ink} strokeWidth={2.5} />
                     <Text style={styles.overdueHeaderText}>
-                      Terlambat ({displayedOverdueTasks.length})
+                      {t('tasks.sectionOverdue', { count: displayedOverdueTasks.length })}
                     </Text>
                   </View>
                   <View style={styles.sectionDividerLine} />
@@ -522,7 +526,7 @@ export default function TasksScreen() {
               <View style={styles.section}>
                 <View style={styles.sectionHeaderRow}>
                   <Text style={styles.sectionHeaderTitle}>
-                    Minggu ini ({displayedThisWeekTasks.length})
+                    {t('tasks.sectionThisWeek', { count: displayedThisWeekTasks.length })}
                   </Text>
                   <View style={styles.sectionDividerLine} />
                 </View>
@@ -538,7 +542,7 @@ export default function TasksScreen() {
               <View style={styles.section}>
                 <View style={styles.sectionHeaderRow}>
                   <Text style={styles.sectionHeaderTitle}>
-                    Nanti ({displayedLaterTasks.length})
+                    {t('tasks.sectionLater', { count: displayedLaterTasks.length })}
                   </Text>
                   <View style={styles.sectionDividerLine} />
                 </View>
@@ -555,13 +559,13 @@ export default function TasksScreen() {
                 <View style={styles.completedHeaderRow}>
                   <View style={styles.completedTitleGroup}>
                     <Text style={styles.completedHeaderText}>
-                      Telah Selesai ({displayedDoneTasks.length})
+                      {t('tasks.sectionDone', { count: displayedDoneTasks.length })}
                     </Text>
                     <CheckCircle size={16} color={THEME.colors.muted} strokeWidth={2.5} />
                   </View>
                   <Pressable onPress={() => setHideCompleted((prev) => !prev)}>
                     <Text style={styles.toggleHideText}>
-                      {hideCompleted ? 'Tampilkan' : 'Sembunyikan'}
+                      {hideCompleted ? t('tasks.show') : t('tasks.hide')}
                     </Text>
                   </Pressable>
                 </View>
@@ -582,21 +586,21 @@ export default function TasksScreen() {
               <View style={styles.emptyCard}>
                 <Text style={styles.emptyTitle}>
                   {isFilterActive
-                    ? 'Tidak ada tugas sesuai filter'
+                    ? t('tasks.emptyFiltered')
                     : tasks.length === 0
                     ? allCourses.length === 0
-                      ? 'Belum Ada Mata Kuliah'
-                      : 'Belum Ada Tugas'
-                    : 'Semua tugas tuntas!'}
+                      ? t('tasks.emptyNoCourse')
+                      : t('tasks.emptyNoTask')
+                    : t('tasks.emptyAllDone')}
                 </Text>
                 <Text style={styles.emptySubtitle}>
                   {isFilterActive
-                    ? 'Coba ubah kriteria filter untuk melihat tugas lainnya.'
+                    ? t('tasks.emptyFilteredSub')
                     : tasks.length === 0
                     ? allCourses.length === 0
-                      ? 'Tambahkan mata kuliah terlebih dahulu sebelum kamu bisa mulai mencatat tugas di semester ini.'
-                      : 'Semester ini belum memiliki tugas. Ketuk tombol di bawah untuk menambah tugas baru.'
-                    : 'Tidak ada tugas yang tertunda saat ini. Santai sejenak!'}
+                      ? t('tasks.emptyNoCourseSub')
+                      : t('tasks.emptyNoTaskSub')
+                    : t('tasks.emptyAllDoneSub')}
                 </Text>
                 {tasks.length === 0 && !isFilterActive && (
                   <Pressable
@@ -621,7 +625,7 @@ export default function TasksScreen() {
                       alignSelf: 'center',
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel={allCourses.length === 0 ? 'Tambah Mata Kuliah' : 'Tambah Tugas Baru'}
+                    accessibilityLabel={allCourses.length === 0 ? t('tasks.addCourseA11y') : t('tasks.addTaskA11y')}
                   >
                     <Plus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
                     <Text
@@ -632,7 +636,7 @@ export default function TasksScreen() {
                         color: THEME.colors.ink,
                       }}
                     >
-                      {allCourses.length === 0 ? 'Tambah Mata Kuliah' : 'Tambah Tugas'}
+                      {allCourses.length === 0 ? t('tasks.addCourse') : t('tasks.addTask')}
                     </Text>
                   </Pressable>
                 )}
@@ -652,9 +656,9 @@ export default function TasksScreen() {
               </View>
             ) : (
               <View style={styles.emptyCard}>
-                <Text style={styles.emptyTitle}>Tidak ada tugas mendesak</Text>
+                <Text style={styles.emptyTitle}>{t('tasks.urgentEmptyTitle')}</Text>
                 <Text style={styles.emptySubtitle}>
-                  Semua tugas berada dalam jadwal aman dan terkendali.
+                  {t('tasks.urgentEmptySub')}
                 </Text>
               </View>
             )}
@@ -670,9 +674,9 @@ export default function TasksScreen() {
               </View>
             ) : (
               <View style={styles.emptyCard}>
-                <Text style={styles.emptyTitle}>Belum ada tugas selesai</Text>
+                <Text style={styles.emptyTitle}>{t('tasks.doneEmptyTitle')}</Text>
                 <Text style={styles.emptySubtitle}>
-                  Tugas yang Anda tandai selesai akan tercatat di sini.
+                  {t('tasks.doneEmptySub')}
                 </Text>
               </View>
             )}
@@ -709,11 +713,11 @@ export default function TasksScreen() {
       {/* Modal Peringatan: Tidak Ada Tugas untuk Difilter */}
       <KawalConfirmModal
         visible={isNoFilterModalOpen}
-        title="Tidak Ada Tugas"
-        message="Belum ada tugas di semester ini untuk difilter atau diurutkan. Silakan tambahkan tugas terlebih dahulu."
+        title={t('tasks.noFilterTitle')}
+        message={t('tasks.noFilterMsg')}
         variant="info"
-        confirmLabel={allCourses.length === 0 ? '+ Tambah Mata Kuliah' : '+ Tambah Tugas'}
-        cancelLabel="Tutup"
+        confirmLabel={allCourses.length === 0 ? t('tasks.plusAddCourse') : t('tasks.plusAddTask')}
+        cancelLabel={t('tasks.close')}
         onConfirm={() => {
           setIsNoFilterModalOpen(false);
           if (allCourses.length === 0) {
@@ -728,11 +732,11 @@ export default function TasksScreen() {
       {/* Modal Peringatan: Tidak Ada Mata Kuliah untuk Tambah Tugas */}
       <KawalConfirmModal
         visible={isNoCourseModalOpen}
-        title="Mata Kuliah Diperlukan"
-        message="Kamu belum memiliki mata kuliah di semester ini. Tambahkan mata kuliah terlebih dahulu sebelum mencatat tugas!"
+        title={t('tasks.needCourseTitle')}
+        message={t('tasks.needCourseMsg')}
         variant="warning"
-        confirmLabel="+ Tambah Mata Kuliah"
-        cancelLabel="Nanti Saja"
+        confirmLabel={t('tasks.plusAddCourse')}
+        cancelLabel={t('tasks.later')}
         onConfirm={() => {
           setIsNoCourseModalOpen(false);
           router.push('/(tabs)/courses');
