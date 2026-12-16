@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Modal,
   View,
@@ -21,10 +22,10 @@ export interface KawalTimePickerModalProps {
 }
 
 const PRESETS = [
-  { label: 'Pagi', minutes: 8 * 60 },
-  { label: 'Siang', minutes: 13 * 60 },
-  { label: 'Sore', minutes: 16 * 60 },
-  { label: 'Malam', minutes: 23 * 60 + 59 },
+  { labelKey: 'pickers.presetMorning', minutes: 8 * 60 },
+  { labelKey: 'pickers.presetNoon', minutes: 13 * 60 },
+  { labelKey: 'pickers.presetAfternoon', minutes: 16 * 60 },
+  { labelKey: 'pickers.presetNight', minutes: 23 * 60 + 59 },
 ] as const;
 
 /**
@@ -37,6 +38,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
   onChange,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [tempMinutes, setTempMinutes] = useState(value);
   const [editingField, setEditingField] = useState<'hour' | 'minute' | null>(null);
   const [hourInputText, setHourInputText] = useState('');
@@ -148,11 +150,11 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
       statusBarTranslucent
     >
       <View style={styles.overlay}>
-        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel="Tutup pemilih waktu" />
+        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel={t('pickers.timeCloseA11y')} />
         <View style={styles.card}>
           {/* Header & tombol tutup X */}
           <View style={styles.topRow}>
-            <Text style={styles.title}>PILIH WAKTU</Text>
+            <Text style={styles.title}>{t('pickers.timeTitle')}</Text>
             <Pressable
               style={({ pressed }) => [
                 styles.closeButton,
@@ -160,7 +162,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
               ]}
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Tutup pemilih waktu"
+              accessibilityLabel={t('pickers.timeCloseA11y')}
             >
               <X size={20} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -178,7 +180,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                 setHour(hour - 1);
               }}
               accessibilityRole="button"
-              accessibilityLabel="Kurangi satu jam"
+              accessibilityLabel={t('pickers.hourMinusA11y')}
             >
               <Minus size={22} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -201,7 +203,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                 style={styles.timeBox}
                 onPress={startEditHour}
                 accessibilityRole="button"
-                accessibilityLabel="Ketik jam langsung"
+                accessibilityLabel={t('pickers.hourTypeA11y')}
               >
                 <Text style={styles.timeText}>{String(hour).padStart(2, '0')}</Text>
               </Pressable>
@@ -227,7 +229,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                 style={styles.timeBox}
                 onPress={startEditMinute}
                 accessibilityRole="button"
-                accessibilityLabel="Ketik menit langsung"
+                accessibilityLabel={t('pickers.minuteTypeA11y')}
               >
                 <Text style={styles.timeText}>{String(minute).padStart(2, '0')}</Text>
               </Pressable>
@@ -243,7 +245,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                 setHour(hour + 1);
               }}
               accessibilityRole="button"
-              accessibilityLabel="Tambah satu jam"
+              accessibilityLabel={t('pickers.hourPlusA11y')}
             >
               <Plus size={22} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -261,7 +263,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                 setMinute(minute - 5);
               }}
               accessibilityRole="button"
-              accessibilityLabel="Kurangi lima menit"
+              accessibilityLabel={t('pickers.minMinusA11y')}
             >
               <Minus size={13} color={THEME.colors.ink} strokeWidth={2.5} />
               <Text style={styles.smallStepperText}>5 mnt</Text>
@@ -276,7 +278,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                 setMinute(minute + 5);
               }}
               accessibilityRole="button"
-              accessibilityLabel="Tambah lima menit"
+              accessibilityLabel={t('pickers.minPlusA11y')}
             >
               <Plus size={13} color={THEME.colors.ink} strokeWidth={2.5} />
               <Text style={styles.smallStepperText}>5 mnt</Text>
@@ -289,7 +291,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
               const isActive = tempMinutes === p.minutes;
               return (
                 <Pressable
-                  key={p.label}
+                  key={p.labelKey}
                   style={[
                     styles.presetChip,
                     isActive && styles.presetChipActive,
@@ -299,7 +301,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                     setTempMinutes(p.minutes);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`Preset ${p.label} ${formatMinutesToTime(p.minutes)}`}
+                  accessibilityLabel={t('pickers.presetA11y', { label: t(p.labelKey), time: formatMinutesToTime(p.minutes) })}
                 >
                   <Text
                     style={[
@@ -307,7 +309,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
                       isActive && styles.presetLabelActive,
                     ]}
                   >
-                    {p.label}
+                    {t(p.labelKey)}
                   </Text>
                   <Text
                     style={[
@@ -330,10 +332,10 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
             ]}
             onPress={confirm}
             accessibilityRole="button"
-            accessibilityLabel="Terapkan waktu terpilih"
+            accessibilityLabel={t('pickers.applyA11y')}
           >
             <Text style={styles.confirmButtonText}>
-              PILIH {formatMinutesToTime(tempMinutes)}
+              {t('pickers.pick', { time: formatMinutesToTime(tempMinutes) })}
             </Text>
           </Pressable>
         </View>

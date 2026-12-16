@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -32,8 +33,9 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
   visible,
   onClose,
   semesterId = 'sem-5',
-  placeholder = 'Cari tugas, dosen, mata kuliah, atau ruangan...',
+  placeholder,
 }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const [mounted, setMounted] = useState(visible);
   const [searchQuery, setSearchQuery] = useState('');
@@ -140,7 +142,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
         <Input
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('pickers.searchPh')}
           leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
           onClear={() => setSearchQuery('')}
           autoFocus
@@ -148,7 +150,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
           spellCheck={false}
           autoComplete="off"
           importantForAutofill="no"
-          accessibilityLabel="Kotak pencarian akademik global"
+          accessibilityLabel={t('pickers.searchA11y')}
         />
 
         {debouncedQuery.length > 0 && (
@@ -161,7 +163,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
             >
               {searchResults.length === 0 ? (
                 <Text style={styles.emptySearchText}>
-                  Tidak ditemukan hasil untuk "{debouncedQuery}"
+                  {t('pickers.noResults', { query: debouncedQuery })}
                 </Text>
               ) : (
                 searchResults.map((item) => (
@@ -185,10 +187,10 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
                     <Badge
                       label={
                         item.type === 'task'
-                          ? 'TUGAS'
+                          ? t('pickers.typeTask')
                           : item.type === 'course'
-                            ? 'MATKUL'
-                            : 'JADWAL'
+                            ? t('pickers.typeCourse')
+                            : t('pickers.typeSchedule')
                       }
                       variant={
                         item.type === 'task'

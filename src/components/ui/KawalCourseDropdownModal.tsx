@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import {
   Modal,
@@ -30,7 +31,8 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
   selectedId,
   onSelect,
   onClose,
-}) => {
+}) => {  const { t } = useTranslation();
+
   return (
     <Modal
       visible={visible}
@@ -40,10 +42,10 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
       statusBarTranslucent
     >
       <View style={styles.overlay}>
-        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel="Tutup pilihan mata kuliah" />
+        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel={t('pickers.courseCloseA11y')} />
         <View style={styles.sheet}>
           <View style={styles.sheetHeader}>
-            <Text style={styles.sheetTitle}>Pilih Mata Kuliah</Text>
+            <Text style={styles.sheetTitle}>{t('pickers.courseTitle')}</Text>
             <Pressable
               style={({ pressed }) => [
                 styles.closeButton,
@@ -51,7 +53,7 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
               ]}
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Tutup"
+              accessibilityLabel={t('courses.close')}
             >
               <Text style={styles.closeButtonText}>X</Text>
             </Pressable>
@@ -63,7 +65,7 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
             showsVerticalScrollIndicator={false}
           >
             {courses.length === 0 && (
-              <Text style={styles.emptyText}>Belum ada mata kuliah.</Text>
+              <Text style={styles.emptyText}>{t('pickers.courseEmpty')}</Text>
             )}
             {courses.map((course) => {
               const isActive = course.id === selectedId;

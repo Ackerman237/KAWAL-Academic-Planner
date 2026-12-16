@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   View,
@@ -54,6 +55,7 @@ export function TaskFormView({
   onBack,
   onSaved,
 }: TaskFormViewProps) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const router = useRouter();
 
@@ -178,7 +180,7 @@ export function TaskFormView({
       return;
     }
     if (!title.trim()) {
-      showAlert({ title: 'Perhatian', message: 'Judul tugas wajib diisi!' });
+      showAlert({ title: t('semesterPage.attention'), message: t('taskForm.titleRequired') });
       return;
     }
 
@@ -256,16 +258,16 @@ export function TaskFormView({
     } catch (err: any) {
       isSavingRef.current = false;
       showAlert({
-        title: 'Gagal Menyimpan',
-        message: err?.message || 'Tidak dapat menyimpan tugas.',
+        title: t('tasks.saveFailed'),
+        message: err?.message || t('taskForm.saveFailed'),
         variant: 'danger',
       });
       return;
     }
 
     const successMsg = isRecurring
-      ? `Seri ${recurringCount} tugas untuk ${selectedCourse.name} berhasil disimpan!`
-      : `Tugas "${title.trim()}" untuk ${selectedCourse.name} berhasil disimpan!`;
+      ? t('taskForm.savedSeries', { count: recurringCount, course: selectedCourse.name })
+      : t('taskForm.savedOne', { title: title.trim(), course: selectedCourse.name });
 
     // Tab form tetap ter-mount setelah simpan, jadi kosongkan seluruh isian
     // agar pembukaan berikutnya tidak membawa data lama (dan tidak bisa tersimpan dobel).
@@ -273,7 +275,7 @@ export function TaskFormView({
     isSavingRef.current = false;
 
     showAlert({
-      title: 'Berhasil Disimpan',
+      title: t('form.saved'),
       message: successMsg,
       variant: 'success',
       onClose: onSaved,
@@ -288,18 +290,18 @@ export function TaskFormView({
           <Pressable
             style={styles.backButton}
             onPress={() => requestExit()}
-            accessibilityLabel="Kembali ke pilihan"
+            accessibilityLabel={t('form.backA11y')}
           >
             <ArrowLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
-          <Text style={styles.formHeaderTitle}>Tugas baru</Text>
+          <Text style={styles.formHeaderTitle}>{t('taskForm.title')}</Text>
         </View>
         <Pressable
           style={styles.resetButton}
           onPress={handleReset}
-          accessibilityLabel="Reset form"
+          accessibilityLabel={t('form.resetA11y')}
         >
-          <Text style={styles.resetButtonText}>Reset</Text>
+          <Text style={styles.resetButtonText}>{t('actions.reset')}</Text>
         </Pressable>
       </View>
 
@@ -310,10 +312,10 @@ export function TaskFormView({
         {/* Field 1: Judul Tugas */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            Judul Tugas <Text style={styles.requiredStar}>*</Text>
+            {t('taskForm.fieldTitle')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <Input
-            placeholder="Contoh: Laporan Praktikum Modul 5"
+            placeholder={t('taskForm.titlePh')}
             value={title}
             onChangeText={setTitle}
             spellCheck={false}
@@ -325,7 +327,7 @@ export function TaskFormView({
         {/* Field 2: Mata Kuliah */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            Mata Kuliah <Text style={styles.requiredStar}>*</Text>
+            {t('form.course')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <Pressable
             style={styles.courseSelector}
@@ -353,7 +355,7 @@ export function TaskFormView({
               <Text style={styles.courseSelectorText} numberOfLines={1}>
                 {selectedCourse
                   ? `${selectedCourse.code} - ${selectedCourse.name}`
-                  : 'Belum ada mata kuliah'}
+                  : t('form.noCourseYet')}
               </Text>
             </View>
             <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -363,17 +365,17 @@ export function TaskFormView({
         {/* Field 3: Tenggat Waktu */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            Tenggat Waktu <Text style={styles.requiredStar}>*</Text>
+            {t('taskForm.due')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <View style={styles.dateTimeRow}>
             <Pressable
               style={styles.pickerButton}
               onPress={() => setIsDatePickerOpen(true)}
-              accessibilityLabel="Pilih tanggal tenggat"
+              accessibilityLabel={t('taskForm.pickDateA11y')}
             >
               <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
               <View style={styles.pickerTextGroup}>
-                <Text style={styles.pickerMiniLabel}>Tanggal</Text>
+                <Text style={styles.pickerMiniLabel}>{t('taskForm.date')}</Text>
                 <Text style={styles.pickerValueText}>{formatDateIndoShort(dueDate)}</Text>
               </View>
             </Pressable>
@@ -382,7 +384,7 @@ export function TaskFormView({
               style={[styles.pickerButton, allDay && styles.pickerDisabled]}
               disabled={allDay}
               onPress={() => setIsTimePickerOpen(true)}
-              accessibilityLabel="Pilih jam tenggat"
+              accessibilityLabel={t('taskForm.pickTimeA11y')}
             >
               <Clock
                 size={18}
@@ -390,7 +392,7 @@ export function TaskFormView({
                 strokeWidth={2}
               />
               <View style={styles.pickerTextGroup}>
-                <Text style={styles.pickerMiniLabel}>Pukul</Text>
+                <Text style={styles.pickerMiniLabel}>{t('taskForm.at')}</Text>
                 <Text
                   style={[
                     styles.pickerValueText,
@@ -405,20 +407,20 @@ export function TaskFormView({
 
           <View style={styles.allDayRow}>
             <Checkbox checked={allDay} onToggle={() => setAllDay(!allDay)} />
-            <Text style={styles.allDayText}>Tanpa jam spesifik (Sepanjang hari)</Text>
+            <Text style={styles.allDayText}>{t('taskForm.allDay')}</Text>
           </View>
         </View>
 
         {/* Field: Pengulangan Tugas (Recurring / Praktikum Mingguan) */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Pengulangan Tugas</Text>
+          <Text style={styles.fieldLabel}>{t('taskForm.repeat')}</Text>
           <View style={styles.recurringBox}>
             <View style={styles.recurringSegment}>
               <Pressable
                 style={[styles.recurringBtn, !isRecurring && styles.recurringBtnActive]}
                 onPress={() => setIsRecurring(false)}
                 accessibilityRole="button"
-                accessibilityLabel="Tugas sekali saja"
+                accessibilityLabel={t('taskForm.onceA11y')}
               >
                 <Text
                   style={[
@@ -426,14 +428,14 @@ export function TaskFormView({
                     !isRecurring && styles.recurringBtnTextActive,
                   ]}
                 >
-                  Sekali Saja
+                  {t('taskForm.once')}
                 </Text>
               </Pressable>
               <Pressable
                 style={[styles.recurringBtn, isRecurring && styles.recurringBtnActive]}
                 onPress={() => setIsRecurring(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Tugas berulang tiap minggu"
+                accessibilityLabel={t('taskForm.weeklyA11y')}
               >
                 <Text
                   style={[
@@ -441,14 +443,14 @@ export function TaskFormView({
                     isRecurring && styles.recurringBtnTextActive,
                   ]}
                 >
-                  Berulang Mingguan
+                  {t('taskForm.weekly')}
                 </Text>
               </Pressable>
             </View>
 
             {isRecurring && (
               <View style={styles.recurringSubCard}>
-                <Text style={styles.recurringSubLabel}>FREKUENSI PENGULANGAN</Text>
+                <Text style={styles.recurringSubLabel}>{t('taskForm.frequency')}</Text>
                 <View style={styles.recurringChipRow}>
                   <Pressable
                     style={[
@@ -457,7 +459,7 @@ export function TaskFormView({
                     ]}
                     onPress={() => setRecurringInterval(1)}
                   >
-                    <Text style={styles.recurringChipText}>Tiap Minggu</Text>
+                    <Text style={styles.recurringChipText}>{t('form.everyWeek')}</Text>
                   </Pressable>
                   <Pressable
                     style={[
@@ -466,25 +468,25 @@ export function TaskFormView({
                     ]}
                     onPress={() => setRecurringInterval(2)}
                   >
-                    <Text style={styles.recurringChipText}>2 Minggu Sekali</Text>
+                    <Text style={styles.recurringChipText}>{t('form.everyTwoWeeks')}</Text>
                   </Pressable>
                 </View>
 
                 <View style={styles.stepperRow}>
-                  <Text style={styles.pickerMiniLabel}>JUMLAH MODUL / PERTEMUAN</Text>
+                  <Text style={styles.pickerMiniLabel}>{t('taskForm.moduleCount')}</Text>
                   <View style={styles.stepperControls}>
                     <Pressable
                       style={styles.stepperBtn}
                       onPress={() => setRecurringCount((prev) => Math.max(2, prev - 1))}
-                      accessibilityLabel="Kurangi jumlah modul"
+                      accessibilityLabel={t('taskForm.lessA11y')}
                     >
                       <Minus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
                     </Pressable>
-                    <Text style={styles.stepperValueText}>{recurringCount} Tugas</Text>
+                    <Text style={styles.stepperValueText}>{t('taskForm.countTasks', { count: recurringCount })}</Text>
                     <Pressable
                       style={styles.stepperBtn}
                       onPress={() => setRecurringCount((prev) => Math.min(16, prev + 1))}
-                      accessibilityLabel="Tambah jumlah modul"
+                      accessibilityLabel={t('taskForm.moreA11y')}
                     >
                       <Plus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
                     </Pressable>
@@ -493,7 +495,11 @@ export function TaskFormView({
 
                 <View style={styles.recurringInfoBox}>
                   <Text style={styles.recurringInfoText}>
-                    💡 Akan otomatis membuat {recurringCount} tugas berurutan: "{title.trim() || 'Tugas'} - Modul 1" s.d. "Modul {recurringCount}" setiap {recurringInterval === 1 ? 'minggu' : '2 minggu'}.
+                    {t('taskForm.info', {
+                      count: recurringCount,
+                      title: title.trim() || t('taskForm.defaultName'),
+                      every: recurringInterval === 1 ? t('taskForm.everyWeekLower') : t('taskForm.everyTwoWeeksLower'),
+                    })}
                   </Text>
                 </View>
               </View>
@@ -503,7 +509,7 @@ export function TaskFormView({
 
         {/* Field 4: Prioritas */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Tingkat Prioritas</Text>
+          <Text style={styles.fieldLabel}>{t('taskForm.priority')}</Text>
           <View style={styles.priorityGrid}>
             <Pressable
               style={[
@@ -518,7 +524,7 @@ export function TaskFormView({
                   priority === 0 && styles.priorityBtnTextActive,
                 ]}
               >
-                Rendah
+                {t('priority.low')}
               </Text>
             </Pressable>
             <Pressable
@@ -534,7 +540,7 @@ export function TaskFormView({
                   priority === 1 && styles.priorityBtnTextActive,
                 ]}
               >
-                Sedang
+                {t('priority.medium')}
               </Text>
             </Pressable>
             <Pressable
@@ -550,7 +556,7 @@ export function TaskFormView({
                   priority === 2 && styles.priorityBtnTextActive,
                 ]}
               >
-                Tinggi
+                {t('priority.high')}
               </Text>
             </Pressable>
           </View>
@@ -558,9 +564,9 @@ export function TaskFormView({
 
         {/* Field 5: Catatan Tambahan */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Catatan Tambahan</Text>
+          <Text style={styles.fieldLabel}>{t('taskForm.notes')}</Text>
           <Input
-            placeholder="Tuliskan instruksi tugas atau tautan materi..."
+            placeholder={t('taskForm.notesPh')}
             multiline
             numberOfLines={3}
             value={notes}
@@ -580,7 +586,7 @@ export function TaskFormView({
               ) : (
                 <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               )}
-              <Text style={styles.reminderTitle}>Pengingat Mandiri</Text>
+              <Text style={styles.reminderTitle}>{t('taskForm.reminder')}</Text>
             </View>
 
             <View style={styles.typeToggleSegment}>
@@ -591,7 +597,7 @@ export function TaskFormView({
                 ]}
                 onPress={() => setReminderType('notif')}
               >
-                <Text style={styles.typeToggleText}>Notif</Text>
+                <Text style={styles.typeToggleText}>{t('taskForm.notif')}</Text>
               </Pressable>
               <Pressable
                 style={[
@@ -600,7 +606,7 @@ export function TaskFormView({
                 ]}
                 onPress={() => setReminderType('alarm')}
               >
-                <Text style={styles.typeToggleText}>Alarm</Text>
+                <Text style={styles.typeToggleText}>{t('taskForm.alarm')}</Text>
               </Pressable>
             </View>
           </View>
@@ -619,7 +625,7 @@ export function TaskFormView({
                   reminderTiming === '1hari' && styles.timingChipTextActive,
                 ]}
               >
-                1 hari sebelum
+                {t('taskForm.before1d')}
               </Text>
             </Pressable>
 
@@ -636,7 +642,7 @@ export function TaskFormView({
                   reminderTiming === '3jam' && styles.timingChipTextActive,
                 ]}
               >
-                3 jam sebelum
+                {t('taskForm.before3h')}
               </Text>
             </Pressable>
 
@@ -653,7 +659,7 @@ export function TaskFormView({
                   reminderTiming === '30menit' && styles.timingChipTextActive,
                 ]}
               >
-                30 menit sebelum
+                {t('taskForm.before30m')}
               </Text>
             </Pressable>
           </View>
@@ -663,10 +669,10 @@ export function TaskFormView({
         <Pressable
           style={styles.saveButton}
           onPress={handleSaveTask}
-          accessibilityLabel="Simpan Tugas"
+          accessibilityLabel={t('taskForm.save')}
         >
           <Save size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          <Text style={styles.saveButtonText}>Simpan Tugas</Text>
+          <Text style={styles.saveButtonText}>{t('taskForm.save')}</Text>
         </Pressable>
       </ScrollView>
 
@@ -700,10 +706,10 @@ export function TaskFormView({
       {/* Dialog konfirmasi keluar form (pengganti Alert.alert) */}
       <KawalConfirmModal
         visible={confirmExitVisible}
-        title="Batalkan perubahan tugas ini?"
-        message="Data yang kamu isi belum disimpan."
-        cancelLabel="Lanjut mengisi"
-        confirmLabel="Batalkan & keluar"
+        title={t('taskForm.cancelTitle')}
+        message={t('form.unsaved')}
+        cancelLabel={t('form.continueFilling')}
+        confirmLabel={t('form.cancelExit')}
         onCancel={() => setConfirmExitVisible(false)}
         onConfirm={confirmExit}
       />
@@ -711,11 +717,11 @@ export function TaskFormView({
       {/* Modal Peringatan: Tidak Ada Mata Kuliah */}
       <KawalConfirmModal
         visible={isNoCourseModalOpen}
-        title="Mata Kuliah Diperlukan"
-        message="Tugas akademik membutuhkan mata kuliah terkait. Silakan tambahkan mata kuliah terlebih dahulu sebelum membuat tugas."
+        title={t('form.courseNeeded')}
+        message={t('taskForm.needCourseMsg')}
         variant="warning"
-        confirmLabel="+ Buat Mata Kuliah"
-        cancelLabel="Kembali"
+        confirmLabel={t('form.createCourse')}
+        cancelLabel={t('actions.back')}
         onConfirm={() => {
           setIsNoCourseModalOpen(false);
           router.replace('/(tabs)/courses');

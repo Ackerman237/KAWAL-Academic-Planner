@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
@@ -41,23 +42,24 @@ interface PersonalActivityFormViewProps {
   onSaved: () => void;
 }
 
-const CATEGORIES: { key: EventCategory; label: string }[] = [
-  { key: 'PERSONAL', label: 'Pribadi' },
-  { key: 'ORGANIZATION', label: 'Organisasi' },
-  { key: 'SELF_STUDY', label: 'Belajar Mandiri' },
-  { key: 'COMMITTEE', label: 'Kepanitiaan' },
+const CATEGORIES: { key: EventCategory; labelKey: string }[] = [
+  { key: 'PERSONAL', labelKey: 'personalForm.catPersonal' },
+  { key: 'ORGANIZATION', labelKey: 'personalForm.catOrg' },
+  { key: 'SELF_STUDY', labelKey: 'personalForm.catSelf' },
+  { key: 'COMMITTEE', labelKey: 'personalForm.catCommittee' },
 ];
 
-const REMINDER_OPTIONS: { key: 'none' | '30menit' | '1jam'; label: string }[] = [
-  { key: 'none', label: 'Tanpa pengingat' },
-  { key: '30menit', label: '30 menit sebelum' },
-  { key: '1jam', label: '1 jam sebelum' },
+const REMINDER_OPTIONS: { key: 'none' | '30menit' | '1jam'; labelKey: string }[] = [
+  { key: 'none', labelKey: 'personalForm.remNone' },
+  { key: '30menit', labelKey: 'personalForm.rem30' },
+  { key: '1jam', labelKey: 'personalForm.rem60' },
 ];
 
 export function PersonalActivityFormView({
   onBack,
   onSaved,
 }: PersonalActivityFormViewProps) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
 
   // Form State
@@ -200,8 +202,8 @@ export function PersonalActivityFormView({
     } catch (err: any) {
       isSavingRef.current = false;
       showAlert({
-        title: 'Gagal Menyimpan',
-        message: err?.message || 'Tidak dapat menyimpan aktivitas.',
+        title: t('tasks.saveFailed'),
+        message: err?.message || t('personalForm.saveFailed'),
         variant: 'danger',
       });
       return;
@@ -238,18 +240,18 @@ export function PersonalActivityFormView({
           <Pressable
             style={styles.backButton}
             onPress={() => requestExit()}
-            accessibilityLabel="Kembali ke pilihan"
+            accessibilityLabel={t('form.backA11y')}
           >
             <ArrowLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
-          <Text style={styles.formHeaderTitle}>Aktivitas pribadi</Text>
+          <Text style={styles.formHeaderTitle}>{t('personalForm.title')}</Text>
         </View>
         <Pressable
           style={styles.resetButton}
           onPress={handleReset}
-          accessibilityLabel="Reset form"
+          accessibilityLabel={t('form.resetA11y')}
         >
-          <Text style={styles.resetButtonText}>Reset</Text>
+          <Text style={styles.resetButtonText}>{t('actions.reset')}</Text>
         </Pressable>
       </View>
 
@@ -261,10 +263,10 @@ export function PersonalActivityFormView({
         {/* Nama Aktivitas */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            NAMA AKTIVITAS <Text style={styles.requiredStar}>*</Text>
+            {t('personalForm.name')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <Input
-            placeholder="Contoh: Rapat BEM, Belajar Mandiri UTS, Olahraga"
+            placeholder={t('personalForm.namePh')}
             value={title}
             onChangeText={setTitle}
             maxLength={100}
@@ -278,7 +280,7 @@ export function PersonalActivityFormView({
 
         {/* Kategori Aktivitas */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>KATEGORI</Text>
+          <Text style={styles.fieldLabel}>{t('personalForm.category')}</Text>
           <View style={styles.chipsRow}>
             {CATEGORIES.map((cat) => {
               const isActive = category === cat.key;
@@ -291,7 +293,7 @@ export function PersonalActivityFormView({
                   ]}
                   onPress={() => setCategory(cat.key)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Pilih kategori ${cat.label}`}
+                  accessibilityLabel={t('personalForm.pickCategoryA11y', { name: t(cat.labelKey) })}
                 >
                   <Text
                     style={[
@@ -299,7 +301,7 @@ export function PersonalActivityFormView({
                       isActive && styles.timingChipTextActive,
                     ]}
                   >
-                    {cat.label}
+                    {t(cat.labelKey)}
                   </Text>
                 </Pressable>
               );
@@ -310,7 +312,7 @@ export function PersonalActivityFormView({
         {/* Tanggal & Waktu */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            TANGGAL & WAKTU <Text style={styles.requiredStar}>*</Text>
+            {t('personalForm.dateTime')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <View style={styles.dateTimeRow}>
             {/* Tanggal */}
@@ -318,11 +320,11 @@ export function PersonalActivityFormView({
               style={styles.pickerButton}
               onPress={() => setIsDatePickerOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel={`Tanggal aktivitas: ${formatDateIndoShort(selectedDate)}`}
+              accessibilityLabel={t('personalForm.dateA11y', { date: formatDateIndoShort(selectedDate) })}
             >
               <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
               <View style={styles.pickerTextGroup}>
-                <Text style={styles.pickerMiniLabel}>TANGGAL</Text>
+                <Text style={styles.pickerMiniLabel}>{t('personalForm.dateMini')}</Text>
                 <Text style={styles.pickerValueText}>
                   {formatDateIndoShort(selectedDate)}
                 </Text>
@@ -334,11 +336,11 @@ export function PersonalActivityFormView({
               style={styles.pickerButton}
               onPress={() => setIsStartTimePickerOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel={`Jam mulai: ${formatMinutesToTime(startMin)} WIB`}
+              accessibilityLabel={t('personalForm.startA11y', { time: formatMinutesToTime(startMin) })}
             >
               <Clock size={18} color={THEME.colors.ink} strokeWidth={2} />
               <View style={styles.pickerTextGroup}>
-                <Text style={styles.pickerMiniLabel}>MULAI</Text>
+                <Text style={styles.pickerMiniLabel}>{t('personalForm.startMini')}</Text>
                 <Text style={styles.pickerValueText}>
                   {formatMinutesToTime(startMin)} WIB
                 </Text>
@@ -352,11 +354,11 @@ export function PersonalActivityFormView({
               style={styles.pickerButton}
               onPress={() => setIsEndTimePickerOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel={`Jam selesai: ${formatMinutesToTime(endMin)} WIB`}
+              accessibilityLabel={t('personalForm.endA11y', { time: formatMinutesToTime(endMin) })}
             >
               <Clock size={18} color={THEME.colors.ink} strokeWidth={2} />
               <View style={styles.pickerTextGroup}>
-                <Text style={styles.pickerMiniLabel}>SELESAI</Text>
+                <Text style={styles.pickerMiniLabel}>{t('personalForm.endMini')}</Text>
                 <Text style={styles.pickerValueText}>
                   {formatMinutesToTime(endMin)} WIB
                 </Text>
@@ -367,9 +369,9 @@ export function PersonalActivityFormView({
 
         {/* Lokasi / Tautan Pertemuan */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>LOKASI / TEMPAT (OPSIONAL)</Text>
+          <Text style={styles.fieldLabel}>{t('personalForm.location')}</Text>
           <Input
-            placeholder="Contoh: Gedung PKM Lt. 2 / Google Meet"
+            placeholder={t('personalForm.locationPh')}
             value={room}
             onChangeText={setRoom}
             maxLength={100}
@@ -381,9 +383,9 @@ export function PersonalActivityFormView({
 
         {/* Catatan Tambahan */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>CATATAN (OPSIONAL)</Text>
+          <Text style={styles.fieldLabel}>{t('personalForm.notes')}</Text>
           <Input
-            placeholder="Tulis detail agenda atau catatan perlengkapan..."
+            placeholder={t('personalForm.notesPh')}
             value={notes}
             onChangeText={setNotes}
             multiline
@@ -398,7 +400,7 @@ export function PersonalActivityFormView({
         <View style={styles.fieldGroup}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
             <Bell size={14} color={THEME.colors.ink} strokeWidth={2} />
-            <Text style={styles.fieldLabel}>PENGINGAT (NOTIFIKASI)</Text>
+            <Text style={styles.fieldLabel}>{t('personalForm.reminder')}</Text>
           </View>
           <View style={styles.chipsRow}>
             {REMINDER_OPTIONS.map((opt) => {
@@ -412,7 +414,7 @@ export function PersonalActivityFormView({
                   ]}
                   onPress={() => setReminderTiming(opt.key)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Pilih ${opt.label}`}
+                  accessibilityLabel={t('personalForm.pickOptionA11y', { name: t(opt.labelKey) })}
                 >
                   <Text
                     style={[
@@ -420,7 +422,7 @@ export function PersonalActivityFormView({
                       isActive && styles.timingChipTextActive,
                     ]}
                   >
-                    {opt.label}
+                    {t(opt.labelKey)}
                   </Text>
                 </Pressable>
               );
@@ -434,10 +436,10 @@ export function PersonalActivityFormView({
             style={styles.saveButton}
             onPress={handleSave}
             accessibilityRole="button"
-            accessibilityLabel="Simpan Aktivitas Pribadi"
+            accessibilityLabel={t('personalForm.saveA11y')}
           >
             <Save size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            <Text style={styles.saveButtonText}>Simpan Aktivitas</Text>
+            <Text style={styles.saveButtonText}>{t('personalForm.save')}</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -474,10 +476,10 @@ export function PersonalActivityFormView({
       {/* Exit Confirmation Modal */}
       <KawalConfirmModal
         visible={confirmExitVisible}
-        title="Batalkan aktivitas ini?"
-        message="Perubahan yang kamu buat belum tersimpan. Yakin ingin keluar?"
-        confirmLabel="Batalkan & keluar"
-        cancelLabel="Lanjut mengisi"
+        title={t('personalForm.cancelTitle')}
+        message={t('personalForm.cancelMsg')}
+        confirmLabel={t('form.cancelExit')}
+        cancelLabel={t('form.continueFilling')}
         onConfirm={confirmExit}
         onCancel={() => setConfirmExitVisible(false)}
       />
@@ -485,20 +487,20 @@ export function PersonalActivityFormView({
       {/* Title Empty Warning Modal */}
       <KawalConfirmModal
         visible={titleEmptyAlertVisible}
-        title="Nama Aktivitas Kosong"
-        message="Harap masukkan nama aktivitas terlebih dahulu sebelum menyimpan."
+        title={t('personalForm.emptyTitle')}
+        message={t('personalForm.emptyMsg')}
         variant="warning"
-        confirmLabel="Mengerti"
+        confirmLabel={t('actions.understood')}
         onCancel={() => setTitleEmptyAlertVisible(false)}
       />
 
       {/* Jam Tidak Valid Warning Modal */}
       <KawalConfirmModal
         visible={timeInvalidAlertVisible}
-        title="Jam Tidak Valid"
-        message="Jam selesai harus setelah jam mulai."
+        title={t('form.invalidTime')}
+        message={t('personalForm.badTimeMsg')}
         variant="warning"
-        confirmLabel="Mengerti"
+        confirmLabel={t('actions.understood')}
         onCancel={() => setTimeInvalidAlertVisible(false)}
       />
       {alertElement}

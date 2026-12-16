@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Modal,
   View,
@@ -43,8 +44,9 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
   onConfirm,
   icon,
 }) => {
+  const { t } = useTranslation();
   const isSingleButton = cancelLabel === undefined;
-  const resolvedConfirmLabel = confirmLabel ?? (isSingleButton ? 'Mengerti' : 'Lanjutkan');
+  const resolvedConfirmLabel = confirmLabel ?? (isSingleButton ? t('pickers.understood') : t('pickers.continue'));
 
   const renderIcon = () => {
     if (icon) return icon;

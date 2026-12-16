@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { daysShort } from '../../../i18n/dateNames.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
@@ -43,21 +45,14 @@ interface ScheduleFormViewProps {
   onSaved: () => void;
 }
 
-const WEEKDAYS = [
-  { day: 1, label: 'Sen' },
-  { day: 2, label: 'Sel' },
-  { day: 3, label: 'Rab' },
-  { day: 4, label: 'Kam' },
-  { day: 5, label: 'Jum' },
-  { day: 6, label: 'Sab' },
-  { day: 7, label: 'Min' },
-];
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 
 export function ScheduleFormView({
   availableCourses,
   onBack,
   onSaved,
 }: ScheduleFormViewProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const forceSaveRef = useRef(false);
 
@@ -160,7 +155,7 @@ export function ScheduleFormView({
     const eMin = parseTimeToMinutes(scheduleEndTime);
 
     if (eMin <= sMin) {
-      showAlert({ title: 'Jam Tidak Valid', message: 'Jam selesai harus lebih akhir dari jam mulai!' });
+      showAlert({ title: t('form.invalidTime'), message: t('form.endAfterStart') });
       return;
     }
 
@@ -172,10 +167,10 @@ export function ScheduleFormView({
         mode: 'confirm',
         courseName: conflictSchedule.title,
         existingTime: `${formatMinutesToTime(conflictSchedule.startMin)}–${formatMinutesToTime(conflictSchedule.endMin)}`,
-        existingRoom: conflictSchedule.room ?? 'Ruang belum ditentukan',
-        incomingName: activeCourse?.name ?? 'Jadwal baru',
+        existingRoom: conflictSchedule.room ?? t('calendar.roomUnset'),
+        incomingName: activeCourse?.name ?? t('scheduleForm.newSchedule'),
         incomingTime: `${formatMinutesToTime(sMin)}–${formatMinutesToTime(eMin)}`,
-        incomingRoom: scheduleRoom.trim() || activeCourse?.className || 'Ruang belum ditentukan',
+        incomingRoom: scheduleRoom.trim() || activeCourse?.className || t('calendar.roomUnset'),
         overlapMinutes: String(overlapMinutes),
       });
       setConflictModalVisible(true);
@@ -197,7 +192,7 @@ export function ScheduleFormView({
       semesterId: activeCourse?.semesterId ?? activeSemester?.id ?? getActiveSemesterIdFromDb(),
       courseId: activeCourse?.id,
       kind: 'LECTURE',
-      title: activeCourse?.name ?? 'Kuliah',
+      title: activeCourse?.name ?? t('scheduleForm.defaultTitle'),
       room: scheduleRoom.trim() || activeCourse?.className || undefined,
       repeat: 'WEEKLY',
       weekday: scheduleWeekday,
@@ -216,8 +211,8 @@ export function ScheduleFormView({
     } catch (err: any) {
       isSavingRef.current = false;
       showAlert({
-        title: 'Gagal Menyimpan',
-        message: err?.message || 'Tidak dapat menyimpan jadwal.',
+        title: t('tasks.saveFailed'),
+        message: err?.message || t('scheduleForm.saveFailed'),
         variant: 'danger',
       });
       return;
@@ -243,8 +238,8 @@ export function ScheduleFormView({
     isSavingRef.current = false;
 
     showAlert({
-      title: 'Berhasil Disimpan',
-      message: `Jadwal ${newEvent.title} berhasil disimpan ke kalender!`,
+      title: t('form.saved'),
+      message: t('scheduleForm.saved', { title: newEvent.title }),
       variant: 'success',
       onClose: onSaved,
     });
@@ -258,18 +253,18 @@ export function ScheduleFormView({
           <Pressable
             style={styles.backButton}
             onPress={requestExit}
-            accessibilityLabel="Kembali ke pilihan"
+            accessibilityLabel={t('form.backA11y')}
           >
             <ArrowLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
-          <Text style={styles.formHeaderTitle}>Jadwal Kuliah</Text>
+          <Text style={styles.formHeaderTitle}>{t('scheduleForm.title')}</Text>
         </View>
         <Pressable
           style={styles.resetButton}
           onPress={handleReset}
-          accessibilityLabel="Reset form"
+          accessibilityLabel={t('form.resetA11y')}
         >
-          <Text style={styles.resetButtonText}>Reset</Text>
+          <Text style={styles.resetButtonText}>{t('actions.reset')}</Text>
         </Pressable>
       </View>
 
@@ -280,7 +275,7 @@ export function ScheduleFormView({
         {/* Field 1: Mata Kuliah */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            Mata Kuliah <Text style={styles.requiredStar}>*</Text>
+            {t('form.course')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <Pressable
             style={styles.courseSelector}
@@ -306,7 +301,7 @@ export function ScheduleFormView({
                 ]}
               />
               <Text style={styles.courseSelectorText} numberOfLines={1}>
-                {activeCourse ? `${activeCourse.code} - ${activeCourse.name}` : 'Pilih Mata Kuliah'}
+                {activeCourse ? `${activeCourse.code} - ${activeCourse.name}` : t('form.pickCourse')}
               </Text>
             </View>
             <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -316,16 +311,16 @@ export function ScheduleFormView({
         {/* Field 2: Hari */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            Hari Kuliah <Text style={styles.requiredStar}>*</Text>
+            {t('scheduleForm.day')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <View style={styles.weekdayRow}>
             {WEEKDAYS.map((w) => {
-              const isActive = scheduleWeekday === w.day;
+              const isActive = scheduleWeekday === w;
               return (
                 <Pressable
-                  key={w.day}
+                  key={w}
                   style={[styles.weekdayChip, isActive && styles.weekdayChipActive]}
-                  onPress={() => setScheduleWeekday(w.day)}
+                  onPress={() => setScheduleWeekday(w)}
                 >
                   <Text
                     style={[
@@ -333,7 +328,7 @@ export function ScheduleFormView({
                       isActive && styles.weekdayChipTextActive,
                     ]}
                   >
-                    {w.label}
+                    {daysShort()[w - 1]}
                   </Text>
                 </Pressable>
               );
@@ -344,27 +339,27 @@ export function ScheduleFormView({
         {/* Field 3: Waktu Mulai & Waktu Selesai */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            Waktu Perkuliahan <Text style={styles.requiredStar}>*</Text>
+            {t('scheduleForm.time')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <View style={styles.timeInputsRow}>
             <View style={styles.timeInputCol}>
-              <Text style={styles.pickerMiniLabel}>Mulai (HH:mm)</Text>
+              <Text style={styles.pickerMiniLabel}>{t('form.startHH')}</Text>
               <Pressable
                 style={styles.timeInput}
                 onPress={() => setIsStartTimePickerOpen(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Pilih jam mulai kuliah"
+                accessibilityLabel={t('scheduleForm.pickStartA11y')}
               >
                 <Text style={styles.timeInputText}>{scheduleStartTime}</Text>
               </Pressable>
             </View>
             <View style={styles.timeInputCol}>
-              <Text style={styles.pickerMiniLabel}>Selesai (HH:mm)</Text>
+              <Text style={styles.pickerMiniLabel}>{t('form.endHH')}</Text>
               <Pressable
                 style={styles.timeInput}
                 onPress={() => setIsEndTimePickerOpen(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Pilih jam selesai kuliah"
+                accessibilityLabel={t('scheduleForm.pickEndA11y')}
               >
                 <Text style={styles.timeInputText}>{scheduleEndTime}</Text>
               </Pressable>
@@ -377,13 +372,13 @@ export function ScheduleFormView({
           <View style={styles.conflictWarningBox}>
             <AlertTriangle size={20} color={THEME.colors.coral} strokeWidth={2.5} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.conflictWarningTitle}>Bentrok Terdeteksi!</Text>
+              <Text style={styles.conflictWarningTitle}>{t('scheduleForm.conflictTitle')}</Text>
               <Text style={styles.conflictWarningDesc}>
-                Jadwal bertabrakan dengan{' '}
+                {t('scheduleForm.conflictDesc')}{' '}
                 <Text style={{ fontWeight: '700' }}>{conflictSchedule.title}</Text> (
                 {formatMinutesToTime(conflictSchedule.startMin)} -{' '}
                 {formatMinutesToTime(conflictSchedule.endMin)}
-                {conflictSchedule.room ? ` di ${conflictSchedule.room}` : ''}).
+                {conflictSchedule.room ? t('scheduleForm.inRoom', { room: conflictSchedule.room }) : ''}).
               </Text>
             </View>
           </View>
@@ -391,9 +386,9 @@ export function ScheduleFormView({
 
         {/* Field 4: Ruangan */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Ruang Kuliah</Text>
+          <Text style={styles.fieldLabel}>{t('scheduleForm.room')}</Text>
           <Input
-            placeholder={activeCourse?.className || 'Contoh: Lab Komputer 3, Gedung C'}
+            placeholder={activeCourse?.className || t('scheduleForm.roomPh')}
             value={scheduleRoom}
             onChangeText={setScheduleRoom}
             spellCheck={false}
@@ -404,7 +399,7 @@ export function ScheduleFormView({
 
         {/* Field 5: Frekuensi / Interval */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Frekuensi Pertemuan</Text>
+          <Text style={styles.fieldLabel}>{t('scheduleForm.frequency')}</Text>
           <View style={styles.intervalSegment}>
             <Pressable
               style={[
@@ -419,7 +414,7 @@ export function ScheduleFormView({
                   scheduleInterval === 1 && styles.intervalBtnTextActive,
                 ]}
               >
-                Tiap Minggu
+                {t('form.everyWeek')}
               </Text>
             </Pressable>
             <Pressable
@@ -435,7 +430,7 @@ export function ScheduleFormView({
                   scheduleInterval === 2 && styles.intervalBtnTextActive,
                 ]}
               >
-                2 Minggu Sekali
+                {t('form.everyTwoWeeks')}
               </Text>
             </Pressable>
           </View>
@@ -445,10 +440,10 @@ export function ScheduleFormView({
         <Pressable
           style={styles.saveButton}
           onPress={handleSaveSchedule}
-          accessibilityLabel="Simpan Jadwal Kuliah"
+          accessibilityLabel={t('scheduleForm.saveA11y')}
         >
           <Save size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          <Text style={styles.saveButtonText}>Simpan Jadwal</Text>
+          <Text style={styles.saveButtonText}>{t('scheduleForm.save')}</Text>
         </Pressable>
       </ScrollView>
 
@@ -470,10 +465,10 @@ export function ScheduleFormView({
       {/* Dialog konfirmasi keluar form */}
       <KawalConfirmModal
         visible={confirmExitVisible}
-        title="Batalkan jadwal ini?"
-        message="Data yang kamu isi belum disimpan."
-        cancelLabel="Lanjut mengisi"
-        confirmLabel="Batalkan & keluar"
+        title={t('scheduleForm.cancelTitle')}
+        message={t('form.unsaved')}
+        cancelLabel={t('form.continueFilling')}
+        confirmLabel={t('form.cancelExit')}
         onCancel={() => setConfirmExitVisible(false)}
         onConfirm={() => {
           setConfirmExitVisible(false);
@@ -525,11 +520,11 @@ export function ScheduleFormView({
       {/* Modal Peringatan: Tidak Ada Mata Kuliah */}
       <KawalConfirmModal
         visible={isNoCourseModalOpen}
-        title="Mata Kuliah Diperlukan"
-        message="Semester ini belum memiliki mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mengatur jadwal kuliah mingguan."
+        title={t('form.courseNeeded')}
+        message={t('scheduleForm.needCourseMsg')}
         variant="warning"
-        confirmLabel="+ Buat Mata Kuliah"
-        cancelLabel="Kembali"
+        confirmLabel={t('form.createCourse')}
+        cancelLabel={t('actions.back')}
         onConfirm={() => {
           setIsNoCourseModalOpen(false);
           router.replace('/(tabs)/courses');

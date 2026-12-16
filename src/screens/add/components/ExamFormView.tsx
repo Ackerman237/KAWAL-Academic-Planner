@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useCallback } from 'react';
 import {
   View,
@@ -40,11 +41,12 @@ export function ExamFormView({
   onBack,
   onSaved,
 }: ExamFormViewProps) {
+  const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
 
   // Form State
   const [examCourseIndex, setExamCourseIndex] = useState(0);
-  const [examTitle, setExamTitle] = useState('Ujian Tengah Semester');
+  const [examTitle, setExamTitle] = useState(() => t('examForm.defaultTitle'));
   const [examDate, setExamDate] = useState(() => localTodayStr(Date.now() + 7 * 86_400_000));
   const [examStartTime, setExamStartTime] = useState('08:00');
   const [examEndTime, setExamEndTime] = useState('10:00');
@@ -73,7 +75,7 @@ export function ExamFormView({
   );
 
   const handleReset = () => {
-    setExamTitle('Ujian Tengah Semester');
+    setExamTitle(t('examForm.defaultTitle'));
     setExamDate('2026-11-25');
     setExamStartTime('08:00');
     setExamEndTime('10:00');
@@ -85,11 +87,11 @@ export function ExamFormView({
     const eMin = parseTimeToMinutes(examEndTime);
 
     if (!examTitle.trim()) {
-      showAlert({ title: 'Perhatian', message: 'Nama agenda ujian wajib diisi!' });
+      showAlert({ title: t('semesterPage.attention'), message: t('examForm.nameRequired') });
       return;
     }
     if (eMin <= sMin) {
-      showAlert({ title: 'Jam Tidak Valid', message: 'Jam selesai harus lebih akhir dari jam mulai!' });
+      showAlert({ title: t('form.invalidTime'), message: t('form.endAfterStart') });
       return;
     }
 
@@ -113,8 +115,8 @@ export function ExamFormView({
       insertEventToDb(newEvent);
     } catch (err: any) {
       showAlert({
-        title: 'Gagal Menyimpan',
-        message: err?.message || 'Tidak dapat menyimpan agenda ujian.',
+        title: t('tasks.saveFailed'),
+        message: err?.message || t('examForm.saveFailed'),
         variant: 'danger',
       });
       return;
@@ -136,8 +138,8 @@ export function ExamFormView({
     reconcileAlarmQueue();
 
     showAlert({
-      title: 'Berhasil Disimpan',
-      message: `Agenda ujian "${newEvent.title}" berhasil disimpan!`,
+      title: t('form.saved'),
+      message: t('examForm.saved', { title: newEvent.title }),
       variant: 'success',
       onClose: onSaved,
     });
@@ -151,18 +153,18 @@ export function ExamFormView({
           <Pressable
             style={styles.backButton}
             onPress={onBack}
-            accessibilityLabel="Kembali ke pilihan"
+            accessibilityLabel={t('form.backA11y')}
           >
             <ArrowLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
-          <Text style={styles.formHeaderTitle}>Ujian / Praktikum</Text>
+          <Text style={styles.formHeaderTitle}>{t('examForm.title')}</Text>
         </View>
         <Pressable
           style={styles.resetButton}
           onPress={handleReset}
-          accessibilityLabel="Reset form"
+          accessibilityLabel={t('form.resetA11y')}
         >
-          <Text style={styles.resetButtonText}>Reset</Text>
+          <Text style={styles.resetButtonText}>{t('actions.reset')}</Text>
         </Pressable>
       </View>
 
@@ -173,7 +175,7 @@ export function ExamFormView({
         {/* Field 1: Mata Kuliah */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            Mata Kuliah <Text style={styles.requiredStar}>*</Text>
+            {t('form.course')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <Pressable
             style={styles.courseSelector}
@@ -199,7 +201,7 @@ export function ExamFormView({
                 ]}
               />
               <Text style={styles.courseSelectorText} numberOfLines={1}>
-                {activeCourse ? `${activeCourse.code} - ${activeCourse.name}` : 'Pilih Mata Kuliah'}
+                {activeCourse ? `${activeCourse.code} - ${activeCourse.name}` : t('form.pickCourse')}
               </Text>
             </View>
             <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -209,10 +211,10 @@ export function ExamFormView({
         {/* Field 2: Nama Agenda Ujian */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            Nama Agenda Ujian / Praktikum <Text style={styles.requiredStar}>*</Text>
+            {t('examForm.name')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <Input
-            placeholder="Contoh: UTS Rekayasa Perangkat Lunak"
+            placeholder={t('examForm.namePh')}
             value={examTitle}
             onChangeText={setExamTitle}
             spellCheck={false}
@@ -224,17 +226,17 @@ export function ExamFormView({
         {/* Field 3: Tanggal Ujian */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            Tanggal Ujian <Text style={styles.requiredStar}>*</Text>
+            {t('examForm.date')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <Pressable
             style={styles.pickerButton}
             onPress={() => setIsDatePickerOpen(true)}
             accessibilityRole="button"
-            accessibilityLabel="Pilih tanggal ujian"
+            accessibilityLabel={t('examForm.pickDateA11y')}
           >
             <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
             <View style={styles.pickerTextGroup}>
-              <Text style={styles.pickerMiniLabel}>TANGGAL PELAKSANAAN</Text>
+              <Text style={styles.pickerMiniLabel}>{t('examForm.dateMini')}</Text>
               <Text style={styles.pickerValueText}>{formatDateIndoShort(examDate)}</Text>
             </View>
           </Pressable>
@@ -243,27 +245,27 @@ export function ExamFormView({
         {/* Field 4: Waktu Mulai & Waktu Selesai */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
-            Waktu Pelaksanaan <Text style={styles.requiredStar}>*</Text>
+            {t('examForm.time')} <Text style={styles.requiredStar}>*</Text>
           </Text>
           <View style={styles.timeInputsRow}>
             <View style={styles.timeInputCol}>
-              <Text style={styles.pickerMiniLabel}>Mulai (HH:mm)</Text>
+              <Text style={styles.pickerMiniLabel}>{t('form.startHH')}</Text>
               <Pressable
                 style={styles.timeInput}
                 onPress={() => setIsStartTimePickerOpen(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Pilih jam mulai ujian"
+                accessibilityLabel={t('examForm.pickStartA11y')}
               >
                 <Text style={styles.timeInputText}>{examStartTime}</Text>
               </Pressable>
             </View>
             <View style={styles.timeInputCol}>
-              <Text style={styles.pickerMiniLabel}>Selesai (HH:mm)</Text>
+              <Text style={styles.pickerMiniLabel}>{t('form.endHH')}</Text>
               <Pressable
                 style={styles.timeInput}
                 onPress={() => setIsEndTimePickerOpen(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Pilih jam selesai ujian"
+                accessibilityLabel={t('examForm.pickEndA11y')}
               >
                 <Text style={styles.timeInputText}>{examEndTime}</Text>
               </Pressable>
@@ -273,9 +275,9 @@ export function ExamFormView({
 
         {/* Field 5: Ruangan */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Ruang / Lokasi Ujian</Text>
+          <Text style={styles.fieldLabel}>{t('examForm.room')}</Text>
           <Input
-            placeholder="Contoh: Ruang Ujian 2.04"
+            placeholder={t('examForm.roomPh')}
             value={examRoom}
             onChangeText={setExamRoom}
             spellCheck={false}
@@ -288,10 +290,10 @@ export function ExamFormView({
         <Pressable
           style={styles.saveButton}
           onPress={handleSaveExam}
-          accessibilityLabel="Simpan Agenda Ujian"
+          accessibilityLabel={t('examForm.saveA11y')}
         >
           <Save size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          <Text style={styles.saveButtonText}>Simpan Agenda Ujian</Text>
+          <Text style={styles.saveButtonText}>{t('examForm.save')}</Text>
         </Pressable>
       </ScrollView>
 
@@ -339,10 +341,10 @@ export function ExamFormView({
       {/* Modal Peringatan: Belum Ada Mata Kuliah */}
       <KawalConfirmModal
         visible={isNoCourseModalOpen}
-        title="Belum Ada Mata Kuliah"
-        message="Semester ini belum memiliki mata kuliah terdaftar. Anda tetap dapat mencatat agenda ujian umum tanpa mengaitkan ke mata kuliah tertentu."
+        title={t('form.noCourseTitle')}
+        message={t('examForm.noCourseMsg')}
         variant="info"
-        confirmLabel="Mengerti"
+        confirmLabel={t('actions.understood')}
         onCancel={() => setIsNoCourseModalOpen(false)}
       />
       {alertElement}

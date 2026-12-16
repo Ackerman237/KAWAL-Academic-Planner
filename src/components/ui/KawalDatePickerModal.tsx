@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { daysShort } from '../../i18n/dateNames.ts';
 import React, { useEffect, useState } from 'react';
 import {
   Modal,
@@ -20,8 +22,6 @@ export interface KawalDatePickerModalProps {
   onClose: () => void;
 }
 
-const WEEK_HEADER = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-
 /**
  * Pemilih tanggal Neo-Brutalist (grid 7 hari Sen-Min).
  * Desain baru (tidak ada di design-refs) — disetujui pemilik.
@@ -32,6 +32,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
   onChange,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [viewYear, setViewYear] = useState(0);
   const [viewMonth, setViewMonth] = useState(0); // 0-11
 
@@ -76,11 +77,11 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
       statusBarTranslucent
     >
       <View style={styles.overlay}>
-        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel="Tutup pemilih tanggal" />
+        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel={t('pickers.dateCloseA11y')} />
         <View style={styles.card}>
           {/* Baris judul & tombol tutup X */}
           <View style={styles.topRow}>
-            <Text style={styles.title}>PILIH TANGGAL</Text>
+            <Text style={styles.title}>{t('pickers.dateTitle')}</Text>
             <Pressable
               style={({ pressed }) => [
                 styles.closeButton,
@@ -88,7 +89,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               ]}
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Tutup pemilih tanggal"
+              accessibilityLabel={t('pickers.dateCloseA11y')}
             >
               <X size={20} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -103,7 +104,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               ]}
               onPress={() => moveMonth(-1)}
               accessibilityRole="button"
-              accessibilityLabel="Bulan sebelumnya"
+              accessibilityLabel={t('pickers.prevMonthA11y')}
             >
               <ChevronLeft size={22}color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -117,7 +118,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               ]}
               onPress={() => moveMonth(1)}
               accessibilityRole="button"
-              accessibilityLabel="Bulan berikutnya"
+              accessibilityLabel={t('pickers.nextMonthA11y')}
             >
               <ChevronRight size={22}color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -125,7 +126,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
 
           {/* Header hari Sen-Min */}
           <View style={styles.weekHeaderRow}>
-            {WEEK_HEADER.map((w) => (
+            {daysShort().map((w) => (
               <Text key={w} style={styles.weekHeaderText}>
                 {w}
               </Text>
@@ -181,9 +182,9 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
             ]}
             onPress={() => pick(today)}
             accessibilityRole="button"
-            accessibilityLabel="Pilih hari ini"
+            accessibilityLabel={t('pickers.todayA11y')}
           >
-            <Text style={styles.todayButtonText}>HARI INI</Text>
+            <Text style={styles.todayButtonText}>{t('pickers.today')}</Text>
           </Pressable>
         </View>
       </View>
