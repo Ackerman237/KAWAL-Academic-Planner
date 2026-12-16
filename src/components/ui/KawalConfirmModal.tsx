@@ -49,14 +49,14 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
     if (icon) return icon;
     switch (variant) {
       case 'danger':
-        return <AlertTriangle size={16} color={THEME.colors.surface} strokeWidth={2.5} />;
+        return <AlertTriangle size={24} color={THEME.colors.surface} strokeWidth={2.5} />;
       case 'info':
-        return <Info size={16} color={THEME.colors.ink} strokeWidth={2.5} />;
+        return <Info size={24} color={THEME.colors.ink} strokeWidth={2.5} />;
       case 'success':
-        return <Check size={16} color={THEME.colors.ink} strokeWidth={3} />;
+        return <Check size={24} color={THEME.colors.ink} strokeWidth={3} />;
       case 'warning':
       default:
-        return <AlertTriangle size={16} color={THEME.colors.ink} strokeWidth={2.5} />;
+        return <AlertTriangle size={24} color={THEME.colors.ink} strokeWidth={2.5} />;
     }
   };
 
@@ -170,13 +170,13 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    maxWidth: 340,
+    maxWidth: 400,
     backgroundColor: THEME.colors.paper,
     borderWidth: 2,
     borderColor: THEME.colors.ink,
     borderRadius: THEME.shapes.radius.card,
-    padding: 20,
-    gap: 12,
+    padding: 24,
+    gap: 16,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
@@ -187,13 +187,13 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   alertIconBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    borderWidth: 1.5,
+    width: 44,
+    height: 54,
+    borderRadius: 8,
+    borderWidth: 2,
     borderColor: THEME.colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
@@ -213,15 +213,15 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 20,
+    fontWeight: '800',
     color: THEME.colors.ink,
   },
   message: {
     fontFamily: THEME.typography.fonts.body,
-    fontSize: 13,
+    fontSize: 16,
     color: THEME.colors.mutedStrong,
-    lineHeight: 18,
+    lineHeight: 23,
   },
   buttonRow: {
     flexDirection: 'row',
@@ -258,13 +258,13 @@ const styles = StyleSheet.create({
   },
   buttonBaseText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '800',
   },
   buttonCancelText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '800',
     color: THEME.colors.ink,
   },
   buttonPrimaryText: {

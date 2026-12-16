@@ -5,7 +5,6 @@ import {
   ScrollView,
   Pressable,
   TextInput,
-  Alert,
   BackHandler,
   Platform,
 } from 'react-native';
@@ -26,6 +25,7 @@ import {
 import { THEME } from '../../../theme/tokens.ts';
 import { Checkbox } from '../../../components/ui/Checkbox.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
+import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDropdownModal.tsx';
 import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
@@ -67,6 +67,7 @@ export function TaskFormView({
   const [reminderTiming, setReminderTiming] = useState<'1hari' | '3jam' | '30menit'>('3jam');
   const [isSaved, setIsSaved] = useState(false);
   const isSavingRef = useRef(false);
+  const { showAlert, alertElement } = useKawalAlert();
 
   // Seri Pengulangan Tugas
   const [isRecurring, setIsRecurring] = useState(false);
@@ -177,7 +178,7 @@ export function TaskFormView({
       return;
     }
     if (!title.trim()) {
-      Alert.alert('Perhatian', 'Judul tugas wajib diisi!');
+      showAlert({ title: 'Perhatian', message: 'Judul tugas wajib diisi!' });
       return;
     }
 
@@ -254,7 +255,11 @@ export function TaskFormView({
       reconcileAlarmQueue();
     } catch (err: any) {
       isSavingRef.current = false;
-      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan tugas.');
+      showAlert({
+        title: 'Gagal Menyimpan',
+        message: err?.message || 'Tidak dapat menyimpan tugas.',
+        variant: 'danger',
+      });
       return;
     }
 
@@ -267,7 +272,12 @@ export function TaskFormView({
     handleReset();
     isSavingRef.current = false;
 
-    Alert.alert('Sukses', successMsg, [{ text: 'OK', onPress: onSaved }]);
+    showAlert({
+      title: 'Berhasil Disimpan',
+      message: successMsg,
+      variant: 'success',
+      onClose: onSaved,
+    });
   };
 
   return (
@@ -719,6 +729,7 @@ export function TaskFormView({
           onBack();
         }}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }

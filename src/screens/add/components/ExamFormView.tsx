@@ -5,7 +5,6 @@ import {
   ScrollView,
   Pressable,
   TextInput,
-  Alert,
   BackHandler,
   Platform,
 } from 'react-native';
@@ -27,6 +26,7 @@ import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDrop
 import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
+import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { styles } from '../add.styles.ts';
 
 interface ExamFormViewProps {
@@ -40,6 +40,8 @@ export function ExamFormView({
   onBack,
   onSaved,
 }: ExamFormViewProps) {
+  const { showAlert, alertElement } = useKawalAlert();
+
   // Form State
   const [examCourseIndex, setExamCourseIndex] = useState(0);
   const [examTitle, setExamTitle] = useState('Ujian Tengah Semester');
@@ -83,11 +85,11 @@ export function ExamFormView({
     const eMin = parseTimeToMinutes(examEndTime);
 
     if (!examTitle.trim()) {
-      Alert.alert('Perhatian', 'Nama agenda ujian wajib diisi!');
+      showAlert({ title: 'Perhatian', message: 'Nama agenda ujian wajib diisi!' });
       return;
     }
     if (eMin <= sMin) {
-      Alert.alert('Perhatian', 'Jam selesai harus lebih akhir dari jam mulai!');
+      showAlert({ title: 'Jam Tidak Valid', message: 'Jam selesai harus lebih akhir dari jam mulai!' });
       return;
     }
 
@@ -110,7 +112,11 @@ export function ExamFormView({
     try {
       insertEventToDb(newEvent);
     } catch (err: any) {
-      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan agenda ujian.');
+      showAlert({
+        title: 'Gagal Menyimpan',
+        message: err?.message || 'Tidak dapat menyimpan agenda ujian.',
+        variant: 'danger',
+      });
       return;
     }
 
@@ -129,11 +135,12 @@ export function ExamFormView({
     insertReminderToDb(examReminder);
     reconcileAlarmQueue();
 
-    Alert.alert(
-      'Sukses',
-      `Agenda ujian "${newEvent.title}" berhasil disimpan!`,
-      [{ text: 'OK', onPress: onSaved }]
-    );
+    showAlert({
+      title: 'Berhasil Disimpan',
+      message: `Agenda ujian "${newEvent.title}" berhasil disimpan!`,
+      variant: 'success',
+      onClose: onSaved,
+    });
   };
 
   return (
@@ -342,6 +349,7 @@ export function ExamFormView({
         confirmLabel="Mengerti"
         onCancel={() => setIsNoCourseModalOpen(false)}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }

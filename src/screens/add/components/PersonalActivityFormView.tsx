@@ -5,7 +5,6 @@ import {
   ScrollView,
   Pressable,
   TextInput,
-  Alert,
   BackHandler,
   Platform,
 } from 'react-native';
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
+import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import type { Event, EventCategory, Reminder } from '../../../domain/types.ts';
@@ -73,6 +73,7 @@ export function PersonalActivityFormView({
   const [titleEmptyAlertVisible, setTitleEmptyAlertVisible] = useState(false);
   const [timeInvalidAlertVisible, setTimeInvalidAlertVisible] = useState(false);
   const isSavingRef = useRef(false);
+  const { showAlert, alertElement } = useKawalAlert();
 
   // Modals
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
@@ -198,7 +199,11 @@ export function PersonalActivityFormView({
       insertEventToDb(newEvent);
     } catch (err: any) {
       isSavingRef.current = false;
-      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan aktivitas.');
+      showAlert({
+        title: 'Gagal Menyimpan',
+        message: err?.message || 'Tidak dapat menyimpan aktivitas.',
+        variant: 'danger',
+      });
       return;
     }
 
@@ -502,6 +507,7 @@ export function PersonalActivityFormView({
         confirmLabel="Mengerti"
         onCancel={() => setTimeInvalidAlertVisible(false)}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }

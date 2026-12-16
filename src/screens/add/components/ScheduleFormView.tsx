@@ -5,7 +5,6 @@ import {
   ScrollView,
   Pressable,
   TextInput,
-  Alert,
   BackHandler,
   Platform,
 } from 'react-native';
@@ -35,6 +34,7 @@ import ConflictWarningModal, { type ConflictModalData } from '../../modals/Confl
 import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDropdownModal.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
+import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { styles } from '../add.styles.ts';
 
 interface ScheduleFormViewProps {
@@ -81,6 +81,7 @@ export function ScheduleFormView({
 
   const [confirmExitVisible, setConfirmExitVisible] = useState(false);
   const isSavingRef = useRef(false);
+  const { showAlert, alertElement } = useKawalAlert();
 
   const activeCourse = availableCourses[scheduleCourseIndex] ?? availableCourses[0];
 
@@ -159,7 +160,7 @@ export function ScheduleFormView({
     const eMin = parseTimeToMinutes(scheduleEndTime);
 
     if (eMin <= sMin) {
-      Alert.alert('Perhatian', 'Jam selesai harus lebih akhir dari jam mulai!');
+      showAlert({ title: 'Jam Tidak Valid', message: 'Jam selesai harus lebih akhir dari jam mulai!' });
       return;
     }
 
@@ -214,7 +215,11 @@ export function ScheduleFormView({
       insertEventToDb(newEvent);
     } catch (err: any) {
       isSavingRef.current = false;
-      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan jadwal.');
+      showAlert({
+        title: 'Gagal Menyimpan',
+        message: err?.message || 'Tidak dapat menyimpan jadwal.',
+        variant: 'danger',
+      });
       return;
     }
 
@@ -237,11 +242,12 @@ export function ScheduleFormView({
     handleReset();
     isSavingRef.current = false;
 
-    Alert.alert(
-      'Sukses',
-      `Jadwal ${newEvent.title} berhasil disimpan ke kalender!`,
-      [{ text: 'OK', onPress: onSaved }]
-    );
+    showAlert({
+      title: 'Berhasil Disimpan',
+      message: `Jadwal ${newEvent.title} berhasil disimpan ke kalender!`,
+      variant: 'success',
+      onClose: onSaved,
+    });
   };
 
   return (
@@ -535,6 +541,7 @@ export function ScheduleFormView({
           onBack();
         }}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }
