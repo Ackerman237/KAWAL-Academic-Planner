@@ -932,6 +932,14 @@ export const id = {
     backupTables: 'Struktur tabel data akademik di dalam cadangan tidak lengkap.',
   },
 
+  driveMsg: {
+    connectFailed: 'Gagal menghubungkan Google Drive.',
+    notConnected: 'Akun Google Drive belum terhubung.',
+    restoreDbFailed: 'Gagal memulihkan ke database SQLite: {{reason}}',
+    systemError: 'Kesalahan sistem',
+    restoreSuccess: 'Berhasil memulihkan {{courses}} mata kuliah, {{events}} jadwal, dan {{tasks}} tugas.',
+  },
+
   actions: {
     save: 'Simpan',
     cancel: 'Batal',

@@ -1,4 +1,5 @@
 import { BRAND } from '../config/brand.ts';
+import i18n from '../i18n/index.ts';
 import { DRIVE_CONFIG, type DriveApiConfig } from '../config/driveConfig.ts';
 import { appStorage } from '../data/storage/appStorage.ts';
 
@@ -101,7 +102,7 @@ export async function connectGoogleDrive(email: string = 'mahasiswa@kampus.ac.id
       };
       return account;
     } catch (err: any) {
-      throw new Error(err?.message || 'Gagal menghubungkan Google Drive.');
+      throw new Error(err?.message || i18n.t('driveMsg.connectFailed'));
     }
   }
 
@@ -129,7 +130,7 @@ export async function disconnectGoogleDrive(): Promise<void> {
  */
 export async function listDriveBackups(): Promise<DriveBackupFileItem[]> {
   if (!account.isConnected) {
-    throw new Error('Akun Google Drive belum terhubung.');
+    throw new Error(i18n.t('driveMsg.notConnected'));
   }
 
   if (isApiMode()) {
@@ -161,7 +162,7 @@ export async function uploadBackupToDrive(
   filename?: string
 ): Promise<{ fileId: string; totalBackups: number }> {
   if (!account.isConnected) {
-    throw new Error('Akun Google Drive belum terhubung.');
+    throw new Error(i18n.t('driveMsg.notConnected'));
   }
 
   const now = new Date();

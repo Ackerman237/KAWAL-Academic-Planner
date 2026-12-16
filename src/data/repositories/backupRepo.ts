@@ -6,6 +6,7 @@ import {
   type BackupSummary,
 } from '../../domain/backup.ts';
 import { getDb } from '../db/client.ts';
+import i18n from '../../i18n/index.ts';
 import { getCoursesFromDb, insertCourseToDb } from './coursesRepo.ts';
 import { getEventsFromDb, getExceptionsFromDb, insertEventToDb, insertEventExceptionToDb } from './calendarRepo.ts';
 import { getTasksFromDb, insertTaskToDb } from './tasksRepo.ts';
@@ -161,7 +162,7 @@ export function restoreBackupFromJson(rawJson: string): {
       }
       return {
         success: false,
-        message: `Gagal memulihkan ke database SQLite: ${err?.message || 'Kesalahan sistem'}`,
+        message: i18n.t('driveMsg.restoreDbFailed', { reason: err?.message || i18n.t('driveMsg.systemError') }),
       };
     }
   }
@@ -171,7 +172,7 @@ export function restoreBackupFromJson(rawJson: string): {
 
   return {
     success: true,
-    message: `Berhasil memulihkan ${summary.courseCount} mata kuliah, ${summary.eventCount} jadwal, dan ${summary.taskCount} tugas.`,
+    message: i18n.t('driveMsg.restoreSuccess', { courses: summary.courseCount, events: summary.eventCount, tasks: summary.taskCount }),
     summary,
   };
 }

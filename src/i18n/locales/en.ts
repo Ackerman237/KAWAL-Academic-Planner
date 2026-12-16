@@ -936,6 +936,14 @@ export const en: Widen<typeof id> = {
     backupTables: 'The academic data table structure in the backup is incomplete.',
   },
 
+  driveMsg: {
+    connectFailed: 'Failed to connect Google Drive.',
+    notConnected: 'Google Drive account is not connected.',
+    restoreDbFailed: 'Failed to restore to the SQLite database: {{reason}}',
+    systemError: 'System error',
+    restoreSuccess: 'Successfully restored {{courses}} courses, {{events}} schedules, and {{tasks}} tasks.',
+  },
+
   actions: {
     save: 'Save',
     cancel: 'Cancel',
