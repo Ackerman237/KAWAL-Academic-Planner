@@ -296,6 +296,7 @@ export const en: Widen<typeof id> = {
     localSaveFailed: 'Could Not Create File',
     shareUnavailable: 'This device does not support sharing files.',
     restoreFileTitle: 'Restore from File?',
+    restoreFileMsg: 'Are you sure you want to restore from this backup file? Your current local data will be overwritten.',
     pickFailed: 'The file could not be read.',
     savePwd:'Save Password',
   },

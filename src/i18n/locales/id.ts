@@ -291,6 +291,7 @@ export const id = {
     localSaveFailed: 'Gagal Membuat Berkas',
     shareUnavailable: 'Perangkat ini tidak mendukung berbagi berkas.',
     restoreFileTitle: 'Pulihkan dari Berkas?',
+    restoreFileMsg: 'Apakah kamu yakin ingin memulihkan data dari berkas cadangan? Data lokal saat ini akan ditimpa.',
     pickFailed: 'Berkas tidak dapat dibaca.',
   },
 

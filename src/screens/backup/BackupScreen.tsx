@@ -335,7 +335,7 @@ export default function BackupScreen() {
     // Konfirmasi dua langkah yang sama dengan pemulihan dari Drive (Master Plan §9.3)
     showAlert({
       title: t('backup.restoreFileTitle'),
-      message: t('backup.restoreMsg'),
+      message: t('backup.restoreFileMsg'),
       variant: 'warning',
       cancelLabel: t('actions.cancel'),
       confirmLabel: t('backup.proceed'),

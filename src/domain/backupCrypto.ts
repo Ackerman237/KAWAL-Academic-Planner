@@ -1,4 +1,4 @@
-﻿import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
+import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { scryptAsync } from '@noble/hashes/scrypt.js';
 import i18n from '../i18n/index.ts';
 import { CURRENT_SCHEMA_VERSION, MAX_BACKUP_BYTES } from './backup.ts';
@@ -41,8 +41,8 @@ export interface KdfParams {
   p: number;
 }
 
-/** scrypt N=2^15, r=8, p=1 (~32 MB). Disimpan di header, jadi bisa disetel tanpa memutus berkas lama. */
-export const DEFAULT_KDF: KdfParams = { log2N: 15, r: 8, p: 1 };
+/** scrypt N=2^13, r=8, p=1 (~8 MB). JS murni di Hermes: N=2^15 diukur >20 detik di perangkat uji. Disimpan di header, jadi bisa disetel tanpa memutus berkas lama. */
+export const DEFAULT_KDF: KdfParams = { log2N: 13, r: 8, p: 1 };
 /** Batas atas parameter dari berkas tak tepercaya, agar berkas rekaan tidak menghabiskan memori. */
 const MAX_LOG2N = 16;
 const MAX_R = 16;
