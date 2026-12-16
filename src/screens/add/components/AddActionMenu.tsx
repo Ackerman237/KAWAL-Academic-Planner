@@ -1,3 +1,4 @@
+import { isTactileEnabled } from '../../../features/device/motion.ts';
 import React from 'react';
 import {
   View,
@@ -70,7 +71,7 @@ export function AddActionMenu({
           <Pressable
             style={({ pressed }) => [
               styles.closeButton,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={onClose}
             accessibilityLabel="Tutup"
@@ -86,7 +87,7 @@ export function AddActionMenu({
             style={({ pressed }) => [
               styles.actionRow,
               styles.actionRowPrimary,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={onSelectTask}
             accessibilityLabel="Tambah tugas baru"
@@ -108,7 +109,7 @@ export function AddActionMenu({
             style={({ pressed }) => [
               styles.actionRow,
               styles.actionRowDefault,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={onSelectSchedule}
             accessibilityLabel="Tambah jadwal kuliah"
@@ -130,7 +131,7 @@ export function AddActionMenu({
             style={({ pressed }) => [
               styles.actionRow,
               styles.actionRowDefault,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={onSelectExam}
             accessibilityLabel="Tambah agenda ujian atau praktikum"
@@ -152,7 +153,7 @@ export function AddActionMenu({
             style={({ pressed }) => [
               styles.actionRow,
               styles.actionRowDefault,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={() => {
               if (onSelectPersonal) {

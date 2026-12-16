@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Modal,
   View,
@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { modalAnimation, isTactileEnabled } from '../../features/device/motion.ts';
 import { MONTHS_FULL_ID, isoWeekday, localDateStr } from '../../domain/time.ts';
 
 export interface KawalDatePickerModalProps {
@@ -22,7 +23,7 @@ const WEEK_HEADER = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
 /**
  * Pemilih tanggal Neo-Brutalist (grid 7 hari Sen-Min).
- * Desain baru (tidak ada di design-refs) â€” disetujui pemilik.
+ * Desain baru (tidak ada di design-refs) — disetujui pemilik.
  */
 export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
   visible,
@@ -69,7 +70,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType={modalAnimation('fade')}
       onRequestClose={onClose}
       statusBarTranslucent
     >
@@ -82,7 +83,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
             <Pressable
               style={({ pressed }) => [
                 styles.closeButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={onClose}
               accessibilityRole="button"
@@ -97,7 +98,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
             <Pressable
               style={({ pressed }) => [
                 styles.navButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => moveMonth(-1)}
               accessibilityRole="button"
@@ -111,7 +112,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
             <Pressable
               style={({ pressed }) => [
                 styles.navButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => moveMonth(1)}
               accessibilityRole="button"
@@ -175,7 +176,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
           <Pressable
             style={({ pressed }) => [
               styles.todayButton,
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             onPress={() => pick(today)}
             accessibilityRole="button"

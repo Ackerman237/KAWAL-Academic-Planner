@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { modalAnimation, isTactileEnabled } from '../../features/device/motion.ts';
 import type { Course } from '../../domain/types.ts';
 
 export interface KawalCourseDropdownModalProps {
@@ -34,7 +35,7 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={modalAnimation('slide')}
       onRequestClose={onClose}
       statusBarTranslucent
     >
@@ -46,7 +47,7 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
             <Pressable
               style={({ pressed }) => [
                 styles.closeButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={onClose}
               accessibilityRole="button"
@@ -73,7 +74,7 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
                   style={({ pressed }) => [
                     styles.row,
                     isActive && styles.rowActive,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                    pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   onPress={() => onSelect(course)}
                   accessibilityRole="button"

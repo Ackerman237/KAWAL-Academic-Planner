@@ -22,6 +22,7 @@ import {
   User,
   Lock,
 } from 'lucide-react-native';
+import { useMotion } from '../../features/device/useMotion.ts';
 import { THEME } from '../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
@@ -105,6 +106,7 @@ export default function TabsLayoutScreen() {
 
   // SATU Animated.Value TUNGGAL yang menggerakkan tombol dan card secara serempak di NATIVE DRIVER (60 FPS)
   const menuAnim = useRef(new Animated.Value(0)).current;
+  const motion = useMotion();
 
   const openMenu = useCallback(() => {
     isMenuOpenRef.current = true;
@@ -113,11 +115,11 @@ export default function TabsLayoutScreen() {
     // Tegas dan tanpa membal (bukan spring) agar selaras dengan karakter brutalist
     Animated.timing(menuAnim, {
       toValue: 1,
-      duration: THEME.motion.duration.base,
+      duration: motion.ms(THEME.motion.duration.base),
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
-  }, [menuAnim]);
+  }, [menuAnim, motion]);
 
   const closeMenu = useCallback(
     (immediate = false) => {
@@ -134,14 +136,14 @@ export default function TabsLayoutScreen() {
 
       Animated.timing(menuAnim, {
         toValue: 0,
-        duration: THEME.motion.duration.fast,
+        duration: motion.ms(THEME.motion.duration.fast),
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }).start(({ finished }) => {
         if (!finished && !isMenuOpenRef.current) menuAnim.setValue(0);
       });
     },
-    [menuAnim]
+    [menuAnim, motion]
   );
 
   const toggleMenu = useCallback(() => {
@@ -199,10 +201,10 @@ export default function TabsLayoutScreen() {
         screenOptions={{
           headerShown: false,
           // Transisi pindah tab: fade cepat (sebelumnya potong langsung tanpa animasi)
-          animation: 'fade',
+          animation: motion.enabled ? 'fade' : 'none',
           transitionSpec: {
             animation: 'timing',
-            config: { duration: THEME.motion.duration.fast },
+            config: { duration: motion.ms(THEME.motion.duration.fast) },
           },
           tabBarShowLabel: true,
           tabBarStyle: styles.tabBar,
@@ -214,7 +216,7 @@ export default function TabsLayoutScreen() {
               {...props}
               style={({ pressed }) => [
                 props.style,
-                pressed && { transform: [{ translateY: 2 }] },
+                pressed && motion.tactile && { transform: [{ translateY: 2 }] },
               ]}
             />
           ),

@@ -1,3 +1,4 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState } from 'react';
 import { View, Pressable, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
@@ -98,7 +99,7 @@ export const PressableCard: React.FC<PressableCardProps> = ({
         disabled={disabled}
         accessibilityRole={accessibilityRole}
         accessibilityLabel={accessibilityLabel}
-        onPressIn={() => setIsPressed(true)}
+        onPressIn={() => setIsPressed(isTactileEnabled())}
         onPressOut={() => setIsPressed(false)}
         style={[
           styles.cardContent,

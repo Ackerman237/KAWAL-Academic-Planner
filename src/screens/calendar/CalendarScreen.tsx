@@ -1,3 +1,4 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
@@ -367,7 +368,7 @@ export default function CalendarScreen() {
             style={({ pressed }) => [
               styles.compactIconButton,
               isSearchOpen && { backgroundColor: THEME.colors.primary },
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             onPress={() => setIsSearchOpen((prev) => !prev)}
@@ -379,7 +380,7 @@ export default function CalendarScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.compactIconButton,
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             onPress={() => setIsNotifModalOpen(true)}
@@ -391,7 +392,7 @@ export default function CalendarScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.compactIconButton,
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             onPress={() => router.push('/settings')}
@@ -444,7 +445,7 @@ export default function CalendarScreen() {
               <Pressable
                 style={({ pressed }) => [
                   styles.navButton,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
                 onPress={() => navigateWeek(-7)}
                 accessibilityLabel="Minggu Sebelumnya"
@@ -454,7 +455,7 @@ export default function CalendarScreen() {
               <Pressable
                 style={({ pressed }) => [
                   styles.navButton,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
                 onPress={() => navigateWeek(7)}
                 accessibilityLabel="Minggu Berikutnya"
@@ -468,7 +469,7 @@ export default function CalendarScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.todayButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={jumpToToday}
               accessibilityLabel="Kembali ke Hari Ini"
@@ -681,7 +682,7 @@ export default function CalendarScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.alertContainer,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={() => openConflictModal(viewData.conflicts[0]!)}
             accessibilityLabel="Peringatan jadwal bentrok"
@@ -787,7 +788,7 @@ export default function CalendarScreen() {
                         style={({ pressed }) => [
                           styles.timelineTaskCard,
                           isDone && styles.timelineTaskDone,
-                          pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                          pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                         ]}
                         onPress={() => setSelectedTask(task)}
                         accessibilityRole="button"
@@ -854,7 +855,7 @@ export default function CalendarScreen() {
                           <Pressable
                             style={({ pressed }) => [
                               styles.cancelledCard,
-                              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                             ]}
                             onPress={() => {
                               setSelectedSessionOcc(occ);
@@ -908,7 +909,7 @@ export default function CalendarScreen() {
                           <Pressable
                             style={({ pressed }) => [
                               styles.conflictedCard,
-                              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+                              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
                             ]}
                             onPress={() => {
                               const pair = viewData.conflicts.find(
@@ -981,7 +982,7 @@ export default function CalendarScreen() {
                                     ] ?? THEME.colors.periwinkle)
                                   : THEME.colors.surface,
                               },
-                              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                             ]}
                             onPress={() => {
                               if (occ.courseId) {

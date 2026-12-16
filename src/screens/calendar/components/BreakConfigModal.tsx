@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { X, Check, Utensils } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
+import { modalAnimation } from '../../../features/device/motion.ts';
 import {
   getBreakSettings,
   setBreakSettings,
@@ -62,7 +63,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType={modalAnimation('fade')}
       onRequestClose={onClose}
     >
       <TouchableWithoutFeedback onPress={onClose}>

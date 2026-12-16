@@ -1,3 +1,4 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import {
   View,
@@ -36,6 +37,7 @@ import {
   Timer,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useMotion } from '../../features/device/useMotion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Card, PressableCard } from '../../components/ui/Card.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
@@ -97,6 +99,7 @@ export default function HomeScreen() {
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
   const calendarExpandAnim = useRef(new Animated.Value(0)).current;
+  const motion = useMotion();
   const lastCalendarToggleRef = useRef<number>(0);
   const [stripHeight, setStripHeight] = useState<number>(0);
   const [monthHeight, setMonthHeight] = useState<number>(0);
@@ -114,11 +117,11 @@ export default function HomeScreen() {
     setIsCalendarExpanded(next);
     Animated.timing(calendarExpandAnim, {
       toValue: next ? 1 : 0,
-      duration: 250,
+      duration: motion.ms(250),
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false,
     }).start();
-  }, [isCalendarExpanded, calendarExpandAnim]);
+  }, [isCalendarExpanded, calendarExpandAnim, motion]);
 
   // Tinggi accordion kalender dinamis.
   // Nilai batas minimum 66 untuk strip; monthHeight mengikuti ukuran aktual elemen agar tidak menyisakan void kosong.
@@ -562,7 +565,7 @@ export default function HomeScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.overdueBanner,
-                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
               ]}
               accessibilityRole="button"
               accessibilityLabel={`${visibleOverdueTasks.length} tugas terlambat, tekan untuk melihat rincian`}

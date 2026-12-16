@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { AlertTriangle, Info, Check, Trash2 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { modalAnimation, isTactileEnabled } from '../../features/device/motion.ts';
 
 export interface KawalConfirmModalProps {
   visible: boolean;
@@ -102,7 +103,7 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType={modalAnimation('fade')}
       onRequestClose={onCancel}
       statusBarTranslucent
     >
@@ -122,7 +123,7 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
                 style={({ pressed }) => [
                   styles.button,
                   styles.buttonCancel,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
                 onPress={onCancel}
                 accessibilityRole="button"
@@ -137,7 +138,7 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
                 styles.button,
                 isSingleButton ? styles.buttonFullWidth : null,
                 getConfirmButtonStyle(),
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => {
                 if (onConfirm) {

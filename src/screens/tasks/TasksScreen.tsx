@@ -1,3 +1,4 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
@@ -258,7 +259,7 @@ export default function TasksScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.rescheduleButton,
-                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
               ]}
               onPress={() => {
                 const found = tasks.find((t) => t.id === task.id);
@@ -277,7 +278,7 @@ export default function TasksScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.completeQuickButton,
-                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
               ]}
               onPress={() => toggleTaskStatus(task.id)}
               accessibilityLabel="Tandai tugas selesai"
@@ -351,7 +352,7 @@ export default function TasksScreen() {
               styles.iconButton,
               isFilterActive && { backgroundColor: THEME.colors.primary },
               (viewData.totalActiveCount + viewData.doneTasks.length === 0) && styles.iconButtonDisabled,
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             accessibilityRole="button"
@@ -378,7 +379,7 @@ export default function TasksScreen() {
             style={({ pressed }) => [
               styles.iconButton,
               isSearchOpen && { backgroundColor: THEME.colors.primary },
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             accessibilityRole="button"
@@ -390,7 +391,7 @@ export default function TasksScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.iconButton,
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             accessibilityRole="button"
@@ -402,7 +403,7 @@ export default function TasksScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.iconButton,
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             accessibilityRole="button"

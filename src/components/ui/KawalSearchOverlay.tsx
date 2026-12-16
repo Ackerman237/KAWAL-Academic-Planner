@@ -12,6 +12,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Search } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useMotion } from '../../features/device/useMotion.ts';
 import { Input } from './Input.tsx';
 import { Badge } from './Badge.tsx';
 import { searchAcademicEntities, type SearchResultItem } from '../../data/repositories/searchRepo.ts';
@@ -37,23 +38,19 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
   const [mounted, setMounted] = useState(visible);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const motion = useMotion();
   const searchAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (visible) {
       setMounted(true);
       searchAnim.setValue(0);
-      Animated.spring(searchAnim, {
-        toValue: 1,
-        friction: 8,
-        tension: 70,
-        useNativeDriver: true,
-      }).start();
+      motion.spring(searchAnim, 1, { friction: 8, tension: 70 }).start();
     } else if (mounted) {
       Keyboard.dismiss();
       Animated.timing(searchAnim, {
         toValue: 0,
-        duration: 160,
+        duration: motion.ms(160),
         useNativeDriver: true,
       }).start(() => {
         setMounted(false);
@@ -61,7 +58,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
         setDebouncedQuery('');
       });
     }
-  }, [visible, mounted, searchAnim]);
+  }, [visible, mounted, searchAnim, motion]);
 
   // Debounce input pencarian (250ms)
   useEffect(() => {
@@ -83,7 +80,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
     Keyboard.dismiss();
     Animated.timing(searchAnim, {
       toValue: 0,
-      duration: 160,
+      duration: motion.ms(160),
       useNativeDriver: true,
     }).start(() => {
       setMounted(false);

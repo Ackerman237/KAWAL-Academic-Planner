@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Bell, X, ShieldAlert, Timer, BatteryCharging } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { modalAnimation } from '../../features/device/motion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { createTestAlarm, getActiveAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { styles } from './notificationSettings.styles.ts';
@@ -57,7 +58,7 @@ export function NotificationSettingsModal({ visible, onClose }: NotificationSett
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType={modalAnimation('slide')} onRequestClose={onClose}>
       <View style={styles.overlayBackdrop}>
         <View style={styles.modalContent}>
           {/* Drag Handle */}

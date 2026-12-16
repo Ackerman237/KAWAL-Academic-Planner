@@ -7,7 +7,6 @@ import {
   Modal,
   TextInput,
   TouchableWithoutFeedback,
-  LayoutAnimation,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -24,6 +23,7 @@ import {
   Calendar,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { modalAnimation, layoutAnimateNext, isTactileEnabled } from '../../features/device/motion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
@@ -254,7 +254,7 @@ export default function CourseDetailScreen() {
       showAlert({ title: 'Gagal Memperbarui', message: err?.message || 'Tidak dapat mengubah status tugas.', variant: 'danger' });
       return;
     }
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    layoutAnimateNext();
     setTasks((prev) =>
       prev.map((t) =>
         t.id === taskId
@@ -278,7 +278,7 @@ export default function CourseDetailScreen() {
     } catch {
       return;
     }
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    layoutAnimateNext();
     setTasks((prev) =>
       prev.map((t) =>
         t.id === undoTask.taskId
@@ -331,7 +331,7 @@ export default function CourseDetailScreen() {
                 onPress={() => router.back()}
                 style={({ pressed }) => [
                   styles.backButton,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
                 accessibilityLabel="Kembali"
               >
@@ -522,7 +522,7 @@ export default function CourseDetailScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.addTaskButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => router.push('/(tabs)/add')}
               accessibilityLabel="Tambah Tugas Baru"
@@ -539,7 +539,7 @@ export default function CourseDetailScreen() {
         <Modal
           visible={true}
           transparent={true}
-          animationType="fade"
+          animationType={modalAnimation('fade')}
           onRequestClose={closeTaskModal}
         >
           <TouchableWithoutFeedback onPress={closeTaskModal}>

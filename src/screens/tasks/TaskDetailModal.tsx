@@ -10,6 +10,7 @@ import {
 import { useRouter } from 'expo-router';
 import { X, Check, Timer, Clock, Minus, Plus } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { modalAnimation } from '../../features/device/motion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import type { Task } from '../../domain/types.ts';
@@ -130,7 +131,7 @@ export function TaskDetailModal({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType={modalAnimation('fade')}
       onRequestClose={() => {
         setIsEditingNotes(false);
         onClose();

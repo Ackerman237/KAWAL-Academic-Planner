@@ -21,6 +21,7 @@ import {
   Info,
 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
+import { modalAnimation, isTactileEnabled } from '../../../features/device/motion.ts';
 import type { EventException } from '../../../domain/types.ts';
 import {
   formatDateIndoShort,
@@ -97,7 +98,7 @@ export function ClassSessionActionModal({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType={modalAnimation('fade')}
       statusBarTranslucent
       onRequestClose={onClose}
     >
@@ -116,7 +117,7 @@ export function ClassSessionActionModal({
             <Pressable
               style={({ pressed }) => [
                 styles.closeButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={onClose}
               accessibilityRole="button"
@@ -180,7 +181,7 @@ export function ClassSessionActionModal({
                 <Pressable
                   style={({ pressed }) => [
                     styles.actionButtonNeutral,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                    pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   onPress={handleRestoreSession}
                   accessibilityRole="button"
@@ -261,7 +262,7 @@ export function ClassSessionActionModal({
                 <Pressable
                   style={({ pressed }) => [
                     styles.actionButtonNeutral,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                    pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   onPress={handleCancelSession}
                   accessibilityRole="button"
@@ -279,7 +280,7 @@ export function ClassSessionActionModal({
                 <Pressable
                   style={({ pressed }) => [
                     styles.actionButtonPrimary,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                    pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   onPress={() => {
                     onClose();

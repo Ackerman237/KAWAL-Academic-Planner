@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { X, Check, Plus, Layers, Trash2 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
+import { modalAnimation } from '../../../features/device/motion.ts';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import type { Semester } from '../../../domain/types.ts';
@@ -147,7 +148,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
       <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType={modalAnimation('fade')}
       onRequestClose={onClose}
     >
       <TouchableWithoutFeedback onPress={onClose}>

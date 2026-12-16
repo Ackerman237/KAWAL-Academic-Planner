@@ -1,3 +1,4 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
@@ -26,6 +27,7 @@ import {
   Bell,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useMotion } from '../../features/device/useMotion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
@@ -118,6 +120,7 @@ export default function CoursesScreen() {
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
   const selectionAnim = useRef(new Animated.Value(0)).current;
+  const motion = useMotion();
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
 
   const enterSelectionMode = (initialId?: string) => {
@@ -125,7 +128,7 @@ export default function CoursesScreen() {
     setSelectedCourseIds(initialId ? [initialId] : []);
     Animated.timing(selectionAnim, {
       toValue: 1,
-      duration: 220,
+      duration: motion.ms(220),
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -134,7 +137,7 @@ export default function CoursesScreen() {
   const exitSelectionMode = () => {
     Animated.timing(selectionAnim, {
       toValue: 0,
-      duration: 180,
+      duration: motion.ms(180),
       easing: Easing.in(Easing.cubic),
       useNativeDriver: true,
     }).start(() => {
@@ -264,7 +267,7 @@ export default function CoursesScreen() {
             }
             style={({ pressed }) => [
               styles.courseCard,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
           >
             {/* Pita Warna Vertikal Kiri */}
@@ -372,7 +375,7 @@ export default function CoursesScreen() {
               style={({ pressed }) => [
                 styles.iconButton,
                 viewData.courses.length === 0 && styles.iconButtonDisabled,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               onPress={() => {
@@ -395,7 +398,7 @@ export default function CoursesScreen() {
               style={({ pressed }) => [
                 styles.iconButton,
                 isSearchOpen && { backgroundColor: THEME.colors.primary },
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               accessibilityRole="button"
@@ -407,7 +410,7 @@ export default function CoursesScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.iconButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               onPress={() => setIsNotifModalOpen(true)}
@@ -419,7 +422,7 @@ export default function CoursesScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.iconButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               onPress={() => router.push('/settings')}
@@ -451,7 +454,7 @@ export default function CoursesScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.semesterButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => setIsSemesterModalOpen(true)}
               accessibilityRole="button"
@@ -477,7 +480,7 @@ export default function CoursesScreen() {
               <Pressable
                 style={({ pressed }) => [
                   styles.addCourseButton,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
                 onPress={() => {
                   if (!activeSemester) {
@@ -513,7 +516,7 @@ export default function CoursesScreen() {
               <Pressable
                 style={({ pressed }) => [
                   styles.emptyAddButton,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
                 onPress={() => {
                   if (!activeSemester) {

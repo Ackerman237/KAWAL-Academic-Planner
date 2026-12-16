@@ -1,3 +1,4 @@
+import { isTactileEnabled } from '../../../features/device/motion.ts';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
@@ -14,6 +15,7 @@ import {
 } from 'react-native';
 import { X, Clock } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
+import { useMotion } from '../../../features/device/useMotion.ts';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../../components/ui/Checkbox.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
@@ -94,6 +96,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
   const slideAnim = useRef(new Animated.Value(400)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const expandAnim = useRef(new Animated.Value(0)).current;
+  const motion = useMotion();
 
   const endMin = useMemo(
     () => readEndMin(startMin, selectedCredits),
@@ -108,17 +111,17 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
       // JS juga, kalau tidak node-nya pindah ke native dan height ditolak.
       Animated.timing(slideAnim, {
         toValue: 0,
-        duration: 220,
+        duration: motion.ms(220),
         easing: Easing.out(Easing.cubic),
         useNativeDriver: false,
       }),
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 220,
+        duration: motion.ms(220),
         useNativeDriver: true,
       }),
     ]).start();
-  }, [slideAnim, fadeAnim]);
+  }, [slideAnim, fadeAnim, motion]);
 
   const closeSheet = useCallback(
     (after?: () => void) => {
@@ -126,12 +129,12 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
       Animated.parallel([
         Animated.timing(slideAnim, {
           toValue: 400,
-          duration: 180,
+          duration: motion.ms(180),
           useNativeDriver: false,
         }),
         Animated.timing(fadeAnim, {
           toValue: 0,
-          duration: 180,
+          duration: motion.ms(180),
           useNativeDriver: true,
         }),
       ]).start(() => {
@@ -139,7 +142,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
         after?.();
       });
     },
-    [slideAnim, fadeAnim, onClose]
+    [slideAnim, fadeAnim, onClose, motion]
   );
 
   const snapTo = useCallback(
@@ -147,22 +150,20 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
       setIsExpanded(expanded);
       Animated.timing(expandAnim, {
         toValue: expanded ? 1 : 0,
-        duration: 200,
+        duration: motion.ms(200),
         easing: Easing.out(Easing.cubic),
         useNativeDriver: false,
       }).start();
     },
-    [expandAnim]
+    [expandAnim, motion]
   );
 
   const springSlideBack = useCallback(() => {
-    Animated.spring(slideAnim, {
-      toValue: 0,
-      useNativeDriver: false,
-      friction: 8,
-      tension: 80,
-    }).start();
-  }, [slideAnim]);
+    (motion.enabled
+      ? Animated.spring(slideAnim, { toValue: 0, useNativeDriver: false, friction: 8, tension: 80 })
+      : Animated.timing(slideAnim, { toValue: 0, duration: 0, useNativeDriver: false })
+    ).start();
+  }, [slideAnim, motion]);
 
   const panResponder = useMemo(
     () =>
@@ -304,7 +305,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
             <Pressable
               style={({ pressed }) => [
                 styles.closeButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => closeSheet()}
               accessibilityRole="button"

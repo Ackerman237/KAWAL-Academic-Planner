@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { X, Check } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
+import { modalAnimation, isTactileEnabled } from '../../../features/device/motion.ts';
 import type { TaskPriority } from '../../../domain/types.ts';
 
 export interface TaskFilterOptions {
@@ -63,7 +64,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType={modalAnimation('fade')}
       onRequestClose={onClose}
       statusBarTranslucent
     >
@@ -76,7 +77,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
             <Pressable
               style={({ pressed }) => [
                 styles.closeButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={onClose}
               accessibilityRole="button"
@@ -271,7 +272,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
             <Pressable
               style={({ pressed }) => [
                 styles.resetButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={handleReset}
               accessibilityRole="button"
@@ -282,7 +283,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
             <Pressable
               style={({ pressed }) => [
                 styles.applyButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={handleApply}
               accessibilityRole="button"

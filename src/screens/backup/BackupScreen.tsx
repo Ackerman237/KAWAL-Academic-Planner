@@ -1,4 +1,5 @@
-﻿import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { isTactileEnabled } from '../../features/device/motion.ts';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -57,7 +58,7 @@ export default function BackupScreen() {
   const [driveAccount, setDriveAccount] = useState(() => getDriveAccountInfo());
   const [backupStatus, setBackupStatus] = useState<BackupStatus>('idle');
   const [encryptionEnabled, setEncryptionEnabled] = useState<boolean>(true);
-  const [passwordValue, setPasswordValue] = useState<string>('â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢');
+  const [passwordValue, setPasswordValue] = useState<string>('••••••••••••');
   const [lastBackupMeta, setLastBackupMeta] = useState(() => getLastBackupMetadata());
 
   // Password Modal State
@@ -146,7 +147,7 @@ export default function BackupScreen() {
   const handleSavePassword = () => {
     if (!passwordValidation.isValid) return;
 
-    setPasswordValue('â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢');
+    setPasswordValue('••••••••••••');
     closePasswordModal(() => {
       setNewPassword('');
       setConfirmPassword('');
@@ -232,7 +233,7 @@ export default function BackupScreen() {
   };
 
   const handleRestore = () => {
-    // Konfirmasi Dua Langkah (Master Plan Â§9.3)
+    // Konfirmasi Dua Langkah (Master Plan §9.3)
     // Langkah 1: Peringatan awal
     showAlert({
       title: 'Pulihkan Data Cadangan?',
@@ -524,7 +525,7 @@ export default function BackupScreen() {
                 <Pressable
                   style={({ pressed }) => [
                     styles.modalCloseButton,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                    pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   onPress={handleDismissPasswordModal}
                   accessibilityLabel="Tutup"

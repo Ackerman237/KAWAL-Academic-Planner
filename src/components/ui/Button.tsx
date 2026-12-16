@@ -1,3 +1,4 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState } from 'react';
 import { View, Pressable, Text, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
@@ -66,7 +67,7 @@ export const Button: React.FC<ButtonProps> = ({
       <Pressable
         onPress={onPress}
         disabled={disabled}
-        onPressIn={() => setIsPressed(true)}
+        onPressIn={() => setIsPressed(isTactileEnabled())}
         onPressOut={() => setIsPressed(false)}
         style={[
           styles.buttonSurface,

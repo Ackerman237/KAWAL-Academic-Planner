@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { Minus, Plus, X } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { modalAnimation, isTactileEnabled } from '../../features/device/motion.ts';
 import { formatMinutesToTime } from '../../domain/time.ts';
 
 export interface KawalTimePickerModalProps {
@@ -142,7 +143,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType={modalAnimation('fade')}
       onRequestClose={onClose}
       statusBarTranslucent
     >
@@ -155,7 +156,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
             <Pressable
               style={({ pressed }) => [
                 styles.closeButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={onClose}
               accessibilityRole="button"
@@ -170,7 +171,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
             <Pressable
               style={({ pressed }) => [
                 styles.stepperButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => {
                 setEditingField(null);
@@ -235,7 +236,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
             <Pressable
               style={({ pressed }) => [
                 styles.stepperButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => {
                 setEditingField(null);
@@ -253,7 +254,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
             <Pressable
               style={({ pressed }) => [
                 styles.smallStepper,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => {
                 setEditingField(null);
@@ -268,7 +269,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
             <Pressable
               style={({ pressed }) => [
                 styles.smallStepper,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => {
                 setEditingField(null);
@@ -325,7 +326,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
           <Pressable
             style={({ pressed }) => [
               styles.confirmButton,
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             onPress={confirm}
             accessibilityRole="button"
