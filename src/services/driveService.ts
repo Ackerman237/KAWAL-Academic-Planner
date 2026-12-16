@@ -106,7 +106,9 @@ export async function connectGoogleDrive(): Promise<DriveAccountInfo> {
   } catch (err) {
     if (googleAuth.isCancelError(err)) return account;
     if (err instanceof googleAuth.GoogleNotConfiguredError) throw new Error(i18n.t('driveMsg.notConfigured'));
-    throw new Error(i18n.t('driveMsg.connectFailed'));
+    // Kode galat Google ikut ditampilkan agar penyebab (mis. DEVELOPER_ERROR = 10) mudah ditelusuri.
+    const code = (err as { code?: string | number } | null)?.code;
+    throw new Error(code !== undefined ? `${i18n.t('driveMsg.connectFailed')} (${code})` : i18n.t('driveMsg.connectFailed'));
   }
 }
 
