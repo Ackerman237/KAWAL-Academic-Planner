@@ -15,6 +15,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     backgroundColor: '#F5F0E6',
   },
   android: {
+    // 'pan': jendela tidak mengecil saat keyboard muncul, jadi tab bar dan tombol + tidak ikut terangkat.
+    softwareKeyboardLayoutMode: 'pan',
     package: BRAND.appId,
     adaptiveIcon: {
       backgroundColor: '#F5F0E6',
