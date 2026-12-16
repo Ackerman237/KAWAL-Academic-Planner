@@ -7,6 +7,7 @@ import type {
   Task,
 } from './types.ts';
 import { BRAND } from '../config/brand.ts';
+import i18n from '../i18n/index.ts';
 
 export const CURRENT_SCHEMA_VERSION = 1;
 export const CURRENT_BACKUP_FORMAT = 1;
@@ -100,7 +101,7 @@ export function validateBackupEnvelope(rawContent: string): ValidateBackupResult
   if (sizeBytes > MAX_BACKUP_BYTES) {
     return {
       isValid: false,
-      error: `Ukuran berkas (${(sizeBytes / (1024 * 1024)).toFixed(1)} MB) melebihi batas maksimal 25 MB.`,
+      error: i18n.t('validation.backupTooBig', { size: (sizeBytes / (1024 * 1024)).toFixed(1) }),
     };
   }
 
@@ -108,11 +109,11 @@ export function validateBackupEnvelope(rawContent: string): ValidateBackupResult
   try {
     parsed = JSON.parse(rawContent);
   } catch {
-    return { isValid: false, error: 'Format berkas cadangan rusak atau bukan JSON yang valid.' };
+    return { isValid: false, error: i18n.t('validation.backupCorrupt') };
   }
 
   if (!parsed || typeof parsed !== 'object') {
-    return { isValid: false, error: 'Format amplop cadangan tidak valid.' };
+    return { isValid: false, error: i18n.t('validation.backupEnvelope') };
   }
 
   const envelope = parsed as Partial<BackupEnvelope>;
@@ -120,24 +121,24 @@ export function validateBackupEnvelope(rawContent: string): ValidateBackupResult
   if (envelope.magic !== BRAND.backupMagicHeader) {
     return {
       isValid: false,
-      error: `Header berkas tidak dikenali (diharapkan ${BRAND.backupMagicHeader}).`,
+      error: i18n.t('validation.backupHeader', { header: BRAND.backupMagicHeader }),
     };
   }
 
   if (typeof envelope.schemaVersion !== 'number') {
-    return { isValid: false, error: 'Versi skema (schemaVersion) cadangan tidak valid.' };
+    return { isValid: false, error: i18n.t('validation.backupSchema') };
   }
 
   if (envelope.schemaVersion > CURRENT_SCHEMA_VERSION) {
     return {
       isValid: false,
-      error: `Berkas dibuat dengan versi aplikasi yang lebih baru (skema v${envelope.schemaVersion}). Harap perbarui aplikasi terlebih dahulu.`,
+      error: i18n.t('validation.backupNewer', { version: envelope.schemaVersion }),
     };
   }
 
   const data = envelope.data;
   if (!data || typeof data !== 'object') {
-    return { isValid: false, error: 'Bagian data di dalam amplop cadangan kosong.' };
+    return { isValid: false, error: i18n.t('validation.backupEmpty') };
   }
 
   if (
@@ -148,7 +149,7 @@ export function validateBackupEnvelope(rawContent: string): ValidateBackupResult
     !Array.isArray(data.tasks) ||
     !Array.isArray(data.reminders)
   ) {
-    return { isValid: false, error: 'Struktur tabel data akademik di dalam cadangan tidak lengkap.' };
+    return { isValid: false, error: i18n.t('validation.backupTables') };
   }
 
   const validEnvelope = envelope as BackupEnvelope;

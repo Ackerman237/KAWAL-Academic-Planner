@@ -4,6 +4,7 @@
  */
 
 import { normalizeSemesterName } from './sanitizer.ts';
+import i18n from '../i18n/index.ts';
 
 export const SEMESTER_NAME_MAX_LENGTH = 60;
 
@@ -27,20 +28,20 @@ export function validateSemesterName(
   const name = normalizeSemesterName(raw);
 
   if (!name) {
-    return { isValid: false, error: 'Nama semester tidak boleh kosong.' };
+    return { isValid: false, error: i18n.t('validation.semNameEmpty') };
   }
 
   if (name.length > SEMESTER_NAME_MAX_LENGTH) {
     return {
       isValid: false,
-      error: `Nama semester maksimal ${SEMESTER_NAME_MAX_LENGTH} karakter.`,
+      error: i18n.t('validation.semNameMax', { max: SEMESTER_NAME_MAX_LENGTH }),
     };
   }
 
   if (/^semester$/i.test(name)) {
     return {
       isValid: false,
-      error: 'Lengkapi nama semester, mis. "Semester 5" atau "Semester Antara 2025/2026".',
+      error: i18n.t('validation.semNameIncomplete'),
     };
   }
 
@@ -48,7 +49,7 @@ export function validateSemesterName(
     (existing) => existing.trim().toLowerCase() === name.toLowerCase()
   );
   if (duplicate) {
-    return { isValid: false, error: `Semester "${duplicate}" sudah ada.` };
+    return { isValid: false, error: i18n.t('validation.semDuplicate', { name: duplicate }) };
   }
 
   return { isValid: true, name };
@@ -71,14 +72,14 @@ export function validateSemesterPeriod(
   if (!startDate || !endDate) {
     return {
       isValid: false,
-      error: 'Tanggal mulai dan tanggal selesai wajib diisi.',
+      error: i18n.t('validation.datesRequired'),
     };
   }
 
   if (endDate <= startDate) {
     return {
       isValid: false,
-      error: 'Tanggal selesai harus setelah tanggal mulai.',
+      error: i18n.t('validation.endAfterStart'),
     };
   }
 
@@ -143,13 +144,13 @@ export function validatePassword(
   if (password.length < 8) {
     return {
       isValid: false,
-      error: 'Kata sandi minimal 8 karakter',
+      error: i18n.t('validation.passMin'),
     };
   }
   if (password !== confirmPassword) {
     return {
       isValid: false,
-      error: 'Konfirmasi kata sandi tidak cocok',
+      error: i18n.t('validation.passMismatch'),
     };
   }
   return { isValid: true };

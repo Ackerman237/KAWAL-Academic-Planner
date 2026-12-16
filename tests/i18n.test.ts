@@ -144,3 +144,11 @@ test('courses: schedule summary and plurals follow the language', async () => {
   await i18n.changeLanguage('id');
   assert.equal(i18n.t('courses.scheduleUnset'), 'Jadwal belum diatur');
 });
+test('validation: domain error messages follow the language', async () => {
+  const i18n = (await import('../src/i18n/index.ts')).default;
+  const { validateSemesterName } = await import('../src/domain/validation.ts');
+  await i18n.changeLanguage('en');
+  assert.equal(validateSemesterName('', []).error, 'Semester name cannot be empty.');
+  await i18n.changeLanguage('id');
+  assert.equal(validateSemesterName('', []).error, 'Nama semester tidak boleh kosong.');
+});

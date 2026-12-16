@@ -1,5 +1,6 @@
 import type { Course, Event, Semester } from './types.ts';
 import { localTodayStr } from './time.ts';
+import i18n from '../i18n/index.ts';
 import { MINUTES_PER_DAY, MINUTES_PER_SKS } from './constants.ts';
 
 /**
@@ -22,15 +23,15 @@ export interface CourseScheduleInput {
  */
 export function resolveCourseEndMin(startMin: number, credits: number): number {
   if (!Number.isInteger(startMin) || startMin < 0 || startMin >= MINUTES_PER_DAY) {
-    throw new Error('Jam mulai tidak valid.');
+    throw new Error(i18n.t('validation.startInvalid'));
   }
   if (!Number.isInteger(credits) || credits < 1) {
-    throw new Error('Bobot SKS tidak valid.');
+    throw new Error(i18n.t('validation.sksInvalid'));
   }
 
   const endMin = startMin + credits * MINUTES_PER_SKS;
   if (endMin > MINUTES_PER_DAY) {
-    throw new Error('Jam selesai melewati 24:00. Pilih jam mulai lebih awal.');
+    throw new Error(i18n.t('validation.endPast24Early'));
   }
   return endMin;
 }
@@ -49,15 +50,15 @@ export function buildWeeklyCourseEvent(params: {
   const now = params.now ?? Date.now();
 
   if (!Number.isInteger(schedule.weekday) || schedule.weekday < 1 || schedule.weekday > 7) {
-    throw new Error('Hari kuliah tidak valid.');
+    throw new Error(i18n.t('validation.weekdayInvalid'));
   }
 
   const endMin = schedule.endMin ?? resolveCourseEndMin(schedule.startMin, course.credits);
   if (endMin <= schedule.startMin) {
-    throw new Error('Jam selesai harus setelah jam mulai.');
+    throw new Error(i18n.t('validation.endAfterStartTime'));
   }
   if (endMin > MINUTES_PER_DAY) {
-    throw new Error('Jam selesai melewati 24:00.');
+    throw new Error(i18n.t('validation.endPast24'));
   }
   const today = localTodayStr(now);
   const validFrom =
@@ -65,7 +66,7 @@ export function buildWeeklyCourseEvent(params: {
   const validUntil = semester.endDate;
 
   if (validUntil && validUntil < validFrom) {
-    throw new Error('Semester sudah berakhir. Perbarui tanggal semester terlebih dahulu.');
+    throw new Error(i18n.t('validation.semesterEnded'));
   }
 
   return {
