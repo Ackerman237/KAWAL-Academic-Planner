@@ -599,11 +599,13 @@ export default function HomeScreen() {
                     Minggu ini
                   </Animated.Text>
                   <Animated.Text
+                    numberOfLines={1}
                     style={[
                       styles.weekTitle,
                       {
                         position: 'absolute',
                         left: 0,
+                        width: 160,
                         opacity: calendarExpandAnim.interpolate({
                           inputRange: [0, 0.6, 1],
                           outputRange: [0, 0, 1],
