@@ -7,7 +7,7 @@ import { THEME } from '../../../theme/tokens.ts';
 import { Card } from '../../../components/ui/Card.tsx';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
-import { createTestAlarm, getActiveAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
+import { createAndRegisterTestAlarm, getActiveAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { getLocaleTag } from '../../../i18n/index.ts';
 import { styles } from './notifications.styles.ts';
 
@@ -23,9 +23,17 @@ export default function NotificationsScreen() {
   const [activeQueueCount, setActiveQueueCount] = useState<number>(() => getActiveAlarmQueue().length);
   const [testScheduled, setTestScheduled] = useState(false);
 
-  const handleTestAlarm = () => {
-    const draft = createTestAlarm(60_000, 'ALARM');
+  const handleTestAlarm = async () => {
+    const { draft, registered } = await createAndRegisterTestAlarm(60_000, 'ALARM');
     setActiveQueueCount(getActiveAlarmQueue().length);
+    if (!registered) {
+      showAlert({
+        title: t('notif.permissionDeniedTitle'),
+        message: t('notif.permissionDeniedMessage'),
+        variant: 'warning',
+      });
+      return;
+    }
     setTestScheduled(true);
     showAlert({
       title: t('notif.testDoneTitle'),

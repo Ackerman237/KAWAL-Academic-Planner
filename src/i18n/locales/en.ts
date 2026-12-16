@@ -101,6 +101,11 @@ export const en: Widen<typeof id> = {
     testDoneTitle: 'Test Scheduled Successfully',
     testDoneMessage:
       'The test alarm "{{title}}" was added to the system queue (fire at {{time}}).',
+    channelReminder: 'Reminders',
+    channelAlarm: 'Alarms',
+    permissionDeniedTitle: 'Notification Permission Is Off',
+    permissionDeniedMessage:
+      'The test alarm is saved in the queue but is not registered with the system. Enable notification permission for this app in device settings, then try again.',
     batteryTitle: 'Make Sure Reminders Are On Time',
     batteryDesc:
       'Android battery optimization aggressively kills background processes. Follow the setting for your device:',

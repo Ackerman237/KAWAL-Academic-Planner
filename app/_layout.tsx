@@ -6,6 +6,8 @@ import '../src/i18n/index.ts';
 import { THEME } from '../src/theme/tokens.ts';
 import { useOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
 import { useAppFonts } from '../src/hooks/useAppFonts.ts';
+import { configureNotificationHandler } from '../src/services/alarmScheduler.ts';
+import { reconcileAlarmQueue } from '../src/data/repositories/alarmQueueRepo.ts';
 
 // Tahan splash screen sampai status onboarding selesai dibaca
 SplashScreen.preventAutoHideAsync();
@@ -13,6 +15,13 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const { status } = useOnboardingStatus();
   const fontsReady = useAppFonts();
+
+  // Saat aplikasi dibuka: pasang handler notifikasi foreground dan sinkronkan ulang
+  // alarm ke OS (jadwal bisa hilang setelah reboot atau data berubah).
+  useEffect(() => {
+    configureNotificationHandler();
+    reconcileAlarmQueue();
+  }, []);
 
   useEffect(() => {
     if (status !== 'loading' && fontsReady) {

@@ -94,6 +94,11 @@ export const id = {
     testDoneTitle: 'Uji Coba Berhasil Dijadwalkan',
     testDoneMessage:
       'Alarm uji coba "{{title}}" telah ditambahkan ke antrean sistem (fire at {{time}}).',
+    channelReminder: 'Pengingat',
+    channelAlarm: 'Alarm',
+    permissionDeniedTitle: 'Izin Notifikasi Belum Aktif',
+    permissionDeniedMessage:
+      'Alarm uji tersimpan di antrean, tetapi belum terdaftar di sistem. Aktifkan izin notifikasi untuk aplikasi ini di pengaturan perangkat, lalu coba lagi.',
     batteryTitle: 'Pastikan Pengingat Tidak Terlambat',
     batteryDesc:
       'Sistem optimasi baterai Android agresif mematikan proses di latar belakang. Ikuti pengaturan khusus untuk perangkatmu:',

@@ -10,7 +10,7 @@ import { Bell, Timer, BatteryCharging } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
-import { createTestAlarm, getActiveAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
+import { createAndRegisterTestAlarm, getActiveAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { styles } from './notificationSettings.styles.ts';
 
 interface NotificationSettingsModalProps {
@@ -33,9 +33,17 @@ export function NotificationSettingsModal({ visible, onClose }: NotificationSett
   });
   const [testStatus, setTestStatus] = useState<string | null>(null);
 
-  const handleTestAlarm = () => {
-    const draft = createTestAlarm(60_000, 'ALARM');
+  const handleTestAlarm = async () => {
+    const { draft, registered } = await createAndRegisterTestAlarm(60_000, 'ALARM');
     setActiveQueueCount(getActiveAlarmQueue().length);
+    if (!registered) {
+      showAlert({
+        title: t('notif.permissionDeniedTitle'),
+        message: t('notif.permissionDeniedMessage'),
+        variant: 'warning',
+      });
+      return;
+    }
     setTestStatus(t('notif.testStarted'));
     showAlert({
       title: t('notif.testDoneTitle'),
