@@ -37,7 +37,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
         styles.box,
         {
           backgroundColor: checked ? THEME.colors.mint : THEME.colors.surfacePure,
-          borderColor: THEME.colors.ink,
+          borderColor: THEME.colors.line,
           transform: isPressed
             ? [{ translateX: 1 }, { translateY: 1 }]
             : [{ translateX: 0 }, { translateY: 0 }],

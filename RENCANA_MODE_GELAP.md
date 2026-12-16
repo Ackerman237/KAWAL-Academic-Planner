@@ -4,6 +4,8 @@
 - **Tahap 0 selesai:** semua hex/rgba tersebar dipindah ke `src/theme/tokens.ts` (sisa hanya `#10B981` titik status hijau dan scrim hitam).
 - **Tahap 1 selesai:** `LIGHT_COLORS`/`DARK_COLORS`, palet aktif dipilih saat app dibuka (`src/theme/scheme.ts`), StatusBar mengikuti, halaman Tampilan memberi tahu perlu buka ulang.
 - Keputusan: restart dulu; layar tanpa desain gelap diturunkan dari token; aksen gelap diredupkan (tanpa putih/pastel terang), teks krem kontras >= 4.5:1 (diuji di `tests/darkPalette.test.ts`).
+- **Revisi palet gelap "Tinta Malam":** emas/kuning dan merah-ungu dibuang (keruh di latar gelap). Latar biru-hitam, aksen utama teal, biru, hijau, merah bata; teks krem. Token baru `line` (border) dan `shadow` (bayangan) dipisah dari `ink`; di mode gelap keduanya diredupkan agar daftar tidak terlalu tegas, tetap 2px solid + bayangan keras tanpa blur.
+- **Ganti tema menutup app otomatis:** modul native `AppControl` (`android/.../AppControlModule.kt`) mematikan proses, pengguna membuka lagi. Perlu build ulang APK; di build lama jatuh ke `BackHandler.exitApp()` (runtime JS mungkin tidak ikut mati).
 - **Belum diverifikasi visual di HP.** Tahap 2 (ganti langsung tanpa restart) belum dikerjakan.
 
 ## Kondisi sekarang

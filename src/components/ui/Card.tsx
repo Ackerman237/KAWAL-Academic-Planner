@@ -26,7 +26,7 @@ export interface PressableCardProps extends CardProps {
 export const Card: React.FC<CardProps> = ({
   children,
   style,
-  shadowColor = THEME.colors.ink,
+  shadowColor = THEME.colors.shadow,
   shadowOffset = THEME.shadows.card,
   backgroundColor = THEME.colors.surface,
 }) => {
@@ -50,7 +50,7 @@ export const Card: React.FC<CardProps> = ({
           styles.cardContent,
           {
             backgroundColor,
-            borderColor: THEME.colors.ink,
+            borderColor: THEME.colors.line,
             borderRadius: THEME.shapes.radius.card,
           },
           style,
@@ -73,7 +73,7 @@ export const PressableCard: React.FC<PressableCardProps> = ({
   disabled = false,
   accessibilityRole,
   accessibilityLabel,
-  shadowColor = THEME.colors.ink,
+  shadowColor = THEME.colors.shadow,
   shadowOffset = THEME.shadows.card,
   backgroundColor = THEME.colors.surface,
 }) => {
@@ -105,7 +105,7 @@ export const PressableCard: React.FC<PressableCardProps> = ({
           styles.cardContent,
           {
             backgroundColor,
-            borderColor: THEME.colors.ink,
+            borderColor: THEME.colors.line,
             borderRadius: THEME.shapes.radius.card,
             transform: isPressed
               ? [{ translateX: shadowOffset.width }, { translateY: shadowOffset.height }]

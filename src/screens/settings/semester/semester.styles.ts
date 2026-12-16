@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surfaceAlt,
   },
   periodText: {
@@ -37,7 +37,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.mint,
   },
   activeBadgeText: {
@@ -76,7 +76,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surfaceAlt,
   },
   periodDateLabel: {
@@ -101,7 +101,7 @@ export const styles = StyleSheet.create({
     height: 22,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surfacePure,
     alignItems: 'center',
     justifyContent: 'center',

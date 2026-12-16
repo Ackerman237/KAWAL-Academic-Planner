@@ -101,11 +101,11 @@ const styles = StyleSheet.create({
   },
   toastPill: {
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.pill,
     paddingVertical: 7,
     paddingHorizontal: 16,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,

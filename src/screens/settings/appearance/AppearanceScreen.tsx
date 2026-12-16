@@ -5,6 +5,7 @@ import { schemeFor } from '../../../theme/scheme.ts';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { OptionCard } from '../../../components/ui/OptionCard.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
+import { exitApp } from '../../../services/appControl.ts';
 import { getThemePreference, setThemePreference } from '../../../data/repositories/themeRepo.ts';
 import { THEME_PREFERENCE_OPTIONS } from '../../../domain/settingsLabels.ts';
 import type { ThemePreference } from '../../../domain/theme.ts';
@@ -27,11 +28,12 @@ export default function AppearanceScreen() {
     // Warna dibaca saat app dibuka, jadi beri tahu bila skema berubah.
     if ((schemeFor(next) === 'dark') !== THEME.isDark) {
       showAlert({
-        title: 'Tema Diterapkan Saat Dibuka Ulang',
+        title: 'Aplikasi Akan Ditutup',
         message:
-          'Tutup aplikasi sepenuhnya (geser dari daftar aplikasi terbuka), lalu buka lagi agar tema baru berlaku.',
+          'Agar tema baru berlaku, aplikasi ditutup otomatis. Buka lagi dari daftar aplikasi setelah ini.',
         variant: 'info',
-        confirmLabel: 'Mengerti',
+        confirmLabel: 'Tutup Sekarang',
+        onClose: exitApp,
       });
     }
   };

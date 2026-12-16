@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
   sheet: {
     backgroundColor: THEME.colors.paper,
     borderTopWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     paddingTop: 12,
@@ -56,7 +56,7 @@ export const styles = StyleSheet.create({
     left: 2,
     width: 32,
     height: 32,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.shadow,
     borderRadius: THEME.shapes.radius.micro,
   },
   closeButton: {
@@ -65,7 +65,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfacePure,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -87,7 +87,7 @@ export const styles = StyleSheet.create({
   input: {
     backgroundColor: THEME.colors.surface,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.input,
     paddingVertical: 9,
     paddingHorizontal: THEME.spacing.md,
@@ -106,7 +106,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: THEME.shapes.radius.input,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surfacePure,
   },
   sksChipActive: {
@@ -131,7 +131,7 @@ export const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   colorCircleSelected: {
     borderWidth: 3,
@@ -155,7 +155,7 @@ export const styles = StyleSheet.create({
   },
   scheduleBox: {
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.input,
     backgroundColor: THEME.colors.surface,
     padding: 10,
@@ -172,7 +172,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surfacePure,
   },
   dayChipActive: {
@@ -198,7 +198,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surfacePure,
   },
   timeFieldStatic: {
@@ -236,7 +236,7 @@ export const styles = StyleSheet.create({
     left: THEME.shadows.card.width,
     right: -THEME.shadows.card.width,
     bottom: -THEME.shadows.card.height,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.shadow,
     borderRadius: THEME.shapes.radius.card,
   },
   saveButton: {
@@ -245,7 +245,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.primary,
     borderRadius: THEME.shapes.radius.card,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },

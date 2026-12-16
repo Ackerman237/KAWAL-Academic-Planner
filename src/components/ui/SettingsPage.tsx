@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     left: 3,
     width: 44,
     height: 44,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.shadow,
     borderRadius: THEME.shapes.radius.card,
   },
   backButton: {
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfacePure,
     borderRadius: THEME.shapes.radius.card,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },

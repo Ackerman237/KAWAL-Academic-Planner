@@ -1,4 +1,4 @@
-﻿import { StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
@@ -15,7 +15,7 @@ export const styles = StyleSheet.create({
     borderTopWidth: THEME.shapes.border.width,
     borderLeftWidth: THEME.shapes.border.width,
     borderRightWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     paddingHorizontal: THEME.spacing.lg,
     paddingTop: THEME.spacing.lg,
     paddingBottom: THEME.spacing.xxl,
@@ -52,18 +52,18 @@ export const styles = StyleSheet.create({
   closeBtn: {
     padding: 6,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 6,
     backgroundColor: THEME.colors.surface,
   },
   sectionCard: {
     backgroundColor: THEME.colors.surface,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 8,
     padding: 14,
     marginBottom: 14,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -91,11 +91,11 @@ export const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: THEME.colors.primary,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 6,
     paddingVertical: 10,
     paddingHorizontal: 16,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -119,7 +119,7 @@ export const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: THEME.colors.surfaceCreamNote,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 6,
     padding: 10,
   },
@@ -152,7 +152,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: THEME.colors.lineSand,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 6,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -167,7 +167,7 @@ export const styles = StyleSheet.create({
   queueBadge: {
     backgroundColor: THEME.colors.primary,
     borderWidth: 1,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 2,

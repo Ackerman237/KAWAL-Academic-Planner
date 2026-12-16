@@ -14,6 +14,10 @@ export interface ColorPalette {
   surfacePure: string;
   /** Teks utama, icon, border, dan bayangan keras. Di mode gelap berwarna krem. */
   ink: string;
+  /** Warna border (garis tegas). Terang: hitam ink. Gelap: tulang redup agar tidak menyilaukan. */
+  line: string;
+  /** Warna bayangan keras (offset tanpa blur). */
+  shadow: string;
 
   primary: string;
   coral: string;
@@ -65,6 +69,8 @@ export const LIGHT_COLORS: ColorPalette = {
   surface: '#FFFDF7', // Latar belakang kartu
   surfacePure: '#FFFFFF', // Latar belakang elemen murni putih
   ink: '#171717',
+  line: '#171717',
+  shadow: '#171717',
 
   // Status & Aksen Fungsional
   primary: '#FFD84D', // Electric Yellow: Nav aktif, tombol utama, FAB
@@ -114,59 +120,62 @@ export const LIGHT_COLORS: ColorPalette = {
 };
 
 /**
- * Palet gelap (Master Plan §10.3, design-refs/code/beranda-dark-mode.html).
- * Dasar (latar, kartu, teks krem) mengikuti desain Beranda gelap. Aksen sengaja
- * diredupkan dan dibuat cukup gelap agar teks krem tetap terbaca (kontras >= 4.5:1)
- * dan tidak menyilaukan mata; tanpa warna putih atau pastel terang.
+ * Palet gelap "Tinta Malam": identitas sendiri, bukan sekadar kebalikan palet terang.
+ * Latar biru-hitam, teks tulang/krem, aksen utama teal. Warna emas/kuning dan merah-ungu
+ * sengaja tidak dipakai karena terlihat keruh di latar gelap. Semua aksen cukup gelap
+ * dan bersih (biru, teal, hijau, merah bata) sehingga teks krem tetap terbaca, tanpa putih
+ * atau pastel menyilaukan. Tetap neo-brutalist: border 2px solid, bayangan keras tanpa blur,
+ * hanya warna border/bayangan yang diredupkan agar daftar tidak terlalu tegas.
  */
 export const DARK_COLORS: ColorPalette = {
-  paper: '#121316',
-  surface: '#1C1D22',
-  surfacePure: '#22242A',
-  ink: '#F2EDE0',
+  paper: '#0E1014',
+  surface: '#151821',
+  surfacePure: '#1B1F2A',
+  ink: '#ECE7D9',
+  line: '#8A8676',
+  shadow: '#4F4C42',
 
-  primary: '#7D6408',
-  coral: '#A3392B',
-  mint: '#2F6B54',
-  periwinkle: '#3F4F94',
+  primary: '#0B6E78',
+  coral: '#B33232',
+  mint: '#146A43',
+  periwinkle: '#3556B8',
 
   course: {
-    periwinkle: '#3F4F94',
-    lilac: '#5B4A8A',
-    pink: '#8A3F62',
-    sky: '#2C6478',
-    peach: '#8A5A34',
-    stone: '#4A463C',
+    periwinkle: '#3556B8',
+    lilac: '#524FC2',
+    pink: '#A63D40',
+    sky: '#25619F',
+    peach: '#9A4F14',
+    stone: '#4B5563',
   },
 
-  muted: '#A8A296',
-  mutedStrong: '#BDB7A9',
-  mutedFaint: '#8C877D',
-  inkSoft: '#D3CDBD',
-  stoneDeep: '#BDB7A9',
-  stoneMid: '#9B958A',
+  muted: '#A3A094',
+  mutedStrong: '#BAB6A9',
+  mutedFaint: '#85827A',
+  inkSoft: '#CFCBBE',
+  stoneDeep: '#BAB6A9',
+  stoneMid: '#98958A',
 
-  surfaceVariant: '#2A2C32',
-  surfaceAlt: '#26282F',
-  surfaceSunken: '#17181C',
-  surfaceWarm: '#1F1F22',
-  surfaceCreamNote: '#202126',
-  lineSand: '#34363D',
-  lineSandDeep: '#4A4D55',
+  surfaceVariant: '#242936',
+  surfaceAlt: '#1F2430',
+  surfaceSunken: '#0B0D11',
+  surfaceWarm: '#12151C',
+  surfaceCreamNote: '#181C25',
+  lineSand: '#2A303D',
+  lineSandDeep: '#3A4152',
 
-  tintCoralSoft: '#3A1F1B',
-  tintCoralPale: '#331C19',
-  tintCoralWash: '#2A1A18',
-  tintCoralShadow: '#3F211D',
-  tintPeriwinkle: '#1F2540',
-  tintYellow: '#2B2610',
-  coralInk: '#FF9A8C',
+  tintCoralSoft: '#341719',
+  tintCoralPale: '#2E1517',
+  tintCoralWash: '#251214',
+  tintCoralShadow: '#391A1C',
+  tintPeriwinkle: '#16203A',
+  tintYellow: '#102A2E',
+  coralInk: '#FF8A80',
 
-  divider: '#3A3D45',
-  trackSoft: '#2E3036',
-  trackSoftDeep: '#383A41',
+  divider: '#2F3646',
+  trackSoft: '#222836',
+  trackSoftDeep: '#2C3342',
 };
-
 export const COLOR_SCHEME = resolveLaunchScheme();
 export const IS_DARK = COLOR_SCHEME === 'dark';
 
@@ -179,7 +188,7 @@ export const COLORS = {
     background: DARK_COLORS.paper,
     surface: DARK_COLORS.surface,
     ink: DARK_COLORS.ink,
-    border: DARK_COLORS.ink,
+    border: DARK_COLORS.line,
   },
 } as const;
 
@@ -230,7 +239,7 @@ export const SHAPES = {
   },
   border: {
     width: 2,
-    color: COLORS.ink,
+    color: COLORS.line,
   },
 } as const;
 
@@ -239,30 +248,30 @@ export const SHADOWS = {
   card: {
     width: 3,
     height: 3,
-    color: COLORS.ink,
-    boxShadow: `3px 3px 0px ${COLORS.ink}`,
+    color: COLORS.shadow,
+    boxShadow: `3px 3px 0px ${COLORS.shadow}`,
   },
   button: {
     width: 4,
     height: 4,
-    color: COLORS.ink,
-    boxShadow: `4px 4px 0px ${COLORS.ink}`,
+    color: COLORS.shadow,
+    boxShadow: `4px 4px 0px ${COLORS.shadow}`,
   },
   sm: {
     width: 2,
     height: 2,
-    color: COLORS.ink,
-    boxShadow: `2px 2px 0px ${COLORS.ink}`,
+    color: COLORS.shadow,
+    boxShadow: `2px 2px 0px ${COLORS.shadow}`,
   },
   badge: {
     width: 1,
     height: 1,
-    color: COLORS.ink,
-    boxShadow: `1px 1px 0px ${COLORS.ink}`,
+    color: COLORS.shadow,
+    boxShadow: `1px 1px 0px ${COLORS.shadow}`,
   },
   /** Bayangan sheet yang menempel di bawah layar (offset ke atas). */
   sheetTop: {
-    boxShadow: `0px -3px 0px ${COLORS.ink}`,
+    boxShadow: `0px -3px 0px ${COLORS.line}`,
   },
 } as const;
 

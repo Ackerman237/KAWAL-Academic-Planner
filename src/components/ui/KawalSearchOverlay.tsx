@@ -232,11 +232,11 @@ const styles = StyleSheet.create({
   searchResultsCard: {
     backgroundColor: THEME.colors.surface,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.card,
     padding: 8,
     marginTop: 8,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
     shadowRadius: 0,

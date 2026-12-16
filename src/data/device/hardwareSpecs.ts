@@ -13,11 +13,21 @@ export function getHardwareSpecs(): DeviceHardwareSpecs {
 
   let totalMemoryMb: number | undefined;
   try {
+    // Cek modul native dulu agar Metro dev-mode tidak memicu RedBox di guardedLoadModule
+    // saat build APK belum memuat ExpoDevice.
     // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const Device = require('expo-device');
-    const bytes = Device?.totalMemory;
-    if (typeof bytes === 'number' && bytes > 0) {
-      totalMemoryMb = Math.round(bytes / (1024 * 1024));
+    const { requireOptionalNativeModule } = require('expo-modules-core');
+    const nativeDevice =
+      typeof requireOptionalNativeModule === 'function'
+        ? requireOptionalNativeModule('ExpoDevice')
+        : null;
+    if (nativeDevice) {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const Device = require('expo-device');
+      const bytes = Device?.totalMemory;
+      if (typeof bytes === 'number' && bytes > 0) {
+        totalMemoryMb = Math.round(bytes / (1024 * 1024));
+      }
     }
   } catch {
     totalMemoryMb = undefined;

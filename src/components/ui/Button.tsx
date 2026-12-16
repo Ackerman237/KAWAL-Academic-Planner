@@ -56,7 +56,7 @@ export const Button: React.FC<ButtonProps> = ({
         style={[
           styles.shadowLayer,
           {
-            backgroundColor: THEME.colors.ink,
+            backgroundColor: THEME.colors.shadow,
             top: shadowOffset.height,
             left: shadowOffset.width,
             borderRadius: THEME.shapes.radius.input,
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   },
   buttonSurface: {
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     justifyContent: 'center',
     alignItems: 'center',
   },

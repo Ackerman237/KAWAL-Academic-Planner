@@ -613,7 +613,7 @@ export default function TasksScreen() {
                       gap: 6,
                       backgroundColor: THEME.colors.primary,
                       borderWidth: THEME.shapes.border.width,
-                      borderColor: THEME.colors.ink,
+                      borderColor: THEME.colors.line,
                       borderRadius: THEME.shapes.radius.input,
                       paddingVertical: 8,
                       paddingHorizontal: 14,
