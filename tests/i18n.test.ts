@@ -69,6 +69,7 @@ function flattenKeys(obj: unknown, prefix = ''): string[] {
 test('i18n: id and en have identical keys and interpolation placeholders', () => {
   const idKeys = flattenKeys(resources.id.translation).sort();
   const enKeys = flattenKeys(resources.en.translation).sort();
+  // id memakai satu bentuk jamak, jadi kunci _one/_other harus ada di kedua bahasa.
   assert.deepEqual(enKeys, idKeys);
 
   const get = (o: unknown, path: string) =>
@@ -103,4 +104,22 @@ test('dates and countdown follow the active language', async () => {
   await i18n.changeLanguage('id');
   assert.equal(formatDateIndoShort('2026-11-20'), 'Jumat, 20 Nov');
   assert.equal(calculateCountdown(0, 3 * 3_600_000).text, 'Terlambat 3 jam 0 mnt');
+});
+
+test('initI18n refreshes bundles on an initialized instance (Fast Refresh safety)', async () => {
+  const i18n = (await import('../src/i18n/index.ts')).default;
+  const { initI18n } = await import('../src/i18n/index.ts');
+  i18n.removeResourceBundle('id', 'translation');
+  assert.equal(i18n.t('tabs.home'), 'tabs.home');
+  initI18n();
+  assert.equal(i18n.t('tabs.home'), 'Beranda');
+});
+
+test('plural forms: singular and plural in English', async () => {
+  const i18n = (await import('../src/i18n/index.ts')).default;
+  await i18n.changeLanguage('en');
+  assert.equal(i18n.t('home.overdueText', { count: 1 }), '1 overdue task');
+  assert.equal(i18n.t('home.overdueText', { count: 3 }), '3 overdue tasks');
+  await i18n.changeLanguage('id');
+  assert.equal(i18n.t('home.overdueText', { count: 1 }), '1 tugas terlambat');
 });

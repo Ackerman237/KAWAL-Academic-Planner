@@ -10,11 +10,25 @@ export const resources = {
   en: { translation: en },
 } as const;
 
+/** Salinan kamus agar i18next tidak memegang (dan mengubah) objek sumber. */
+function cloneBundle<T>(bundle: T): T {
+  return JSON.parse(JSON.stringify(bundle)) as T;
+}
+
 export function initI18n(initialLang: SupportedLanguage = getLanguagePreference()): void {
-  if (!i18n.isInitialized) {
+  if (i18n.isInitialized) {
+    // Fast Refresh / reload modul: kamus baru harus masuk ke instance yang sudah berjalan,
+    // kalau tidak kunci baru tampil mentah (mis. "tabs.home").
+    (Object.keys(resources) as Array<keyof typeof resources>).forEach((lng) => {
+      i18n.store.data[lng] = { translation: cloneBundle(resources[lng].translation) };
+    });
+  } else {
     i18n.use(initReactI18next).init({
       compatibilityJSON: 'v4',
-      resources,
+      resources: {
+        id: { translation: cloneBundle(resources.id.translation) },
+        en: { translation: cloneBundle(resources.en.translation) },
+      },
       lng: initialLang,
       fallbackLng: DEFAULT_LANGUAGE,
       interpolation: {

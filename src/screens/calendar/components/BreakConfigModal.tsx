@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -13,6 +14,7 @@ import { X, Check, Utensils, Clock } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
 import { modalAnimation } from '../../../features/device/motion.ts';
 import { formatMinutesToTime } from '../../../domain/time.ts';
+import { BREAK_PRESETS, isBreakPreset } from '../../../domain/breakLabels.ts';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import {
   getBreakSettings,
@@ -26,12 +28,6 @@ export interface BreakConfigModalProps {
   onUpdated: () => void;
 }
 
-const PRESET_LABELS = [
-  'Jeda Istirahat Siang',
-  'Istirahat & Ishoma',
-  'Istirahat Makan Siang',
-];
-
 type TimePickerField = 'startMin' | 'endMin' | 'fridayStartMin' | 'fridayEndMin';
 
 export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
@@ -39,9 +35,10 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
   onClose,
   onUpdated,
 }) => {
+  const { t } = useTranslation();
   const [settings, setSettingsState] = useState<BreakSettings>(() => getBreakSettings());
   const [customLabel, setCustomLabel] = useState(
-    PRESET_LABELS.includes(settings.label) ? '' : settings.label
+    isBreakPreset(settings.label) ? '' : settings.label
   );
   const [activeTimeField, setActiveTimeField] = useState<TimePickerField | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -50,7 +47,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
     if (!visible) return;
     const latest = getBreakSettings();
     setSettingsState(latest);
-    setCustomLabel(PRESET_LABELS.includes(latest.label) ? '' : latest.label);
+    setCustomLabel(isBreakPreset(latest.label) ? '' : latest.label);
     setErrorMsg(null);
     setActiveTimeField(null);
   }, [visible]);
@@ -80,7 +77,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
 
   const handleSave = () => {
     if (settings.enabled && settings.endMin <= settings.startMin) {
-      setErrorMsg('Jam selesai istirahat reguler harus lebih lambat dari jam mulai.');
+      setErrorMsg(t('breakCfg.errRegular'));
       return;
     }
     if (
@@ -88,7 +85,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
       settings.fridaySpecialEnabled &&
       settings.fridayEndMin <= settings.fridayStartMin
     ) {
-      setErrorMsg('Jam selesai istirahat Jumat harus lebih lambat dari jam mulai.');
+      setErrorMsg(t('breakCfg.errFriday'));
       return;
     }
 
@@ -117,14 +114,14 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
               <View style={styles.header}>
                 <View style={styles.headerTitleRow}>
                   <Utensils size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.headerTitle}>Pengaturan Jeda Istirahat</Text>
+                  <Text style={styles.headerTitle}>{t('breakCfg.title')}</Text>
                 </View>
                 <Pressable
                   style={styles.closeBtn}
                   onPress={onClose}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel="Tutup dialog"
+                  accessibilityLabel={t('session.closeA11y')}
                 >
                   <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
                 </Pressable>
@@ -136,7 +133,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                 style={styles.bodyScroll}
               >
                 <Text style={styles.description}>
-                  Atur status aktif, jam istirahat reguler, jadwal khusus Jumat, dan label penanda di timeline agenda.
+                  {t('breakCfg.desc')}
                 </Text>
 
                 {/* Toggle Aktif */}
@@ -150,26 +147,29 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                     {settings.enabled && <Check size={12} color={THEME.colors.ink} strokeWidth={3} />}
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.toggleLabel}>Tampilkan penanda istirahat di timeline</Text>
+                    <Text style={styles.toggleLabel}>{t('breakCfg.toggleLabel')}</Text>
                     <Text style={styles.toggleSublabel}>
                       {settings.enabled
-                        ? `Aktif (${formatMinutesToTime(settings.startMin)} - ${formatMinutesToTime(settings.endMin)})`
-                        : 'Nonaktif — aktifkan lagi kapan saja dari menu ini'}
+                        ? t('breakCfg.activeSub', {
+                            start: formatMinutesToTime(settings.startMin),
+                            end: formatMinutesToTime(settings.endMin),
+                          })
+                        : t('breakCfg.inactiveSub')}
                     </Text>
                   </View>
                 </Pressable>
 
                 {/* Jam Istirahat Reguler */}
-                <Text style={styles.sectionHeader}>JAM ISTIRAHAT REGULER</Text>
+                <Text style={styles.sectionHeader}>{t('breakCfg.regularHeader')}</Text>
                 <View style={[styles.timePairRow, !settings.enabled && styles.sectionDisabled]}>
                   <Pressable
                     style={styles.timePickerBtn}
                     disabled={!settings.enabled}
                     onPress={() => setActiveTimeField('startMin')}
                     accessibilityRole="button"
-                    accessibilityLabel="Ubah jam mulai istirahat reguler"
+                    accessibilityLabel={t('breakCfg.startA11y')}
                   >
-                    <Text style={styles.timePickerCaption}>Mulai</Text>
+                    <Text style={styles.timePickerCaption}>{t('breakCfg.start')}</Text>
                     <View style={styles.timeValueRow}>
                       <Clock size={13} color={THEME.colors.ink} strokeWidth={2.5} />
                       <Text style={styles.timePickerValue}>
@@ -183,9 +183,9 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                     disabled={!settings.enabled}
                     onPress={() => setActiveTimeField('endMin')}
                     accessibilityRole="button"
-                    accessibilityLabel="Ubah jam selesai istirahat reguler"
+                    accessibilityLabel={t('breakCfg.endA11y')}
                   >
-                    <Text style={styles.timePickerCaption}>Selesai</Text>
+                    <Text style={styles.timePickerCaption}>{t('breakCfg.end')}</Text>
                     <View style={styles.timeValueRow}>
                       <Clock size={13} color={THEME.colors.ink} strokeWidth={2.5} />
                       <Text style={styles.timePickerValue}>
@@ -196,7 +196,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                 </View>
 
                 {/* Jadwal Khusus Hari Jumat */}
-                <Text style={styles.sectionHeader}>KHUSUS HARI JUMAT</Text>
+                <Text style={styles.sectionHeader}>{t('breakCfg.fridayHeader')}</Text>
                 <View style={!settings.enabled && styles.sectionDisabled}>
                   <Pressable
                     style={styles.toggleRowCompact}
@@ -216,8 +216,8 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                       )}
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.toggleLabel}>Bedakan jam istirahat hari Jumat</Text>
-                      <Text style={styles.toggleSublabel}>Menyesuaikan waktu salat Jumat</Text>
+                      <Text style={styles.toggleLabel}>{t('breakCfg.fridayToggle')}</Text>
+                      <Text style={styles.toggleSublabel}>{t('breakCfg.fridaySub')}</Text>
                     </View>
                   </Pressable>
 
@@ -228,9 +228,9 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                         disabled={!settings.enabled}
                         onPress={() => setActiveTimeField('fridayStartMin')}
                         accessibilityRole="button"
-                        accessibilityLabel="Ubah jam mulai istirahat Jumat"
+                        accessibilityLabel={t('breakCfg.fridayStartA11y')}
                       >
-                        <Text style={styles.timePickerCaption}>Mulai Jumat</Text>
+                        <Text style={styles.timePickerCaption}>{t('breakCfg.fridayStart')}</Text>
                         <View style={styles.timeValueRow}>
                           <Clock size={13} color={THEME.colors.ink} strokeWidth={2.5} />
                           <Text style={styles.timePickerValue}>
@@ -244,9 +244,9 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                         disabled={!settings.enabled}
                         onPress={() => setActiveTimeField('fridayEndMin')}
                         accessibilityRole="button"
-                        accessibilityLabel="Ubah jam selesai istirahat Jumat"
+                        accessibilityLabel={t('breakCfg.fridayEndA11y')}
                       >
-                        <Text style={styles.timePickerCaption}>Selesai Jumat</Text>
+                        <Text style={styles.timePickerCaption}>{t('breakCfg.fridayEnd')}</Text>
                         <View style={styles.timeValueRow}>
                           <Clock size={13} color={THEME.colors.ink} strokeWidth={2.5} />
                           <Text style={styles.timePickerValue}>
@@ -259,9 +259,9 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                 </View>
 
                 {/* Pilihan Label Universal */}
-                <Text style={styles.sectionHeader}>PENAMAAN LABEL</Text>
+                <Text style={styles.sectionHeader}>{t('breakCfg.labelHeader')}</Text>
                 <View style={styles.labelChoices}>
-                  {PRESET_LABELS.map((lbl) => {
+                  {BREAK_PRESETS.map(({ stored: lbl, key }) => {
                     const isSelected = settings.label === lbl && !customLabel;
                     return (
                       <Pressable
@@ -270,7 +270,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                         onPress={() => handleSelectLabel(lbl)}
                       >
                         <Text style={[styles.labelChipText, isSelected && styles.labelChipTextSelected]}>
-                          {lbl}
+                          {t(key)}
                         </Text>
                       </Pressable>
                     );
@@ -280,7 +280,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                 {/* Custom Label Input */}
                 <TextInput
                   style={styles.customInput}
-                  placeholder="Atau ketik penamaan kustom..."
+                  placeholder={t('breakCfg.customPlaceholder')}
                   placeholderTextColor={THEME.colors.mutedFaint}
                   value={customLabel}
                   onChangeText={(text) => {
@@ -297,10 +297,10 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
               {/* Actions */}
               <View style={styles.actionsRow}>
                 <Pressable style={styles.cancelBtn} onPress={onClose}>
-                  <Text style={styles.cancelBtnText}>Batal</Text>
+                  <Text style={styles.cancelBtnText}>{t('actions.cancel')}</Text>
                 </Pressable>
                 <Pressable style={styles.saveBtn} onPress={handleSave}>
-                  <Text style={styles.saveBtnText}>Simpan Pengaturan</Text>
+                  <Text style={styles.saveBtnText}>{t('breakCfg.save')}</Text>
                 </Pressable>
               </View>
             </View>

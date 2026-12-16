@@ -26,7 +26,7 @@ export function calculateCountdown(targetEpochMs: number, nowTime: number): Coun
 
     const overdueStr =
       days > 0
-        ? i18n.t('countdown.overdueDays', { days, hours })
+        ? i18n.t('countdown.overdueDays', { count: days, hours })
         : hours > 0
           ? i18n.t('countdown.overdueHours', { hours, minutes })
           : i18n.t('countdown.overdueMin', { minutes });
@@ -71,7 +71,7 @@ export function calculateCountdown(targetEpochMs: number, nowTime: number): Coun
 
   const timeText =
     days > 0
-      ? i18n.t('countdown.daysLeft', { days, hours })
+      ? i18n.t('countdown.daysLeft', { count: days, hours })
       : hours > 0
         ? i18n.t('countdown.hoursLeft', { hours, minutes })
         : i18n.t('countdown.minLeft', { minutes });

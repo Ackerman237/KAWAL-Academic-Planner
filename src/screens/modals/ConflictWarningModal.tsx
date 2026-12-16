@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { View, Text, Pressable, Animated, StyleSheet, Modal } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, X, Clock, MapPin } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
@@ -32,6 +33,7 @@ export default function ConflictWarningModal({
   onDecision,
 }: ConflictWarningModalProps = {}) {
   const router = useRouter();
+  const { t } = useTranslation();
   const { capabilities } = useDeviceTier();
   const params = useLocalSearchParams<{
     courseName?: string;
@@ -124,7 +126,7 @@ export default function ConflictWarningModal({
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={handleDismiss}
-          accessibilityLabel="Tutup modal"
+          accessibilityLabel={t('conflictModal.closeModalA11y')}
         />
       </Animated.View>
       <Animated.View
@@ -142,14 +144,14 @@ export default function ConflictWarningModal({
         <View style={styles.sheetHeader}>
           <View style={styles.alertBadge}>
             <AlertTriangle size={14} color={THEME.colors.ink} strokeWidth={2.2} />
-            <Text style={styles.alertBadgeText}>BENTROK</Text>
+            <Text style={styles.alertBadgeText}>{t('conflictModal.badge')}</Text>
           </View>
           <View style={styles.closeButtonContainer}>
             <View style={styles.closeButtonShadow} />
             <Pressable
               style={styles.closeButton}
               onPress={handleDismiss}
-              accessibilityLabel="Tutup jendela peringatan"
+              accessibilityLabel={t('conflictModal.closeA11y')}
             >
               <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -158,7 +160,7 @@ export default function ConflictWarningModal({
 
         {/* Title */}
         <Text style={styles.sheetTitle}>
-          Jadwal ini bentrok dengan {courseName}
+          {t('conflictModal.title', { name: courseName })}
         </Text>
 
         {/* Conflict Card */}
@@ -173,7 +175,7 @@ export default function ConflictWarningModal({
                 </Text>
               </View>
               <View style={styles.statusBadge}>
-                <Text style={styles.statusBadgeText}>Sudah ada</Text>
+                <Text style={styles.statusBadgeText}>{t('conflictModal.existing')}</Text>
               </View>
             </View>
             <View style={styles.metaRow}>
@@ -192,7 +194,7 @@ export default function ConflictWarningModal({
           {/* Incoming Schedule */}
           <View style={styles.incomingSection}>
             <Text style={styles.incomingTitle} numberOfLines={1}>
-              <Text style={styles.incomingBold}>Akan ditambah: </Text>
+              <Text style={styles.incomingBold}>{t('conflictModal.incoming')}</Text>
               {incomingName}
             </Text>
             <View style={styles.incomingMetaRow}>
@@ -205,7 +207,7 @@ export default function ConflictWarningModal({
               </View>
               <View style={styles.overlapBadge}>
                 <Text style={styles.overlapBadgeText}>
-                  Tumpang tindih {overlapMinutes} menit
+                  {t('conflictModal.overlap', { count: Number(overlapMinutes) })}
                 </Text>
               </View>
             </View>
@@ -213,7 +215,7 @@ export default function ConflictWarningModal({
         </View>
 
         {/* Explanatory note */}
-        <Text style={styles.noteText}>Kamu tetap bisa menyimpannya.</Text>
+        <Text style={styles.noteText}>{t('conflictModal.note')}</Text>
 
         {/* Buttons */}
         <View style={styles.actionButtonGroup}>
@@ -222,9 +224,9 @@ export default function ConflictWarningModal({
             <Pressable
               style={styles.buttonSecondary}
               onPress={() => handleDecision(false)}
-              accessibilityLabel="Ubah jam"
+              accessibilityLabel={t('conflictModal.changeTime')}
             >
-              <Text style={styles.buttonSecondaryText}>Ubah jam</Text>
+              <Text style={styles.buttonSecondaryText}>{t('conflictModal.changeTime')}</Text>
             </Pressable>
           </View>
 
@@ -233,9 +235,9 @@ export default function ConflictWarningModal({
             <Pressable
               style={styles.buttonPrimary}
               onPress={() => handleDecision(true)}
-              accessibilityLabel="Simpan tetap"
+              accessibilityLabel={t('conflictModal.saveAnyway')}
             >
-              <Text style={styles.buttonPrimaryText}>Simpan tetap</Text>
+              <Text style={styles.buttonPrimaryText}>{t('conflictModal.saveAnyway')}</Text>
             </Pressable>
           </View>
         </View>
