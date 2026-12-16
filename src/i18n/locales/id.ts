@@ -77,6 +77,9 @@ export const id = {
     },
   },
   notif: {
+    modalTitle: 'Pengingat & Alarm',
+    testStarted: 'Alarm uji dijadwalkan dalam 1 menit!',
+    testA11y: 'Jadwalkan tes alarm 1 menit',
     queueTitle: 'Antrean Pengingat Sistem',
     queueDesc:
       'Semua pengingat disinkronkan secara otomatis ke jendela bergulir (rolling window 14 hari) sesuai jadwal kuliah dan tugas terdekat.',

@@ -84,6 +84,9 @@ export const en: Widen<typeof id> = {
     },
   },
   notif: {
+    modalTitle: 'Reminders & Alarms',
+    testStarted: 'Test alarm scheduled in 1 minute!',
+    testA11y: 'Schedule 1-minute test alarm',
     queueTitle: 'System Reminder Queue',
     queueDesc:
       'All reminders sync automatically to a rolling window (14 days) based on your nearest classes and tasks.',
