@@ -1,0 +1,31 @@
+import React, { useState } from 'react';
+import { Text } from 'react-native';
+import { THEME } from '../../../theme/tokens.ts';
+import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
+import { OptionCard } from '../../../components/ui/OptionCard.tsx';
+import { getLanguagePreference } from '../../../data/repositories/languageRepo.ts';
+import { changeAppLanguage } from '../../../i18n/index.ts';
+import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '../../../domain/language.ts';
+import { styles } from './language.styles.ts';
+
+export default function LanguageScreen() {
+  const [lang, setLang] = useState<SupportedLanguage>(() => getLanguagePreference());
+
+  return (
+    <SettingsPage title="Bahasa" subtitle="Pilih bahasa aplikasi">
+      {SUPPORTED_LANGUAGES.map((opt) => (
+        <OptionCard
+          key={opt.code}
+          title={opt.nativeName}
+          subtitle={opt.name}
+          icon={<Text style={styles.codeText}>{opt.code.toUpperCase()}</Text>}
+          selected={lang === opt.code}
+          onPress={() => {
+            changeAppLanguage(opt.code);
+            setLang(opt.code);
+          }}
+        />
+      ))}
+    </SettingsPage>
+  );
+}
