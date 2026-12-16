@@ -290,6 +290,7 @@ export const id = {
     localPlain: ', tanpa enkripsi',
     localSaveFailed: 'Gagal Membuat Berkas',
     shareUnavailable: 'Perangkat ini tidak mendukung berbagi berkas.',
+    connectFailedTitle: 'Gagal Menghubungkan',
     restoreFileTitle: 'Pulihkan dari Berkas?',
     restoreFileMsg: 'Apakah kamu yakin ingin memulihkan data dari berkas cadangan? Data lokal saat ini akan ditimpa.',
     pickFailed: 'Berkas tidak dapat dibaca.',
@@ -989,6 +990,12 @@ export const id = {
 
   driveMsg: {
     connectFailed: 'Gagal menghubungkan Google Drive.',
+    sessionExpired: 'Sesi Google habis. Hubungkan ulang akun Google Drive.',
+    accessDenied: 'Akses Google Drive ditolak. Periksa izin akun dan pengaturan proyek Google Cloud.',
+    serverError: 'Google Drive menjawab dengan galat {{status}}. Coba lagi nanti.',
+    timeout: 'Koneksi ke Google Drive terlalu lama. Coba lagi.',
+    network: 'Tidak ada koneksi internet.',
+    notConfigured: 'Login Google belum dikonfigurasi di build ini.',
     notConnected: 'Akun Google Drive belum terhubung.',
     restoreDbFailed: 'Gagal memulihkan ke database SQLite: {{reason}}',
     systemError: 'Kesalahan sistem',

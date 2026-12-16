@@ -295,6 +295,7 @@ export const en: Widen<typeof id> = {
     localPlain: ', not encrypted',
     localSaveFailed: 'Could Not Create File',
     shareUnavailable: 'This device does not support sharing files.',
+    connectFailedTitle: 'Could Not Connect',
     restoreFileTitle: 'Restore from File?',
     restoreFileMsg: 'Are you sure you want to restore from this backup file? Your current local data will be overwritten.',
     pickFailed: 'The file could not be read.',
@@ -992,7 +993,13 @@ export const en: Widen<typeof id> = {
   },
 
   driveMsg: {
-    connectFailed: 'Failed to connect Google Drive.',
+    sessionExpired: 'Google session expired. Reconnect your Google Drive account.',
+    accessDenied: 'Google Drive access denied. Check the account permissions and the Google Cloud project settings.',
+    serverError: 'Google Drive returned error {{status}}. Try again later.',
+    timeout: 'The connection to Google Drive took too long. Try again.',
+    network: 'No internet connection.',
+    notConfigured: 'Google sign-in is not configured in this build.',
+    connectFailed:'Failed to connect Google Drive.',
     notConnected: 'Google Drive account is not connected.',
     restoreDbFailed: 'Failed to restore to the SQLite database: {{reason}}',
     systemError: 'System error',

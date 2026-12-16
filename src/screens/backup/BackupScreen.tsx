@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -28,14 +28,13 @@ import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import {
-  exportBackupToJson,
   exportBackupToKbk,
-  restoreBackupFromJson,
   restoreBackupFromKbk,
   getLastBackupMetadata,
 } from '../../data/repositories/backupRepo.ts';
 import {
   getDriveAccountInfo,
+  restoreDriveSession,
   connectGoogleDrive,
   disconnectGoogleDrive,
   uploadBackupToDrive,
@@ -54,7 +53,7 @@ type BackupStatus = 'idle' | 'syncing' | 'success';
 
 /** Aksi yang sedang menunggu password dari sheet. */
 type PendingPasswordAction =
-  | { kind: 'save' }
+  | { kind: 'save'; target: 'file' | 'drive' }
   | { kind: 'restore'; bytes: Uint8Array };
 
 export default function BackupScreen() {
@@ -77,6 +76,17 @@ export default function BackupScreen() {
   if (pending) lastModeRef.current = pending.kind === 'restore' ? 'unlock' : 'create';
   const passwordMode = lastModeRef.current;
 
+  // Pulihkan sesi Google tanpa dialog agar status "Terhubung" sesuai kenyataan.
+  useEffect(() => {
+    let alive = true;
+    void restoreDriveSession().then((acc) => {
+      if (alive) setDriveAccount(acc);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   const handleToggleAccount = () => {
     if (driveAccount.isConnected) {
       showAlert({
@@ -98,13 +108,23 @@ export default function BackupScreen() {
         cancelLabel: t('actions.cancel'),
         confirmLabel: t('backup.connectAccount'),
         onConfirm: async () => {
-          const res = await connectGoogleDrive();
-          setDriveAccount(res);
-          showAlert({
-            title: t('backup.connectedTitle'),
-            message: t('backup.connectedMsg', { email: res.email }),
-            variant: 'success',
-          });
+          try {
+            const res = await connectGoogleDrive();
+            setDriveAccount(res);
+            if (res.isConnected) {
+              showAlert({
+                title: t('backup.connectedTitle'),
+                message: t('backup.connectedMsg', { email: res.email }),
+                variant: 'success',
+              });
+            }
+          } catch (err: any) {
+            showAlert({
+              title: t('backup.connectFailedTitle'),
+              message: err?.message || t('driveMsg.connectFailed'),
+              variant: 'danger',
+            });
+          }
         },
       });
     }
@@ -124,10 +144,21 @@ export default function BackupScreen() {
       return;
     }
 
+    if (encryptionEnabled) {
+      setPasswordError(undefined);
+      setPending({ kind: 'save', target: 'drive' });
+    } else {
+      void uploadToDrive(undefined);
+    }
+  };
+
+  const uploadToDrive = async (password?: string) => {
     setBackupStatus('syncing');
     try {
-      const { rawJson, summary } = exportBackupToJson();
-      const driveRes = await uploadBackupToDrive(rawJson);
+      const exported = await exportBackupToKbk(password);
+      if (!exported.ok) throw new Error(exported.message);
+      const { summary } = exported;
+      const driveRes = await uploadBackupToDrive(exported.bytes);
       setLastBackupMeta(getLastBackupMetadata());
       setBackupStatus('success');
       showAlert({
@@ -206,7 +237,12 @@ export default function BackupScreen() {
                   });
                   return;
                 }
-                showRestoreResult(restoreBackupFromJson(content));
+                if (peekKbkHeader(content)?.encrypted) {
+                  setPasswordError(undefined);
+                  setPending({ kind: 'restore', bytes: content });
+                } else {
+                  await restoreFromBytes(content);
+                }
               } catch (err: any) {
                 showAlert({
                   title: t('backup.restoreFailTitle'),
@@ -263,7 +299,7 @@ export default function BackupScreen() {
     if (fileBusy) return;
     if (encryptionEnabled) {
       setPasswordError(undefined);
-      setPending({ kind: 'save' });
+      setPending({ kind: 'save', target: 'file' });
     } else {
       void saveToFile(undefined);
     }
@@ -358,7 +394,8 @@ export default function BackupScreen() {
     if (!pending) return;
     if (pending.kind === 'save') {
       setPending(null);
-      void saveToFile(password);
+      if (pending.target === 'drive') void uploadToDrive(password);
+      else void saveToFile(password);
     } else {
       setPasswordError(undefined);
       void restoreFromBytes(pending.bytes, password);

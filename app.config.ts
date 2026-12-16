@@ -36,6 +36,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-sqlite',
     'expo-notifications',
   ],
+  extra: {
+    // Web Client ID bersifat publik (bukan rahasia). Client secret TIDAK dipakai di aplikasi.
+    googleWebClientId: process.env.GOOGLE_WEB_CLIENT_ID ?? '',
+  },
   experiments: {
     typedRoutes: true,
   },
