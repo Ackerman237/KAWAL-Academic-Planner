@@ -2,78 +2,7 @@ import { StyleSheet } from 'react-native';
 import { THEME } from '../../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: 'flex-end',
-    zIndex: 100,
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: THEME.overlay.ink(0.5),
-  },
-  sheet: {
-    backgroundColor: THEME.colors.paper,
-    borderTopWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    paddingTop: 12,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  dragHandleContainer: {
-    width: '100%',
-    alignItems: 'center',
-    marginBottom: 12,
-    paddingVertical: 6,
-  },
-  dragHandle: {
-    width: 40,
-    height: 4,
-    backgroundColor: THEME.colors.ink,
-    borderRadius: THEME.shapes.radius.pill,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  title: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 18,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-  },
-  closeButtonContainer: {
-    width: 32,
-    height: 32,
-    position: 'relative',
-  },
-  closeButtonShadow: {
-    position: 'absolute',
-    top: 2,
-    left: 2,
-    width: 32,
-    height: 32,
-    backgroundColor: THEME.colors.shadow,
-    borderRadius: THEME.shapes.radius.micro,
-  },
-  closeButton: {
-    width: 32,
-    height: 32,
-    backgroundColor: THEME.colors.surfacePure,
-    borderRadius: THEME.shapes.radius.micro,
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scrollContent: {
-    paddingBottom: 8,
-  },
   inputGroup: {
-    marginBottom: 12,
   },
   inputLabel: {
     fontFamily: THEME.typography.fonts.headline,

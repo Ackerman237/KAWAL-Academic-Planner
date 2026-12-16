@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import {
   Animated,
+  Keyboard,
   Modal,
   Pressable,
   ScrollView,
@@ -71,7 +72,23 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
     }
   }, [visible, mounted, slide, capabilities.sheetDuration.in, capabilities.sheetDuration.out]);
 
-  const maxHeight = screenHeight * THEME.modal.sheetMaxHeight;
+  // Modal RN berjendela sendiri: keyboard tidak otomatis menaikkan sheet, jadi naikkan manual.
+  const [keyboardHeight, setKeyboardHeight] = React.useState(0);
+  useEffect(() => {
+    if (!visible) return;
+    const show = Keyboard.addListener('keyboardDidShow', (e) => setKeyboardHeight(e.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+      setKeyboardHeight(0);
+    };
+  }, [visible]);
+
+  const maxHeight = Math.min(
+    screenHeight * THEME.modal.sheetMaxHeight,
+    screenHeight - keyboardHeight - 40,
+  );
   const translateY = slide.interpolate({ inputRange: [0, 1], outputRange: [maxHeight, 0] });
 
   return (
@@ -86,7 +103,7 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
         <Animated.View style={[styles.scrim, { opacity: slide }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={closeLabel} />
         </Animated.View>
-        <Animated.View style={[styles.sheet, { maxHeight, transform: [{ translateY }] }]}>
+        <Animated.View style={[styles.sheet, { maxHeight, marginBottom: keyboardHeight, transform: [{ translateY }] }]}>
           <View style={styles.handleWrap}>
             <View style={styles.handle} />
           </View>

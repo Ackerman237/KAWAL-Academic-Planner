@@ -1,26 +1,19 @@
-import { isTactileEnabled } from '../../../features/device/motion.ts';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
   TextInput,
   Pressable,
-  ScrollView,
-  Animated,
-  PanResponder,
-  BackHandler,
-  Easing,
   Keyboard,
-  Dimensions,
 } from 'react-native';
-import { X, Clock } from 'lucide-react-native';
+import { Clock } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { daysShort } from '../../../i18n/dateNames.ts';
 import { THEME } from '../../../theme/tokens.ts';
-import { useMotion } from '../../../features/device/useMotion.ts';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../../components/ui/Checkbox.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
+import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import type { Course, Event, Semester } from '../../../domain/types.ts';
 import { formatMinutesToTime } from '../../../domain/time.ts';
 import {
@@ -41,11 +34,6 @@ const COURSE_COLORS = ['periwinkle', 'lilac', 'pink', 'sky', 'peach', 'stone'] a
 
 const DAY_VALUES = [1, 2, 3, 4, 5, 6, 7] as const;
 
-// Rasio tinggi sheet: tidak ada referensi Stitch untuk form ini, jadi memakai
-// pola action sheet yang sudah disetujui (compact -> 94% saat ditarik ke atas).
-const COMPACT_HEIGHT_RATIO = 0.64;
-const EXPANDED_HEIGHT_RATIO = 0.94;
-
 function readEndMin(startMin: number, credits: number): { value: number | null; error: string | null } {
   try {
     return { value: resolveCourseEndMin(startMin, credits), error: null };
@@ -65,11 +53,6 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
   const { t } = useTranslation();
   const dayLabels = daysShort();
   const { showAlert, alertElement } = useKawalAlert();
-  // Portrait-locked app: simpan tinggi sekali agar sheet tidak melompat saat keyboard terbuka.
-  const screenHeight = useRef(Dimensions.get('window').height).current;
-  const compactHeight = Math.round(screenHeight * COMPACT_HEIGHT_RATIO);
-  const expandedHeight = Math.round(screenHeight * EXPANDED_HEIGHT_RATIO);
-  const expandRange = Math.max(1, expandedHeight - compactHeight);
 
   const [courseName, setCourseName] = useState('');
   const [courseCode, setCourseCode] = useState('');
@@ -85,14 +68,8 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
   const [isEndTimePickerOpen, setIsEndTimePickerOpen] = useState(false);
 
-  const [isExpanded, setIsExpanded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitLockRef = useRef(false);
-
-  const slideAnim = useRef(new Animated.Value(400)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const expandAnim = useRef(new Animated.Value(0)).current;
-  const motion = useMotion();
 
   const endMin = useMemo(
     () => readEndMin(startMin, selectedCredits),
@@ -101,112 +78,22 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
 
   const effectiveEndMin = customEndMin ?? (endMin.value ?? Math.min(startMin + selectedCredits * 50, 1439));
 
-  useEffect(() => {
-    Animated.parallel([
-      // Satu Animated.View juga menganimasikan `height` (JS). Driver slide harus
-      // JS juga, kalau tidak node-nya pindah ke native dan height ditolak.
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: motion.ms(220),
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: false,
-      }),
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: motion.ms(220),
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [slideAnim, fadeAnim, motion]);
+  // Sheet tampil sampai `open` jadi false; onClose induk dipanggil setelah animasi keluar selesai.
+  const [open, setOpen] = useState(true);
+  const afterCloseRef = useRef<(() => void) | undefined>(undefined);
 
-  const closeSheet = useCallback(
-    (after?: () => void) => {
-      Keyboard.dismiss();
-      Animated.parallel([
-        Animated.timing(slideAnim, {
-          toValue: 400,
-          duration: motion.ms(180),
-          useNativeDriver: false,
-        }),
-        Animated.timing(fadeAnim, {
-          toValue: 0,
-          duration: motion.ms(180),
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        onClose();
-        after?.();
-      });
-    },
-    [slideAnim, fadeAnim, onClose, motion]
-  );
+  const closeSheet = (after?: () => void) => {
+    Keyboard.dismiss();
+    afterCloseRef.current = after;
+    setOpen(false);
+  };
 
-  const snapTo = useCallback(
-    (expanded: boolean) => {
-      setIsExpanded(expanded);
-      Animated.timing(expandAnim, {
-        toValue: expanded ? 1 : 0,
-        duration: motion.ms(200),
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: false,
-      }).start();
-    },
-    [expandAnim, motion]
-  );
-
-  const springSlideBack = useCallback(() => {
-    (motion.enabled
-      ? Animated.spring(slideAnim, { toValue: 0, useNativeDriver: false, friction: 8, tension: 80 })
-      : Animated.timing(slideAnim, { toValue: 0, duration: 0, useNativeDriver: false })
-    ).start();
-  }, [slideAnim, motion]);
-
-  const panResponder = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: (_evt, gesture) => Math.abs(gesture.dy) > 3,
-        onPanResponderMove: (_evt, gesture) => {
-          if (gesture.dy < 0) {
-            const base = isExpanded ? 1 : 0;
-            expandAnim.setValue(Math.min(1, base + -gesture.dy / expandRange));
-          } else {
-            slideAnim.setValue(gesture.dy);
-          }
-        },
-        onPanResponderRelease: (_evt, gesture) => {
-          if (gesture.dy > 90 || gesture.vy > 1.2) {
-            closeSheet();
-            return;
-          }
-          if (gesture.dy < -30 || gesture.vy < -0.7) {
-            springSlideBack();
-            snapTo(true);
-            return;
-          }
-          if (isExpanded && gesture.dy > 30) {
-            springSlideBack();
-            snapTo(false);
-            return;
-          }
-          springSlideBack();
-          snapTo(isExpanded);
-        },
-        onPanResponderTerminate: () => {
-          springSlideBack();
-          snapTo(isExpanded);
-        },
-      }),
-    [isExpanded, expandRange, expandAnim, slideAnim, closeSheet, snapTo, springSlideBack]
-  );
-
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      closeSheet();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [closeSheet]);
+  const handleClosed = () => {
+    onClose();
+    const after = afterCloseRef.current;
+    afterCloseRef.current = undefined;
+    after?.();
+  };
 
   const handleSave = () => {
     if (submitLockRef.current) return;
@@ -267,57 +154,39 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
     closeSheet(onSaved);
   };
 
-  const sheetHeight = expandAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [compactHeight, expandedHeight],
-  });
-
   const canSave =
     courseName.trim().length > 0 &&
     !isSubmitting &&
     (!isScheduleEnabled || effectiveEndMin > startMin);
 
   return (
-    <View style={styles.overlay}>
-      <Animated.View style={[styles.backdrop, { opacity: fadeAnim }]}>
-        <Pressable
-          style={{ flex: 1 }}
-          onPress={() => closeSheet()}
-          accessibilityLabel={t('addCourse.closeModalA11y')}
-        />
-      </Animated.View>
-
-      <Animated.View
-        style={[styles.sheet, { height: sheetHeight, transform: [{ translateY: slideAnim }] }]}
-      >
-        <View style={styles.dragHandleContainer} {...panResponder.panHandlers}>
-          <View style={styles.dragHandle} />
+    <KawalSheet
+      visible={open}
+      onClose={() => closeSheet()}
+      onClosed={handleClosed}
+      title={t('addCourse.title')}
+      closeLabel={t('courses.close')}
+      footer={
+        <View style={styles.saveButtonContainer}>
+          <View style={styles.saveButtonShadow} />
+          <Pressable
+            style={({ pressed }) => [
+              styles.saveButton,
+              !canSave && styles.saveButtonDisabled,
+              pressed && canSave && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+            ]}
+            onPress={handleSave}
+            disabled={!canSave}
+            accessibilityRole="button"
+            accessibilityLabel={t('addCourse.save')}
+          >
+            <Text style={[styles.saveButtonText, !canSave && styles.saveButtonTextDisabled]}>
+              {t('addCourse.save')}
+            </Text>
+          </Pressable>
         </View>
-
-        <View style={styles.header}>
-          <Text style={styles.title}>{t('addCourse.title')}</Text>
-          <View style={styles.closeButtonContainer}>
-            <View style={styles.closeButtonShadow} />
-            <Pressable
-              style={({ pressed }) => [
-                styles.closeButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={() => closeSheet()}
-              accessibilityRole="button"
-              accessibilityLabel={t('courses.close')}
-            >
-              <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-        </View>
-
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
+      }
+    >
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>{t('addCourse.name')}</Text>
             <TextInput
@@ -503,27 +372,6 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
               )}
             </View>
           )}
-        </ScrollView>
-
-        <View style={styles.saveButtonContainer}>
-          <View style={styles.saveButtonShadow} />
-          <Pressable
-            style={({ pressed }) => [
-              styles.saveButton,
-              !canSave && styles.saveButtonDisabled,
-              pressed && canSave && { transform: [{ translateX: 2 }, { translateY: 2 }] },
-            ]}
-            onPress={handleSave}
-            disabled={!canSave}
-            accessibilityRole="button"
-            accessibilityLabel={t('addCourse.save')}
-          >
-            <Text style={[styles.saveButtonText, !canSave && styles.saveButtonTextDisabled]}>
-              {t('addCourse.save')}
-            </Text>
-          </Pressable>
-        </View>
-      </Animated.View>
 
       <KawalTimePickerModal
         visible={isTimePickerOpen}
@@ -549,6 +397,6 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
         onClose={() => setIsEndTimePickerOpen(false)}
       />
       {alertElement}
-    </View>
+    </KawalSheet>
   );
 }
