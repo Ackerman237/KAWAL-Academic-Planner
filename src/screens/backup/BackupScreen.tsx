@@ -1,19 +1,13 @@
-import { isTactileEnabled } from '../../features/device/motion.ts';
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
-  TextInput,
   ActivityIndicator,
-  BackHandler,
-  Platform,
-  Animated,
-  StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
@@ -26,16 +20,18 @@ import {
   AlertTriangle,
   Info,
   CheckCircle2,
-  X,
+  FileDown,
+  FileUp,
+  HardDrive,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Card } from '../../components/ui/Card.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
-import { validatePassword } from '../../domain/validation.ts';
-import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import {
   exportBackupToJson,
+  exportBackupToKbk,
   restoreBackupFromJson,
+  restoreBackupFromKbk,
   getLastBackupMetadata,
 } from '../../data/repositories/backupRepo.ts';
 import {
@@ -46,121 +42,39 @@ import {
   listDriveBackups,
   getDriveBackupContent,
 } from '../../services/driveService.ts';
+import { shareBackupFile, pickBackupFile } from '../../services/backupFileService.ts';
+import { peekKbkHeader } from '../../domain/backupCrypto.ts';
+import { MAX_BACKUP_BYTES } from '../../domain/backup.ts';
 import { getLocaleTag } from '../../i18n/index.ts';
+import { PasswordSheet, type PasswordSheetMode } from './components/PasswordSheet.tsx';
 import { styles } from './backup.styles.ts';
 
 type BackupStatus = 'idle' | 'syncing' | 'success';
+
+/** Aksi yang sedang menunggu password dari sheet. */
+type PendingPasswordAction =
+  | { kind: 'save' }
+  | { kind: 'restore'; bytes: Uint8Array };
 
 export default function BackupScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
 
-  const { capabilities } = useDeviceTier();
-
   const [driveAccount, setDriveAccount] = useState(() => getDriveAccountInfo());
   const [backupStatus, setBackupStatus] = useState<BackupStatus>('idle');
   const [encryptionEnabled, setEncryptionEnabled] = useState<boolean>(true);
-  const [passwordValue, setPasswordValue] = useState<string>('••••••••••••');
   const [lastBackupMeta, setLastBackupMeta] = useState(() => getLastBackupMetadata());
 
-  // Password Modal State
-  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  // Cadangan berkas lokal
+  const [fileBusy, setFileBusy] = useState(false);
+  const [pending, setPending] = useState<PendingPasswordAction | null>(null);
+  const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
 
-  const passwordValidation = validatePassword(newPassword, confirmPassword);
-  const isPasswordDirty = newPassword.length > 0 || confirmPassword.length > 0;
-
-  // Animasi transisi bottom sheet & backdrop fade sesuai capabilities device tier
-  const slideAnim = useRef(new Animated.Value(320)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (isPasswordModalOpen) {
-      Animated.parallel([
-        Animated.timing(slideAnim, {
-          toValue: 0,
-          duration: capabilities.sheetDuration.in,
-          useNativeDriver: true,
-        }),
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: capabilities.sheetDuration.in,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    }
-  }, [isPasswordModalOpen, capabilities.sheetDuration.in]);
-
-  const closePasswordModal = (onDone?: () => void) => {
-    Animated.parallel([
-      Animated.timing(slideAnim, {
-        toValue: 320,
-        duration: capabilities.sheetDuration.out,
-        useNativeDriver: true,
-      }),
-      Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: capabilities.sheetDuration.out,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      setIsPasswordModalOpen(false);
-      onDone?.();
-    });
-  };
-
-  const handleDismissPasswordModal = () => {
-    if (isPasswordDirty) {
-      showAlert({
-        title: t('backup.cancelPwdTitle'),
-        message: t('backup.cancelPwdMsg'),
-        variant: 'danger',
-        cancelLabel: t('backup.keepEditing'),
-        confirmLabel: t('backup.discard'),
-        onConfirm: () => {
-          closePasswordModal(() => {
-            setNewPassword('');
-            setConfirmPassword('');
-          });
-        },
-      });
-    } else {
-      closePasswordModal();
-    }
-  };
-
-  // Back button handling untuk modal password in-screen
-  useFocusEffect(
-    useCallback(() => {
-      if (Platform.OS !== 'android') return;
-      if (!isPasswordModalOpen) return;
-
-      const onBackPress = () => {
-        handleDismissPasswordModal();
-        return true;
-      };
-
-      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
-      return () => subscription.remove();
-    }, [isPasswordModalOpen, isPasswordDirty])
-  );
-
-  const handleSavePassword = () => {
-    if (!passwordValidation.isValid) return;
-
-    setPasswordValue('••••••••••••');
-    closePasswordModal(() => {
-      setNewPassword('');
-      setConfirmPassword('');
-      showAlert({
-        title: t('backup.savedTitle'),
-        message: t('backup.savedMsg'),
-        variant: 'success',
-      });
-    });
-  };
+  // Mode terakhir dipertahankan agar sheet tidak berganti isi saat animasi menutup.
+  const lastModeRef = useRef<PasswordSheetMode>('create');
+  if (pending) lastModeRef.current = pending.kind === 'restore' ? 'unlock' : 'create';
+  const passwordMode = lastModeRef.current;
 
   const handleToggleAccount = () => {
     if (driveAccount.isConnected) {
@@ -239,6 +153,19 @@ export default function BackupScreen() {
     }
   };
 
+  const showRestoreResult = (result: { success: boolean; message: string }) => {
+    if (result.success) {
+      showAlert({
+        title: t('backup.restoreOkTitle'),
+        message: result.message,
+        variant: 'success',
+        confirmLabel: t('backup.finish'),
+      });
+    } else {
+      showAlert({ title: t('backup.restoreFailTitle'), message: result.message, variant: 'danger' });
+    }
+  };
+
   const handleRestore = () => {
     // Konfirmasi Dua Langkah (Master Plan §9.3)
     // Langkah 1: Peringatan awal
@@ -278,17 +205,7 @@ export default function BackupScreen() {
                   });
                   return;
                 }
-                const result = restoreBackupFromJson(content);
-                if (result.success) {
-                  showAlert({
-                    title: t('backup.restoreOkTitle'),
-                    message: result.message,
-                    variant: 'success',
-                    confirmLabel: t('backup.finish'),
-                  });
-                } else {
-                  showAlert({ title: t('backup.restoreFailTitle'), message: result.message, variant: 'danger' });
-                }
+                showRestoreResult(restoreBackupFromJson(content));
               } catch (err: any) {
                 showAlert({
                   title: t('backup.restoreFailTitle'),
@@ -303,8 +220,148 @@ export default function BackupScreen() {
     });
   };
 
-  const handleChangePassword = () => {
-    setIsPasswordModalOpen(true);
+  // ---- Cadangan berkas lokal (.kbk) ----
+
+  const saveToFile = async (password?: string) => {
+    setFileBusy(true);
+    try {
+      const res = await exportBackupToKbk(password);
+      if (!res.ok) {
+        showAlert({ title: t('backup.localSaveFailed'), message: res.message, variant: 'danger' });
+        return;
+      }
+      const shared = await shareBackupFile(res.bytes);
+      if (!shared) {
+        showAlert({ title: t('backup.localSaveFailed'), message: t('backup.shareUnavailable'), variant: 'danger' });
+        return;
+      }
+      setLastBackupMeta(getLastBackupMetadata());
+      showAlert({
+        title: t('backup.localSavedTitle'),
+        message: t('backup.localSavedMsg', {
+          courses: res.summary.courseCount,
+          tasks: res.summary.taskCount,
+          events: res.summary.eventCount,
+          size: (res.bytes.length / 1024).toFixed(1),
+          enc: password ? t('backup.localEncrypted') : t('backup.localPlain'),
+        }),
+        variant: 'success',
+      });
+    } catch (err: any) {
+      showAlert({
+        title: t('backup.localSaveFailed'),
+        message: err?.message || t('backup.uploadFailedMsg'),
+        variant: 'danger',
+      });
+    } finally {
+      setFileBusy(false);
+    }
+  };
+
+  const handleSaveToFile = () => {
+    if (fileBusy) return;
+    if (encryptionEnabled) {
+      setPasswordError(undefined);
+      setPending({ kind: 'save' });
+    } else {
+      void saveToFile(undefined);
+    }
+  };
+
+  const restoreFromBytes = async (bytes: Uint8Array, password?: string) => {
+    setFileBusy(true);
+    try {
+      const result = await restoreBackupFromKbk(bytes, password);
+      if (result.success) {
+        setPending(null);
+        showRestoreResult(result);
+      } else if (password !== undefined) {
+        // Sheet password tetap terbuka agar bisa dicoba lagi (password salah).
+        setPasswordError(result.message);
+      } else {
+        setPending(null);
+        showRestoreResult(result);
+      }
+    } catch (err: any) {
+      setPending(null);
+      showAlert({
+        title: t('backup.restoreFailTitle'),
+        message: err?.message || t('backup.pickFailed'),
+        variant: 'danger',
+      });
+    } finally {
+      setFileBusy(false);
+    }
+  };
+
+  const pickAndRestore = async () => {
+    setFileBusy(true);
+    let bytes: Uint8Array | null = null;
+    try {
+      const picked = await pickBackupFile();
+      if (picked.status === 'cancelled') return;
+      if (picked.status === 'tooBig') {
+        showAlert({
+          title: t('backup.restoreFailTitle'),
+          message: t('validation.backupTooBig', { size: (picked.sizeBytes / (1024 * 1024)).toFixed(1) }),
+          variant: 'danger',
+        });
+        return;
+      }
+      bytes = picked.bytes;
+    } catch (err: any) {
+      showAlert({
+        title: t('backup.restoreFailTitle'),
+        message: err?.message || t('backup.pickFailed'),
+        variant: 'danger',
+      });
+      return;
+    } finally {
+      setFileBusy(false);
+    }
+
+    if (bytes.length > MAX_BACKUP_BYTES) return;
+    if (peekKbkHeader(bytes)?.encrypted) {
+      setPasswordError(undefined);
+      setPending({ kind: 'restore', bytes });
+    } else {
+      await restoreFromBytes(bytes);
+    }
+  };
+
+  const handleRestoreFromFile = () => {
+    if (fileBusy) return;
+    // Konfirmasi dua langkah yang sama dengan pemulihan dari Drive (Master Plan §9.3)
+    showAlert({
+      title: t('backup.restoreFileTitle'),
+      message: t('backup.restoreMsg'),
+      variant: 'warning',
+      cancelLabel: t('actions.cancel'),
+      confirmLabel: t('backup.proceed'),
+      onConfirm: () => {
+        showAlert({
+          title: t('backup.overwriteTitle'),
+          message: t('backup.overwriteMsg'),
+          variant: 'danger',
+          cancelLabel: t('actions.cancel'),
+          confirmLabel: t('backup.overwriteYes'),
+          onConfirm: () => {
+            void pickAndRestore();
+          },
+        });
+      },
+    });
+  };
+
+  const handlePasswordSubmit = (password: string) => {
+    if (!pending) return;
+    if (pending.kind === 'save') {
+      setPending(null);
+      void saveToFile(password);
+    } else {
+      setPasswordError(undefined);
+      void restoreFromBytes(pending.bytes, password);
+    }
   };
 
   return (
@@ -431,7 +488,52 @@ export default function BackupScreen() {
             </View>
           </Card>
 
-          {/* Card 2: Enkripsi dengan Password */}
+          {/* Card 2: Cadangan ke berkas lokal (.kbk) */}
+          <Card backgroundColor={THEME.colors.surfacePure} style={styles.sectionCard}>
+            <View style={styles.cardHeaderRow}>
+              <View style={styles.cardIconBoxYellow}>
+                <HardDrive size={22} color={THEME.colors.ink} strokeWidth={2.5} />
+              </View>
+              <View style={styles.cardHeaderTextGroup}>
+                <Text style={styles.cardTitle}>{t('backup.localTitle')}</Text>
+                <Text style={styles.cardSubtitle}>{t('backup.localSub')}</Text>
+              </View>
+            </View>
+
+            <View style={styles.actionButtonsGroup}>
+              <View style={styles.buttonShadowContainer}>
+                <View style={styles.buttonShadowLayer} />
+                <Pressable
+                  style={styles.primaryActionButton}
+                  onPress={handleSaveToFile}
+                  disabled={fileBusy}
+                  accessibilityLabel={t('backup.localSave')}
+                >
+                  {fileBusy ? (
+                    <ActivityIndicator size="small" color={THEME.colors.ink} />
+                  ) : (
+                    <FileDown size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+                  )}
+                  <Text style={styles.primaryActionButtonText}>{t('backup.localSave')}</Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.buttonShadowContainer}>
+                <View style={styles.buttonShadowLayer} />
+                <Pressable
+                  style={styles.secondaryActionButton}
+                  onPress={handleRestoreFromFile}
+                  disabled={fileBusy}
+                  accessibilityLabel={t('backup.localRestore')}
+                >
+                  <FileUp size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <Text style={styles.secondaryActionButtonText}>{t('backup.localRestore')}</Text>
+                </Pressable>
+              </View>
+            </View>
+          </Card>
+
+          {/* Card 3: Enkripsi dengan Password */}
           <Card backgroundColor={THEME.colors.surfacePure} style={styles.sectionCard}>
             <View style={styles.encryptionHeaderRow}>
               <View style={styles.encryptionTitleLeft}>
@@ -460,25 +562,6 @@ export default function BackupScreen() {
               </Pressable>
             </View>
 
-            {/* Masked Password Field */}
-            {encryptionEnabled && (
-              <View style={styles.passwordWrapper}>
-                <TextInput
-                  style={styles.passwordInput}
-                  value={passwordValue}
-                  secureTextEntry
-                  editable={false}
-                />
-                <Pressable
-                  onPress={handleChangePassword}
-                  style={styles.passwordChangeButton}
-                  accessibilityLabel={t('backup.changeA11y')}
-                >
-                  <Text style={styles.passwordChangeText}>{t('backup.change')}</Text>
-                </Pressable>
-              </View>
-            )}
-
             {/* Warning Box */}
             <View style={styles.warningBox}>
               <AlertTriangle size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -498,107 +581,14 @@ export default function BackupScreen() {
         </View>
       </ScrollView>
 
-      {/* Sheet Modal Ubah Kata Sandi Enkripsi */}
-      {isPasswordModalOpen && (
-        <View style={styles.modalOverlay}>
-          <Animated.View style={[styles.modalBackdrop, { opacity: fadeAnim }]}>
-            <Pressable
-              style={StyleSheet.absoluteFill}
-              onPress={handleDismissPasswordModal}
-              accessibilityLabel={t('backup.closePwdA11y')}
-            />
-          </Animated.View>
-          <Animated.View
-            style={[
-              styles.modalSheet,
-              {
-                transform: [{ translateY: slideAnim }],
-              },
-            ]}
-          >
-            {/* Drag Handle */}
-            <View style={styles.modalDragHandleContainer}>
-              <View style={styles.modalDragHandle} />
-            </View>
-
-            {/* Modal Header */}
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{t('backup.pwdSheetTitle')}</Text>
-              <View style={styles.modalCloseButtonContainer}>
-                <View style={styles.modalCloseButtonShadow} />
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.modalCloseButton,
-                    pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                  ]}
-                  onPress={handleDismissPasswordModal}
-                  accessibilityLabel={t('backup.close')}
-                >
-                  <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
-              </View>
-            </View>
-
-            {/* Form Fields */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>{t('backup.newPwd')}</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={newPassword}
-                onChangeText={setNewPassword}
-                placeholder={t('backup.newPwdPlaceholder')}
-                placeholderTextColor={THEME.overlay.tint(0.4)}
-                secureTextEntry
-                autoCapitalize="none"
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>{t('backup.confirmPwd')}</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                placeholder={t('backup.confirmPwdPlaceholder')}
-                placeholderTextColor={THEME.overlay.tint(0.4)}
-                secureTextEntry
-                autoCapitalize="none"
-              />
-              {/* Inline Error Message */}
-              {isPasswordDirty && !passwordValidation.isValid && passwordValidation.error && (
-                <Text style={styles.errorText}>{passwordValidation.error}</Text>
-              )}
-            </View>
-
-            {/* Tombol Simpan */}
-            <View style={styles.saveButtonContainer}>
-              {passwordValidation.isValid && <View style={styles.saveButtonShadow} />}
-              <Pressable
-                style={({ pressed }) => [
-                  styles.modalSaveButton,
-                  !passwordValidation.isValid && styles.modalSaveButtonDisabled,
-                  pressed &&
-                    passwordValidation.isValid && {
-                      transform: [{ translateX: 2 }, { translateY: 2 }],
-                    },
-                ]}
-                onPress={handleSavePassword}
-                disabled={!passwordValidation.isValid}
-                accessibilityLabel={t('backup.savePwd')}
-              >
-                <Text
-                  style={[
-                    styles.modalSaveButtonText,
-                    !passwordValidation.isValid && styles.modalSaveButtonTextDisabled,
-                  ]}
-                >
-                  {t('backup.savePwd')}
-                </Text>
-              </Pressable>
-            </View>
-          </Animated.View>
-        </View>
-      )}
+      <PasswordSheet
+        visible={pending !== null}
+        mode={passwordMode}
+        errorMessage={passwordError}
+        busy={fileBusy}
+        onSubmit={handlePasswordSubmit}
+        onClose={() => setPending(null)}
+      />
       {alertElement}
     </SafeAreaView>
   );

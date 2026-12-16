@@ -1,4 +1,6 @@
+import { encodeKbk, decodeKbk } from '../../domain/backupCrypto.ts';
 import {
+  CURRENT_SCHEMA_VERSION,
   createBackupEnvelope,
   pruneOrphanBackupRows,
   validateBackupEnvelope,
@@ -89,6 +91,34 @@ export function exportBackupToJson(appVersion: string = '0.1.0'): {
   };
 
   return { rawJson, summary };
+}
+
+/**
+ * Mengekspor cadangan sebagai byte berkas `.kbk`: terenkripsi bila `password` diisi, polos bila tidak.
+ */
+export async function exportBackupToKbk(
+  password?: string,
+  appVersion: string = '0.1.0'
+): Promise<{ ok: true; bytes: Uint8Array; summary: BackupSummary } | { ok: false; message: string }> {
+  const { rawJson, summary } = exportBackupToJson(appVersion);
+  const encoded = await encodeKbk(rawJson, CURRENT_SCHEMA_VERSION, password);
+  if (!encoded.ok) return { ok: false, message: encoded.message };
+  return { ok: true, bytes: encoded.bytes, summary: { ...summary, sizeBytes: encoded.bytes.length } };
+}
+
+/**
+ * Memulihkan dari byte berkas `.kbk`. Berkas ditolak (database tidak disentuh) bila korup,
+ * password salah/kosong, atau skemanya lebih baru dari aplikasi.
+ */
+export async function restoreBackupFromKbk(
+  bytes: Uint8Array,
+  password?: string
+): Promise<{ success: boolean; message: string; summary?: BackupSummary; needsPassword?: boolean }> {
+  const decoded = await decodeKbk(bytes, password);
+  if (!decoded.ok) {
+    return { success: false, message: decoded.message, needsPassword: decoded.error === 'passwordRequired' };
+  }
+  return restoreBackupFromJson(decoded.json);
 }
 
 /**
