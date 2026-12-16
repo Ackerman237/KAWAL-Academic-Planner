@@ -5,7 +5,7 @@ import { schemeFor } from '../../../theme/scheme.ts';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { OptionCard } from '../../../components/ui/OptionCard.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
-import { exitApp } from '../../../services/appControl.ts';
+import { canRestartApp, exitApp } from '../../../services/appControl.ts';
 import { getThemePreference, setThemePreference } from '../../../data/repositories/themeRepo.ts';
 import { THEME_PREFERENCE_OPTIONS } from '../../../domain/settingsLabels.ts';
 import type { ThemePreference } from '../../../domain/theme.ts';
@@ -27,14 +27,24 @@ export default function AppearanceScreen() {
 
     // Warna dibaca saat app dibuka, jadi beri tahu bila skema berubah.
     if ((schemeFor(next) === 'dark') !== THEME.isDark) {
-      showAlert({
-        title: 'Aplikasi Akan Ditutup',
-        message:
-          'Agar tema baru berlaku, aplikasi ditutup otomatis. Buka lagi dari daftar aplikasi setelah ini.',
-        variant: 'info',
-        confirmLabel: 'Tutup Sekarang',
-        onClose: exitApp,
-      });
+      if (canRestartApp()) {
+        showAlert({
+          title: 'Aplikasi Akan Ditutup',
+          message:
+            'Agar tema baru berlaku, aplikasi ditutup otomatis. Buka lagi dari daftar aplikasi setelah ini.',
+          variant: 'info',
+          confirmLabel: 'Tutup Sekarang',
+          onClose: exitApp,
+        });
+      } else {
+        // Build lama tanpa modul native: menutup layar saja tidak membuang JS lama.
+        showAlert({
+          title: 'Buka Ulang Aplikasi',
+          message:
+            'Tema tersimpan. Agar berlaku, hapus aplikasi dari daftar aplikasi terbuka (geser keluar), lalu buka lagi.',
+          variant: 'info',
+        });
+      }
     }
   };
 
