@@ -1,7 +1,6 @@
 import type { ThemePreference } from '../../domain/theme.ts';
 import { appStorage } from '../storage/appStorage.ts';
-
-const THEME_PREF_KEY = 'app_theme_preference_v1';
+import { THEME_PREF_KEY } from '../../theme/scheme.ts';
 const VALID: ThemePreference[] = ['LIGHT', 'DARK', 'SYSTEM'];
 
 /**

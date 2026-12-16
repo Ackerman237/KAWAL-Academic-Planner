@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 12,
     borderBottomWidth: 1.5,
-    borderBottomColor: THEME.overlay.ink(0.12),
+    borderBottomColor: THEME.overlay.tint(0.12),
   },
   headerTitleRow: {
     flexDirection: 'row',

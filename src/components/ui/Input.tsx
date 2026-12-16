@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import {
   View,
   TextInput,
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: THEME.overlay.ink(0.08),
+    backgroundColor: THEME.overlay.tint(0.08),
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 6,

@@ -123,7 +123,7 @@ export const styles = StyleSheet.create({
     gap: 8,
     paddingTop: 10,
     borderTopWidth: 1.5,
-    borderTopColor: THEME.overlay.ink(0.1),
+    borderTopColor: THEME.overlay.tint(0.1),
   },
   metaRow: {
     flexDirection: 'row',
@@ -294,7 +294,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfacePure,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: THEME.overlay.ink(0.4),
+    borderColor: THEME.overlay.tint(0.4),
     borderRadius: THEME.shapes.radius.card,
     padding: 20,
     alignItems: 'center',

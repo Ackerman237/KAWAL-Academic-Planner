@@ -70,7 +70,7 @@ export const styles = StyleSheet.create({
   // Popover Action Menu (Mengambang di atas tombol + dengan panah v)
   popoverOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(23, 23, 23, 0.45)',
+    backgroundColor: THEME.overlay.ink(0.45),
     zIndex: 50,
   },
   fabCenterFloating: {
@@ -168,11 +168,11 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surface,
   },
   popoverRowItemDisabled: {
-    backgroundColor: '#EBEBE9',
+    backgroundColor: THEME.colors.trackSoft,
     opacity: 0.72,
   },
   popoverLockBadge: {
-    backgroundColor: '#E2E2DF',
+    backgroundColor: THEME.colors.trackSoftDeep,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.ink,
     borderRadius: THEME.shapes.radius.micro,

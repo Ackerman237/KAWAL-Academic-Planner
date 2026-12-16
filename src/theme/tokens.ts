@@ -2,14 +2,69 @@
  * Sumber Kebenaran Desain Tunggal (Design Tokens SSOT)
  * Mengacu pada Restrained Neo-Brutalist Academic (design-refs/ dan Master Plan §10.3-§10.5).
  * Seluruh inkonsistensi Stitch telah distandardisasi di sini.
+ *
+ * Tema (terang/gelap) dipilih SEKALI saat aplikasi dibuka (lihat theme/scheme.ts).
+ * Semua layar membaca `THEME.colors`, yang sudah berisi palet aktif.
  */
+import { resolveLaunchScheme } from './scheme.ts';
 
-export const COLORS = {
-  // Palet Utama (Light Mode)
+export interface ColorPalette {
+  paper: string;
+  surface: string;
+  surfacePure: string;
+  /** Teks utama, icon, border, dan bayangan keras. Di mode gelap berwarna krem. */
+  ink: string;
+
+  primary: string;
+  coral: string;
+  mint: string;
+  periwinkle: string;
+
+  course: {
+    periwinkle: string;
+    lilac: string;
+    pink: string;
+    sky: string;
+    peach: string;
+    stone: string;
+  };
+
+  muted: string;
+  mutedStrong: string;
+  mutedFaint: string;
+  inkSoft: string;
+  stoneDeep: string;
+  stoneMid: string;
+
+  surfaceVariant: string;
+  surfaceAlt: string;
+  surfaceSunken: string;
+  surfaceWarm: string;
+  surfaceCreamNote: string;
+  lineSand: string;
+  lineSandDeep: string;
+
+  tintCoralSoft: string;
+  tintCoralPale: string;
+  tintCoralWash: string;
+  tintCoralShadow: string;
+  tintPeriwinkle: string;
+  tintYellow: string;
+  coralInk: string;
+
+  /** Garis pemisah tegas (sumbu linimasa, batas kolom). */
+  divider: string;
+  /** Latar trek/pil netral (mis. latar indikator tab). */
+  trackSoft: string;
+  trackSoftDeep: string;
+}
+
+/** Palet terang (Kertas Gading). */
+export const LIGHT_COLORS: ColorPalette = {
   paper: '#F5F0E6', // Latar belakang canvas layar
   surface: '#FFFDF7', // Latar belakang kartu
   surfacePure: '#FFFFFF', // Latar belakang elemen murni putih
-  ink: '#171717', // Teks utama, icon, border, dan bayangan keras
+  ink: '#171717',
 
   // Status & Aksen Fungsional
   primary: '#FFD84D', // Electric Yellow: Nav aktif, tombol utama, FAB
@@ -53,25 +108,96 @@ export const COLORS = {
   tintYellow: '#FFF8DB',
   coralInk: '#8A1B12',
 
-  // Dark Mode Tokens (Master Plan §10.3)
+  divider: '#DCDAD4',
+  trackSoft: '#EBEBE9',
+  trackSoftDeep: '#E2E2DF',
+};
+
+/**
+ * Palet gelap (Master Plan §10.3, design-refs/code/beranda-dark-mode.html).
+ * Dasar (latar, kartu, teks krem) mengikuti desain Beranda gelap. Aksen sengaja
+ * diredupkan dan dibuat cukup gelap agar teks krem tetap terbaca (kontras >= 4.5:1)
+ * dan tidak menyilaukan mata; tanpa warna putih atau pastel terang.
+ */
+export const DARK_COLORS: ColorPalette = {
+  paper: '#121316',
+  surface: '#1C1D22',
+  surfacePure: '#22242A',
+  ink: '#F2EDE0',
+
+  primary: '#7D6408',
+  coral: '#A3392B',
+  mint: '#2F6B54',
+  periwinkle: '#3F4F94',
+
+  course: {
+    periwinkle: '#3F4F94',
+    lilac: '#5B4A8A',
+    pink: '#8A3F62',
+    sky: '#2C6478',
+    peach: '#8A5A34',
+    stone: '#4A463C',
+  },
+
+  muted: '#A8A296',
+  mutedStrong: '#BDB7A9',
+  mutedFaint: '#8C877D',
+  inkSoft: '#D3CDBD',
+  stoneDeep: '#BDB7A9',
+  stoneMid: '#9B958A',
+
+  surfaceVariant: '#2A2C32',
+  surfaceAlt: '#26282F',
+  surfaceSunken: '#17181C',
+  surfaceWarm: '#1F1F22',
+  surfaceCreamNote: '#202126',
+  lineSand: '#34363D',
+  lineSandDeep: '#4A4D55',
+
+  tintCoralSoft: '#3A1F1B',
+  tintCoralPale: '#331C19',
+  tintCoralWash: '#2A1A18',
+  tintCoralShadow: '#3F211D',
+  tintPeriwinkle: '#1F2540',
+  tintYellow: '#2B2610',
+  coralInk: '#FF9A8C',
+
+  divider: '#3A3D45',
+  trackSoft: '#2E3036',
+  trackSoftDeep: '#383A41',
+};
+
+export const COLOR_SCHEME = resolveLaunchScheme();
+export const IS_DARK = COLOR_SCHEME === 'dark';
+
+const ACTIVE: ColorPalette = IS_DARK ? DARK_COLORS : LIGHT_COLORS;
+
+/** Palet aktif + alias `dark` untuk domain/theme.ts dan test. */
+export const COLORS = {
+  ...ACTIVE,
   dark: {
-    background: '#121316',
-    surface: '#1C1D22',
-    ink: '#F2EDE0',
-    border: '#F2EDE0',
+    background: DARK_COLORS.paper,
+    surface: DARK_COLORS.surface,
+    ink: DARK_COLORS.ink,
+    border: DARK_COLORS.ink,
   },
 } as const;
 
 /**
  * Warna overlay transparan (alpha) — dihitung dari warna dasar token.
+ * - `ink`: scrim/penggelap latar modal (selalu gelap, hitam pekat di mode gelap).
+ * - `tint`: garis halus, placeholder, dan teks redup; mengikuti warna `ink` aktif.
  */
+const INK_RGB = IS_DARK ? '242, 237, 224' : '23, 23, 23';
+
 export const OVERLAY = {
-  ink: (alpha: number) => `rgba(23, 23, 23, ${alpha})`,
+  ink: (alpha: number) => (IS_DARK ? `rgba(0, 0, 0, ${alpha})` : `rgba(23, 23, 23, ${alpha})`),
+  tint: (alpha: number) => `rgba(${INK_RGB}, ${alpha})`,
   coral: (alpha: number) => `rgba(255, 112, 93, ${alpha})`,
   black: (alpha: number) => `rgba(0, 0, 0, ${alpha})`,
 } as const;
 
-export type CourseColorKey = keyof typeof COLORS.course;
+export type CourseColorKey = keyof ColorPalette['course'];
 
 export const TYPOGRAPHY = {
   fonts: {
@@ -109,37 +235,34 @@ export const SHAPES = {
 } as const;
 
 export const SHADOWS = {
-  // Hard Neo-Brutalist Shadows (offset tanpa blur)
+  // Hard Neo-Brutalist Shadows (offset tanpa blur); warna mengikuti ink aktif
   card: {
     width: 3,
     height: 3,
     color: COLORS.ink,
-    boxShadow: '3px 3px 0px #171717',
+    boxShadow: `3px 3px 0px ${COLORS.ink}`,
   },
   button: {
     width: 4,
     height: 4,
     color: COLORS.ink,
-    boxShadow: '4px 4px 0px #171717',
+    boxShadow: `4px 4px 0px ${COLORS.ink}`,
   },
   sm: {
     width: 2,
     height: 2,
     color: COLORS.ink,
-    boxShadow: '2px 2px 0px #171717',
+    boxShadow: `2px 2px 0px ${COLORS.ink}`,
   },
   badge: {
     width: 1,
     height: 1,
     color: COLORS.ink,
-    boxShadow: '1px 1px 0px #171717',
+    boxShadow: `1px 1px 0px ${COLORS.ink}`,
   },
-  // Dark mode shadow: border-color offset
-  darkCard: {
-    width: 3,
-    height: 3,
-    color: COLORS.dark.border,
-    boxShadow: '3px 3px 0px #404040',
+  /** Bayangan sheet yang menempel di bawah layar (offset ke atas). */
+  sheetTop: {
+    boxShadow: `0px -3px 0px ${COLORS.ink}`,
   },
 } as const;
 
@@ -189,6 +312,7 @@ export const THEME = {
   overlay: OVERLAY,
   fab: FAB,
   motion: MOTION,
+  isDark: IS_DARK,
 } as const;
 
 export default THEME;

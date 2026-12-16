@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: THEME.overlay.ink(0.5),
+    backgroundColor: THEME.overlay.tint(0.5),
   },
   sheetContainer: {
     backgroundColor: THEME.colors.paper,
@@ -97,7 +97,7 @@ export const styles = StyleSheet.create({
   existingSection: {
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.overlay.ink(0.15),
+    borderBottomColor: THEME.overlay.tint(0.15),
   },
   courseHeaderRow: {
     flexDirection: 'row',
@@ -153,10 +153,10 @@ export const styles = StyleSheet.create({
   metaText: {
     fontFamily: THEME.typography.fonts.bodyMedium,
     fontSize: 12,
-    color: THEME.overlay.ink(0.8),
+    color: THEME.overlay.tint(0.8),
   },
   metaSeparator: {
-    color: THEME.overlay.ink(0.5),
+    color: THEME.overlay.tint(0.5),
     fontSize: 12,
   },
   incomingSection: {
@@ -196,7 +196,7 @@ export const styles = StyleSheet.create({
   noteText: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: THEME.overlay.ink(0.75),
+    color: THEME.overlay.tint(0.75),
     marginBottom: 16,
   },
   actionButtonGroup: {

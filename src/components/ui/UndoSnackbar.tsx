@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   progressTrack: {
     height: 3,
     width: '100%',
-    backgroundColor: 'rgba(23, 23, 23, 0.12)',
+    backgroundColor: THEME.overlay.tint(0.12),
   },
   progressBar: {
     height: '100%',

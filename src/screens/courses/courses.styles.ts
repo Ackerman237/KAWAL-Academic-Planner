@@ -322,7 +322,7 @@ export const styles = StyleSheet.create({
   dividerLine: {
     width: '100%',
     height: 2,
-    backgroundColor: '#DCDAD4',
+    backgroundColor: THEME.colors.divider,
   },
 
   detailsCol: {

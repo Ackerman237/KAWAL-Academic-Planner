@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 12,
     borderBottomWidth: 1.5,
-    borderBottomColor: THEME.overlay.ink(0.12),
+    borderBottomColor: THEME.overlay.tint(0.12),
   },
   title: {
     fontFamily: THEME.typography.fonts.headline,
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingTop: 12,
     borderTopWidth: 1.5,
-    borderTopColor: THEME.overlay.ink(0.12),
+    borderTopColor: THEME.overlay.tint(0.12),
   },
   resetButton: {
     flex: 1,

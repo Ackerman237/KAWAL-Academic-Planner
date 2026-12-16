@@ -1,4 +1,4 @@
-﻿import { StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
@@ -438,7 +438,7 @@ export const styles = StyleSheet.create({
   },
   modalSaveButtonDisabled: {
     backgroundColor: THEME.colors.course.stone,
-    borderColor: THEME.overlay.ink(0.4),
+    borderColor: THEME.overlay.tint(0.4),
   },
   modalSaveButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -448,6 +448,6 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   modalSaveButtonTextDisabled: {
-    color: THEME.overlay.ink(0.4),
+    color: THEME.overlay.tint(0.4),
   },
 });

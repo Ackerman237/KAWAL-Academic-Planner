@@ -274,7 +274,7 @@ export function TaskDetailModal({
                       value={editedNotes}
                       onChangeText={setEditedNotes}
                       placeholder="Tulis catatan tugas..."
-                      placeholderTextColor="rgba(23, 23, 23, 0.4)"
+                      placeholderTextColor={THEME.overlay.tint(0.4)}
                       multiline
                       autoFocus
                       autoComplete="off"

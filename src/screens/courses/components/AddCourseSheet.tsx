@@ -329,7 +329,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
               value={courseName}
               onChangeText={setCourseName}
               placeholder="Contoh: Pemrograman Web"
-              placeholderTextColor={THEME.overlay.ink(0.4)}
+              placeholderTextColor={THEME.overlay.tint(0.4)}
               maxLength={MAX_COURSE_NAME_LENGTH}
               autoCorrect={false}
               spellCheck={false}
@@ -345,7 +345,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
               value={courseCode}
               onChangeText={setCourseCode}
               placeholder="Contoh: IF2105"
-              placeholderTextColor={THEME.overlay.ink(0.4)}
+              placeholderTextColor={THEME.overlay.tint(0.4)}
               maxLength={MAX_COURSE_CODE_LENGTH}
               autoCapitalize="characters"
               autoCorrect={false}
@@ -387,7 +387,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
               value={lecturer}
               onChangeText={setLecturer}
               placeholder="Contoh: Dr. Bambang, M.Kom."
-              placeholderTextColor={THEME.overlay.ink(0.4)}
+              placeholderTextColor={THEME.overlay.tint(0.4)}
               maxLength={MAX_LECTURER_NAME_LENGTH}
               autoCorrect={false}
               spellCheck={false}
@@ -403,7 +403,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
               value={className}
               onChangeText={setClassName}
               placeholder="Contoh: Kelas B · Lab 2"
-              placeholderTextColor={THEME.overlay.ink(0.4)}
+              placeholderTextColor={THEME.overlay.tint(0.4)}
               maxLength={MAX_CLASS_NAME_LENGTH}
               autoCorrect={false}
               spellCheck={false}

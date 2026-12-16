@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
   },
   backdropDim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(23, 23, 23, 0.5)',
+    backgroundColor: THEME.overlay.ink(0.5),
   },
 
   // 1. Action Sheet Container
@@ -28,7 +28,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 8,
-    boxShadow: '0px -3px 0px #171717',
+    boxShadow: THEME.shadows.sheetTop.boxShadow,
   },
   dragHandleContainer: {
     width: '100%',
@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(23, 23, 23, 0.1)',
+    borderBottomColor: THEME.overlay.tint(0.1),
   },
   sheetTitle: {
     fontFamily: THEME.typography.fonts.headline,
@@ -525,7 +525,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1.5,
-    borderBottomColor: 'rgba(23, 23, 23, 0.15)',
+    borderBottomColor: THEME.overlay.tint(0.15),
     paddingBottom: 8,
   },
   reminderTitleRow: {

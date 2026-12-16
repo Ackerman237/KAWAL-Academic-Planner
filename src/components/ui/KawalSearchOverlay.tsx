@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(23, 23, 23, 0.35)',
+    backgroundColor: THEME.overlay.ink(0.35),
     zIndex: 90,
   },
   searchWrapper: {
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 8,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(23, 23, 23, 0.08)',
+    borderBottomColor: THEME.overlay.tint(0.08),
   },
   searchResultLeft: {
     flex: 1,
@@ -268,13 +268,13 @@ const styles = StyleSheet.create({
   searchResultSubtitle: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: 'rgba(23, 23, 23, 0.65)',
+    color: THEME.overlay.tint(0.65),
     marginTop: 2,
   },
   emptySearchText: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 13,
-    color: 'rgba(23, 23, 23, 0.65)',
+    color: THEME.overlay.tint(0.65),
     textAlign: 'center',
     paddingVertical: 14,
   },

@@ -543,7 +543,7 @@ export default function BackupScreen() {
                 value={newPassword}
                 onChangeText={setNewPassword}
                 placeholder="Minimal 8 karakter"
-                placeholderTextColor={THEME.overlay.ink(0.4)}
+                placeholderTextColor={THEME.overlay.tint(0.4)}
                 secureTextEntry
                 autoCapitalize="none"
               />
@@ -556,7 +556,7 @@ export default function BackupScreen() {
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 placeholder="Ulangi kata sandi baru"
-                placeholderTextColor={THEME.overlay.ink(0.4)}
+                placeholderTextColor={THEME.overlay.tint(0.4)}
                 secureTextEntry
                 autoCapitalize="none"
               />

@@ -251,7 +251,7 @@ export const styles = StyleSheet.create({
   },
   saveButtonDisabled: {
     backgroundColor: THEME.colors.course.stone,
-    borderColor: THEME.overlay.ink(0.4),
+    borderColor: THEME.overlay.tint(0.4),
   },
   saveButtonText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -262,6 +262,6 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   saveButtonTextDisabled: {
-    color: THEME.overlay.ink(0.4),
+    color: THEME.overlay.tint(0.4),
   },
 });

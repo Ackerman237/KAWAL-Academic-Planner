@@ -508,7 +508,7 @@ export const styles = StyleSheet.create({
   },
   hourDividerLine: {
     height: 2,
-    backgroundColor: '#DCDAD4',
+    backgroundColor: THEME.colors.divider,
     marginTop: 8,
     marginBottom: 8,
   },

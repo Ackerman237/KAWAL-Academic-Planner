@@ -148,7 +148,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 14,
     lineHeight: 20,
-    color: THEME.overlay.ink(0.8),
+    color: THEME.overlay.tint(0.8),
   },
   // Feature Preview Cards
   featureCardsList: {
@@ -228,7 +228,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
     lineHeight: 16,
-    color: THEME.overlay.ink(0.7),
+    color: THEME.overlay.tint(0.7),
   },
   // Actions
   actionContainer: {

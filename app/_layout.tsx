@@ -25,7 +25,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider style={{ backgroundColor: THEME.colors.paper }}>
-      <StatusBar style="dark" backgroundColor={THEME.colors.paper} />
+      <StatusBar style={THEME.isDark ? 'light' : 'dark'} backgroundColor={THEME.colors.paper} />
       {status === 'pending' && <Redirect href="/onboarding" />}
       <Stack
         screenOptions={{

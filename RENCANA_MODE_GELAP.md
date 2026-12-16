@@ -1,5 +1,11 @@
 # Rencana Mode Gelap
 
+## Status
+- **Tahap 0 selesai:** semua hex/rgba tersebar dipindah ke `src/theme/tokens.ts` (sisa hanya `#10B981` titik status hijau dan scrim hitam).
+- **Tahap 1 selesai:** `LIGHT_COLORS`/`DARK_COLORS`, palet aktif dipilih saat app dibuka (`src/theme/scheme.ts`), StatusBar mengikuti, halaman Tampilan memberi tahu perlu buka ulang.
+- Keputusan: restart dulu; layar tanpa desain gelap diturunkan dari token; aksen gelap diredupkan (tanpa putih/pastel terang), teks krem kontras >= 4.5:1 (diuji di `tests/darkPalette.test.ts`).
+- **Belum diverifikasi visual di HP.** Tahap 2 (ganti langsung tanpa restart) belum dikerjakan.
+
 ## Kondisi sekarang
 - Pilihan Terang/Gelap/Sistem sudah tersimpan (`themeRepo`), tetapi **tidak ada yang memakainya**. Semua layar tetap terang.
 - `resolveActiveTheme()` di `src/domain/theme.ts` sudah ada dan teruji, hanya belum dipanggil dari UI.
