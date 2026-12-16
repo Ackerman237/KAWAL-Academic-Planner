@@ -72,6 +72,7 @@ const FILTER_ITEMS: { key: FilterKey; label: string }[] = [
   { key: 'LECTURE', label: 'Kuliah' },
   { key: 'PRACTICUM', label: 'Praktik' },
   { key: 'EXAM', label: 'Ujian' },
+  { key: 'PERSONAL', label: 'Pribadi' },
   { key: 'TASK', label: 'Tugas' },
 ];
 
@@ -1140,7 +1141,12 @@ export default function CalendarScreen() {
           setIsSessionModalOpen(false);
           setSelectedSessionOcc(null);
         }}
-        onRefresh={() => setRefreshKey((k) => k + 1)}
+        onRefresh={() => {
+          // Isi modal adalah salinan sesi lama; tutup agar tidak menampilkan status basi.
+          setRefreshKey((k) => k + 1);
+          setIsSessionModalOpen(false);
+          setSelectedSessionOcc(null);
+        }}
         onNavigateToCourse={(courseId) => {
           router.push({
             pathname: '/course/[id]',
