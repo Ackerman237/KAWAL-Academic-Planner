@@ -1,4 +1,4 @@
-﻿import i18n from '../i18n/index.ts';
+import i18n from '../i18n/index.ts';
 import type { AlarmDraft } from '../domain/types.ts';
 import { THEME } from '../theme/tokens.ts';
 import {
@@ -10,7 +10,8 @@ import {
 } from '../domain/alarmOsSync.ts';
 
 const CHANNEL_NOTIFICATION = 'kawal-reminder';
-const CHANNEL_ALARM = 'kawal-alarm';
+const CHANNEL_ALARM = 'kawal-alarm-v2';
+const LEGACY_CHANNEL_ALARM = 'kawal-alarm';
 const CATEGORY_NOTIFICATION = 'kawal-reminder-actions';
 const CATEGORY_ALARM = 'kawal-alarm-actions';
 
@@ -25,6 +26,17 @@ let cached: NotificationsModule | null | undefined;
 function getNotifications(): NotificationsModule | null {
   if (cached !== undefined) return cached;
   try {
+    // Cek modul native dulu agar Metro dev-mode tidak memicu RedBox di guardedLoadModule
+    // saat build APK belum memuat expo-notifications.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { requireOptionalNativeModule } = require('expo-modules-core');
+    const hasNative =
+      typeof requireOptionalNativeModule === 'function' &&
+      Boolean(requireOptionalNativeModule('ExpoPushTokenManager'));
+    if (!hasNative) {
+      cached = null;
+      return cached;
+    }
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     cached = require('expo-notifications') as NotificationsModule;
   } catch {
@@ -60,11 +72,12 @@ async function ensureChannels(N: NotificationsModule): Promise<void> {
     vibrationPattern: [0, 500, 300, 500, 300, 500],
     lockscreenVisibility: N.AndroidNotificationVisibility.PUBLIC,
     bypassDnd: true,
-    audioAttributes: {
-      usage: N.AndroidAudioUsage.ALARM,
-      contentType: N.AndroidAudioContentType.SONIFICATION,
-    },
+    // Tanpa audioAttributes ALARM: suara memakai aliran notifikasi sehingga mengikuti
+    // mode HP (dering = bunyi + getar, getar = getar saja, senyap = diam).
   });
+  // Pengaturan suara channel tidak bisa diubah setelah dibuat; buang channel lama
+  // yang memakai aliran alarm (selalu berbunyi walau HP senyap).
+  await N.deleteNotificationChannelAsync(LEGACY_CHANNEL_ALARM);
   // Tombol aksi sesuai desain: alarm "Tunda 10 mnt" + "Buka Jadwal", pengingat "Tunda" + "Lihat".
   await N.setNotificationCategoryAsync(CATEGORY_ALARM, [
     {
