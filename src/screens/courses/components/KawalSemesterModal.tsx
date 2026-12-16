@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -43,6 +44,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
   onSelectSemester,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [semesters, setSemesters] = useState<Semester[]>(() => getSemestersFromDb());
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [newSemesterName, setNewSemesterName] = useState('');
@@ -71,7 +73,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
 
     const validation = validateSemesterPeriod(periodStart, periodEnd);
     if (!validation.isValid) {
-      setWarningMessage(validation.error ?? 'Periode semester tidak valid.');
+      setWarningMessage(validation.error ?? t('semesterPage.invalidPeriod'));
       return;
     }
 
@@ -80,7 +82,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
       setEditingPeriodId(null);
       refreshList();
     } catch {
-      setWarningMessage('Tidak dapat menyimpan periode semester. Silakan coba lagi.');
+      setWarningMessage(t('semesterPage.savePeriodFailed'));
     }
   };
 
@@ -88,7 +90,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
     const existingNames = getSemestersFromDb().map((s) => s.name);
     const validation = validateSemesterName(newSemesterName, existingNames);
     if (!validation.isValid || !validation.name) {
-      setWarningMessage(validation.error ?? 'Nama semester tidak valid.');
+      setWarningMessage(validation.error ?? t('semesterPage.invalidName'));
       return;
     }
 
@@ -109,7 +111,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
       refreshList();
       onSelectSemester(newId);
     } catch {
-      setWarningMessage('Tidak dapat menyimpan semester. Silakan coba lagi.');
+      setWarningMessage(t('semesterPage.saveFailed'));
     }
   };
 
@@ -117,13 +119,13 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
     const stats = getSemesterStats(semId);
     const detailMsg =
       stats.courseCount > 0 || stats.taskCount > 0
-        ? `Semester ini memiliki ${stats.courseCount} mata kuliah dan ${stats.taskCount} tugas. Seluruh data tersebut akan dihapus secara permanen.`
-        : 'Semester ini belum memiliki data mata kuliah atau tugas.';
+        ? t('semesterPage.deleteWithData', { courses: stats.courseCount, tasks: stats.taskCount })
+        : t('semesterPage.deleteEmpty');
 
     setDeleteTarget({
       id: semId,
       name: semName,
-      msg: `${detailMsg}\n\nApakah Anda yakin ingin menghapus semester ini?`,
+      msg: `${detailMsg}\n\n${t('semesterPage.deleteAsk')}`,
     });
   };
 
@@ -159,14 +161,14 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
               <View style={styles.header}>
                 <View style={styles.headerTitleRow}>
                   <Layers size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.headerTitle}>Pilih Semester</Text>
+                  <Text style={styles.headerTitle}>{t('semesterModal.title')}</Text>
                 </View>
                 <Pressable
                   style={styles.closeBtn}
                   onPress={onClose}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel="Tutup dialog semester"
+                  accessibilityLabel={t('semesterModal.closeA11y')}
                 >
                   <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
                 </Pressable>
@@ -220,19 +222,19 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                               }}
                               hitSlop={10}
                               accessibilityRole="button"
-                              accessibilityLabel={`Ubah periode ${sem.name}`}
+                              accessibilityLabel={t('semesterPage.editPeriodLabel', { name: sem.name })}
                             >
                               <Text style={styles.semesterPeriodText} numberOfLines={1}>
                                 {sem.startDate && sem.endDate
                                   ? `${formatDateIndoMedium(sem.startDate)} – ${formatDateIndoMedium(sem.endDate)}`
-                                  : 'Atur periode'}
+                                  : t('semesterPage.setPeriod')}
                               </Text>
                             </Pressable>
                           </View>
                         </View>
                         {sem.isActive ? (
                           <View style={styles.activeBadge}>
-                            <Text style={styles.activeBadgeText}>Aktif</Text>
+                            <Text style={styles.activeBadgeText}>{t('semesterPage.active')}</Text>
                           </View>
                         ) : (
                           <View style={styles.nonActiveActionsRow}>
@@ -246,9 +248,9 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                               }}
                               hitSlop={6}
                               accessibilityRole="button"
-                              accessibilityLabel={`Jadikan ${sem.name} aktif`}
+                              accessibilityLabel={t('semesterModal.makeActiveA11y', { name: sem.name })}
                             >
-                              <Text style={styles.makeActiveBtnText}>Jadikan Aktif</Text>
+                              <Text style={styles.makeActiveBtnText}>{t('semesterPage.makeActive')}</Text>
                             </Pressable>
                             <Pressable
                               style={styles.deleteSemesterBtn}
@@ -258,7 +260,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                               }}
                               hitSlop={6}
                               accessibilityRole="button"
-                              accessibilityLabel={`Hapus semester ${sem.name}`}
+                              accessibilityLabel={t('semesterModal.deleteA11y', { name: sem.name })}
                             >
                               <Trash2 size={13} color={THEME.colors.coral} strokeWidth={2.5} />
                             </Pressable>
@@ -273,33 +275,33 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
               {/* Editor Periode Semester */}
               {editingPeriodId !== null && (
                 <View style={styles.addNewBox}>
-                  <Text style={styles.inputLabel}>PERIODE SEMESTER</Text>
+                  <Text style={styles.inputLabel}>{t('semesterPage.periodHeading')}</Text>
                   <View style={styles.periodRow}>
                     <Pressable
                       style={styles.periodDateBtn}
                       onPress={() => setDatePickerTarget('start')}
                       accessibilityRole="button"
-                      accessibilityLabel="Pilih tanggal mulai semester"
+                      accessibilityLabel={t('semesterPage.pickStartLabel')}
                     >
-                      <Text style={styles.periodDateLabel}>MULAI</Text>
+                      <Text style={styles.periodDateLabel}>{t('semesterPage.start')}</Text>
                       <Text style={styles.periodDateValue}>{formatDateIndoMedium(periodStart)}</Text>
                     </Pressable>
                     <Pressable
                       style={styles.periodDateBtn}
                       onPress={() => setDatePickerTarget('end')}
                       accessibilityRole="button"
-                      accessibilityLabel="Pilih tanggal selesai semester"
+                      accessibilityLabel={t('semesterPage.pickEndLabel')}
                     >
-                      <Text style={styles.periodDateLabel}>SELESAI</Text>
+                      <Text style={styles.periodDateLabel}>{t('semesterPage.end')}</Text>
                       <Text style={styles.periodDateValue}>{formatDateIndoMedium(periodEnd)}</Text>
                     </Pressable>
                   </View>
                   <View style={styles.addNewActionsRow}>
                     <Pressable style={styles.cancelBtn} onPress={() => setEditingPeriodId(null)}>
-                      <Text style={styles.cancelBtnText}>Batal</Text>
+                      <Text style={styles.cancelBtnText}>{t('actions.cancel')}</Text>
                     </Pressable>
                     <Pressable style={styles.confirmAddBtn} onPress={handleSavePeriod}>
-                      <Text style={styles.confirmAddBtnText}>Simpan</Text>
+                      <Text style={styles.confirmAddBtnText}>{t('actions.save')}</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -308,10 +310,10 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
               {/* Add New Semester Section */}
               {isAddingNew ? (
                 <View style={styles.addNewBox}>
-                  <Text style={styles.inputLabel}>NAMA SEMESTER BARU</Text>
+                  <Text style={styles.inputLabel}>{t('semesterModal.newHeading')}</Text>
                   <TextInput
                     style={styles.textInput}
-                    placeholder="Contoh: Semester 6 atau Semester Antara"
+                    placeholder={t('semesterPage.namePlaceholder')}
                     placeholderTextColor={THEME.colors.mutedFaint}
                     value={newSemesterName}
                     onChangeText={setNewSemesterName}
@@ -325,7 +327,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                     <View style={[styles.miniCheck, setAsActiveImmediately && styles.miniCheckActive]}>
                       {setAsActiveImmediately && <Check size={12} color={THEME.colors.ink} strokeWidth={3} />}
                     </View>
-                    <Text style={styles.activeToggleText}>Jadikan semester aktif saat ini</Text>
+                    <Text style={styles.activeToggleText}>{t('semesterPage.makeCurrentActive')}</Text>
                   </Pressable>
                   <View style={styles.addNewActionsRow}>
                     <Pressable
@@ -335,13 +337,13 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                         setNewSemesterName('');
                       }}
                     >
-                      <Text style={styles.cancelBtnText}>Batal</Text>
+                      <Text style={styles.cancelBtnText}>{t('actions.cancel')}</Text>
                     </Pressable>
                     <Pressable
                       style={styles.confirmAddBtn}
                       onPress={handleCreateSemester}
                     >
-                      <Text style={styles.confirmAddBtnText}>Simpan</Text>
+                      <Text style={styles.confirmAddBtnText}>{t('actions.save')}</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -353,10 +355,10 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                     setIsAddingNew(true);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel="Buat semester baru"
+                  accessibilityLabel={t('semesterModal.createA11y')}
                 >
                   <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.addSemesterBtnText}>Tambah Semester Baru</Text>
+                  <Text style={styles.addSemesterBtnText}>{t('semesterPage.add')}</Text>
                 </Pressable>
               )}
             </View>
@@ -380,11 +382,11 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
     {/* Modal Konfirmasi Hapus Semester */}
     <KawalConfirmModal
       visible={deleteTarget !== null}
-      title={`Hapus ${deleteTarget?.name ?? 'Semester'}?`}
+      title={deleteTarget ? t('semesterPage.deleteTitle', { name: deleteTarget.name }) : t('semesterPage.deleteTitleFallback')}
       message={deleteTarget?.msg ?? ''}
       variant="danger"
-      confirmLabel="Hapus"
-      cancelLabel="Batal"
+      confirmLabel={t('actions.delete')}
+      cancelLabel={t('actions.cancel')}
       onConfirm={confirmDeleteSemester}
       onCancel={() => setDeleteTarget(null)}
     />
@@ -392,10 +394,10 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
     {/* Modal Peringatan Validasi */}
     <KawalConfirmModal
       visible={warningMessage !== null}
-      title="Perhatian"
+      title={t('semesterPage.attention')}
       message={warningMessage ?? ''}
       variant="warning"
-      confirmLabel="Mengerti"
+      confirmLabel={t('actions.understood')}
       onCancel={() => setWarningMessage(null)}
     />
   </>

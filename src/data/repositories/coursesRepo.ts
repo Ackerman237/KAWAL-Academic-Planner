@@ -1,5 +1,7 @@
 import type { Course, Event, Task } from '../../domain/types.ts';
 import { formatMinutesToTime } from '../../domain/time.ts';
+import i18n from '../../i18n/index.ts';
+import { daysShort } from '../../i18n/dateNames.ts';
 import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
 import { getDb } from '../db/client.ts';
 import { MOCK_COURSES } from '../mockData.ts';
@@ -16,15 +18,6 @@ export interface CoursesViewData {
   courses: EnrichedCourseItem[];
 }
 
-const WEEKDAY_NAMES: Record<number, string> = {
-  1: 'Sen',
-  2: 'Sel',
-  3: 'Rab',
-  4: 'Kam',
-  5: 'Jum',
-  6: 'Sab',
-  7: 'Min',
-};
 
 /**
  * Mengambil daftar mata kuliah dari database SQLite (atau mock fallback).
@@ -277,7 +270,7 @@ export function buildCoursesViewData(params: {
 
     for (const ev of courseEvents) {
       if (ev.weekday) {
-        const dayName = WEEKDAY_NAMES[ev.weekday] ?? '';
+        const dayName = daysShort()[ev.weekday - 1] ?? '';
         const timeRange = `${formatMinutesToTime(ev.startMin)} - ${formatMinutesToTime(ev.endMin)}`;
         scheduleParts.push(`${dayName} ${timeRange}`);
       }
@@ -287,7 +280,7 @@ export function buildCoursesViewData(params: {
     }
 
     const scheduleSummary =
-      scheduleParts.length > 0 ? scheduleParts.join(' · ') : 'Jadwal belum diatur';
+      scheduleParts.length > 0 ? scheduleParts.join(' · ') : i18n.t('courses.scheduleUnset');
 
     enrichedCourses.push({
       ...c,

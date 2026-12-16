@@ -42,19 +42,15 @@ import {
 } from '../../data/repositories/tasksRepo.ts';
 import { calculateCountdown } from '../home/homeUtils.ts';
 import type { Task } from '../../domain/types.ts';
+import { useTranslation } from 'react-i18next';
+import { daysFull } from '../../i18n/dateNames.ts';
 import { styles } from './courseDetail.styles.ts';
 
-const WEEKDAY_NAMES: Record<number, string> = {
-  1: 'Senin',
-  2: 'Selasa',
-  3: 'Rabu',
-  4: 'Kamis',
-  5: 'Jumat',
-  6: 'Sabtu',
-  7: 'Minggu',
-};
+// weekday 1=Senin..7=Minggu; daysFull() urut Minggu..Sabtu
+const weekdayName = (wd: number): string | undefined => daysFull()[wd % 7];
 
 export default function CourseDetailScreen() {
+  const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -119,10 +115,10 @@ export default function CourseDetailScreen() {
       return {
         type: 'LIVE' as const,
         eventId: ongoingEvent.id,
-        badgeLabel: 'LIVE',
+        badgeLabel: t('courses.liveBadge'),
         dotColor: THEME.colors.mint,
-        title: `Sisa ${remainingMin} menit lagi`,
-        subtitle: `Selesai pukul ${formatMinutesToTime(ongoingEvent.endMin)}${ongoingEvent.room ? ` • ${ongoingEvent.room}` : ''}`,
+        title: t('courses.remaining', { count: remainingMin }),
+        subtitle: `${t('courses.endsAt', { time: formatMinutesToTime(ongoingEvent.endMin) })}${ongoingEvent.room ? ` • ${ongoingEvent.room}` : ''}`,
       };
     }
 
@@ -134,14 +130,15 @@ export default function CourseDetailScreen() {
       const diffMin = todayUpcoming.startMin - currentMin;
       const hours = Math.floor(diffMin / 60);
       const mins = diffMin % 60;
-      const countdownStr = hours > 0 ? `${hours} jam ${mins} mnt lagi` : `${mins} menit lagi`;
+      const countdownStr =
+        hours > 0 ? t('courses.hoursMinLeft', { hours, minutes: mins }) : t('courses.minLeft', { minutes: mins });
       return {
         type: 'TODAY' as const,
         eventId: todayUpcoming.id,
-        badgeLabel: 'HARI INI',
+        badgeLabel: t('courses.todayBadge'),
         dotColor: THEME.colors.primary,
-        title: `Dimulai dalam ${countdownStr}`,
-        subtitle: `Pukul ${formatMinutesToTime(todayUpcoming.startMin)} - ${formatMinutesToTime(todayUpcoming.endMin)}${todayUpcoming.room ? ` • ${todayUpcoming.room}` : ''}`,
+        title: t('courses.startsIn', { when: countdownStr }),
+        subtitle: `${t('courses.atTime', { start: formatMinutesToTime(todayUpcoming.startMin), end: formatMinutesToTime(todayUpcoming.endMin) })}${todayUpcoming.room ? ` • ${todayUpcoming.room}` : ''}`,
       };
     }
 
@@ -158,20 +155,20 @@ export default function CourseDetailScreen() {
     }
 
     if (nextEvent && nextEvent.weekday) {
-      const dayName = WEEKDAY_NAMES[nextEvent.weekday] ?? 'Hari lain';
-      const daysText = minDaysDiff === 1 ? 'Besok' : `${minDaysDiff} hari lagi`;
+      const dayName = weekdayName(nextEvent.weekday) ?? t('courses.otherDay');
+      const daysText = minDaysDiff === 1 ? t('courses.tomorrow') : t('courses.daysLater', { count: minDaysDiff });
       return {
         type: 'UPCOMING' as const,
         eventId: nextEvent.id,
-        badgeLabel: 'JADWAL BERIKUTNYA',
+        badgeLabel: t('courses.nextBadge'),
         dotColor: THEME.colors.periwinkle,
         title: `${dayName} (${daysText})`,
-        subtitle: `Pukul ${formatMinutesToTime(nextEvent.startMin)} - ${formatMinutesToTime(nextEvent.endMin)}${nextEvent.room ? ` • ${nextEvent.room}` : ''}`,
+        subtitle: `${t('courses.atTime', { start: formatMinutesToTime(nextEvent.startMin), end: formatMinutesToTime(nextEvent.endMin) })}${nextEvent.room ? ` • ${nextEvent.room}` : ''}`,
       };
     }
 
     return null;
-  }, [courseEvents, refreshKey]);
+  }, [courseEvents, refreshKey, t]);
 
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -199,7 +196,7 @@ export default function CourseDetailScreen() {
     try {
       updateTaskDueAtInDb(selectedTask.id, newDue);
     } catch (err: any) {
-      showAlert({ title: 'Gagal Menyimpan', message: err?.message || 'Tidak dapat memperbarui tenggat tugas.', variant: 'danger' });
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.dueUpdateFailed'), variant: 'danger' });
       return;
     }
 
@@ -207,7 +204,11 @@ export default function CourseDetailScreen() {
     setSelectedTask(updated);
     setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updated : t)));
 
-    setModalFeedbackMessage(daysDelta > 0 ? `Tenggat diperpanjang +${daysDelta} Hari` : `Tenggat dimajukan ${daysDelta} Hari`);
+    setModalFeedbackMessage(
+      daysDelta > 0
+        ? t('courses.dueExtended', { count: daysDelta })
+        : t('courses.dueAdvanced', { count: daysDelta })
+    );
   };
 
   const handleSaveNotes = () => {
@@ -215,14 +216,14 @@ export default function CourseDetailScreen() {
     try {
       updateTaskNotesInDb(selectedTask.id, editedNotes.trim());
     } catch (err: any) {
-      showAlert({ title: 'Gagal Menyimpan', message: err?.message || 'Tidak dapat memperbarui catatan.', variant: 'danger' });
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.notesUpdateFailed'), variant: 'danger' });
       return;
     }
     const updated = { ...selectedTask, notes: editedNotes.trim() };
     setSelectedTask(updated);
     setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updated : t)));
     setIsEditingNotes(false);
-    setModalFeedbackMessage('Catatan diperbarui');
+    setModalFeedbackMessage(t('tasks.notesUpdated'));
   };
 
   const handleToggleTaskDoneFromModal = () => {
@@ -241,7 +242,7 @@ export default function CourseDetailScreen() {
     };
     setSelectedTask(updated);
     setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updated : t)));
-    setModalFeedbackMessage(isNowDone ? 'Tugas ditandai selesai' : 'Tugas diaktifkan kembali');
+    setModalFeedbackMessage(isNowDone ? t('courses.taskMarkedDone') : t('courses.taskReopened'));
   };
 
   const toggleTask = (taskId: string) => {
@@ -297,12 +298,12 @@ export default function CourseDetailScreen() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={{ padding: 20 }}>
-          <Text style={styles.headerTitle}>Mata kuliah tidak ditemukan</Text>
+          <Text style={styles.headerTitle}>{t('courses.notFound')}</Text>
           <Pressable
             onPress={() => router.back()}
             style={[styles.addTaskButton, { marginTop: 16 }]}
           >
-            <Text style={styles.addTaskButtonText}>Kembali</Text>
+            <Text style={styles.addTaskButtonText}>{t('actions.back')}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -333,12 +334,12 @@ export default function CourseDetailScreen() {
                   styles.backButton,
                   pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
-                accessibilityLabel="Kembali"
+                accessibilityLabel={t('actions.back')}
               >
                 <ArrowLeft size={20} color={THEME.colors.ink} strokeWidth={2.5} />
               </Pressable>
             </View>
-            <Text style={styles.headerTitle}>Detail Mata Kuliah</Text>
+            <Text style={styles.headerTitle}>{t('courses.detailTitle')}</Text>
           </View>
         </View>
 
@@ -354,7 +355,7 @@ export default function CourseDetailScreen() {
                 </View>
               )}
               <Text style={styles.classSksText}>
-                {course.className ? `${course.className} • ` : ''}{course.credits} SKS
+                {course.className ? `${course.className} • ` : ''}{t('courses.sks', { count: course.credits })}
               </Text>
             </View>
           </View>
@@ -404,9 +405,9 @@ export default function CourseDetailScreen() {
 
         {/* 3. Schedules Section */}
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Jadwal Perkuliahan</Text>
+          <Text style={styles.sectionTitle}>{t('courses.scheduleSection')}</Text>
           <View style={styles.sectionBadge}>
-            <Text style={styles.sectionBadgeText}>{courseEvents.length} Jadwal</Text>
+            <Text style={styles.sectionBadgeText}>{t('courses.scheduleCount', { count: courseEvents.length })}</Text>
           </View>
         </View>
 
@@ -420,7 +421,7 @@ export default function CourseDetailScreen() {
                   <View style={styles.scheduleLeft}>
                     <View style={styles.dayBadge}>
                       <Text style={styles.dayBadgeText}>
-                        {ev.weekday ? (WEEKDAY_NAMES[ev.weekday] ?? 'Hari') : 'Khusus'}
+                        {ev.weekday ? (weekdayName(ev.weekday) ?? t('courses.day')) : t('courses.special')}
                       </Text>
                     </View>
                     <Text style={styles.scheduleTimeText}>
@@ -429,12 +430,12 @@ export default function CourseDetailScreen() {
                     {isEventLive && (
                       <View style={styles.scheduleLiveBadge}>
                         <View style={styles.heroStatusDot} />
-                        <Text style={styles.scheduleLiveText}>LIVE</Text>
+                        <Text style={styles.scheduleLiveText}>{t('courses.liveBadge')}</Text>
                       </View>
                     )}
                     {isEventTodayUpcoming && (
                       <View style={[styles.scheduleLiveBadge, { backgroundColor: THEME.colors.mint }]}>
-                        <Text style={styles.scheduleLiveText}>HARI INI</Text>
+                        <Text style={styles.scheduleLiveText}>{t('courses.todayBadge')}</Text>
                       </View>
                     )}
                   </View>
@@ -451,36 +452,36 @@ export default function CourseDetailScreen() {
           </View>
         ) : (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>Belum ada jadwal untuk mata kuliah ini.</Text>
+            <Text style={styles.emptyText}>{t('courses.noSchedule')}</Text>
           </View>
         )}
 
         {/* 4. Tasks Section */}
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Tugas & Tenggat</Text>
+          <Text style={styles.sectionTitle}>{t('courses.tasksSection')}</Text>
           <View style={styles.sectionBadge}>
-            <Text style={styles.sectionBadgeText}>{activeTaskList.length} Aktif</Text>
+            <Text style={styles.sectionBadgeText}>{t('courses.taskActive', { count: activeTaskList.length })}</Text>
           </View>
         </View>
 
         {tasks.length > 0 ? (
           <View style={styles.tasksCardList}>
             {/* Daftar Tugas Aktif (TODO) */}
-            {activeTaskList.map((t) => (
+            {activeTaskList.map((tk) => (
               <Pressable
-                key={t.id}
+                key={tk.id}
                 style={styles.taskItemCard}
-                onPress={() => openTaskModal(t)}
+                onPress={() => openTaskModal(tk)}
                 accessibilityRole="button"
-                accessibilityLabel={`Tugas ${t.title}`}
+                accessibilityLabel={t('courses.taskA11y', { title: tk.title })}
               >
-                <Checkbox checked={false} onToggle={() => toggleTask(t.id)} />
+                <Checkbox checked={false} onToggle={() => toggleTask(tk.id)} />
                 <View style={styles.taskItemContent}>
-                  <Text style={styles.taskItemTitle}>{t.title}</Text>
+                  <Text style={styles.taskItemTitle}>{tk.title}</Text>
                   <View style={styles.taskDueRow}>
                     <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
                     <Text style={styles.taskDueText}>
-                      {formatTaskDueDate(t.dueAt, t.dueHasTime)}
+                      {formatTaskDueDate(tk.dueAt, tk.dueHasTime)}
                     </Text>
                   </View>
                 </View>
@@ -491,23 +492,23 @@ export default function CourseDetailScreen() {
             {completedTaskList.length > 0 && (
               <View style={styles.completedSection}>
                 <Text style={styles.completedHeaderTitle}>
-                  Telah Selesai ({completedTaskList.length})
+                  {t('courses.completedSection', { count: completedTaskList.length })}
                 </Text>
-                {completedTaskList.map((t) => (
+                {completedTaskList.map((tk) => (
                   <Pressable
-                    key={t.id}
+                    key={tk.id}
                     style={styles.taskItemCard}
-                    onPress={() => openTaskModal(t)}
+                    onPress={() => openTaskModal(tk)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Tugas ${t.title} selesai`}
+                    accessibilityLabel={t('courses.taskDoneA11y', { title: tk.title })}
                   >
-                    <Checkbox checked={true} onToggle={() => toggleTask(t.id)} />
+                    <Checkbox checked={true} onToggle={() => toggleTask(tk.id)} />
                     <View style={styles.taskItemContent}>
-                      <Text style={styles.taskItemTitleDone}>{t.title}</Text>
+                      <Text style={styles.taskItemTitleDone}>{tk.title}</Text>
                       <View style={styles.taskDueRow}>
                         <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
                         <Text style={styles.taskDueText}>
-                          {formatTaskDueDate(t.dueAt, t.dueHasTime)}
+                          {formatTaskDueDate(tk.dueAt, tk.dueHasTime)}
                         </Text>
                       </View>
                     </View>
@@ -518,17 +519,17 @@ export default function CourseDetailScreen() {
           </View>
         ) : (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>Belum ada tugas untuk mata kuliah ini.</Text>
+            <Text style={styles.emptyText}>{t('courses.noTasks')}</Text>
             <Pressable
               style={({ pressed }) => [
                 styles.addTaskButton,
                 pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => router.push('/(tabs)/add')}
-              accessibilityLabel="Tambah Tugas Baru"
+              accessibilityLabel={t('courses.addTaskA11y')}
             >
               <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
-              <Text style={styles.addTaskButtonText}>Buat Tugas Baru</Text>
+              <Text style={styles.addTaskButtonText}>{t('courses.createTask')}</Text>
             </Pressable>
           </View>
         )}
@@ -549,7 +550,7 @@ export default function CourseDetailScreen() {
                   {/* Header Modal */}
                   <View style={styles.modalHeader}>
                     <View style={styles.modalHeaderBadges}>
-                      <Badge label="TUGAS" variant="mint" size="sm" />
+                      <Badge label={t('courses.taskBadge')} variant="mint" size="sm" />
                       {course && (
                         <Badge
                           label={course.code ?? course.name}
@@ -562,7 +563,7 @@ export default function CourseDetailScreen() {
                       style={styles.modalCloseBtn}
                       onPress={closeTaskModal}
                       accessibilityRole="button"
-                      accessibilityLabel="Tutup dialog"
+                      accessibilityLabel={t('tasks.closeA11y')}
                     >
                       <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
                     </Pressable>
@@ -599,7 +600,7 @@ export default function CourseDetailScreen() {
                         >
                           <Timer size={14} color={THEME.colors.ink} strokeWidth={2.5} />
                           <Text style={styles.modalCountdownText}>
-                            {countdown ? countdown.text : 'Tanpa tenggat'}
+                            {countdown ? countdown.text : t('courses.noDue')}
                           </Text>
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -615,15 +616,15 @@ export default function CourseDetailScreen() {
                   {/* Bagian Catatan */}
                   <View style={styles.modalNotesBox}>
                     <View style={styles.modalNotesHeader}>
-                      <Text style={styles.modalNotesLabel}>Catatan</Text>
+                      <Text style={styles.modalNotesLabel}>{t('tasks.notes')}</Text>
                       {!isEditingNotes && (
                         <Pressable
                           style={styles.modalNotesEditBtn}
                           onPress={() => setIsEditingNotes(true)}
                           accessibilityRole="button"
-                          accessibilityLabel="Ubah catatan"
+                          accessibilityLabel={t('courses.editNotesA11y')}
                         >
-                          <Text style={styles.modalNotesEditText}>Ubah</Text>
+                          <Text style={styles.modalNotesEditText}>{t('tasks.edit')}</Text>
                         </Pressable>
                       )}
                     </View>
@@ -634,7 +635,7 @@ export default function CourseDetailScreen() {
                           style={styles.modalNotesInput}
                           value={editedNotes}
                           onChangeText={setEditedNotes}
-                          placeholder="Tulis catatan tugas..."
+                          placeholder={t('tasks.notesPlaceholder')}
                           placeholderTextColor={THEME.overlay.tint(0.4)}
                           multiline={true}
                           autoFocus={true}
@@ -649,10 +650,10 @@ export default function CourseDetailScreen() {
                               setIsEditingNotes(false);
                             }}
                           >
-                            <Text style={styles.modalNotesBtnText}>Batal</Text>
+                            <Text style={styles.modalNotesBtnText}>{t('actions.cancel')}</Text>
                           </Pressable>
                           <Pressable style={styles.modalNotesSaveBtn} onPress={handleSaveNotes}>
-                            <Text style={styles.modalNotesBtnText}>Simpan</Text>
+                            <Text style={styles.modalNotesBtnText}>{t('actions.save')}</Text>
                           </Pressable>
                         </View>
                       </View>
@@ -660,7 +661,7 @@ export default function CourseDetailScreen() {
                       <Text style={styles.modalNotesText}>
                         {selectedTask.notes && selectedTask.notes.trim().length > 0
                           ? selectedTask.notes
-                          : 'Tidak ada catatan tambahan untuk tugas ini.'}
+                          : t('tasks.noNotes')}
                       </Text>
                     )}
                   </View>
@@ -678,7 +679,7 @@ export default function CourseDetailScreen() {
                     >
                       <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
                       <Text style={styles.modalPrimaryBtnText}>
-                        {selectedTask.status === 'DONE' ? 'Batalkan Selesai' : 'Tandai Selesai'}
+                        {selectedTask.status === 'DONE' ? t('courses.undoDone') : t('tasks.markDone')}
                       </Text>
                     </Pressable>
 
@@ -688,19 +689,19 @@ export default function CourseDetailScreen() {
                         style={styles.modalStepperBtn}
                         onPress={() => handleAdjustDueDate(-1)}
                         accessibilityRole="button"
-                        accessibilityLabel="Majukan tenggat 1 hari"
+                        accessibilityLabel={t('courses.advanceA11y')}
                       >
                         <Minus size={14} color={THEME.colors.ink} strokeWidth={3} />
-                        <Text style={styles.modalStepperBtnText}>-1 Hari</Text>
+                        <Text style={styles.modalStepperBtnText}>{t('tasks.minusDay')}</Text>
                       </Pressable>
                       <Pressable
                         style={styles.modalStepperBtn}
                         onPress={() => handleAdjustDueDate(1)}
                         accessibilityRole="button"
-                        accessibilityLabel="Tunda tenggat 1 hari"
+                        accessibilityLabel={t('courses.postponeA11y')}
                       >
                         <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
-                        <Text style={styles.modalStepperBtnText}>+1 Hari (Tunda)</Text>
+                        <Text style={styles.modalStepperBtnText}>{t('tasks.plusDay')}</Text>
                       </Pressable>
                     </View>
                   </View>
@@ -714,7 +715,7 @@ export default function CourseDetailScreen() {
       {/* Undo Toast saat Tugas Dicentang Selesai */}
       <UndoSnackbar
         visible={undoTask !== null}
-        message={undoTask ? `Tugas "${undoTask.title}" selesai` : ''}
+        message={undoTask ? t('courses.taskDoneToast', { title: undoTask.title }) : ''}
         onUndo={handleUndoTaskDone}
         onDismiss={() => setUndoTask(null)}
       />

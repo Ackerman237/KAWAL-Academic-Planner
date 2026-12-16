@@ -135,3 +135,12 @@ test('tasks: due date and overdue text follow the language', async () => {
   await i18n.changeLanguage('id');
   assert.equal(formatTaskDueDate(ts, false), 'Jumat, 20 Nov');
 });
+test('courses: schedule summary and plurals follow the language', async () => {
+  const i18n = (await import('../src/i18n/index.ts')).default;
+  await i18n.changeLanguage('en');
+  assert.equal(i18n.t('courses.activeTasks', { count: 1 }), '1 active task');
+  assert.equal(i18n.t('courses.activeTasks', { count: 2 }), '2 active tasks');
+  assert.equal(i18n.t('courses.scheduleUnset'), 'Schedule not set');
+  await i18n.changeLanguage('id');
+  assert.equal(i18n.t('courses.scheduleUnset'), 'Jadwal belum diatur');
+});

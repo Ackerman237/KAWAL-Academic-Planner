@@ -14,6 +14,8 @@ import {
   Dimensions,
 } from 'react-native';
 import { X, Clock } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { daysShort } from '../../../i18n/dateNames.ts';
 import { THEME } from '../../../theme/tokens.ts';
 import { useMotion } from '../../../features/device/useMotion.ts';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
@@ -37,15 +39,7 @@ import { styles } from './addCourseSheet.styles.ts';
 
 const COURSE_COLORS = ['periwinkle', 'lilac', 'pink', 'sky', 'peach', 'stone'] as const;
 
-const DAY_OPTIONS = [
-  { value: 1, label: 'Sen' },
-  { value: 2, label: 'Sel' },
-  { value: 3, label: 'Rab' },
-  { value: 4, label: 'Kam' },
-  { value: 5, label: 'Jum' },
-  { value: 6, label: 'Sab' },
-  { value: 7, label: 'Min' },
-] as const;
+const DAY_VALUES = [1, 2, 3, 4, 5, 6, 7] as const;
 
 // Rasio tinggi sheet: tidak ada referensi Stitch untuk form ini, jadi memakai
 // pola action sheet yang sudah disetujui (compact -> 94% saat ditarik ke atas).
@@ -68,6 +62,8 @@ export interface AddCourseSheetProps {
 }
 
 export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCourseSheetProps) {
+  const { t } = useTranslation();
+  const dayLabels = daysShort();
   const { showAlert, alertElement } = useKawalAlert();
   // Portrait-locked app: simpan tinggi sekali agar sheet tidak melompat saat keyboard terbuka.
   const screenHeight = useRef(Dimensions.get('window').height).current;
@@ -215,15 +211,15 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
   const handleSave = () => {
     if (submitLockRef.current) return;
     if (!courseName.trim()) {
-      showAlert({ title: 'Perhatian', message: 'Nama mata kuliah wajib diisi.' });
+      showAlert({ title: t('semesterPage.attention'), message: t('addCourse.nameRequired') });
       return;
     }
     if (!semester) {
-      showAlert({ title: 'Perhatian', message: 'Belum ada semester aktif.' });
+      showAlert({ title: t('semesterPage.attention'), message: t('courses.noActiveSemester') });
       return;
     }
     if (isScheduleEnabled && !endMin.value) {
-      showAlert({ title: 'Perhatian', message: endMin.error ?? 'Jadwal kuliah tidak valid.' });
+      showAlert({ title: t('semesterPage.attention'), message: endMin.error ?? t('addCourse.scheduleInvalid') });
       return;
     }
 
@@ -264,7 +260,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
     } catch (err: any) {
       submitLockRef.current = false;
       setIsSubmitting(false);
-      showAlert({ title: 'Gagal Menyimpan', message: err?.message || 'Tidak dapat menyimpan mata kuliah.', variant: 'danger' });
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('addCourse.saveFailed'), variant: 'danger' });
       return;
     }
 
@@ -287,7 +283,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
         <Pressable
           style={{ flex: 1 }}
           onPress={() => closeSheet()}
-          accessibilityLabel="Tutup modal"
+          accessibilityLabel={t('addCourse.closeModalA11y')}
         />
       </Animated.View>
 
@@ -299,7 +295,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
         </View>
 
         <View style={styles.header}>
-          <Text style={styles.title}>Tambah Mata Kuliah</Text>
+          <Text style={styles.title}>{t('addCourse.title')}</Text>
           <View style={styles.closeButtonContainer}>
             <View style={styles.closeButtonShadow} />
             <Pressable
@@ -309,7 +305,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
               ]}
               onPress={() => closeSheet()}
               accessibilityRole="button"
-              accessibilityLabel="Tutup"
+              accessibilityLabel={t('courses.close')}
             >
               <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -323,12 +319,12 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Nama Mata Kuliah *</Text>
+            <Text style={styles.inputLabel}>{t('addCourse.name')}</Text>
             <TextInput
               style={styles.input}
               value={courseName}
               onChangeText={setCourseName}
-              placeholder="Contoh: Pemrograman Web"
+              placeholder={t('addCourse.namePh')}
               placeholderTextColor={THEME.overlay.tint(0.4)}
               maxLength={MAX_COURSE_NAME_LENGTH}
               autoCorrect={false}
@@ -339,12 +335,12 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Kode Mata Kuliah</Text>
+            <Text style={styles.inputLabel}>{t('addCourse.code')}</Text>
             <TextInput
               style={styles.input}
               value={courseCode}
               onChangeText={setCourseCode}
-              placeholder="Contoh: IF2105"
+              placeholder={t('addCourse.codePh')}
               placeholderTextColor={THEME.overlay.tint(0.4)}
               maxLength={MAX_COURSE_CODE_LENGTH}
               autoCapitalize="characters"
@@ -356,7 +352,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Bobot SKS</Text>
+            <Text style={styles.inputLabel}>{t('addCourse.credits')}</Text>
             <View style={styles.sksRow}>
               {[1, 2, 3, 4, 6].map((credit) => (
                 <Pressable
@@ -365,7 +361,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
                   style={[styles.sksChip, selectedCredits === credit && styles.sksChipActive]}
                   accessibilityRole="button"
                   accessibilityState={{ selected: selectedCredits === credit }}
-                  accessibilityLabel={`${credit} SKS`}
+                  accessibilityLabel={t('courses.sks', { count: credit })}
                 >
                   <Text
                     style={[
@@ -373,7 +369,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
                       selectedCredits === credit && styles.sksChipTextActive,
                     ]}
                   >
-                    {credit} SKS
+                    {t('courses.sks', { count: credit })}
                   </Text>
                 </Pressable>
               ))}
@@ -381,12 +377,12 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Dosen Pengampu</Text>
+            <Text style={styles.inputLabel}>{t('addCourse.lecturer')}</Text>
             <TextInput
               style={styles.input}
               value={lecturer}
               onChangeText={setLecturer}
-              placeholder="Contoh: Dr. Bambang, M.Kom."
+              placeholder={t('addCourse.lecturerPh')}
               placeholderTextColor={THEME.overlay.tint(0.4)}
               maxLength={MAX_LECTURER_NAME_LENGTH}
               autoCorrect={false}
@@ -397,12 +393,12 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Kelas / Ruang</Text>
+            <Text style={styles.inputLabel}>{t('addCourse.className')}</Text>
             <TextInput
               style={styles.input}
               value={className}
               onChangeText={setClassName}
-              placeholder="Contoh: Kelas B · Lab 2"
+              placeholder={t('addCourse.classNamePh')}
               placeholderTextColor={THEME.overlay.tint(0.4)}
               maxLength={MAX_CLASS_NAME_LENGTH}
               autoCorrect={false}
@@ -413,7 +409,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Warna Label</Text>
+            <Text style={styles.inputLabel}>{t('addCourse.color')}</Text>
             <View style={styles.colorRow}>
               {COURSE_COLORS.map((col) => {
                 const isSelected = selectedColor === col;
@@ -428,7 +424,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
                     ]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
-                    accessibilityLabel={`Warna ${col}`}
+                    accessibilityLabel={t('addCourse.colorA11y', { name: t(`addCourse.color${col.charAt(0).toUpperCase()}${col.slice(1)}`) })}
                   />
                 );
               })}
@@ -436,29 +432,30 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
           </View>
 
           <View style={styles.scheduleHeader}>
-            <Text style={styles.scheduleHeaderLabel}>Jadwal Kuliah</Text>
+            <Text style={styles.scheduleHeaderLabel}>{t('addCourse.schedule')}</Text>
             <Checkbox
               checked={isScheduleEnabled}
               onToggle={() => setIsScheduleEnabled((prev) => !prev)}
-              accessibilityLabel="Tambahkan jadwal kuliah ke kalender"
+              accessibilityLabel={t('addCourse.scheduleA11y')}
             />
           </View>
 
           {isScheduleEnabled && (
             <View style={styles.scheduleBox}>
               <View style={styles.dayRow}>
-                {DAY_OPTIONS.map((day) => {
-                  const isActive = selectedDay === day.value;
+                {DAY_VALUES.map((value) => {
+                  const label = dayLabels[value - 1];
+                  const isActive = selectedDay === value;
                   return (
                     <Pressable
-                      key={day.value}
-                      onPress={() => setSelectedDay(day.value)}
+                      key={value}
+                      onPress={() => setSelectedDay(value)}
                       style={[styles.dayChip, isActive && styles.dayChipActive]}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isActive }}
-                      accessibilityLabel={`Hari ${day.label}`}
+                      accessibilityLabel={t('addCourse.dayA11y', { name: label })}
                     >
-                      <Text style={styles.dayChipText}>{day.label}</Text>
+                      <Text style={styles.dayChipText}>{label}</Text>
                     </Pressable>
                   );
                 })}
@@ -469,10 +466,10 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
                   style={styles.timeField}
                   onPress={() => setIsTimePickerOpen(true)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Jam mulai ${formatMinutesToTime(startMin)}, ketuk untuk mengubah`}
+                  accessibilityLabel={t('addCourse.startA11y', { time: formatMinutesToTime(startMin) })}
                 >
                   <View>
-                    <Text style={styles.timeLabel}>Mulai</Text>
+                    <Text style={styles.timeLabel}>{t('addCourse.start')}</Text>
                     <Text style={styles.timeValue}>{formatMinutesToTime(startMin)}</Text>
                   </View>
                   <Clock size={16} color={THEME.colors.ink} strokeWidth={2} />
@@ -482,10 +479,10 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
                   style={styles.timeField}
                   onPress={() => setIsEndTimePickerOpen(true)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Jam selesai ${formatMinutesToTime(effectiveEndMin)}, ketuk untuk mengubah`}
+                  accessibilityLabel={t('addCourse.endA11y', { time: formatMinutesToTime(effectiveEndMin) })}
                 >
                   <View>
-                    <Text style={styles.timeLabel}>Selesai</Text>
+                    <Text style={styles.timeLabel}>{t('addCourse.end')}</Text>
                     <Text style={styles.timeValue}>{formatMinutesToTime(effectiveEndMin)}</Text>
                   </View>
                   <Clock size={16} color={THEME.colors.ink} strokeWidth={2} />
@@ -493,12 +490,15 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
               </View>
 
               {effectiveEndMin <= startMin ? (
-                <Text style={styles.scheduleError}>Jam selesai harus setelah jam mulai.</Text>
+                <Text style={styles.scheduleError}>{t('addCourse.endBeforeStart')}</Text>
               ) : (
                 <Text style={styles.scheduleHint}>
                   {customEndMin !== null
-                    ? `Disesuaikan manual (${Math.floor((effectiveEndMin - startMin) / 60)}j ${(effectiveEndMin - startMin) % 60}m).`
-                    : `Otomatis: ${selectedCredits} SKS × 50 menit.`}
+                    ? t('addCourse.manualHint', {
+                        hours: Math.floor((effectiveEndMin - startMin) / 60),
+                        minutes: (effectiveEndMin - startMin) % 60,
+                      })
+                    : t('addCourse.autoHint', { credits: selectedCredits })}
                 </Text>
               )}
             </View>
@@ -516,10 +516,10 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
             onPress={handleSave}
             disabled={!canSave}
             accessibilityRole="button"
-            accessibilityLabel="Simpan Mata Kuliah"
+            accessibilityLabel={t('addCourse.save')}
           >
             <Text style={[styles.saveButtonText, !canSave && styles.saveButtonTextDisabled]}>
-              Simpan Mata Kuliah
+              {t('addCourse.save')}
             </Text>
           </Pressable>
         </View>
