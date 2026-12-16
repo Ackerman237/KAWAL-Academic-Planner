@@ -92,3 +92,15 @@ test('settingsLabels: labels follow the active language', async () => {
   await i18n.changeLanguage('id');
   assert.equal(getThemePreferenceOptions()[2]?.title, 'Ikuti Sistem');
 });
+
+test('dates and countdown follow the active language', async () => {
+  const { formatDateIndoShort } = await import('../src/domain/time.ts');
+  const { calculateCountdown } = await import('../src/screens/home/homeUtils.ts');
+  const i18n = (await import('../src/i18n/index.ts')).default;
+  await i18n.changeLanguage('en');
+  assert.equal(formatDateIndoShort('2026-11-20'), 'Friday, 20 Nov');
+  assert.equal(calculateCountdown(0, 3 * 3_600_000).text, 'Overdue 3 hr 0 min');
+  await i18n.changeLanguage('id');
+  assert.equal(formatDateIndoShort('2026-11-20'), 'Jumat, 20 Nov');
+  assert.equal(calculateCountdown(0, 3 * 3_600_000).text, 'Terlambat 3 jam 0 mnt');
+});

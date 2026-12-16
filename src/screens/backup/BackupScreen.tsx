@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   Cloud,
@@ -45,12 +46,14 @@ import {
   listDriveBackups,
   getDriveBackupContent,
 } from '../../services/driveService.ts';
+import { getLocaleTag } from '../../i18n/index.ts';
 import { styles } from './backup.styles.ts';
 
 type BackupStatus = 'idle' | 'syncing' | 'success';
 
 export default function BackupScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
 
   const { capabilities } = useDeviceTier();
@@ -111,11 +114,11 @@ export default function BackupScreen() {
   const handleDismissPasswordModal = () => {
     if (isPasswordDirty) {
       showAlert({
-        title: 'Batalkan perubahan sandi?',
-        message: 'Kata sandi yang kamu masukkan belum disimpan.',
+        title: t('backup.cancelPwdTitle'),
+        message: t('backup.cancelPwdMsg'),
         variant: 'danger',
-        cancelLabel: 'Lanjut mengisi',
-        confirmLabel: 'Batalkan',
+        cancelLabel: t('backup.keepEditing'),
+        confirmLabel: t('backup.discard'),
         onConfirm: () => {
           closePasswordModal(() => {
             setNewPassword('');
@@ -152,8 +155,8 @@ export default function BackupScreen() {
       setNewPassword('');
       setConfirmPassword('');
       showAlert({
-        title: 'Berhasil Disimpan',
-        message: 'Kata sandi enkripsi berhasil diperbarui.',
+        title: t('backup.savedTitle'),
+        message: t('backup.savedMsg'),
         variant: 'success',
       });
     });
@@ -162,11 +165,11 @@ export default function BackupScreen() {
   const handleToggleAccount = () => {
     if (driveAccount.isConnected) {
       showAlert({
-        title: 'Putuskan Google Drive?',
-        message: `Akun ${driveAccount.email} akan diputus dari sinkronisasi cadangan otomatis.`,
+        title: t('backup.disconnectTitle'),
+        message: t('backup.disconnectMsg', { email: driveAccount.email }),
         variant: 'danger',
-        cancelLabel: 'Batal',
-        confirmLabel: 'Putuskan',
+        cancelLabel: t('actions.cancel'),
+        confirmLabel: t('backup.disconnect'),
         onConfirm: async () => {
           await disconnectGoogleDrive();
           setDriveAccount(getDriveAccountInfo());
@@ -174,18 +177,17 @@ export default function BackupScreen() {
       });
     } else {
       showAlert({
-        title: 'Hubungkan Google Drive',
-        message:
-          'Aplikasi akan meminta izin menyimpan cadangan terenkripsi ke folder Google Drive pribadi.',
+        title: t('backup.connectTitle'),
+        message: t('backup.connectMsg'),
         variant: 'info',
-        cancelLabel: 'Batal',
-        confirmLabel: 'Hubungkan Akun',
+        cancelLabel: t('actions.cancel'),
+        confirmLabel: t('backup.connectAccount'),
         onConfirm: async () => {
           const res = await connectGoogleDrive();
           setDriveAccount(res);
           showAlert({
-            title: 'Terhubung',
-            message: `Berhasil menghubungkan akun ${res.email}`,
+            title: t('backup.connectedTitle'),
+            message: t('backup.connectedMsg', { email: res.email }),
             variant: 'success',
           });
         },
@@ -197,12 +199,11 @@ export default function BackupScreen() {
     if (backupStatus !== 'idle') return;
     if (!driveAccount.isConnected) {
       showAlert({
-        title: 'Akun Belum Terhubung',
-        message:
-          'Silakan hubungkan akun Google Drive terlebih dahulu untuk menyimpan cadangan ke cloud.',
+        title: t('backup.notConnectedTitle'),
+        message: t('backup.notConnectedMsg'),
         variant: 'info',
-        cancelLabel: 'Batal',
-        confirmLabel: 'Hubungkan',
+        cancelLabel: t('actions.cancel'),
+        confirmLabel: t('backup.connect'),
         onConfirm: handleToggleAccount,
       });
       return;
@@ -215,8 +216,14 @@ export default function BackupScreen() {
       setLastBackupMeta(getLastBackupMetadata());
       setBackupStatus('success');
       showAlert({
-        title: 'Cadangan Berhasil Diunggah ke Drive',
-        message: `Data tersimpan: ${summary.courseCount} mata kuliah, ${summary.taskCount} tugas, dan ${summary.eventCount} jadwal (${(summary.sizeBytes / 1024).toFixed(1)} KB) di folder cadangan Google Drive (total ${driveRes.totalBackups} versi tersimpan).`,
+        title: t('backup.uploadedTitle'),
+        message: t('backup.uploadedMsg', {
+          courses: summary.courseCount,
+          tasks: summary.taskCount,
+          events: summary.eventCount,
+          size: (summary.sizeBytes / 1024).toFixed(1),
+          total: driveRes.totalBackups,
+        }),
         variant: 'success',
       });
       setTimeout(() => {
@@ -225,8 +232,8 @@ export default function BackupScreen() {
     } catch (err: any) {
       setBackupStatus('idle');
       showAlert({
-        title: 'Gagal Mencadangkan',
-        message: err?.message || 'Terjadi kesalahan saat mengunggah cadangan ke Google Drive.',
+        title: t('backup.uploadFailedTitle'),
+        message: err?.message || t('backup.uploadFailedMsg'),
         variant: 'danger',
       });
     }
@@ -236,21 +243,19 @@ export default function BackupScreen() {
     // Konfirmasi Dua Langkah (Master Plan §9.3)
     // Langkah 1: Peringatan awal
     showAlert({
-      title: 'Pulihkan Data Cadangan?',
-      message:
-        'Apakah kamu yakin ingin memulihkan cadangan dari Google Drive? Data lokal saat ini akan ditimpa.',
+      title: t('backup.restoreTitle'),
+      message: t('backup.restoreMsg'),
       variant: 'warning',
-      cancelLabel: 'Batal',
-      confirmLabel: 'Lanjutkan',
+      cancelLabel: t('actions.cancel'),
+      confirmLabel: t('backup.proceed'),
       onConfirm: () => {
         // Langkah 2: Konfirmasi final penimpaan data lokal
         showAlert({
-          title: 'Konfirmasi Penimpaan Data',
-          message:
-            'Perubahan tugas atau jadwal lokal yang belum dicadangkan akan hilang. Yakin ingin menimpa sekarang?',
+          title: t('backup.overwriteTitle'),
+          message: t('backup.overwriteMsg'),
           variant: 'danger',
-          cancelLabel: 'Batal',
-          confirmLabel: 'Ya, Timpa Data',
+          cancelLabel: t('actions.cancel'),
+          confirmLabel: t('backup.overwriteYes'),
           onConfirm: () => {
             void (async () => {
               try {
@@ -258,8 +263,8 @@ export default function BackupScreen() {
                 const latest = files[0];
                 if (!latest) {
                   showAlert({
-                    title: 'Tidak Ada Cadangan',
-                    message: 'Belum ada berkas cadangan di Google Drive. Buat cadangan terlebih dahulu.',
+                    title: t('backup.noBackupTitle'),
+                    message: t('backup.noBackupMsg'),
                     variant: 'info',
                   });
                   return;
@@ -267,8 +272,8 @@ export default function BackupScreen() {
                 const content = await getDriveBackupContent(latest.id);
                 if (!content) {
                   showAlert({
-                    title: 'Gagal Memulihkan',
-                    message: 'Isi berkas cadangan tidak dapat dibaca dari penyimpanan.',
+                    title: t('backup.restoreFailedTitle'),
+                    message: t('backup.unreadableMsg'),
                     variant: 'danger',
                   });
                   return;
@@ -276,19 +281,18 @@ export default function BackupScreen() {
                 const result = restoreBackupFromJson(content);
                 if (result.success) {
                   showAlert({
-                    title: 'Pemulihan Sukses',
+                    title: t('backup.restoreOkTitle'),
                     message: result.message,
                     variant: 'success',
-                    confirmLabel: 'Selesai',
+                    confirmLabel: t('backup.finish'),
                   });
                 } else {
-                  showAlert({ title: 'Pemulihan Gagal', message: result.message, variant: 'danger' });
+                  showAlert({ title: t('backup.restoreFailTitle'), message: result.message, variant: 'danger' });
                 }
               } catch (err: any) {
                 showAlert({
-                  title: 'Pemulihan Gagal',
-                  message:
-                    err?.message || 'Terjadi kesalahan saat mengambil cadangan dari Google Drive.',
+                  title: t('backup.restoreFailTitle'),
+                  message: err?.message || t('backup.restoreFetchFailed'),
                   variant: 'danger',
                 });
               }
@@ -316,14 +320,14 @@ export default function BackupScreen() {
             <Pressable
               onPress={() => router.back()}
               style={styles.backButton}
-              accessibilityLabel="Kembali"
+              accessibilityLabel={t('settings.back')}
             >
               <ArrowLeft size={20} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
           </View>
           <View style={styles.headerTextGroup}>
-            <Text style={styles.headerTitle}>Backup & Penyimpanan</Text>
-            <Text style={styles.headerSubtitle}>Kelola arsip data semester</Text>
+            <Text style={styles.headerTitle}>{t('settings.backup')}</Text>
+            <Text style={styles.headerSubtitle}>{t('backup.subtitle')}</Text>
           </View>
         </View>
 
@@ -335,8 +339,8 @@ export default function BackupScreen() {
                 <Cloud size={22} color={THEME.colors.ink} strokeWidth={2.5} />
               </View>
               <View style={styles.cardHeaderTextGroup}>
-                <Text style={styles.cardTitle}>Cadangkan ke Google Drive</Text>
-                <Text style={styles.cardSubtitle}>Penyimpanan awan terenkripsi</Text>
+                <Text style={styles.cardTitle}>{t('backup.cardTitle')}</Text>
+                <Text style={styles.cardSubtitle}>{t('backup.cardSub')}</Text>
               </View>
             </View>
 
@@ -350,15 +354,15 @@ export default function BackupScreen() {
               accessibilityRole="button"
               accessibilityLabel={
                 driveAccount.isConnected
-                  ? `Akun Google Drive terhubung ${driveAccount.email}, tekan untuk opsi akun`
-                  : 'Hubungkan akun Google Drive'
+                  ? t('backup.connectedA11y', { email: driveAccount.email })
+                  : t('backup.connectA11y')
               }
             >
               <Mail size={16} color={THEME.colors.ink} strokeWidth={2} />
               <Text style={styles.emailText}>
                 {driveAccount.isConnected
-                  ? `Terhubung: ${driveAccount.email}`
-                  : '+ Hubungkan Google Drive'}
+                  ? t('backup.connected', { email: driveAccount.email })
+                  : t('backup.connectCta')}
               </Text>
             </Pressable>
 
@@ -367,10 +371,10 @@ export default function BackupScreen() {
               <View style={styles.lastBackupTopRow}>
                 <Clock size={16} color={THEME.colors.ink} strokeWidth={2} />
                 <Text style={styles.lastBackupTitle}>
-                  Terakhir:{' '}
+                  {t('backup.lastLabel')}{' '}
                   {lastBackupMeta.timestamp === 0
-                    ? 'Belum ada cadangan'
-                    : `${new Date(lastBackupMeta.timestamp).toLocaleDateString('id-ID', {
+                    ? t('backup.none')
+                    : `${new Date(lastBackupMeta.timestamp).toLocaleDateString(getLocaleTag(), {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
@@ -378,7 +382,7 @@ export default function BackupScreen() {
                 </Text>
               </View>
               <Text style={styles.lastBackupNote}>
-                Cadangan hanya dibuat saat kamu menekannya.
+                {t('backup.note')}
               </Text>
             </View>
 
@@ -391,22 +395,22 @@ export default function BackupScreen() {
                   style={styles.primaryActionButton}
                   onPress={handleBackupNow}
                   disabled={backupStatus !== 'idle'}
-                  accessibilityLabel="Cadangkan sekarang"
+                  accessibilityLabel={t('backup.backupNow')}
                 >
                   {backupStatus === 'syncing' ? (
                     <>
                       <ActivityIndicator size="small" color={THEME.colors.ink} />
-                      <Text style={styles.primaryActionButtonText}>MENYINKRONKAN...</Text>
+                      <Text style={styles.primaryActionButtonText}>{t('backup.syncing')}</Text>
                     </>
                   ) : backupStatus === 'success' ? (
                     <>
                       <CheckCircle2 size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-                      <Text style={styles.primaryActionButtonText}>BERHASIL DICADANGKAN</Text>
+                      <Text style={styles.primaryActionButtonText}>{t('backup.done')}</Text>
                     </>
                   ) : (
                     <>
                       <UploadCloud size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-                      <Text style={styles.primaryActionButtonText}>Cadangkan sekarang</Text>
+                      <Text style={styles.primaryActionButtonText}>{t('backup.backupNow')}</Text>
                     </>
                   )}
                 </Pressable>
@@ -418,10 +422,10 @@ export default function BackupScreen() {
                 <Pressable
                   style={styles.secondaryActionButton}
                   onPress={handleRestore}
-                  accessibilityLabel="Pulihkan dari Drive"
+                  accessibilityLabel={t('backup.restoreFromDrive')}
                 >
                   <DownloadCloud size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.secondaryActionButtonText}>Pulihkan dari Drive</Text>
+                  <Text style={styles.secondaryActionButtonText}>{t('backup.restoreFromDrive')}</Text>
                 </Pressable>
               </View>
             </View>
@@ -434,7 +438,7 @@ export default function BackupScreen() {
                 <View style={styles.lockIconBox}>
                   <Lock size={18} color={THEME.colors.ink} strokeWidth={2.5} />
                 </View>
-                <Text style={styles.cardTitle}>Enkripsi dengan password</Text>
+                <Text style={styles.cardTitle}>{t('backup.encryption')}</Text>
               </View>
               {/* Neo-brutalist Switch */}
               <Pressable
@@ -445,7 +449,7 @@ export default function BackupScreen() {
                 ]}
                 accessibilityRole="switch"
                 accessibilityState={{ checked: encryptionEnabled }}
-                accessibilityLabel="Enkripsi dengan password"
+                accessibilityLabel={t('backup.encryption')}
               >
                 <View
                   style={[
@@ -468,9 +472,9 @@ export default function BackupScreen() {
                 <Pressable
                   onPress={handleChangePassword}
                   style={styles.passwordChangeButton}
-                  accessibilityLabel="Ubah Sandi"
+                  accessibilityLabel={t('backup.changeA11y')}
                 >
-                  <Text style={styles.passwordChangeText}>Ubah</Text>
+                  <Text style={styles.passwordChangeText}>{t('backup.change')}</Text>
                 </Pressable>
               </View>
             )}
@@ -479,7 +483,7 @@ export default function BackupScreen() {
             <View style={styles.warningBox}>
               <AlertTriangle size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               <Text style={styles.warningText}>
-                Jika password hilang, backup tidak bisa dibuka.
+                {t('backup.lostWarning')}
               </Text>
             </View>
           </Card>
@@ -488,7 +492,7 @@ export default function BackupScreen() {
           <View style={styles.storageNotice}>
             <Info size={16} color={THEME.colors.stoneDeep} strokeWidth={2} />
             <Text style={styles.storageNoticeText}>
-              Biasanya 1-5 MB. Maksimal 25 MB per berkas.
+              {t('backup.sizeNote')}
             </Text>
           </View>
         </View>
@@ -501,7 +505,7 @@ export default function BackupScreen() {
             <Pressable
               style={StyleSheet.absoluteFill}
               onPress={handleDismissPasswordModal}
-              accessibilityLabel="Tutup modal sandi"
+              accessibilityLabel={t('backup.closePwdA11y')}
             />
           </Animated.View>
           <Animated.View
@@ -519,7 +523,7 @@ export default function BackupScreen() {
 
             {/* Modal Header */}
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Ubah Kata Sandi Enkripsi</Text>
+              <Text style={styles.modalTitle}>{t('backup.pwdSheetTitle')}</Text>
               <View style={styles.modalCloseButtonContainer}>
                 <View style={styles.modalCloseButtonShadow} />
                 <Pressable
@@ -528,7 +532,7 @@ export default function BackupScreen() {
                     pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   onPress={handleDismissPasswordModal}
-                  accessibilityLabel="Tutup"
+                  accessibilityLabel={t('backup.close')}
                 >
                   <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
                 </Pressable>
@@ -537,12 +541,12 @@ export default function BackupScreen() {
 
             {/* Form Fields */}
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Kata Sandi Baru</Text>
+              <Text style={styles.inputLabel}>{t('backup.newPwd')}</Text>
               <TextInput
                 style={styles.modalInput}
                 value={newPassword}
                 onChangeText={setNewPassword}
-                placeholder="Minimal 8 karakter"
+                placeholder={t('backup.newPwdPlaceholder')}
                 placeholderTextColor={THEME.overlay.tint(0.4)}
                 secureTextEntry
                 autoCapitalize="none"
@@ -550,12 +554,12 @@ export default function BackupScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Konfirmasi Kata Sandi</Text>
+              <Text style={styles.inputLabel}>{t('backup.confirmPwd')}</Text>
               <TextInput
                 style={styles.modalInput}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
-                placeholder="Ulangi kata sandi baru"
+                placeholder={t('backup.confirmPwdPlaceholder')}
                 placeholderTextColor={THEME.overlay.tint(0.4)}
                 secureTextEntry
                 autoCapitalize="none"
@@ -580,7 +584,7 @@ export default function BackupScreen() {
                 ]}
                 onPress={handleSavePassword}
                 disabled={!passwordValidation.isValid}
-                accessibilityLabel="Simpan Kata Sandi"
+                accessibilityLabel={t('backup.savePwd')}
               >
                 <Text
                   style={[
@@ -588,7 +592,7 @@ export default function BackupScreen() {
                     !passwordValidation.isValid && styles.modalSaveButtonTextDisabled,
                   ]}
                 >
-                  Simpan Kata Sandi
+                  {t('backup.savePwd')}
                 </Text>
               </Pressable>
             </View>

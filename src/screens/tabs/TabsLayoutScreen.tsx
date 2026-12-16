@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback, useMemo } from 'react';
 import { Tabs, useRouter, usePathname } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -40,6 +41,7 @@ function FabCenterButton({
   menuAnim: Animated.Value;
   onPress: () => void;
 }) {
+  const { t } = useTranslation();
   // Rotasi 0deg -> 45deg di Native Driver
   const spin = menuAnim.interpolate({
     inputRange: [0, 1],
@@ -73,7 +75,7 @@ function FabCenterButton({
           onPressOut={() => setPressed(false)}
           style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
           accessibilityRole="button"
-          accessibilityLabel="Menu Tambah Baru"
+          accessibilityLabel={t('tabs.addMenuLabel')}
         >
           <Animated.View style={{ transform: [{ rotate: spin }] }}>
             <Plus size={28} color={THEME.colors.ink} strokeWidth={3} />
@@ -86,15 +88,13 @@ function FabCenterButton({
 
 export default function TabsLayoutScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const pathname = usePathname();
   const isAddScreen = pathname === '/add' || pathname.startsWith('/add');
 
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
-  const [noCourseModalConfig, setNoCourseModalConfig] = useState({
-    title: 'Mata Kuliah Diperlukan',
-    message: 'Jadwal kuliah mingguan membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mengatur jadwal.',
-  });
+  const [noCourseKind, setNoCourseKind] = useState<'task' | 'exam' | 'schedule'>('schedule');
   const isMenuOpenRef = useRef<boolean>(false);
 
   // Periksa apakah semester aktif memiliki mata kuliah terdaftar
@@ -160,22 +160,7 @@ export default function TabsLayoutScreen() {
       const activeSem = getSemestersFromDb().find((s) => s.isActive);
       const courses = getCoursesFromDb(activeSem?.id);
       if (courses.length === 0) {
-        if (action === 'task') {
-          setNoCourseModalConfig({
-            title: 'Mata Kuliah Diperlukan',
-            message: 'Tugas akademik membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mencatat tugas.',
-          });
-        } else if (action === 'exam') {
-          setNoCourseModalConfig({
-            title: 'Mata Kuliah Diperlukan',
-            message: 'Agenda ujian dan praktikum membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum membuat jadwal ujian.',
-          });
-        } else {
-          setNoCourseModalConfig({
-            title: 'Mata Kuliah Diperlukan',
-            message: 'Jadwal kuliah mingguan membutuhkan mata kuliah terdaftar. Silakan tambahkan mata kuliah terlebih dahulu sebelum mengatur jadwal.',
-          });
-        }
+        setNoCourseKind(action === 'task' || action === 'exam' ? action : 'schedule');
         setNoCourseModalVisible(true);
         return;
       }
@@ -232,7 +217,7 @@ export default function TabsLayoutScreen() {
             },
           })}
           options={{
-            title: 'Beranda',
+            title: t('tabs.home'),
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
                 <Home size={20} color={color} strokeWidth={2.5} />
@@ -250,7 +235,7 @@ export default function TabsLayoutScreen() {
             },
           })}
           options={{
-            title: 'Agenda',
+            title: t('tabs.agenda'),
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
                 <CalendarIcon size={20} color={color} strokeWidth={2.5} />
@@ -276,7 +261,7 @@ export default function TabsLayoutScreen() {
             },
           })}
           options={{
-            title: 'Tugas',
+            title: t('tabs.tasks'),
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
                 <CheckSquare size={20} color={color} strokeWidth={2.5} />
@@ -294,7 +279,7 @@ export default function TabsLayoutScreen() {
             },
           })}
           options={{
-            title: 'Mata Kuliah',
+            title: t('tabs.courses'),
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
                 <BookOpen size={20} color={color} strokeWidth={2.5} />
@@ -338,14 +323,14 @@ export default function TabsLayoutScreen() {
               {/* Header Popover */}
               <View style={styles.popoverHeader}>
                 <View>
-                  <Text style={styles.popoverTitle}>Tambah Baru</Text>
-                  <Text style={styles.popoverSubtitle}>Pilih jenis agenda yang ingin ditambahkan</Text>
+                  <Text style={styles.popoverTitle}>{t('tabs.addTitle')}</Text>
+                  <Text style={styles.popoverSubtitle}>{t('tabs.addSubtitle')}</Text>
                 </View>
                 <Pressable
                   onPress={() => closeMenu()}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel="Tutup menu tambah"
+                  accessibilityLabel={t('tabs.closeAddMenu')}
                 >
                   <X size={24} color={THEME.colors.ink} strokeWidth={2.5} />
                 </Pressable>
@@ -363,15 +348,15 @@ export default function TabsLayoutScreen() {
                       style={[styles.popoverRowItem, styles.popoverRowItemPrimary]}
                       onPress={() => handleSelectAction('personal')}
                       accessibilityRole="button"
-                      accessibilityLabel="Tambah aktivitas pribadi"
+                      accessibilityLabel={t('tabs.personalLabel')}
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
                           <User size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                         </View>
                         <View>
-                          <Text style={styles.popoverRowTitle}>Aktivitas pribadi</Text>
-                          <Text style={styles.popoverRowSubtitle}>Belajar mandiri, rapat, atau organisasi</Text>
+                          <Text style={styles.popoverRowTitle}>{t('tabs.personal')}</Text>
+                          <Text style={styles.popoverRowSubtitle}>{t('tabs.personalSub')}</Text>
                         </View>
                       </View>
                       <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -382,20 +367,20 @@ export default function TabsLayoutScreen() {
                       style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
                       onPress={() => handleSelectAction('task')}
                       accessibilityRole="button"
-                      accessibilityLabel="Tugas baru butuh mata kuliah"
+                      accessibilityLabel={t('tabs.taskLockedLabel')}
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
                           <CheckSquare size={26} color={THEME.colors.muted} strokeWidth={2} />
                         </View>
                         <View>
-                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>Tugas baru</Text>
-                          <Text style={styles.popoverRowSubtitle}>Belum ada matkul · Buat matkul dulu</Text>
+                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>{t('tabs.task')}</Text>
+                          <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
                         </View>
                       </View>
                       <View style={styles.popoverLockBadge}>
                         <Lock size={10} color={THEME.colors.ink} strokeWidth={2.5} />
-                        <Text style={styles.popoverLockBadgeText}>Butuh Matkul</Text>
+                        <Text style={styles.popoverLockBadgeText}>{t('tabs.needCourseBadge')}</Text>
                       </View>
                     </Pressable>
 
@@ -404,20 +389,20 @@ export default function TabsLayoutScreen() {
                       style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
                       onPress={() => handleSelectAction('schedule')}
                       accessibilityRole="button"
-                      accessibilityLabel="Jadwal kuliah butuh mata kuliah"
+                      accessibilityLabel={t('tabs.scheduleLockedLabel')}
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
                           <CalendarIcon size={26} color={THEME.colors.muted} strokeWidth={2} />
                         </View>
                         <View>
-                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>Jadwal kuliah</Text>
-                          <Text style={styles.popoverRowSubtitle}>Belum ada matkul · Buat matkul dulu</Text>
+                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>{t('tabs.schedule')}</Text>
+                          <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
                         </View>
                       </View>
                       <View style={styles.popoverLockBadge}>
                         <Lock size={10} color={THEME.colors.ink} strokeWidth={2.5} />
-                        <Text style={styles.popoverLockBadgeText}>Butuh Matkul</Text>
+                        <Text style={styles.popoverLockBadgeText}>{t('tabs.needCourseBadge')}</Text>
                       </View>
                     </Pressable>
 
@@ -426,20 +411,20 @@ export default function TabsLayoutScreen() {
                       style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
                       onPress={() => handleSelectAction('exam')}
                       accessibilityRole="button"
-                      accessibilityLabel="Ujian atau praktikum butuh mata kuliah"
+                      accessibilityLabel={t('tabs.examLockedLabel')}
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
                           <FlaskConical size={26} color={THEME.colors.muted} strokeWidth={2} />
                         </View>
                         <View>
-                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>Ujian / Praktikum</Text>
-                          <Text style={styles.popoverRowSubtitle}>Belum ada matkul · Buat matkul dulu</Text>
+                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>{t('tabs.exam')}</Text>
+                          <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
                         </View>
                       </View>
                       <View style={styles.popoverLockBadge}>
                         <Lock size={10} color={THEME.colors.ink} strokeWidth={2.5} />
-                        <Text style={styles.popoverLockBadgeText}>Butuh Matkul</Text>
+                        <Text style={styles.popoverLockBadgeText}>{t('tabs.needCourseBadge')}</Text>
                       </View>
                     </Pressable>
                   </>
@@ -451,15 +436,15 @@ export default function TabsLayoutScreen() {
                       style={[styles.popoverRowItem, styles.popoverRowItemPrimary]}
                       onPress={() => handleSelectAction('task')}
                       accessibilityRole="button"
-                      accessibilityLabel="Tambah tugas baru"
+                      accessibilityLabel={t('tabs.taskLabel')}
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
                           <CheckSquare size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                         </View>
                         <View>
-                          <Text style={styles.popoverRowTitle}>Tugas baru</Text>
-                          <Text style={styles.popoverRowSubtitle}>Tugas, laporan, kuis, atau PR</Text>
+                          <Text style={styles.popoverRowTitle}>{t('tabs.task')}</Text>
+                          <Text style={styles.popoverRowSubtitle}>{t('tabs.taskSub')}</Text>
                         </View>
                       </View>
                       <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -470,15 +455,15 @@ export default function TabsLayoutScreen() {
                       style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
                       onPress={() => handleSelectAction('schedule')}
                       accessibilityRole="button"
-                      accessibilityLabel="Tambah jadwal kuliah"
+                      accessibilityLabel={t('tabs.scheduleLabel')}
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
                           <CalendarIcon size={26} color={THEME.colors.ink} strokeWidth={2} />
                         </View>
                         <View>
-                          <Text style={styles.popoverRowTitle}>Jadwal kuliah</Text>
-                          <Text style={styles.popoverRowSubtitle}>Jadwal mingguan berulang</Text>
+                          <Text style={styles.popoverRowTitle}>{t('tabs.schedule')}</Text>
+                          <Text style={styles.popoverRowSubtitle}>{t('tabs.scheduleSub')}</Text>
                         </View>
                       </View>
                       <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -489,15 +474,15 @@ export default function TabsLayoutScreen() {
                       style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
                       onPress={() => handleSelectAction('exam')}
                       accessibilityRole="button"
-                      accessibilityLabel="Tambah ujian atau praktikum"
+                      accessibilityLabel={t('tabs.examLabel')}
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
                           <FlaskConical size={26} color={THEME.colors.ink} strokeWidth={2} />
                         </View>
                         <View>
-                          <Text style={styles.popoverRowTitle}>Ujian / Praktikum</Text>
-                          <Text style={styles.popoverRowSubtitle}>Agenda khusus satu kali</Text>
+                          <Text style={styles.popoverRowTitle}>{t('tabs.exam')}</Text>
+                          <Text style={styles.popoverRowSubtitle}>{t('tabs.examSub')}</Text>
                         </View>
                       </View>
                       <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -508,15 +493,15 @@ export default function TabsLayoutScreen() {
                       style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
                       onPress={() => handleSelectAction('personal')}
                       accessibilityRole="button"
-                      accessibilityLabel="Tambah aktivitas pribadi"
+                      accessibilityLabel={t('tabs.personalLabel')}
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
                           <User size={26} color={THEME.colors.ink} strokeWidth={2} />
                         </View>
                         <View>
-                          <Text style={styles.popoverRowTitle}>Aktivitas pribadi</Text>
-                          <Text style={styles.popoverRowSubtitle}>Belajar mandiri, rapat, atau organisasi</Text>
+                          <Text style={styles.popoverRowTitle}>{t('tabs.personal')}</Text>
+                          <Text style={styles.popoverRowSubtitle}>{t('tabs.personalSub')}</Text>
                         </View>
                       </View>
                       <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -545,11 +530,11 @@ export default function TabsLayoutScreen() {
       {/* Modal Peringatan: Tambah Agenda Membutuhkan Mata Kuliah */}
       <KawalConfirmModal
         visible={noCourseModalVisible}
-        title={noCourseModalConfig.title}
-        message={noCourseModalConfig.message}
+        title={t('tabs.needCourseTitle')}
+        message={t(noCourseKind === 'task' ? 'tabs.needCourseTask' : noCourseKind === 'exam' ? 'tabs.needCourseExam' : 'tabs.needCourseSchedule')}
         variant="warning"
-        confirmLabel="+ Tambah Mata Kuliah"
-        cancelLabel="Nanti Saja"
+        confirmLabel={t('tabs.addCourse')}
+        cancelLabel={t('tabs.later')}
         onConfirm={() => {
           setNoCourseModalVisible(false);
           router.push('/(tabs)/courses');

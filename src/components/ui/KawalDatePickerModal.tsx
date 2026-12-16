@@ -9,7 +9,8 @@ import {
 import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { modalAnimation, isTactileEnabled } from '../../features/device/motion.ts';
-import { MONTHS_FULL_ID, isoWeekday, localDateStr } from '../../domain/time.ts';
+import { monthsFull } from '../../i18n/dateNames.ts';
+import { isoWeekday, localDateStr } from '../../domain/time.ts';
 
 export interface KawalDatePickerModalProps {
   visible: boolean;
@@ -107,7 +108,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               <ChevronLeft size={22}color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
             <Text style={styles.monthLabel}>
-              {MONTHS_FULL_ID[viewMonth]} {viewYear}
+              {monthsFull()[viewMonth]} {viewYear}
             </Text>
             <Pressable
               style={({ pressed }) => [
