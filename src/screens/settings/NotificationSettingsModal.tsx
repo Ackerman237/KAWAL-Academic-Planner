@@ -2,15 +2,13 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   Pressable,
-  Modal,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { getLocaleTag } from '../../i18n/index.ts';
-import { Bell, X, ShieldAlert, Timer, BatteryCharging } from 'lucide-react-native';
+import { Bell, Timer, BatteryCharging } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
-import { modalAnimation } from '../../features/device/motion.ts';
+import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { createTestAlarm, getActiveAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { styles } from './notificationSettings.styles.ts';
@@ -50,26 +48,17 @@ export function NotificationSettingsModal({ visible, onClose }: NotificationSett
   };
 
   return (
-    <Modal visible={visible} transparent animationType={modalAnimation('slide')} onRequestClose={onClose}>
-      <View style={styles.overlayBackdrop}>
-        <View style={styles.modalContent}>
-          {/* Drag Handle */}
-          <View style={styles.handleContainer}>
-            <View style={styles.handle} />
-          </View>
-
-          {/* Header */}
-          <View style={styles.headerRow}>
-            <View style={styles.headerLeft}>
-              <Bell size={22} color={THEME.colors.ink} strokeWidth={2.5} />
-              <Text style={styles.headerTitle}>{t('notif.modalTitle')}</Text>
-            </View>
-            <Pressable style={styles.closeBtn} onPress={onClose} accessibilityLabel={t('courses.close')}>
-              <X size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-
-          <ScrollView showsVerticalScrollIndicator={false}>
+    <KawalSheet
+      visible={visible}
+      onClose={onClose}
+      closeLabel={t('courses.close')}
+      headerLeft={
+        <View style={styles.headerLeft}>
+          <Bell size={22} color={THEME.colors.ink} strokeWidth={2.5} />
+          <Text style={styles.headerTitle}>{t('notif.modalTitle')}</Text>
+        </View>
+      }
+    >
             {/* Card 1: Antrean Alarm Aktif */}
             <View style={styles.sectionCard}>
               <Text style={styles.sectionTitle}>{t('notif.queueTitle')}</Text>
@@ -121,10 +110,7 @@ export function NotificationSettingsModal({ visible, onClose }: NotificationSett
                 ))}
               </View>
             </View>
-          </ScrollView>
-        </View>
-      </View>
       {alertElement}
-    </Modal>
+    </KawalSheet>
   );
 }

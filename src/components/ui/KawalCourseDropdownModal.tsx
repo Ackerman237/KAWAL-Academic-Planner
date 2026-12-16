@@ -1,16 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 import {
-  Modal,
   View,
   Text,
   Pressable,
-  ScrollView,
   StyleSheet,
 } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
-import { modalAnimation, isTactileEnabled } from '../../features/device/motion.ts';
+import { isTactileEnabled } from '../../features/device/motion.ts';
+import { KawalSheet } from './KawalSheet.tsx';
 import type { Course } from '../../domain/types.ts';
 
 export interface KawalCourseDropdownModalProps {
@@ -34,36 +33,13 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
 }) => {  const { t } = useTranslation();
 
   return (
-    <Modal
+    <KawalSheet
       visible={visible}
-      transparent
-      animationType={modalAnimation('slide')}
-      onRequestClose={onClose}
-      statusBarTranslucent
+      onClose={onClose}
+      title={t('pickers.courseTitle')}
+      closeLabel={t('courses.close')}
     >
-      <View style={styles.overlay}>
-        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel={t('pickers.courseCloseA11y')} />
-        <View style={styles.sheet}>
-          <View style={styles.sheetHeader}>
-            <Text style={styles.sheetTitle}>{t('pickers.courseTitle')}</Text>
-            <Pressable
-              style={({ pressed }) => [
-                styles.closeButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel={t('courses.close')}
-            >
-              <Text style={styles.closeButtonText}>X</Text>
-            </Pressable>
-          </View>
-
-          <ScrollView
-            style={styles.list}
-            contentContainerStyle={styles.listContent}
-            showsVerticalScrollIndicator={false}
-          >
+      <View style={styles.listContent}>
             {courses.length === 0 && (
               <Text style={styles.emptyText}>{t('pickers.courseEmpty')}</Text>
             )}
@@ -105,81 +81,16 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
                 </Pressable>
               );
             })}
-          </ScrollView>
-        </View>
       </View>
-    </Modal>
+    </KawalSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: THEME.overlay.ink(0.5),
-    justifyContent: 'flex-end',
-  },
-  backdropTouch: {
-    flex: 1,
-  },
-  sheet: {
-    backgroundColor: THEME.colors.paper,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderTopWidth: 2,
-    borderTopColor: THEME.colors.line,
-    maxHeight: '70%',
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 8,
-    boxShadow: THEME.shadows.sheetTop.boxShadow,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    paddingBottom: 10,
-    borderBottomWidth: 2,
-    borderBottomColor: THEME.colors.line,
-  },
-  sheetTitle: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-    textTransform: 'uppercase',
-  },
-  closeButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  closeButtonText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-  },
-  list: {
-    flexGrow: 0,
-  },
   listContent: {
-    padding: 14,
     gap: 10,
+    paddingRight: 2,
+    paddingBottom: 2,
   },
   row: {
     flexDirection: 'row',

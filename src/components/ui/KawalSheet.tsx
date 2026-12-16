@@ -19,6 +19,8 @@ export interface KawalSheetProps {
   /** Pengganti judul teks di header (mis. badge peringatan). */
   headerLeft?: React.ReactNode;
   closeLabel: string;
+  /** Dipanggil setelah animasi keluar selesai dan sheet benar-benar hilang. */
+  onClosed?: () => void;
   /** Tombol aksi yang menempel di bawah, di luar area scroll. */
   footer?: React.ReactNode;
   children: React.ReactNode;
@@ -35,6 +37,7 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
   title,
   headerLeft,
   closeLabel,
+  onClosed,
   footer,
   children,
 }) => {
@@ -42,6 +45,8 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
   const { height: screenHeight } = useWindowDimensions();
   const slide = useRef(new Animated.Value(0)).current;
   const [mounted, setMounted] = React.useState(visible);
+  const onClosedRef = useRef(onClosed);
+  onClosedRef.current = onClosed;
 
   useEffect(() => {
     // Durasi minimal 1: driver native Android bisa menahan transform di nilai awal saat 0.
@@ -58,7 +63,10 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
         duration: Math.max(1, capabilities.sheetDuration.out),
         useNativeDriver: true,
       }).start(({ finished }) => {
-        if (finished) setMounted(false);
+        if (finished) {
+          setMounted(false);
+          onClosedRef.current?.();
+        }
       });
     }
   }, [visible, mounted, slide, capabilities.sheetDuration.in, capabilities.sheetDuration.out]);

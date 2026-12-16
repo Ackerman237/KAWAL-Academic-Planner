@@ -2,41 +2,6 @@ import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: THEME.overlay.tint(0.5),
-  },
-  sheetContainer: {
-    backgroundColor: THEME.colors.paper,
-    borderTopWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
-    paddingTop: 12,
-    paddingHorizontal: 20,
-    paddingBottom: 32,
-  },
-  dragHandleContainer: {
-    width: '100%',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  dragHandle: {
-    width: 40,
-    height: 4,
-    backgroundColor: THEME.colors.ink,
-    borderRadius: THEME.shapes.radius.pill,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
   alertBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -55,36 +20,11 @@ export const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
-  closeButtonContainer: {
-    width: 32,
-    height: 32,
-    position: 'relative',
-  },
-  closeButtonShadow: {
-    position: 'absolute',
-    top: 2,
-    left: 2,
-    width: 32,
-    height: 32,
-    backgroundColor: THEME.colors.shadow,
-    borderRadius: THEME.shapes.radius.micro,
-  },
-  closeButton: {
-    width: 32,
-    height: 32,
-    backgroundColor: THEME.colors.surface,
-    borderRadius: THEME.shapes.radius.micro,
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   sheetTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 19,
     lineHeight: 24,
     color: THEME.colors.ink,
-    marginBottom: 12,
   },
   conflictCard: {
     backgroundColor: THEME.colors.surface,
@@ -92,7 +32,6 @@ export const styles = StyleSheet.create({
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.line,
     padding: 14,
-    marginBottom: 12,
   },
   existingSection: {
     paddingBottom: 10,
@@ -197,7 +136,6 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
     color: THEME.overlay.tint(0.75),
-    marginBottom: 16,
   },
   actionButtonGroup: {
     flexDirection: 'row',

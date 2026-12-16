@@ -2,41 +2,6 @@ import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
-  overlayBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: THEME.overlay.black(0.45),
-    justifyContent: 'flex-end',
-    zIndex: 999,
-  },
-  modalContent: {
-    backgroundColor: THEME.colors.paper,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderTopWidth: THEME.shapes.border.width,
-    borderLeftWidth: THEME.shapes.border.width,
-    borderRightWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    paddingHorizontal: THEME.spacing.lg,
-    paddingTop: THEME.spacing.lg,
-    paddingBottom: THEME.spacing.xxl,
-    maxHeight: '85%',
-  },
-  handleContainer: {
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  handle: {
-    width: 48,
-    height: 6,
-    backgroundColor: THEME.colors.ink,
-    borderRadius: 3,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -44,17 +9,9 @@ export const styles = StyleSheet.create({
   },
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 18,
-    fontWeight: '600',
+    ...THEME.typography.sizes.titleMd,
+    fontWeight: '800',
     color: THEME.colors.ink,
-    textTransform: 'uppercase',
-  },
-  closeBtn: {
-    padding: 6,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    borderRadius: 6,
-    backgroundColor: THEME.colors.surface,
   },
   sectionCard: {
     backgroundColor: THEME.colors.surface,
@@ -62,7 +19,6 @@ export const styles = StyleSheet.create({
     borderColor: THEME.colors.line,
     borderRadius: 8,
     padding: 14,
-    marginBottom: 14,
     shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,

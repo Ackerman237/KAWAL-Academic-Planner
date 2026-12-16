@@ -3,15 +3,11 @@ import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
-  Modal,
   Pressable,
   TextInput,
   StyleSheet,
-  ScrollView,
-  Platform,
 } from 'react-native';
 import {
-  X,
   CalendarOff,
   CalendarCheck,
   BookOpen,
@@ -22,7 +18,8 @@ import {
   Info,
 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
-import { modalAnimation, isTactileEnabled } from '../../../features/device/motion.ts';
+import { isTactileEnabled } from '../../../features/device/motion.ts';
+import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import type { EventException } from '../../../domain/types.ts';
 import {
   formatDateIndoShort,
@@ -97,39 +94,19 @@ export function ClassSessionActionModal({
   };
 
   return (
-    <Modal
+    <KawalSheet
       visible={visible}
-      transparent
-      animationType={modalAnimation('fade')}
-      statusBarTranslucent
-      onRequestClose={onClose}
+      onClose={onClose}
+      closeLabel={t('session.closeA11y')}
+      headerLeft={
+        <View>
+          <Text style={styles.headerTitle}>{t('session.title')}</Text>
+          <Text style={styles.headerSubtitle}>
+            {formatDateIndoShort(occurrence.date)} • {formatMinutesToTime(occurrence.startMin)} - {formatMinutesToTime(occurrence.endMin)} WIB
+          </Text>
+        </View>
+      }
     >
-      <View style={styles.modalOverlay}>
-        <Pressable style={styles.backdrop} onPress={onClose} />
-
-        <View style={styles.sheetCard}>
-          {/* Header */}
-          <View style={styles.headerRow}>
-            <View style={styles.headerTextGroup}>
-              <Text style={styles.headerTitle}>{t('session.title')}</Text>
-              <Text style={styles.headerSubtitle}>
-                {formatDateIndoShort(occurrence.date)} • {formatMinutesToTime(occurrence.startMin)} - {formatMinutesToTime(occurrence.endMin)} WIB
-              </Text>
-            </View>
-            <Pressable
-              style={({ pressed }) => [
-                styles.closeButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel={t('session.closeA11y')}
-            >
-              <X size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-
-          <ScrollView style={styles.bodyScroll} showsVerticalScrollIndicator={false}>
             {/* Info Kartu Sesi */}
             <View style={styles.infoBox}>
               <View style={styles.infoBadgeRow}>
@@ -296,56 +273,15 @@ export function ClassSessionActionModal({
                 </Pressable>
               </View>
             ) : null}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </KawalSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  sheetCard: {
-    backgroundColor: THEME.colors.surface,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    borderBottomWidth: 0,
-    paddingTop: 16,
-    paddingHorizontal: 16,
-    paddingBottom: Platform.OS === 'ios' ? 36 : 24,
-    maxHeight: '85%',
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 8,
-    boxShadow: THEME.shadows.sheetTop.boxShadow,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    paddingBottom: 12,
-    borderBottomWidth: 1.5,
-    borderBottomColor: THEME.colors.lineSand,
-  },
-  headerTextGroup: {
-    flex: 1,
-    paddingRight: 8,
-  },
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
-    fontWeight: '600',
+    ...THEME.typography.sizes.titleMd,
+    fontWeight: '800',
     color: THEME.colors.ink,
   },
   headerSubtitle: {
@@ -354,26 +290,12 @@ const styles = StyleSheet.create({
     color: THEME.colors.muted,
     marginTop: 2,
   },
-  closeButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.paper,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bodyScroll: {
-    marginTop: 12,
-  },
   infoBox: {
     backgroundColor: THEME.colors.paper,
     borderRadius: 8,
     borderWidth: 1.5,
     borderColor: THEME.colors.line,
     padding: 12,
-    marginBottom: 14,
   },
   infoBadgeRow: {
     flexDirection: 'row',
@@ -442,7 +364,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: THEME.colors.line,
     padding: 12,
-    marginBottom: 12,
   },
   statusIndicatorRow: {
     flexDirection: 'row',
@@ -474,7 +395,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   cancelFormSection: {
-    marginBottom: 14,
   },
   sectionTitle: {
     fontFamily: THEME.typography.fonts.headline,
@@ -580,7 +500,6 @@ const styles = StyleSheet.create({
     borderColor: THEME.colors.line,
     borderRadius: 6,
     padding: 10,
-    marginBottom: 12,
   },
   infoBannerText: {
     fontFamily: THEME.typography.fonts.body,
