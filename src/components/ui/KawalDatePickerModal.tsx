@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   Modal,
   View,
@@ -22,7 +22,7 @@ const WEEK_HEADER = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
 /**
  * Pemilih tanggal Neo-Brutalist (grid 7 hari Sen-Min).
- * Desain baru (tidak ada di design-refs) — disetujui pemilik.
+ * Desain baru (tidak ada di design-refs) â€” disetujui pemilik.
  */
 export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
   visible,
@@ -88,7 +88,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Tutup pemilih tanggal"
             >
-              <X size={15} color={THEME.colors.ink} strokeWidth={2.5} />
+              <X size={20} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
           </View>
 
@@ -103,7 +103,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Bulan sebelumnya"
             >
-              <ChevronLeft size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+              <ChevronLeft size={22}color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
             <Text style={styles.monthLabel}>
               {MONTHS_FULL_ID[viewMonth]} {viewYear}
@@ -117,7 +117,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Bulan berikutnya"
             >
-              <ChevronRight size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+              <ChevronRight size={22}color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
           </View>
 
@@ -170,11 +170,27 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               );
             })}
           </View>
+
+          {/* Pintasan ke hari ini */}
+          <Pressable
+            style={({ pressed }) => [
+              styles.todayButton,
+              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            onPress={() => pick(today)}
+            accessibilityRole="button"
+            accessibilityLabel="Pilih hari ini"
+          >
+            <Text style={styles.todayButtonText}>HARI INI</Text>
+          </Pressable>
         </View>
       </View>
     </Modal>
   );
 };
+
+const BORDER = THEME.shapes.border.width;
+const SIZES = THEME.typography.sizes;
 
 const styles = StyleSheet.create({
   overlay: {
@@ -189,19 +205,19 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    maxWidth: 340,
+    maxWidth: 400,
     backgroundColor: THEME.colors.paper,
-    borderWidth: 2,
+    borderWidth: BORDER,
     borderColor: THEME.colors.ink,
     borderRadius: THEME.shapes.radius.card,
-    padding: 16,
-    gap: 12,
+    padding: 20,
+    gap: 16,
     shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 3, height: 3 },
+    shadowOffset: { width: 4, height: 4 },
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 4,
-    boxShadow: THEME.shadows.card.boxShadow,
+    boxShadow: THEME.shadows.button.boxShadow,
   },
   topRow: {
     flexDirection: 'row',
@@ -210,20 +226,26 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '600',
+    ...SIZES.titleMd,
+    fontWeight: '800',
     color: THEME.colors.ink,
     letterSpacing: 0.5,
   },
   closeButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    borderWidth: 1.5,
+    width: 40,
+    height: 40,
+    borderRadius: THEME.shapes.radius.input,
+    borderWidth: BORDER,
     borderColor: THEME.colors.ink,
     backgroundColor: THEME.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   headerRow: {
     flexDirection: 'row',
@@ -232,47 +254,47 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   navButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 6,
-    borderWidth: 1.5,
+    width: 44,
+    height: 44,
+    borderRadius: THEME.shapes.radius.input,
+    borderWidth: BORDER,
     borderColor: THEME.colors.ink,
     backgroundColor: THEME.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 1.5, height: 1.5 },
+    shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
-    elevation: 1,
-    boxShadow: THEME.shadows.badge.boxShadow,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   monthLabel: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
-    fontWeight: '600',
+    ...SIZES.titleMd,
+    fontWeight: '800',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
   weekHeaderRow: {
     flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.overlay.ink(0.12),
-    paddingBottom: 4,
+    borderBottomWidth: BORDER,
+    borderBottomColor: THEME.colors.ink,
+    paddingBottom: 8,
   },
   weekHeaderText: {
     width: `${100 / 7}%`,
     textAlign: 'center',
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 10,
-    fontWeight: '600',
+    ...SIZES.labelMd,
+    fontWeight: '700',
     color: THEME.colors.muted,
     textTransform: 'uppercase',
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    rowGap: 4,
+    rowGap: 6,
   },
   dayCell: {
     width: `${100 / 7}%`,
@@ -281,12 +303,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dayCellBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 6,
+    width: 44,
+    height: 44,
+    borderRadius: THEME.shapes.radius.input,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
+    borderWidth: BORDER,
     borderColor: 'transparent',
     position: 'relative',
   },
@@ -306,14 +328,12 @@ const styles = StyleSheet.create({
   },
   dayText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '600',
+    ...SIZES.titleSm,
+    fontWeight: '700',
     color: THEME.colors.ink,
     textAlign: 'center',
     textAlignVertical: 'center',
     includeFontPadding: false,
-    paddingTop: 1,
   },
   dayTextToday: {
     fontWeight: '800',
@@ -324,10 +344,31 @@ const styles = StyleSheet.create({
   },
   todayIndicatorDot: {
     position: 'absolute',
-    bottom: 2,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
+    bottom: 3,
+    width: 5,
+    height: 5,
+    borderRadius: 3,
     backgroundColor: THEME.colors.ink,
+  },
+  todayButton: {
+    backgroundColor: THEME.colors.primary,
+    borderWidth: BORDER,
+    borderColor: THEME.colors.ink,
+    borderRadius: THEME.shapes.radius.card,
+    paddingVertical: 12,
+    alignItems: 'center',
+    shadowColor: THEME.colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
+  },
+  todayButtonText: {
+    fontFamily: THEME.typography.fonts.headline,
+    ...SIZES.titleSm,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+    letterSpacing: 0.5,
   },
 });

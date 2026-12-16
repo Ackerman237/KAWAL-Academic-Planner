@@ -161,7 +161,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Tutup pemilih waktu"
             >
-              <X size={15} color={THEME.colors.ink} strokeWidth={2.5} />
+              <X size={20} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
           </View>
 
@@ -179,7 +179,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Kurangi satu jam"
             >
-              <Minus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+              <Minus size={22} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
 
             {/* Kotak Jam (Ketuk untuk mengetik langsung) */}
@@ -244,7 +244,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Tambah satu jam"
             >
-              <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+              <Plus size={22} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
           </View>
 
@@ -354,13 +354,13 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    maxWidth: 340,
+    maxWidth: 400,
     backgroundColor: THEME.colors.paper,
     borderWidth: 2,
     borderColor: THEME.colors.ink,
     borderRadius: THEME.shapes.radius.card,
-    padding: 16,
-    gap: 14,
+    padding: 20,
+    gap: 18,
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
@@ -375,16 +375,16 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 17,
+    fontWeight: '800',
     color: THEME.colors.ink,
     letterSpacing: 0.5,
   },
   closeButton: {
-    width: 28,
-    height: 28,
+    width: 40,
+    height: 40,
     borderRadius: 6,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: THEME.colors.ink,
     backgroundColor: THEME.colors.surface,
     alignItems: 'center',
@@ -397,8 +397,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   stepperButton: {
-    width: 38,
-    height: 38,
+    width: 48,
+    height: 48,
     borderRadius: 6,
     borderWidth: 2,
     borderColor: THEME.colors.ink,
@@ -413,8 +413,8 @@ const styles = StyleSheet.create({
     boxShadow: THEME.shadows.sm.boxShadow,
   },
   timeBox: {
-    minWidth: 64,
-    height: 52,
+    minWidth: 80,
+    height: 68,
     borderRadius: 8,
     borderWidth: 2,
     borderColor: THEME.colors.ink,
@@ -434,19 +434,19 @@ const styles = StyleSheet.create({
     color: THEME.colors.ink,
     textAlign: 'center',
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 32,
-    fontWeight: '600',
+    fontSize: 40,
+    fontWeight: '800',
   },
   timeText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 32,
-    fontWeight: '600',
+    fontSize: 40,
+    fontWeight: '800',
     color: THEME.colors.ink,
   },
   timeSeparator: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 28,
-    fontWeight: '600',
+    fontSize: 36,
+    fontWeight: '800',
     color: THEME.colors.ink,
   },
   minuteRow: {
@@ -458,10 +458,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
     borderRadius: 6,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: THEME.colors.ink,
     backgroundColor: THEME.colors.surface,
     shadowColor: THEME.colors.ink,
@@ -473,20 +473,20 @@ const styles = StyleSheet.create({
   },
   smallStepperText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 14,
+    fontWeight: '700',
     color: THEME.colors.ink,
   },
   presetRow: {
     flexDirection: 'row',
-    gap: 6,
+    gap: 8,
   },
   presetChip: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 6,
+    paddingVertical: 12,
     borderRadius: 6,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: THEME.colors.ink,
     backgroundColor: THEME.colors.surface,
     shadowColor: THEME.colors.ink,
@@ -501,8 +501,8 @@ const styles = StyleSheet.create({
   },
   presetLabel: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 9,
-    fontWeight: '600',
+    fontSize: 11,
+    fontWeight: '700',
     color: THEME.colors.muted,
     textTransform: 'uppercase',
   },
@@ -511,8 +511,8 @@ const styles = StyleSheet.create({
   },
   presetTime: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 14,
+    fontWeight: '700',
     color: THEME.colors.ink,
   },
   confirmButton: {
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: THEME.colors.ink,
     borderRadius: THEME.shapes.radius.card,
-    paddingVertical: 11,
+    paddingVertical: 15,
     alignItems: 'center',
     shadowColor: THEME.colors.ink,
     shadowOffset: { width: 2, height: 2 },
@@ -531,8 +531,8 @@ const styles = StyleSheet.create({
   },
   confirmButtonText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '800',
     color: THEME.colors.ink,
   },
 });
