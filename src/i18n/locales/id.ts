@@ -88,12 +88,12 @@ export const id = {
     queueCount_other: '{{count}} Terjadwal',
     testTitle: 'Tes Alarm 1 Menit',
     testDesc:
-      'Cek apakah HP-mu benar-benar berbunyi saat layar terkunci. Tekan tombol di bawah, kunci HP, lalu tunggu 1 menit.',
+      'Cek apakah HP-mu bergetar dan berbunyi tepat waktu. Tekan tombol di bawah lalu tunggu 1 menit.',
     testSchedule: 'Jadwalkan Tes Alarm',
     testReschedule: 'Jadwalkan Ulang Tes',
     testDoneTitle: 'Tes Alarm Siap',
     testDoneMessage:
-      'Alarm akan berbunyi sekitar pukul {{time}}. Kunci layar HP-mu dan tunggu 1 menit.',
+      'Alarm akan berbunyi sekitar pukul {{time}}. Tunggu 1 menit ya.',
     actionSnoozeAlarm: 'Tunda {{min}} mnt',
     actionSnooze: 'Tunda',
     actionOpenSchedule: 'Buka Jadwal',

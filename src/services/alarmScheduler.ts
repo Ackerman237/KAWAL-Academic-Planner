@@ -10,7 +10,8 @@ import {
 } from '../domain/alarmOsSync.ts';
 
 const CHANNEL_NOTIFICATION = 'kawal-reminder';
-const CHANNEL_ALARM = 'kawal-alarm-v2';
+const CHANNEL_ALARM = 'kawal-alarm-v3';
+const PREVIOUS_CHANNEL_ALARM = 'kawal-alarm-v2';
 const LEGACY_CHANNEL_ALARM = 'kawal-alarm';
 const CATEGORY_NOTIFICATION = 'kawal-reminder-actions';
 const CATEGORY_ALARM = 'kawal-alarm-actions';
@@ -72,12 +73,17 @@ async function ensureChannels(N: NotificationsModule): Promise<void> {
     vibrationPattern: [0, 500, 300, 500, 300, 500],
     lockscreenVisibility: N.AndroidNotificationVisibility.PUBLIC,
     bypassDnd: true,
-    // Tanpa audioAttributes ALARM: suara memakai aliran notifikasi sehingga mengikuti
-    // mode HP (dering = bunyi + getar, getar = getar saja, senyap = diam).
+    sound: 'default',
+    // Aliran ALARM: selalu berbunyi dan bergetar tepat waktu walau HP senyap atau layar terkunci.
+    audioAttributes: {
+      usage: N.AndroidAudioUsage.ALARM,
+      contentType: N.AndroidAudioContentType.SONIFICATION,
+      flags: { enforceAudibility: true, requestHardwareAudioVideoSynchronization: false },
+    },
   });
-  // Pengaturan suara channel tidak bisa diubah setelah dibuat; buang channel lama
-  // yang memakai aliran alarm (selalu berbunyi walau HP senyap).
+  // Pengaturan suara channel tidak bisa diubah setelah dibuat; buang channel lama.
   await N.deleteNotificationChannelAsync(LEGACY_CHANNEL_ALARM);
+  await N.deleteNotificationChannelAsync(PREVIOUS_CHANNEL_ALARM);
   // Tombol aksi sesuai desain: alarm "Tunda 10 mnt" + "Buka Jadwal", pengingat "Tunda" + "Lihat".
   await N.setNotificationCategoryAsync(CATEGORY_ALARM, [
     {

@@ -95,12 +95,12 @@ export const en: Widen<typeof id> = {
     queueCount_other: '{{count}} Scheduled',
     testTitle: '1-Minute Alarm Test',
     testDesc:
-      'Check that your phone really rings while the screen is locked. Tap the button below, lock your phone, then wait 1 minute.',
+      'Check that your phone vibrates and rings on time. Tap the button below, then wait 1 minute.',
     testSchedule: 'Schedule Test Alarm',
     testReschedule: 'Reschedule Test',
     testDoneTitle: 'Test Alarm Ready',
     testDoneMessage:
-      'The alarm will sound around {{time}}. Lock your phone screen and wait 1 minute.',
+      'The alarm will sound around {{time}}. Please wait 1 minute.',
     actionSnoozeAlarm: 'Snooze {{min}} min',
     actionSnooze: 'Snooze',
     actionOpenSchedule: 'Open Schedule',
