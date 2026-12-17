@@ -70,11 +70,13 @@ test('getTargetGeometry: tab = sorot lebih sempit dari kolom tapi membungkus tin
 
 test('getTargetGeometry: bentuk beragam per elemen', () => {
   const raw = { x: 100, y: 100, width: 200, height: 60 };
-  for (const id of ['fab', 'tab-tasks', 'home-actions'] as const) {
+  for (const id of ['fab', 'tab-tasks'] as const) {
     const { highlight } = getTargetGeometry(id, raw);
     assert.equal(highlight.radius, Math.min(highlight.width, highlight.height) / 2, id);
   }
-  assert.ok(getTargetGeometry('add-menu', raw).highlight.radius >= 20);
+  const header = getTargetGeometry('home-actions', raw).highlight;
+  assert.ok(header.radius > 0 && header.radius < 20, 'header: agak kotak, sudut kecil');
+  assert.ok(getTargetGeometry('add-menu', raw).highlight.radius >= 16);
 });
 
 test('tutorial: teks singkat tersedia di id dan en untuk setiap langkah', () => {

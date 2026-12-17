@@ -97,7 +97,7 @@ function capsule(r: TutorialRect): TutorialHighlight {
  * Bentuk sorotan per elemen, dihitung dari ukuran ASLI elemen (hasil ukur), tidak kaku:
  * - tombol + : lingkaran tepat mengelilingi tombol
  * - tab      : kapsul membungkus ikon dan label (area tekan tetap seluruh kolom tab)
- * - header   : kapsul mengelilingi kelompok tombol
+ * - header   : kotak bersudut kecil mengelilingi kelompok tombol
  * - menu     : persegi sangat membulat mengelilingi kartu menu
  */
 export function getTargetGeometry(id: TutorialTargetId, raw: TutorialRect): TargetGeometry {
@@ -113,12 +113,13 @@ export function getTargetGeometry(id: TutorialTargetId, raw: TutorialRect): Targ
       return { hole: box, highlight: capsule(box) };
     }
     case 'home-actions': {
+      // Tombol header berbentuk kotak membulat: sorotan agak kotak, sudut kecil (tidak tajam)
       const box = inflate(raw, 6);
-      return { hole: box, highlight: capsule(box) };
+      return { hole: box, highlight: { ...box, radius: 14 } };
     }
     case 'add-menu': {
       const box = inflate(raw, 4);
-      return { hole: box, highlight: { ...box, radius: 22 } };
+      return { hole: box, highlight: { ...box, radius: 18 } };
     }
     default:
       // Kolom tab: sorot membungkus ikon + label (selebar isi, setinggi tombol), bukan seluruh kolom.
