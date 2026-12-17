@@ -83,12 +83,19 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onReveal, o
 
   const time = useSharedValue(0);
   const finished = useRef(false);
+  // Callback induk disimpan di ref: induk membuat fungsi baru tiap render (mis. saat onReveal
+  // mengubah state), dan bila `finish` ikut berganti, efek animasi di bawah dijalankan ulang
+  // sehingga splash mulai lagi dari awal.
+  const onRevealRef = useRef(onReveal);
+  const onFinishRef = useRef(onFinish);
+  onRevealRef.current = onReveal;
+  onFinishRef.current = onFinish;
   const finish = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
-    onReveal?.();
-    onFinish();
-  }, [onFinish, onReveal]);
+    onRevealRef.current?.();
+    onFinishRef.current();
+  }, []);
 
   useEffect(() => {
     if (!animate) {
@@ -210,7 +217,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onReveal, o
     })
   );
   // Setelah dua balok menutup penuh, isi splash disembunyikan agar tidak muncul lagi saat balok terangkat.
-  const revealOnce = useCallback(() => onReveal?.(), [onReveal]);
+  const revealOnce = useCallback(() => onRevealRef.current?.(), []);
   useAnimatedReaction(
     () => time.value >= coverDone,
     (now, prev) => {

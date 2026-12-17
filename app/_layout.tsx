@@ -22,6 +22,12 @@ type SplashVariant = SplashTimings['variant'];
 
 let splashAlreadyShown = false;
 
+// Redirect dari expo-router mengalihkan ulang setiap kali dirender ulang. Dibungkus memo supaya
+// perubahan state splash di layout ini tidak memasang ulang layar onboarding (kedip + animasi ulang).
+const OnboardingRedirect = React.memo(function OnboardingRedirect() {
+  return <Redirect href="/onboarding" />;
+});
+
 const PERMISSION_ASKED_KEY = 'permissions.notificationAsked';
 
 // Tahan splash screen sampai status onboarding selesai dibaca
@@ -80,7 +86,7 @@ export default function RootLayout() {
     <SafeAreaProvider style={{ backgroundColor: THEME.colors.paper }}>
       <SplashGateContext.Provider value={splashDone || appRevealed}>
       <StatusBar style={THEME.isDark ? 'light' : 'dark'} backgroundColor={THEME.colors.paper} />
-      {status === 'pending' && <Redirect href="/onboarding" />}
+      {status === 'pending' && <OnboardingRedirect />}
       <Stack
         screenOptions={{
           headerShown: false,
