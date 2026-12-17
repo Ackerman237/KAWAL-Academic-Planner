@@ -17,7 +17,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  SlidersHorizontal,
+  MoreHorizontal,
   Bell,
   Search,
   User,
@@ -472,6 +472,17 @@ export default function CalendarScreen() {
           </View>
 
           <View style={styles.monthRight}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.tuneButton,
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              onPress={() => setIsBreakConfigModalOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t('calendar.breakSettings', { defaultValue: 'Pengaturan jeda istirahat' })}
+            >
+              <MoreHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
             <Pressable
               style={({ pressed }) => [
                 styles.todayButton,
