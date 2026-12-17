@@ -156,6 +156,14 @@ export default function HomeScreen() {
     outputRange: [1, 0, 0],
   });
 
+  // Tombol "Bulan / 7 Hari" meluncur ke tepi kanan menggantikan rentang tanggal yang memudar,
+  // lalu kembali ke kiri saat kalender diciutkan.
+  const [weekRangeWidth, setWeekRangeWidth] = useState<number>(0);
+  const expandBtnShift = calendarExpandAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, weekRangeWidth > 0 ? weekRangeWidth + THEME.spacing.sm : 0],
+  });
+
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
 
@@ -616,20 +624,25 @@ export default function HomeScreen() {
                 </View>
               </View>
               <View style={styles.weekHeaderRight}>
-                <Pressable
-                  style={styles.expandBtn}
-                  onPress={toggleCalendarExpanded}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('home.expandA11y')}
+                <Animated.View style={{ transform: [{ translateX: expandBtnShift }] }}>
+                  <Pressable
+                    style={styles.expandBtn}
+                    onPress={toggleCalendarExpanded}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('home.expandA11y')}
+                  >
+                    <Text style={styles.expandBtnText}>
+                      {isCalendarExpanded ? t('home.days7') : t('home.month')}
+                    </Text>
+                    <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
+                      <ChevronDown size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                    </Animated.View>
+                  </Pressable>
+                </Animated.View>
+                <Animated.View
+                  style={{ opacity: weekRangeOpacity }}
+                  onLayout={(e) => setWeekRangeWidth(Math.ceil(e.nativeEvent.layout.width))}
                 >
-                  <Text style={styles.expandBtnText}>
-                    {isCalendarExpanded ? t('home.days7') : t('home.month')}
-                  </Text>
-                  <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
-                    <ChevronDown size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                  </Animated.View>
-                </Pressable>
-                <Animated.View style={{ opacity: weekRangeOpacity }}>
                   <Text style={styles.weekRange}>
                     {formatWeekRange(
                       Object.keys(weekDots)[0] ?? todayStr,
