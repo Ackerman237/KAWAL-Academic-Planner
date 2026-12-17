@@ -16,8 +16,8 @@ export type TutorialTargetId =
   | 'tab-agenda'
   | 'tab-tasks'
   | 'tab-courses'
-  | 'fab';
-
+  | 'fab'
+  | 'add-menu';
 export type TutorialAdvance =
   | { type: 'button' }
   | { type: 'route'; match: string }
@@ -29,35 +29,33 @@ export interface TutorialStep {
   placement: 'top' | 'bottom';
   /** Elemen asli yang disorot dan ditunjuk panah. */
   target?: TutorialTargetId;
-  /** Posisi panah (0..1 lebar layar) bila tanpa sasaran; kosong = tanpa panah. */
-  arrowX: number | null;
   advance: TutorialAdvance;
 }
 
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
-  { id: 'home', placement: 'bottom', target: 'tab-home', arrowX: null, advance: { type: 'button' } },
-  { id: 'header', placement: 'top', target: 'home-actions', arrowX: null, advance: { type: 'button' } },
+  { id: 'home', placement: 'bottom', target: 'tab-home', advance: { type: 'button' } },
+  { id: 'header', placement: 'top', target: 'home-actions', advance: { type: 'button' } },
   {
     id: 'agenda',
     placement: 'bottom',
     target: 'tab-agenda',
-    arrowX: null,
+   
     advance: { type: 'route', match: '/calendar' },
   },
-  { id: 'add', placement: 'bottom', target: 'fab', arrowX: null, advance: { type: 'menuOpen' } },
-  { id: 'menu', placement: 'top', arrowX: null, advance: { type: 'button' } },
+  { id: 'add', placement: 'bottom', target: 'fab', advance: { type: 'menuOpen' } },
+  { id: 'menu', placement: 'bottom', target: 'add-menu', advance: { type: 'button' } },
   {
     id: 'tasks',
     placement: 'bottom',
     target: 'tab-tasks',
-    arrowX: null,
+   
     advance: { type: 'route', match: '/tasks' },
   },
   {
     id: 'courses',
     placement: 'bottom',
     target: 'tab-courses',
-    arrowX: null,
+   
     advance: { type: 'route', match: '/courses' },
   },
 ];
@@ -65,4 +63,65 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
 /** Langkah yang meminta pengguna menekan elemen aslinya (sasaran dibiarkan bisa ditekan). */
 export function isTapStep(step: TutorialStep): boolean {
   return step.advance.type !== 'button';
+}
+
+export interface TutorialRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface TutorialHighlight extends TutorialRect {
+  /** Radius sudut; mengikuti bentuk elemen (lingkaran, kapsul, atau persegi sangat membulat). */
+  radius: number;
+}
+
+export interface TargetGeometry {
+  /** Area yang dibiarkan terang dan (pada langkah tekan) bisa ditekan; panah menunjuk pusatnya. */
+  hole: TutorialRect;
+  /** Sorotan terisi yang mengikuti bentuk elemen. */
+  highlight: TutorialHighlight;
+}
+
+function inflate(r: TutorialRect, byX: number, byY: number = byX): TutorialRect {
+  return { x: r.x - byX, y: r.y - byY, width: r.width + byX * 2, height: r.height + byY * 2 };
+}
+
+/** Kapsul/lingkaran: radius setengah sisi terpendek. */
+function capsule(r: TutorialRect): TutorialHighlight {
+  return { ...r, radius: Math.min(r.width, r.height) / 2 };
+}
+
+/**
+ * Bentuk sorotan per elemen, dihitung dari ukuran ASLI elemen (hasil ukur), tidak kaku:
+ * - tombol + : lingkaran tepat mengelilingi tombol
+ * - tab      : kapsul membungkus ikon dan label (area tekan tetap seluruh kolom tab)
+ * - header   : kapsul mengelilingi kelompok tombol
+ * - menu     : persegi sangat membulat mengelilingi kartu menu
+ */
+export function getTargetGeometry(id: TutorialTargetId, raw: TutorialRect): TargetGeometry {
+  switch (id) {
+    case 'fab': {
+      const size = Math.max(raw.width, raw.height) + 12;
+      const box = {
+        x: raw.x + raw.width / 2 - size / 2,
+        y: raw.y + raw.height / 2 - size / 2,
+        width: size,
+        height: size,
+      };
+      return { hole: box, highlight: capsule(box) };
+    }
+    case 'home-actions': {
+      const box = inflate(raw, 6);
+      return { hole: box, highlight: capsule(box) };
+    }
+    case 'add-menu': {
+      const box = inflate(raw, 4);
+      return { hole: box, highlight: { ...box, radius: 22 } };
+    }
+    default:
+      // Kolom tab: sorot membungkus ikon + label (selebar isi, setinggi tombol), bukan seluruh kolom.
+      return { hole: raw, highlight: capsule(inflate(raw, -8, 2)) };
+  }
 }

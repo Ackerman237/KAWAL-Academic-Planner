@@ -183,34 +183,33 @@ export const en: Widen<typeof id> = {
     next: 'Next',
     home: {
       title: 'Home',
-      body: "Today's classes and nearest deadlines at a glance.",
+      body: "Today's classes and nearest deadlines.",
     },
     header: {
       title: 'Search, Alarm, Settings',
-      body: 'Search schedules or tasks, set alarms, and open settings.',
+      body: 'Search schedules, set alarms, open settings.',
     },
     agenda: {
       title: 'Agenda',
-      body: 'Classes and exams by date. Tap Agenda to try it.',
+      body: 'Classes and exams by date. Tap Agenda.',
     },
     add: {
       title: 'Quick Add',
-      body: 'Log a task, class, exam, or activity. Tap the + button now.',
+      body: 'Log a task, class, or exam. Tap +.',
     },
     menu: {
       title: 'Pick a Type',
-      body: 'Task, class schedule, exam, or personal activity.',
-      bodyLocked: 'Add a course first to unlock tasks, schedules, and exams.',
+      body: 'Task, class, exam, or personal activity.',
+      bodyLocked: 'Locked items open once you add a course.',
     },
     tasks: {
       title: 'Tasks',
-      body: 'Tick off what is done, track urgent ones. Tap Tasks.',
+      body: 'Tick off what is done. Tap Tasks.',
     },
     courses: {
       title: 'Courses',
-      body: 'Start here: add your courses. Tap Courses.',
-    },
-  },
+      body: 'Start here. Tap Courses.',
+    },  },
   tabs: {
     home: 'Home',
     agenda: 'Agenda',

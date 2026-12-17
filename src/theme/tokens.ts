@@ -338,8 +338,26 @@ export const MODAL = {
   handle: { width: 40, height: 4 },
 } as const;
 
+/**
+ * Token tutorial penggunaan pertama kali (KawalCoachmark).
+ * Latar sengaja sangat tipis agar layar di belakang tetap terbaca; kartu boleh mepet tepi layar.
+ */
+export const COACHMARK = {
+  /** Opasitas latar redup. */
+  scrim: 0.38,
+  /** Jarak kartu ke tepi layar (kecil agar kartu boleh mepet). */
+  edgeMargin: 8,
+  /** Jarak kartu ke elemen yang ditunjuk. */
+  gap: 18,
+  /** Lebar maksimum kartu. */
+  maxWidth: 420,
+  /** Sisi segitiga panah. */
+  arrow: 16,
+} as const;
+
 export const THEME = {
   modal: MODAL,
+  coachmark: COACHMARK,
   colors: COLORS,
   typography: TYPOGRAPHY,
   shapes: SHAPES,

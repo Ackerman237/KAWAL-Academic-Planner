@@ -2,15 +2,20 @@ import React, { useEffect } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowRight } from 'lucide-react-native';
+import Svg, { Path } from 'react-native-svg';
 import { THEME } from '../../theme/tokens.ts';
 import { Badge } from './Badge.tsx';
 import { Button } from './Button.tsx';
 
-export interface CoachmarkTarget {
+export interface CoachmarkRect {
   x: number;
   y: number;
   width: number;
   height: number;
+}
+
+export interface CoachmarkHighlight extends CoachmarkRect {
+  radius: number;
 }
 
 export interface KawalCoachmarkProps {
@@ -22,14 +27,15 @@ export interface KawalCoachmarkProps {
   skipLabel: string;
   /** Kosong = langkah "tekan elemen": tombol Lanjut disembunyikan. */
   nextLabel?: string;
+  /** Kartu di atas elemen ('bottom') atau di bawahnya ('top'). */
   placement: 'top' | 'bottom';
-  /** Posisi panah terhadap lebar layar (0..1); kosong = ikut lubang, atau tanpa panah. */
-  arrowX: number | null;
-  /** Elemen asli yang disorot (hasil ukur, koordinat relatif terhadap overlay). */
-  target?: CoachmarkTarget;
-  /** true = sasaran bisa ditekan langsung; false = hanya disorot. */
+  /** Area elemen yang ditunjuk (koordinat relatif terhadap overlay); panah menunjuk pusatnya. */
+  target?: CoachmarkRect;
+  /** Sorotan terisi yang mengikuti bentuk elemen (lingkaran, kapsul, atau persegi membulat). */
+  highlight?: CoachmarkHighlight;
+  /** true = area target bisa ditekan langsung; false = hanya disorot. */
   interactive?: boolean;
-  /** false = tanpa latar gelap, hanya penahan sentuhan (saat menu sudah punya latar sendiri). */
+  /** false = tanpa latar redup, hanya penahan sentuhan (saat layar sudah punya latar sendiri). */
   dimmed?: boolean;
   /** Tinggi area overlay (induk). */
   containerHeight: number;
@@ -37,17 +43,14 @@ export interface KawalCoachmarkProps {
   onSkip: () => void;
 }
 
-const ARROW = 16;
-const CARD_MAX_WIDTH = 420;
-const CARD_MARGIN = 16;
-const CARD_GAP = 22;
-const DEFAULT_BOTTOM = THEME.spacing.bottomNavHeight + 16;
+const { arrow: ARROW, maxWidth: CARD_MAX_WIDTH, edgeMargin: EDGE, gap: GAP } = THEME.coachmark;
+const FALLBACK_BOTTOM = THEME.spacing.bottomNavHeight + 16;
 
 /**
- * Kartu tutorial (coachmark) Neo-Brutalist: latar redup, kartu putih berbingkai,
- * penanda langkah, titik progres, tombol Lewati/Lanjut, dan panah ke elemen yang dijelaskan.
- * Bila ada `target`, latar gelap dibuat dari empat bidang di sekeliling elemen itu sehingga
- * (pada `interactive`) elemen aslinya bisa ditekan langsung oleh pengguna.
+ * Kartu tutorial (coachmark) Neo-Brutalist: kartu putih berbingkai, penanda langkah,
+ * titik progres, tombol Lewati/Lanjut, dan panah ke elemen yang dijelaskan.
+ * Kartu bergeser mengikuti elemen (boleh mepet tepi layar), latar dibuat tipis.
+ * Bila `interactive`, area target dibiarkan terbuka sehingga elemen aslinya bisa ditekan langsung.
  * Mengacu Stitch "Beranda (Mode Tutorial)".
  */
 export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
@@ -59,8 +62,8 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   skipLabel,
   nextLabel,
   placement,
-  arrowX,
   target,
+  highlight,
   interactive = false,
   dimmed = true,
   containerHeight,
@@ -79,18 +82,18 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
     return () => sub.remove();
   }, [onSkip]);
 
-  const cardWidth = Math.min(CARD_MAX_WIDTH, width - CARD_MARGIN * 2);
-  const pointerX = target ? (target.x + target.width / 2) / width : arrowX;
-  // Kartu bergeser mengikuti elemen yang ditunjuk (seperti tooltip) agar panah selalu tepat di atasnya.
-  const idealLeft = pointerX === null ? (width - cardWidth) / 2 : pointerX * width - cardWidth / 2;
-  const cardLeft = Math.min(Math.max(idealLeft, CARD_MARGIN), width - CARD_MARGIN - cardWidth);
+  const cardWidth = Math.min(CARD_MAX_WIDTH, width - EDGE * 2);
+  const pointerPx = target ? target.x + target.width / 2 : null;
+  // Kartu bergeser mengikuti elemen yang ditunjuk; boleh mepet tepi layar.
+  const idealLeft = pointerPx === null ? (width - cardWidth) / 2 : pointerPx - cardWidth / 2;
+  const cardLeft = Math.min(Math.max(idealLeft, EDGE), width - EDGE - cardWidth);
+  const border = THEME.shapes.border.width;
   const arrowLeft =
-    pointerX === null
+    pointerPx === null
       ? 0
-      : Math.min(Math.max(pointerX * width - cardLeft - ARROW / 2, 16), cardWidth - 16 - ARROW);
+      : Math.min(Math.max(pointerPx - cardLeft - ARROW / 2, 14), cardWidth - 14 - ARROW) - border;
   const isTop = placement === 'top';
 
-  const dim = dimmed ? styles.dim : null;
   const blockers = target
     ? [
         { top: 0, left: 0, right: 0, height: target.y },
@@ -104,47 +107,39 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
       ]
     : [StyleSheet.absoluteFillObject];
 
-  // Kartu bertengger di dekat sasaran (bukan menutupinya): di atasnya, atau di bawahnya.
-  const bottomOffset = target ? containerHeight - target.y + CARD_GAP : DEFAULT_BOTTOM;
-  const topOffset = target ? target.y + target.height + CARD_GAP : insets.top + 72;
+  const bottomOffset = target ? containerHeight - target.y + GAP : FALLBACK_BOTTOM;
+  const topOffset = target ? target.y + target.height + GAP : insets.top + 72;
 
   return (
     <>
-      {/* Penahan sentuhan: menelan tekanan di luar lubang agar layar di bawah tidak ikut bergerak */}
+      {/* Penahan sentuhan: menelan tekanan di luar area target agar layar di bawah tidak ikut bergerak */}
       {blockers.map((pos, i) => (
         <Pressable
           key={i}
-          style={[styles.blocker, dim, pos, { zIndex: dimmed ? 53 : 54 }]}
+          style={[styles.blocker, pos, { zIndex: dimmed ? 53 : 54 }]}
           accessibilityElementsHidden
           importantForAccessibility="no"
         />
       ))}
 
-      {target && (
-        <View
+      {/* Latar digelapkan kecuali sorotan yang membulat mengikuti elemen; elemennya tetap normal */}
+      {dimmed && (
+        <Svg
           pointerEvents="none"
-          style={[
-            styles.ring,
-            {
-              left: target.x,
-              top: target.y,
-              width: target.width,
-              height: target.height,
-              borderRadius:
-                Math.abs(target.width - target.height) < 2
-                  ? THEME.shapes.radius.pill
-                  : THEME.shapes.radius.card,
-            },
-          ]}
-        />
+          width={width}
+          height={containerHeight}
+          style={styles.scrimSvg}
+        >
+          <Path
+            fillRule="evenodd"
+            fill={THEME.overlay.ink(THEME.coachmark.scrim)}
+            d={scrimPath(width, containerHeight, highlight)}
+          />
+        </Svg>
       )}
-
       <View
         pointerEvents="box-none"
-        style={[
-          styles.holder,
-          isTop ? { top: topOffset } : { bottom: bottomOffset },
-        ]}
+        style={[styles.holder, isTop ? { top: topOffset } : { bottom: bottomOffset }]}
       >
         <View style={[styles.card, { width: cardWidth, marginLeft: cardLeft }]}>
           <View style={styles.topRow}>
@@ -174,9 +169,9 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
             )}
           </View>
 
-          {pointerX !== null && (
+          {pointerPx !== null && (
             <View
-              style={[styles.arrow, isTop ? styles.arrowTop : styles.arrowBottom, { left: arrowLeft - THEME.shapes.border.width }]}
+              style={[styles.arrow, isTop ? styles.arrowTop : styles.arrowBottom, { left: arrowLeft }]}
             />
           )}
         </View>
@@ -185,19 +180,28 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   );
 };
 
+/** Jalur penuh layar dengan lubang membulat (evenodd) di sekeliling elemen. */
+function scrimPath(w: number, h: number, hl?: CoachmarkHighlight): string {
+  const full = `M0 0H${w}V${h}H0Z`;
+  if (!hl) return full;
+  const r = Math.min(hl.radius, hl.width / 2, hl.height / 2);
+  const { x, y, width: bw, height: bh } = hl;
+  return (
+    full +
+    `M${x + r} ${y}H${x + bw - r}A${r} ${r} 0 0 1 ${x + bw} ${y + r}V${y + bh - r}` +
+    `A${r} ${r} 0 0 1 ${x + bw - r} ${y + bh}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + bh - r}` +
+    `V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`
+  );
+}
 const styles = StyleSheet.create({
   blocker: {
     position: 'absolute',
   },
-  dim: {
-    backgroundColor: THEME.overlay.ink(0.6),
-  },
-  ring: {
+  scrimSvg: {
     position: 'absolute',
-    borderWidth: THEME.shapes.border.width,
-    borderStyle: 'dashed',
-    borderColor: THEME.colors.primary,
-    zIndex: 54,
+    left: 0,
+    top: 0,
+    zIndex: 53,
   },
   holder: {
     position: 'absolute',

@@ -29,9 +29,8 @@ import { THEME } from '../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
 import { useAppTutorial } from '../../hooks/useAppTutorial.ts';
-import { isTapStep, type TutorialTargetId } from '../../domain/tutorial.ts';
+import { getTargetGeometry, isTapStep, type TutorialTargetId } from '../../domain/tutorial.ts';
 import {
-  inflateRect,
   measureTutorialTarget,
   registerTutorialTarget,
   useTutorialTarget,
@@ -108,16 +107,6 @@ const TAB_BUTTON_TARGETS: Record<string, TutorialTargetId> = {
   'tutorial-tab-courses': 'tab-courses',
 };
 
-/** Ruang napas cincin sorot di sekeliling elemen (dp). */
-const TARGET_PADDING: Record<TutorialTargetId, number> = {
-  'home-actions': 6,
-  'tab-home': 0,
-  fab: 6,
-  'tab-agenda': 0,
-  'tab-tasks': 0,
-  'tab-courses': 0,
-};
-
 function TabBarButton(props: any) {
   const motion = useMotion();
   const ref = useRef<View>(null);
@@ -153,6 +142,7 @@ export default function TabsLayoutScreen() {
   const [rootHeight, setRootHeight] = useState<number>(0);
   const { width: screenWidth } = useWindowDimensions();
   const rootRef = useRef<View>(null);
+  const menuCardRef = useTutorialTarget<View>('add-menu');
 
   // Ukur posisi elemen asli yang disorot langkah tutorial (tepat di semua HP, dpi, dan tinggi tab bar).
   const stepTarget = tutorial.step?.target;
@@ -165,7 +155,7 @@ export default function TabsLayoutScreen() {
       if (cancelled) return;
       setMeasured({
         id: stepTarget,
-        rect: rect ? inflateRect(rect, TARGET_PADDING[stepTarget]) : null,
+        rect,
       });
     };
     void run();
@@ -177,7 +167,10 @@ export default function TabsLayoutScreen() {
     };
   }, [stepTarget, screenWidth, rootHeight]);
   const targetReady = !stepTarget || measured?.id === stepTarget;
-  const targetRect = stepTarget && measured?.id === stepTarget ? measured.rect : null;
+  const geometry =
+    stepTarget && measured?.id === stepTarget && measured.rect
+      ? getTargetGeometry(stepTarget, measured.rect)
+      : null;
 
   // Periksa apakah semester aktif memiliki mata kuliah terdaftar
   const hasCourses = useMemo(() => {
@@ -404,7 +397,7 @@ export default function TabsLayoutScreen() {
           },
         ]}
       >
-            <View style={styles.popoverCard}>
+            <View ref={menuCardRef} collapsable={false} style={styles.popoverCard}>
               {/* Header Popover */}
               <View style={styles.popoverHeader}>
                 <View>
@@ -463,9 +456,8 @@ export default function TabsLayoutScreen() {
                           <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
                         </View>
                       </View>
-                      <View style={styles.popoverLockBadge}>
-                        <Lock size={10} color={THEME.colors.ink} strokeWidth={2.5} />
-                        <Text style={styles.popoverLockBadgeText}>{t('tabs.needCourseBadge')}</Text>
+                      <View style={styles.popoverLockBadge} accessibilityLabel={t('tabs.needCourseBadge')}>
+                        <Lock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
                       </View>
                     </Pressable>
 
@@ -485,9 +477,8 @@ export default function TabsLayoutScreen() {
                           <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
                         </View>
                       </View>
-                      <View style={styles.popoverLockBadge}>
-                        <Lock size={10} color={THEME.colors.ink} strokeWidth={2.5} />
-                        <Text style={styles.popoverLockBadgeText}>{t('tabs.needCourseBadge')}</Text>
+                      <View style={styles.popoverLockBadge} accessibilityLabel={t('tabs.needCourseBadge')}>
+                        <Lock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
                       </View>
                     </Pressable>
 
@@ -507,9 +498,8 @@ export default function TabsLayoutScreen() {
                           <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
                         </View>
                       </View>
-                      <View style={styles.popoverLockBadge}>
-                        <Lock size={10} color={THEME.colors.ink} strokeWidth={2.5} />
-                        <Text style={styles.popoverLockBadgeText}>{t('tabs.needCourseBadge')}</Text>
+                      <View style={styles.popoverLockBadge} accessibilityLabel={t('tabs.needCourseBadge')}>
+                        <Lock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
                       </View>
                     </Pressable>
                   </>
@@ -630,8 +620,8 @@ export default function TabsLayoutScreen() {
           skipLabel={t('tutorial.skip')}
           nextLabel={tutorial.step.advance.type === 'button' ? t('tutorial.next') : undefined}
           placement={tutorial.step.placement}
-          arrowX={tutorial.step.arrowX}
-          target={targetRect ?? undefined}
+          target={geometry?.hole}
+          highlight={geometry?.highlight}
           interactive={isTapStep(tutorial.step)}
           dimmed={tutorial.step.id !== 'menu'}
           containerHeight={rootHeight}
