@@ -123,7 +123,10 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onReveal, o
   const heroLiftPx = px(tl.heroLiftFrom); // dihitung di luar worklet (px bukan worklet)
   const heroStyle = useAnimatedStyle(() => {
     const p = seg(time.value, tl.heroLift, tl.letterEase);
-    return { transform: [{ translateY: (1 - p) * heroLiftPx }] };
+    return {
+      opacity: seg(time.value, tl.heroFade, EASE_EXPO),
+      transform: [{ translateY: (1 - p) * heroLiftPx }],
+    };
   });
   const shadowCoverProps = useAnimatedProps(() => {
     const x = mix(96, 950, seg(time.value, tl.shadow, EASE_SWEEP));

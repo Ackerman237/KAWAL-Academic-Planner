@@ -143,6 +143,8 @@ export interface SplashTimings {
   /** Jarak awal emblem sebelum naik (satuan viewBox). */
   heroLiftFrom: number;
   heroLift: Seg;
+  /** Emblem muncul memudar (opacity) agar tidak tiba-tiba hadir; DONE = tanpa fade. */
+  heroFade: Seg;
   guideV: Seg;
   guideH: Seg;
   corner: Seg;
@@ -178,6 +180,7 @@ export const FIRST_TIMINGS: SplashTimings = {
   showGuides: false,
   heroLiftFrom: 46.08,
   heroLift: [4.75, 0.95],
+  heroFade: DONE,
   guideV: [0.05, 1.3],
   guideH: [0.2, 1.15],
   corner: [0.35, 0.95],
@@ -228,6 +231,7 @@ export const LAUNCH_TIMINGS: SplashTimings = {
   showGuides: false,
   heroLiftFrom: 219.6,
   heroLift: [0.3, 0.75],
+  heroFade: [0.1, 0.55],
   guideV: DONE,
   guideH: DONE,
   corner: DONE,
