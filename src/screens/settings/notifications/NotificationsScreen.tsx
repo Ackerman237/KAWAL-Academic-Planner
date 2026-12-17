@@ -40,7 +40,7 @@ export default function NotificationsScreen() {
       title: t('notif.testDoneTitle'),
       message: t('notif.testDoneMessage', {
         title: draft.title,
-        time: new Date(draft.fireAt).toLocaleTimeString(getLocaleTag()),
+        time: new Date(draft.fireAt).toLocaleTimeString(getLocaleTag(), { hour: '2-digit', minute: '2-digit' }),
       }),
       variant: 'success',
     });

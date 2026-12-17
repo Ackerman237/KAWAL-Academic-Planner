@@ -324,7 +324,14 @@ export const MODAL = {
   /** Sisi tombol tutup (kotak berbingkai + bayangan keras). */
   closeSize: 32,
   /** Lebar dialog tengah. */
-  dialogWidth: 360,
+  dialogWidth: 420,
+  /** Radius sudut dialog tengah (lebih lembut dari card biasa). */
+  dialogRadius: 16,
+  /** Jarak dialog ke tepi layar (kecil agar dialog melebar ke samping). */
+  dialogMargin: 14,
+  /** Ruang dalam dialog tengah. */
+  dialogPadding: 24,
+  dialogGap: 20,
   sheetPadding: { top: 12, horizontal: 20, bottom: 32 },
   /** Batas tinggi sheet terhadap tinggi layar. */
   sheetMaxHeight: 0.85,

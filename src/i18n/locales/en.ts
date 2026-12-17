@@ -87,32 +87,34 @@ export const en: Widen<typeof id> = {
     modalTitle: 'Reminders & Alarms',
     testStarted: 'Test alarm scheduled in 1 minute!',
     testA11y: 'Schedule 1-minute test alarm',
-    queueTitle: 'System Reminder Queue',
+    queueTitle: 'Upcoming Reminders',
     queueDesc:
-      'All reminders sync automatically to a rolling window (14 days) based on your nearest classes and tasks.',
-    queueActive: 'Active scheduled alarms:',
+      'Reminders for your classes and tasks in the next 14 days are set up automatically. You do not need to do anything.',
+    queueActive: 'Active reminders:',
     queueCount_one: '{{count}} Scheduled',
     queueCount_other: '{{count}} Scheduled',
     testTitle: '1-Minute Alarm Test',
     testDesc:
-      'Make sure your device can wake the screen and sound an alarm while the phone is locked (Doze mode).',
+      'Check that your phone really rings while the screen is locked. Tap the button below, lock your phone, then wait 1 minute.',
     testSchedule: 'Schedule Test Alarm',
     testReschedule: 'Reschedule Test',
-    testDoneTitle: 'Test Scheduled Successfully',
+    testDoneTitle: 'Test Alarm Ready',
     testDoneMessage:
-      'The test alarm "{{title}}" was added to the system queue (fire at {{time}}).',
+      'The alarm will sound around {{time}}. Lock your phone screen and wait 1 minute.',
     actionSnoozeAlarm: 'Snooze {{min}} min',
     actionSnooze: 'Snooze',
     actionOpenSchedule: 'Open Schedule',
     actionView: 'View',
     channelReminder: 'Reminders',
     channelAlarm: 'Alarms',
-    permissionDeniedTitle: 'Notification Permission Is Off',
+    permissionDeniedTitle: 'Notifications Not Allowed',
     permissionDeniedMessage:
-      'The test alarm is saved in the queue but is not registered with the system. Enable notification permission for this app in device settings, then try again.',
+      'The alarm cannot sound because notifications are off for this app. Turn them on in your phone settings, then try again.',
     batteryTitle: 'Make Sure Reminders Are On Time',
     batteryDesc:
       'Android battery optimization aggressively kills background processes. Follow the setting for your device:',
+    openBattery: 'Open Phone Battery Settings',
+    openAppSettings: 'Open App Info on Phone',
     tipXiaomi:
       'Open App Info > turn on Autostart. Set Battery Saver to "No restrictions".',
     tipOppo:
@@ -155,6 +157,17 @@ export const en: Widen<typeof id> = {
     tagline: 'Guard your studies, finish on time.',
     description:
       'A class schedule and agenda manager built to keep your study rhythm on track. Distraction-free, firm, and focused on punctuality.',
+    philosophyTitle: 'KAWAL PHILOSOPHY',
+    namePhilosophyTitle: 'Why the Name "KAWAL"',
+    namePhilosophyBody:
+      'In Indonesian, "kawal" means to guard, escort, and ensure a journey reaches its destination safely. KAWAL serves as your study companion—guarding your lectures, labs, exams, and assignment deadlines so nothing slips through the cracks.',
+    designPhilosophyTitle: 'Design & Core Principles',
+    designPhilosophyBody:
+      'Built with an Academic Neo-Brutalist aesthetic—bold borders and high contrast for instant readability. It is 100% offline-first, keeping your academic data private on your own device.',
+    linksTitle: 'LINKS & INFO',
+    githubLabel: 'GitHub Repository',
+    githubSub: 'View source code & project releases',
+    openRepoFailed: 'Could not open the repository link on this device.',
     versionLabel: 'Version',
   },
   tabs: {
@@ -995,13 +1008,13 @@ export const en: Widen<typeof id> = {
   driveMsg: {
     sessionExpired: 'Google session expired. Reconnect your Google Drive account.',
     accessDenied: 'Google Drive access denied. Check the account permissions and the Google Cloud project settings.',
-    serverError: 'Google Drive returned error {{status}}. Try again later.',
+    serverError: 'Google Drive is having trouble (code {{status}}). Please try again in a moment.',
     timeout: 'The connection to Google Drive took too long. Try again.',
     network: 'No internet connection.',
     notConfigured: 'Google sign-in is not configured in this build.',
     connectFailed:'Failed to connect Google Drive.',
     notConnected: 'Google Drive account is not connected.',
-    restoreDbFailed: 'Failed to restore to the SQLite database: {{reason}}',
+    restoreDbFailed: 'Your backup could not be restored yet. Please try again ({{reason}}).',
     systemError: 'System error',
     restoreSuccess: 'Successfully restored {{courses}} courses, {{events}} schedules, and {{tasks}} tasks.',
   },
