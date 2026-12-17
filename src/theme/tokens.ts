@@ -55,6 +55,8 @@ export interface ColorPalette {
   tintPeriwinkle: string;
   tintYellow: string;
   coralInk: string;
+  /** Teks/ikon di atas latar coral penuh (mis. kartu hari Minggu). */
+  onCoral: string;
 
   /** Garis pemisah tegas (sumbu linimasa, batas kolom). */
   divider: string;
@@ -113,6 +115,7 @@ export const LIGHT_COLORS: ColorPalette = {
   tintPeriwinkle: '#DAE2FF',
   tintYellow: '#FFF8DB',
   coralInk: '#8A1B12',
+  onCoral: '#FFFFFF',
 
   divider: '#DCDAD4',
   trackSoft: '#EBEBE9',
@@ -171,6 +174,7 @@ export const DARK_COLORS: ColorPalette = {
   tintPeriwinkle: '#16203A',
   tintYellow: '#102A2E',
   coralInk: '#FF8A80',
+  onCoral: '#ECE7D9',
 
   divider: '#2F3646',
   trackSoft: '#222836',

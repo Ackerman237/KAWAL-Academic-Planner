@@ -224,9 +224,9 @@ export const styles = StyleSheet.create({
     elevation: 3,
     boxShadow: THEME.shadows.card.boxShadow,
   },
-  // Minggu: kartu biasa dengan teks merah tua. Coral penuh dicadangkan untuk "terlambat/bentrok"
+  // Minggu: kartu coral penuh dengan teks putih. Bila Minggu adalah hari ini: latar putih, tanggal merah.
   dayStripCellSunday: {
-    backgroundColor: THEME.colors.surface,
+    backgroundColor: THEME.colors.coral,
     shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
@@ -235,7 +235,25 @@ export const styles = StyleSheet.create({
     boxShadow: THEME.shadows.sm.boxShadow,
   },
   dayStripCellSundaySelected: {
-    backgroundColor: THEME.colors.primary,
+    backgroundColor: THEME.colors.coral,
+    shadowColor: THEME.colors.shadow,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
+  },
+  dayStripCellSundayToday: {
+    backgroundColor: THEME.colors.surfacePure,
+    shadowColor: THEME.colors.shadow,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
+  },
+  dayStripCellSundayTodaySelected: {
+    backgroundColor: THEME.colors.surfacePure,
     shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
@@ -254,14 +272,14 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.coralInk,
+    color: THEME.colors.onCoral,
     textTransform: 'uppercase',
   },
-  dayNameTextSundaySelected: {
+  dayNameTextSundayToday: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.coralInk,
     textTransform: 'uppercase',
   },
   dayNameTextSelected: {
@@ -282,14 +300,14 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 20,
     fontWeight: '600',
-    color: THEME.colors.coralInk,
+    color: THEME.colors.onCoral,
     marginVertical: 4,
   },
-  dayNumberTextSundaySelected: {
+  dayNumberTextSundayToday: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 20,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.coralInk,
     marginVertical: 4,
   },
   dayNumberTextSelected: {
@@ -317,10 +335,10 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.ink,
   },
   dotSunday: {
-    backgroundColor: THEME.colors.coralInk,
+    backgroundColor: THEME.colors.onCoral,
   },
-  dotSundaySelected: {
-    backgroundColor: THEME.colors.ink,
+  dotSundayToday: {
+    backgroundColor: THEME.colors.coralInk,
   },
   dotConflict: {
     backgroundColor: THEME.colors.coral,
