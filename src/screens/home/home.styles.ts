@@ -473,9 +473,13 @@ export const styles = StyleSheet.create({
     borderColor: THEME.colors.line,
     borderWidth: THEME.shapes.border.width,
   },
+  // paddingRight/Bottom: ruang untuk bayangan keras sel terpilih (2px) agar tidak terpotong
+  // oleh kontainer accordion yang overflow: hidden (kolom Minggu dan baris terakhir).
   monthGridContainer: {
     marginTop: THEME.spacing.sm,
     gap: 8,
+    paddingRight: 3,
+    paddingBottom: 3,
   },
   monthWeekdayRow: {
     flexDirection: 'row',

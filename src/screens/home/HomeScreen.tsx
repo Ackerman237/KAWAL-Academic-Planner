@@ -118,7 +118,9 @@ export default function HomeScreen() {
   // Nilai batas minimum 66 untuk strip; monthHeight mengikuti ukuran aktual elemen agar tidak menyisakan void kosong.
   const animatedCalendarHeight = calendarExpandAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [Math.max(stripHeight, 66), monthHeight > 0 ? monthHeight : 240],
+    // + spacing.sm: grid bulanan punya marginTop sebesar itu, tapi onLayout tidak menghitung margin,
+    // sehingga baris terakhir terpotong bila tinggi hanya monthHeight.
+    outputRange: [Math.max(stripHeight, 66), monthHeight > 0 ? monthHeight + THEME.spacing.sm : 240],
   });
 
   const chevronRotate = calendarExpandAnim.interpolate({
@@ -639,7 +641,10 @@ export default function HomeScreen() {
                     </Animated.View>
                   </Pressable>
                 </Animated.View>
+                {/* pointerEvents none: rentang yang memudar berada tepat di bawah tombol saat expand dan
+                    tidak boleh menelan sentuhan, kalau tidak tombol tidak bisa ditekan untuk menciutkan. */}
                 <Animated.View
+                  pointerEvents="none"
                   style={{ opacity: weekRangeOpacity }}
                   onLayout={(e) => setWeekRangeWidth(Math.ceil(e.nativeEvent.layout.width))}
                 >
