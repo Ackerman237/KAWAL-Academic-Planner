@@ -1,42 +1,7 @@
-﻿import { StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
-  overlayBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: THEME.overlay.black(0.45),
-    justifyContent: 'flex-end',
-    zIndex: 999,
-  },
-  modalContent: {
-    backgroundColor: THEME.colors.paper,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderTopWidth: THEME.shapes.border.width,
-    borderLeftWidth: THEME.shapes.border.width,
-    borderRightWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
-    paddingHorizontal: THEME.spacing.lg,
-    paddingTop: THEME.spacing.lg,
-    paddingBottom: THEME.spacing.xxl,
-    maxHeight: '85%',
-  },
-  handleContainer: {
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  handle: {
-    width: 48,
-    height: 6,
-    backgroundColor: THEME.colors.ink,
-    borderRadius: 3,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -44,26 +9,17 @@ export const styles = StyleSheet.create({
   },
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 18,
+    ...THEME.typography.sizes.titleMd,
     fontWeight: '800',
     color: THEME.colors.ink,
-    textTransform: 'uppercase',
-  },
-  closeBtn: {
-    padding: 6,
-    borderWidth: 2,
-    borderColor: THEME.colors.ink,
-    borderRadius: 6,
-    backgroundColor: THEME.colors.surface,
   },
   sectionCard: {
     backgroundColor: THEME.colors.surface,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 8,
     padding: 14,
-    marginBottom: 14,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -73,7 +29,7 @@ export const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginBottom: 6,
   },
@@ -91,11 +47,11 @@ export const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: THEME.colors.primary,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 6,
     paddingVertical: 10,
     paddingHorizontal: 16,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -105,7 +61,7 @@ export const styles = StyleSheet.create({
   testButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -119,7 +75,7 @@ export const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: THEME.colors.surfaceCreamNote,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 6,
     padding: 10,
   },
@@ -136,7 +92,7 @@ export const styles = StyleSheet.create({
   brandName: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   brandTip: {
@@ -152,7 +108,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: THEME.colors.lineSand,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 6,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -161,13 +117,13 @@ export const styles = StyleSheet.create({
   queueInfoText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   queueBadge: {
     backgroundColor: THEME.colors.primary,
     borderWidth: 1,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -175,7 +131,7 @@ export const styles = StyleSheet.create({
   queueBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
 });

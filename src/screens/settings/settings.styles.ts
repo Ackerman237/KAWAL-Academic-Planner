@@ -1,4 +1,4 @@
-﻿import { StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
@@ -28,7 +28,7 @@ export const styles = StyleSheet.create({
     left: 3,
     width: 40,
     height: 40,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.shadow,
     borderRadius: THEME.shapes.radius.card,
   },
   backButton: {
@@ -37,7 +37,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfacePure,
     borderRadius: THEME.shapes.radius.card,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -73,7 +73,7 @@ export const styles = StyleSheet.create({
     borderRadius: THEME.shapes.radius.micro,
     backgroundColor: THEME.colors.surfaceAlt,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { isTactileEnabled } from '../../../features/device/motion.ts';
 import React from 'react';
 import {
   View,
@@ -36,6 +38,7 @@ export function AddActionMenu({
   onSelectPersonal,
   onClose,
 }: AddActionMenuProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.safeArea}>
       {/* Dim Overlay Backdrop dengan Transisi Opacity */}
@@ -43,7 +46,7 @@ export function AddActionMenu({
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
-          accessibilityLabel="Tutup menu"
+          accessibilityLabel={t('addMenu.closeMenuA11y')}
         />
       </Animated.View>
 
@@ -62,18 +65,18 @@ export function AddActionMenu({
         {/* Sheet Header */}
         <View style={styles.sheetHeader}>
           <View>
-            <Text style={styles.sheetTitle}>Tambah baru</Text>
+            <Text style={styles.sheetTitle}>{t('addMenu.title')}</Text>
             <Text style={styles.sheetSubtitle}>
-              Pilih jenis agenda yang ingin ditambahkan
+              {t('addMenu.subtitle')}
             </Text>
           </View>
           <Pressable
             style={({ pressed }) => [
               styles.closeButton,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={onClose}
-            accessibilityLabel="Tutup"
+            accessibilityLabel={t('courses.close')}
           >
             <X size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
@@ -86,18 +89,18 @@ export function AddActionMenu({
             style={({ pressed }) => [
               styles.actionRow,
               styles.actionRowPrimary,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={onSelectTask}
-            accessibilityLabel="Tambah tugas baru"
+            accessibilityLabel={t('addMenu.taskA11y')}
           >
             <View style={styles.actionLeft}>
               <View style={styles.iconBox}>
                 <CheckSquare size={20} color={THEME.colors.ink} strokeWidth={2} />
               </View>
               <View style={styles.actionTextGroup}>
-                <Text style={styles.actionTitle}>Tugas baru</Text>
-                <Text style={styles.actionSubtitle}>Tugas, laporan, kuis, atau PR</Text>
+                <Text style={styles.actionTitle}>{t('addMenu.taskTitle')}</Text>
+                <Text style={styles.actionSubtitle}>{t('addMenu.taskSub')}</Text>
               </View>
             </View>
             <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -108,18 +111,18 @@ export function AddActionMenu({
             style={({ pressed }) => [
               styles.actionRow,
               styles.actionRowDefault,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={onSelectSchedule}
-            accessibilityLabel="Tambah jadwal kuliah"
+            accessibilityLabel={t('addMenu.scheduleA11y')}
           >
             <View style={styles.actionLeft}>
               <View style={styles.iconBox}>
                 <Calendar size={20} color={THEME.colors.ink} strokeWidth={2} />
               </View>
               <View style={styles.actionTextGroup}>
-                <Text style={styles.actionTitle}>Jadwal kuliah</Text>
-                <Text style={styles.actionSubtitle}>Berulang tiap minggu</Text>
+                <Text style={styles.actionTitle}>{t('addMenu.scheduleTitle')}</Text>
+                <Text style={styles.actionSubtitle}>{t('addMenu.scheduleSub')}</Text>
               </View>
             </View>
             <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -130,18 +133,18 @@ export function AddActionMenu({
             style={({ pressed }) => [
               styles.actionRow,
               styles.actionRowDefault,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={onSelectExam}
-            accessibilityLabel="Tambah agenda ujian atau praktikum"
+            accessibilityLabel={t('addMenu.examA11y')}
           >
             <View style={styles.actionLeft}>
               <View style={styles.iconBox}>
                 <FlaskConical size={20} color={THEME.colors.ink} strokeWidth={2} />
               </View>
               <View style={styles.actionTextGroup}>
-                <Text style={styles.actionTitle}>Ujian / Praktikum</Text>
-                <Text style={styles.actionSubtitle}>Agenda sekali saja atau jadwal khusus</Text>
+                <Text style={styles.actionTitle}>{t('addMenu.examTitle')}</Text>
+                <Text style={styles.actionSubtitle}>{t('addMenu.examSub')}</Text>
               </View>
             </View>
             <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -152,22 +155,22 @@ export function AddActionMenu({
             style={({ pressed }) => [
               styles.actionRow,
               styles.actionRowDefault,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={() => {
               if (onSelectPersonal) {
                 onSelectPersonal();
               }
             }}
-            accessibilityLabel="Tambah aktivitas pribadi"
+            accessibilityLabel={t('addMenu.personalA11y')}
           >
             <View style={styles.actionLeft}>
               <View style={styles.iconBox}>
                 <User size={20} color={THEME.colors.ink} strokeWidth={2} />
               </View>
               <View style={styles.actionTextGroup}>
-                <Text style={styles.actionTitle}>Aktivitas pribadi</Text>
-                <Text style={styles.actionSubtitle}>Belajar mandiri, rapat, atau organisasi</Text>
+                <Text style={styles.actionTitle}>{t('addMenu.personalTitle')}</Text>
+                <Text style={styles.actionSubtitle}>{t('addMenu.personalSub')}</Text>
               </View>
             </View>
             <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />

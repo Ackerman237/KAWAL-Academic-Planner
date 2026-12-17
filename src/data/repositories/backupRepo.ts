@@ -1,10 +1,15 @@
+import { encodeKbk, decodeKbk } from '../../domain/backupCrypto.ts';
+import { formatBytes, type DataCounts } from '../../domain/storageInfo.ts';
 import {
+  CURRENT_SCHEMA_VERSION,
   createBackupEnvelope,
+  pruneOrphanBackupRows,
   validateBackupEnvelope,
   type BackupData,
   type BackupSummary,
 } from '../../domain/backup.ts';
 import { getDb } from '../db/client.ts';
+import i18n from '../../i18n/index.ts';
 import { getCoursesFromDb, insertCourseToDb } from './coursesRepo.ts';
 import { getEventsFromDb, getExceptionsFromDb, insertEventToDb, insertEventExceptionToDb } from './calendarRepo.ts';
 import { getTasksFromDb, insertTaskToDb } from './tasksRepo.ts';
@@ -23,15 +28,48 @@ let cachedLastBackupMeta: { timestamp: number; sizeBytes: number } | null = null
 export function getLastBackupMetadata(): { timestamp: number; sizeBytes: number; formattedSize: string } {
   const meta = cachedLastBackupMeta ?? { timestamp: 0, sizeBytes: 0 };
 
-  const sizeKb = meta.sizeBytes / 1024;
-  const formattedSize =
-    sizeKb >= 1024
-      ? `${(sizeKb / 1024).toFixed(1).replace('.', ',')} MB`
-      : `${Math.round(sizeKb)} KB`;
-
   return {
     ...meta,
-    formattedSize,
+    formattedSize: formatBytes(meta.sizeBytes),
+  };
+}
+
+/** Mengumpulkan seluruh data akademik lokal (semua semester) untuk diekspor. */
+function collectBackupData(): BackupData {
+  const semesters = getSemestersFromDb();
+
+  // Ekspor data SELURUH semester, bukan hanya semester aktif: restore
+  // mengosongkan semua tabel, sehingga semester yang tidak ikut diekspor
+  // akan hilang permanen. Tanpa semester (mode mock) pakai getter default.
+  const semesterIds: (string | undefined)[] =
+    semesters.length > 0 ? semesters.map((s) => s.id) : [undefined];
+  const courses = semesterIds.flatMap((id) => getCoursesFromDb(id));
+  const events = semesterIds.flatMap((id) => getEventsFromDb(id));
+  const tasks = semesterIds.flatMap((id) => getTasksFromDb(id));
+
+  return pruneOrphanBackupRows({
+    semesters,
+    courses,
+    events,
+    eventExceptions: getExceptionsFromDb(),
+    tasks,
+    reminders: getRemindersFromDb(),
+    prefs: {
+      theme: getThemePreference(),
+      deviceTier: deviceTierRepo.getPreference(),
+    },
+  });
+}
+
+/** Jumlah data yang tersimpan di perangkat, untuk info penyimpanan. */
+export function getDataCounts(): DataCounts {
+  const data = collectBackupData();
+  return {
+    semesters: data.semesters.length,
+    courses: data.courses.length,
+    events: data.events.length,
+    tasks: data.tasks.length,
+    reminders: data.reminders.length,
   };
 }
 
@@ -42,25 +80,7 @@ export function exportBackupToJson(appVersion: string = '0.1.0'): {
   rawJson: string;
   summary: BackupSummary;
 } {
-  const semesters = getSemestersFromDb();
-  const courses = getCoursesFromDb();
-  const events = getEventsFromDb();
-  const tasks = getTasksFromDb();
-  const reminders = getRemindersFromDb();
-  const eventExceptions = getExceptionsFromDb();
-
-  const backupData: BackupData = {
-    semesters,
-    courses,
-    events,
-    eventExceptions,
-    tasks,
-    reminders,
-    prefs: {
-      theme: getThemePreference(),
-      deviceTier: deviceTierRepo.getPreference(),
-    },
-  };
+  const backupData = collectBackupData();
 
   const envelope = createBackupEnvelope(backupData, appVersion);
   const rawJson = JSON.stringify(envelope, null, 2);
@@ -72,16 +92,44 @@ export function exportBackupToJson(appVersion: string = '0.1.0'): {
   };
 
   const summary: BackupSummary = {
-    semesterCount: semesters.length,
-    courseCount: courses.length,
-    eventCount: events.length,
-    taskCount: tasks.length,
-    reminderCount: reminders.length,
+    semesterCount: backupData.semesters.length,
+    courseCount: backupData.courses.length,
+    eventCount: backupData.events.length,
+    taskCount: backupData.tasks.length,
+    reminderCount: backupData.reminders.length,
     createdAt: envelope.createdAt,
     sizeBytes,
   };
 
   return { rawJson, summary };
+}
+
+/**
+ * Mengekspor cadangan sebagai byte berkas `.kbk`: terenkripsi bila `password` diisi, polos bila tidak.
+ */
+export async function exportBackupToKbk(
+  password?: string,
+  appVersion: string = '0.1.0'
+): Promise<{ ok: true; bytes: Uint8Array; summary: BackupSummary } | { ok: false; message: string }> {
+  const { rawJson, summary } = exportBackupToJson(appVersion);
+  const encoded = await encodeKbk(rawJson, CURRENT_SCHEMA_VERSION, password);
+  if (!encoded.ok) return { ok: false, message: encoded.message };
+  return { ok: true, bytes: encoded.bytes, summary: { ...summary, sizeBytes: encoded.bytes.length } };
+}
+
+/**
+ * Memulihkan dari byte berkas `.kbk`. Berkas ditolak (database tidak disentuh) bila korup,
+ * password salah/kosong, atau skemanya lebih baru dari aplikasi.
+ */
+export async function restoreBackupFromKbk(
+  bytes: Uint8Array,
+  password?: string
+): Promise<{ success: boolean; message: string; summary?: BackupSummary; needsPassword?: boolean }> {
+  const decoded = await decodeKbk(bytes, password);
+  if (!decoded.ok) {
+    return { success: false, message: decoded.message, needsPassword: decoded.error === 'passwordRequired' };
+  }
+  return restoreBackupFromJson(decoded.json);
 }
 
 /**
@@ -155,7 +203,7 @@ export function restoreBackupFromJson(rawJson: string): {
       }
       return {
         success: false,
-        message: `Gagal memulihkan ke database SQLite: ${err?.message || 'Kesalahan sistem'}`,
+        message: i18n.t('driveMsg.restoreDbFailed', { reason: err?.message || i18n.t('driveMsg.systemError') }),
       };
     }
   }
@@ -165,7 +213,7 @@ export function restoreBackupFromJson(rawJson: string): {
 
   return {
     success: true,
-    message: `Berhasil memulihkan ${summary.courseCount} mata kuliah, ${summary.eventCount} jadwal, dan ${summary.taskCount} tugas.`,
+    message: i18n.t('driveMsg.restoreSuccess', { courses: summary.courseCount, events: summary.eventCount, tasks: summary.taskCount }),
     summary,
   };
 }

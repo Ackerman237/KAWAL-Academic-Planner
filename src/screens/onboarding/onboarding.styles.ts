@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     padding: 20,
     position: 'relative',
   },
@@ -26,7 +26,7 @@ export const styles = StyleSheet.create({
     left: 4,
     right: -4,
     bottom: -4,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.shadow,
     borderRadius: 12,
   },
   topMetaRow: {
@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.primary,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   stepBadgeDot: {
     width: 8,
@@ -66,7 +66,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfacePure,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   semesterBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -80,7 +80,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.paper,
     borderRadius: THEME.shapes.radius.card,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -103,7 +103,7 @@ export const styles = StyleSheet.create({
     borderRadius: 40,
     backgroundColor: THEME.colors.primary,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     zIndex: 10,
   },
   shapePeriwinkleSquare: {
@@ -115,7 +115,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.periwinkle,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     transform: [{ rotate: '12deg' }],
     zIndex: 20,
   },
@@ -129,7 +129,7 @@ export const styles = StyleSheet.create({
     borderTopLeftRadius: 48,
     borderTopRightRadius: 48,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     zIndex: 30,
   },
   // Typography block
@@ -148,7 +148,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 14,
     lineHeight: 20,
-    color: THEME.overlay.ink(0.8),
+    color: THEME.overlay.tint(0.8),
   },
   // Feature Preview Cards
   featureCardsList: {
@@ -163,7 +163,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfacePure,
     borderRadius: THEME.shapes.radius.card,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   featureIconBoxBlue: {
     width: 40,
@@ -171,7 +171,7 @@ export const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: THEME.colors.periwinkle,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -181,7 +181,7 @@ export const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: THEME.colors.tintCoralShadow,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -207,7 +207,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 2,
     backgroundColor: THEME.colors.periwinkle,
     borderWidth: 1,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 4,
   },
   featureCategoryBadgePink: {
@@ -215,7 +215,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 2,
     backgroundColor: THEME.colors.tintCoralShadow,
     borderWidth: 1,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 4,
   },
   featureCategoryText: {
@@ -228,7 +228,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
     lineHeight: 16,
-    color: THEME.overlay.ink(0.7),
+    color: THEME.overlay.tint(0.7),
   },
   // Actions
   actionContainer: {
@@ -241,7 +241,7 @@ export const styles = StyleSheet.create({
     left: 4,
     right: -4,
     bottom: -4,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.shadow,
     borderRadius: THEME.shapes.radius.card,
   },
   primaryButton: {
@@ -250,7 +250,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.primary,
     borderRadius: THEME.shapes.radius.card,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -291,7 +291,7 @@ export const styles = StyleSheet.create({
     width: '22%',
     height: 40,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 6,
     backgroundColor: THEME.colors.surfacePure,
     alignItems: 'center',
@@ -299,7 +299,7 @@ export const styles = StyleSheet.create({
   },
   semesterItemBtnActive: {
     backgroundColor: THEME.colors.primary,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 1.5, height: 1.5 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -309,7 +309,7 @@ export const styles = StyleSheet.create({
   semesterItemText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   semesterItemTextActive: {

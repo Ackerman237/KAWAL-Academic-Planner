@@ -3,6 +3,89 @@
  * Bebas efek samping sehingga dapat diuji secara terisolasi.
  */
 
+import { normalizeSemesterName } from './sanitizer.ts';
+import i18n from '../i18n/index.ts';
+
+export const SEMESTER_NAME_MAX_LENGTH = 60;
+
+export interface SemesterNameValidationResult {
+  isValid: boolean;
+  /** Nama yang sudah dinormalisasi, hanya terisi bila valid. */
+  name?: string;
+  error?: string;
+}
+
+/**
+ * Validasi nama semester sebelum disimpan.
+ * Menerima nama bebas seperti "Semester 5", "Semester Antara 2025/2026",
+ * atau "Ganjil 2026/2027"; menolak input kosong, kepanjangan, "Semester"
+ * tanpa kualifier, dan nama yang sudah terpakai (case-insensitive).
+ */
+export function validateSemesterName(
+  raw: string,
+  existingNames: readonly string[]
+): SemesterNameValidationResult {
+  const name = normalizeSemesterName(raw);
+
+  if (!name) {
+    return { isValid: false, error: i18n.t('validation.semNameEmpty') };
+  }
+
+  if (name.length > SEMESTER_NAME_MAX_LENGTH) {
+    return {
+      isValid: false,
+      error: i18n.t('validation.semNameMax', { max: SEMESTER_NAME_MAX_LENGTH }),
+    };
+  }
+
+  if (/^semester$/i.test(name)) {
+    return {
+      isValid: false,
+      error: i18n.t('validation.semNameIncomplete'),
+    };
+  }
+
+  const duplicate = existingNames.find(
+    (existing) => existing.trim().toLowerCase() === name.toLowerCase()
+  );
+  if (duplicate) {
+    return { isValid: false, error: i18n.t('validation.semDuplicate', { name: duplicate }) };
+  }
+
+  return { isValid: true, name };
+}
+
+export interface SemesterPeriodValidationResult {
+  isValid: boolean;
+  error?: string;
+}
+
+/**
+ * Validasi periode semester ('YYYY-MM-DD'). Kedua tanggal wajib diisi dan
+ * tanggal selesai harus setelah tanggal mulai — format ISO terurut secara
+ * leksikografis, jadi cukup dibandingkan sebagai string.
+ */
+export function validateSemesterPeriod(
+  startDate: string,
+  endDate: string
+): SemesterPeriodValidationResult {
+  if (!startDate || !endDate) {
+    return {
+      isValid: false,
+      error: i18n.t('validation.datesRequired'),
+    };
+  }
+
+  if (endDate <= startDate) {
+    return {
+      isValid: false,
+      error: i18n.t('validation.endAfterStart'),
+    };
+  }
+
+  return { isValid: true };
+}
+
 export interface TaskFormState {
   title: string;
   notes: string;
@@ -61,13 +144,13 @@ export function validatePassword(
   if (password.length < 8) {
     return {
       isValid: false,
-      error: 'Kata sandi minimal 8 karakter',
+      error: i18n.t('validation.passMin'),
     };
   }
   if (password !== confirmPassword) {
     return {
       isValid: false,
-      error: 'Konfirmasi kata sandi tidak cocok',
+      error: i18n.t('validation.passMismatch'),
     };
   }
   return { isValid: true };

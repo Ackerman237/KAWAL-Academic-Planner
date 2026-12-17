@@ -32,13 +32,26 @@ Jika sumber bertentangan, ikuti urutan di atas.
 
 ## Cara kerja
 - Kerjakan satu hal per sesi (satu langkah, atau satu layar).
-- Sebelum menulis kode: baca referensi yang relevan, lalu sebutkan apa yang akan kamu tiru.
-- Setelah selesai: bandingkan hasil dengan referensi, lalu laporkan semua perbedaan yang kamu temukan. Jangan bilang "sudah sama" tanpa memeriksa.
 
-## Aturan Git & Manajemen Branch Otomatis (WAJIB)
-Pemilik proyek mengerjakan perbaikan secara organik lintas layar (*multi-screen*). Tugas agent adalah **mengklasifikasi file yang disentuh secara otomatis dan mendistribusikan commit/push ke branch yang sesuai** tanpa perlu diminta atau diingatkan manual oleh pemilik.
+## Tingkat perubahan
+KECIL (teks, warna, spacing, ikon, maksimal 2 file, tanpa logika):
+- Cari dengan grep, baca hanya bagian yang relevan, langsung edit.
+- Tanpa rencana, design-refs, perbandingan, test, skill, atau subagent.
+- Commit di branch yang sedang aktif. Jangan merge atau sinkronkan branch.
+- Laporan maksimal 3 baris.
 
-### Pemetaan Branch Resmi Proyek
+SEDANG (logika atau komponen):
+- Jalankan tsc dan test yang terkait saja.
+
+BESAR (screen baru, database, navigasi):
+- Baca design-refs, bandingkan hasilnya, jalankan tsc + npm test.
+
+## Git
+- Merge ke dev dan screen/* hanya kalau saya bilang "sinkronkan",
+  setelah tsc + npm test lolos.
+- Jangan push.
+
+### Pemetaan Branch Resmi Proyek (dipakai saat "sinkronkan")
 1. `screen/home`:
    - `src/screens/home/` (HomeScreen, home.styles.ts, homeUtils, sub-komponen home)
    - Route `app/(tabs)/index.tsx`
@@ -60,11 +73,3 @@ Pemilik proyek mengerjakan perbaikan secara organik lintas layar (*multi-screen*
 6. `dev`:
    - Branch integrasi utama tempat semua screen yang sudah lolos uji (`tsc` & `npm test`) disatukan secara komprehensif.
    - Perubahan fondasi bersama (`src/domain/`, `src/data/`, `src/theme/`, `src/components/ui/`, konfigurasi root, docs) diintegrasikan ke `dev`.
-
-### Prosedur Commit & Push Otomatis oleh Agent
-1. **Analisa Diff**: Periksa seluruh file yang dimodifikasi (`git status`).
-2. **Klasifikasi Perubahan**: Pisahkan staged files sesuai pemetaan layar di atas.
-3. **Commit & Push Presisi**:
-   - Berikan commit message konvensional (`feat(...)`, `fix(...)`, `refactor(...)`) yang deskriptif.
-   - Kirim ke branch spesifik layarnya dan sinkronkan ke branch integrasi `dev`.
-   - Dilarang menumpuk semua modifikasi layar lain ke satu branch saja (seperti `screen/home`).

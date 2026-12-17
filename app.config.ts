@@ -9,18 +9,24 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   scheme: BRAND.urlScheme,
+  icon: './assets/icon.png',
   newArchEnabled: true,
   splash: {
+    image: './assets/splash-icon.png',
     resizeMode: 'contain',
     backgroundColor: '#F5F0E6',
   },
   android: {
     package: BRAND.appId,
     adaptiveIcon: {
+      foregroundImage: './assets/adaptive-icon.png',
       backgroundColor: '#F5F0E6',
     },
     permissions: [
+      // Android 13+ memberi USE_EXACT_ALARM otomatis (app jadwal/pengingat), sehingga alarm tepat waktu.
+      // SCHEDULE_EXACT_ALARM hanya dipakai Android 12 ke bawah (ditandai maxSdkVersion 32 di manifest).
       'SCHEDULE_EXACT_ALARM',
+      'USE_EXACT_ALARM',
       'RECEIVE_BOOT_COMPLETED',
       'POST_NOTIFICATIONS',
     ],

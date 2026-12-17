@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Academic Planner - Heads-Up Notification</title>
+<!-- Google Fonts: Space Grotesk & Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F5F0E6',
+            ink: '#171717',
+            'electric-yellow': '#FFD84D',
+            coral: '#FF705D',
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'neo': '4px 4px 0px #171717',
+            'neo-sm': '2px 2px 0px #171717',
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="typography-and-base">
+    body {
+      background-color: #F5F0E6;
+      color: #171717;
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 antialiased">
+<!-- BEGIN: NotificationContainer -->
+<main class="w-full max-w-[380px]" data-purpose="notification-wrapper">
+<!-- BEGIN: AcademicPlannerCard -->
+<article aria-label="Notifikasi Academic Planner" class="bg-white border-2 border-ink rounded-[12px] shadow-neo p-4" data-purpose="heads-up-notification-card">
+<!-- Top section: Icon, metadata, badge, title, and schedule details -->
+<div class="flex gap-3.5 items-center">
+<!-- Left yellow square app/planner icon -->
+<div aria-hidden="true" class="w-11 h-11 shrink-0 bg-electric-yellow border-2 border-ink rounded-lg shadow-neo-sm flex items-center justify-center" data-purpose="notification-icon"><svg class="w-5 h-5" fill="none" stroke="#171717" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path><path d="M5 3 2 6"></path><path d="m22 6-3-3"></path><path d="M6.38 18.7 4 21"></path><path d="M17.64 18.67 20 21"></path></svg></div>
+<!-- Right content column -->
+<div class="flex-1 min-w-0">
+<!-- Header row: App name + time indicator and urgency pill -->
+<header class="flex items-center justify-between gap-2 mb-1">
+<span class="text-xs font-medium text-ink/70 truncate">Alarm Kuliah • 15 menit lagi</span>
+<span class="shrink-0 bg-coral text-ink font-display font-bold text-[10px] tracking-wide uppercase px-2.5 py-0.5 rounded-full border-2 border-ink shadow-neo-sm" data-purpose="urgency-badge">ALARM</span>
+</header>
+<!-- Course title -->
+<div class="font-display font-bold text-2xl leading-none tracking-tight text-ink mb-1">07:45 WIB</div><h1 class="font-display font-bold text-[15px] leading-snug text-ink mb-0.5">
+            Kuliah: Struktur Data &amp; Algoritma
+          </h1>
+<!-- Time and location subtitle -->
+
+</div>
+</div>
+<!-- Subtle horizontal divider -->
+<hr class="border-t border-ink/15 my-3.5">
+<!-- Bottom-right action buttons -->
+<div class="flex items-center justify-end gap-2.5" data-purpose="notification-actions"><button class="bg-paper text-ink font-display font-bold text-xs px-4 py-2 rounded-lg border-2 border-ink shadow-neo-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform" type="button">Tunda 5 mnt</button><button class="bg-electric-yellow text-ink font-display font-bold text-xs px-4 py-2 rounded-lg border-2 border-ink shadow-neo-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform" type="button">Matikan</button></div>
+</article>
+<!-- END: AcademicPlannerCard -->
+</main>
+<!-- END: NotificationContainer -->
+
+
+</body></html>

@@ -86,13 +86,13 @@ const styles = StyleSheet.create({
   },
   shadowLayer: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.shadow,
     top: THEME.shadows.badge.height,
     left: THEME.shadows.badge.width,
   },
   badgeSurface: {
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     justifyContent: 'center',
     alignItems: 'center',
   },

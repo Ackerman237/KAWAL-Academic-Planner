@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t-c d-c">
+  <title id="t-c">KAWAL Minimalist Monochrome C - Ribbon-Cut K</title>
+  <desc id="d-c">Logo minimalis hitam-putih KAWAL konsep Ribbon-Cut K dengan potongan diagonal 45 derajat presisi.</desc>
+  <style>
+    /* Konsep C: Ribbon-Cut K (~1.9s) - Hitam #171717 di atas Putih #FFFFFF */
+    .c-main-clip {
+      animation: cDrawMain 0.72s cubic-bezier(0.19, 1, 0.22, 1) 0.10s both;
+    }
+    .c-leg {
+      animation: cKickLeg 0.68s cubic-bezier(0.19, 1, 0.22, 1) 0.44s both;
+    }
+
+    @keyframes cDrawMain {
+      0%   { transform: translateY(-190px); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes cKickLeg {
+      0%   { opacity: 0; transform: translate(-28px, -28px); }
+      18%  { opacity: 1; }
+      100% { opacity: 1; transform: translate(0, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .c-main-clip { animation: none !important; transform: none !important; }
+      .c-leg {
+        animation: cFade 0.25s ease-out both !important;
+        animation-delay: 0s !important;
+        transform: none !important;
+      }
+      @keyframes cFade { from { opacity: 0; } to { opacity: 1; } }
+    }
+  </style>
+  <defs>
+    <clipPath id="cMainReveal">
+      <rect class="c-main-clip" x="43" y="36" width="172" height="184"/>
+    </clipPath>
+  </defs>
+
+  <rect width="256" height="256" fill="#FFFFFF"/>
+  <g clip-path="url(#cMainReveal)">
+    <path d="M45,38 L87,38 L87,114 L163,38 L211,38 L87,162 L87,218 L45,218 Z" fill="#171717"/>
+  </g>
+  <path class="c-leg" d="M109,164 L133,140 L211,218 L163,218 Z" fill="#171717"/>
+</svg>

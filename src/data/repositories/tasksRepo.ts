@@ -1,8 +1,11 @@
+import i18n from '../../i18n/index.ts';
+import { daysFull, monthsAbbr } from '../../i18n/dateNames.ts';
 import type { Course, Task, TaskPriority, TaskType } from '../../domain/types.ts';
 import { urgencyScore } from '../../domain/urgency.ts';
 import { createCourseMap } from './coursesRepo.ts';
 import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
-import { getDb } from '../db/client.ts';
+import { getDb, runInTransaction } from '../db/client.ts';
+import { playSound } from '../../features/sound/soundEngine.ts';
 import { MOCK_TASKS } from '../mockData.ts';
 
 export interface CreateTaskInput {
@@ -140,8 +143,12 @@ export function insertTaskSeriesToDb(
       dueAt: taskDueDate,
     };
     createdTasks.push(taskItem);
-    insertTaskToDb(taskItem);
   }
+
+  // Satu transaksi: gagal di tengah seri tidak meninggalkan seri setengah jadi
+  runInTransaction(() => {
+    for (const t of createdTasks) insertTaskToDb(t);
+  });
 
   return createdTasks;
 }
@@ -217,6 +224,8 @@ export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
       'UPDATE tasks SET status = ?, prev_status = ?, completed_at = ?, updated_at = ? WHERE id = ?;',
       [status, prevStatus, completedAt, now, taskId]
     );
+    // Satu titik untuk semua layar: suara "selesai" hanya saat tugas ditandai selesai.
+    if (isDone) playSound('done');
   } catch (err) {
     console.error('Failed to toggle task status in SQLite:', err);
     throw err;
@@ -244,27 +253,27 @@ export interface TasksViewData {
   urgentTasks: EnrichedTaskItem[];
 }
 
-const INDONESIAN_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const INDONESIAN_MONTHS = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-  'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des',
-];
 
 /**
  * Format timestamp milidetik ke string tampilan waktu yang rapi (UTC / Local)
  */
 export function formatTaskDueDate(epochMs: number, dueHasTime: boolean = true): string {
   const d = new Date(epochMs);
-  const dayName = INDONESIAN_DAYS[d.getDay()] ?? '';
+  const dayName = daysFull()[d.getDay()] ?? '';
   const dateNum = d.getDate();
-  const monthName = INDONESIAN_MONTHS[d.getMonth()] ?? '';
+  const monthName = monthsAbbr()[d.getMonth()] ?? '';
   const hours = d.getHours().toString().padStart(2, '0');
   const minutes = d.getMinutes().toString().padStart(2, '0');
 
   if (!dueHasTime) {
-    return `${dayName}, ${dateNum} ${monthName}`;
+    return i18n.t('tasks.dueDate', { day: dayName, date: dateNum, month: monthName });
   }
-  return `${dayName}, ${dateNum} ${monthName} • ${hours}:${minutes}`;
+  return i18n.t('tasks.dueDateTime', {
+    day: dayName,
+    date: dateNum,
+    month: monthName,
+    time: `${hours}:${minutes}`,
+  });
 }
 
 /**
@@ -353,10 +362,10 @@ export function buildTasksViewData(params: {
 
       overdueText =
         days > 0
-          ? `Terlambat ${days} hari`
+          ? i18n.t('tasks.overdueDays', { count: days })
           : hours > 0
-            ? `Terlambat ${hours} jam ${minutes} mnt`
-            : `Terlambat ${minutes} mnt`;
+            ? i18n.t('tasks.overdueHours', { hours, minutes })
+            : i18n.t('tasks.overdueMin', { minutes });
     }
 
     return {

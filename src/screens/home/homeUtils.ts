@@ -1,3 +1,5 @@
+import i18n from '../../i18n/index.ts';
+
 export interface CountdownInfo {
   text: string;
   badgeLabel: string;
@@ -24,14 +26,14 @@ export function calculateCountdown(targetEpochMs: number, nowTime: number): Coun
 
     const overdueStr =
       days > 0
-        ? `Terlambat ${days}h ${hours}j`
+        ? i18n.t('countdown.overdueDays', { count: days, hours })
         : hours > 0
-          ? `Terlambat ${hours}j ${minutes}m`
-          : `Terlambat ${minutes} menit`;
+          ? i18n.t('countdown.overdueHours', { hours, minutes })
+          : i18n.t('countdown.overdueMin', { minutes });
 
     return {
       text: overdueStr,
-      badgeLabel: 'TERLAMBAT',
+      badgeLabel: i18n.t('countdown.lateBadge'),
       urgencyLevel: 'critical',
       colorKey: 'coral',
       totalMinutes: -Math.ceil(absDiff / 60_000),
@@ -47,8 +49,8 @@ export function calculateCountdown(targetEpochMs: number, nowTime: number): Coun
 
   if (totalMinutes <= 10) {
     return {
-      text: `${minutes}m ${seconds}d lagi`,
-      badgeLabel: 'Segera kumpulkan! (< 10 mnt)',
+      text: i18n.t('countdown.mmss', { minutes, seconds }),
+      badgeLabel: i18n.t('countdown.critBadge'),
       urgencyLevel: 'critical',
       colorKey: 'coral',
       totalMinutes,
@@ -58,8 +60,8 @@ export function calculateCountdown(targetEpochMs: number, nowTime: number): Coun
 
   if (totalMinutes <= 30) {
     return {
-      text: `${minutes}m ${seconds}d lagi`,
-      badgeLabel: 'Mendesak (< 30 mnt)',
+      text: i18n.t('countdown.mmss', { minutes, seconds }),
+      badgeLabel: i18n.t('countdown.warnBadge'),
       urgencyLevel: 'warning',
       colorKey: 'yellow',
       totalMinutes,
@@ -69,14 +71,14 @@ export function calculateCountdown(targetEpochMs: number, nowTime: number): Coun
 
   const timeText =
     days > 0
-      ? `${days} hari ${hours} jam lagi`
+      ? i18n.t('countdown.daysLeft', { count: days, hours })
       : hours > 0
-        ? `${hours} jam ${minutes} mnt lagi`
-        : `${minutes} mnt lagi`;
+        ? i18n.t('countdown.hoursLeft', { hours, minutes })
+        : i18n.t('countdown.minLeft', { minutes });
 
   return {
     text: timeText,
-    badgeLabel: 'Tenggat Waktu',
+    badgeLabel: i18n.t('countdown.normalBadge'),
     urgencyLevel: 'normal',
     colorKey: 'mint',
     totalMinutes,

@@ -128,6 +128,47 @@ export function getDb(): AppDatabase | null {
   }
 }
 
+let txDepth = 0;
+
+/**
+ * Menjalankan `fn` dalam satu transaksi SQLite: semua tulisan tersimpan
+ * atau tidak sama sekali. Aman dipanggil bersarang (hanya lapisan terluar
+ * yang BEGIN/COMMIT). Tanpa database (mode mock), `fn` dijalankan biasa.
+ */
+export function runInTransaction<T>(fn: () => T): T {
+  if (!getDb()) return fn();
+
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { openDatabaseSync } = require('expo-sqlite');
+  const expoDb = openDatabaseSync(DB_NAME);
+
+  if (txDepth > 0) {
+    txDepth++;
+    try {
+      return fn();
+    } finally {
+      txDepth--;
+    }
+  }
+
+  expoDb.execSync('BEGIN IMMEDIATE;');
+  txDepth = 1;
+  try {
+    const result = fn();
+    expoDb.execSync('COMMIT;');
+    return result;
+  } catch (err) {
+    try {
+      expoDb.execSync('ROLLBACK;');
+    } catch {
+      // transaksi sudah tidak valid
+    }
+    throw err;
+  } finally {
+    txDepth = 0;
+  }
+}
+
 /**
  * Seeding data awal semester 5 dari mock dataset ke SQLite riil.
  */

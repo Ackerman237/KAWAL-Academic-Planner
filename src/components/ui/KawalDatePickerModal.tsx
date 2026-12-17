@@ -1,14 +1,18 @@
+import { useTranslation } from 'react-i18next';
+import { daysShort } from '../../i18n/dateNames.ts';
 import React, { useEffect, useState } from 'react';
 import {
-  Modal,
   View,
   Text,
   Pressable,
   StyleSheet,
 } from 'react-native';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
-import { MONTHS_FULL_ID, isoWeekday, localDateStr } from '../../domain/time.ts';
+import { isTactileEnabled } from '../../features/device/motion.ts';
+import { KawalDialog } from './KawalDialog.tsx';
+import { monthsFull } from '../../i18n/dateNames.ts';
+import { isoWeekday, localDateStr } from '../../domain/time.ts';
 
 export interface KawalDatePickerModalProps {
   visible: boolean;
@@ -17,8 +21,6 @@ export interface KawalDatePickerModalProps {
   onChange: (dateStr: string) => void;
   onClose: () => void;
 }
-
-const WEEK_HEADER = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
 /**
  * Pemilih tanggal Neo-Brutalist (grid 7 hari Sen-Min).
@@ -30,6 +32,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
   onChange,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [viewYear, setViewYear] = useState(0);
   const [viewMonth, setViewMonth] = useState(0); // 0-11
 
@@ -66,64 +69,44 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
   };
 
   return (
-    <Modal
+    <KawalDialog
       visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-      statusBarTranslucent
+      onClose={onClose}
+      title={t('pickers.dateTitle')}
+      closeLabel={t('pickers.dateCloseA11y')}
     >
-      <View style={styles.overlay}>
-        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel="Tutup pemilih tanggal" />
-        <View style={styles.card}>
-          {/* Baris judul & tombol tutup X */}
-          <View style={styles.topRow}>
-            <Text style={styles.title}>PILIH TANGGAL</Text>
-            <Pressable
-              style={({ pressed }) => [
-                styles.closeButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="Tutup pemilih tanggal"
-            >
-              <X size={15} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-
           {/* Header bulan & navigasi */}
           <View style={styles.headerRow}>
             <Pressable
               style={({ pressed }) => [
                 styles.navButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => moveMonth(-1)}
               accessibilityRole="button"
-              accessibilityLabel="Bulan sebelumnya"
+              accessibilityLabel={t('pickers.prevMonthA11y')}
             >
-              <ChevronLeft size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+              <ChevronLeft size={22}color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
             <Text style={styles.monthLabel}>
-              {MONTHS_FULL_ID[viewMonth]} {viewYear}
+              {monthsFull()[viewMonth]} {viewYear}
             </Text>
             <Pressable
               style={({ pressed }) => [
                 styles.navButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => moveMonth(1)}
               accessibilityRole="button"
-              accessibilityLabel="Bulan berikutnya"
+              accessibilityLabel={t('pickers.nextMonthA11y')}
             >
-              <ChevronRight size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+              <ChevronRight size={22}color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
           </View>
 
           {/* Header hari Sen-Min */}
           <View style={styles.weekHeaderRow}>
-            {WEEK_HEADER.map((w) => (
+            {daysShort().map((w) => (
               <Text key={w} style={styles.weekHeaderText}>
                 {w}
               </Text>
@@ -170,61 +153,27 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               );
             })}
           </View>
-        </View>
-      </View>
-    </Modal>
+
+          {/* Pintasan ke hari ini */}
+          <Pressable
+            style={({ pressed }) => [
+              styles.todayButton,
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+            ]}
+            onPress={() => pick(today)}
+            accessibilityRole="button"
+            accessibilityLabel={t('pickers.todayA11y')}
+          >
+            <Text style={styles.todayButtonText}>{t('pickers.today')}</Text>
+          </Pressable>
+    </KawalDialog>
   );
 };
 
+const BORDER = THEME.shapes.border.width;
+const SIZES = THEME.typography.sizes;
+
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: THEME.overlay.ink(0.55),
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: THEME.spacing.lg,
-  },
-  backdropTouch: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 340,
-    backgroundColor: THEME.colors.paper,
-    borderWidth: 2,
-    borderColor: THEME.colors.ink,
-    borderRadius: THEME.shapes.radius.card,
-    padding: 16,
-    gap: 12,
-    shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 3, height: 3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 4,
-    boxShadow: THEME.shadows.card.boxShadow,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  title: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '800',
-    color: THEME.colors.ink,
-    letterSpacing: 0.5,
-  },
-  closeButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
-    backgroundColor: THEME.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -232,39 +181,39 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   navButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    width: 44,
+    height: 44,
+    borderRadius: THEME.shapes.radius.input,
+    borderWidth: BORDER,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 1.5, height: 1.5 },
+    shadowColor: THEME.colors.shadow,
+    shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
-    elevation: 1,
-    boxShadow: THEME.shadows.badge.boxShadow,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   monthLabel: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
-    fontWeight: '700',
+    ...SIZES.titleMd,
+    fontWeight: '800',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
   weekHeaderRow: {
     flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.overlay.ink(0.12),
-    paddingBottom: 4,
+    borderBottomWidth: BORDER,
+    borderBottomColor: THEME.colors.line,
+    paddingBottom: 8,
   },
   weekHeaderText: {
     width: `${100 / 7}%`,
     textAlign: 'center',
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 10,
+    ...SIZES.labelMd,
     fontWeight: '700',
     color: THEME.colors.muted,
     textTransform: 'uppercase',
@@ -272,7 +221,7 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    rowGap: 4,
+    rowGap: 6,
   },
   dayCell: {
     width: `${100 / 7}%`,
@@ -281,23 +230,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dayCellBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 6,
+    width: 44,
+    height: 44,
+    borderRadius: THEME.shapes.radius.input,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
+    borderWidth: BORDER,
     borderColor: 'transparent',
     position: 'relative',
   },
   dayCellToday: {
     backgroundColor: THEME.colors.surfacePure,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   dayCellSelected: {
     backgroundColor: THEME.colors.primary,
-    borderColor: THEME.colors.ink,
-    shadowColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -306,14 +255,12 @@ const styles = StyleSheet.create({
   },
   dayText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '600',
+    ...SIZES.titleSm,
+    fontWeight: '700',
     color: THEME.colors.ink,
     textAlign: 'center',
     textAlignVertical: 'center',
     includeFontPadding: false,
-    paddingTop: 1,
   },
   dayTextToday: {
     fontWeight: '800',
@@ -324,10 +271,31 @@ const styles = StyleSheet.create({
   },
   todayIndicatorDot: {
     position: 'absolute',
-    bottom: 2,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
+    bottom: 3,
+    width: 5,
+    height: 5,
+    borderRadius: 3,
     backgroundColor: THEME.colors.ink,
+  },
+  todayButton: {
+    backgroundColor: THEME.colors.primary,
+    borderWidth: BORDER,
+    borderColor: THEME.colors.line,
+    borderRadius: THEME.shapes.radius.card,
+    paddingVertical: 12,
+    alignItems: 'center',
+    shadowColor: THEME.colors.shadow,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
+  },
+  todayButtonText: {
+    fontFamily: THEME.typography.fonts.headline,
+    ...SIZES.titleSm,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+    letterSpacing: 0.5,
   },
 });

@@ -14,6 +14,8 @@ export interface DeviceCapabilities {
     out: number;
   };
   tactilePressEnabled: boolean;
+  /** Pengali durasi animasi (0 = tanpa animasi). */
+  motionScale: number;
   shadowComplexity: 'SIMPLE' | 'FULL';
   maxCachedOccurrences: number;
 }
@@ -57,6 +59,7 @@ export function resolveDeviceCapabilities(
         enableAnimations: false,
         sheetDuration: { in: 0, out: 0 },
         tactilePressEnabled: false,
+        motionScale: 0,
         shadowComplexity: 'SIMPLE',
         maxCachedOccurrences: 14,
       };
@@ -66,6 +69,7 @@ export function resolveDeviceCapabilities(
         enableAnimations: true,
         sheetDuration: { in: 150, out: 100 },
         tactilePressEnabled: true,
+        motionScale: 1,
         shadowComplexity: 'FULL',
         maxCachedOccurrences: 30,
       };
@@ -76,6 +80,7 @@ export function resolveDeviceCapabilities(
         enableAnimations: true,
         sheetDuration: { in: 200, out: 150 },
         tactilePressEnabled: true,
+        motionScale: 1.25,
         shadowComplexity: 'FULL',
         maxCachedOccurrences: 60,
       };

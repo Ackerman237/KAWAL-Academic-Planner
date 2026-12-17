@@ -1,6 +1,8 @@
 import { BRAND } from '../config/brand.ts';
-import { DRIVE_CONFIG, type DriveApiConfig } from '../config/driveConfig.ts';
-import { appStorage } from '../data/storage/appStorage.ts';
+import i18n from '../i18n/index.ts';
+import { DRIVE_CONFIG } from '../config/driveConfig.ts';
+import { createDriveApi, DriveHttpError } from './drive/driveApi.ts';
+import * as googleAuth from './drive/googleAuth.ts';
 
 export interface DriveAccountInfo {
   isConnected: boolean;
@@ -15,204 +17,160 @@ export interface DriveBackupFileItem {
   createdTime: string;
 }
 
-// ponytail: OAuth/REST Google Drive asli butuh kredensial Google Cloud.
-// Jalur lokal MMKV dipakai selama DRIVE_CONFIG.apiBaseUrl kosong; jalur fetch
-// di bawah sudah siap — tinggal isi apiBaseUrl (dan adaptasi kontrak endpoint
-// di src/config/driveConfig.ts) tanpa mengubah pemanggil di layar.
-const DRIVE_FILES_KEY = 'drive_backup_files';
+/** Sambungan ke Google Drive. Bisa diganti (mis. di tes) lewat setDriveBackend. */
+export interface DriveBackend {
+  signIn(): Promise<{ email: string } | null>;
+  signInSilently(): Promise<{ email: string } | null>;
+  signOut(): Promise<void>;
+  list(): Promise<DriveBackupFileItem[]>;
+  upload(name: string, bytes: Uint8Array): Promise<string>;
+  download(fileId: string): Promise<Uint8Array>;
+  remove(fileId: string): Promise<void>;
+}
 
-let account: DriveAccountInfo = {
-  isConnected: true,
-  email: 'raditya.pratama@gmail.com',
-  connectedAt: 1794877200000,
-};
+function createGoogleBackend(): DriveBackend {
+  const api = createDriveApi({
+    getToken: googleAuth.getAccessToken,
+    onUnauthorized: googleAuth.invalidateAccessToken,
+    timeoutMs: DRIVE_CONFIG.requestTimeoutMs,
+  });
+  return {
+    signIn: googleAuth.signIn,
+    signInSilently: googleAuth.signInSilently,
+    signOut: googleAuth.signOut,
+    list: api.list,
+    upload: api.upload,
+    download: api.download,
+    remove: api.remove,
+  };
+}
 
-function readStoredFiles(): DriveBackupFileItem[] {
-  const raw = appStorage.getString(DRIVE_FILES_KEY);
-  if (!raw) return [];
-  try {
-    return JSON.parse(raw) as DriveBackupFileItem[];
-  } catch {
-    return [];
+let backend: DriveBackend | null = null;
+
+function getBackend(): DriveBackend {
+  if (!backend) backend = createGoogleBackend();
+  return backend;
+}
+
+/** Mengganti sambungan Drive (untuk tes). Memberi null mengembalikan ke Google dan mengosongkan sesi. */
+export function setDriveBackend(next: DriveBackend | null): void {
+  backend = next;
+  account = { isConnected: false };
+}
+
+let account: DriveAccountInfo = { isConnected: false };
+
+/** Mengubah galat jaringan/HTTP menjadi pesan yang bisa dibaca pengguna. */
+function toUserError(err: unknown): Error {
+  if (err instanceof DriveHttpError) {
+    if (err.status === 401) return new Error(i18n.t('driveMsg.sessionExpired'));
+    if (err.status === 403) return new Error(i18n.t('driveMsg.accessDenied'));
+    return new Error(i18n.t('driveMsg.serverError', { status: err.status }));
+  }
+  if (err instanceof Error && err.name === 'AbortError') return new Error(i18n.t('driveMsg.timeout'));
+  if (err instanceof TypeError) return new Error(i18n.t('driveMsg.network'));
+  return err instanceof Error ? err : new Error(i18n.t('driveMsg.systemError'));
+}
+
+function requireConnected(): void {
+  if (!account.isConnected) {
+    throw new Error(i18n.t('driveMsg.notConnected'));
   }
 }
 
-function writeStoredFiles(files: DriveBackupFileItem[]): void {
-  appStorage.setString(DRIVE_FILES_KEY, JSON.stringify(files));
-}
-
-function contentKey(fileId: string): string {
-  return `drive_backup_content_${fileId}`;
-}
-
-function isApiMode(): boolean {
-  return DRIVE_CONFIG.apiBaseUrl.length > 0;
-}
-
-/**
- * Helper fetch dengan timeout. Melempar Error ber-pesan Indonesia
- * agar konsisten dengan dialog layar backup.
- */
-async function apiRequest(
-  config: DriveApiConfig,
-  path: string,
-  init?: RequestInit & { body?: string }
-): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), config.requestTimeoutMs);
-  try {
-    const res = await fetch(`${config.apiBaseUrl}${path}`, {
-      ...init,
-      signal: controller.signal,
-      headers: {
-        'Content-Type': config.backupMimeType,
-        ...(init?.headers ?? {}),
-      },
-    });
-    if (!res.ok) {
-      throw new Error(`Drive API ${res.status}: ${res.statusText}`);
-    }
-    return res;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-/**
- * Mengambil status akun Google Drive yang terhubung.
- */
+/** Status akun Google Drive yang terhubung. */
 export function getDriveAccountInfo(): DriveAccountInfo {
   return account;
 }
 
-/**
- * Menghubungkan akun Google Drive.
- * ponytail: status koneksi lokal; OAuth asli ditangani backend saat apiBaseUrl diisi.
- */
-export async function connectGoogleDrive(email: string = 'mahasiswa@kampus.ac.id'): Promise<DriveAccountInfo> {
-  if (isApiMode()) {
-    try {
-      const res = await apiRequest(DRIVE_CONFIG, '/status');
-      const data = (await res.json()) as { isConnected?: boolean; email?: string };
-      account = {
-        isConnected: data.isConnected ?? true,
-        email: data.email ?? email,
-        connectedAt: Date.now(),
-      };
-      return account;
-    } catch (err: any) {
-      throw new Error(err?.message || 'Gagal menghubungkan Google Drive.');
-    }
+/** Memulihkan sesi login sebelumnya tanpa dialog (dipanggil saat layar backup dibuka). */
+export async function restoreDriveSession(): Promise<DriveAccountInfo> {
+  try {
+    const user = await getBackend().signInSilently();
+    account = user ? { isConnected: true, email: user.email, connectedAt: Date.now() } : { isConnected: false };
+  } catch {
+    account = { isConnected: false };
   }
-
-  account = {
-    isConnected: true,
-    email,
-    connectedAt: Date.now(),
-  };
   return account;
 }
 
 /**
- * Memutuskan akun Google Drive.
+ * Membuka dialog akun Google dan meminta izin folder aplikasi di Drive.
+ * Bila pengguna membatalkan, akun tetap tidak terhubung (tanpa galat).
  */
+export async function connectGoogleDrive(): Promise<DriveAccountInfo> {
+  try {
+    const user = await getBackend().signIn();
+    account = user ? { isConnected: true, email: user.email, connectedAt: Date.now() } : { isConnected: false };
+    return account;
+  } catch (err) {
+    if (googleAuth.isCancelError(err)) return account;
+    if (err instanceof googleAuth.GoogleNotConfiguredError) throw new Error(i18n.t('driveMsg.notConfigured'));
+    // Kode galat Google ikut ditampilkan agar penyebab (mis. DEVELOPER_ERROR = 10) mudah ditelusuri.
+    const code = (err as { code?: string | number } | null)?.code;
+    throw new Error(code !== undefined ? `${i18n.t('driveMsg.connectFailed')} (${code})` : i18n.t('driveMsg.connectFailed'));
+  }
+}
+
 export async function disconnectGoogleDrive(): Promise<void> {
-  account = {
-    isConnected: false,
-    email: undefined,
-    connectedAt: undefined,
-  };
+  try {
+    await getBackend().signOut();
+  } finally {
+    account = { isConnected: false };
+  }
 }
 
-/**
- * Mendapatkan daftar file backup di folder Google Drive.
- */
+/** Daftar cadangan di folder aplikasi, terbaru dulu. */
 export async function listDriveBackups(): Promise<DriveBackupFileItem[]> {
-  if (!account.isConnected) {
-    throw new Error('Akun Google Drive belum terhubung.');
-  }
-
-  if (isApiMode()) {
-    const res = await apiRequest(DRIVE_CONFIG, '/files');
-    const files = (await res.json()) as DriveBackupFileItem[];
+  requireConnected();
+  try {
+    const files = await getBackend().list();
     return [...files].sort((a, b) => b.createdTime.localeCompare(a.createdTime));
+  } catch (err) {
+    throw toUserError(err);
   }
+}
 
-  return readStoredFiles().sort((a, b) => b.createdTime.localeCompare(a.createdTime));
+/** Isi berkas cadangan (byte `.kbk`). */
+export async function getDriveBackupContent(fileId: string): Promise<Uint8Array | null> {
+  requireConnected();
+  try {
+    return await getBackend().download(fileId);
+  } catch (err) {
+    throw toUserError(err);
+  }
 }
 
 /**
- * Mengambil isi berkas cadangan (REST saat apiBaseUrl diisi, lokal MMKV selain itu).
- */
-export async function getDriveBackupContent(fileId: string): Promise<string | null> {
-  if (isApiMode()) {
-    const res = await apiRequest(DRIVE_CONFIG, `/files/${fileId}/content`);
-    return await res.text();
-  }
-  return appStorage.getString(contentKey(fileId)) ?? null;
-}
-
-/**
- * Unggah file backup ke folder Google Drive (Master Plan §9.2).
- * Mempertahankan maksimal DRIVE_CONFIG.maxVersions versi cadangan terbaru.
+ * Unggah byte cadangan (Master Plan §9.2) lalu pangkas versi di atas
+ * DRIVE_CONFIG.maxVersions (versi terlama dihapus).
  */
 export async function uploadBackupToDrive(
-  content: string,
+  bytes: Uint8Array,
   filename?: string
 ): Promise<{ fileId: string; totalBackups: number }> {
-  if (!account.isConnected) {
-    throw new Error('Akun Google Drive belum terhubung.');
-  }
+  requireConnected();
 
-  const now = new Date();
-  const timestampStr = now.toISOString().replace(/[-:T.]/g, '').slice(0, 12);
+  const timestampStr = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 12);
   const targetName = filename ?? `${BRAND.appSlug}-backup-${timestampStr}${BRAND.backupExtension}`;
-  const sizeBytes = new TextEncoder().encode(content).length;
 
-  if (isApiMode()) {
-    const res = await apiRequest(DRIVE_CONFIG, '/files', {
-      method: 'POST',
-      body: JSON.stringify({ name: targetName, content }),
-    });
-    const { id } = (await res.json()) as { id: string };
+  try {
+    const be = getBackend();
+    const fileId = await be.upload(targetName, bytes);
 
-    // Aturan retensi: pangkas versi di atas batas (abaikan bila endpoint DELETE tak tersedia)
+    // Pemangkasan gagal tidak membatalkan unggahan yang sudah berhasil.
+    let total = 1;
     try {
-      const filesRes = await apiRequest(DRIVE_CONFIG, '/files');
-      const files = (await filesRes.json()) as DriveBackupFileItem[];
-      const ordered = [...files].sort((a, b) => b.createdTime.localeCompare(a.createdTime));
-      for (const dropped of ordered.slice(DRIVE_CONFIG.maxVersions)) {
-        await apiRequest(DRIVE_CONFIG, `/files/${dropped.id}`, { method: 'DELETE' });
+      const files = [...(await be.list())].sort((a, b) => b.createdTime.localeCompare(a.createdTime));
+      for (const dropped of files.slice(DRIVE_CONFIG.maxVersions)) {
+        await be.remove(dropped.id);
       }
-      const total = Math.min(ordered.length + 1, DRIVE_CONFIG.maxVersions);
-      return { fileId: id, totalBackups: total };
+      total = Math.min(files.length, DRIVE_CONFIG.maxVersions);
     } catch {
-      return { fileId: id, totalBackups: DRIVE_CONFIG.maxVersions };
+      total = DRIVE_CONFIG.maxVersions;
     }
+    return { fileId, totalBackups: total };
+  } catch (err) {
+    throw toUserError(err);
   }
-
-  const newFile: DriveBackupFileItem = {
-    id: `drive-${Date.now()}`,
-    name: targetName,
-    sizeBytes,
-    createdTime: now.toISOString(),
-  };
-
-  // Simpan berkas baru di urutan teratas
-  const files = [newFile, ...readStoredFiles()];
-
-  // Aturan Master Plan §9.2: simpan maksimal N versi terakhir
-  if (files.length > DRIVE_CONFIG.maxVersions) {
-    for (const dropped of files.slice(DRIVE_CONFIG.maxVersions)) {
-      appStorage.delete(contentKey(dropped.id));
-    }
-    files.length = DRIVE_CONFIG.maxVersions;
-  }
-  writeStoredFiles(files);
-  appStorage.setString(contentKey(newFile.id), content);
-
-  return {
-    fileId: newFile.id,
-    totalBackups: files.length,
-  };
 }

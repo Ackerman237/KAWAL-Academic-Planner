@@ -141,6 +141,8 @@ export interface AlarmDraft {
   title: string;
   body?: string;
   deepLink?: string;
+  /** Jenis target; menentukan tombol aksi notifikasi (tugas tanpa tombol). */
+  targetType?: 'EVENT' | 'TASK';
 }
 
 export interface AlarmQueueItem extends AlarmDraft {

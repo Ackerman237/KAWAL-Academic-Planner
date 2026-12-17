@@ -1,13 +1,17 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
-  Modal,
   View,
   Text,
   Pressable,
   StyleSheet,
 } from 'react-native';
-import { AlertTriangle, Info, Check, Trash2 } from 'lucide-react-native';
+import { AlertTriangle, Info, Check } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { isTactileEnabled } from '../../features/device/motion.ts';
+import { playSound } from '../../features/sound/soundEngine.ts';
+import { KawalDialog } from './KawalDialog.tsx';
+import { ModalActions } from './ModalActions.tsx';
 
 export interface KawalConfirmModalProps {
   visible: boolean;
@@ -42,21 +46,26 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
   onConfirm,
   icon,
 }) => {
+  const { t } = useTranslation();
+  // Suara peringatan saat dialog berisiko (hapus/peringatan) muncul.
+  React.useEffect(() => {
+    if (visible && (variant === 'danger' || variant === 'warning')) playSound('warn');
+  }, [visible, variant]);
   const isSingleButton = cancelLabel === undefined;
-  const resolvedConfirmLabel = confirmLabel ?? (isSingleButton ? 'Mengerti' : 'Lanjutkan');
+  const resolvedConfirmLabel = confirmLabel ?? (isSingleButton ? t('pickers.understood') : t('pickers.continue'));
 
   const renderIcon = () => {
     if (icon) return icon;
     switch (variant) {
       case 'danger':
-        return <AlertTriangle size={16} color={THEME.colors.surface} strokeWidth={2.5} />;
+        return <AlertTriangle size={24} color={THEME.colors.surface} strokeWidth={2.5} />;
       case 'info':
-        return <Info size={16} color={THEME.colors.ink} strokeWidth={2.5} />;
+        return <Info size={24} color={THEME.colors.ink} strokeWidth={2.5} />;
       case 'success':
-        return <Check size={16} color={THEME.colors.ink} strokeWidth={3} />;
+        return <Check size={24} color={THEME.colors.ink} strokeWidth={3} />;
       case 'warning':
       default:
-        return <AlertTriangle size={16} color={THEME.colors.ink} strokeWidth={2.5} />;
+        return <AlertTriangle size={24} color={THEME.colors.ink} strokeWidth={2.5} />;
     }
   };
 
@@ -99,15 +108,7 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onCancel}
-      statusBarTranslucent
-    >
-      <View style={styles.overlay}>
-        <View style={styles.card}>
+    <KawalDialog visible={visible} onClose={onCancel} dismissOnScrim={false}>
           <View style={styles.headerRow}>
             <View style={[styles.alertIconBadge, getBadgeStyle()]}>
               {renderIcon()}
@@ -116,13 +117,13 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
           </View>
           <Text style={styles.message}>{message}</Text>
 
-          <View style={styles.buttonRow}>
+          <ModalActions>
             {!isSingleButton && (
               <Pressable
                 style={({ pressed }) => [
                   styles.button,
                   styles.buttonCancel,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
                 onPress={onCancel}
                 accessibilityRole="button"
@@ -137,7 +138,7 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
                 styles.button,
                 isSingleButton ? styles.buttonFullWidth : null,
                 getConfirmButtonStyle(),
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => {
                 if (onConfirm) {
@@ -153,48 +154,23 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
                 {resolvedConfirmLabel}
               </Text>
             </Pressable>
-          </View>
-        </View>
-      </View>
-    </Modal>
+          </ModalActions>
+    </KawalDialog>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: THEME.overlay.ink(0.55),
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: THEME.spacing.xl,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 340,
-    backgroundColor: THEME.colors.paper,
-    borderWidth: 2,
-    borderColor: THEME.colors.ink,
-    borderRadius: THEME.shapes.radius.card,
-    padding: 20,
-    gap: 12,
-    shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 3, height: 3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 4,
-    boxShadow: THEME.shadows.card.boxShadow,
-  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   alertIconBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    width: 44,
+    height: 54,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: THEME.colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -213,30 +189,25 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 15,
+    fontSize: 20,
     fontWeight: '800',
     color: THEME.colors.ink,
   },
   message: {
     fontFamily: THEME.typography.fonts.body,
-    fontSize: 13,
+    fontSize: 16,
     color: THEME.colors.mutedStrong,
-    lineHeight: 18,
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 4,
+    lineHeight: 23,
   },
   button: {
     flex: 1,
     height: 44,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.input,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -258,13 +229,13 @@ const styles = StyleSheet.create({
   },
   buttonBaseText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '800',
   },
   buttonCancelText: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '800',
     color: THEME.colors.ink,
   },
   buttonPrimaryText: {

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -12,6 +13,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Search } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useMotion } from '../../features/device/useMotion.ts';
 import { Input } from './Input.tsx';
 import { Badge } from './Badge.tsx';
 import { searchAcademicEntities, type SearchResultItem } from '../../data/repositories/searchRepo.ts';
@@ -31,29 +33,26 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
   visible,
   onClose,
   semesterId = 'sem-5',
-  placeholder = 'Cari tugas, dosen, mata kuliah, atau ruangan...',
+  placeholder,
 }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const [mounted, setMounted] = useState(visible);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const motion = useMotion();
   const searchAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (visible) {
       setMounted(true);
       searchAnim.setValue(0);
-      Animated.spring(searchAnim, {
-        toValue: 1,
-        friction: 8,
-        tension: 70,
-        useNativeDriver: true,
-      }).start();
+      motion.spring(searchAnim, 1, { friction: 8, tension: 70 }).start();
     } else if (mounted) {
       Keyboard.dismiss();
       Animated.timing(searchAnim, {
         toValue: 0,
-        duration: 160,
+        duration: motion.ms(160),
         useNativeDriver: true,
       }).start(() => {
         setMounted(false);
@@ -61,7 +60,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
         setDebouncedQuery('');
       });
     }
-  }, [visible, mounted, searchAnim]);
+  }, [visible, mounted, searchAnim, motion]);
 
   // Debounce input pencarian (250ms)
   useEffect(() => {
@@ -83,7 +82,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
     Keyboard.dismiss();
     Animated.timing(searchAnim, {
       toValue: 0,
-      duration: 160,
+      duration: motion.ms(160),
       useNativeDriver: true,
     }).start(() => {
       setMounted(false);
@@ -143,7 +142,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
         <Input
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('pickers.searchPh')}
           leftIcon={<Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
           onClear={() => setSearchQuery('')}
           autoFocus
@@ -151,7 +150,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
           spellCheck={false}
           autoComplete="off"
           importantForAutofill="no"
-          accessibilityLabel="Kotak pencarian akademik global"
+          accessibilityLabel={t('pickers.searchA11y')}
         />
 
         {debouncedQuery.length > 0 && (
@@ -164,7 +163,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
             >
               {searchResults.length === 0 ? (
                 <Text style={styles.emptySearchText}>
-                  Tidak ditemukan hasil untuk "{debouncedQuery}"
+                  {t('pickers.noResults', { query: debouncedQuery })}
                 </Text>
               ) : (
                 searchResults.map((item) => (
@@ -188,10 +187,10 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
                     <Badge
                       label={
                         item.type === 'task'
-                          ? 'TUGAS'
+                          ? t('pickers.typeTask')
                           : item.type === 'course'
-                            ? 'MATKUL'
-                            : 'JADWAL'
+                            ? t('pickers.typeCourse')
+                            : t('pickers.typeSchedule')
                       }
                       variant={
                         item.type === 'task'
@@ -220,7 +219,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(23, 23, 23, 0.35)',
+    backgroundColor: THEME.overlay.ink(0.35),
     zIndex: 90,
   },
   searchWrapper: {
@@ -235,11 +234,11 @@ const styles = StyleSheet.create({
   searchResultsCard: {
     backgroundColor: THEME.colors.surface,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.card,
     padding: 8,
     marginTop: 8,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -256,7 +255,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 8,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(23, 23, 23, 0.08)',
+    borderBottomColor: THEME.overlay.tint(0.08),
   },
   searchResultLeft: {
     flex: 1,
@@ -265,19 +264,19 @@ const styles = StyleSheet.create({
   searchResultTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   searchResultSubtitle: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: 'rgba(23, 23, 23, 0.65)',
+    color: THEME.overlay.tint(0.65),
     marginTop: 2,
   },
   emptySearchText: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 13,
-    color: 'rgba(23, 23, 23, 0.65)',
+    color: THEME.overlay.tint(0.65),
     textAlign: 'center',
     paddingVertical: 14,
   },

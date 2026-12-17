@@ -74,6 +74,32 @@ test('resolveDeviceCapabilities: respects user overrides over hardware', () => {
   assert.equal(autoStandard.sheetDuration.in, 150);
 });
 
+test('resolveDeviceCapabilities: motionScale mengikuti tier (0 = tanpa animasi)', () => {
+  assert.equal(resolveDeviceCapabilities({}, 'LOW_END').motionScale, 0);
+  assert.equal(resolveDeviceCapabilities({}, 'STANDARD').motionScale, 1);
+  assert.equal(resolveDeviceCapabilities({}, 'HIGH_END').motionScale, 1.25);
+  // AUTO memakai RAM yang terbaca
+  assert.equal(resolveDeviceCapabilities({ totalMemoryMb: 2048 }, 'AUTO').motionScale, 0);
+  assert.equal(resolveDeviceCapabilities({ totalMemoryMb: 8192 }, 'AUTO').motionScale, 1.25);
+});
+
+test('deviceTierRepo: setPreference memperbarui cache kapabilitas dan memberi tahu pendengar', () => {
+  let calls = 0;
+  const unsubscribe = deviceTierRepo.subscribe(() => {
+    calls += 1;
+  });
+
+  deviceTierRepo.setPreference('LOW_END');
+  assert.equal(deviceTierRepo.getCapabilities().motionScale, 0);
+  deviceTierRepo.setPreference('HIGH_END');
+  assert.equal(deviceTierRepo.getCapabilities().motionScale, 1.25);
+  assert.equal(calls, 2);
+
+  unsubscribe();
+  deviceTierRepo.setPreference('AUTO');
+  assert.equal(calls, 2);
+});
+
 test('deviceTierRepo: stores and retrieves user preference', () => {
   deviceTierRepo.setPreference('LOW_END');
   assert.equal(deviceTierRepo.getPreference(), 'LOW_END');
