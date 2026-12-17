@@ -14,6 +14,8 @@ interface PlayerLike {
 }
 
 const players = new Map<string, PlayerLike>();
+/** Hanya permintaan putar terbaru yang dijalankan (ketukan beruntun memotong yang lama). */
+let playTicket = 0;
 
 function getPlayer(pack: Exclude<SoundPackId, 'off'>, role: SoundRole): PlayerLike | null {
   const key = `${pack}:${role}`;
@@ -46,8 +48,15 @@ export function playSoundFromPack(pack: SoundPackId, role: SoundRole): void {
     for (const other of players.values()) {
       if (other !== player) other.pause();
     }
-    player.seekTo(0);
-    player.play();
+    // Tunggu seekTo(0) selesai SEBELUM play(): bila play() jalan lebih dulu, pemutar yang
+    // sudah selesai memutar masih di ujung klip lalu langsung berhenti (hening), sehingga
+    // suara berbunyi selang-seling (1 bunyi, 2 hening, 3 bunyi).
+    const ticket = ++playTicket;
+    void Promise.resolve(player.seekTo(0))
+      .catch(() => undefined)
+      .then(() => {
+        if (ticket === playTicket) player.play();
+      });
   } catch {
     // Suara hanya pelengkap; kegagalan tidak boleh mengganggu aksi pengguna.
   }
