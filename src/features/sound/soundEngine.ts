@@ -6,22 +6,20 @@ import { getSoundPackPreference } from '../../data/repositories/soundRepo.ts';
  * - Satu suara pada satu waktu: suara baru langsung memotong yang sebelumnya,
  *   jadi ketukan tombol tidak bertumpuk dengan suara "selesai".
  * - Semua pemutar dibuat di muka (warmUpSounds) agar suara pertama tidak tertunda
- *   oleh pembuatan/pemuatan berkas, dan setiap pemutar diputar-balik ke awal OTOMATIS
- *   begitu selesai, jadi play() bisa dipanggil seketika tanpa menunggu seek (tanpa jeda).
+ *   oleh pembuatan/pemuatan berkas.
  * - Gagal diam-diam (tanpa suara) bila modul audio tidak tersedia, mis. saat tes di Node.
  */
 interface PlayerLike {
   play: () => void;
   pause: () => void;
   seekTo: (seconds: number) => unknown;
-  playing?: boolean;
-  addListener?: (event: 'playbackStatusUpdate', cb: (s: { didJustFinish?: boolean }) => void) => unknown;
 }
 
 const PACKS: readonly Exclude<SoundPackId, 'off'>[] = ['mechanical', 'arcade', 'soft'];
 const ROLES: readonly SoundRole[] = ['tap', 'done', 'warn'];
 
 const players = new Map<string, PlayerLike>();
+let playTicket = 0;
 
 function getPlayer(pack: Exclude<SoundPackId, 'off'>, role: SoundRole): PlayerLike | null {
   const key = pack + ':' + role;
@@ -36,15 +34,6 @@ function getPlayer(pack: Exclude<SoundPackId, 'off'>, role: SoundRole): PlayerLi
   if (source == null) return null;
 
   const player = createAudioPlayer(source) as PlayerLike;
-  // Selesai putar -> langsung kembali ke awal, siap diputar tanpa seek berikutnya.
-  player.addListener?.('playbackStatusUpdate', (status) => {
-    if (status.didJustFinish) {
-      // pause() dulu: di ExoPlayer, seekTo(0) dari keadaan selesai saat masih "play" akan
-      // memutar ulang sendiri (suara berulang tanpa henti).
-      player.pause();
-      player.seekTo(0);
-    }
-  });
   players.set(key, player);
   return player;
 }
@@ -70,14 +59,19 @@ export function playSoundFromPack(pack: SoundPackId, role: SoundRole): void {
     const player = getPlayer(pack, role);
     if (!player) return;
     for (const other of players.values()) {
-      if (other !== player && other.playing) other.pause();
+      if (other !== player) other.pause();
     }
-    if (player.playing) {
-      // Sedang berbunyi (ketukan beruntun): ulang dari awal, pemutar tetap jalan.
-      player.seekTo(0);
-    } else {
-      player.play();
-    }
+    // seekTo(0) lalu play(): pemutar yang sudah selesai masih di ujung klip, jadi harus
+    // dikembalikan ke awal DULU (play() sebelum seek selesai = hening, bunyi selang-seling).
+    // Klip pendek dan pemutar sudah disiapkan di muka, jadi seek ini nyaris tanpa jeda.
+    // Hanya permintaan terbaru yang diputar: "tap" yang disusul "selesai" tidak sempat
+    // berbunyi setengah lalu terpotong.
+    const ticket = ++playTicket;
+    void Promise.resolve(player.seekTo(0))
+      .catch(() => undefined)
+      .then(() => {
+        if (ticket === playTicket) player.play();
+      });
   } catch {
     // Suara hanya pelengkap; kegagalan tidak boleh mengganggu aksi pengguna.
   }
