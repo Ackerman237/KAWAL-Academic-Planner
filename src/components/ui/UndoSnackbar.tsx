@@ -1,6 +1,7 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Pressable, StyleSheet, Animated, Easing } from 'react-native';
+import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { Check, RotateCcw } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { useMotion } from '../../features/device/useMotion.ts';

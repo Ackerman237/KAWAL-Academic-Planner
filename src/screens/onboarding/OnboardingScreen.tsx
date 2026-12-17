@@ -1,12 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  BackHandler,
-  Platform,
-} from 'react-native';
+import { View, Text, ScrollView, BackHandler, Platform } from 'react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect, Redirect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +14,7 @@ import {
 import { THEME } from '../../theme/tokens.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { useOnboardingStatus } from '../../hooks/useOnboardingStatus.ts';
+import { Reveal } from '../../components/ui/Reveal.tsx';
 import { createSemesterInDb } from '../../data/repositories/semestersRepo.ts';
 import { styles } from './onboarding.styles.ts';
 
@@ -29,12 +24,7 @@ export default function OnboardingScreen() {
   const router = useRouter();
   const { status, completeOnboarding } = useOnboardingStatus();
   const [step, setStep] = useState<number>(1);
-  const [chosenSemester, setChosenSemester] = useState<number>(5);
-
-  // Jika status sudah done, redirect langsung ke tabs
-  if (status === 'done') {
-    return <Redirect href="/(tabs)" />;
-  }
+  const [chosenSemester, setChosenSemester] = useState<number>(1);
 
   // Penanganan tombol Back Android:
   // - Pada langkah 1: keluar dari aplikasi
@@ -56,6 +46,11 @@ export default function OnboardingScreen() {
       return () => subscription.remove();
     }, [step])
   );
+
+  // Semua hook sudah dipanggil di atas; baru sesudahnya boleh keluar lebih awal.
+  if (status === 'done') {
+    return <Redirect href="/(tabs)" />;
+  }
 
   const finishOnboarding = () => {
     completeOnboarding();
@@ -108,11 +103,11 @@ export default function OnboardingScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ position: 'relative' }}>
+        <Reveal index={0} style={styles.cardWrap}>
           <View style={styles.cardShadowLayer} />
           <View style={styles.mainCard}>
             {/* Top Step Badge & Academic Year Meta */}
-            <View style={styles.topMetaRow}>
+            <Reveal index={1} style={styles.topMetaRow}>
               <View style={styles.stepBadge}>
                 <View style={styles.stepBadgeDot} />
                 <Text style={styles.stepBadgeText}>
@@ -122,172 +117,163 @@ export default function OnboardingScreen() {
               <View style={styles.semesterBadge}>
                 <Text style={styles.semesterBadgeText}>{t('onboarding.term')}</Text>
               </View>
-            </View>
+            </Reveal>
 
             {/* Bauhaus Geometric Composition Focal Point */}
             <View style={styles.bauhausFrame}>
               <View style={styles.bauhausCanvas}>
-                <View style={styles.shapeYellowCircle} />
-                <View style={styles.shapePeriwinkleSquare} />
-                <View style={styles.shapeCoralHalfCircle} />
+                <Reveal kind="pop" delay={150} style={styles.absFill}><View style={styles.shapeYellowCircle} /></Reveal>
+                <Reveal kind="pop" delay={260} style={styles.absFill}><View style={styles.shapePeriwinkleSquare} /></Reveal>
+                <Reveal kind="pop" delay={370} style={styles.absFill}><View style={styles.shapeCoralHalfCircle} /></Reveal>
               </View>
             </View>
 
-            {/* Step-Specific Content */}
-            {step === 1 && (
-              <>
-                <View style={styles.headingBlock}>
-                  <Text style={styles.headingTitle}>{t('onboarding.s1Title')}</Text>
-                  <Text style={styles.headingSubtitle}>
-                    {t('onboarding.s1Sub')}
-                  </Text>
-                </View>
+            {/* key = langkah: tiap pindah langkah, isinya masuk berurutan lagi */}
+            <Reveal key={step} kind="none">
+              {step === 1 && (
+                <>
+                  <Reveal index={0} style={styles.headingBlock}>
+                    <Text style={styles.headingTitle}>{t('onboarding.s1Title')}</Text>
+                    <Text style={styles.headingSubtitle}>{t('onboarding.s1Sub')}</Text>
+                  </Reveal>
 
-                {/* Grid Pemilihan Semester 1-8 */}
-                <View style={styles.semesterGrid}>
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => {
-                    const isSelected = chosenSemester === sem;
-                    return (
-                      <Pressable
-                        key={sem}
-                        style={[
-                          styles.semesterItemBtn,
-                          isSelected && styles.semesterItemBtnActive,
-                        ]}
-                        onPress={() => setChosenSemester(sem)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('onboarding.pickSemesterA11y', { n: sem })}
-                      >
-                        <Text
-                          style={[
-                            styles.semesterItemText,
-                            isSelected && styles.semesterItemTextActive,
-                          ]}
+                  {/* Grid Pemilihan Semester 1-8 */}
+                  <View style={styles.semesterGrid}>
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((sem, index) => {
+                      const isSelected = chosenSemester === sem;
+                      return (
+                        <Reveal
+                          key={sem}
+                          kind="pop"
+                          delay={120 + index * 40}
+                          style={styles.semesterItemSlot}
                         >
-                          {t('onboarding.semShort', { n: sem })}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-                <Text style={styles.semesterHintText}>
-                  {t('onboarding.chosenHint', { n: chosenSemester })}
-                </Text>
+                          <Pressable
+                            style={[
+                              styles.semesterItemBtn,
+                              styles.semesterItemBtnFill,
+                              isSelected && styles.semesterItemBtnActive,
+                            ]}
+                            onPress={() => setChosenSemester(sem)}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('onboarding.pickSemesterA11y', { n: sem })}
+                          >
+                            <Text
+                              style={[
+                                styles.semesterItemText,
+                                isSelected && styles.semesterItemTextActive,
+                              ]}
+                            >
+                              {t('onboarding.semShort', { n: sem })}
+                            </Text>
+                          </Pressable>
+                        </Reveal>
+                      );
+                    })}
+                  </View>
+                  <Reveal index={2} delay={300}><Text style={styles.semesterHintText}>{t('onboarding.chosenHint', { n: chosenSemester })}</Text></Reveal>
 
-                {/* Feature Quick-Preview Cards */}
-                <View style={styles.featureCardsList}>
-                  <View style={styles.featureCard}>
-                    <View style={styles.featureIconBoxBlue}>
-                      <CalendarIcon size={20} color={THEME.colors.ink} strokeWidth={2.2} />
-                    </View>
-                    <View style={styles.featureTextCol}>
-                      <View style={styles.featureHeaderLine}>
-                        <Text style={styles.featureTitle}>{t('onboarding.f1Title')}</Text>
-                        <View style={styles.featureCategoryBadgeBlue}>
-                          <Text style={styles.featureCategoryText}>{t('onboarding.f1Badge')}</Text>
+                  {/* Feature Quick-Preview Cards */}
+                  <View style={styles.featureCardsList}>
+                    <Reveal index={3} delay={300} style={styles.featureCard}>
+                      <Reveal kind="pop" delay={600} style={styles.featureIconBoxBlue}>
+                        <CalendarIcon size={20} color={THEME.colors.ink} strokeWidth={2.2} />
+                      </Reveal>
+                      <View style={styles.featureTextCol}>
+                        <View style={styles.featureHeaderLine}>
+                          <Text style={styles.featureTitle}>{t('onboarding.f1Title')}</Text>
+                          <View style={styles.featureCategoryBadgeBlue}>
+                            <Text style={styles.featureCategoryText}>{t('onboarding.f1Badge')}</Text>
+                          </View>
                         </View>
+                        <Text style={styles.featureDesc}>{t('onboarding.f1Desc')}</Text>
                       </View>
-                      <Text style={styles.featureDesc}>
-                        {t('onboarding.f1Desc')}
-                      </Text>
-                    </View>
-                  </View>
+                    </Reveal>
 
-                  <View style={styles.featureCard}>
-                    <View style={styles.featureIconBoxPink}>
-                      <CheckSquare size={20} color={THEME.colors.ink} strokeWidth={2.2} />
-                    </View>
-                    <View style={styles.featureTextCol}>
-                      <View style={styles.featureHeaderLine}>
-                        <Text style={styles.featureTitle}>{t('onboarding.f2Title')}</Text>
-                        <View style={styles.featureCategoryBadgePink}>
-                          <Text style={styles.featureCategoryText}>{t('onboarding.f2Badge')}</Text>
+                    <Reveal index={4} delay={300} style={styles.featureCard}>
+                      <Reveal kind="pop" delay={700} style={styles.featureIconBoxPink}>
+                        <CheckSquare size={20} color={THEME.colors.ink} strokeWidth={2.2} />
+                      </Reveal>
+                      <View style={styles.featureTextCol}>
+                        <View style={styles.featureHeaderLine}>
+                          <Text style={styles.featureTitle}>{t('onboarding.f2Title')}</Text>
+                          <View style={styles.featureCategoryBadgePink}>
+                            <Text style={styles.featureCategoryText}>{t('onboarding.f2Badge')}</Text>
+                          </View>
                         </View>
+                        <Text style={styles.featureDesc}>{t('onboarding.f2Desc')}</Text>
                       </View>
-                      <Text style={styles.featureDesc}>
-                        {t('onboarding.f2Desc')}
-                      </Text>
-                    </View>
+                    </Reveal>
                   </View>
-                </View>
-              </>
-            )}
+                </>
+              )}
 
-            {step === 2 && (
-              <>
-                <View style={styles.headingBlock}>
-                  <Text style={styles.headingTitle}>{t('onboarding.s2Title')}</Text>
-                  <Text style={styles.headingSubtitle}>
-                    {t('onboarding.s2Sub')}
-                  </Text>
-                </View>
+              {step === 2 && (
+                <>
+                  <Reveal index={0} style={styles.headingBlock}>
+                    <Text style={styles.headingTitle}>{t('onboarding.s2Title')}</Text>
+                    <Text style={styles.headingSubtitle}>{t('onboarding.s2Sub')}</Text>
+                  </Reveal>
 
-                <View style={styles.featureCardsList}>
-                  <View style={styles.featureCard}>
-                    <View style={styles.featureIconBoxBlue}>
-                      <BookOpen size={20} color={THEME.colors.ink} strokeWidth={2.2} />
-                    </View>
-                    <View style={styles.featureTextCol}>
-                      <View style={styles.featureHeaderLine}>
-                        <Text style={styles.featureTitle}>{t('onboarding.f3Title')}</Text>
-                        <View style={styles.featureCategoryBadgeBlue}>
-                          <Text style={styles.featureCategoryText}>{t('onboarding.f3Badge')}</Text>
+                  <View style={styles.featureCardsList}>
+                    <Reveal index={1} style={styles.featureCard}>
+                      <Reveal kind="pop" delay={300} style={styles.featureIconBoxBlue}>
+                        <BookOpen size={20} color={THEME.colors.ink} strokeWidth={2.2} />
+                      </Reveal>
+                      <View style={styles.featureTextCol}>
+                        <View style={styles.featureHeaderLine}>
+                          <Text style={styles.featureTitle}>{t('onboarding.f3Title')}</Text>
+                          <View style={styles.featureCategoryBadgeBlue}>
+                            <Text style={styles.featureCategoryText}>{t('onboarding.f3Badge')}</Text>
+                          </View>
                         </View>
+                        <Text style={styles.featureDesc}>{t('onboarding.f3Desc')}</Text>
                       </View>
-                      <Text style={styles.featureDesc}>
-                        {t('onboarding.f3Desc')}
-                      </Text>
-                    </View>
-                  </View>
+                    </Reveal>
 
-                  <View style={styles.featureCard}>
-                    <View style={styles.featureIconBoxPink}>
-                      <Sparkles size={20} color={THEME.colors.ink} strokeWidth={2.2} />
-                    </View>
-                    <View style={styles.featureTextCol}>
-                      <View style={styles.featureHeaderLine}>
-                        <Text style={styles.featureTitle}>{t('onboarding.f4Title')}</Text>
-                        <View style={styles.featureCategoryBadgePink}>
-                          <Text style={styles.featureCategoryText}>{t('onboarding.f4Badge')}</Text>
+                    <Reveal index={2} style={styles.featureCard}>
+                      <Reveal kind="pop" delay={400} style={styles.featureIconBoxPink}>
+                        <Sparkles size={20} color={THEME.colors.ink} strokeWidth={2.2} />
+                      </Reveal>
+                      <View style={styles.featureTextCol}>
+                        <View style={styles.featureHeaderLine}>
+                          <Text style={styles.featureTitle}>{t('onboarding.f4Title')}</Text>
+                          <View style={styles.featureCategoryBadgePink}>
+                            <Text style={styles.featureCategoryText}>{t('onboarding.f4Badge')}</Text>
+                          </View>
                         </View>
+                        <Text style={styles.featureDesc}>{t('onboarding.f4Desc')}</Text>
                       </View>
-                      <Text style={styles.featureDesc}>
-                        {t('onboarding.f4Desc')}
-                      </Text>
-                    </View>
+                    </Reveal>
                   </View>
-                </View>
-              </>
-            )}
+                </>
+              )}
 
-            {step === 3 && (
-              <>
-                <View style={styles.headingBlock}>
-                  <Text style={styles.headingTitle}>{t('onboarding.s3Title')}</Text>
-                  <Text style={styles.headingSubtitle}>
-                    {t('onboarding.s3Sub')}
-                  </Text>
-                </View>
+              {step === 3 && (
+                <>
+                  <Reveal index={0} style={styles.headingBlock}>
+                    <Text style={styles.headingTitle}>{t('onboarding.s3Title')}</Text>
+                    <Text style={styles.headingSubtitle}>{t('onboarding.s3Sub')}</Text>
+                  </Reveal>
 
-                <View style={styles.featureCardsList}>
-                  <View style={styles.featureCard}>
-                    <View style={styles.featureIconBoxBlue}>
-                      <CalendarIcon size={20} color={THEME.colors.ink} strokeWidth={2.2} />
-                    </View>
-                    <View style={styles.featureTextCol}>
-                      <Text style={styles.featureTitle}>{t('onboarding.summaryTitle')}</Text>
-                      <Text style={styles.featureDesc}>
-                        {t('onboarding.summaryDesc')}
-                      </Text>
-                    </View>
+                  <View style={styles.featureCardsList}>
+                    <Reveal index={1} style={styles.featureCard}>
+                      <Reveal kind="pop" delay={300} style={styles.featureIconBoxBlue}>
+                        <CalendarIcon size={20} color={THEME.colors.ink} strokeWidth={2.2} />
+                      </Reveal>
+                      <View style={styles.featureTextCol}>
+                        <Text style={styles.featureTitle}>{t('onboarding.summaryTitle')}</Text>
+                        <Text style={styles.featureDesc}>{t('onboarding.summaryDesc', { n: chosenSemester })}</Text>
+                      </View>
+                    </Reveal>
                   </View>
-                </View>
-              </>
-            )}
+                </>
+              )}
+            </Reveal>
 
             {/* Action Buttons */}
-            <View style={styles.actionContainer}>
-              <View style={{ position: 'relative' }}>
+            <Reveal index={5} delay={200} style={styles.actionContainer}>
+              <View style={styles.cardWrap}>
                 <View style={styles.primaryButtonShadowLayer} />
                 <Pressable
                   style={styles.primaryButton}
@@ -312,9 +298,9 @@ export default function OnboardingScreen() {
                   {step === 3 ? t('onboarding.done') : t('onboarding.skipStep')}
                 </Text>
               </Pressable>
-            </View>
+            </Reveal>
           </View>
-        </View>
+        </Reveal>
       </ScrollView>
       {alertElement}
     </SafeAreaView>

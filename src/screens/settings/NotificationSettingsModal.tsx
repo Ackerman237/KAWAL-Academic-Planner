@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-} from 'react-native';
+import { View, Text } from 'react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { useTranslation } from 'react-i18next';
 import { getLocaleTag } from '../../i18n/index.ts';
 import { Bell, Timer, BatteryCharging } from 'lucide-react-native';

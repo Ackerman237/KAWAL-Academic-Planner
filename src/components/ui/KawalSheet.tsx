@@ -1,14 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import {
-  Animated,
-  Keyboard,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Animated, Keyboard, Modal, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { THEME } from '../../theme/tokens.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { ModalHeader } from './ModalHeader.tsx';
@@ -101,7 +93,7 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
     >
       <View style={styles.overlay}>
         <Animated.View style={[styles.scrim, { opacity: slide }]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={closeLabel} />
+          <Pressable silent style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={closeLabel} />
         </Animated.View>
         <Animated.View style={[styles.sheet, { maxHeight, marginBottom: keyboardHeight, transform: [{ translateY }] }]}>
           <View style={styles.handleWrap}>

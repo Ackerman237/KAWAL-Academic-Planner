@@ -1008,7 +1008,7 @@ export const id = {
     s3Title: 'Semua Siap Digunakan!',
     s3Sub: 'Data semester awalmu telah disiapkan. Kamu bisa mulai menjelajahi agenda perkuliahan di beranda.',
     summaryTitle: 'Semester Ganjil 2026/2027',
-    summaryDesc: 'Semester 5 · 7 Mata Kuliah Aktif',
+    summaryDesc: 'Semester {{n}} · Belum ada mata kuliah. Tambahkan dari menu Mata Kuliah.',
     startA11y: 'Mulai sekarang',
     nextA11y: 'Lanjut',
     setSemester: 'Atur semester',

@@ -94,6 +94,8 @@ export const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 12,
     flexDirection: 'row',
+    flexWrap: 'wrap', // Layar sempit: grup kanan turun ke baris bawah, bukan terpotong
+    rowGap: 8,
     alignItems: 'center',
     justifyContent: 'space-between',
   },
@@ -149,6 +151,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    marginLeft: 'auto',
   },
   todayButton: {
     backgroundColor: THEME.colors.primary,
@@ -224,9 +227,9 @@ export const styles = StyleSheet.create({
     elevation: 3,
     boxShadow: THEME.shadows.card.boxShadow,
   },
-  // Minggu: kartu biasa dengan teks merah tua. Coral penuh dicadangkan untuk "terlambat/bentrok"
+  // Minggu: kartu coral penuh dengan teks putih. Bila Minggu adalah hari ini: latar putih, tanggal merah.
   dayStripCellSunday: {
-    backgroundColor: THEME.colors.surface,
+    backgroundColor: THEME.colors.coral,
     shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
@@ -235,7 +238,25 @@ export const styles = StyleSheet.create({
     boxShadow: THEME.shadows.sm.boxShadow,
   },
   dayStripCellSundaySelected: {
-    backgroundColor: THEME.colors.primary,
+    backgroundColor: THEME.colors.coral,
+    shadowColor: THEME.colors.shadow,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 3,
+    boxShadow: THEME.shadows.card.boxShadow,
+  },
+  dayStripCellSundayToday: {
+    backgroundColor: THEME.colors.surfacePure,
+    shadowColor: THEME.colors.shadow,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
+  },
+  dayStripCellSundayTodaySelected: {
+    backgroundColor: THEME.colors.surfacePure,
     shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
@@ -254,14 +275,14 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.coralInk,
+    color: THEME.colors.onCoral,
     textTransform: 'uppercase',
   },
-  dayNameTextSundaySelected: {
+  dayNameTextSundayToday: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.coralInk,
     textTransform: 'uppercase',
   },
   dayNameTextSelected: {
@@ -282,14 +303,14 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 20,
     fontWeight: '600',
-    color: THEME.colors.coralInk,
+    color: THEME.colors.onCoral,
     marginVertical: 4,
   },
-  dayNumberTextSundaySelected: {
+  dayNumberTextSundayToday: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 20,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.coralInk,
     marginVertical: 4,
   },
   dayNumberTextSelected: {
@@ -317,10 +338,10 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.ink,
   },
   dotSunday: {
-    backgroundColor: THEME.colors.coralInk,
+    backgroundColor: THEME.colors.onCoral,
   },
-  dotSundaySelected: {
-    backgroundColor: THEME.colors.ink,
+  dotSundayToday: {
+    backgroundColor: THEME.colors.coralInk,
   },
   dotConflict: {
     backgroundColor: THEME.colors.coral,
@@ -638,6 +659,14 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfacePure,
     borderColor: THEME.colors.line,
   },
+  monthCellSunday: {
+    backgroundColor: THEME.colors.coral,
+    borderColor: THEME.colors.line,
+  },
+  monthCellSundayToday: {
+    backgroundColor: THEME.colors.surfacePure,
+    borderColor: THEME.colors.line,
+  },
   monthCellText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: THEME.typography.sizes.titleSm.fontSize,
@@ -648,7 +677,10 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
   monthCellTextSunday: {
-    color: THEME.colors.coral,
+    color: THEME.colors.onCoral,
+  },
+  monthCellTextSundayToday: {
+    color: THEME.colors.coralInk,
   },
   monthCellTextInactive: {
     color: THEME.colors.muted,
@@ -686,11 +718,14 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  // Tanggal di atas, jumlah agenda di bawah: teks tidak lagi menabrak/terpotong tombol "Tutup" di layar sempit.
   monthSummaryLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 2,
     flex: 1,
+    flexShrink: 1,
+    paddingRight: 8,
   },
   monthSummaryDate: {
     fontFamily: THEME.typography.fonts.headline,

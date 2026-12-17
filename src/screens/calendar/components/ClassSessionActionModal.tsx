@@ -1,12 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  View,
-  Text,
-  Pressable,
-  TextInput,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import {
   CalendarOff,
   CalendarCheck,

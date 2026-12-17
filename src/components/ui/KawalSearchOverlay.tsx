@@ -1,15 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  Animated,
-  Keyboard,
-  TouchableWithoutFeedback,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, Animated, Keyboard, TouchableWithoutFeedback, ScrollView, StyleSheet } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { useRouter } from 'expo-router';
 import { Search } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';

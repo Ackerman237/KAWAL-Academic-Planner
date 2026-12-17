@@ -1,22 +1,8 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  BackHandler,
-  Platform,
-  Modal,
-  Keyboard,
-  AppState,
-  Animated,
-  TouchableWithoutFeedback,
-  TextInput,
-  Easing,
-  DeviceEventEmitter,
-} from 'react-native';
+import { View, Text, ScrollView, BackHandler, Platform, Modal, Keyboard, AppState, Animated, TouchableWithoutFeedback, TextInput, Easing, DeviceEventEmitter } from 'react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -132,7 +118,9 @@ export default function HomeScreen() {
   // Nilai batas minimum 66 untuk strip; monthHeight mengikuti ukuran aktual elemen agar tidak menyisakan void kosong.
   const animatedCalendarHeight = calendarExpandAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [Math.max(stripHeight, 66), monthHeight > 0 ? monthHeight : 240],
+    // + spacing.sm: grid bulanan punya marginTop sebesar itu, tapi onLayout tidak menghitung margin,
+    // sehingga baris terakhir terpotong bila tinggi hanya monthHeight.
+    outputRange: [Math.max(stripHeight, 66), monthHeight > 0 ? monthHeight + THEME.spacing.sm : 240],
   });
 
   const chevronRotate = calendarExpandAnim.interpolate({
@@ -168,6 +156,14 @@ export default function HomeScreen() {
   const weekRangeOpacity = calendarExpandAnim.interpolate({
     inputRange: [0, 0.5, 1],
     outputRange: [1, 0, 0],
+  });
+
+  // Tombol "Bulan / 7 Hari" meluncur ke tepi kanan menggantikan rentang tanggal yang memudar,
+  // lalu kembali ke kiri saat kalender diciutkan.
+  const [weekRangeWidth, setWeekRangeWidth] = useState<number>(0);
+  const expandBtnShift = calendarExpandAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, weekRangeWidth > 0 ? weekRangeWidth + THEME.spacing.sm : 0],
   });
 
   // State Task Detail Modal
@@ -630,20 +626,28 @@ export default function HomeScreen() {
                 </View>
               </View>
               <View style={styles.weekHeaderRight}>
-                <Pressable
-                  style={styles.expandBtn}
-                  onPress={toggleCalendarExpanded}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('home.expandA11y')}
+                <Animated.View style={{ transform: [{ translateX: expandBtnShift }] }}>
+                  <Pressable
+                    style={styles.expandBtn}
+                    onPress={toggleCalendarExpanded}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('home.expandA11y')}
+                  >
+                    <Text style={styles.expandBtnText}>
+                      {isCalendarExpanded ? t('home.days7') : t('home.month')}
+                    </Text>
+                    <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
+                      <ChevronDown size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                    </Animated.View>
+                  </Pressable>
+                </Animated.View>
+                {/* pointerEvents none: rentang yang memudar berada tepat di bawah tombol saat expand dan
+                    tidak boleh menelan sentuhan, kalau tidak tombol tidak bisa ditekan untuk menciutkan. */}
+                <Animated.View
+                  pointerEvents="none"
+                  style={{ opacity: weekRangeOpacity }}
+                  onLayout={(e) => setWeekRangeWidth(Math.ceil(e.nativeEvent.layout.width))}
                 >
-                  <Text style={styles.expandBtnText}>
-                    {isCalendarExpanded ? t('home.days7') : t('home.month')}
-                  </Text>
-                  <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
-                    <ChevronDown size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                  </Animated.View>
-                </Pressable>
-                <Animated.View style={{ opacity: weekRangeOpacity }}>
                   <Text style={styles.weekRange}>
                     {formatWeekRange(
                       Object.keys(weekDots)[0] ?? todayStr,

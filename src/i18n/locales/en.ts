@@ -1012,7 +1012,7 @@ export const en: Widen<typeof id> = {
     s3Title: 'All Set to Go!',
     s3Sub: 'Your starting semester data is ready. You can start exploring your class agenda on the home screen.',
     summaryTitle: 'Odd Semester 2026/2027',
-    summaryDesc: 'Semester 5 · 7 Active Courses',
+    summaryDesc: 'Semester {{n}} · No courses yet. Add them from the Courses menu.',
     startA11y: 'Start now',
     nextA11y: 'Next',
     setSemester: 'Set semester',

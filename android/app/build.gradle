@@ -80,6 +80,28 @@ def enableProguardInReleaseBuilds = (findProperty('android.enableProguardInRelea
  */
 def jscFlavor = 'org.webkit:android-jsc:+'
 
+// Penandatanganan rilis: android/keystore.properties (git-ignored) atau variabel lingkungan.
+def kawalKeystoreProps = new Properties()
+def kawalKeystoreFile = rootProject.file('keystore.properties')
+if (kawalKeystoreFile.exists()) {
+    kawalKeystoreFile.withInputStream { kawalKeystoreProps.load(it) }
+}
+def kawalSigning = { String key -> kawalKeystoreProps.getProperty(key) ?: System.getenv(key) }
+def kawalReleaseKeystoreReady = ['KAWAL_STORE_FILE', 'KAWAL_STORE_PASSWORD', 'KAWAL_KEY_ALIAS', 'KAWAL_KEY_PASSWORD']
+    .every { kawalSigning(it) }
+// Hanya untuk uji lokal: -PkawalAllowDebugSigning=true. Jangan dipakai untuk rilis publik.
+def kawalAllowDebugSigning = (findProperty('kawalAllowDebugSigning') ?: 'false').toBoolean()
+
+gradle.taskGraph.whenReady { graph ->
+    def releaseTask = graph.allTasks.any { it.name.toLowerCase().contains('release') && it.project == project &&
+        (it.name.startsWith('assemble') || it.name.startsWith('bundle') || it.name.startsWith('package')) }
+    if (releaseTask && !kawalReleaseKeystoreReady && !kawalAllowDebugSigning) {
+        throw new GradleException(
+            'Keystore rilis belum diatur. Buat android/keystore.properties (lihat docs/RELEASE.md) ' +
+            'atau untuk uji lokal tambahkan -PkawalAllowDebugSigning=true.')
+    }
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
 
@@ -101,15 +123,39 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Keystore rilis dibaca dari android/keystore.properties (di luar git) atau env var.
+        // Lihat docs/RELEASE.md. Tanpa itu, build rilis berhenti dengan pesan jelas.
+        if (kawalReleaseKeystoreReady) {
+            release {
+                storeFile file(kawalSigning('KAWAL_STORE_FILE'))
+                storePassword kawalSigning('KAWAL_STORE_PASSWORD')
+                keyAlias kawalSigning('KAWAL_KEY_ALIAS')
+                keyPassword kawalSigning('KAWAL_KEY_PASSWORD')
+            }
+        }
+    }
+    // Satu build menghasilkan 3 APK: universal, arm64-v8a (HP kuat), armeabi-v7a (HP lama).
+    // AAB untuk Play Store tidak terpengaruh: Play membagi per CPU sendiri.
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'armeabi-v7a', 'arm64-v8a'
+            universalApk true
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            if (kawalReleaseKeystoreReady) {
+                signingConfig signingConfigs.release
+            } else if (!kawalAllowDebugSigning) {
+                signingConfig null
+            } else {
+                signingConfig signingConfigs.debug
+            }
             shrinkResources (findProperty('android.enableShrinkResourcesInReleaseBuilds')?.toBoolean() ?: false)
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"

@@ -1,13 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { isTactileEnabled } from '../../../features/device/motion.ts';
 import React from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  Animated,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, Animated, StyleSheet } from 'react-native';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import {
   X,
   CheckSquare,

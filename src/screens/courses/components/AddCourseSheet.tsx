@@ -1,11 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  Pressable,
-  Keyboard,
-} from 'react-native';
+import { View, Text, TextInput, Keyboard } from 'react-native';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { Clock } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { daysShort } from '../../../i18n/dateNames.ts';

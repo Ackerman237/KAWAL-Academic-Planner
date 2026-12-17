@@ -1,14 +1,7 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  Animated,
-  AppState,
-  DeviceEventEmitter,
-} from 'react-native';
+import { View, Text, ScrollView, Animated, AppState, DeviceEventEmitter } from 'react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -516,7 +509,9 @@ export default function CalendarScreen() {
               {viewData.monthMatrix.map((cell) => {
                 const isSelected = cell.date === selectedDate;
                 const isToday = cell.date === localTodayStr(Date.now());
-                const isSunday = cell.isSunday;
+                // Minggu bulan ini = merah penuh; bila hari ini: latar putih, tanggal merah.
+                const isSunday = cell.isSunday && cell.isCurrentMonth;
+                const isSundayToday = isSunday && isToday;
                 const ind = viewData.monthIndicators[cell.date];
 
                 return (
@@ -532,6 +527,8 @@ export default function CalendarScreen() {
                       styles.monthCell,
                       isSelected && styles.monthCellSelected,
                       isToday && !isSelected && styles.monthCellToday,
+                      isSunday && !isSundayToday && styles.monthCellSunday,
+                      isSundayToday && styles.monthCellSundayToday,
                     ]}
                   >
                     <Text
@@ -539,7 +536,8 @@ export default function CalendarScreen() {
                         styles.monthCellText,
                         !cell.isCurrentMonth && styles.monthCellTextInactive,
                         isSelected && styles.monthCellTextSelected,
-                        cell.isCurrentMonth && isSunday && !isSelected && styles.monthCellTextSunday,
+                        isSunday && !isSundayToday && styles.monthCellTextSunday,
+                        isSundayToday && styles.monthCellTextSundayToday,
                       ]}
                     >
                       {cell.dayNumber}
@@ -590,30 +588,36 @@ export default function CalendarScreen() {
               {viewData.weekDays.map((day) => {
                 const isSelected = day.isoDate === selectedDate;
                 const isSunday = isoWeekday(day.isoDate) === 7;
+                // Minggu = kartu merah penuh; bila Minggu adalah hari ini: latar putih, tanggal merah.
+                const isSundayToday = isSunday && day.isoDate === localTodayStr(Date.now());
 
-                const cellStyle = isSunday
+                const cellStyle = isSundayToday
                   ? isSelected
-                    ? styles.dayStripCellSundaySelected
-                    : styles.dayStripCellSunday
-                  : isSelected
-                    ? styles.dayStripCellSelected
-                    : styles.dayStripCellInactive;
+                    ? styles.dayStripCellSundayTodaySelected
+                    : styles.dayStripCellSundayToday
+                  : isSunday
+                    ? isSelected
+                      ? styles.dayStripCellSundaySelected
+                      : styles.dayStripCellSunday
+                    : isSelected
+                      ? styles.dayStripCellSelected
+                      : styles.dayStripCellInactive;
 
-                const nameStyle = isSunday
-                  ? isSelected
-                    ? styles.dayNameTextSundaySelected
-                    : styles.dayNameTextSunday
-                  : isSelected
-                    ? styles.dayNameTextSelected
-                    : styles.dayNameText;
+                const nameStyle = isSundayToday
+                  ? styles.dayNameTextSundayToday
+                  : isSunday
+                    ? styles.dayNameTextSunday
+                    : isSelected
+                      ? styles.dayNameTextSelected
+                      : styles.dayNameText;
 
-                const numStyle = isSunday
-                  ? isSelected
-                    ? styles.dayNumberTextSundaySelected
-                    : styles.dayNumberTextSunday
-                  : isSelected
-                    ? styles.dayNumberTextSelected
-                    : styles.dayNumberText;
+                const numStyle = isSundayToday
+                  ? styles.dayNumberTextSundayToday
+                  : isSunday
+                    ? styles.dayNumberTextSunday
+                    : isSelected
+                      ? styles.dayNumberTextSelected
+                      : styles.dayNumberText;
 
                 return (
                   <Pressable
@@ -647,11 +651,11 @@ export default function CalendarScreen() {
                             key={i}
                             style={[
                               styles.dot,
-                              day.hasConflict && i === 1
+                              day.hasConflict && i === 1 && (!isSunday || isSundayToday)
                                 ? styles.dotConflict
                                 : isSunday
-                                  ? isSelected
-                                    ? styles.dotSundaySelected
+                                  ? isSundayToday
+                                    ? styles.dotSundayToday
                                     : styles.dotSunday
                                   : isSelected
                                     ? styles.dotSelected

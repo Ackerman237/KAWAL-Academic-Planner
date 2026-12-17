@@ -38,3 +38,8 @@ preview-*.html
 
 expo-env.d.ts
 # @end expo-cli
+# Release signing (jangan commit)
+android/keystore.properties
+*.keystore
+!android/app/debug.keystore
+release-out/

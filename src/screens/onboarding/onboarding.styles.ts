@@ -297,6 +297,18 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  semesterItemSlot: {
+    width: '22%',
+  },
+  semesterItemBtnFill: {
+    width: '100%',
+  },
+  absFill: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  cardWrap: {
+    position: 'relative',
+  },
   semesterItemBtnActive: {
     backgroundColor: THEME.colors.primary,
     shadowColor: THEME.colors.shadow,
