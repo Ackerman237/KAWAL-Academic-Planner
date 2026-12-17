@@ -688,6 +688,8 @@ export default function HomeScreen() {
                     const isSelected = date === selectedDate;
                     const isToday = date === todayStr;
                     const isSunday = isoWeekday(date) === 7;
+                    // Minggu = merah penuh (juga saat dipilih); bila hari ini: latar putih, tanggal merah.
+                    const isSundayToday = isSunday && isToday;
                     return (
                       <Pressable
                         key={date}
@@ -696,6 +698,8 @@ export default function HomeScreen() {
                           styles.dayCol,
                           isSelected && styles.dayColSelected,
                           isToday && !isSelected && styles.dayColActive,
+                          isSunday && !isSundayToday && styles.dayColSunday,
+                          isSundayToday && styles.dayColSundayToday,
                         ]}
                         accessibilityRole="button"
                         accessibilityLabel={t('home.pickDate', { date })}
@@ -703,7 +707,8 @@ export default function HomeScreen() {
                         <Text
                           style={[
                             styles.dayLabel,
-                            isSunday && !isSelected && styles.dayLabelSunday,
+                            isSunday && !isSundayToday && styles.dayLabelSunday,
+                            isSundayToday && styles.dayLabelSundayToday,
                           ]}
                           selectable={false}
                         >
@@ -712,7 +717,8 @@ export default function HomeScreen() {
                         <Text
                           style={[
                             styles.dayNum,
-                            isSunday && !isSelected && styles.dayNumSunday,
+                            isSunday && !isSundayToday && styles.dayNumSunday,
+                            isSundayToday && styles.dayNumSundayToday,
                           ]}
                           selectable={false}
                         >
@@ -765,7 +771,9 @@ export default function HomeScreen() {
                   {(monthMatrix ?? []).map((cell) => {
                     const isSelected = cell.date === selectedDate;
                     const isToday = cell.date === todayStr;
-                    const isSunday = cell.isSunday;
+                    // Minggu bulan ini = merah penuh; bila hari ini: latar putih, tanggal merah.
+                    const isSunday = cell.isSunday && cell.isCurrentMonth;
+                    const isSundayToday = isSunday && isToday;
                     const ind = monthIndicators?.[cell.date];
 
                     return (
@@ -778,6 +786,8 @@ export default function HomeScreen() {
                           styles.monthCell,
                           isSelected && styles.monthCellSelected,
                           isToday && !isSelected && styles.monthCellToday,
+                          isSunday && !isSundayToday && styles.monthCellSunday,
+                          isSundayToday && styles.monthCellSundayToday,
                         ]}
                       >
                         <Text
@@ -785,7 +795,8 @@ export default function HomeScreen() {
                             styles.monthCellText,
                             !cell.isCurrentMonth && styles.monthCellTextInactive,
                             isSelected && styles.monthCellTextSelected,
-                            cell.isCurrentMonth && isSunday && !isSelected && styles.monthCellTextSunday,
+                            isSunday && !isSundayToday && styles.monthCellTextSunday,
+                            isSundayToday && styles.monthCellTextSundayToday,
                           ]}
                           selectable={false}
                         >
