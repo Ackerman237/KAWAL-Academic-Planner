@@ -30,6 +30,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'RECEIVE_BOOT_COMPLETED',
       'POST_NOTIFICATIONS',
     ],
+    // Tidak dipakai kode (alarm memakai full-screen intent, berkas lewat document picker).
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ],
+    allowBackup: false,
   },
   ios: {
     bundleIdentifier: BRAND.appId,
