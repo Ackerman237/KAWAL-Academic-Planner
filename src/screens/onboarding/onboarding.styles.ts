@@ -303,6 +303,9 @@ export const styles = StyleSheet.create({
   semesterItemBtnFill: {
     width: '100%',
   },
+  absFill: {
+    ...StyleSheet.absoluteFillObject,
+  },
   cardWrap: {
     position: 'relative',
   },

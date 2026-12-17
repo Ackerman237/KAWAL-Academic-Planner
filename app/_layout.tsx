@@ -31,6 +31,7 @@ export default function RootLayout() {
   const fontsReady = useAppFonts();
   const splashVariant = useRef<SplashVariant | null>(null);
   const [splashDone, setSplashDone] = useState(false);
+  const [appRevealed, setAppRevealed] = useState(false);
 
   // Saat aplikasi dibuka: pasang handler notifikasi foreground dan sinkronkan ulang
   // alarm ke OS (jadwal bisa hilang setelah reboot atau data berubah).
@@ -64,7 +65,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider style={{ backgroundColor: THEME.colors.paper }}>
-      <SplashGateContext.Provider value={splashDone}>
+      <SplashGateContext.Provider value={splashDone || appRevealed}>
       <StatusBar style={THEME.isDark ? 'light' : 'dark'} backgroundColor={THEME.colors.paper} />
       {status === 'pending' && <Redirect href="/onboarding" />}
       <Stack
@@ -95,7 +96,11 @@ export default function RootLayout() {
         />
       </Stack>
       {!splashDone && (
-        <AnimatedSplash variant={splashVariant.current} onFinish={() => setSplashDone(true)} />
+        <AnimatedSplash
+          variant={splashVariant.current}
+          onReveal={() => setAppRevealed(true)}
+          onFinish={() => setSplashDone(true)}
+        />
       )}
       </SplashGateContext.Provider>
     </SafeAreaProvider>

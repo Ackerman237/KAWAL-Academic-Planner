@@ -65,18 +65,20 @@ test('dotTick dan ringPulse: nilai terbatas dan kembali netral', () => {
   assert.ok(end[0] < 0.05 && end[1] > 2.5);
 });
 
-test('garis waktu: total sesuai desain dan shutter terakhir menutup di total', () => {
+test('garis waktu: total sesuai desain dan balok terakhir terangkat di total', () => {
   for (const tl of [FIRST_TIMINGS, LAUNCH_TIMINGS]) {
-    const last = tl.shutters[tl.shutters.length - 1];
-    assert.ok(Math.abs(last[0] + last[1] - tl.total) < 0.05);
-    assert.ok(tl.settled < tl.shutters[0][0]);
+    const liftEnd = Math.max(...tl.bandLift.map(([start, dur]) => start + dur));
+    assert.ok(Math.abs(liftEnd - tl.total) < 0.05);
+    const coverEnd = Math.max(...tl.bandCover.map(([start, dur]) => start + dur));
+    assert.ok(coverEnd <= Math.min(...tl.bandLift.map(([start]) => start)) + 0.1);
+    assert.ok(tl.settled < tl.bandCover[0]![0]);
     assert.equal(tl.letters.length, 5);
-    assert.equal(tl.shutters.length, 3);
+    assert.equal(tl.bandCover.length, 2);
+    assert.equal(tl.bandLift.length, 2);
   }
-  assert.equal(FIRST_TIMINGS.total, 8.25);
-  assert.equal(LAUNCH_TIMINGS.total, 2.7);
+  assert.equal(FIRST_TIMINGS.total, 8.55);
+  assert.equal(LAUNCH_TIMINGS.total, 2.95);
 });
-
 test('varian: onboarding belum selesai memakai splash pertama kali', () => {
   assert.equal(splashVariantFor(true), 'first');
   assert.equal(splashVariantFor(false), 'launch');

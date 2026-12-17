@@ -30,6 +30,11 @@ export const styles = StyleSheet.create({
     backgroundColor: SPLASH_COLORS.paper,
     overflow: 'hidden',
   },
+  band: {
+    ...StyleSheet.absoluteFillObject,
+    borderTopWidth: 4,
+    borderColor: SPLASH_COLORS.ink,
+  },
   layer: {
     ...StyleSheet.absoluteFillObject,
   },

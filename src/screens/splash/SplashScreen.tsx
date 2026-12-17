@@ -5,6 +5,7 @@ import Animated, {
   cancelAnimation,
   runOnJS,
   useAnimatedProps,
+  useAnimatedReaction,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -58,10 +59,12 @@ const STATIC_HOLD_MS = { first: 1200, launch: 700 } as const;
 export interface SplashScreenProps {
   /** 'first' = pertama kali buka (8,25 dtk), 'launch' = pembukaan biasa (2,7 dtk). */
   variant: SplashTimings['variant'];
+  /** Dipanggil saat balok sudah menutup penuh, tepat sebelum terangkat: layar di bawah boleh mulai animasi masuk. */
+  onReveal?: () => void;
   onFinish: () => void;
 }
 
-export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onFinish }) => {
+export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onReveal, onFinish }) => {
   const { width, height } = useWindowDimensions();
   const { capabilities } = useDeviceTier();
   const reduceMotion = useReducedMotion();
@@ -82,8 +85,9 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onFinish })
   const finish = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
+    onReveal?.();
     onFinish();
-  }, [onFinish]);
+  }, [onFinish, onReveal]);
 
   useEffect(() => {
     if (!animate) {
@@ -184,18 +188,35 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onFinish })
   const pillBorder = Math.max(2, px(5));
   const letterSize = px(132);
 
-  // Penutup: seluruh splash disapu naik ke atas, langsung menyingkap layar aplikasi di bawahnya.
-  const swipeStart = tl.shutters[0]![0];
-  const swipeSeg: Seg = [swipeStart, tl.total - swipeStart];
-  const swipeEase = tl.shutterEase;
-  const swipeDistance = height;
-  const swipeStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -seg(time.value, swipeSeg, swipeEase) * swipeDistance }],
-  }));
-
+  // Penutup: dua balok warna merek (kuning, biru) naik dari bawah menutup splash, lalu
+  // terangkat keluar ke atas dan menyingkap layar aplikasi di bawahnya (tanpa latar krem).
+  const bandColors = [C.primary, C.periwinkle] as const;
+  const coverDone = Math.max(...tl.bandCover.map(([start, dur]) => start + dur));
+  const bandTravel = height * 1.25;
+  const bandStyles = [0, 1].map((i) =>
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useAnimatedStyle(() => {
+      const up = seg(time.value, tl.bandCover[i]!, tl.bandEase);
+      const out = seg(time.value, tl.bandLift[i]!, tl.bandEase);
+      // Jarak lebih besar dari tinggi layar supaya balok tidak mengintip di area bilah navigasi.
+      return {
+        opacity: up > 0 ? 1 : 0,
+        transform: [{ translateY: (1 - up) * bandTravel - out * bandTravel }],
+      };
+    })
+  );
+  // Setelah dua balok menutup penuh, isi splash disembunyikan agar tidak muncul lagi saat balok terangkat.
+  const revealOnce = useCallback(() => onReveal?.(), [onReveal]);
+  useAnimatedReaction(
+    () => time.value >= coverDone,
+    (now, prev) => {
+      if (now && !prev) runOnJS(revealOnce)();
+    }
+  );
+  const contentStyle = useAnimatedStyle(() => ({ opacity: time.value >= coverDone ? 0 : 1 }));
   return (
     <View style={styles.root} pointerEvents="auto">
-      <Animated.View style={[styles.swipe, swipeStyle]}>
+      <Animated.View style={[styles.swipe, contentStyle]}>
       {tl.showGuides && (
         <>
           <Svg style={styles.layer} width={width} height={height} viewBox={viewBox}>
@@ -439,6 +460,14 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onFinish })
 
       </Animated.View>
 
+      {animate &&
+        bandColors.map((color, i) => (
+          <Animated.View
+            key={i}
+            pointerEvents="none"
+            style={[styles.band, { backgroundColor: color }, bandStyles[i]]}
+          />
+        ))}
       {isFirst && (
         <Pressable
           style={styles.layer}

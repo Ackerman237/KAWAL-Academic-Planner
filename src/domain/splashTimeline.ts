@@ -161,15 +161,18 @@ export interface SplashTimings {
   pill: Seg;
   pillText: Seg;
   tag: Seg;
-  shutters: readonly Seg[];
-  shutterEase: Bezier;
+  /** Dua balok warna (kuning, biru) naik menutup layar. */
+  bandCover: readonly Seg[];
+  /** Lalu terangkat keluar ke atas, menyingkap layar aplikasi (biru lebih dulu). */
+  bandLift: readonly Seg[];
+  bandEase: Bezier;
 }
 
 const DONE: Seg = [-10, 0.001];
 
 export const FIRST_TIMINGS: SplashTimings = {
   variant: 'first',
-  total: 8.25,
+  total: 8.55,
   settled: 6.9,
   // Garis panduan blueprint disembunyikan dulu (permintaan pemilik); animasinya tetap ada di kode.
   showGuides: false,
@@ -207,17 +210,20 @@ export const FIRST_TIMINGS: SplashTimings = {
   pill: [5.58, 0.95],
   pillText: [5.88, 0.5],
   tag: [5.85, 0.9],
-  shutters: [
-    [6.95, 0.95],
-    [7.11, 0.95],
-    [7.27, 0.98],
+  bandCover: [
+    [6.95, 0.65],
+    [7.1, 0.65],
   ],
-  shutterEase: EASE_SHUTTER_FIRST,
+  bandLift: [
+    [7.95, 0.6],
+    [7.8, 0.6],
+  ],
+  bandEase: EASE_SHUTTER_FIRST,
 };
 
 export const LAUNCH_TIMINGS: SplashTimings = {
   variant: 'launch',
-  total: 2.7,
+  total: 2.95,
   settled: 1.9,
   showGuides: false,
   heroLiftFrom: 219.6,
@@ -246,12 +252,15 @@ export const LAUNCH_TIMINGS: SplashTimings = {
   pill: [0.88, 0.55],
   pillText: [1.05, 0.3],
   tag: [1.08, 0.55],
-  shutters: [
-    [1.95, 0.52],
-    [2.04, 0.52],
-    [2.13, 0.54],
+  bandCover: [
+    [1.95, 0.4],
+    [2.03, 0.4],
   ],
-  shutterEase: EASE_SHUTTER_LAUNCH,
+  bandLift: [
+    [2.55, 0.4],
+    [2.45, 0.4],
+  ],
+  bandEase: EASE_SHUTTER_LAUNCH,
 };
 
 export function splashVariantFor(onboardingPending: boolean): SplashTimings['variant'] {

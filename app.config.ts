@@ -12,7 +12,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: './assets/icon.png',
   newArchEnabled: true,
   splash: {
-    image: './assets/splash-icon.png',
+    // Gambar transparan: logo statis tidak ditampilkan, logo muncul lewat animasi splash di aplikasi.
+    image: './assets/splash-blank.png',
     resizeMode: 'contain',
     backgroundColor: '#F5F0E6',
   },
