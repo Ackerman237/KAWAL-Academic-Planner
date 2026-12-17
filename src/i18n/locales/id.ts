@@ -174,7 +174,6 @@ export const id = {
     step: 'Langkah {{current}} dari {{total}}',
     skip: 'Lewati',
     next: 'Lanjut',
-    done: 'Mulai',
     home: {
       title: 'Beranda',
       body: 'Kuliah hari ini dan tenggat terdekat, sekali lihat.',
@@ -185,19 +184,24 @@ export const id = {
     },
     agenda: {
       title: 'Agenda',
-      body: 'Semua jadwal dan ujian per tanggal, per minggu atau bulan.',
+      body: 'Jadwal dan ujian per tanggal. Tekan Agenda untuk mencoba.',
     },
     add: {
       title: 'Tambah Cepat',
-      body: 'Catat tugas, jadwal kuliah, ujian, atau kegiatan pribadi.',
+      body: 'Catat tugas, jadwal, ujian, atau kegiatan. Tekan tombol + sekarang.',
+    },
+    menu: {
+      title: 'Pilih Jenis',
+      body: 'Tugas, jadwal kuliah, ujian, atau kegiatan pribadi.',
+      bodyLocked: 'Tambah mata kuliah dulu agar tugas, jadwal, dan ujian terbuka.',
     },
     tasks: {
       title: 'Tugas',
-      body: 'Centang yang selesai. Pantau yang mendesak lewat filter.',
+      body: 'Centang yang selesai, pantau yang mendesak. Tekan Tugas.',
     },
     courses: {
       title: 'Mata Kuliah',
-      body: 'Mulai dari sini: tambah mata kuliah, lalu jadwal dan tugasnya.',
+      body: 'Mulai dari sini: tambah mata kuliah. Tekan Mata Kuliah.',
     },
   },
   tabs: {

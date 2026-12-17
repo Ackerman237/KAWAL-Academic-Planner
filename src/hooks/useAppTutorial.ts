@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'expo-router';
-import { TUTORIAL_STEPS, type TutorialStep } from '../domain/tutorial.ts';
+import { TUTORIAL_STEPS } from '../domain/tutorial.ts';
 import { tutorialRepo } from '../data/repositories/tutorialRepo.ts';
 import { onboardingRepo } from '../data/repositories/onboardingRepo.ts';
 
@@ -8,11 +7,12 @@ const START_DELAY_MS = 700;
 
 /**
  * Pengendali tutorial pertama kali. Mulai otomatis sekali, setelah onboarding selesai
- * dan layar utama tampil. Setiap langkah membuka tab yang dijelaskan.
+ * dan layar utama tampil. Langkah bertipe `route`/`menuOpen` maju sendiri begitu
+ * pengguna menekan elemen yang disorot.
  */
-export function useAppTutorial(pathname: string) {
-  const router = useRouter();
+export function useAppTutorial(pathname: string, menuOpen: boolean) {
   const [index, setIndex] = useState<number | null>(null);
+  const step = index === null ? null : TUTORIAL_STEPS[index];
 
   useEffect(() => {
     if (index !== null) return;
@@ -23,18 +23,10 @@ export function useAppTutorial(pathname: string) {
     return () => clearTimeout(timer);
   }, [pathname, index]);
 
-  const open = useCallback(
-    (step: TutorialStep | undefined) => {
-      if (step?.route) router.navigate(step.route as never);
-    },
-    [router]
-  );
-
   const finish = useCallback(() => {
     tutorialRepo.setTutorialSeen(true);
     setIndex(null);
-    router.navigate('/(tabs)' as never);
-  }, [router]);
+  }, []);
 
   const next = useCallback(() => {
     if (index === null) return;
@@ -42,13 +34,20 @@ export function useAppTutorial(pathname: string) {
       finish();
       return;
     }
-    open(TUTORIAL_STEPS[index + 1]);
     setIndex(index + 1);
-  }, [index, open, finish]);
+  }, [index, finish]);
+
+  // Maju otomatis saat pengguna melakukan aksi yang diminta.
+  useEffect(() => {
+    if (!step) return;
+    const a = step.advance;
+    if (a.type === 'route' && pathname.endsWith(a.match)) next();
+    else if (a.type === 'menuOpen' && menuOpen) next();
+  }, [step, pathname, menuOpen, next]);
 
   return {
     index,
-    step: index === null ? null : TUTORIAL_STEPS[index],
+    step,
     total: TUTORIAL_STEPS.length,
     next,
     skip: finish,

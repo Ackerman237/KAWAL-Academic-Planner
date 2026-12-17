@@ -1,10 +1,17 @@
 import React, { useEffect } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowRight, Check } from 'lucide-react-native';
+import { ArrowRight } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { Badge } from './Badge.tsx';
 import { Button } from './Button.tsx';
+
+export interface CoachmarkHole {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 export interface KawalCoachmarkProps {
   stepLabel: string;
@@ -13,25 +20,32 @@ export interface KawalCoachmarkProps {
   title: string;
   body: string;
   skipLabel: string;
-  nextLabel: string;
-  isLast: boolean;
+  /** Kosong = langkah "tekan elemen": tombol Lanjut disembunyikan. */
+  nextLabel?: string;
   placement: 'top' | 'bottom';
-  /** Posisi panah terhadap lebar layar, 0..1. */
-  arrowX: number;
-  /** Tombol + tetap terang di atas latar gelap. */
-  highlightFab?: boolean;
-  onNext: () => void;
+  /** Posisi panah terhadap lebar layar (0..1); kosong = ikut lubang, atau tanpa panah. */
+  arrowX: number | null;
+  /** Area yang dibiarkan terang dan bisa ditekan (koordinat layar). */
+  hole?: CoachmarkHole;
+  /** false = tanpa latar gelap, hanya penahan sentuhan (saat menu sudah punya latar sendiri). */
+  dimmed?: boolean;
+  /** Tinggi area overlay (induk). */
+  containerHeight: number;
+  onNext?: () => void;
   onSkip: () => void;
 }
 
 const ARROW = 16;
 const CARD_MAX_WIDTH = 420;
 const CARD_MARGIN = 16;
-const FAB_RING = THEME.fab.buttonSize + 16;
+const CARD_GAP = 14;
+const DEFAULT_BOTTOM = THEME.spacing.bottomNavHeight + 16;
 
 /**
  * Kartu tutorial (coachmark) Neo-Brutalist: latar redup, kartu putih berbingkai,
  * penanda langkah, titik progres, tombol Lewati/Lanjut, dan panah ke elemen yang dijelaskan.
+ * Bila ada `hole`, latar gelap dibuat dari empat bidang di sekeliling lubang sehingga
+ * elemen asli di lubang itu bisa ditekan langsung oleh pengguna.
  * Mengacu Stitch "Beranda (Mode Tutorial)".
  */
 export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
@@ -42,10 +56,11 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   body,
   skipLabel,
   nextLabel,
-  isLast,
   placement,
   arrowX,
-  highlightFab = false,
+  hole,
+  dimmed = true,
+  containerHeight,
   onNext,
   onSkip,
 }) => {
@@ -63,30 +78,60 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
 
   const cardWidth = Math.min(CARD_MAX_WIDTH, width - CARD_MARGIN * 2);
   const cardLeft = (width - cardWidth) / 2;
-  const arrowLeft = Math.min(
-    Math.max(arrowX * width - cardLeft - ARROW / 2, 16),
-    cardWidth - 16 - ARROW
-  );
+  const pointerX = hole ? (hole.x + hole.width / 2) / width : arrowX;
+  const arrowLeft =
+    pointerX === null
+      ? 0
+      : Math.min(Math.max(pointerX * width - cardLeft - ARROW / 2, 16), cardWidth - 16 - ARROW);
   const isTop = placement === 'top';
+
+  const dim = dimmed ? styles.dim : null;
+  const blockers = hole
+    ? [
+        { top: 0, left: 0, right: 0, height: hole.y },
+        { top: hole.y + hole.height, left: 0, right: 0, bottom: 0 },
+        { top: hole.y, left: 0, width: hole.x, height: hole.height },
+        { top: hole.y, left: hole.x + hole.width, right: 0, height: hole.height },
+      ]
+    : [StyleSheet.absoluteFillObject];
+
+  // Kartu bertengger tepat di atas lubang (bila ada) agar tidak menutupinya.
+  const bottomOffset = hole ? Math.max(containerHeight - hole.y + CARD_GAP, DEFAULT_BOTTOM) : DEFAULT_BOTTOM;
 
   return (
     <>
-      {/* Latar redup: menelan sentuhan agar layar di bawah tidak ikut bergerak */}
-      <Pressable
-        style={[styles.scrim, { zIndex: highlightFab ? 51 : 53 }]}
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-      />
+      {/* Penahan sentuhan: menelan tekanan di luar lubang agar layar di bawah tidak ikut bergerak */}
+      {blockers.map((pos, i) => (
+        <Pressable
+          key={i}
+          style={[styles.blocker, dim, pos, { zIndex: dimmed ? 53 : 54 }]}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
+      ))}
 
-      {highlightFab && <View pointerEvents="none" style={styles.fabRing} />}
+      {hole && (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.ring,
+            {
+              left: hole.x + 2,
+              top: hole.y + 2,
+              width: hole.width - 4,
+              height: hole.height - 4,
+              borderRadius:
+                hole.width === hole.height ? THEME.shapes.radius.pill : THEME.shapes.radius.card,
+            },
+          ]}
+        />
+      )}
 
       <View
         pointerEvents="box-none"
         style={[
           styles.holder,
-          isTop
-            ? { top: insets.top + 72 }
-            : { bottom: THEME.spacing.bottomNavHeight + insets.bottom + 16 },
+          isTop ? { top: insets.top + 72 } : { bottom: bottomOffset },
         ]}
       >
         <View style={[styles.card, { width: cardWidth }]}>
@@ -106,28 +151,22 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
 
           <View style={styles.actions}>
             <Button title={skipLabel} variant="secondary" size="sm" onPress={onSkip} />
-            <Button
-              title={nextLabel}
-              variant="primary"
-              size="sm"
-              onPress={onNext}
-              rightIcon={
-                isLast ? (
-                  <Check size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                ) : (
-                  <ArrowRight size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                )
-              }
-            />
+            {nextLabel && onNext && (
+              <Button
+                title={nextLabel}
+                variant="primary"
+                size="sm"
+                onPress={onNext}
+                rightIcon={<ArrowRight size={16} color={THEME.colors.ink} strokeWidth={2.5} />}
+              />
+            )}
           </View>
 
-          <View
-            style={[
-              styles.arrow,
-              isTop ? styles.arrowTop : styles.arrowBottom,
-              { left: arrowLeft },
-            ]}
-          />
+          {pointerX !== null && (
+            <View
+              style={[styles.arrow, isTop ? styles.arrowTop : styles.arrowBottom, { left: arrowLeft }]}
+            />
+          )}
         </View>
       </View>
     </>
@@ -135,21 +174,18 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
 };
 
 const styles = StyleSheet.create({
-  scrim: {
-    ...StyleSheet.absoluteFillObject,
+  blocker: {
+    position: 'absolute',
+  },
+  dim: {
     backgroundColor: THEME.overlay.ink(0.6),
   },
-  fabRing: {
+  ring: {
     position: 'absolute',
-    bottom: THEME.spacing.bottomNavHeight / 2 - THEME.fab.offsetY - FAB_RING / 2,
-    alignSelf: 'center',
-    width: FAB_RING,
-    height: FAB_RING,
-    borderRadius: THEME.shapes.radius.pill,
     borderWidth: THEME.shapes.border.width,
     borderStyle: 'dashed',
     borderColor: THEME.colors.primary,
-    zIndex: 52,
+    zIndex: 54,
   },
   holder: {
     position: 'absolute',

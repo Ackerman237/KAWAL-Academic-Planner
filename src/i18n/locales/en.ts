@@ -181,7 +181,6 @@ export const en: Widen<typeof id> = {
     step: 'Step {{current}} of {{total}}',
     skip: 'Skip',
     next: 'Next',
-    done: 'Start',
     home: {
       title: 'Home',
       body: "Today's classes and nearest deadlines at a glance.",
@@ -192,19 +191,24 @@ export const en: Widen<typeof id> = {
     },
     agenda: {
       title: 'Agenda',
-      body: 'Every class and exam by date, by week or month.',
+      body: 'Classes and exams by date. Tap Agenda to try it.',
     },
     add: {
       title: 'Quick Add',
-      body: 'Log a task, class schedule, exam, or personal activity.',
+      body: 'Log a task, class, exam, or activity. Tap the + button now.',
+    },
+    menu: {
+      title: 'Pick a Type',
+      body: 'Task, class schedule, exam, or personal activity.',
+      bodyLocked: 'Add a course first to unlock tasks, schedules, and exams.',
     },
     tasks: {
       title: 'Tasks',
-      body: 'Tick off what is done. Track urgent ones with filters.',
+      body: 'Tick off what is done, track urgent ones. Tap Tasks.',
     },
     courses: {
       title: 'Courses',
-      body: 'Start here: add courses, then their schedules and tasks.',
+      body: 'Start here: add your courses. Tap Courses.',
     },
   },
   tabs: {

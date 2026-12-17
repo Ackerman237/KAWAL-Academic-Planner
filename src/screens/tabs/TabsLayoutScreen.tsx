@@ -10,6 +10,7 @@ import {
   Easing,
   StyleSheet,
   DeviceEventEmitter,
+  useWindowDimensions,
 } from 'react-native';
 import {
   Home,
@@ -28,6 +29,7 @@ import { THEME } from '../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
 import { useAppTutorial } from '../../hooks/useAppTutorial.ts';
+import { getTutorialHole } from '../../domain/tutorial.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { styles } from './tabs.styles.ts';
@@ -98,7 +100,9 @@ export default function TabsLayoutScreen() {
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
   const [noCourseKind, setNoCourseKind] = useState<'task' | 'exam' | 'schedule'>('schedule');
   const isMenuOpenRef = useRef<boolean>(false);
-  const tutorial = useAppTutorial(pathname);
+  const tutorial = useAppTutorial(pathname, isMenuOpen);
+  const [rootHeight, setRootHeight] = useState<number>(0);
+  const { width: screenWidth } = useWindowDimensions();
 
   // Periksa apakah semester aktif memiliki mata kuliah terdaftar
   const hasCourses = useMemo(() => {
@@ -183,7 +187,7 @@ export default function TabsLayoutScreen() {
   });
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 }} onLayout={(e) => setRootHeight(e.nativeEvent.layout.height)}>
       <Tabs
         backBehavior="firstRoute"
         screenOptions={{
@@ -526,7 +530,7 @@ export default function TabsLayoutScreen() {
       {!isAddScreen && (
         <View
           style={styles.fabCenterFloating}
-          pointerEvents={tutorial.step ? 'none' : 'box-none'}
+          pointerEvents={tutorial.step && tutorial.step.hole !== 'fab' ? 'none' : 'box-none'}
         >
           <FabCenterButton
             menuAnim={menuAnim}
@@ -536,21 +540,44 @@ export default function TabsLayoutScreen() {
       )}
 
       {/* Tutorial penggunaan pertama kali (sekali saja, setelah onboarding) */}
-      {tutorial.step && tutorial.index !== null && (
+      {tutorial.step && tutorial.index !== null && rootHeight > 0 && (
         <KawalCoachmark
           stepLabel={t('tutorial.step', { current: tutorial.index + 1, total: tutorial.total })}
           index={tutorial.index}
           total={tutorial.total}
           title={t(`tutorial.${tutorial.step.id}.title`)}
-          body={t(`tutorial.${tutorial.step.id}.body`)}
+          body={t(
+            tutorial.step.id === 'menu' && !hasCourses
+              ? 'tutorial.menu.bodyLocked'
+              : `tutorial.${tutorial.step.id}.body`
+          )}
           skipLabel={t('tutorial.skip')}
-          nextLabel={tutorial.index === tutorial.total - 1 ? t('tutorial.done') : t('tutorial.next')}
-          isLast={tutorial.index === tutorial.total - 1}
+          nextLabel={tutorial.step.advance.type === 'button' ? t('tutorial.next') : undefined}
           placement={tutorial.step.placement}
           arrowX={tutorial.step.arrowX}
-          highlightFab={tutorial.step.highlightFab}
-          onNext={tutorial.next}
-          onSkip={tutorial.skip}
+          hole={
+            tutorial.step.hole
+              ? getTutorialHole(
+                  tutorial.step.hole,
+                  screenWidth,
+                  rootHeight,
+                  THEME.spacing.bottomNavHeight,
+                  THEME.spacing.bottomNavHeight / 2 - THEME.fab.offsetY,
+                  THEME.fab.buttonSize + 16
+                )
+              : undefined
+          }
+          dimmed={tutorial.step.id !== 'menu'}
+          containerHeight={rootHeight}
+          onNext={() => {
+            // Langkah menu: tutup menu tambah sebelum lanjut ke tab berikutnya.
+            if (tutorial.step?.id === 'menu') closeMenu();
+            tutorial.next();
+          }}
+          onSkip={() => {
+            if (isMenuOpenRef.current) closeMenu();
+            tutorial.skip();
+          }}
         />
       )}
 
