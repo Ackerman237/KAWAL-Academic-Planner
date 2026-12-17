@@ -22,6 +22,8 @@ export const id = {
     back: 'Kembali',
     version: 'Versi {{version}}',
     notificationsSub: 'Pengingat kuliah, tugas, ujian',
+    tutorial: 'Ulangi tutorial',
+    tutorialSub: 'Lihat lagi cara memakai aplikasi',
     noSemester: 'Belum ada semester',
     noBackup: 'Belum ada cadangan',
     lastBackup: 'Terakhir: {{date}}',

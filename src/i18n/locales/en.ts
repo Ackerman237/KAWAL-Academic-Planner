@@ -29,6 +29,8 @@ export const en: Widen<typeof id> = {
     back: 'Back',
     version: 'Version {{version}}',
     notificationsSub: 'Class, task and exam reminders',
+    tutorial: 'Replay tutorial',
+    tutorialSub: 'See how to use the app again',
     noSemester: 'No semester yet',
     noBackup: 'No backup yet',
     lastBackup: 'Last: {{date}}',

@@ -13,7 +13,9 @@ import {
   Info,
   ChevronRight,
   Cpu,
+  Play,
 } from 'lucide-react-native';
+import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
 import { THEME } from '../../theme/tokens.ts';
 import { PressableCard } from '../../components/ui/Card.tsx';
 import { BRAND } from '../../config/brand.ts';
@@ -33,6 +35,8 @@ interface SettingsMenuItem {
   subtitle: string;
   icon: React.ReactNode;
   route: string;
+  /** Aksi khusus; bila ada dipakai menggantikan perpindahan ke `route`. */
+  onPress?: () => void;
 }
 
 const ICON_PROPS = { size: 20, color: THEME.colors.ink, strokeWidth: 2.5 } as const;
@@ -105,6 +109,18 @@ export default function SettingsScreen() {
       route: '/settings/backup',
     },
     {
+      id: 'tutorial',
+      title: t('settings.tutorial'),
+      subtitle: t('settings.tutorialSub'),
+      icon: <Play {...ICON_PROPS} />,
+      route: '/(tabs)',
+      onPress: () => {
+        // Reset status; layout tab memulai tutorial saat Beranda tampil.
+        tutorialRepo.resetTutorial();
+        router.navigate('/(tabs)' as never);
+      },
+    },
+    {
       id: 'about',
       title: t('settings.about'),
       subtitle: BRAND.appName,
@@ -138,7 +154,7 @@ export default function SettingsScreen() {
               key={item.id}
               backgroundColor={THEME.colors.surfacePure}
               style={styles.menuItemCard}
-              onPress={() => router.push(item.route as never)}
+              onPress={item.onPress ?? (() => router.push(item.route as never))}
             >
               <View style={styles.menuItemInner}>
                 <View style={styles.menuItemLeft}>
