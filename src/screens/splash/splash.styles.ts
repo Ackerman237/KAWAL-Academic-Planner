@@ -44,13 +44,6 @@ export const styles = StyleSheet.create({
     right: 0,
     overflow: 'hidden',
   },
-  letter: {
-    position: 'absolute',
-    textAlign: 'center',
-    color: SPLASH_COLORS.ink,
-    fontFamily: SPLASH_FONTS.headline,
-    fontWeight: '800',
-  },
   pillShadow: {
     position: 'absolute',
     backgroundColor: SPLASH_COLORS.ink,

@@ -26,6 +26,7 @@ import {
   type Seg,
   type SplashTimings,
 } from '../../domain/splashTimeline.ts';
+import { SplashLetter } from './components/SplashLetter.tsx';
 import { SplashRise } from './components/SplashRise.tsx';
 import { SPLASH_COLORS as C, styles } from './splash.styles.ts';
 
@@ -403,17 +404,15 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onReveal, o
             timing={tl.letters[i]!}
             ease={tl.letterEase}
             distance={px(150)}
-            style={{ position: 'absolute', left: px(LETTER_X[i]! - 65), width: px(130), top: px(-14) }}
+            style={{ position: 'absolute', left: px(LETTER_X[i]! - 65), width: px(130), top: 0 }}
           >
-            <Text
-              style={[
-                styles.letter,
-                { fontSize: letterSize, lineHeight: letterSize * 1.2, position: 'relative' },
-              ]}
-              allowFontScaling={false}
-            >
-              {ch}
-            </Text>
+            <SplashLetter
+              char={ch}
+              size={letterSize}
+              width={px(130)}
+              height={px(170)}
+              baseline={px(130)}
+            />
           </SplashRise>
         ))}
       </View>
