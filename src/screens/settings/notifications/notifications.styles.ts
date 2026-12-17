@@ -50,6 +50,10 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     color: THEME.colors.ink,
   },
+  actionRow: {
+    gap: 8,
+    marginBottom: THEME.spacing.md,
+  },
   brandList: {
     gap: 8,
   },

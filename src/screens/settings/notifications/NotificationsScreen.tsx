@@ -8,6 +8,7 @@ import { Card } from '../../../components/ui/Card.tsx';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { createAndRegisterTestAlarm, getActiveAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
+import { openAppSettings, openBatterySettings } from '../../../services/phoneSettings.ts';
 import { getLocaleTag } from '../../../i18n/index.ts';
 import { styles } from './notifications.styles.ts';
 
@@ -89,6 +90,10 @@ export default function NotificationsScreen() {
         <Text style={styles.sectionDesc}>
           {t('notif.batteryDesc')}
         </Text>
+        <View style={styles.actionRow}>
+          <Button title={t('notif.openBattery')} variant="secondary" onPress={openBatterySettings} />
+          <Button title={t('notif.openAppSettings')} variant="secondary" onPress={openAppSettings} />
+        </View>
         <View style={styles.brandList}>
           {BRAND_TIPS.map((item) => (
             <View key={item.brand} style={styles.brandItem}>
