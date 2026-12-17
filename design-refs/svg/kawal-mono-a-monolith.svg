@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t-a d-a">
+  <title id="t-a">KAWAL Minimalist Monochrome A - Monolith K</title>
+  <desc id="d-a">Logo minimalis hitam-putih KAWAL konsep Monolith K dengan animasi pilar tumbuh, sayap chevron K terbuka, dan titik fokus mendarat.</desc>
+  <style>
+    /* Konsep A: Monolith K (~2.0s) - Hitam #171717 di atas Putih #FFFFFF */
+    .a-pillar {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: aGrowY 0.68s cubic-bezier(0.19, 1, 0.22, 1) 0.10s both;
+    }
+    .a-chev-clip {
+      animation: aWipeX 0.72s cubic-bezier(0.19, 1, 0.22, 1) 0.34s both;
+    }
+    .a-dot {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: aDotBounce 0.85s linear 0.72s both;
+    }
+    .a-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: aRingOut 0.85s cubic-bezier(0.16, 1, 0.3, 1) 1.12s both;
+    }
+
+    @keyframes aGrowY {
+      0%   { opacity: 0; transform: scaleY(0.05); }
+      18%  { opacity: 1; }
+      100% { opacity: 1; transform: scaleY(1); }
+    }
+    @keyframes aWipeX {
+      0%   { transform: translateX(-115px); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes aDotBounce {
+      0%   { opacity: 0; transform: translateY(-76px) scale(0.92, 1.08); animation-timing-function: cubic-bezier(0.42, 0, 0.85, 0.52); }
+      15%  { opacity: 1; }
+      48%  { opacity: 1; transform: translateY(0) scale(1.16, 0.84); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      72%  { opacity: 1; transform: translateY(-10px) scale(0.96, 1.04); animation-timing-function: cubic-bezier(0.42, 0, 0.8, 0.45); }
+      88%  { opacity: 1; transform: translateY(0) scale(1.04, 0.96); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+    }
+    @keyframes aRingOut {
+      0%   { opacity: 0; transform: scale(1); }
+      20%  { opacity: 0.45; transform: scale(1.15); }
+      100% { opacity: 0; transform: scale(2.4); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .a-pillar, .a-dot {
+        animation: aFade 0.25s ease-out both !important;
+        animation-delay: 0s !important;
+        transform: none !important;
+      }
+      .a-chev-clip { animation: none !important; transform: none !important; }
+      .a-ring { display: none !important; }
+      @keyframes aFade { from { opacity: 0; } to { opacity: 1; } }
+    }
+  </style>
+  <defs>
+    <clipPath id="aChevReveal">
+      <rect class="a-chev-clip" x="104" y="68" width="114" height="154"/>
+    </clipPath>
+  </defs>
+
+  <rect width="256" height="256" fill="#FFFFFF"/>
+  <rect class="a-pillar" x="43" y="38" width="42" height="180" rx="8" fill="#171717"/>
+  <g clip-path="url(#aChevReveal)">
+    <path d="M107,134 L152,71 L198,71 L153,134 L213,218 L167,218 Z" fill="#171717"/>
+  </g>
+  <circle class="a-ring" cx="183" cy="43" r="15" fill="none" stroke="#171717" stroke-width="3" opacity="0"/>
+  <circle class="a-dot" cx="183" cy="43" r="15" fill="#171717"/>
+</svg>
