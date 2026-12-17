@@ -64,7 +64,7 @@ export function PersonalActivityFormView({
   const [endMin, setEndMin] = useState<number>(18 * 60);     // 18:00
   const [room, setRoom] = useState('');
   const [notes, setNotes] = useState('');
-  const [reminderTiming, setReminderTiming] = useState<'none' | '30menit' | '1jam'>('none');
+  const [reminderTiming, setReminderTiming] = useState<'none' | '30menit' | '1jam'>('30menit');
   const [isSaved, setIsSaved] = useState(false);
   const [titleEmptyAlertVisible, setTitleEmptyAlertVisible] = useState(false);
   const [timeInvalidAlertVisible, setTimeInvalidAlertVisible] = useState(false);
@@ -95,7 +95,7 @@ export function PersonalActivityFormView({
     setEndMin(18 * 60);
     setRoom('');
     setNotes('');
-    setReminderTiming('none');
+    setReminderTiming('30menit');
     setIsSaved(false);
   };
 

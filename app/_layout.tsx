@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Stack, Redirect, SplashScreen, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -14,6 +14,11 @@ import {
 import { reconcileAlarmQueue } from '../src/data/repositories/alarmQueueRepo.ts';
 import { appStorage } from '../src/data/storage/appStorage.ts';
 import { warmUpSounds } from '../src/features/sound/soundEngine.ts';
+import { SplashGateContext } from '../src/features/splash/SplashGate.tsx';
+import { SplashScreen as AnimatedSplash } from '../src/screens/splash/index.ts';
+import { splashVariantFor, type SplashTimings } from '../src/domain/splashTimeline.ts';
+
+type SplashVariant = SplashTimings['variant'];
 
 const PERMISSION_ASKED_KEY = 'permissions.notificationAsked';
 
@@ -24,6 +29,8 @@ export default function RootLayout() {
   const router = useRouter();
   const { status } = useOnboardingStatus();
   const fontsReady = useAppFonts();
+  const splashVariant = useRef<SplashVariant | null>(null);
+  const [splashDone, setSplashDone] = useState(false);
 
   // Saat aplikasi dibuka: pasang handler notifikasi foreground dan sinkronkan ulang
   // alarm ke OS (jadwal bisa hilang setelah reboot atau data berubah).
@@ -45,12 +52,19 @@ export default function RootLayout() {
     }
   }, [status, fontsReady]);
 
-  if (status === 'loading' || !fontsReady) {
+  // Varian splash ditentukan sekali saat status pertama terbaca (onboarding yang selesai
+  // di tengah sesi tidak boleh mengganti splash yang sedang tayang).
+  if (splashVariant.current === null && status !== 'loading') {
+    splashVariant.current = splashVariantFor(status === 'pending');
+  }
+
+  if (status === 'loading' || !fontsReady || splashVariant.current === null) {
     return null;
   }
 
   return (
     <SafeAreaProvider style={{ backgroundColor: THEME.colors.paper }}>
+      <SplashGateContext.Provider value={splashDone}>
       <StatusBar style={THEME.isDark ? 'light' : 'dark'} backgroundColor={THEME.colors.paper} />
       {status === 'pending' && <Redirect href="/onboarding" />}
       <Stack
@@ -80,6 +94,10 @@ export default function RootLayout() {
           }}
         />
       </Stack>
+      {!splashDone && (
+        <AnimatedSplash variant={splashVariant.current} onFinish={() => setSplashDone(true)} />
+      )}
+      </SplashGateContext.Provider>
     </SafeAreaProvider>
   );
 }
