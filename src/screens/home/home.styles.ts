@@ -597,40 +597,14 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
     color: THEME.colors.ink,
   },
-  // Minggu: kartu coral penuh bertulisan putih; Minggu hari ini: latar putih, tulisan merah tua.
-  dayColSunday: {
-    backgroundColor: THEME.colors.coral,
-    borderColor: THEME.colors.line,
-  },
-  dayColSundayToday: {
-    backgroundColor: THEME.colors.surfacePure,
-    borderColor: THEME.colors.line,
-  },
   dayLabelSunday: {
-    color: THEME.colors.onCoral,
-  },
-  dayLabelSundayToday: {
-    color: THEME.colors.coralInk,
+    color: THEME.colors.coral,
   },
   dayNumSunday: {
-    color: THEME.colors.onCoral,
-  },
-  dayNumSundayToday: {
-    color: THEME.colors.coralInk,
-  },
-  monthCellSunday: {
-    backgroundColor: THEME.colors.coral,
-    borderColor: THEME.colors.line,
-  },
-  monthCellSundayToday: {
-    backgroundColor: THEME.colors.surfacePure,
-    borderColor: THEME.colors.line,
+    color: THEME.colors.coral,
   },
   monthCellTextSunday: {
-    color: THEME.colors.onCoral,
-  },
-  monthCellTextSundayToday: {
-    color: THEME.colors.coralInk,
+    color: THEME.colors.coral,
   },
 
   // Countdown Timer & Badges
