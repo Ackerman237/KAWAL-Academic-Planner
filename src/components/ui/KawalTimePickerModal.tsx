@@ -1,12 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  View,
-  Text,
-  Pressable,
-  TextInput,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { Minus, Plus } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { isTactileEnabled } from '../../features/device/motion.ts';

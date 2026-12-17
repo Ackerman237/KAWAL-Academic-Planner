@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text } from 'react-native';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { useTranslation } from 'react-i18next';
 import { Check, Plus, Trash2 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';

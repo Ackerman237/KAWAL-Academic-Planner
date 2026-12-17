@@ -1,14 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { daysShort } from '../../../i18n/dateNames.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  BackHandler,
-  Platform,
-} from 'react-native';
+import { View, Text, ScrollView, BackHandler, Platform } from 'react-native';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {

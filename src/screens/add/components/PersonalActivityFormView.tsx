@@ -1,13 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState, useCallback, useRef } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  BackHandler,
-  Platform,
-} from 'react-native';
+import { View, Text, ScrollView, BackHandler, Platform } from 'react-native';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';

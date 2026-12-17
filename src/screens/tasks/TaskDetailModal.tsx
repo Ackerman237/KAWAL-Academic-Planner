@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  TextInput,
-} from 'react-native';
+import { View, Text, TextInput } from 'react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Check, Timer, Clock, Minus, Plus } from 'lucide-react-native';

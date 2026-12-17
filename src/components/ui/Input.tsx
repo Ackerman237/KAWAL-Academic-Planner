@@ -1,14 +1,6 @@
 import React from 'react';
-import {
-  View,
-  TextInput,
-  Pressable,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-  StyleProp,
-  TextInputProps,
-} from 'react-native';
+import { View, TextInput, StyleSheet, ViewStyle, TextStyle, StyleProp, TextInputProps } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { X } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, View, Pressable, StyleSheet } from 'react-native';
+import { Modal, View, StyleSheet } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { THEME } from '../../theme/tokens.ts';
 import { modalAnimation } from '../../features/device/motion.ts';
 import { ModalHeader } from './ModalHeader.tsx';
@@ -36,6 +37,7 @@ export const KawalDialog: React.FC<KawalDialogProps> = ({
   >
     <View style={styles.overlay}>
       <Pressable
+        silent
         style={StyleSheet.absoluteFill}
         onPress={dismissOnScrim ? onClose : undefined}
         accessibilityLabel={closeLabel}

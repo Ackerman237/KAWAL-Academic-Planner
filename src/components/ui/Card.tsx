@@ -1,7 +1,7 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
-import { playSound } from '../../features/sound/soundEngine.ts';
 import React, { useState } from 'react';
-import { View, Pressable, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { THEME } from '../../theme/tokens.ts';
 
 export interface CardProps {
@@ -96,10 +96,7 @@ export const PressableCard: React.FC<PressableCardProps> = ({
       />
       {/* Tombol Kartu dengan Offset Dinamis saat Ditekan */}
       <Pressable
-        onPress={() => {
-          playSound('tap');
-          onPress?.();
-        }}
+        onPress={onPress}
         disabled={disabled}
         accessibilityRole={accessibilityRole}
         accessibilityLabel={accessibilityLabel}

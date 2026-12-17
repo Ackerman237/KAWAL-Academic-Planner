@@ -1,14 +1,7 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  Animated,
-  AppState,
-  DeviceEventEmitter,
-} from 'react-native';
+import { View, Text, ScrollView, Animated, AppState, DeviceEventEmitter } from 'react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useRouter, useFocusEffect } from 'expo-router';

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { BackHandler, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';

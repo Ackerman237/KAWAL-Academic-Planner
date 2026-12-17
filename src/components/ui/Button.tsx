@@ -1,7 +1,7 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
-import { playSound } from '../../features/sound/soundEngine.ts';
 import React, { useState } from 'react';
-import { View, Pressable, Text, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
+import { View, Text, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { THEME } from '../../theme/tokens.ts';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger';
@@ -68,10 +68,7 @@ export const Button: React.FC<ButtonProps> = ({
       />
       {/* Interactive Surface */}
       <Pressable
-        onPress={() => {
-          playSound('tap');
-          onPress();
-        }}
+        onPress={onPress}
         disabled={disabled}
         onPressIn={() => setIsPressed(isTactileEnabled())}
         onPressOut={() => setIsPressed(false)}
