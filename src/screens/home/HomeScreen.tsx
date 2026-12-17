@@ -1,4 +1,5 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
+import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import {
   View,
@@ -81,6 +82,8 @@ export default function HomeScreen() {
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const lastBackPressRef = useRef<number>(0);
+  // Tombol cari/lonceng/pengaturan: disorot oleh tutorial pertama kali.
+  const headerActionsRef = useTutorialTarget<View>('home-actions');
 
   // State Timer Hitungan Mundur Real-time (di-tick adaptif; jeda saat background)
   const [nowTime, setNowTime] = useState<number>(Date.now());
@@ -506,7 +509,7 @@ export default function HomeScreen() {
           </Animated.Text>
         </View>
 
-        <View style={styles.headerActionButtons}>
+        <View ref={headerActionsRef} collapsable={false} style={styles.headerActionButtons}>
           <Pressable
             style={[
               styles.compactIconButton,

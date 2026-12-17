@@ -6,8 +6,17 @@
  * - `button`: pengguna menekan "Lanjut" di kartu.
  * - `route` / `menuOpen`: pengguna harus menekan elemen aslinya (tab atau tombol +),
  *   lalu tutorial maju otomatis.
+ *
+ * Posisi sorotan/panah TIDAK dihitung dari perkiraan: diukur dari elemen aslinya
+ * (lihat features/tutorial/tutorialTargets.ts).
  */
-export type TutorialHole = 'tab-agenda' | 'tab-tasks' | 'tab-courses' | 'fab';
+export type TutorialTargetId =
+  | 'home-actions'
+  | 'tab-home'
+  | 'tab-agenda'
+  | 'tab-tasks'
+  | 'tab-courses'
+  | 'fab';
 
 export type TutorialAdvance =
   | { type: 'button' }
@@ -16,82 +25,44 @@ export type TutorialAdvance =
 
 export interface TutorialStep {
   id: 'home' | 'header' | 'agenda' | 'add' | 'menu' | 'tasks' | 'courses';
-  /** Posisi kartu: bawah (menunjuk tab bar) atau atas. */
+  /** Posisi kartu terhadap elemen sasaran (atau terhadap layar bila tanpa sasaran). */
   placement: 'top' | 'bottom';
-  /** Posisi panah terhadap lebar layar (0..1); kosong = ikut posisi lubang, atau tanpa panah. */
+  /** Elemen asli yang disorot dan ditunjuk panah. */
+  target?: TutorialTargetId;
+  /** Posisi panah (0..1 lebar layar) bila tanpa sasaran; kosong = tanpa panah. */
   arrowX: number | null;
-  /** Elemen yang dibiarkan terang dan bisa ditekan. */
-  hole?: TutorialHole;
   advance: TutorialAdvance;
 }
 
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
-  { id: 'home', placement: 'bottom', arrowX: 0.1, advance: { type: 'button' } },
-  { id: 'header', placement: 'top', arrowX: 0.85, advance: { type: 'button' } },
+  { id: 'home', placement: 'bottom', target: 'tab-home', arrowX: null, advance: { type: 'button' } },
+  { id: 'header', placement: 'top', target: 'home-actions', arrowX: null, advance: { type: 'button' } },
   {
     id: 'agenda',
     placement: 'bottom',
+    target: 'tab-agenda',
     arrowX: null,
-    hole: 'tab-agenda',
     advance: { type: 'route', match: '/calendar' },
   },
-  { id: 'add', placement: 'bottom', arrowX: null, hole: 'fab', advance: { type: 'menuOpen' } },
+  { id: 'add', placement: 'bottom', target: 'fab', arrowX: null, advance: { type: 'menuOpen' } },
   { id: 'menu', placement: 'top', arrowX: null, advance: { type: 'button' } },
   {
     id: 'tasks',
     placement: 'bottom',
+    target: 'tab-tasks',
     arrowX: null,
-    hole: 'tab-tasks',
     advance: { type: 'route', match: '/tasks' },
   },
   {
     id: 'courses',
     placement: 'bottom',
+    target: 'tab-courses',
     arrowX: null,
-    hole: 'tab-courses',
     advance: { type: 'route', match: '/courses' },
   },
 ];
 
-export interface TutorialRect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-const TAB_SLOT: Record<Exclude<TutorialHole, 'fab'>, number> = {
-  'tab-agenda': 1,
-  'tab-tasks': 3,
-  'tab-courses': 4,
-};
-const TAB_SLOT_COUNT = 5;
-
-/**
- * Persegi lubang (koordinat layar) untuk elemen yang harus ditekan.
- * Tab bar dibagi 5 kolom sama lebar (Beranda, Agenda, tombol +, Tugas, Mata Kuliah).
- */
-export function getTutorialHole(
-  hole: TutorialHole,
-  screenWidth: number,
-  screenHeight: number,
-  navHeight: number,
-  fabCenterFromBottom: number,
-  fabSize: number
-): TutorialRect {
-  if (hole === 'fab') {
-    return {
-      x: (screenWidth - fabSize) / 2,
-      y: screenHeight - fabCenterFromBottom - fabSize / 2,
-      width: fabSize,
-      height: fabSize,
-    };
-  }
-  const slot = screenWidth / TAB_SLOT_COUNT;
-  return {
-    x: TAB_SLOT[hole] * slot,
-    y: screenHeight - navHeight,
-    width: slot,
-    height: navHeight,
-  };
+/** Langkah yang meminta pengguna menekan elemen aslinya (sasaran dibiarkan bisa ditekan). */
+export function isTapStep(step: TutorialStep): boolean {
+  return step.advance.type !== 'button';
 }

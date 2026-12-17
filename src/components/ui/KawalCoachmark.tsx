@@ -6,7 +6,7 @@ import { THEME } from '../../theme/tokens.ts';
 import { Badge } from './Badge.tsx';
 import { Button } from './Button.tsx';
 
-export interface CoachmarkHole {
+export interface CoachmarkTarget {
   x: number;
   y: number;
   width: number;
@@ -25,8 +25,10 @@ export interface KawalCoachmarkProps {
   placement: 'top' | 'bottom';
   /** Posisi panah terhadap lebar layar (0..1); kosong = ikut lubang, atau tanpa panah. */
   arrowX: number | null;
-  /** Area yang dibiarkan terang dan bisa ditekan (koordinat layar). */
-  hole?: CoachmarkHole;
+  /** Elemen asli yang disorot (hasil ukur, koordinat relatif terhadap overlay). */
+  target?: CoachmarkTarget;
+  /** true = sasaran bisa ditekan langsung; false = hanya disorot. */
+  interactive?: boolean;
   /** false = tanpa latar gelap, hanya penahan sentuhan (saat menu sudah punya latar sendiri). */
   dimmed?: boolean;
   /** Tinggi area overlay (induk). */
@@ -38,14 +40,14 @@ export interface KawalCoachmarkProps {
 const ARROW = 16;
 const CARD_MAX_WIDTH = 420;
 const CARD_MARGIN = 16;
-const CARD_GAP = 14;
+const CARD_GAP = 22;
 const DEFAULT_BOTTOM = THEME.spacing.bottomNavHeight + 16;
 
 /**
  * Kartu tutorial (coachmark) Neo-Brutalist: latar redup, kartu putih berbingkai,
  * penanda langkah, titik progres, tombol Lewati/Lanjut, dan panah ke elemen yang dijelaskan.
- * Bila ada `hole`, latar gelap dibuat dari empat bidang di sekeliling lubang sehingga
- * elemen asli di lubang itu bisa ditekan langsung oleh pengguna.
+ * Bila ada `target`, latar gelap dibuat dari empat bidang di sekeliling elemen itu sehingga
+ * (pada `interactive`) elemen aslinya bisa ditekan langsung oleh pengguna.
  * Mengacu Stitch "Beranda (Mode Tutorial)".
  */
 export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
@@ -58,7 +60,8 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   nextLabel,
   placement,
   arrowX,
-  hole,
+  target,
+  interactive = false,
   dimmed = true,
   containerHeight,
   onNext,
@@ -77,8 +80,10 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   }, [onSkip]);
 
   const cardWidth = Math.min(CARD_MAX_WIDTH, width - CARD_MARGIN * 2);
-  const cardLeft = (width - cardWidth) / 2;
-  const pointerX = hole ? (hole.x + hole.width / 2) / width : arrowX;
+  const pointerX = target ? (target.x + target.width / 2) / width : arrowX;
+  // Kartu bergeser mengikuti elemen yang ditunjuk (seperti tooltip) agar panah selalu tepat di atasnya.
+  const idealLeft = pointerX === null ? (width - cardWidth) / 2 : pointerX * width - cardWidth / 2;
+  const cardLeft = Math.min(Math.max(idealLeft, CARD_MARGIN), width - CARD_MARGIN - cardWidth);
   const arrowLeft =
     pointerX === null
       ? 0
@@ -86,17 +91,22 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   const isTop = placement === 'top';
 
   const dim = dimmed ? styles.dim : null;
-  const blockers = hole
+  const blockers = target
     ? [
-        { top: 0, left: 0, right: 0, height: hole.y },
-        { top: hole.y + hole.height, left: 0, right: 0, bottom: 0 },
-        { top: hole.y, left: 0, width: hole.x, height: hole.height },
-        { top: hole.y, left: hole.x + hole.width, right: 0, height: hole.height },
+        { top: 0, left: 0, right: 0, height: target.y },
+        { top: target.y + target.height, left: 0, right: 0, bottom: 0 },
+        { top: target.y, left: 0, width: target.x, height: target.height },
+        { top: target.y, left: target.x + target.width, right: 0, height: target.height },
+        // Sasaran yang hanya disorot (bukan untuk ditekan) tetap menelan sentuhan
+        ...(interactive
+          ? []
+          : [{ top: target.y, left: target.x, width: target.width, height: target.height }]),
       ]
     : [StyleSheet.absoluteFillObject];
 
-  // Kartu bertengger tepat di atas lubang (bila ada) agar tidak menutupinya.
-  const bottomOffset = hole ? Math.max(containerHeight - hole.y + CARD_GAP, DEFAULT_BOTTOM) : DEFAULT_BOTTOM;
+  // Kartu bertengger di dekat sasaran (bukan menutupinya): di atasnya, atau di bawahnya.
+  const bottomOffset = target ? containerHeight - target.y + CARD_GAP : DEFAULT_BOTTOM;
+  const topOffset = target ? target.y + target.height + CARD_GAP : insets.top + 72;
 
   return (
     <>
@@ -110,18 +120,20 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
         />
       ))}
 
-      {hole && (
+      {target && (
         <View
           pointerEvents="none"
           style={[
             styles.ring,
             {
-              left: hole.x + 2,
-              top: hole.y + 2,
-              width: hole.width - 4,
-              height: hole.height - 4,
+              left: target.x,
+              top: target.y,
+              width: target.width,
+              height: target.height,
               borderRadius:
-                hole.width === hole.height ? THEME.shapes.radius.pill : THEME.shapes.radius.card,
+                Math.abs(target.width - target.height) < 2
+                  ? THEME.shapes.radius.pill
+                  : THEME.shapes.radius.card,
             },
           ]}
         />
@@ -131,10 +143,10 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
         pointerEvents="box-none"
         style={[
           styles.holder,
-          isTop ? { top: insets.top + 72 } : { bottom: bottomOffset },
+          isTop ? { top: topOffset } : { bottom: bottomOffset },
         ]}
       >
-        <View style={[styles.card, { width: cardWidth }]}>
+        <View style={[styles.card, { width: cardWidth, marginLeft: cardLeft }]}>
           <View style={styles.topRow}>
             <Badge label={stepLabel} variant="yellow" size="sm" />
             <View style={styles.dots}>
@@ -164,7 +176,7 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
 
           {pointerX !== null && (
             <View
-              style={[styles.arrow, isTop ? styles.arrowTop : styles.arrowBottom, { left: arrowLeft }]}
+              style={[styles.arrow, isTop ? styles.arrowTop : styles.arrowBottom, { left: arrowLeft - THEME.shapes.border.width }]}
             />
           )}
         </View>
@@ -191,7 +203,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    alignItems: 'center',
+    alignItems: 'flex-start',
     zIndex: 55,
   },
   card: {

@@ -29,7 +29,14 @@ import { THEME } from '../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
 import { useAppTutorial } from '../../hooks/useAppTutorial.ts';
-import { getTutorialHole } from '../../domain/tutorial.ts';
+import { isTapStep, type TutorialTargetId } from '../../domain/tutorial.ts';
+import {
+  inflateRect,
+  measureTutorialTarget,
+  registerTutorialTarget,
+  useTutorialTarget,
+  type TargetRect,
+} from '../../features/tutorial/tutorialTargets.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { styles } from './tabs.styles.ts';
@@ -46,6 +53,7 @@ function FabCenterButton({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
+  const fabRef = useTutorialTarget<View>('fab');
   // Rotasi 0deg -> 45deg di Native Driver
   const spin = menuAnim.interpolate({
     inputRange: [0, 1],
@@ -60,6 +68,8 @@ function FabCenterButton({
     <View style={styles.fabContainer}>
       <View style={styles.fabShadow} />
       <View
+        ref={fabRef}
+        collapsable={false}
         style={[
           styles.fabButton,
           { transform: [{ translateX: pressShift }, { translateY: pressShift }] },
@@ -90,6 +100,45 @@ function FabCenterButton({
   );
 }
 
+/** testID tombol tab -> sasaran tutorial. Dipakai agar posisi tab DIUKUR, bukan diperkirakan. */
+const TAB_BUTTON_TARGETS: Record<string, TutorialTargetId> = {
+  'tutorial-tab-index': 'tab-home',
+  'tutorial-tab-calendar': 'tab-agenda',
+  'tutorial-tab-tasks': 'tab-tasks',
+  'tutorial-tab-courses': 'tab-courses',
+};
+
+/** Ruang napas cincin sorot di sekeliling elemen (dp). */
+const TARGET_PADDING: Record<TutorialTargetId, number> = {
+  'home-actions': 6,
+  'tab-home': 0,
+  fab: 6,
+  'tab-agenda': 0,
+  'tab-tasks': 0,
+  'tab-courses': 0,
+};
+
+function TabBarButton(props: any) {
+  const motion = useMotion();
+  const ref = useRef<View>(null);
+  const targetId = props.testID ? TAB_BUTTON_TARGETS[props.testID] : undefined;
+  React.useEffect(
+    () => (targetId ? registerTutorialTarget(targetId, ref) : undefined),
+    [targetId]
+  );
+  return (
+    <Pressable
+      {...props}
+      ref={ref}
+      collapsable={false}
+      style={({ pressed }) => [
+        props.style,
+        pressed && motion.tactile && { transform: [{ translateY: 2 }] },
+      ]}
+    />
+  );
+}
+
 export default function TabsLayoutScreen() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -103,6 +152,32 @@ export default function TabsLayoutScreen() {
   const tutorial = useAppTutorial(pathname, isMenuOpen);
   const [rootHeight, setRootHeight] = useState<number>(0);
   const { width: screenWidth } = useWindowDimensions();
+  const rootRef = useRef<View>(null);
+
+  // Ukur posisi elemen asli yang disorot langkah tutorial (tepat di semua HP, dpi, dan tinggi tab bar).
+  const stepTarget = tutorial.step?.target;
+  const [measured, setMeasured] = useState<{ id: TutorialTargetId; rect: TargetRect | null } | null>(null);
+  React.useEffect(() => {
+    if (!stepTarget) return;
+    let cancelled = false;
+    const run = async () => {
+      const rect = await measureTutorialTarget(stepTarget, rootRef.current);
+      if (cancelled) return;
+      setMeasured({
+        id: stepTarget,
+        rect: rect ? inflateRect(rect, TARGET_PADDING[stepTarget]) : null,
+      });
+    };
+    void run();
+    // Ukur ulang setelah transisi tab/tata letak selesai.
+    const timer = setTimeout(run, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [stepTarget, screenWidth, rootHeight]);
+  const targetReady = !stepTarget || measured?.id === stepTarget;
+  const targetRect = stepTarget && measured?.id === stepTarget ? measured.rect : null;
 
   // Periksa apakah semester aktif memiliki mata kuliah terdaftar
   const hasCourses = useMemo(() => {
@@ -187,7 +262,12 @@ export default function TabsLayoutScreen() {
   });
 
   return (
-    <View style={{ flex: 1 }} onLayout={(e) => setRootHeight(e.nativeEvent.layout.height)}>
+    <View
+      ref={rootRef}
+      collapsable={false}
+      style={{ flex: 1 }}
+      onLayout={(e) => setRootHeight(e.nativeEvent.layout.height)}
+    >
       <Tabs
         backBehavior="firstRoute"
         screenOptions={{
@@ -205,15 +285,7 @@ export default function TabsLayoutScreen() {
           tabBarActiveTintColor: THEME.colors.ink,
           tabBarInactiveTintColor: THEME.colors.ink,
           tabBarLabelStyle: styles.tabLabel,
-          tabBarButton: (props: any) => (
-            <Pressable
-              {...props}
-              style={({ pressed }) => [
-                props.style,
-                pressed && motion.tactile && { transform: [{ translateY: 2 }] },
-              ]}
-            />
-          ),
+          tabBarButton: (props: any) => <TabBarButton {...props} />,
         }}
       >
         <Tabs.Screen
@@ -227,6 +299,7 @@ export default function TabsLayoutScreen() {
           })}
           options={{
             title: t('tabs.home'),
+            tabBarButtonTestID: 'tutorial-tab-index',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
                 <Home size={20} color={color} strokeWidth={2.5} />
@@ -245,6 +318,7 @@ export default function TabsLayoutScreen() {
           })}
           options={{
             title: t('tabs.agenda'),
+            tabBarButtonTestID: 'tutorial-tab-calendar',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
                 <CalendarIcon size={20} color={color} strokeWidth={2.5} />
@@ -271,6 +345,7 @@ export default function TabsLayoutScreen() {
           })}
           options={{
             title: t('tabs.tasks'),
+            tabBarButtonTestID: 'tutorial-tab-tasks',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
                 <CheckSquare size={20} color={color} strokeWidth={2.5} />
@@ -289,6 +364,7 @@ export default function TabsLayoutScreen() {
           })}
           options={{
             title: t('tabs.courses'),
+            tabBarButtonTestID: 'tutorial-tab-courses',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
                 <BookOpen size={20} color={color} strokeWidth={2.5} />
@@ -530,7 +606,7 @@ export default function TabsLayoutScreen() {
       {!isAddScreen && (
         <View
           style={styles.fabCenterFloating}
-          pointerEvents={tutorial.step && tutorial.step.hole !== 'fab' ? 'none' : 'box-none'}
+          pointerEvents={tutorial.step && tutorial.step.target !== 'fab' ? 'none' : 'box-none'}
         >
           <FabCenterButton
             menuAnim={menuAnim}
@@ -540,7 +616,7 @@ export default function TabsLayoutScreen() {
       )}
 
       {/* Tutorial penggunaan pertama kali (sekali saja, setelah onboarding) */}
-      {tutorial.step && tutorial.index !== null && rootHeight > 0 && (
+      {tutorial.step && tutorial.index !== null && rootHeight > 0 && targetReady && (
         <KawalCoachmark
           stepLabel={t('tutorial.step', { current: tutorial.index + 1, total: tutorial.total })}
           index={tutorial.index}
@@ -555,18 +631,8 @@ export default function TabsLayoutScreen() {
           nextLabel={tutorial.step.advance.type === 'button' ? t('tutorial.next') : undefined}
           placement={tutorial.step.placement}
           arrowX={tutorial.step.arrowX}
-          hole={
-            tutorial.step.hole
-              ? getTutorialHole(
-                  tutorial.step.hole,
-                  screenWidth,
-                  rootHeight,
-                  THEME.spacing.bottomNavHeight,
-                  THEME.spacing.bottomNavHeight / 2 - THEME.fab.offsetY,
-                  THEME.fab.buttonSize + 16
-                )
-              : undefined
-          }
+          target={targetRect ?? undefined}
+          interactive={isTapStep(tutorial.step)}
           dimmed={tutorial.step.id !== 'menu'}
           containerHeight={rootHeight}
           onNext={() => {

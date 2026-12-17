@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TUTORIAL_STEPS, getTutorialHole } from '../../src/domain/tutorial.ts';
+import { TUTORIAL_STEPS, isTapStep } from '../../src/domain/tutorial.ts';
+import {
+  inflateRect,
+  measureTutorialTarget,
+  registerTutorialTarget,
+  type MeasurableTarget,
+} from '../../src/features/tutorial/tutorialTargets.ts';
 import { tutorialRepo } from '../../src/data/repositories/tutorialRepo.ts';
 import { resources } from '../../src/i18n/index.ts';
 
@@ -11,13 +17,9 @@ test('tutorial: urutan langkah mencakup semua tab, tombol tambah, dan menunya', 
   );
 });
 
-test('tutorial: langkah tekan-elemen punya lubang dan pemicu, langkah info tidak', () => {
+test('tutorial: langkah tekan-elemen wajib punya sasaran terukur dan pemicu', () => {
   for (const s of TUTORIAL_STEPS) {
-    if (s.advance.type === 'button') {
-      assert.equal(s.hole, undefined, `${s.id} info tidak boleh punya lubang`);
-    } else {
-      assert.ok(s.hole, `${s.id} harus punya lubang`);
-    }
+    if (isTapStep(s)) assert.ok(s.target, `${s.id} harus punya sasaran`);
     if (s.arrowX !== null) assert.ok(s.arrowX >= 0 && s.arrowX <= 1);
   }
   assert.deepEqual(
@@ -31,18 +33,32 @@ test('tutorial: langkah tekan-elemen punya lubang dan pemicu, langkah info tidak
   assert.deepEqual(TUTORIAL_STEPS.find((s) => s.id === 'add')?.advance, { type: 'menuOpen' });
 });
 
-test('getTutorialHole: tab = kolom ke-n dari 5, tombol + di tengah', () => {
-  const W = 400;
-  const H = 800;
-  const agenda = getTutorialHole('tab-agenda', W, H, 64, 48, 68);
-  assert.deepEqual(agenda, { x: 80, y: 736, width: 80, height: 64 });
-  const tasks = getTutorialHole('tab-tasks', W, H, 64, 48, 68);
-  assert.equal(tasks.x, 240);
-  const courses = getTutorialHole('tab-courses', W, H, 64, 48, 68);
-  assert.equal(courses.x + courses.width, W);
-  const fab = getTutorialHole('fab', W, H, 64, 48, 68);
-  assert.equal(fab.x + fab.width / 2, W / 2);
-  assert.equal(fab.y + fab.height / 2, H - 48);
+function fakeNode(x: number, y: number, w: number, h: number): MeasurableTarget {
+  return { measureInWindow: (cb) => cb(x, y, w, h) };
+}
+
+test('measureTutorialTarget: posisi dihitung dari ukuran asli, relatif terhadap induk overlay', async () => {
+  // Induk overlay di (0, 24) pada layar; elemen di (216, 2215) -> relatif (216, 2191).
+  const unregister = registerTutorialTarget('tab-agenda', { current: fakeNode(216, 2215, 216, 125) });
+  const rect = await measureTutorialTarget('tab-agenda', fakeNode(0, 24, 1080, 2300));
+  assert.deepEqual(rect, { x: 216, y: 2191, width: 216, height: 125 });
+  unregister();
+  assert.equal(await measureTutorialTarget('tab-agenda', fakeNode(0, 0, 10, 10)), null);
+});
+
+test('measureTutorialTarget: elemen tak terukur (ukuran 0) tidak dipakai', async () => {
+  const unregister = registerTutorialTarget('fab', { current: fakeNode(0, 0, 0, 0) });
+  assert.equal(await measureTutorialTarget('fab', fakeNode(0, 0, 100, 100)), null);
+  unregister();
+});
+
+test('inflateRect: melebarkan ke semua sisi', () => {
+  assert.deepEqual(inflateRect({ x: 10, y: 20, width: 30, height: 40 }, 6), {
+    x: 4,
+    y: 14,
+    width: 42,
+    height: 52,
+  });
 });
 
 test('tutorial: teks singkat tersedia di id dan en untuk setiap langkah', () => {

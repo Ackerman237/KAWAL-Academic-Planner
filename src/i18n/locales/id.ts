@@ -179,8 +179,8 @@ export const id = {
       body: 'Kuliah hari ini dan tenggat terdekat, sekali lihat.',
     },
     header: {
-      title: 'Cari & Pengaturan',
-      body: 'Cari jadwal atau tugas. Atur alarm, tema, dan cadangan di pengaturan.',
+      title: 'Cari, Alarm, Pengaturan',
+      body: 'Cari jadwal atau tugas, atur alarm, dan buka pengaturan.',
     },
     agenda: {
       title: 'Agenda',

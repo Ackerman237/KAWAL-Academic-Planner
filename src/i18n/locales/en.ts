@@ -186,8 +186,8 @@ export const en: Widen<typeof id> = {
       body: "Today's classes and nearest deadlines at a glance.",
     },
     header: {
-      title: 'Search & Settings',
-      body: 'Search schedules or tasks. Set alarms, theme, and backup in settings.',
+      title: 'Search, Alarm, Settings',
+      body: 'Search schedules or tasks, set alarms, and open settings.',
     },
     agenda: {
       title: 'Agenda',
