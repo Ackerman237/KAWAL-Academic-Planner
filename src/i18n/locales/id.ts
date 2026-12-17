@@ -15,6 +15,8 @@ export const id = {
     performance: 'Mode Performa HP',
     appearance: 'Tampilan',
     language: 'Bahasa',
+    sound: 'Suara',
+    soundSub: 'Pilih paket suara tombol dan tugas selesai',
     notifications: 'Notifikasi & Alarm',
     semester: 'Semester',
     backup: 'Backup & Penyimpanan',
@@ -31,6 +33,16 @@ export const id = {
     performanceSub: 'Sesuaikan animasi dengan kemampuan HP',
     appearanceSub: 'Terang, gelap, atau ikuti sistem',
     semesterSub: 'Kelola semester dan periodenya',
+  },
+  sound: {
+    mechanical: 'Mekanis',
+    mechanicalSub: 'Klik tegas dan stempel, sesuai gaya aplikasi',
+    arcade: 'Arcade',
+    arcadeSub: 'Bip dan koin ceria ala game retro',
+    soft: 'Lembut',
+    softSub: 'Pop bulat dan marimba yang hangat',
+    off: 'Senyap',
+    offSub: 'Tanpa suara',
   },
   theme: {
     light: {

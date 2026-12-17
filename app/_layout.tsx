@@ -63,6 +63,7 @@ export default function RootLayout() {
         <Stack.Screen name="settings/backup" options={{ headerShown: false }} />
         <Stack.Screen name="settings/appearance" options={{ headerShown: false }} />
         <Stack.Screen name="settings/language" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/sound" options={{ headerShown: false }} />
         <Stack.Screen name="settings/performance" options={{ headerShown: false }} />
         <Stack.Screen name="settings/notifications" options={{ headerShown: false }} />
         <Stack.Screen name="settings/semester" options={{ headerShown: false }} />

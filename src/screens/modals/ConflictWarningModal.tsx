@@ -6,6 +6,7 @@ import { AlertTriangle, Clock, MapPin } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
 import { ModalActions } from '../../components/ui/ModalActions.tsx';
+import { playSound } from '../../features/sound/soundEngine.ts';
 import { resolveConflict } from '../add/conflictGate.ts';
 import { styles } from './conflictWarning.styles.ts';
 
@@ -67,6 +68,11 @@ export default function ConflictWarningModal({
   }, [visible]);
 
   const sheetVisible = (isScreenMode || !!visible) && !closing;
+
+  // Suara peringatan saat peringatan bentrok jadwal muncul.
+  useEffect(() => {
+    if (sheetVisible) playSound('warn');
+  }, [sheetVisible]);
 
   const animateDismiss = (afterDismiss?: () => void) => {
     afterCloseRef.current = afterDismiss;

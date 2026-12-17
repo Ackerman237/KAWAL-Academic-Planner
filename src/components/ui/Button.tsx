@@ -1,4 +1,5 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
+import { playSound } from '../../features/sound/soundEngine.ts';
 import React, { useState } from 'react';
 import { View, Pressable, Text, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
@@ -67,7 +68,10 @@ export const Button: React.FC<ButtonProps> = ({
       />
       {/* Interactive Surface */}
       <Pressable
-        onPress={onPress}
+        onPress={() => {
+          playSound('tap');
+          onPress();
+        }}
         disabled={disabled}
         onPressIn={() => setIsPressed(isTactileEnabled())}
         onPressOut={() => setIsPressed(false)}

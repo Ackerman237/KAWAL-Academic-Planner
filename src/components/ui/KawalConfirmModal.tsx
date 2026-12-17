@@ -9,6 +9,7 @@ import {
 import { AlertTriangle, Info, Check } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
 import { isTactileEnabled } from '../../features/device/motion.ts';
+import { playSound } from '../../features/sound/soundEngine.ts';
 import { KawalDialog } from './KawalDialog.tsx';
 import { ModalActions } from './ModalActions.tsx';
 
@@ -46,6 +47,10 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
   icon,
 }) => {
   const { t } = useTranslation();
+  // Suara peringatan saat dialog berisiko (hapus/peringatan) muncul.
+  React.useEffect(() => {
+    if (visible && (variant === 'danger' || variant === 'warning')) playSound('warn');
+  }, [visible, variant]);
   const isSingleButton = cancelLabel === undefined;
   const resolvedConfirmLabel = confirmLabel ?? (isSingleButton ? t('pickers.understood') : t('pickers.continue'));
 

@@ -9,10 +9,10 @@ import {
   Languages,
   Bell,
   Calendar,
-  Cloud,
   Info,
   ChevronRight,
   Cpu,
+  Volume2,
   Play,
 } from 'lucide-react-native';
 import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
@@ -23,10 +23,9 @@ import { APP_VERSION } from '../../config/appVersion.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { getThemePreference } from '../../data/repositories/themeRepo.ts';
 import { getLanguagePreference } from '../../data/repositories/languageRepo.ts';
-import { getLastBackupMetadata } from '../../data/repositories/backupRepo.ts';
+import { getSoundPackPreference } from '../../data/repositories/soundRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { getThemePreferenceLabel, getDeviceTierLabel } from '../../domain/settingsLabels.ts';
-import { getLocaleTag } from '../../i18n/index.ts';
 import { styles } from './settings.styles.ts';
 
 interface SettingsMenuItem {
@@ -53,7 +52,6 @@ export default function SettingsScreen() {
     }, [])
   );
 
-  const lastBackupMeta = getLastBackupMetadata();
   const activeSemester = getSemestersFromDb().find((s) => s.isActive);
 
   const menuItems: SettingsMenuItem[] = [
@@ -79,6 +77,13 @@ export default function SettingsScreen() {
       route: '/settings/language',
     },
     {
+      id: 'sound',
+      title: t('settings.sound'),
+      subtitle: t(`sound.${getSoundPackPreference()}`),
+      icon: <Volume2 {...ICON_PROPS} />,
+      route: '/settings/sound',
+    },
+    {
       id: 'notifications',
       title: t('settings.notifications'),
       subtitle: t('settings.notificationsSub'),
@@ -91,22 +96,6 @@ export default function SettingsScreen() {
       subtitle: activeSemester?.name ?? t('settings.noSemester'),
       icon: <Calendar {...ICON_PROPS} />,
       route: '/settings/semester',
-    },
-    {
-      id: 'backup',
-      title: t('settings.backup'),
-      subtitle:
-        lastBackupMeta.timestamp === 0
-          ? t('settings.noBackup')
-          : t('settings.lastBackup', {
-              date: new Date(lastBackupMeta.timestamp).toLocaleDateString(getLocaleTag(), {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              }),
-            }),
-      icon: <Cloud {...ICON_PROPS} />,
-      route: '/settings/backup',
     },
     {
       id: 'tutorial',

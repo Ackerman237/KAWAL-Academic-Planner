@@ -5,6 +5,7 @@ import { urgencyScore } from '../../domain/urgency.ts';
 import { createCourseMap } from './coursesRepo.ts';
 import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
 import { getDb, runInTransaction } from '../db/client.ts';
+import { playSound } from '../../features/sound/soundEngine.ts';
 import { MOCK_TASKS } from '../mockData.ts';
 
 export interface CreateTaskInput {
@@ -223,6 +224,8 @@ export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
       'UPDATE tasks SET status = ?, prev_status = ?, completed_at = ?, updated_at = ? WHERE id = ?;',
       [status, prevStatus, completedAt, now, taskId]
     );
+    // Satu titik untuk semua layar: suara "selesai" hanya saat tugas ditandai selesai.
+    if (isDone) playSound('done');
   } catch (err) {
     console.error('Failed to toggle task status in SQLite:', err);
     throw err;

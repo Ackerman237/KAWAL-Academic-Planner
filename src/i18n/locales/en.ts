@@ -22,6 +22,8 @@ export const en: Widen<typeof id> = {
     performance: 'Device Performance',
     appearance: 'Appearance',
     language: 'Language',
+    sound: 'Sound',
+    soundSub: 'Choose the sound pack for buttons and completed tasks',
     notifications: 'Notifications & Alarms',
     semester: 'Semester',
     backup: 'Backup & Storage',
@@ -38,6 +40,16 @@ export const en: Widen<typeof id> = {
     performanceSub: 'Match animations to your phone',
     appearanceSub: 'Light, dark, or follow the system',
     semesterSub: 'Manage semesters and their periods',
+  },
+  sound: {
+    mechanical: 'Mechanical',
+    mechanicalSub: 'Firm clicks and a stamp, matching the app style',
+    arcade: 'Arcade',
+    arcadeSub: 'Cheerful beeps and coins, retro game style',
+    soft: 'Soft',
+    softSub: 'Round pops and a warm marimba',
+    off: 'Silent',
+    offSub: 'No sound',
   },
   theme: {
     light: {

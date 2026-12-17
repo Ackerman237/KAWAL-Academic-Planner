@@ -25,6 +25,7 @@ import {
   Lock,
 } from 'lucide-react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
+import { playSound } from '../../features/sound/soundEngine.ts';
 import { THEME } from '../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
@@ -83,7 +84,10 @@ function FabCenterButton({
           ]}
         />
         <Pressable
-          onPress={onPress}
+          onPress={() => {
+            playSound('tap');
+            onPress();
+          }}
           onPressIn={() => setPressed(true)}
           onPressOut={() => setPressed(false)}
           style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -118,6 +122,10 @@ function TabBarButton(props: any) {
   return (
     <Pressable
       {...props}
+      onPress={(e) => {
+        playSound('tap');
+        props.onPress?.(e);
+      }}
       ref={ref}
       collapsable={false}
       style={({ pressed }) => [

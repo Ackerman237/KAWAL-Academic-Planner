@@ -1,4 +1,5 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
+import { playSound } from '../../features/sound/soundEngine.ts';
 import React, { useState } from 'react';
 import { Pressable, View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
@@ -28,7 +29,10 @@ export const Checkbox: React.FC<CheckboxProps> = ({
 
   return (
     <Pressable
-      onPress={onToggle}
+      onPress={() => {
+        playSound('tap');
+        onToggle();
+      }}
       disabled={disabled}
       onPressIn={() => setIsPressed(isTactileEnabled())}
       onPressOut={() => setIsPressed(false)}
