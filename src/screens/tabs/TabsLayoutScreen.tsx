@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { Tabs, useRouter, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
@@ -29,7 +29,7 @@ import { THEME } from '../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
 import { useAppTutorial } from '../../hooks/useAppTutorial.ts';
-import { getTargetGeometry, isTapStep, type TutorialTargetId } from '../../domain/tutorial.ts';
+import { TUTORIAL_STEPS, getTargetGeometry, isTapStep, type TutorialTargetId } from '../../domain/tutorial.ts';
 import {
   measureTutorialTarget,
   registerTutorialTarget,
@@ -139,6 +139,12 @@ export default function TabsLayoutScreen() {
   const [noCourseKind, setNoCourseKind] = useState<'task' | 'exam' | 'schedule'>('schedule');
   const isMenuOpenRef = useRef<boolean>(false);
   const tutorial = useAppTutorial(pathname, isMenuOpen);
+  // Langkah bertipe layar membuka layarnya sendiri, supaya latar sesuai dengan penjelasan
+  const stepScreen = tutorial.step?.screen;
+  useEffect(() => {
+    if (stepScreen) router.navigate(stepScreen as never);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tutorial.index]);
   const [rootHeight, setRootHeight] = useState<number>(0);
   const { width: screenWidth } = useWindowDimensions();
   const rootRef = useRef<View>(null);
@@ -618,7 +624,16 @@ export default function TabsLayoutScreen() {
               : `tutorial.${tutorial.step.id}.body`
           )}
           skipLabel={t('tutorial.skip')}
-          nextLabel={tutorial.step.advance.type === 'button' ? t('tutorial.next') : undefined}
+          prevLabel={t('tutorial.prev')}
+          canPrev={tutorial.index > 0}
+          onPrev={() => {
+            const i = tutorial.index ?? 0;
+            // Menu tambah ditutup saat mundur; dari Tugas mundur ke langkah tombol + (menu tidak lagi terbuka)
+            if (isMenuOpenRef.current) closeMenu(true);
+            const prevId = TUTORIAL_STEPS[i - 1]?.id;
+            tutorial.goTo(prevId === 'menu' ? i - 2 : i - 1);
+          }}
+          nextLabel={t('tutorial.next')}
           placement={tutorial.step.placement}
           target={geometry?.hole}
           highlight={geometry?.highlight}
@@ -627,6 +642,11 @@ export default function TabsLayoutScreen() {
           containerHeight={rootHeight}
           onNext={() => {
             // Langkah menu: tutup menu tambah sebelum lanjut ke tab berikutnya.
+            // Langkah tekan tombol +: Lanjut membuka menunya, lalu tutorial maju otomatis
+            if (tutorial.step?.advance.type === 'menuOpen') {
+              openMenu();
+              return;
+            }
             if (tutorial.step?.id === 'menu') closeMenu();
             tutorial.next();
           }}

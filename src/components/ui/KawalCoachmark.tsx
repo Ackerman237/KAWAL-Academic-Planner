@@ -1,11 +1,10 @@
 import React, { useEffect } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowRight } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, X } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { THEME } from '../../theme/tokens.ts';
 import { Badge } from './Badge.tsx';
-import { Button } from './Button.tsx';
 
 export interface CoachmarkRect {
   x: number;
@@ -24,7 +23,12 @@ export interface KawalCoachmarkProps {
   total: number;
   title: string;
   body: string;
+  /** Label aksesibilitas tombol tutup (tombolnya hanya ikon). */
   skipLabel: string;
+  prevLabel: string;
+  /** Ada langkah sebelumnya? Bila tidak (langkah pertama), panah kembali tidak ditampilkan. */
+  canPrev: boolean;
+  onPrev: () => void;
   /** Kosong = langkah "tekan elemen": tombol Lanjut disembunyikan. */
   nextLabel?: string;
   /** Kartu di atas elemen ('bottom') atau di bawahnya ('top'). */
@@ -60,6 +64,9 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   title,
   body,
   skipLabel,
+  prevLabel,
+  canPrev,
+  onPrev,
   nextLabel,
   placement,
   target,
@@ -157,16 +164,21 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
           </View>
 
           <View style={styles.actions}>
-            <Button title={skipLabel} variant="secondary" size="sm" onPress={onSkip} />
-            {nextLabel && onNext && (
-              <Button
-                title={nextLabel}
-                variant="primary"
-                size="sm"
-                onPress={onNext}
-                rightIcon={<ArrowRight size={16} color={THEME.colors.ink} strokeWidth={2.5} />}
-              />
-            )}
+            <IconButton label={skipLabel} onPress={onSkip}>
+              <X size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+            </IconButton>
+            <View style={styles.arrows}>
+              {canPrev && (
+                <IconButton label={prevLabel} onPress={onPrev}>
+                  <ArrowLeft size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+                </IconButton>
+              )}
+              {nextLabel && onNext && (
+                <IconButton label={nextLabel} onPress={onNext} primary>
+                  <ArrowRight size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+                </IconButton>
+              )}
+            </View>
           </View>
 
           {pointerPx !== null && (
@@ -180,6 +192,27 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   );
 };
 
+interface IconButtonProps {
+  label: string;
+  onPress: () => void;
+  primary?: boolean;
+  children: React.ReactNode;
+}
+
+/** Tombol ikon tanpa tulisan (tutup / sebelumnya / lanjut) agar kartu tidak menumpuk. */
+const IconButton: React.FC<IconButtonProps> = ({ label, onPress, primary, children }) => (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    onPress={onPress}
+    style={[
+      styles.iconButton,
+      primary && styles.iconButtonPrimary,
+    ]}
+  >
+    {children}
+  </Pressable>
+);
 /** Jalur penuh layar dengan lubang membulat (evenodd) di sekeliling elemen. */
 function scrimPath(w: number, h: number, hl?: CoachmarkHighlight): string {
   const full = `M0 0H${w}V${h}H0Z`;
@@ -264,6 +297,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: THEME.spacing.xs,
+  },
+  arrows: {
+    flexDirection: 'row',
+    gap: THEME.spacing.sm,
+  },
+  iconButton: {
+    width: 48,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: THEME.colors.surfacePure,
+    borderWidth: THEME.shapes.border.width,
+    borderColor: THEME.colors.line,
+    borderRadius: THEME.shapes.radius.input,
+    boxShadow: THEME.shadows.button.boxShadow,
+  },
+  iconButtonPrimary: {
+    backgroundColor: THEME.colors.primary,
   },
   arrow: {
     position: 'absolute',

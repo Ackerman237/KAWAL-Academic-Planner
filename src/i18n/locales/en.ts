@@ -180,6 +180,7 @@ export const en: Widen<typeof id> = {
   tutorial: {
     step: 'Step {{current}} of {{total}}',
     skip: 'Skip',
+    prev: 'Previous',
     next: 'Next',
     home: {
       title: 'Home',
@@ -191,7 +192,7 @@ export const en: Widen<typeof id> = {
     },
     agenda: {
       title: 'Agenda',
-      body: 'Classes and exams by date. Tap Agenda.',
+      body: 'Classes and exams by date.',
     },
     add: {
       title: 'Quick Add',
@@ -204,11 +205,11 @@ export const en: Widen<typeof id> = {
     },
     tasks: {
       title: 'Tasks',
-      body: 'Tick off what is done. Tap Tasks.',
+      body: 'Tick off what is done.',
     },
     courses: {
       title: 'Courses',
-      body: 'Start here. Tap Courses.',
+      body: 'Start here.',
     },  },
   tabs: {
     home: 'Home',

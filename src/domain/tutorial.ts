@@ -1,3 +1,4 @@
+import { FAB } from '../theme/tokens.ts';
 /**
  * Langkah tutorial penggunaan pertama kali (mengacu Stitch "Beranda (Mode Tutorial)").
  * Satu langkah = satu fitur, teks singkat dari i18n `tutorial.<id>.title|body`.
@@ -29,18 +30,20 @@ export interface TutorialStep {
   placement: 'top' | 'bottom';
   /** Elemen asli yang disorot dan ditunjuk panah. */
   target?: TutorialTargetId;
+  /** Layar yang dibuka otomatis saat langkah ini tampil, agar latar sesuai penjelasan. */
+  screen?: string;
   advance: TutorialAdvance;
 }
 
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
-  { id: 'home', placement: 'bottom', target: 'tab-home', advance: { type: 'button' } },
+  { id: 'home', placement: 'bottom', target: 'tab-home', screen: '/(tabs)', advance: { type: 'button' } },
   { id: 'header', placement: 'top', target: 'home-actions', advance: { type: 'button' } },
   {
     id: 'agenda',
     placement: 'bottom',
     target: 'tab-agenda',
-   
-    advance: { type: 'route', match: '/calendar' },
+    screen: '/(tabs)/calendar',
+    advance: { type: 'button' },
   },
   { id: 'add', placement: 'bottom', target: 'fab', advance: { type: 'menuOpen' } },
   { id: 'menu', placement: 'bottom', target: 'add-menu', advance: { type: 'button' } },
@@ -48,18 +51,17 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     id: 'tasks',
     placement: 'bottom',
     target: 'tab-tasks',
-   
-    advance: { type: 'route', match: '/tasks' },
+    screen: '/(tabs)/tasks',
+    advance: { type: 'button' },
   },
   {
     id: 'courses',
     placement: 'bottom',
     target: 'tab-courses',
-   
-    advance: { type: 'route', match: '/courses' },
+    screen: '/(tabs)/courses',
+    advance: { type: 'button' },
   },
 ];
-
 /** Langkah yang meminta pengguna menekan elemen aslinya (sasaran dibiarkan bisa ditekan). */
 export function isTapStep(step: TutorialStep): boolean {
   return step.advance.type !== 'button';
@@ -103,10 +105,12 @@ function capsule(r: TutorialRect): TutorialHighlight {
 export function getTargetGeometry(id: TutorialTargetId, raw: TutorialRect): TargetGeometry {
   switch (id) {
     case 'fab': {
-      const size = Math.max(raw.width, raw.height) + 12;
+      // Bayangan keras tombol (ke kanan-bawah) ikut dibungkus agar bulatan terlihat pas
+      const shadow = FAB.shadowOffset;
+      const size = Math.max(raw.width, raw.height) + shadow + 12;
       const box = {
-        x: raw.x + raw.width / 2 - size / 2,
-        y: raw.y + raw.height / 2 - size / 2,
+        x: raw.x + raw.width / 2 + shadow / 2 - size / 2,
+        y: raw.y + raw.height / 2 + shadow / 2 - size / 2,
         width: size,
         height: size,
       };

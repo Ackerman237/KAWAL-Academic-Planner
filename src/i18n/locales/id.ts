@@ -173,6 +173,7 @@ export const id = {
   tutorial: {
     step: 'Langkah {{current}} dari {{total}}',
     skip: 'Lewati',
+    prev: 'Sebelumnya',
     next: 'Lanjut',
     home: {
       title: 'Beranda',
@@ -184,7 +185,7 @@ export const id = {
     },
     agenda: {
       title: 'Agenda',
-      body: 'Jadwal dan ujian per tanggal. Tekan Agenda.',
+      body: 'Jadwal dan ujian per tanggal.',
     },
     add: {
       title: 'Tambah Cepat',
@@ -197,11 +198,11 @@ export const id = {
     },
     tasks: {
       title: 'Tugas',
-      body: 'Centang yang selesai. Tekan Tugas.',
+      body: 'Centang yang selesai.',
     },
     courses: {
       title: 'Mata Kuliah',
-      body: 'Mulai dari sini. Tekan Mata Kuliah.',
+      body: 'Mulai dari sini.',
     },  },
   tabs: {
     home: 'Beranda',

@@ -37,6 +37,10 @@ export function useAppTutorial(pathname: string, menuOpen: boolean) {
     setIndex(index + 1);
   }, [index, finish]);
 
+  const goTo = useCallback((i: number) => {
+    if (i >= 0 && i < TUTORIAL_STEPS.length) setIndex(i);
+  }, []);
+
   // Maju otomatis saat pengguna melakukan aksi yang diminta.
   useEffect(() => {
     if (!step) return;
@@ -50,6 +54,7 @@ export function useAppTutorial(pathname: string, menuOpen: boolean) {
     step,
     total: TUTORIAL_STEPS.length,
     next,
+    goTo,
     skip: finish,
   };
 }

@@ -6,6 +6,7 @@ import {
   registerTutorialTarget,
   type MeasurableTarget,
 } from '../../src/features/tutorial/tutorialTargets.ts';
+import { FAB } from '../../src/theme/tokens.ts';
 import { tutorialRepo } from '../../src/data/repositories/tutorialRepo.ts';
 import { resources } from '../../src/i18n/index.ts';
 
@@ -21,12 +22,8 @@ test('tutorial: langkah tekan-elemen wajib punya sasaran terukur dan pemicu', ()
     if (isTapStep(s)) assert.ok(s.target, `${s.id} harus punya sasaran`);
   }
   assert.deepEqual(
-    TUTORIAL_STEPS.filter((s) => s.advance.type === 'route').map((s) => s.advance),
-    [
-      { type: 'route', match: '/calendar' },
-      { type: 'route', match: '/tasks' },
-      { type: 'route', match: '/courses' },
-    ]
+    TUTORIAL_STEPS.filter((s) => s.screen).map((s) => s.screen),
+    ['/(tabs)', '/(tabs)/calendar', '/(tabs)/tasks', '/(tabs)/courses']
   );
   assert.deepEqual(TUTORIAL_STEPS.find((s) => s.id === 'add')?.advance, { type: 'menuOpen' });
 });
@@ -54,8 +51,9 @@ test('getTargetGeometry: tombol + = lingkaran tepat di pusatnya', () => {
   const { hole, highlight: ring } = getTargetGeometry('fab', { x: 500, y: 2200, width: 100, height: 100 });
   assert.equal(ring.width, ring.height);
   assert.equal(ring.radius, ring.width / 2);
-  assert.equal(ring.x + ring.width / 2, 550);
-  assert.equal(ring.y + ring.height / 2, 2250);
+  // pusat bergeser setengah bayangan keras (kanan-bawah) agar membungkus tombol + bayangannya
+  assert.equal(ring.x + ring.width / 2, 550 + FAB.shadowOffset / 2);
+  assert.equal(ring.y + ring.height / 2, 2250 + FAB.shadowOffset / 2);
   assert.deepEqual(hole, { x: ring.x, y: ring.y, width: ring.width, height: ring.height });
 });
 
