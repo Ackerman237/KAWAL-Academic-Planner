@@ -1,9 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text } from 'react-native';
-import { Info } from 'lucide-react-native';
+import { View, Text, Linking, Alert } from 'react-native';
+import { Github, ExternalLink } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
-import { Card } from '../../../components/ui/Card.tsx';
+import { Card, PressableCard } from '../../../components/ui/Card.tsx';
+import { KawalLogo } from '../../../components/ui/KawalLogo.tsx';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { BRAND } from '../../../config/brand.ts';
 import { APP_VERSION } from '../../../config/appVersion.ts';
@@ -11,14 +12,20 @@ import { styles } from './about.styles.ts';
 
 export default function AboutScreen() {
   const { t } = useTranslation();
+
+  const handleOpenRepo = () => {
+    Linking.openURL(BRAND.repoUrl).catch(() => {
+      Alert.alert(t('settings.semesterModal.attention', { defaultValue: 'Perhatian' }), t('about.openRepoFailed'));
+    });
+  };
+
   return (
     <SettingsPage title={t('settings.about')} subtitle={BRAND.appName}>
+      {/* Identitas & Logo Aplikasi */}
       <Card backgroundColor={THEME.colors.surfacePure}>
         <View style={styles.titleRow}>
-          <View style={styles.iconBox}>
-            <Info size={22} color={THEME.colors.ink} strokeWidth={2.5} />
-          </View>
-          <View style={{ flex: 1 }}>
+          <KawalLogo size={54} />
+          <View style={styles.titleMeta}>
             <Text style={styles.title}>{BRAND.appName}</Text>
             <Text style={styles.tagline}>{t('about.tagline')}</Text>
           </View>
@@ -26,9 +33,49 @@ export default function AboutScreen() {
         <Text style={styles.description}>{t('about.description')}</Text>
       </Card>
 
-      <View style={styles.infoRow}>
-        <Text style={styles.infoLabel}>{t('about.versionLabel')}</Text>
-        <Text style={styles.infoValue}>{APP_VERSION}</Text>
+      {/* Filosofi Nama & Desain */}
+      <Card backgroundColor={THEME.colors.surfacePure}>
+        <Text style={styles.sectionBadge}>{t('about.philosophyTitle')}</Text>
+        <View style={styles.philosophyBlock}>
+          <Text style={styles.philosophyHeading}>{t('about.namePhilosophyTitle')}</Text>
+          <Text style={styles.philosophyBody}>{t('about.namePhilosophyBody')}</Text>
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.philosophyBlock}>
+          <Text style={styles.philosophyHeading}>{t('about.designPhilosophyTitle')}</Text>
+          <Text style={styles.philosophyBody}>{t('about.designPhilosophyBody')}</Text>
+        </View>
+      </Card>
+
+      {/* Tautan Repositori (Format List) & Versi */}
+      <View style={styles.linksSection}>
+        <Text style={styles.sectionLabel}>{t('about.linksTitle')}</Text>
+
+        <PressableCard
+          backgroundColor={THEME.colors.surfacePure}
+          style={styles.repoRowCard}
+          onPress={handleOpenRepo}
+          accessibilityRole="link"
+          accessibilityLabel={t('about.githubLabel')}
+        >
+          <View style={styles.repoRowLeft}>
+            <View style={styles.repoIconBox}>
+              <Github size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </View>
+            <View style={styles.repoTextCol}>
+              <Text style={styles.repoTitle}>{t('about.githubLabel')}</Text>
+              <Text style={styles.repoSub} numberOfLines={1}>
+                {t('about.githubSub')}
+              </Text>
+            </View>
+          </View>
+          <ExternalLink size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+        </PressableCard>
+
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>{t('about.versionLabel')}</Text>
+          <Text style={styles.infoValue}>{APP_VERSION}</Text>
+        </View>
       </View>
     </SettingsPage>
   );

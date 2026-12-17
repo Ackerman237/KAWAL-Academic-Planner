@@ -16,6 +16,7 @@ export const BRAND = {
   backupDirName: 'KAWAL Backup',
   backupExtension: '.kbk',
   backupMagicHeader: 'APP_BACKUP_V1',
+  repoUrl: 'https://github.com/Ackerman237/KAWAL-Academic-Planner',
 } as const;
 
 export type BrandConfig = typeof BRAND;
