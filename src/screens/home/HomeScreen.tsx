@@ -933,7 +933,9 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* 5. Section: Tenggat Terdekat (Konsistensi Desain & Shortcut Semua Tugas) */}
+        {/* 5. Section: Tenggat Terdekat (Konsistensi Desain & Shortcut Semua Tugas).
+            Disembunyikan selama belum ada mata kuliah agar CTA "Tambah Mata Kuliah" tidak dobel. */}
+        {currentSemesterCourses.length > 0 && (
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <View>
@@ -1047,6 +1049,7 @@ export default function HomeScreen() {
             )}
           </View>
         </View>
+        )}
       </ScrollView>
 
       {/* 6. Task Detail Modal (Popup Kartu Besar dengan Stepper +/-, Countdown, & Backdrop Dismiss) */}
