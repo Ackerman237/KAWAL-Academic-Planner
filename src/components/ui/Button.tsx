@@ -15,6 +15,7 @@ export interface ButtonProps {
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
 }
 
 /**
@@ -31,6 +32,7 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
   leftIcon,
+  rightIcon,
 }) => {
   const [isPressed, setIsPressed] = useState(false);
 
@@ -93,6 +95,7 @@ export const Button: React.FC<ButtonProps> = ({
           >
             {title}
           </Text>
+          {rightIcon && <View style={styles.iconContainerRight}>{rightIcon}</View>}
         </View>
       </Pressable>
     </View>
@@ -129,6 +132,9 @@ const styles = StyleSheet.create({
   },
   iconContainer: {
     marginRight: THEME.spacing.sm,
+  },
+  iconContainerRight: {
+    marginLeft: THEME.spacing.sm,
   },
   textBase: {
     color: THEME.colors.ink,

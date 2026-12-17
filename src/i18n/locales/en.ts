@@ -175,6 +175,36 @@ export const en: Widen<typeof id> = {
     openRepoFailed: 'Could not open the repository link on this device.',
     versionLabel: 'Version',
   },
+  tutorial: {
+    step: 'Step {{current}} of {{total}}',
+    skip: 'Skip',
+    next: 'Next',
+    done: 'Start',
+    home: {
+      title: 'Home',
+      body: "Today's classes and nearest deadlines at a glance.",
+    },
+    header: {
+      title: 'Search & Settings',
+      body: 'Search schedules or tasks. Set alarms, theme, and backup in settings.',
+    },
+    agenda: {
+      title: 'Agenda',
+      body: 'Every class and exam by date, by week or month.',
+    },
+    add: {
+      title: 'Quick Add',
+      body: 'Log a task, class schedule, exam, or personal activity.',
+    },
+    tasks: {
+      title: 'Tasks',
+      body: 'Tick off what is done. Track urgent ones with filters.',
+    },
+    courses: {
+      title: 'Courses',
+      body: 'Start here: add courses, then their schedules and tasks.',
+    },
+  },
   tabs: {
     home: 'Home',
     agenda: 'Agenda',

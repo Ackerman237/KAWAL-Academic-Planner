@@ -168,6 +168,36 @@ export const id = {
     openRepoFailed: 'Tidak dapat membuka tautan repositori di perangkat ini.',
     versionLabel: 'Versi',
   },
+  tutorial: {
+    step: 'Langkah {{current}} dari {{total}}',
+    skip: 'Lewati',
+    next: 'Lanjut',
+    done: 'Mulai',
+    home: {
+      title: 'Beranda',
+      body: 'Kuliah hari ini dan tenggat terdekat, sekali lihat.',
+    },
+    header: {
+      title: 'Cari & Pengaturan',
+      body: 'Cari jadwal atau tugas. Atur alarm, tema, dan cadangan di pengaturan.',
+    },
+    agenda: {
+      title: 'Agenda',
+      body: 'Semua jadwal dan ujian per tanggal, per minggu atau bulan.',
+    },
+    add: {
+      title: 'Tambah Cepat',
+      body: 'Catat tugas, jadwal kuliah, ujian, atau kegiatan pribadi.',
+    },
+    tasks: {
+      title: 'Tugas',
+      body: 'Centang yang selesai. Pantau yang mendesak lewat filter.',
+    },
+    courses: {
+      title: 'Mata Kuliah',
+      body: 'Mulai dari sini: tambah mata kuliah, lalu jadwal dan tugasnya.',
+    },
+  },
   tabs: {
     home: 'Beranda',
     agenda: 'Agenda',

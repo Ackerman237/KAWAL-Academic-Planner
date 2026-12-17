@@ -26,6 +26,8 @@ import {
 import { useMotion } from '../../features/device/useMotion.ts';
 import { THEME } from '../../theme/tokens.ts';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
+import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
+import { useAppTutorial } from '../../hooks/useAppTutorial.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { styles } from './tabs.styles.ts';
@@ -96,6 +98,7 @@ export default function TabsLayoutScreen() {
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
   const [noCourseKind, setNoCourseKind] = useState<'task' | 'exam' | 'schedule'>('schedule');
   const isMenuOpenRef = useRef<boolean>(false);
+  const tutorial = useAppTutorial(pathname);
 
   // Periksa apakah semester aktif memiliki mata kuliah terdaftar
   const hasCourses = useMemo(() => {
@@ -521,12 +524,34 @@ export default function TabsLayoutScreen() {
 
       {/* Tombol FAB Tunggal: Berada di atas Tab Bar & Mengambang di atas Overlay Redup */}
       {!isAddScreen && (
-        <View style={styles.fabCenterFloating} pointerEvents="box-none">
+        <View
+          style={styles.fabCenterFloating}
+          pointerEvents={tutorial.step ? 'none' : 'box-none'}
+        >
           <FabCenterButton
             menuAnim={menuAnim}
             onPress={toggleMenu}
           />
         </View>
+      )}
+
+      {/* Tutorial penggunaan pertama kali (sekali saja, setelah onboarding) */}
+      {tutorial.step && tutorial.index !== null && (
+        <KawalCoachmark
+          stepLabel={t('tutorial.step', { current: tutorial.index + 1, total: tutorial.total })}
+          index={tutorial.index}
+          total={tutorial.total}
+          title={t(`tutorial.${tutorial.step.id}.title`)}
+          body={t(`tutorial.${tutorial.step.id}.body`)}
+          skipLabel={t('tutorial.skip')}
+          nextLabel={tutorial.index === tutorial.total - 1 ? t('tutorial.done') : t('tutorial.next')}
+          isLast={tutorial.index === tutorial.total - 1}
+          placement={tutorial.step.placement}
+          arrowX={tutorial.step.arrowX}
+          highlightFab={tutorial.step.highlightFab}
+          onNext={tutorial.next}
+          onSkip={tutorial.skip}
+        />
       )}
 
       {/* Modal Peringatan: Tambah Agenda Membutuhkan Mata Kuliah */}
