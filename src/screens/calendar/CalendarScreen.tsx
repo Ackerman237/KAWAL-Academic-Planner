@@ -509,7 +509,9 @@ export default function CalendarScreen() {
               {viewData.monthMatrix.map((cell) => {
                 const isSelected = cell.date === selectedDate;
                 const isToday = cell.date === localTodayStr(Date.now());
-                const isSunday = cell.isSunday;
+                // Minggu bulan ini = merah penuh; bila hari ini: latar putih, tanggal merah.
+                const isSunday = cell.isSunday && cell.isCurrentMonth;
+                const isSundayToday = isSunday && isToday;
                 const ind = viewData.monthIndicators[cell.date];
 
                 return (
@@ -525,6 +527,8 @@ export default function CalendarScreen() {
                       styles.monthCell,
                       isSelected && styles.monthCellSelected,
                       isToday && !isSelected && styles.monthCellToday,
+                      isSunday && !isSundayToday && styles.monthCellSunday,
+                      isSundayToday && styles.monthCellSundayToday,
                     ]}
                   >
                     <Text
@@ -532,7 +536,8 @@ export default function CalendarScreen() {
                         styles.monthCellText,
                         !cell.isCurrentMonth && styles.monthCellTextInactive,
                         isSelected && styles.monthCellTextSelected,
-                        cell.isCurrentMonth && isSunday && !isSelected && styles.monthCellTextSunday,
+                        isSunday && !isSundayToday && styles.monthCellTextSunday,
+                        isSundayToday && styles.monthCellTextSundayToday,
                       ]}
                     >
                       {cell.dayNumber}

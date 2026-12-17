@@ -94,6 +94,8 @@ export const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 12,
     flexDirection: 'row',
+    flexWrap: 'wrap', // Layar sempit: grup kanan turun ke baris bawah, bukan terpotong
+    rowGap: 8,
     alignItems: 'center',
     justifyContent: 'space-between',
   },
@@ -149,6 +151,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    marginLeft: 'auto',
   },
   todayButton: {
     backgroundColor: THEME.colors.primary,
@@ -656,6 +659,14 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfacePure,
     borderColor: THEME.colors.line,
   },
+  monthCellSunday: {
+    backgroundColor: THEME.colors.coral,
+    borderColor: THEME.colors.line,
+  },
+  monthCellSundayToday: {
+    backgroundColor: THEME.colors.surfacePure,
+    borderColor: THEME.colors.line,
+  },
   monthCellText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: THEME.typography.sizes.titleSm.fontSize,
@@ -666,7 +677,10 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
   monthCellTextSunday: {
-    color: THEME.colors.coral,
+    color: THEME.colors.onCoral,
+  },
+  monthCellTextSundayToday: {
+    color: THEME.colors.coralInk,
   },
   monthCellTextInactive: {
     color: THEME.colors.muted,
@@ -704,11 +718,14 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  // Tanggal di atas, jumlah agenda di bawah: teks tidak lagi menabrak/terpotong tombol "Tutup" di layar sempit.
   monthSummaryLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 2,
     flex: 1,
+    flexShrink: 1,
+    paddingRight: 8,
   },
   monthSummaryDate: {
     fontFamily: THEME.typography.fonts.headline,
