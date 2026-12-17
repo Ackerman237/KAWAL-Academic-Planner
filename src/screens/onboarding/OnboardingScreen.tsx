@@ -28,7 +28,7 @@ export default function OnboardingScreen() {
   const anim = useEnterAnimations();
   const splashDone = useSplashDone();
   const [step, setStep] = useState<number>(1);
-  const [chosenSemester, setChosenSemester] = useState<number>(5);
+  const [chosenSemester, setChosenSemester] = useState<number>(1);
 
   // Penanganan tombol Back Android:
   // - Pada langkah 1: keluar dari aplikasi

@@ -272,6 +272,20 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onFinish })
 
             <G clipPath="url(#sq)">
               <Rect x={74} y={74} width={844} height={844} fill={C.periwinkle} />
+              {/* Huruf K putih digambar DI BAWAH penutup kertas, supaya tidak tampak ungu sebelum sapuan biru lewat */}
+              <Polygon points={CHEV_POINTS} fill={C.white} />
+              <G clipPath="url(#chev)">
+                <G transform="translate(609 554) rotate(45)">
+                  <AnimatedRect
+                    y={-400}
+                    width={1200}
+                    height={800}
+                    fill={C.periwinkle}
+                    animatedProps={chevCoverProps}
+                  />
+                </G>
+              </G>
+
               {/* Sapuan diagonal 45 derajat: penutup kertas bergeser membuka biru */}
               <G transform="translate(496 496) rotate(45)">
                 <AnimatedRect
@@ -305,18 +319,6 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onFinish })
                 ))}
               </G>
 
-              <Polygon points={CHEV_POINTS} fill={C.white} />
-              <G clipPath="url(#chev)">
-                <G transform="translate(609 554) rotate(45)">
-                  <AnimatedRect
-                    y={-400}
-                    width={1200}
-                    height={800}
-                    fill={C.periwinkle}
-                    animatedProps={chevCoverProps}
-                  />
-                </G>
-              </G>
               <AnimatedPath
                 d={CHEV_PATH}
                 fill="none"
