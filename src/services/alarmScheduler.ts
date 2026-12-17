@@ -163,7 +163,17 @@ export function registerNotificationActions(navigate: (route: string) => void): 
  * Minta izin notifikasi (Android 13+ / iOS) dan siapkan channel.
  * @returns true bila izin diberikan.
  */
-export async function ensureAlarmPermission(): Promise<boolean> {
+let permissionInFlight: Promise<boolean> | null = null;
+
+export function ensureAlarmPermission(): Promise<boolean> {
+  // Panggilan bersamaan berbagi satu permintaan, supaya dialog izin tidak muncul dua kali.
+  permissionInFlight ??= requestAlarmPermission().finally(() => {
+    permissionInFlight = null;
+  });
+  return permissionInFlight;
+}
+
+async function requestAlarmPermission(): Promise<boolean> {
   const N = getNotifications();
   if (!N) return false;
   try {

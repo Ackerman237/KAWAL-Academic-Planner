@@ -42,14 +42,20 @@ export default function RootLayout() {
   useEffect(() => {
     configureNotificationHandler();
     warmUpSounds();
+    return registerNotificationActions((route) => router.push(route as never));
+  }, [router]);
+
+  // Dialog izin sistem menutupi layar dan menjeda animasi, jadi baru dimunculkan setelah
+  // splash selesai (bukan di tengah animasi).
+  useEffect(() => {
+    if (!splashDone) return;
     // Pembukaan pertama: minta izin notifikasi (satu-satunya izin yang dipakai app).
     if (!appStorage.getBoolean(PERMISSION_ASKED_KEY)) {
       appStorage.setBoolean(PERMISSION_ASKED_KEY, true);
       void ensureAlarmPermission();
     }
     reconcileAlarmQueue();
-    return registerNotificationActions((route) => router.push(route as never));
-  }, [router]);
+  }, [splashDone]);
 
   useEffect(() => {
     if (status !== 'loading' && fontsReady) {
