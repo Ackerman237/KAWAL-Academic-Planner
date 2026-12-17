@@ -94,6 +94,11 @@ export const id = {
     testDoneTitle: 'Tes Alarm Siap',
     testDoneMessage:
       'Alarm akan berbunyi sekitar pukul {{time}}. Tunggu 1 menit ya.',
+    alarmStop: 'Matikan',
+    fullScreenTitle: 'Izinkan Alarm Tampil Penuh',
+    fullScreenMessage:
+      'Supaya alarm muncul di layar penuh saat HP terkunci, nyalakan "Notifikasi layar penuh" untuk KAWAL di pengaturan HP.',
+    fullScreenOpen: 'Buka Pengaturan',
     actionSnoozeAlarm: 'Tunda {{min}} mnt',
     actionSnooze: 'Tunda',
     actionOpenSchedule: 'Buka Jadwal',

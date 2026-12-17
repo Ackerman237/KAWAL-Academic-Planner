@@ -101,6 +101,11 @@ export const en: Widen<typeof id> = {
     testDoneTitle: 'Test Alarm Ready',
     testDoneMessage:
       'The alarm will sound around {{time}}. Please wait 1 minute.',
+    alarmStop: 'Stop',
+    fullScreenTitle: 'Allow Full-Screen Alarm',
+    fullScreenMessage:
+      'To show the alarm on the full screen while your phone is locked, turn on "Full-screen notifications" for KAWAL in your phone settings.',
+    fullScreenOpen: 'Open Settings',
     actionSnoozeAlarm: 'Snooze {{min}} min',
     actionSnooze: 'Snooze',
     actionOpenSchedule: 'Open Schedule',

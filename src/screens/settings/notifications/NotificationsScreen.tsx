@@ -9,6 +9,7 @@ import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { createAndRegisterTestAlarm, getActiveAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { openAppSettings, openBatterySettings } from '../../../services/phoneSettings.ts';
+import { canShowFullScreenAlarm, openFullScreenAlarmSettings } from '../../../services/nativeAlarm.ts';
 import { getLocaleTag } from '../../../i18n/index.ts';
 import { styles } from './notifications.styles.ts';
 
@@ -25,6 +26,17 @@ export default function NotificationsScreen() {
   const [testScheduled, setTestScheduled] = useState(false);
 
   const handleTestAlarm = async () => {
+    if (!(await canShowFullScreenAlarm())) {
+      showAlert({
+        title: t('notif.fullScreenTitle'),
+        message: t('notif.fullScreenMessage'),
+        variant: 'info',
+        cancelLabel: t('actions.cancel'),
+        confirmLabel: t('notif.fullScreenOpen'),
+        onConfirm: openFullScreenAlarmSettings,
+      });
+      return;
+    }
     const { draft, registered } = await createAndRegisterTestAlarm(60_000, 'ALARM');
     setActiveQueueCount(getActiveAlarmQueue().length);
     if (!registered) {

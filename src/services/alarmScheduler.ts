@@ -1,6 +1,7 @@
 import i18n from '../i18n/index.ts';
 import type { AlarmDraft } from '../domain/types.ts';
 import { THEME } from '../theme/tokens.ts';
+import { cancelNativeAlarm, listNativeAlarmIds, scheduleNativeAlarm } from './nativeAlarm.ts';
 import {
   alarmIdentifier,
   planOsSync,
@@ -190,14 +191,16 @@ export async function syncAlarmsToOs(
     if (!(await ensureAlarmPermission())) return;
 
     const scheduled = await N.getAllScheduledNotificationsAsync();
+    const nativeIds = await listNativeAlarmIds();
     const plan = planOsSync(
       drafts,
-      scheduled.map((s) => s.identifier),
+      [...scheduled.map((s) => s.identifier), ...nativeIds],
       now
     );
 
     for (const id of plan.toCancel) {
       await N.cancelScheduledNotificationAsync(id);
+      await cancelNativeAlarm(id);
     }
     for (const d of plan.toSchedule) {
       await scheduleOne(N, d);
@@ -207,11 +210,14 @@ export async function syncAlarmsToOs(
   }
 }
 
-function scheduleOne(
+async function scheduleOne(
   N: NotificationsModule,
   d: AlarmDraft,
   identifier: string = alarmIdentifier(d)
 ): Promise<string> {
+  // Alarm sungguhan (layar penuh + bunyi berulang) lewat modul native; bila tidak tersedia
+  // jatuh ke notifikasi biasa.
+  if (d.channel === 'ALARM' && (await scheduleNativeAlarm(identifier, d))) return identifier;
   const data: NotificationData = {
     deepLink: d.deepLink,
     reminderId: d.reminderId,
