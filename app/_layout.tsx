@@ -20,6 +20,8 @@ import { splashVariantFor, type SplashTimings } from '../src/domain/splashTimeli
 
 type SplashVariant = SplashTimings['variant'];
 
+let splashAlreadyShown = false;
+
 const PERMISSION_ASKED_KEY = 'permissions.notificationAsked';
 
 // Tahan splash screen sampai status onboarding selesai dibaca
@@ -30,8 +32,10 @@ export default function RootLayout() {
   const { status } = useOnboardingStatus();
   const fontsReady = useAppFonts();
   const splashVariant = useRef<SplashVariant | null>(null);
-  const [splashDone, setSplashDone] = useState(false);
-  const [appRevealed, setAppRevealed] = useState(false);
+  // Splash hanya sekali per proses JS: bila layout ini terpasang ulang (reload, error boundary,
+  // pembuatan ulang navigasi), splash tidak diputar lagi.
+  const [splashDone, setSplashDone] = useState(splashAlreadyShown);
+  const [appRevealed, setAppRevealed] = useState(splashAlreadyShown);
 
   // Saat aplikasi dibuka: pasang handler notifikasi foreground dan sinkronkan ulang
   // alarm ke OS (jadwal bisa hilang setelah reboot atau data berubah).
@@ -58,6 +62,9 @@ export default function RootLayout() {
   if (splashVariant.current === null && status !== 'loading') {
     splashVariant.current = splashVariantFor(status === 'pending');
   }
+  // Tandai sejak splash mulai tayang (bukan saat selesai), supaya pemasangan ulang di tengah
+  // animasi tidak memutarnya dari awal lagi.
+  if (!splashDone && splashVariant.current !== null) splashAlreadyShown = true;
 
   if (status === 'loading' || !fontsReady || splashVariant.current === null) {
     return null;

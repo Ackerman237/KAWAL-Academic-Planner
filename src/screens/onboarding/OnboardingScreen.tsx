@@ -15,7 +15,6 @@ import { THEME } from '../../theme/tokens.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { useOnboardingStatus } from '../../hooks/useOnboardingStatus.ts';
 import { Reveal } from '../../components/ui/Reveal.tsx';
-import { useSplashDone } from '../../features/splash/SplashGate.tsx';
 import { createSemesterInDb } from '../../data/repositories/semestersRepo.ts';
 import { styles } from './onboarding.styles.ts';
 
@@ -24,7 +23,6 @@ export default function OnboardingScreen() {
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const { status, completeOnboarding } = useOnboardingStatus();
-  const splashDone = useSplashDone();
   const [step, setStep] = useState<number>(1);
   const [chosenSemester, setChosenSemester] = useState<number>(1);
 
@@ -52,11 +50,6 @@ export default function OnboardingScreen() {
   // Semua hook sudah dipanggil di atas; baru sesudahnya boleh keluar lebih awal.
   if (status === 'done') {
     return <Redirect href="/(tabs)" />;
-  }
-
-  // Selama splash animasi tayang, layar menunggu supaya animasi masuknya terlihat.
-  if (!splashDone) {
-    return <View style={styles.safeArea} />;
   }
 
   const finishOnboarding = () => {
