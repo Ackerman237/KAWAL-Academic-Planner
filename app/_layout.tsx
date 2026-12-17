@@ -13,6 +13,7 @@ import {
 } from '../src/services/alarmScheduler.ts';
 import { reconcileAlarmQueue } from '../src/data/repositories/alarmQueueRepo.ts';
 import { appStorage } from '../src/data/storage/appStorage.ts';
+import { warmUpSounds } from '../src/features/sound/soundEngine.ts';
 
 const PERMISSION_ASKED_KEY = 'permissions.notificationAsked';
 
@@ -28,6 +29,7 @@ export default function RootLayout() {
   // alarm ke OS (jadwal bisa hilang setelah reboot atau data berubah).
   useEffect(() => {
     configureNotificationHandler();
+    warmUpSounds();
     // Pembukaan pertama: minta izin notifikasi (satu-satunya izin yang dipakai app).
     if (!appStorage.getBoolean(PERMISSION_ASKED_KEY)) {
       appStorage.setBoolean(PERMISSION_ASKED_KEY, true);
