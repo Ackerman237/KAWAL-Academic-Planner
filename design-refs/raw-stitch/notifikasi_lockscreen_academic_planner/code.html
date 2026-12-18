@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Android Lockscreen — Academic Planner</title>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Space Grotesk for display clock & headings, Inter for UI body -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Configuration -->
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#171717',
+            paper: '#F5F0E6',
+            'electric-yellow': '#FFD84D',
+            coral: '#FF705D',
+            periwinkle: '#B8C9FF',
+            charcoal: '#222222',
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'neo': '4px 4px 0px #171717',
+            'neo-sm': '2px 2px 0px #171717',
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Styles: Lockscreen Wallpaper Texture -->
+<style data-purpose="lockscreen-wallpaper">
+    /* Subtle flat academic dot-grid texture on deep Ink background (no gradients, no glow) */
+    .academic-wallpaper {
+      background-color: #171717;
+      background-image: radial-gradient(#2E2E2E 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+  </style>
+<!-- Custom Styles: Neo-Brutalist Card & Button Interactions -->
+<style data-purpose="neo-brutalist-components">
+    .neo-card {
+      background-color: #F5F0E6;
+      border: 2px solid #171717;
+      box-shadow: 4px 4px 0px #171717;
+      border-radius: 8px;
+    }
+
+    .neo-btn {
+      border: 2px solid #171717;
+      box-shadow: 2px 2px 0px #171717;
+      border-radius: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .neo-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px #171717;
+    }
+  </style>
+</head>
+<body class="bg-neutral-900 min-h-screen flex items-center justify-center p-0 sm:p-6 font-sans antialiased">
+<!-- BEGIN: MobileLockscreenFrame -->
+<!-- Mobile portrait container (~390px) representing the Android lockscreen -->
+<main class="academic-wallpaper w-full max-w-[390px] min-h-[844px] sm:min-h-[800px] sm:rounded-[32px] sm:border-[3px] sm:border-neutral-800 flex flex-col justify-between px-5 pt-3 pb-6 text-paper relative overflow-hidden" data-purpose="android-lockscreen">
+<!-- BEGIN: TopStatusBar -->
+<!-- Android system status bar with carrier/time placeholder, signal, Wi-Fi, and battery -->
+<header class="flex items-center justify-between text-xs font-medium text-paper/90 px-1 py-1" data-purpose="android-status-bar">
+<div class="flex items-center gap-1.5">
+<span class="tracking-tight font-semibold">Telkomsel</span>
+</div>
+<!-- Right system icons: Signal, Wi-Fi, Battery -->
+<div aria-label="Status sistem" class="flex items-center gap-2">
+<!-- Signal Bars Icon -->
+<svg aria-hidden="true" class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24">
+<rect height="6" rx="0.5" width="3" x="2" y="16"></rect>
+<rect height="10" rx="0.5" width="3" x="7" y="12"></rect>
+<rect height="14" rx="0.5" width="3" x="12" y="8"></rect>
+<rect height="18" rx="0.5" width="3" x="17" y="4"></rect>
+</svg>
+<!-- Wi-Fi Icon -->
+<svg aria-hidden="true" class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24">
+<path d="M12 18.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-4.95-2.83a7 7 0 0 1 9.9 0l1.41-1.41a9 9 0 0 0-12.72 0l1.41 1.41zm-3.54-3.54a12 12 0 0 1 16.98 0l1.41-1.41a14 14 0 0 0-19.8 0l1.41 1.41z"></path>
+</svg>
+<!-- Battery Icon & Percentage -->
+<div class="flex items-center gap-1">
+<span class="text-[11px] font-semibold">86%</span>
+<div class="w-5 h-2.5 border border-paper rounded-[2px] p-[1px] flex items-center">
+<div class="bg-paper h-full w-[85%] rounded-[1px]"></div>
+</div>
+</div>
+</div>
+</header>
+<!-- END: TopStatusBar -->
+<!-- BEGIN: LockscreenClockAndNotifications -->
+<div class="flex-1 flex flex-col mt-8">
+<!-- BEGIN: ClockAndDate -->
+<!-- Large lockscreen clock & date inspired by clean centered lockscreen layout -->
+<section class="text-center mb-8 select-none" data-purpose="lockscreen-clock">
+<!-- Lock icon -->
+<div class="flex justify-center mb-2">
+<svg aria-hidden="true" class="w-4 h-4 text-paper/80" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<rect height="10" rx="2" width="14" x="5" y="11"></rect>
+<path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+</svg>
+</div>
+<h1 class="font-display text-[72px] leading-none font-bold tracking-tight text-paper">
+          07:45
+        </h1>
+<p class="mt-2 text-base font-medium text-paper/90 tracking-wide">
+          Senin, 16 November
+        </p>
+</section>
+<!-- END: ClockAndDate -->
+<!-- BEGIN: NotificationStack -->
+<!-- Stacked Neo-Brutalist notification cards with generous spacing -->
+<section class="flex flex-col gap-4" data-purpose="notification-stack">
+<!-- BEGIN: AlarmNotificationCard -->
+<!-- 1. Alarm / Urgent Notification Card -->
+<article class="neo-card p-3.5 text-ink" data-purpose="alarm-notification-card">
+<!-- Card Header: App icon, App name, Timestamp, and ALARM badge -->
+<div class="flex items-center justify-between gap-2 mb-2.5">
+<div class="flex items-center gap-2">
+<!-- Small yellow square app icon with 2px Ink border -->
+<div aria-hidden="true" class="w-6 h-6 bg-electric-yellow border-2 border-ink rounded-[4px] flex items-center justify-center font-display font-bold text-[10px] leading-none text-ink shrink-0">
+                AP
+              </div>
+<span class="text-xs font-bold tracking-tight text-ink">
+                Academic Planner
+              </span>
+<span class="text-[11px] font-medium text-ink/65">
+                • Sekarang
+              </span>
+</div>
+<!-- Coral ALARM badge -->
+<span class="bg-coral border-2 border-ink rounded-[4px] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink leading-none">
+              ALARM
+            </span>
+</div>
+<!-- Card Content -->
+<div class="mb-3.5">
+<h2 class="font-display text-[15px] font-bold leading-snug text-ink">
+              Kuliah: Struktur Data &amp; Algoritma
+            </h2>
+<p class="text-[13px] font-medium text-ink/80 mt-0.5 leading-snug">
+              Mulai dalam 15 menit (08:00) • Ruang R.302
+            </p>
+</div>
+<!-- Action Buttons Row -->
+<div class="flex items-center gap-2.5">
+<button class="neo-btn flex-1 bg-paper py-2 px-3 text-xs font-bold text-ink text-center cursor-pointer hover:bg-neutral-200" data-purpose="snooze-button" type="button">
+              Tunda 10 mnt
+            </button>
+<button class="neo-btn flex-1 bg-electric-yellow py-2 px-3 text-xs font-bold text-ink text-center cursor-pointer hover:brightness-95" data-purpose="open-schedule-button" type="button">
+              Buka Jadwal
+            </button>
+</div>
+</article>
+<!-- END: AlarmNotificationCard -->
+<!-- BEGIN: TaskDeadlineNotificationCard -->
+<!-- 2. Task Deadline Notification Card -->
+<article class="neo-card p-3.5 text-ink" data-purpose="task-notification-card">
+<!-- Card Header: App icon, App name, Timestamp, and TUGAS tag -->
+<div class="flex items-center justify-between gap-2 mb-2">
+<div class="flex items-center gap-2">
+<!-- Small yellow square app icon with 2px Ink border -->
+<div aria-hidden="true" class="w-6 h-6 bg-electric-yellow border-2 border-ink rounded-[4px] flex items-center justify-center font-display font-bold text-[10px] leading-none text-ink shrink-0">
+                AP
+              </div>
+<span class="text-xs font-bold tracking-tight text-ink">
+                Academic Planner
+              </span>
+<span class="text-[11px] font-medium text-ink/65">
+                • 12m lalu
+              </span>
+</div>
+<!-- Periwinkle TUGAS tag -->
+<span class="bg-periwinkle border-2 border-ink rounded-[4px] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink leading-none">
+              TUGAS
+            </span>
+</div>
+<!-- Card Content -->
+<div>
+<h2 class="font-display text-[15px] font-bold leading-snug text-ink">
+              Tenggat: Laporan Praktikum 2
+            </h2>
+<p class="text-[13px] font-medium text-ink/80 mt-0.5 leading-snug">
+              Basis Data • Dikumpulkan hari ini pukul 23:59
+            </p>
+</div>
+</article>
+<!-- END: TaskDeadlineNotificationCard -->
+</section>
+<!-- END: NotificationStack -->
+</div>
+<!-- END: LockscreenClockAndNotifications -->
+<!-- BEGIN: BottomLockscreenShortcuts -->
+<!-- Bottom lockscreen shortcuts (flashlight & camera) and swipe-up hint -->
+<footer class="mt-8 pt-2" data-purpose="lockscreen-footer">
+<div class="flex items-center justify-between px-2 mb-4">
+<!-- Flashlight Shortcut -->
+<button aria-label="Senter" class="w-11 h-11 rounded-full bg-charcoal border-2 border-paper/30 flex items-center justify-center text-paper/90 hover:border-paper/60 transition-colors" type="button">
+<svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 3h6l1 4-2 3v11h-4V10L8 7l1-4z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Swipe Up Hint -->
+<div class="flex flex-col items-center gap-1.5">
+<svg aria-hidden="true" class="w-4 h-4 text-paper/60 animate-bounce" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M5 15l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-xs font-medium text-paper/75 tracking-wide">
+            Geser ke atas untuk membuka
+          </span>
+</div>
+<!-- Camera Shortcut -->
+<button aria-label="Kamera" class="w-11 h-11 rounded-full bg-charcoal border-2 border-paper/30 flex items-center justify-center text-paper/90 hover:border-paper/60 transition-colors" type="button">
+<svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M3 9a2 2 0 0 1 2-2h2l1.5-2h7L17 7h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z" stroke-linecap="round" stroke-linejoin="round"></path>
+<circle cx="12" cy="13" r="3"></circle>
+</svg>
+</button>
+</div>
+<!-- Android Gesture Navigation Pill -->
+<div class="flex justify-center">
+<div class="w-28 h-1 bg-paper/40 rounded-full"></div>
+</div>
+</footer>
+<!-- END: BottomLockscreenShortcuts -->
+</main>
+<!-- END: MobileLockscreenFrame -->
+</body></html>

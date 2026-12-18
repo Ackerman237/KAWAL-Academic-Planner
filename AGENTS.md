@@ -18,8 +18,58 @@ Jika sumber bertentangan, ikuti urutan di atas.
 4. Komponen dipakai ulang. Card, tombol, input, badge, dan sheet dibuat sekali di `src/components/ui/`, lalu dipakai di semua layar. Jangan membuat versi custom di layar.
 5. Logo dan ikon khas memakai SVG asli dari `/design-refs/svg/`. Jangan diganti ikon library.
 6. Jika ada detail yang tidak jelas atau tidak ada di desain (state, perilaku, ukuran), TANYA pemilik. Jangan mengarang.
+7. Pemisahan Style dan Skrip (Clean Code - WAJIB): DILARANG MENULIS `StyleSheet.create` atau script logika panjang di dalam file route `app/`. Folder `app/` HANYA berfungsi sebagai route wrapper tipis (`export { default } from '../../src/screens/<feature>';`). Seluruh implementasi layar dan styling wajib diletakkan di `src/screens/<feature>/` dengan struktur terpisah:
+   - `<Feature>Screen.tsx`: Murni deklarasi UI, JSX, dan state layar.
+   - `<feature>.styles.ts`: File style mandiri (`StyleSheet.create`) berdampingan dengan komponen layarnya.
+   - `index.ts`: Barrel export.
+   - Sub-komponen spesifik layar diletakkan di folder `src/screens/<feature>/components/`.
+8. Tidak ada pendobelan penulisan kode: Logika kalkulasi, query data, dan dataset mock dipusatkan di `src/domain/` dan `src/data/`, dilarang diduplikasi atau ditulis inline di file layar.
+9. Jiwa dan Karakter Neo-Brutalism (WAJIB): Desain aplikasi ini berakar kuat pada estetika Neo-Brutalism yang tegas, industrial, dan berani:
+   - **Border Tegas & Solid**: Semua card, tombol, badge, input, modal, dan container wajib menggunakan border hitam solid (`#171717` atau `THEME.colors.ink`) dengan ketebalan standar 2px (`THEME.shapes.border.width`) atau minimal 1.5px. DILARANG membuat elemen tanpa border (borderless), border tipis 0.5px/1px, atau border transparan pudar.
+   - **Mechanical Hard Drop Shadows (Bayangan Mati)**: Seluruh elevasi visual wajib berupa bayangan mekanikal mati tanpa blur (`shadowColor: THEME.colors.ink`, `shadowOffset: { width: 2, height: 2 }` hingga `{ width: 4, height: 4 }`, `shadowOpacity: 1`, `shadowRadius: 0`, `elevation: 2-4`). DILARANG memakai soft blur shadow atau glassmorphism yang menghilangkan jiwa brutalist.
+   - **Divider & Sumbu Grid Tegas**: Garis penanda jam, sumbu vertikal linimasa (*timeline vertical spine*), dan batas seksi wajib berupa garis solid kontras tinggi (minimal 2px solid `#DCDAD4` atau hitam solid `#171717`), DILARANG menggunakan garis abu-abu samar pudar 10-15% yang membuat layar terkesan polos seperti kertas catatan biasa.
+   - **Tipografi Berani & Micro-Badging**: Judul dan angka wajib memakai font tegas (`THEME.typography.fonts.headline` dengan `fontWeight: '700'` atau `'800'`). Badge status harus tegas berbingkai hitam dengan warna pastel/fungsional yang kontras.
 
 ## Cara kerja
 - Kerjakan satu hal per sesi (satu langkah, atau satu layar).
-- Sebelum menulis kode: baca referensi yang relevan, lalu sebutkan apa yang akan kamu tiru.
-- Setelah selesai: bandingkan hasil dengan referensi, lalu laporkan semua perbedaan yang kamu temukan. Jangan bilang "sudah sama" tanpa memeriksa.
+
+## Tingkat perubahan
+KECIL (teks, warna, spacing, ikon, maksimal 2 file, tanpa logika):
+- Cari dengan grep, baca hanya bagian yang relevan, langsung edit.
+- Tanpa rencana, design-refs, perbandingan, test, skill, atau subagent.
+- Commit di branch yang sedang aktif. Jangan merge atau sinkronkan branch.
+- Laporan maksimal 3 baris.
+
+SEDANG (logika atau komponen):
+- Jalankan tsc dan test yang terkait saja.
+
+BESAR (screen baru, database, navigasi):
+- Baca design-refs, bandingkan hasilnya, jalankan tsc + npm test.
+
+## Git
+- Merge ke dev dan screen/* hanya kalau saya bilang "sinkronkan",
+  setelah tsc + npm test lolos.
+- Jangan push.
+
+### Pemetaan Branch Resmi Proyek (dipakai saat "sinkronkan")
+1. `screen/home`:
+   - `src/screens/home/` (HomeScreen, home.styles.ts, homeUtils, sub-komponen home)
+   - Route `app/(tabs)/index.tsx`
+2. `screen/calendar`:
+   - `src/screens/calendar/` (CalendarScreen, calendar.styles.ts)
+   - `src/screens/modals/` (ConflictWarningModal, dsb.)
+   - Route `app/(tabs)/calendar.tsx`, `app/modals/`
+3. `screen/tasks`:
+   - `src/screens/tasks/` (TasksScreen, TaskDetailModal, tasks.styles.ts)
+   - Route `app/(tabs)/tasks.tsx`
+4. `screen/courses`:
+   - `src/screens/courses/` (CoursesScreen, courses.styles.ts)
+   - `src/screens/course-detail/` (CourseDetailScreen, courseDetail.styles.ts)
+   - Route `app/(tabs)/courses.tsx`, `app/course/`
+5. `screen/add`:
+   - `src/screens/add/` (AddActionSheetScreen, TaskFormView, ScheduleFormView, ExamFormView)
+   - Komponen modal pemilih khusus form (`KawalDatePickerModal`, `KawalTimePickerModal`, `KawalCourseDropdownModal`, `KawalConfirmModal`)
+   - Route `app/(tabs)/add.tsx`
+6. `dev`:
+   - Branch integrasi utama tempat semua screen yang sudah lolos uji (`tsc` & `npm test`) disatukan secara komprehensif.
+   - Perubahan fondasi bersama (`src/domain/`, `src/data/`, `src/theme/`, `src/components/ui/`, konfigurasi root, docs) diintegrasikan ke `dev`.
