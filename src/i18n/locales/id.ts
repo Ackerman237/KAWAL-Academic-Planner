@@ -205,6 +205,7 @@ export const id = {
       title: 'Periksa pembaruan',
       sub: 'Cari versi terbaru di GitHub',
       checking: 'Memeriksa…',
+      available: 'Versi {{version}} tersedia. Ketuk untuk mengunduh versi terbaru.',
       upToDate: 'Kamu sudah memakai versi terbaru.',
       offline: 'Tidak ada koneksi internet.',
       error: 'Belum bisa memeriksa pembaruan. Coba lagi nanti.',

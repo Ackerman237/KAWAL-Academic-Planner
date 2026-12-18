@@ -15,7 +15,11 @@ import * as Device from 'expo-device';
 
 export interface AppUpdateController {
   /** Jalankan pengecekan; hasilnya dikembalikan supaya pemanggil manual bisa memberi tahu pengguna. */
-  check: (manual: boolean) => Promise<CheckResult['status']>;
+  check: (manual: boolean, opts?: { silent?: boolean }) => Promise<CheckResult['status']>;
+  /** Tag versi baru yang sudah ditemukan (null bila belum ada), untuk penanda di layar Tentang. */
+  availableTag: string | null;
+  /** Buka lagi popup pembaruan untuk versi yang sudah ditemukan. */
+  reopen: () => void;
   modalProps: UpdateModalProps;
 }
 
@@ -38,7 +42,7 @@ export function useAppUpdate(): AppUpdateController {
     [],
   );
 
-  const check = useCallback(async (manual: boolean) => {
+  const check = useCallback(async (manual: boolean, opts?: { silent?: boolean }) => {
     const res = await checkForUpdate({ manual });
     if (!alive.current) return res.status;
     if (res.status === 'available') {
@@ -47,9 +51,17 @@ export function useAppUpdate(): AppUpdateController {
       setProgress(0);
       setErrorCode(null);
       setIgnoreChecked(false);
-      setVisible(true);
+      if (!opts?.silent) setVisible(true);
     }
     return res.status;
+  }, []);
+
+  const reopen = useCallback(() => {
+    setPhase('available');
+    setProgress(0);
+    setErrorCode(null);
+    setIgnoreChecked(false);
+    setVisible(true);
   }, []);
 
   const rememberIgnore = useCallback(() => {
@@ -93,6 +105,8 @@ export function useAppUpdate(): AppUpdateController {
 
   return {
     check,
+    availableTag: info?.tag ?? null,
+    reopen,
     modalProps: {
       visible: visible && info !== null,
       version: info?.tag ?? '',

@@ -212,6 +212,7 @@ export const en: Widen<typeof id> = {
       title: 'Check for updates',
       sub: 'Look for the latest version on GitHub',
       checking: 'Checking…',
+      available: 'Version {{version}} is available. Tap to download the latest version.',
       upToDate: "You're on the latest version.",
       offline: 'No internet connection.',
       error: "Couldn't check for updates. Try again later.",

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, Linking, Alert } from 'react-native';
 import { Github, ExternalLink, RefreshCw } from 'lucide-react-native';
@@ -25,8 +25,18 @@ export default function AboutScreen() {
   const [checkMessage, setCheckMessage] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
 
+  // Saat layar dibuka, cek diam-diam: bila ada versi baru, baris pembaruan diberi titik merah.
+  const { check: checkUpdate } = update;
+  useEffect(() => {
+    void checkUpdate(true, { silent: true });
+  }, [checkUpdate]);
+
   const handleCheckUpdate = async () => {
     if (checking) return;
+    if (update.availableTag) {
+      update.reopen();
+      return;
+    }
     setChecking(true);
     setCheckMessage(t('update.check.checking'));
     const status = await update.check(true);
@@ -105,11 +115,14 @@ export default function AboutScreen() {
           <View style={styles.repoRowLeft}>
             <View style={styles.repoIconBox}>
               <RefreshCw size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+              {update.availableTag && <View style={styles.updateDot} />}
             </View>
             <View style={styles.repoTextCol}>
               <Text style={styles.repoTitle}>{t('update.check.title')}</Text>
               <Text style={styles.repoSub} numberOfLines={2}>
-                {checkMessage ?? t('update.check.sub')}
+                {update.availableTag
+                  ? t('update.check.available', { version: update.availableTag })
+                  : (checkMessage ?? t('update.check.sub'))}
               </Text>
             </View>
           </View>
