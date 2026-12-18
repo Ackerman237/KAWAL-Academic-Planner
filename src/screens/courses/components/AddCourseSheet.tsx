@@ -11,6 +11,7 @@ import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModa
 import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import type { Course, Event, Semester } from '../../../domain/types.ts';
 import { formatMinutesToTime } from '../../../domain/time.ts';
+import { COURSE_COLOR_KEYS, pickNextCourseColor } from '../../../domain/courseColors.ts';
 import {
   MAX_CLASS_NAME_LENGTH,
   MAX_COURSE_CODE_LENGTH,
@@ -25,7 +26,7 @@ import { toAcademicTitleCase, sanitizeLecturerName } from '../../../domain/sanit
 import { insertCourseWithScheduleToDb } from '../../../data/repositories/coursesRepo.ts';
 import { styles } from './addCourseSheet.styles.ts';
 
-const COURSE_COLORS = ['periwinkle', 'lilac', 'pink', 'sky', 'peach', 'stone'] as const;
+const COURSE_COLORS = COURSE_COLOR_KEYS;
 
 const DAY_VALUES = [1, 2, 3, 4, 5, 6, 7] as const;
 
@@ -40,11 +41,13 @@ function readEndMin(startMin: number, credits: number): { value: number | null; 
 export interface AddCourseSheetProps {
   semester: Semester | null;
   sortOrder: number;
+  /** Warna mata kuliah yang sudah ada (terlama ke terbaru), untuk memilih warna otomatis. */
+  existingColorKeys: readonly (string | undefined)[];
   onClose: () => void;
   onSaved: () => void;
 }
 
-export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCourseSheetProps) {
+export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose, onSaved }: AddCourseSheetProps) {
   const { t } = useTranslation();
   const dayLabels = daysShort();
   const { showAlert, alertElement } = useKawalAlert();
@@ -54,7 +57,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
   const [selectedCredits, setSelectedCredits] = useState<number>(3);
   const [lecturer, setLecturer] = useState('');
   const [className, setClassName] = useState('');
-  const [selectedColor, setSelectedColor] = useState<string>('periwinkle');
+  const [selectedColor, setSelectedColor] = useState<string>(() => pickNextCourseColor(existingColorKeys));
 
   const [isScheduleEnabled, setIsScheduleEnabled] = useState(true);
   const [selectedDay, setSelectedDay] = useState<number>(1);

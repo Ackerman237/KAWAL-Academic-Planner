@@ -536,6 +536,7 @@ export default function CoursesScreen() {
         <AddCourseSheet
           semester={activeSemester}
           sortOrder={(viewData.courses.length + 1) * 10}
+          existingColorKeys={viewData.courses.map((c) => c.colorKey)}
           onClose={() => setIsAddModalOpen(false)}
           onSaved={() => setRefreshKey((k) => k + 1)}
         />
