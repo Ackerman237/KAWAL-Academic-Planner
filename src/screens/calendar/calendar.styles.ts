@@ -659,10 +659,8 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfacePure,
     borderColor: THEME.colors.line,
   },
-  monthCellSunday: {
-    backgroundColor: THEME.colors.coral,
-    borderColor: THEME.colors.line,
-  },
+  // Minggu pada kalender bulanan: sel polos, hanya angka tanggalnya yang merah.
+  monthCellSunday: {},
   monthCellSundayToday: {
     backgroundColor: THEME.colors.surfacePure,
     borderColor: THEME.colors.line,
@@ -677,7 +675,7 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
   monthCellTextSunday: {
-    color: THEME.colors.onCoral,
+    color: THEME.colors.coralInk,
   },
   monthCellTextSundayToday: {
     color: THEME.colors.coralInk,
