@@ -53,8 +53,8 @@
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        // Kunci sb_publishable_... bukan JWT: kirim hanya lewat header apikey.
         apikey: CONFIG.supabaseAnonKey,
-        Authorization: 'Bearer ' + CONFIG.supabaseAnonKey,
         Prefer: 'return=minimal',
       },
       body: JSON.stringify(badan),
