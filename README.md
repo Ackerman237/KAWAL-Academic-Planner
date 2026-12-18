@@ -16,7 +16,7 @@
     <img src="https://img.shields.io/badge/Expo-SDK_52-000020?style=for-the-badge&logo=expo&logoColor=white" alt="Expo" />
     <img src="https://img.shields.io/badge/TypeScript-5.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/SQLite-Offline_First-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
-    <img src="https://img.shields.io/badge/Tests-63%2F63_Passing-brightgreen?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests" />
+    <img src="https://img.shields.io/badge/Tests-172%2F172_Passing-brightgreen?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests" />
   </p>
 
   <p align="center">
@@ -34,15 +34,17 @@
 
 ## Tangkapan Layar
 
-> Desain antarmuka mengacu pada standar **Academic Neo-Brutalism**: kontras tegas, border tebal, struktur grid presisi, dan bayangan mekanis tanpa blur.
+> Tangkapan layar asli dari aplikasi yang berjalan di perangkat Android (`738×1600`, proporsi seragam) dengan tema **Academic Neo-Brutalism**.
 
-| Jadwal & Bentrok | Manajemen Mata Kuliah | Daftar Tugas & Deadline |
+### 1. Pengenalan Awal & Jadwal Harian
+| Onboarding (Mulai Semester) | Beranda (Ringkasan Hari Ini) | Agenda (Linimasa Jadwal) |
 |:---:|:---:|:---:|
-| <img src="design-refs/screens/kalender-kamis-bentrok.png" width="240" alt="Kalender & Bentrok"/> | <img src="design-refs/screens/mata-kuliah.png" width="240" alt="Mata Kuliah"/> | <img src="design-refs/screens/tugas.png" width="240" alt="Tugas"/> |
+| <img src="gambar-preview/onboarding.jpeg" width="240" height="520" alt="Onboarding"/> | <img src="gambar-preview/home.jpeg" width="240" height="520" alt="Beranda"/> | <img src="gambar-preview/agenda.jpeg" width="240" height="520" alt="Agenda"/> |
 
-| Setelan & Profil | Backup & Sinkronisasi | Onboarding |
+### 2. Manajemen Tugas, Mata Kuliah & Pengaturan
+| Tugas (Pelacak Deadline) | Mata Kuliah (SKS & Kelas) | Pengaturan (Preferensi App) |
 |:---:|:---:|:---:|
-| <img src="design-refs/screens/pengaturan.png" width="240" alt="Pengaturan"/> | <img src="design-refs/screens/backup-penyimpanan.png" width="240" alt="Backup"/> | <img src="design-refs/screens/onboarding.png" width="240" alt="Onboarding"/> |
+| <img src="gambar-preview/tugas.jpeg" width="240" height="520" alt="Tugas"/> | <img src="gambar-preview/mata-kuliah.jpeg" width="240" height="520" alt="Mata Kuliah"/> | <img src="gambar-preview/setting.jpeg" width="240" height="520" alt="Pengaturan"/> |
 
 ---
 
@@ -65,26 +67,15 @@ Aplikasi ini dibangun untuk mahasiswa yang membutuhkan aplikasi jadwal yang cepa
 
 ## Fitur Utama
 
-- **Kalender Akademik & Deteksi Bentrok Otomatis**
-  - Grid jadwal mingguan dan harian dengan visualisasi bentrok (*conflict detection*) secara instan.
-  - Penanganan kelas pengganti, libur nasional, dan kuliah ditiadakan (*event exceptions*).
-
-- **Mesin Alarm Presisi (Local Alarm Engine)**
-  - Penjadwalan alarm independen yang diselaraskan dengan zona waktu lokal (WIB/WITA/WIT).
-  - Algoritma rekonsiliasi otomatis *rolling window 14-hari* untuk memastikan kuota alarm sistem operasi tetap aman dan tepat waktu.
-
-- **Pelacak Tugas & Praktikum (Deadline Guard)**
-  - Pengelompokan tugas berdasarkan urgensi waktu (*Hari ini*, *Besok*, *Minggu ini*, *Mendatang*).
-  - Fitur perpanjangan cepat (+1 Hari) yang langsung tersimpan persisten ke basis data lokal.
-
-- **Manajemen Mata Kuliah & Semester**
-  - Kalkulator akumulasi SKS semester berjalan.
-  - Fitur *Copy Semester Plan* untuk menduplikasi kerangka jadwal ke semester baru tanpa perlu input ulang dari nol.
-
-- **Offline-First & Pencadangan Google Drive**
-  - Database lokal menggunakan **SQLite** berperforma tinggi dengan integritas foreign key dan transaksi atomik (`BEGIN IMMEDIATE`).
-  - Cadangan data terenkripsi format `.kbk` dengan opsi sinkronisasi ke folder privat Google Drive pengguna (*Zero third-party tracking*).
-
+1. **Beranda Ringkas**: tanggal hari ini, banner tugas terlambat, strip minggu berjalan, kegiatan hari ini, dan tenggat terdekat dalam satu layar.
+2. **Agenda & Kalender Lengkap**: tampilan minggu dan bulan, penanda kegiatan per hari, serta deteksi bentrok jadwal secara instan.
+3. **Jadwal Kuliah Berulang**: jadwal mingguan per mata kuliah (hari, jam, ruang) dengan pengecualian untuk libur, kelas pengganti, dan kuliah ditiadakan.
+4. **Pelacak Tugas & Deadline**: tugas, laporan, kuis, dan PR dikelompokkan menurut urgensi, ada hitung mundur, penanda terlambat, dan perpanjangan cepat +1 hari.
+5. **Ujian & Praktikum**: agenda khusus satu kali yang tampil bersama jadwal dan ikut dicek bentrok.
+6. **Aktivitas Pribadi**: belajar mandiri, rapat, atau organisasi, dengan pengingat bawaan 30 menit sebelum mulai.
+7. **Pengingat Alarm Lokal**: alarm terjadwal di perangkat, sesuai zona waktu lokal, dengan rekonsiliasi jendela 14 hari agar kuota alarm sistem aman.
+8. **Mata Kuliah & Semester**: kartu mata kuliah dengan dosen, ruang, dan SKS, total SKS per semester, pilihan semester, serta salin rencana semester.
+9. **Offline-First & Cadangan**: semua data di SQLite pada perangkat tanpa iklan dan pelacak, cadangan berkas .kbk, ditambah tema terang/gelap dan mode hemat untuk HP lawas. Cadangan Google Drive masih dalam pengembangan.
 ---
 
 ## Filosofi Desain: Academic Neo-Brutalism
@@ -119,7 +110,7 @@ graph TD
 | **Local Database** | [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) | SQLite native dengan PRAGMA WAL |
 | **Fast Storage** | [react-native-mmkv](https://github.com/mrousavy/react-native-mmkv) | Penyimpanan preferensi instan C++ |
 | **Compiler Native** | Kotlin `1.9.25` / AGP `8.6.0` | Kompatibel dengan Compose Compiler 1.5.15 |
-| **Pengujian** | Node.js Test Runner / Vitest | 63 Unit & Repository tests (100% Pass) |
+| **Pengujian** | Node.js Test Runner / Vitest | 172 tes otomatis (100% lolos) |
 
 ---
 
@@ -153,7 +144,7 @@ EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
 # 1. Pengecekan tipe TypeScript
 npm run typecheck
 
-# 2. Menjalankan 63 Automated Test Suite
+# 2. Menjalankan seluruh tes otomatis
 npm test
 
 # 3. Uji Metro Bundler
@@ -187,7 +178,7 @@ npx expo run:android
 │   ├── screens/         # Implementasi UI layar dan file .styles.ts terpisah
 │   ├── services/        # Service Google Drive, notifikasi, dan deep link
 │   └── theme/           # tokens.ts (Warna, Tipografi, Spasi, Border, Radius)
-└── tests/               # 63 unit test suite komprehensif
+└── tests/               # Tes otomatis komprehensif
 ```
 
 ---

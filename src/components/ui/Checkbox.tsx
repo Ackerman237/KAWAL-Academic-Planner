@@ -1,5 +1,7 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState } from 'react';
-import { Pressable, View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { THEME } from '../../theme/tokens.ts';
 
 export interface CheckboxProps {
@@ -29,14 +31,14 @@ export const Checkbox: React.FC<CheckboxProps> = ({
     <Pressable
       onPress={onToggle}
       disabled={disabled}
-      onPressIn={() => setIsPressed(true)}
+      onPressIn={() => setIsPressed(isTactileEnabled())}
       onPressOut={() => setIsPressed(false)}
       hitSlop={12} // Meningkatkan area sentuh agar nyaman di mobile
       style={[
         styles.box,
         {
           backgroundColor: checked ? THEME.colors.mint : THEME.colors.surfacePure,
-          borderColor: THEME.colors.ink,
+          borderColor: THEME.colors.line,
           transform: isPressed
             ? [{ translateX: 1 }, { translateY: 1 }]
             : [{ translateX: 0 }, { translateY: 0 }],

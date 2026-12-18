@@ -6,6 +6,8 @@ import { getRemindersFromDb, insertReminderToDb } from './remindersRepo.ts';
 import { getEventsFromDb, getExceptionsFromDb } from './calendarRepo.ts';
 import { getTasksFromDb } from './tasksRepo.ts';
 import { BRAND } from '../../config/brand.ts';
+import { syncAlarmsToOs, scheduleAlarmToOs } from '../../services/alarmScheduler.ts';
+import { TEST_OCCURRENCE_KEY } from '../../domain/alarmOsSync.ts';
 
 /**
  * Rekonsiliasi Antrean Alarm (Master Plan §8.1 & §8.2):
@@ -30,7 +32,10 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
   });
 
   const db = getDb();
-  if (!db) return drafts;
+  if (!db) {
+    void syncAlarmsToOs(drafts, now);
+    return drafts;
+  }
 
   let expoDb: any = null;
   try {
@@ -81,6 +86,7 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
     console.error('Failed to reconcile alarm queue:', err);
   }
 
+  void syncAlarmsToOs(drafts, now);
   return drafts;
 }
 
@@ -166,7 +172,7 @@ export function createTestAlarm(
 
   const draft: AlarmDraft = {
     reminderId: testReminderId,
-    occurrenceKey: 'test',
+    occurrenceKey: TEST_OCCURRENCE_KEY,
     fireAt,
     channel,
     title: 'Tes Alarm Diagnostik',
@@ -201,4 +207,17 @@ export function createTestAlarm(
   }
 
   return draft;
+}
+
+/**
+ * Buat alarm uji lalu daftarkan ke OS. `registered` false bila izin notifikasi
+ * ditolak atau modul native tidak tersedia; alarm tetap ada di antrean SQLite.
+ */
+export async function createAndRegisterTestAlarm(
+  fireAfterMs: number = 60_000,
+  channel: 'NOTIFICATION' | 'ALARM' = 'ALARM'
+): Promise<{ draft: AlarmDraft; registered: boolean }> {
+  const draft = createTestAlarm(fireAfterMs, channel);
+  const registered = await scheduleAlarmToOs(draft);
+  return { draft, registered };
 }

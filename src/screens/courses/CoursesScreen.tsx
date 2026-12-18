@@ -1,18 +1,10 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  Alert,
-  BackHandler,
-  Platform,
-  Animated,
-  Easing,
-  DeviceEventEmitter,
-} from 'react-native';
+import { View, Text, ScrollView, BackHandler, Platform, Animated, Easing, DeviceEventEmitter } from 'react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import {
   Search,
   Settings,
@@ -27,6 +19,8 @@ import {
   Bell,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useMotion } from '../../features/device/useMotion.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
@@ -55,6 +49,8 @@ const COURSE_COLORS = [
 ] as const;
 
 export default function CoursesScreen() {
+  const { t } = useTranslation();
+  const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -117,6 +113,7 @@ export default function CoursesScreen() {
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
   const selectionAnim = useRef(new Animated.Value(0)).current;
+  const motion = useMotion();
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
 
   const enterSelectionMode = (initialId?: string) => {
@@ -124,7 +121,7 @@ export default function CoursesScreen() {
     setSelectedCourseIds(initialId ? [initialId] : []);
     Animated.timing(selectionAnim, {
       toValue: 1,
-      duration: 220,
+      duration: motion.ms(220),
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -133,7 +130,7 @@ export default function CoursesScreen() {
   const exitSelectionMode = () => {
     Animated.timing(selectionAnim, {
       toValue: 0,
-      duration: 180,
+      duration: motion.ms(180),
       easing: Easing.in(Easing.cubic),
       useNativeDriver: true,
     }).start(() => {
@@ -225,7 +222,7 @@ export default function CoursesScreen() {
             <Checkbox
               checked={isSelected}
               onToggle={() => toggleSelectCourse(item.id)}
-              accessibilityLabel={`Pilih ${item.name}`}
+              accessibilityLabel={t('courses.pickA11y', { name: item.name })}
             />
           </Animated.View>
         )}
@@ -255,15 +252,15 @@ export default function CoursesScreen() {
               }
             }}
             accessibilityRole="button"
-            accessibilityLabel={`Mata kuliah ${item.name}, ${item.credits} SKS${item.className ? `, ${item.className}` : ''}`}
+            accessibilityLabel={t('courses.cardA11y', { name: item.name, credits: item.credits, cls: item.className ? `, ${item.className}` : '' })}
             accessibilityHint={
               isSelectionMode
-                ? 'Tekan untuk memilih atau membatalkan pilihan'
-                : 'Tekan untuk melihat detail jadwal dan tugas mata kuliah'
+                ? t('courses.hintSelect')
+                : t('courses.hintOpen')
             }
             style={({ pressed }) => [
               styles.courseCard,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
           >
             {/* Pita Warna Vertikal Kiri */}
@@ -278,7 +275,7 @@ export default function CoursesScreen() {
                     <Text style={styles.codeBadgeText}>{item.code ?? 'MK'}</Text>
                   </View>
                   <Text style={styles.classSksText}>
-                    {item.className ? `${item.className} · ` : ''}{item.credits} SKS
+                    {item.className ? `${item.className} · ` : ''}{t('courses.sks', { count: item.credits })}
                   </Text>
                 </View>
 
@@ -286,7 +283,7 @@ export default function CoursesScreen() {
                   <View style={styles.taskPill}>
                     <View style={styles.taskDot} />
                     <Text style={styles.taskPillText}>
-                      {item.activeTaskCount} tugas aktif
+                      {t('courses.activeTasks', { count: item.activeTaskCount })}
                     </Text>
                   </View>
                 )}
@@ -339,13 +336,13 @@ export default function CoursesScreen() {
             onPress={exitSelectionMode}
             style={styles.cancelSelectionBtn}
             accessibilityRole="button"
-            accessibilityLabel="Batal mode pilih"
+            accessibilityLabel={t('courses.selectCancelA11y')}
           >
             <X size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-            <Text style={styles.cancelSelectionText}>Batal</Text>
+            <Text style={styles.cancelSelectionText}>{t('actions.cancel')}</Text>
           </Pressable>
           <Text style={styles.selectionCountText}>
-            {selectedCourseIds.length} dipilih
+            {t('courses.selectedCount', { count: selectedCourseIds.length })}
           </Text>
           <Pressable
             onPress={handleDeleteSelectedCourses}
@@ -355,23 +352,23 @@ export default function CoursesScreen() {
               selectedCourseIds.length === 0 && styles.deleteSelectedBtnDisabled,
             ]}
             accessibilityRole="button"
-            accessibilityLabel={`Hapus ${selectedCourseIds.length} mata kuliah`}
+            accessibilityLabel={t('courses.deleteA11y', { count: selectedCourseIds.length })}
           >
             <Trash2 size={14} color={THEME.colors.ink} strokeWidth={2.5} />
             <Text style={styles.deleteSelectedText}>
-              Hapus ({selectedCourseIds.length})
+              {t('courses.deleteCount', { count: selectedCourseIds.length })}
             </Text>
           </Pressable>
         </View>
       ) : (
         <View style={styles.headerRow}>
-          <Text style={styles.headerTitle}>Mata Kuliah</Text>
+          <Text style={styles.headerTitle}>{t('courses.title')}</Text>
           <View style={styles.headerActions}>
             <Pressable
               style={({ pressed }) => [
                 styles.iconButton,
                 viewData.courses.length === 0 && styles.iconButtonDisabled,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               onPress={() => {
@@ -382,7 +379,7 @@ export default function CoursesScreen() {
                 enterSelectionMode();
               }}
               accessibilityRole="button"
-              accessibilityLabel="Kelola atau Hapus Mata Kuliah"
+              accessibilityLabel={t('courses.manageA11y')}
             >
               <Trash2
                 size={18}
@@ -394,11 +391,11 @@ export default function CoursesScreen() {
               style={({ pressed }) => [
                 styles.iconButton,
                 isSearchOpen && { backgroundColor: THEME.colors.primary },
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Cari Mata Kuliah"
+              accessibilityLabel={t('courses.searchA11y')}
               onPress={() => setIsSearchOpen((prev) => !prev)}
             >
               <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -406,24 +403,24 @@ export default function CoursesScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.iconButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               onPress={() => setIsNotifModalOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel="Pengaturan Notifikasi & Alarm"
+              accessibilityLabel={t('home.notifLabel')}
             >
               <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
             <Pressable
               style={({ pressed }) => [
                 styles.iconButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
               onPress={() => router.push('/settings')}
               accessibilityRole="button"
-              accessibilityLabel="Buka Pengaturan"
+              accessibilityLabel={t('home.settingsLabel')}
             >
               <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -450,14 +447,14 @@ export default function CoursesScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.semesterButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={() => setIsSemesterModalOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel="Pilih Semester"
+              accessibilityLabel={t('courses.pickSemesterA11y')}
             >
               <Text style={styles.semesterButtonText}>
-                {currentSemester?.name ?? 'Semester'}
+                {currentSemester?.name ?? t('courses.semester')}
               </Text>
               <ChevronDown size={16} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
@@ -468,29 +465,29 @@ export default function CoursesScreen() {
             <View style={styles.summaryLeft}>
               <Layers size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               <Text style={styles.summaryText}>
-                Total {viewData.totalCourses} Mata Kuliah{' '}
-                <Text style={styles.summaryDot}>•</Text> {viewData.totalCredits} SKS
+                {t('courses.total', { count: viewData.totalCourses })}{' '}
+                <Text style={styles.summaryDot}>•</Text> {t('courses.totalCredits', { count: viewData.totalCredits })}
               </Text>
             </View>
             {viewData.totalCourses > 0 && (
               <Pressable
                 style={({ pressed }) => [
                   styles.addCourseButton,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
                 onPress={() => {
                   if (!activeSemester) {
-                    Alert.alert('Perhatian', 'Belum ada semester aktif.');
+                    showAlert({ title: t('courses.attention'), message: t('courses.noActiveSemester') });
                     return;
                   }
                   setIsAddModalOpen(true);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel="Tambah Mata Kuliah Baru"
-                accessibilityHint="Membuka formulir pembuatan mata kuliah baru"
+                accessibilityLabel={t('courses.addNewA11y')}
+                accessibilityHint={t('courses.addNewHint')}
               >
                 <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
-                <Text style={styles.addCourseButtonText}>Tambah MK</Text>
+                <Text style={styles.addCourseButtonText}>{t('courses.addShort')}</Text>
               </Pressable>
             )}
           </View>
@@ -504,28 +501,28 @@ export default function CoursesScreen() {
                 <Layers size={24} color={THEME.colors.ink} strokeWidth={2.5} />
               </View>
               <Text style={styles.emptyTitle}>
-                Belum Ada Mata Kuliah
+                {t('courses.emptyTitle')}
               </Text>
               <Text style={styles.emptySubtitle}>
-                Tambahkan mata kuliah untuk semester ini.
+                {t('courses.emptySub')}
               </Text>
               <Pressable
                 style={({ pressed }) => [
                   styles.emptyAddButton,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
                 onPress={() => {
                   if (!activeSemester) {
-                    Alert.alert('Perhatian', 'Belum ada semester aktif.');
+                    showAlert({ title: t('courses.attention'), message: t('courses.noActiveSemester') });
                     return;
                   }
                   setIsAddModalOpen(true);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel="Tambah Mata Kuliah"
+                accessibilityLabel={t('courses.addCourse')}
               >
                 <Plus size={16} color={THEME.colors.ink} strokeWidth={3} />
-                <Text style={styles.emptyAddButtonText}>Tambah Mata Kuliah</Text>
+                <Text style={styles.emptyAddButtonText}>{t('courses.addCourse')}</Text>
               </Pressable>
             </View>
           ) : (
@@ -564,11 +561,11 @@ export default function CoursesScreen() {
       {/* Modal Peringatan: Tidak Ada Mata Kuliah untuk Dihapus */}
       <KawalConfirmModal
         visible={isNoCourseModalOpen}
-        title="Tidak Ada Mata Kuliah"
-        message="Semester ini belum memiliki mata kuliah yang dapat dihapus. Silakan tambahkan mata kuliah terlebih dahulu."
+        title={t('courses.noDeleteTitle')}
+        message={t('courses.noDeleteMsg')}
         variant="warning"
-        confirmLabel="+ Tambah Mata Kuliah"
-        cancelLabel="Tutup"
+        confirmLabel={t('courses.plusAddCourse')}
+        cancelLabel={t('courses.close')}
         onConfirm={() => {
           setIsNoCourseModalOpen(false);
           setIsAddModalOpen(true);
@@ -579,14 +576,15 @@ export default function CoursesScreen() {
       {/* Modal Konfirmasi Hapus Mata Kuliah */}
       <KawalConfirmModal
         visible={isDeleteConfirmOpen}
-        title="Hapus Mata Kuliah"
-        message={`Apakah Anda yakin ingin menghapus ${selectedCourseIds.length} mata kuliah terpilih? Semua tugas dan jadwal terkait akan dipindahkan ke arsip.`}
+        title={t('courses.deleteTitle')}
+        message={t('courses.deleteMsg', { count: selectedCourseIds.length })}
         variant="danger"
-        confirmLabel="Hapus"
-        cancelLabel="Batal"
+        confirmLabel={t('actions.delete')}
+        cancelLabel={t('actions.cancel')}
         onConfirm={executeDeleteCourses}
         onCancel={() => setIsDeleteConfirmOpen(false)}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }

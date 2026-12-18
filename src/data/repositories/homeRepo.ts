@@ -1,3 +1,4 @@
+import { daysFull, daysShort, monthsFull, monthsAbbr } from '../../i18n/dateNames.ts';
 import type { Course, Event, EventException, Task, Occurrence } from '../../domain/types.ts';
 import { expandOccurrences } from '../../domain/occurrences.ts';
 import { urgencyScore } from '../../domain/urgency.ts';
@@ -226,7 +227,7 @@ export function buildHomeViewData(params: {
     }
   }
 
-  const currentMonthName = `${MONTHS_FULL[monthIdx] ?? ''} ${year}`;
+  const currentMonthName = `${monthsFull()[monthIdx] ?? ''} ${year}`;
 
   return {
     todayOccurrences,
@@ -242,28 +243,20 @@ export function buildHomeViewData(params: {
   };
 }
 
-const DAYS_FULL = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const DAYS_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']; // index isoWeekday - 1
-const MONTHS_FULL = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-];
-const MONTHS_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
-
 /** Header beranda: "Senin, 16 November" */
 export function formatHomeDateHeader(now: number): string {
   const d = new Date(now);
-  return `${DAYS_FULL[d.getDay()] ?? ''}, ${d.getDate()} ${MONTHS_FULL[d.getMonth()] ?? ''}`;
+  return `${daysFull()[d.getDay()] ?? ''}, ${d.getDate()} ${monthsFull()[d.getMonth()] ?? ''}`;
 }
 
 /** Label kolom hari kartu mingguan: "Sen" .. "Min" */
 export function formatWeekDayLabel(dateStr: string): string {
-  return DAYS_SHORT[isoWeekday(dateStr) - 1] ?? '';
+  return daysShort()[isoWeekday(dateStr) - 1] ?? '';
 }
 
 /** Rentang kartu mingguan: "16 - 22 Nov 2026" */
 export function formatWeekRange(startStr: string, endStr: string): string {
   const s = new Date(`${startStr}T00:00:00Z`);
   const e = new Date(`${endStr}T00:00:00Z`);
-  return `${s.getUTCDate()} - ${e.getUTCDate()} ${MONTHS_ABBR[e.getUTCMonth()] ?? ''} ${e.getUTCFullYear()}`;
+  return `${s.getUTCDate()} - ${e.getUTCDate()} ${monthsAbbr()[e.getUTCMonth()] ?? ''} ${e.getUTCFullYear()}`;
 }

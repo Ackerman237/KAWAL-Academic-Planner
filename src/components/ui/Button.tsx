@@ -1,5 +1,7 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState } from 'react';
-import { View, Pressable, Text, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
+import { View, Text, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { THEME } from '../../theme/tokens.ts';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger';
@@ -14,6 +16,7 @@ export interface ButtonProps {
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
 }
 
 /**
@@ -30,6 +33,7 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
   leftIcon,
+  rightIcon,
 }) => {
   const [isPressed, setIsPressed] = useState(false);
 
@@ -55,7 +59,7 @@ export const Button: React.FC<ButtonProps> = ({
         style={[
           styles.shadowLayer,
           {
-            backgroundColor: THEME.colors.ink,
+            backgroundColor: THEME.colors.shadow,
             top: shadowOffset.height,
             left: shadowOffset.width,
             borderRadius: THEME.shapes.radius.input,
@@ -66,7 +70,7 @@ export const Button: React.FC<ButtonProps> = ({
       <Pressable
         onPress={onPress}
         disabled={disabled}
-        onPressIn={() => setIsPressed(true)}
+        onPressIn={() => setIsPressed(isTactileEnabled())}
         onPressOut={() => setIsPressed(false)}
         style={[
           styles.buttonSurface,
@@ -92,6 +96,7 @@ export const Button: React.FC<ButtonProps> = ({
           >
             {title}
           </Text>
+          {rightIcon && <View style={styles.iconContainerRight}>{rightIcon}</View>}
         </View>
       </Pressable>
     </View>
@@ -107,7 +112,7 @@ const styles = StyleSheet.create({
   },
   buttonSurface: {
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -128,6 +133,9 @@ const styles = StyleSheet.create({
   },
   iconContainer: {
     marginRight: THEME.spacing.sm,
+  },
+  iconContainerRight: {
+    marginLeft: THEME.spacing.sm,
   },
   textBase: {
     color: THEME.colors.ink,

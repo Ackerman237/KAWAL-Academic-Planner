@@ -1,23 +1,11 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
+import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  Alert,
-  BackHandler,
-  Platform,
-  Modal,
-  Keyboard,
-  AppState,
-  Animated,
-  TouchableWithoutFeedback,
-  TextInput,
-  Easing,
-  DeviceEventEmitter,
-} from 'react-native';
+import { View, Text, ScrollView, BackHandler, Platform, Modal, Keyboard, AppState, Animated, TouchableWithoutFeedback, TextInput, Easing, DeviceEventEmitter } from 'react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import {
   Search,
   Settings,
@@ -37,6 +25,8 @@ import {
   Timer,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useMotion } from '../../features/device/useMotion.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Card, PressableCard } from '../../components/ui/Card.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
@@ -64,6 +54,7 @@ import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getTasksFromDb, formatTaskDueDate } from '../../data/repositories/tasksRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { localTodayStr, isoWeekday, formatDateIndoShort } from '../../domain/time.ts';
+import { daysShort } from '../../i18n/dateNames.ts';
 import { styles } from './home.styles.ts';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { CustomToast } from './components/CustomToast.tsx';
@@ -71,11 +62,14 @@ import { calculateCountdown } from './homeUtils.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 
-const WEEKDAY_NAMES_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-
 export default function HomeScreen() {
+  const { t } = useTranslation();
+  const weekdayNamesShort = daysShort();
+  const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const lastBackPressRef = useRef<number>(0);
+  // Tombol cari/lonceng/pengaturan: disorot oleh tutorial pertama kali.
+  const headerActionsRef = useTutorialTarget<View>('home-actions');
 
   // State Timer Hitungan Mundur Real-time (di-tick adaptif; jeda saat background)
   const [nowTime, setNowTime] = useState<number>(Date.now());
@@ -96,6 +90,7 @@ export default function HomeScreen() {
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
   const calendarExpandAnim = useRef(new Animated.Value(0)).current;
+  const motion = useMotion();
   const lastCalendarToggleRef = useRef<number>(0);
   const [stripHeight, setStripHeight] = useState<number>(0);
   const [monthHeight, setMonthHeight] = useState<number>(0);
@@ -113,17 +108,19 @@ export default function HomeScreen() {
     setIsCalendarExpanded(next);
     Animated.timing(calendarExpandAnim, {
       toValue: next ? 1 : 0,
-      duration: 250,
+      duration: motion.ms(250),
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false,
     }).start();
-  }, [isCalendarExpanded, calendarExpandAnim]);
+  }, [isCalendarExpanded, calendarExpandAnim, motion]);
 
   // Tinggi accordion kalender dinamis.
   // Nilai batas minimum 66 untuk strip; monthHeight mengikuti ukuran aktual elemen agar tidak menyisakan void kosong.
   const animatedCalendarHeight = calendarExpandAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [Math.max(stripHeight, 66), monthHeight > 0 ? monthHeight : 240],
+    // + spacing.sm: grid bulanan punya marginTop sebesar itu, tapi onLayout tidak menghitung margin,
+    // sehingga baris terakhir terpotong bila tinggi hanya monthHeight.
+    outputRange: [Math.max(stripHeight, 66), monthHeight > 0 ? monthHeight + THEME.spacing.sm : 240],
   });
 
   const chevronRotate = calendarExpandAnim.interpolate({
@@ -159,6 +156,14 @@ export default function HomeScreen() {
   const weekRangeOpacity = calendarExpandAnim.interpolate({
     inputRange: [0, 0.5, 1],
     outputRange: [1, 0, 0],
+  });
+
+  // Tombol "Bulan / 7 Hari" meluncur ke tepi kanan menggantikan rentang tanggal yang memudar,
+  // lalu kembali ke kiri saat kalender diciutkan.
+  const [weekRangeWidth, setWeekRangeWidth] = useState<number>(0);
+  const expandBtnShift = calendarExpandAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, weekRangeWidth > 0 ? weekRangeWidth + THEME.spacing.sm : 0],
   });
 
   // State Task Detail Modal
@@ -216,7 +221,7 @@ export default function HomeScreen() {
           toggleTaskDoneInDb(t.id, true);
         }
       } catch (err: any) {
-        Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat menandai tugas selesai.');
+        showAlert({ title: t('home.updateFailed'), message: err?.message || t('home.markFailed'), variant: 'danger' });
         return;
       }
       setPendingBatch([]);
@@ -241,7 +246,7 @@ export default function HomeScreen() {
           return true;
         }
         lastBackPressRef.current = now;
-        showCustomToast('Tekan sekali lagi untuk keluar', 'surface');
+        showCustomToast(t('home.pressAgainExit'), 'surface');
         return true;
       };
 
@@ -419,7 +424,7 @@ export default function HomeScreen() {
     setOptimisticallyHiddenIds([]);
     setUndoSnackbarVisible(false);
     showCustomToast(
-      count > 1 ? `${count} tugas berhasil dipulihkan` : 'Penyelesaian tugas dibatalkan',
+      count > 1 ? t('home.restoredMany', { count }) : t('home.undoCancelled'),
       'mint'
     );
   };
@@ -427,8 +432,11 @@ export default function HomeScreen() {
   // Label dinamis jadwal: "Hari ini" atau tanggal yang dipilih
   const isViewingToday = selectedDate === todayStr;
   const scheduleTitle = isViewingToday
-    ? 'Hari ini'
-    : `Jadwal (${formatWeekDayLabel(selectedDate)}, ${Number(selectedDate.slice(8, 10))})`;
+    ? t('home.today')
+    : t('home.scheduleOf', {
+        day: formatWeekDayLabel(selectedDate),
+        num: Number(selectedDate.slice(8, 10)),
+      });
 
   // Interpolasi Animasi Header Lembut (0 -> 35px)
   const headerBorderOpacity = scrollY.interpolate({
@@ -452,10 +460,10 @@ export default function HomeScreen() {
   // Pesan Undo Snackbar adaptif untuk multi-centang
   const undoMessage =
     pendingBatch.length > 1
-      ? `${pendingBatch.length} tugas diselesaikan`
+      ? t('home.undoMany', { count: pendingBatch.length })
       : pendingBatch[0]
-        ? `Tugas "${pendingBatch[0].title}" selesai`
-        : 'Tugas diselesaikan';
+        ? t('home.undoOne', { title: pendingBatch[0].title })
+        : t('home.undoFallback');
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
@@ -497,7 +505,7 @@ export default function HomeScreen() {
           </Animated.Text>
         </View>
 
-        <View style={styles.headerActionButtons}>
+        <View ref={headerActionsRef} collapsable={false} style={styles.headerActionButtons}>
           <Pressable
             style={[
               styles.compactIconButton,
@@ -505,7 +513,7 @@ export default function HomeScreen() {
             ]}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Cari jadwal atau tugas"
+            accessibilityLabel={t('home.searchLabel')}
             onPress={() => setIsSearchOpen((prev) => !prev)}
           >
             <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -514,7 +522,7 @@ export default function HomeScreen() {
             style={styles.compactIconButton}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Pengaturan Notifikasi & Alarm"
+            accessibilityLabel={t('home.notifLabel')}
             onPress={() => setIsNotifModalOpen(true)}
           >
             <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -523,7 +531,7 @@ export default function HomeScreen() {
             style={styles.compactIconButton}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Buka Pengaturan"
+            accessibilityLabel={t('home.settingsLabel')}
             onPress={() => router.push('/settings')}
           >
             <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -561,16 +569,16 @@ export default function HomeScreen() {
             <Pressable
               style={({ pressed }) => [
                 styles.overdueBanner,
-                pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
               ]}
               accessibilityRole="button"
-              accessibilityLabel={`${visibleOverdueTasks.length} tugas terlambat, tekan untuk melihat rincian`}
+              accessibilityLabel={t('home.overdueA11y', { count: visibleOverdueTasks.length })}
               onPress={() => router.push('/(tabs)/tasks')}
             >
               <View style={styles.overdueLeft}>
                 <AlertTriangle size={18} color={THEME.colors.ink} strokeWidth={2.5} />
                 <Text style={styles.overdueText}>
-                  {visibleOverdueTasks.length} tugas terlambat
+                  {t('home.overdueText', { count: visibleOverdueTasks.length })}
                 </Text>
               </View>
               <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -596,14 +604,16 @@ export default function HomeScreen() {
                       },
                     ]}
                   >
-                    Minggu ini
+                    {t('home.thisWeek')}
                   </Animated.Text>
                   <Animated.Text
+                    numberOfLines={1}
                     style={[
                       styles.weekTitle,
                       {
                         position: 'absolute',
                         left: 0,
+                        width: 160,
                         opacity: calendarExpandAnim.interpolate({
                           inputRange: [0, 0.6, 1],
                           outputRange: [0, 0, 1],
@@ -616,20 +626,28 @@ export default function HomeScreen() {
                 </View>
               </View>
               <View style={styles.weekHeaderRight}>
-                <Pressable
-                  style={styles.expandBtn}
-                  onPress={toggleCalendarExpanded}
-                  accessibilityRole="button"
-                  accessibilityLabel="Perluas atau ciutkan kalender"
+                <Animated.View style={{ transform: [{ translateX: expandBtnShift }] }}>
+                  <Pressable
+                    style={styles.expandBtn}
+                    onPress={toggleCalendarExpanded}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('home.expandA11y')}
+                  >
+                    <Text style={styles.expandBtnText}>
+                      {isCalendarExpanded ? t('home.days7') : t('home.month')}
+                    </Text>
+                    <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
+                      <ChevronDown size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                    </Animated.View>
+                  </Pressable>
+                </Animated.View>
+                {/* pointerEvents none: rentang yang memudar berada tepat di bawah tombol saat expand dan
+                    tidak boleh menelan sentuhan, kalau tidak tombol tidak bisa ditekan untuk menciutkan. */}
+                <Animated.View
+                  pointerEvents="none"
+                  style={{ opacity: weekRangeOpacity }}
+                  onLayout={(e) => setWeekRangeWidth(Math.ceil(e.nativeEvent.layout.width))}
                 >
-                  <Text style={styles.expandBtnText}>
-                    {isCalendarExpanded ? '7 Hari' : 'Bulan'}
-                  </Text>
-                  <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
-                    <ChevronDown size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                  </Animated.View>
-                </Pressable>
-                <Animated.View style={{ opacity: weekRangeOpacity }}>
                   <Text style={styles.weekRange}>
                     {formatWeekRange(
                       Object.keys(weekDots)[0] ?? todayStr,
@@ -680,7 +698,7 @@ export default function HomeScreen() {
                           isToday && !isSelected && styles.dayColActive,
                         ]}
                         accessibilityRole="button"
-                        accessibilityLabel={`Pilih tanggal ${date}`}
+                        accessibilityLabel={t('home.pickDate', { date })}
                       >
                         <Text
                           style={[
@@ -730,12 +748,12 @@ export default function HomeScreen() {
                 onLayout={(e) => setMonthHeight(Math.ceil(e.nativeEvent.layout.height))}
               >
                 <View style={styles.monthWeekdayRow}>
-                  {WEEKDAY_NAMES_SHORT.map((wd) => (
+                  {weekdayNamesShort.map((wd, wdIdx) => (
                     <Text
                       key={wd}
                       style={[
                         styles.monthWeekdayHeader,
-                        wd === 'Min' && { color: THEME.colors.coral },
+                        wdIdx === 6 && { color: THEME.colors.coral },
                       ]}
                       selectable={false}
                     >
@@ -755,7 +773,7 @@ export default function HomeScreen() {
                         key={cell.date}
                         onPress={() => setSelectedDate(cell.date)}
                         accessibilityRole="button"
-                        accessibilityLabel={`Tanggal ${cell.dayNumber}`}
+                        accessibilityLabel={t('home.dateA11y', { day: cell.dayNumber })}
                         style={[
                           styles.monthCell,
                           isSelected && styles.monthCellSelected,
@@ -798,28 +816,28 @@ export default function HomeScreen() {
             <View style={styles.calendarFooter}>
               {isCalendarExpanded ? (
                 <Text style={{ fontSize: 11, color: THEME.colors.ink, fontWeight: '700' }} numberOfLines={1}>
-                  {formatDateIndoShort(selectedDate)} • {selectedDateOccurrences.length > 0 ? `${selectedDateOccurrences.length} Kegiatan` : 'Bebas Agenda'}
+                  {formatDateIndoShort(selectedDate)} • {selectedDateOccurrences.length > 0 ? t('home.activities', { count: selectedDateOccurrences.length }) : t('home.freeAgenda')}
                 </Text>
               ) : !isViewingToday ? (
                 <Pressable
                   style={styles.resetDateBtn}
                   onPress={() => setSelectedDate(todayStr)}
                   accessibilityRole="button"
-                  accessibilityLabel="Kembali ke hari ini"
+                  accessibilityLabel={t('home.backToTodayA11y')}
                 >
-                  <Text style={styles.resetDateText}>Kembali ke Hari Ini</Text>
+                  <Text style={styles.resetDateText}>{t('home.backToToday')}</Text>
                 </Pressable>
               ) : (
                 <Text style={{ fontSize: 11, color: THEME.colors.ink, opacity: 0.6 }}>
-                  Menampilkan hari ini
+                  {t('home.showingToday')}
                 </Text>
               )}
               <Pressable
                 onPress={() => router.push('/(tabs)/calendar')}
                 accessibilityRole="button"
-                accessibilityLabel="Lihat kalender lengkap"
+                accessibilityLabel={t('home.fullCalendarA11y')}
               >
-                <Text style={styles.calendarFooterLink}>Kalender Lengkap →</Text>
+                <Text style={styles.calendarFooterLink}>{t('home.fullCalendar')}</Text>
               </Pressable>
             </View>
           </Card>
@@ -831,7 +849,7 @@ export default function HomeScreen() {
             <Text style={styles.sectionTitle}>{scheduleTitle}</Text>
             {selectedDateOccurrences.length > 0 && (
               <Badge
-                label={`${selectedDateOccurrences.length} Kegiatan`}
+                label={t('home.activities', { count: selectedDateOccurrences.length })}
                 variant="white"
                 size="sm"
               />
@@ -842,28 +860,28 @@ export default function HomeScreen() {
             {currentSemesterCourses.length === 0 ? (
               <View style={styles.emptyStateBox}>
                 <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.emptyStateTitle}>Belum ada mata kuliah</Text>
+                <Text style={styles.emptyStateTitle}>{t('home.noCourses')}</Text>
                 <Text style={styles.emptyStateSubtitle}>
-                  Tambahkan mata kuliah untuk melihat jadwal perkuliahan mingguanmu.
+                  {t('home.noCoursesSub')}
                 </Text>
                 <Pressable
                   style={styles.emptyCtaButton}
                   onPress={() => router.push('/(tabs)/courses')}
                   accessibilityRole="button"
-                  accessibilityLabel="Tambah Mata Kuliah"
+                  accessibilityLabel={t('home.addCourse')}
                 >
                   <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.emptyCtaButtonText}>Tambah Mata Kuliah</Text>
+                  <Text style={styles.emptyCtaButtonText}>{t('home.addCourse')}</Text>
                 </Pressable>
               </View>
             ) : selectedDateOccurrences.length === 0 ? (
               <View style={styles.emptyStateBox}>
                 <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.emptyStateTitle}>Tidak ada agenda kegiatan</Text>
+                <Text style={styles.emptyStateTitle}>{t('home.noAgenda')}</Text>
                 <Text style={styles.emptyStateSubtitle}>
                   {isViewingToday
-                    ? 'Hari ini bebas agenda kegiatan. Waktu yang tepat untuk istirahat atau belajar mandiri!'
-                    : 'Tidak ada agenda terjadwal pada tanggal ini.'}
+                    ? t('home.noAgendaToday')
+                    : t('home.noAgendaDate')}
                 </Text>
               </View>
             ) : (
@@ -888,7 +906,7 @@ export default function HomeScreen() {
                         }
                       }}
                       accessibilityRole="button"
-                      accessibilityLabel={`Kelas ${occ.title}`}
+                      accessibilityLabel={t('home.classA11y', { title: occ.title })}
                     >
                       <View style={styles.chipsRow}>
                         {occ.courseName && (
@@ -922,24 +940,26 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* 5. Section: Tenggat Terdekat (Konsistensi Desain & Shortcut Semua Tugas) */}
+        {/* 5. Section: Tenggat Terdekat (Konsistensi Desain & Shortcut Semua Tugas).
+            Disembunyikan selama belum ada mata kuliah agar CTA "Tambah Mata Kuliah" tidak dobel. */}
+        {currentSemesterCourses.length > 0 && (
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <View>
               <Text style={styles.sectionTitle} selectable={false}>
-                Tenggat terdekat
+                {t('home.nearest')}
               </Text>
               <Text style={styles.sectionSubtitle} selectable={false}>
-                Ketuk kartu untuk opsi & detail
+                {t('home.nearestSub')}
               </Text>
             </View>
             <Pressable
               onPress={() => router.push('/(tabs)/tasks')}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Buka seluruh daftar tugas"
+              accessibilityLabel={t('home.allTasksA11y')}
             >
-              <Text style={styles.sectionLink}>Semua Tugas →</Text>
+              <Text style={styles.sectionLink}>{t('home.allTasks')}</Text>
             </Pressable>
           </View>
 
@@ -948,12 +968,12 @@ export default function HomeScreen() {
               <View style={styles.emptyStateBox}>
                 <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
                 <Text style={styles.emptyStateTitle}>
-                  {currentSemesterCourses.length === 0 ? 'Belum ada mata kuliah' : 'Belum ada tugas'}
+                  {currentSemesterCourses.length === 0 ? t('home.noCourses') : t('home.noTasks')}
                 </Text>
                 <Text style={styles.emptyStateSubtitle}>
                   {currentSemesterCourses.length === 0
-                    ? 'Tambahkan mata kuliah terlebih dahulu sebelum mulai mencatat tugas di semester ini.'
-                    : 'Belum ada tugas di semester ini. Mulai catat tugas pertamamu!'}
+                    ? t('home.noTasksNeedCourse')
+                    : t('home.noTasksSub')}
                 </Text>
                 <Pressable
                   style={styles.emptyCtaButton}
@@ -965,20 +985,20 @@ export default function HomeScreen() {
                     router.push('/(tabs)/add?type=task');
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={currentSemesterCourses.length === 0 ? 'Tambah Mata Kuliah' : 'Tambah Tugas'}
+                  accessibilityLabel={currentSemesterCourses.length === 0 ? t('home.addCourse') : t('home.addTask')}
                 >
                   <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
                   <Text style={styles.emptyCtaButtonText}>
-                    {currentSemesterCourses.length === 0 ? 'Tambah Mata Kuliah' : 'Tambah Tugas'}
+                    {currentSemesterCourses.length === 0 ? t('home.addCourse') : t('home.addTask')}
                   </Text>
                 </Pressable>
               </View>
             ) : visibleNearestTasks.length === 0 ? (
               <View style={styles.emptyStateBox}>
                 <Check size={24} color={THEME.colors.ink} strokeWidth={2.5} />
-                <Text style={styles.emptyStateTitle}>Semua tugas selesai!</Text>
+                <Text style={styles.emptyStateTitle}>{t('home.allDone')}</Text>
                 <Text style={styles.emptyStateSubtitle}>
-                  Tidak ada tenggat aktif. Pertahankan studimu tetap prima!
+                  {t('home.allDoneSub')}
                 </Text>
               </View>
             ) : (
@@ -990,7 +1010,7 @@ export default function HomeScreen() {
                     style={styles.taskCard}
                     onPress={() => setSelectedTask(task)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Tugas ${task.title}, ketuk untuk melihat detail`}
+                    accessibilityLabel={t('home.taskA11y', { title: task.title })}
                   >
                     <View style={styles.taskRow}>
                       <Checkbox
@@ -1036,6 +1056,7 @@ export default function HomeScreen() {
             )}
           </View>
         </View>
+        )}
       </ScrollView>
 
       {/* 6. Task Detail Modal (Popup Kartu Besar dengan Stepper +/-, Countdown, & Backdrop Dismiss) */}
@@ -1064,17 +1085,18 @@ export default function HomeScreen() {
       {/* 9. Modal Peringatan: Mata Kuliah Diperlukan */}
       <KawalConfirmModal
         visible={noCourseModalVisible}
-        title="Mata Kuliah Diperlukan"
-        message="Kamu belum memiliki mata kuliah di semester ini. Tambahkan mata kuliah terlebih dahulu sebelum mencatat tugas!"
+        title={t('tabs.needCourseTitle')}
+        message={t('home.needCourseMsg')}
         variant="warning"
-        confirmLabel="+ Tambah Mata Kuliah"
-        cancelLabel="Nanti Saja"
+        confirmLabel={t('tabs.addCourse')}
+        cancelLabel={t('tabs.later')}
         onConfirm={() => {
           setNoCourseModalVisible(false);
           router.push('/(tabs)/courses');
         }}
         onCancel={() => setNoCourseModalVisible(false)}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }

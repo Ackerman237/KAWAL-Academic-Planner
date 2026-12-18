@@ -1,15 +1,9 @@
 import React, { useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  BackHandler,
-  Platform,
-  Alert,
-} from 'react-native';
+import { View, Text, ScrollView, BackHandler, Platform } from 'react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect, Redirect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import {
   Calendar as CalendarIcon,
   CheckSquare,
@@ -18,20 +12,19 @@ import {
   Sparkles,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { useOnboardingStatus } from '../../hooks/useOnboardingStatus.ts';
+import { Reveal } from '../../components/ui/Reveal.tsx';
 import { createSemesterInDb } from '../../data/repositories/semestersRepo.ts';
 import { styles } from './onboarding.styles.ts';
 
 export default function OnboardingScreen() {
+  const { t } = useTranslation();
+  const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const { status, completeOnboarding } = useOnboardingStatus();
   const [step, setStep] = useState<number>(1);
-  const [chosenSemester, setChosenSemester] = useState<number>(5);
-
-  // Jika status sudah done, redirect langsung ke tabs
-  if (status === 'done') {
-    return <Redirect href="/(tabs)" />;
-  }
+  const [chosenSemester, setChosenSemester] = useState<number>(1);
 
   // Penanganan tombol Back Android:
   // - Pada langkah 1: keluar dari aplikasi
@@ -53,6 +46,11 @@ export default function OnboardingScreen() {
       return () => subscription.remove();
     }, [step])
   );
+
+  // Semua hook sudah dipanggil di atas; baru sesudahnya boleh keluar lebih awal.
+  if (status === 'done') {
+    return <Redirect href="/(tabs)" />;
+  }
 
   const finishOnboarding = () => {
     completeOnboarding();
@@ -77,14 +75,15 @@ export default function OnboardingScreen() {
     } catch {
       // Jangan tandai onboarding selesai bila semester gagal tersimpan:
       // user harus tahu pilihannya belum masuk, dan boleh melanjutkan tanpa itu.
-      Alert.alert(
-        'Gagal Menyimpan Semester',
-        'Semester pilihanmu belum tersimpan. Kamu bisa mencoba lagi atau melanjutkan dan mengaturnya nanti di menu Mata Kuliah.',
-        [
-          { text: 'Coba Lagi', onPress: handleFinishOnboarding },
-          { text: 'Lewati', style: 'cancel', onPress: finishOnboarding },
-        ]
-      );
+      showAlert({
+        title: t('onboarding.saveFailedTitle'),
+        message: t('onboarding.saveFailedMsg'),
+        variant: 'danger',
+        cancelLabel: t('onboarding.skip'),
+        confirmLabel: t('onboarding.retry'),
+        onConfirm: handleFinishOnboarding,
+        onClose: finishOnboarding,
+      });
       return;
     }
     finishOnboarding();
@@ -104,196 +103,185 @@ export default function OnboardingScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ position: 'relative' }}>
+        <Reveal index={0} style={styles.cardWrap}>
           <View style={styles.cardShadowLayer} />
           <View style={styles.mainCard}>
             {/* Top Step Badge & Academic Year Meta */}
-            <View style={styles.topMetaRow}>
+            <Reveal index={1} style={styles.topMetaRow}>
               <View style={styles.stepBadge}>
                 <View style={styles.stepBadgeDot} />
                 <Text style={styles.stepBadgeText}>
-                  LANGKAH {step} DARI 3
+                  {t('onboarding.stepOf', { step })}
                 </Text>
               </View>
               <View style={styles.semesterBadge}>
-                <Text style={styles.semesterBadgeText}>Ganjil 2026/2027</Text>
+                <Text style={styles.semesterBadgeText}>{t('onboarding.term')}</Text>
               </View>
-            </View>
+            </Reveal>
 
             {/* Bauhaus Geometric Composition Focal Point */}
             <View style={styles.bauhausFrame}>
               <View style={styles.bauhausCanvas}>
-                <View style={styles.shapeYellowCircle} />
-                <View style={styles.shapePeriwinkleSquare} />
-                <View style={styles.shapeCoralHalfCircle} />
+                <Reveal kind="pop" delay={150} style={styles.absFill}><View style={styles.shapeYellowCircle} /></Reveal>
+                <Reveal kind="pop" delay={260} style={styles.absFill}><View style={styles.shapePeriwinkleSquare} /></Reveal>
+                <Reveal kind="pop" delay={370} style={styles.absFill}><View style={styles.shapeCoralHalfCircle} /></Reveal>
               </View>
             </View>
 
-            {/* Step-Specific Content */}
-            {step === 1 && (
-              <>
-                <View style={styles.headingBlock}>
-                  <Text style={styles.headingTitle}>Mulai dari semester ini</Text>
-                  <Text style={styles.headingSubtitle}>
-                    Pilih semester yang sedang kamu jalani saat ini. Data kuliah dan jadwal akan otomatis dikelompokkan di semester ini.
-                  </Text>
-                </View>
+            {/* key = langkah: tiap pindah langkah, isinya masuk berurutan lagi */}
+            <Reveal key={step} kind="none">
+              {step === 1 && (
+                <>
+                  <Reveal index={0} style={styles.headingBlock}>
+                    <Text style={styles.headingTitle}>{t('onboarding.s1Title')}</Text>
+                    <Text style={styles.headingSubtitle}>{t('onboarding.s1Sub')}</Text>
+                  </Reveal>
 
-                {/* Grid Pemilihan Semester 1-8 */}
-                <View style={styles.semesterGrid}>
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => {
-                    const isSelected = chosenSemester === sem;
-                    return (
-                      <Pressable
-                        key={sem}
-                        style={[
-                          styles.semesterItemBtn,
-                          isSelected && styles.semesterItemBtnActive,
-                        ]}
-                        onPress={() => setChosenSemester(sem)}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Pilih Semester ${sem}`}
-                      >
-                        <Text
-                          style={[
-                            styles.semesterItemText,
-                            isSelected && styles.semesterItemTextActive,
-                          ]}
+                  {/* Grid Pemilihan Semester 1-8 */}
+                  <View style={styles.semesterGrid}>
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((sem, index) => {
+                      const isSelected = chosenSemester === sem;
+                      return (
+                        <Reveal
+                          key={sem}
+                          kind="pop"
+                          delay={120 + index * 40}
+                          style={styles.semesterItemSlot}
                         >
-                          Sem {sem}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-                <Text style={styles.semesterHintText}>
-                  Terpilih: Semester {chosenSemester} (dapat diubah kapan saja di menu Mata Kuliah).
-                </Text>
+                          <Pressable
+                            style={[
+                              styles.semesterItemBtn,
+                              styles.semesterItemBtnFill,
+                              isSelected && styles.semesterItemBtnActive,
+                            ]}
+                            onPress={() => setChosenSemester(sem)}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('onboarding.pickSemesterA11y', { n: sem })}
+                          >
+                            <Text
+                              style={[
+                                styles.semesterItemText,
+                                isSelected && styles.semesterItemTextActive,
+                              ]}
+                            >
+                              {t('onboarding.semShort', { n: sem })}
+                            </Text>
+                          </Pressable>
+                        </Reveal>
+                      );
+                    })}
+                  </View>
+                  <Reveal index={2} delay={300}><Text style={styles.semesterHintText}>{t('onboarding.chosenHint', { n: chosenSemester })}</Text></Reveal>
 
-                {/* Feature Quick-Preview Cards */}
-                <View style={styles.featureCardsList}>
-                  <View style={styles.featureCard}>
-                    <View style={styles.featureIconBoxBlue}>
-                      <CalendarIcon size={20} color={THEME.colors.ink} strokeWidth={2.2} />
-                    </View>
-                    <View style={styles.featureTextCol}>
-                      <View style={styles.featureHeaderLine}>
-                        <Text style={styles.featureTitle}>Atur Jadwal Kuliah</Text>
-                        <View style={styles.featureCategoryBadgeBlue}>
-                          <Text style={styles.featureCategoryText}>KULIAH</Text>
+                  {/* Feature Quick-Preview Cards */}
+                  <View style={styles.featureCardsList}>
+                    <Reveal index={3} delay={300} style={styles.featureCard}>
+                      <Reveal kind="pop" delay={600} style={styles.featureIconBoxBlue}>
+                        <CalendarIcon size={20} color={THEME.colors.ink} strokeWidth={2.2} />
+                      </Reveal>
+                      <View style={styles.featureTextCol}>
+                        <View style={styles.featureHeaderLine}>
+                          <Text style={styles.featureTitle}>{t('onboarding.f1Title')}</Text>
+                          <View style={styles.featureCategoryBadgeBlue}>
+                            <Text style={styles.featureCategoryText}>{t('onboarding.f1Badge')}</Text>
+                          </View>
                         </View>
+                        <Text style={styles.featureDesc}>{t('onboarding.f1Desc')}</Text>
                       </View>
-                      <Text style={styles.featureDesc}>
-                        Sinkronisasi jam perkuliahan dan ruang kelas mingguan
-                      </Text>
-                    </View>
-                  </View>
+                    </Reveal>
 
-                  <View style={styles.featureCard}>
-                    <View style={styles.featureIconBoxPink}>
-                      <CheckSquare size={20} color={THEME.colors.ink} strokeWidth={2.2} />
-                    </View>
-                    <View style={styles.featureTextCol}>
-                      <View style={styles.featureHeaderLine}>
-                        <Text style={styles.featureTitle}>Pantau Tugas & Deadline</Text>
-                        <View style={styles.featureCategoryBadgePink}>
-                          <Text style={styles.featureCategoryText}>MENDESAK</Text>
+                    <Reveal index={4} delay={300} style={styles.featureCard}>
+                      <Reveal kind="pop" delay={700} style={styles.featureIconBoxPink}>
+                        <CheckSquare size={20} color={THEME.colors.ink} strokeWidth={2.2} />
+                      </Reveal>
+                      <View style={styles.featureTextCol}>
+                        <View style={styles.featureHeaderLine}>
+                          <Text style={styles.featureTitle}>{t('onboarding.f2Title')}</Text>
+                          <View style={styles.featureCategoryBadgePink}>
+                            <Text style={styles.featureCategoryText}>{t('onboarding.f2Badge')}</Text>
+                          </View>
                         </View>
+                        <Text style={styles.featureDesc}>{t('onboarding.f2Desc')}</Text>
                       </View>
-                      <Text style={styles.featureDesc}>
-                        Rekap tugas, kuis, dan ujian dengan hitung mundur
-                      </Text>
-                    </View>
+                    </Reveal>
                   </View>
-                </View>
-              </>
-            )}
+                </>
+              )}
 
-            {step === 2 && (
-              <>
-                <View style={styles.headingBlock}>
-                  <Text style={styles.headingTitle}>Deteksi Bentrok Cerdas</Text>
-                  <Text style={styles.headingSubtitle}>
-                    Tidak ada lagi jadwal tabrakan. Aplikasi otomatis memberi peringatan
-                    saat ada jam perkuliahan atau tugas yang saling tumpang tindih.
-                  </Text>
-                </View>
+              {step === 2 && (
+                <>
+                  <Reveal index={0} style={styles.headingBlock}>
+                    <Text style={styles.headingTitle}>{t('onboarding.s2Title')}</Text>
+                    <Text style={styles.headingSubtitle}>{t('onboarding.s2Sub')}</Text>
+                  </Reveal>
 
-                <View style={styles.featureCardsList}>
-                  <View style={styles.featureCard}>
-                    <View style={styles.featureIconBoxBlue}>
-                      <BookOpen size={20} color={THEME.colors.ink} strokeWidth={2.2} />
-                    </View>
-                    <View style={styles.featureTextCol}>
-                      <View style={styles.featureHeaderLine}>
-                        <Text style={styles.featureTitle}>Daftar Mata Kuliah</Text>
-                        <View style={styles.featureCategoryBadgeBlue}>
-                          <Text style={styles.featureCategoryText}>24 SKS</Text>
+                  <View style={styles.featureCardsList}>
+                    <Reveal index={1} style={styles.featureCard}>
+                      <Reveal kind="pop" delay={300} style={styles.featureIconBoxBlue}>
+                        <BookOpen size={20} color={THEME.colors.ink} strokeWidth={2.2} />
+                      </Reveal>
+                      <View style={styles.featureTextCol}>
+                        <View style={styles.featureHeaderLine}>
+                          <Text style={styles.featureTitle}>{t('onboarding.f3Title')}</Text>
+                          <View style={styles.featureCategoryBadgeBlue}>
+                            <Text style={styles.featureCategoryText}>{t('onboarding.f3Badge')}</Text>
+                          </View>
                         </View>
+                        <Text style={styles.featureDesc}>{t('onboarding.f3Desc')}</Text>
                       </View>
-                      <Text style={styles.featureDesc}>
-                        Kelola SKS, dosen pengampu, dan ruang kuliah terpusat
-                      </Text>
-                    </View>
-                  </View>
+                    </Reveal>
 
-                  <View style={styles.featureCard}>
-                    <View style={styles.featureIconBoxPink}>
-                      <Sparkles size={20} color={THEME.colors.ink} strokeWidth={2.2} />
-                    </View>
-                    <View style={styles.featureTextCol}>
-                      <View style={styles.featureHeaderLine}>
-                        <Text style={styles.featureTitle}>Offline-First</Text>
-                        <View style={styles.featureCategoryBadgePink}>
-                          <Text style={styles.featureCategoryText}>LOKAL</Text>
+                    <Reveal index={2} style={styles.featureCard}>
+                      <Reveal kind="pop" delay={400} style={styles.featureIconBoxPink}>
+                        <Sparkles size={20} color={THEME.colors.ink} strokeWidth={2.2} />
+                      </Reveal>
+                      <View style={styles.featureTextCol}>
+                        <View style={styles.featureHeaderLine}>
+                          <Text style={styles.featureTitle}>{t('onboarding.f4Title')}</Text>
+                          <View style={styles.featureCategoryBadgePink}>
+                            <Text style={styles.featureCategoryText}>{t('onboarding.f4Badge')}</Text>
+                          </View>
                         </View>
+                        <Text style={styles.featureDesc}>{t('onboarding.f4Desc')}</Text>
                       </View>
-                      <Text style={styles.featureDesc}>
-                        Bisa diakses tanpa koneksi internet, dengan backup Google Drive
-                      </Text>
-                    </View>
+                    </Reveal>
                   </View>
-                </View>
-              </>
-            )}
+                </>
+              )}
 
-            {step === 3 && (
-              <>
-                <View style={styles.headingBlock}>
-                  <Text style={styles.headingTitle}>Semua Siap Digunakan!</Text>
-                  <Text style={styles.headingSubtitle}>
-                    Data semester awalmu telah disiapkan. Kamu bisa mulai menjelajahi
-                    agenda perkuliahan di beranda.
-                  </Text>
-                </View>
+              {step === 3 && (
+                <>
+                  <Reveal index={0} style={styles.headingBlock}>
+                    <Text style={styles.headingTitle}>{t('onboarding.s3Title')}</Text>
+                    <Text style={styles.headingSubtitle}>{t('onboarding.s3Sub')}</Text>
+                  </Reveal>
 
-                <View style={styles.featureCardsList}>
-                  <View style={styles.featureCard}>
-                    <View style={styles.featureIconBoxBlue}>
-                      <CalendarIcon size={20} color={THEME.colors.ink} strokeWidth={2.2} />
-                    </View>
-                    <View style={styles.featureTextCol}>
-                      <Text style={styles.featureTitle}>Semester Ganjil 2026/2027</Text>
-                      <Text style={styles.featureDesc}>
-                        Semester 5 · 7 Mata Kuliah Aktif
-                      </Text>
-                    </View>
+                  <View style={styles.featureCardsList}>
+                    <Reveal index={1} style={styles.featureCard}>
+                      <Reveal kind="pop" delay={300} style={styles.featureIconBoxBlue}>
+                        <CalendarIcon size={20} color={THEME.colors.ink} strokeWidth={2.2} />
+                      </Reveal>
+                      <View style={styles.featureTextCol}>
+                        <Text style={styles.featureTitle}>{t('onboarding.summaryTitle')}</Text>
+                        <Text style={styles.featureDesc}>{t('onboarding.summaryDesc', { n: chosenSemester })}</Text>
+                      </View>
+                    </Reveal>
                   </View>
-                </View>
-              </>
-            )}
+                </>
+              )}
+            </Reveal>
 
             {/* Action Buttons */}
-            <View style={styles.actionContainer}>
-              <View style={{ position: 'relative' }}>
+            <Reveal index={5} delay={200} style={styles.actionContainer}>
+              <View style={styles.cardWrap}>
                 <View style={styles.primaryButtonShadowLayer} />
                 <Pressable
                   style={styles.primaryButton}
                   onPress={handleNextStep}
-                  accessibilityLabel={step === 3 ? 'Mulai sekarang' : 'Lanjut'}
+                  accessibilityLabel={step === 3 ? t('onboarding.startA11y') : t('onboarding.nextA11y')}
                 >
                   <Text style={styles.primaryButtonText}>
-                    {step === 1 ? 'Atur semester' : step === 2 ? 'Lanjut' : 'Mulai sekarang'}
+                    {step === 1 ? t('onboarding.setSemester') : step === 2 ? t('onboarding.next') : t('onboarding.start')}
                   </Text>
                   <View style={styles.primaryButtonIconCircle}>
                     <ArrowRight size={18} color={THEME.colors.primary} strokeWidth={2.5} />
@@ -304,16 +292,17 @@ export default function OnboardingScreen() {
               <Pressable
                 style={styles.skipButton}
                 onPress={handleFinishOnboarding}
-                accessibilityLabel="Lewati langkah ini"
+                accessibilityLabel={t('onboarding.skipA11y')}
               >
                 <Text style={styles.skipButtonText}>
-                  {step === 3 ? 'Selesai' : 'Lewati langkah ini'}
+                  {step === 3 ? t('onboarding.done') : t('onboarding.skipStep')}
                 </Text>
               </Pressable>
-            </View>
+            </Reveal>
           </View>
-        </View>
+        </Reveal>
       </ScrollView>
+      {alertElement}
     </SafeAreaView>
   );
 }

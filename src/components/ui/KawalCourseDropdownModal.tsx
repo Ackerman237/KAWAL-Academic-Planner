@@ -1,14 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { Check } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { isTactileEnabled } from '../../features/device/motion.ts';
+import { KawalSheet } from './KawalSheet.tsx';
 import type { Course } from '../../domain/types.ts';
 
 export interface KawalCourseDropdownModalProps {
@@ -29,40 +26,18 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
   selectedId,
   onSelect,
   onClose,
-}) => {
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-      statusBarTranslucent
-    >
-      <View style={styles.overlay}>
-        <Pressable style={styles.backdropTouch} onPress={onClose} accessibilityLabel="Tutup pilihan mata kuliah" />
-        <View style={styles.sheet}>
-          <View style={styles.sheetHeader}>
-            <Text style={styles.sheetTitle}>Pilih Mata Kuliah</Text>
-            <Pressable
-              style={({ pressed }) => [
-                styles.closeButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="Tutup"
-            >
-              <Text style={styles.closeButtonText}>X</Text>
-            </Pressable>
-          </View>
+}) => {  const { t } = useTranslation();
 
-          <ScrollView
-            style={styles.list}
-            contentContainerStyle={styles.listContent}
-            showsVerticalScrollIndicator={false}
-          >
+  return (
+    <KawalSheet
+      visible={visible}
+      onClose={onClose}
+      title={t('pickers.courseTitle')}
+      closeLabel={t('courses.close')}
+    >
+      <View style={styles.listContent}>
             {courses.length === 0 && (
-              <Text style={styles.emptyText}>Belum ada mata kuliah.</Text>
+              <Text style={styles.emptyText}>{t('pickers.courseEmpty')}</Text>
             )}
             {courses.map((course) => {
               const isActive = course.id === selectedId;
@@ -73,7 +48,7 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
                   style={({ pressed }) => [
                     styles.row,
                     isActive && styles.rowActive,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                    pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   onPress={() => onSelect(course)}
                   accessibilityRole="button"
@@ -102,81 +77,16 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
                 </Pressable>
               );
             })}
-          </ScrollView>
-        </View>
       </View>
-    </Modal>
+    </KawalSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: THEME.overlay.ink(0.5),
-    justifyContent: 'flex-end',
-  },
-  backdropTouch: {
-    flex: 1,
-  },
-  sheet: {
-    backgroundColor: THEME.colors.paper,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderTopWidth: 2,
-    borderTopColor: THEME.colors.ink,
-    maxHeight: '70%',
-    shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 8,
-    boxShadow: '0px -3px 0px #171717',
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    paddingBottom: 10,
-    borderBottomWidth: 2,
-    borderBottomColor: THEME.colors.ink,
-  },
-  sheetTitle: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
-    fontWeight: '700',
-    color: THEME.colors.ink,
-    textTransform: 'uppercase',
-  },
-  closeButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: THEME.colors.ink,
-    backgroundColor: THEME.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  closeButtonText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '800',
-    color: THEME.colors.ink,
-  },
-  list: {
-    flexGrow: 0,
-  },
   listContent: {
-    padding: 14,
     gap: 10,
+    paddingRight: 2,
+    paddingBottom: 2,
   },
   row: {
     flexDirection: 'row',
@@ -185,9 +95,9 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: THEME.shapes.radius.input,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surface,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -202,7 +112,7 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: 7,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   rowTextGroup: {
     flex: 1,
@@ -210,7 +120,7 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   rowSubtitle: {

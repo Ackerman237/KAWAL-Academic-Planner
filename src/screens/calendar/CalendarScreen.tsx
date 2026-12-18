@@ -1,22 +1,16 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  Alert,
-  Animated,
-  AppState,
-  DeviceEventEmitter,
-} from 'react-native';
+import { View, Text, ScrollView, Animated, AppState, DeviceEventEmitter } from 'react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { useRouter, useFocusEffect } from 'expo-router';
 import {
   Calendar as CalendarIcon,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  SlidersHorizontal,
+  MoreHorizontal,
   Bell,
   Search,
   User,
@@ -31,6 +25,7 @@ import {
   Plus,
 } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
@@ -60,6 +55,9 @@ import { BreakConfigModal } from './components/BreakConfigModal.tsx';
 import { getBreakSettings } from '../../data/repositories/breakSettingsRepo.ts';
 import ConflictWarningModal, { type ConflictModalData } from '../modals/ConflictWarningModal.tsx';
 import { calculateCountdown } from '../home/homeUtils.ts';
+import { getLocaleTag } from '../../i18n/index.ts';
+import { daysShort } from '../../i18n/dateNames.ts';
+import { displayBreakLabel } from '../../domain/breakLabels.ts';
 import { styles } from './calendar.styles.ts';
 
 const TIMELINE_START_HOUR = 7;
@@ -67,15 +65,18 @@ const TIMELINE_HOURS = [TIMELINE_START_HOUR, 8, 9, 10, 11, 12, 13, 14, 15, 16, 1
 
 type FilterKey = EventKind | 'ALL' | 'TASK';
 
-const FILTER_ITEMS: { key: FilterKey; label: string }[] = [
-  { key: 'ALL', label: 'Semua' },
-  { key: 'LECTURE', label: 'Kuliah' },
-  { key: 'PRACTICUM', label: 'Praktik' },
-  { key: 'EXAM', label: 'Ujian' },
-  { key: 'TASK', label: 'Tugas' },
+const FILTER_ITEMS: { key: FilterKey; labelKey: string }[] = [
+  { key: 'ALL', labelKey: 'calendar.filterAll' },
+  { key: 'LECTURE', labelKey: 'calendar.filterLecture' },
+  { key: 'PRACTICUM', labelKey: 'calendar.filterPracticum' },
+  { key: 'EXAM', labelKey: 'calendar.filterExam' },
+  { key: 'PERSONAL', labelKey: 'calendar.filterPersonal' },
+  { key: 'TASK', labelKey: 'calendar.filterTask' },
 ];
 
 export default function CalendarScreen() {
+  const { t } = useTranslation();
+  const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   // Default tanggal: hari ini menurut perangkat
   const [selectedDate, setSelectedDate] = useState<string>(() => localTodayStr(Date.now()));
@@ -261,7 +262,7 @@ export default function CalendarScreen() {
     try {
       toggleTaskDoneInDb(task.id, isNowDone);
     } catch (err: any) {
-      Alert.alert('Gagal Memperbarui', err?.message || 'Tidak dapat mengubah status tugas.');
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t('calendar.toggleFailed'), variant: 'danger' });
       return;
     }
     setRefreshKey((k) => k + 1);
@@ -316,6 +317,20 @@ export default function CalendarScreen() {
     return map;
   }, [viewData.dayOccurrences, filterKind]);
 
+  // Jumlah item yang benar-benar tampil di timeline (agenda + tugas) setelah filter
+  const visibleItemCount = useMemo(() => {
+    let total = 0;
+    occurrencesByHour.forEach((list) => {
+      total += list.length;
+    });
+    tasksByHour.forEach((list) => {
+      total += list.length;
+    });
+    return total;
+  }, [occurrencesByHour, tasksByHour]);
+  const activeFilterKey = FILTER_ITEMS.find((f) => f.key === filterKind)?.labelKey;
+  const activeFilterLabel = activeFilterKey ? t(activeFilterKey) : '';
+
   // Interpolasi Header Compact saat Scroll
   const headerPaddingVertical = scrollY.interpolate({
     inputRange: [0, 35],
@@ -345,43 +360,43 @@ export default function CalendarScreen() {
       >
         <View style={styles.headerLeft}>
           <View style={styles.headerDot} />
-          <Text style={styles.headerTitle}>Agenda</Text>
+          <Text style={styles.headerTitle}>{t('calendar.title')}</Text>
         </View>
         <View style={styles.headerActions}>
           <Pressable
             style={({ pressed }) => [
               styles.compactIconButton,
               isSearchOpen && { backgroundColor: THEME.colors.primary },
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             onPress={() => setIsSearchOpen((prev) => !prev)}
             accessibilityRole="button"
-            accessibilityLabel="Cari agenda atau jadwal"
+            accessibilityLabel={t('calendar.searchLabel')}
           >
             <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
           <Pressable
             style={({ pressed }) => [
               styles.compactIconButton,
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             onPress={() => setIsNotifModalOpen(true)}
             accessibilityRole="button"
-            accessibilityLabel="Pengaturan Notifikasi & Alarm"
+            accessibilityLabel={t('home.notifLabel')}
           >
             <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
           <Pressable
             style={({ pressed }) => [
               styles.compactIconButton,
-              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
             ]}
             hitSlop={8}
             onPress={() => router.push('/settings')}
             accessibilityRole="button"
-            accessibilityLabel="Buka Pengaturan"
+            accessibilityLabel={t('home.settingsLabel')}
           >
             <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
@@ -412,7 +427,7 @@ export default function CalendarScreen() {
               style={styles.monthBadge}
               onPress={() => setIsCalendarExpanded((prev) => !prev)}
               accessibilityRole="button"
-              accessibilityLabel="Perluas atau ciutkan kalender bulanan"
+              accessibilityLabel={t('calendar.toggleMonthA11y')}
             >
               <CalendarIcon size={16} color={THEME.colors.ink} strokeWidth={2.5} />
               <Text style={styles.monthText}>{viewData.monthTitle}</Text>
@@ -429,20 +444,20 @@ export default function CalendarScreen() {
               <Pressable
                 style={({ pressed }) => [
                   styles.navButton,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
                 onPress={() => navigateWeek(-7)}
-                accessibilityLabel="Minggu Sebelumnya"
+                accessibilityLabel={t('calendar.prevWeek')}
               >
                 <ChevronLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               </Pressable>
               <Pressable
                 style={({ pressed }) => [
                   styles.navButton,
-                  pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                 ]}
                 onPress={() => navigateWeek(7)}
-                accessibilityLabel="Minggu Berikutnya"
+                accessibilityLabel={t('calendar.nextWeek')}
               >
                 <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               </Pressable>
@@ -452,13 +467,24 @@ export default function CalendarScreen() {
           <View style={styles.monthRight}>
             <Pressable
               style={({ pressed }) => [
+                styles.tuneButton,
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+              ]}
+              onPress={() => setIsBreakConfigModalOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t('calendar.breakSettings', { defaultValue: 'Pengaturan jeda istirahat' })}
+            >
+              <MoreHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [
                 styles.todayButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               onPress={jumpToToday}
-              accessibilityLabel="Kembali ke Hari Ini"
+              accessibilityLabel={t('calendar.todayA11y')}
             >
-              <Text style={styles.todayButtonText}>Hari ini</Text>
+              <Text style={styles.todayButtonText}>{t('calendar.today')}</Text>
             </Pressable>
           </View>
         </View>
@@ -467,12 +493,12 @@ export default function CalendarScreen() {
         {isCalendarExpanded ? (
           <View style={styles.monthExpandedCard}>
             <View style={styles.monthWeekdayRow}>
-              {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((wd) => (
+              {daysShort().map((wd, wdIdx) => (
                 <Text
                   key={wd}
                   style={[
                     styles.monthWeekdayHeader,
-                    wd === 'Min' && { color: THEME.colors.coral },
+                    wdIdx === 6 && { color: THEME.colors.coral },
                   ]}
                 >
                   {wd}
@@ -483,7 +509,9 @@ export default function CalendarScreen() {
               {viewData.monthMatrix.map((cell) => {
                 const isSelected = cell.date === selectedDate;
                 const isToday = cell.date === localTodayStr(Date.now());
-                const isSunday = cell.isSunday;
+                // Minggu bulan ini = merah penuh; bila hari ini: latar putih, tanggal merah.
+                const isSunday = cell.isSunday && cell.isCurrentMonth;
+                const isSundayToday = isSunday && isToday;
                 const ind = viewData.monthIndicators[cell.date];
 
                 return (
@@ -494,11 +522,13 @@ export default function CalendarScreen() {
                       setIsCalendarExpanded(false);
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel={`Tanggal ${cell.dayNumber}`}
+                    accessibilityLabel={t('home.dateA11y', { day: cell.dayNumber })}
                     style={[
                       styles.monthCell,
                       isSelected && styles.monthCellSelected,
                       isToday && !isSelected && styles.monthCellToday,
+                      isSunday && !isSundayToday && styles.monthCellSunday,
+                      isSundayToday && styles.monthCellSundayToday,
                     ]}
                   >
                     <Text
@@ -506,7 +536,8 @@ export default function CalendarScreen() {
                         styles.monthCellText,
                         !cell.isCurrentMonth && styles.monthCellTextInactive,
                         isSelected && styles.monthCellTextSelected,
-                        cell.isCurrentMonth && isSunday && !isSelected && styles.monthCellTextSunday,
+                        isSunday && !isSundayToday && styles.monthCellTextSunday,
+                        isSundayToday && styles.monthCellTextSundayToday,
                       ]}
                     >
                       {cell.dayNumber}
@@ -537,17 +568,17 @@ export default function CalendarScreen() {
                 <Text style={styles.monthSummaryDate}>{formatDateIndoShort(selectedDate)}</Text>
                 <Text style={styles.monthSummaryCount}>
                   {viewData.dayOccurrences.length > 0
-                    ? `• ${viewData.dayOccurrences.length} Kegiatan Hari Ini`
-                    : '• Bebas Agenda'}
+                    ? t('calendar.todayCount', { count: viewData.dayOccurrences.length })
+                    : t('calendar.freeAgenda')}
                 </Text>
               </View>
               <Pressable
                 onPress={() => setIsCalendarExpanded(false)}
                 style={styles.monthCollapseBtn}
                 accessibilityRole="button"
-                accessibilityLabel="Tutup kalender bulanan"
+                accessibilityLabel={t('calendar.closeMonthA11y')}
               >
-                <Text style={styles.monthCollapseBtnText}>Tutup</Text>
+                <Text style={styles.monthCollapseBtnText}>{t('calendar.closeMonth')}</Text>
               </Pressable>
             </View>
           </View>
@@ -557,30 +588,36 @@ export default function CalendarScreen() {
               {viewData.weekDays.map((day) => {
                 const isSelected = day.isoDate === selectedDate;
                 const isSunday = isoWeekday(day.isoDate) === 7;
+                // Minggu = kartu merah penuh; bila Minggu adalah hari ini: latar putih, tanggal merah.
+                const isSundayToday = isSunday && day.isoDate === localTodayStr(Date.now());
 
-                const cellStyle = isSunday
+                const cellStyle = isSundayToday
                   ? isSelected
-                    ? styles.dayStripCellSundaySelected
-                    : styles.dayStripCellSunday
-                  : isSelected
-                    ? styles.dayStripCellSelected
-                    : styles.dayStripCellInactive;
+                    ? styles.dayStripCellSundayTodaySelected
+                    : styles.dayStripCellSundayToday
+                  : isSunday
+                    ? isSelected
+                      ? styles.dayStripCellSundaySelected
+                      : styles.dayStripCellSunday
+                    : isSelected
+                      ? styles.dayStripCellSelected
+                      : styles.dayStripCellInactive;
 
-                const nameStyle = isSunday
-                  ? isSelected
-                    ? styles.dayNameTextSundaySelected
-                    : styles.dayNameTextSunday
-                  : isSelected
-                    ? styles.dayNameTextSelected
-                    : styles.dayNameText;
+                const nameStyle = isSundayToday
+                  ? styles.dayNameTextSundayToday
+                  : isSunday
+                    ? styles.dayNameTextSunday
+                    : isSelected
+                      ? styles.dayNameTextSelected
+                      : styles.dayNameText;
 
-                const numStyle = isSunday
-                  ? isSelected
-                    ? styles.dayNumberTextSundaySelected
-                    : styles.dayNumberTextSunday
-                  : isSelected
-                    ? styles.dayNumberTextSelected
-                    : styles.dayNumberText;
+                const numStyle = isSundayToday
+                  ? styles.dayNumberTextSundayToday
+                  : isSunday
+                    ? styles.dayNumberTextSunday
+                    : isSelected
+                      ? styles.dayNumberTextSelected
+                      : styles.dayNumberText;
 
                 return (
                   <Pressable
@@ -588,7 +625,15 @@ export default function CalendarScreen() {
                     onPress={() => setSelectedDate(day.isoDate)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
-                    accessibilityLabel={`${day.dayName}, tanggal ${day.dayNumber}${day.hasConflict ? ', ada jadwal bentrok' : day.dotCount > 0 ? `, ${day.dotCount} agenda` : ', tidak ada agenda'}`}
+                    accessibilityLabel={t('calendar.dayA11y', {
+                      name: day.dayName,
+                      num: day.dayNumber,
+                      suffix: day.hasConflict
+                        ? t('calendar.daySuffixConflict')
+                        : day.dotCount > 0
+                          ? t('calendar.daySuffixCount', { count: day.dotCount })
+                          : t('calendar.daySuffixNone'),
+                    })}
                     style={({ pressed }) => [
                       styles.dayStripCell,
                       cellStyle,
@@ -606,11 +651,11 @@ export default function CalendarScreen() {
                             key={i}
                             style={[
                               styles.dot,
-                              day.hasConflict && i === 1
+                              day.hasConflict && i === 1 && (!isSunday || isSundayToday)
                                 ? styles.dotConflict
                                 : isSunday
-                                  ? isSelected
-                                    ? styles.dotSundaySelected
+                                  ? isSundayToday
+                                    ? styles.dotSundayToday
                                     : styles.dotSunday
                                   : isSelected
                                     ? styles.dotSelected
@@ -640,7 +685,7 @@ export default function CalendarScreen() {
                 onPress={() => setFilterKind(item.key)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isActive }}
-                accessibilityLabel={`Filter ${item.label} (${count})`}
+                accessibilityLabel={t('calendar.filterA11y', { label: t(item.labelKey), count })}
                 style={({ pressed }) => [
                   styles.tabButton,
                   isActive && styles.tabButtonActive,
@@ -654,7 +699,7 @@ export default function CalendarScreen() {
                   ]}
                   numberOfLines={1}
                 >
-                  {item.label} ({count})
+                  {t(item.labelKey)} ({count})
                 </Text>
               </Pressable>
             );
@@ -666,10 +711,10 @@ export default function CalendarScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.alertContainer,
-              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
             onPress={() => openConflictModal(viewData.conflicts[0]!)}
-            accessibilityLabel="Peringatan jadwal bentrok"
+            accessibilityLabel={t('calendar.conflictA11y')}
           >
             <View style={styles.alertCard}>
               <View style={styles.alertLeft}>
@@ -678,7 +723,7 @@ export default function CalendarScreen() {
                 </View>
                 <View style={styles.alertTextGroup}>
                   <Text style={styles.alertTitle}>
-                    {viewData.conflicts.length} Jadwal Bentrok Terdeteksi
+                    {t('calendar.conflictTitle', { count: viewData.conflicts.length })}
                   </Text>
                   <Text style={styles.alertSubtitle}>
                     {viewData.conflictSummary}
@@ -686,7 +731,7 @@ export default function CalendarScreen() {
                 </View>
               </View>
               <View style={styles.alertBadge}>
-                <Text style={styles.alertBadgeText}>BENTROK</Text>
+                <Text style={styles.alertBadgeText}>{t('calendar.conflictBadge')}</Text>
               </View>
             </View>
           </Pressable>
@@ -735,7 +780,7 @@ export default function CalendarScreen() {
                       <View style={styles.nowDot} />
                       <View style={styles.nowLine} />
                       <View style={styles.nowBadge}>
-                        <Text style={styles.nowBadgeText}>{currentTimeString} SEKARANG</Text>
+                        <Text style={styles.nowBadgeText}>{t('calendar.nowBadge', { time: currentTimeString })}</Text>
                       </View>
                     </View>
                   )}
@@ -746,11 +791,11 @@ export default function CalendarScreen() {
                       style={styles.ishomaBanner}
                       onPress={() => setIsBreakConfigModalOpen(true)}
                       accessibilityRole="button"
-                      accessibilityLabel={`Pengaturan ${breakSettings.label}`}
+                      accessibilityLabel={t('calendar.breakA11y', { label: displayBreakLabel(breakSettings.label) })}
                     >
                       <Utensils size={14} color={THEME.colors.ink} strokeWidth={2} />
                       <Text style={styles.ishomaText}>
-                        {breakSettings.label.toUpperCase()} ({formatMinutesToTime(effectiveBreakStart)} - {formatMinutesToTime(effectiveBreakEnd)})
+                        {displayBreakLabel(breakSettings.label).toUpperCase()} ({formatMinutesToTime(effectiveBreakStart)} - {formatMinutesToTime(effectiveBreakEnd)})
                       </Text>
                     </Pressable>
                   )}
@@ -760,11 +805,11 @@ export default function CalendarScreen() {
                     const isDone = task.status === 'DONE';
                     const countdown = calculateCountdown(task.dueAt, currentTime.getTime());
                     const taskDueTime = task.dueAt
-                      ? new Date(task.dueAt).toLocaleTimeString('id-ID', {
+                      ? new Date(task.dueAt).toLocaleTimeString(getLocaleTag(), {
                           hour: '2-digit',
                           minute: '2-digit',
                         })
-                      : 'Hari ini';
+                      : t('home.today');
 
                     return (
                       <Pressable
@@ -772,11 +817,11 @@ export default function CalendarScreen() {
                         style={({ pressed }) => [
                           styles.timelineTaskCard,
                           isDone && styles.timelineTaskDone,
-                          pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                          pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                         ]}
                         onPress={() => setSelectedTask(task)}
                         accessibilityRole="button"
-                        accessibilityLabel={`Tugas ${task.title}, ketuk untuk melihat detail`}
+                        accessibilityLabel={t('home.taskA11y', { title: task.title })}
                       >
                         <View style={styles.timelineTaskTopRow}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', flex: 1 }}>
@@ -814,7 +859,7 @@ export default function CalendarScreen() {
                           <Checkbox
                             checked={isDone}
                             onToggle={() => handleToggleTask(task)}
-                            accessibilityLabel={`Tandai tugas ${task.title} selesai`}
+                            accessibilityLabel={t('calendar.markDoneA11y', { title: task.title })}
                           />
                           <Text
                             numberOfLines={2}
@@ -839,19 +884,19 @@ export default function CalendarScreen() {
                           <Pressable
                             style={({ pressed }) => [
                               styles.cancelledCard,
-                              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                             ]}
                             onPress={() => {
                               setSelectedSessionOcc(occ);
                               setIsSessionModalOpen(true);
                             }}
                             accessibilityRole="button"
-                            accessibilityLabel={`Jadwal dibatalkan: ${occ.title}, ketuk untuk opsi dan pemulihan`}
+                            accessibilityLabel={t('calendar.cancelledA11y', { title: occ.title })}
                           >
                             <View style={styles.cardHeader}>
                               <View style={styles.cancelledBadge}>
                                 <CalendarOff size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                                <Text style={styles.cancelledBadgeText}>DIBATALKAN</Text>
+                                <Text style={styles.cancelledBadgeText}>{t('calendar.cancelledBadge')}</Text>
                               </View>
                               <View style={styles.timeTag}>
                                 <Clock size={12} color={THEME.colors.ink} strokeWidth={2} />
@@ -875,7 +920,7 @@ export default function CalendarScreen() {
                               <View style={styles.footerItem}>
                                 <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
                                 <Text style={styles.footerTextCancelled}>
-                                  {occ.room ?? 'Ruang belum ditentukan'}
+                                  {occ.room ?? t('calendar.roomUnset')}
                                 </Text>
                               </View>
                               {occ.lecturer && (
@@ -893,7 +938,7 @@ export default function CalendarScreen() {
                           <Pressable
                             style={({ pressed }) => [
                               styles.conflictedCard,
-                              pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+                              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
                             ]}
                             onPress={() => {
                               const pair = viewData.conflicts.find(
@@ -903,12 +948,12 @@ export default function CalendarScreen() {
                                 openConflictModal(pair);
                               }
                             }}
-                            accessibilityLabel={`Jadwal bentrok ${occ.title}`}
+                            accessibilityLabel={t('calendar.conflictCardA11y', { title: occ.title })}
                           >
                             <View style={styles.cardHeader}>
                               <View style={styles.conflictBadge}>
                                 <AlertTriangle size={12} color={THEME.colors.surface} strokeWidth={2.5} />
-                                <Text style={styles.conflictBadgeText}>BENTROK</Text>
+                                <Text style={styles.conflictBadgeText}>{t('calendar.conflictBadge')}</Text>
                               </View>
                               <View style={styles.timeTag}>
                                 <Clock size={12} color={THEME.colors.coral} strokeWidth={2} />
@@ -921,7 +966,7 @@ export default function CalendarScreen() {
                             <View style={styles.conflictOverlapRow}>
                               <View style={styles.overlapPill}>
                                 <Text style={styles.overlapPillText}>
-                                  Tumpang tindih {viewData.conflicts.find((c) => c.occA.id === occ.id || c.occB.id === occ.id)?.overlapMinutes ?? 0} menit
+                                  {t('calendar.overlap', { count: viewData.conflicts.find((c) => c.occA.id === occ.id || c.occB.id === occ.id)?.overlapMinutes ?? 0 })}
                                 </Text>
                               </View>
                             </View>
@@ -940,7 +985,7 @@ export default function CalendarScreen() {
                               <View style={styles.footerItem}>
                                 <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
                                 <Text style={styles.footerText}>
-                                  {occ.room ?? 'Ruang belum ditentukan'}
+                                  {occ.room ?? t('calendar.roomUnset')}
                                 </Text>
                               </View>
                               {occ.lecturer && (
@@ -966,7 +1011,7 @@ export default function CalendarScreen() {
                                     ] ?? THEME.colors.periwinkle)
                                   : THEME.colors.surface,
                               },
-                              pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                             ]}
                             onPress={() => {
                               if (occ.courseId) {
@@ -981,8 +1026,8 @@ export default function CalendarScreen() {
                             accessibilityRole="button"
                             accessibilityLabel={
                               occ.courseId
-                                ? `Jadwal ${occ.title}, buka opsi sesi`
-                                : `Aktivitas pribadi ${occ.title}, buka rincian`
+                                ? t('calendar.sessionA11y', { title: occ.title })
+                                : t('calendar.personalA11y', { title: occ.title })
                             }
                           >
                             <View style={styles.cardHeader}>
@@ -990,14 +1035,14 @@ export default function CalendarScreen() {
                                 <View style={styles.codeBadge}>
                                   <Text style={styles.codeBadgeText}>
                                     {occ.courseCode
-                                      ? `${occ.courseCode} · ${occ.kind === 'PRACTICUM' ? 'Praktikum Lab' : 'Kuliah'}`
+                                      ? `${occ.courseCode} · ${occ.kind === 'PRACTICUM' ? t('calendar.practicumLab') : t('calendar.lecture')}`
                                       : occ.title}
                                   </Text>
                                 </View>
                               ) : (
                                 <View style={styles.personalBadge}>
                                   <User size={12} color={THEME.colors.ink} strokeWidth={2.5} />
-                                  <Text style={styles.personalBadgeText}>PRIBADI</Text>
+                                  <Text style={styles.personalBadgeText}>{t('calendar.personalBadge')}</Text>
                                 </View>
                               )}
                               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -1026,7 +1071,7 @@ export default function CalendarScreen() {
                               <View style={styles.footerItem}>
                                 <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
                                 <Text style={styles.footerTextBold}>
-                                  {occ.room ?? 'Ruang belum ditentukan'}
+                                  {occ.room ?? t('calendar.roomUnset')}
                                 </Text>
                               </View>
                               {occ.lecturer && (
@@ -1044,22 +1089,23 @@ export default function CalendarScreen() {
                               <View style={styles.occExpandSection}>
                                 {occ.category && (
                                   <Text style={styles.occCategoryText}>
-                                    Kategori: {
-                                      occ.category === 'ORGANIZATION'
-                                        ? 'Organisasi / BEM'
-                                        : occ.category === 'SELF_STUDY'
-                                        ? 'Belajar Mandiri'
-                                        : occ.category === 'COMMITTEE'
-                                        ? 'Kepanitiaan'
-                                        : 'Pribadi'
-                                    }
+                                    {t('calendar.category', {
+                                      name:
+                                        occ.category === 'ORGANIZATION'
+                                          ? t('calendar.catOrg')
+                                          : occ.category === 'SELF_STUDY'
+                                            ? t('calendar.catSelf')
+                                            : occ.category === 'COMMITTEE'
+                                              ? t('calendar.catCommittee')
+                                              : t('calendar.catPersonal'),
+                                    })}
                                   </Text>
                                 )}
                                 {occ.notes ? (
                                   <Text style={styles.occExpandText}>{occ.notes}</Text>
                                 ) : (
                                   <Text style={styles.occExpandText}>
-                                    Tidak ada catatan tambahan untuk agenda ini.
+                                    {t('calendar.noNotes')}
                                   </Text>
                                 )}
                               </View>
@@ -1076,12 +1122,18 @@ export default function CalendarScreen() {
         </View>
 
         {/* Empty state informatif di bagian bawah timeline bila hari ini bersih dari agenda */}
-        {viewData.dayOccurrences.length === 0 && (
+        {visibleItemCount === 0 && (
           <View style={styles.emptyContainer}>
             <Card style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>Bebas Agenda Hari Ini</Text>
+              <Text style={styles.emptyTitle}>
+                {filterKind === 'ALL'
+                  ? t('calendar.emptyAllTitle')
+                  : t('calendar.emptyFilterTitle', { label: activeFilterLabel.toLowerCase() })}
+              </Text>
               <Text style={styles.emptySubtitle}>
-                Belum ada jadwal kuliah, tugas, atau kegiatan pribadi yang tercatat pada hari ini.
+                {filterKind === 'ALL'
+                  ? t('calendar.emptyAllSub')
+                  : t('calendar.emptyFilterSub')}
               </Text>
             </Card>
           </View>
@@ -1121,7 +1173,12 @@ export default function CalendarScreen() {
           setIsSessionModalOpen(false);
           setSelectedSessionOcc(null);
         }}
-        onRefresh={() => setRefreshKey((k) => k + 1)}
+        onRefresh={() => {
+          // Isi modal adalah salinan sesi lama; tutup agar tidak menampilkan status basi.
+          setRefreshKey((k) => k + 1);
+          setIsSessionModalOpen(false);
+          setSelectedSessionOcc(null);
+        }}
         onNavigateToCourse={(courseId) => {
           router.push({
             pathname: '/course/[id]',
@@ -1138,6 +1195,7 @@ export default function CalendarScreen() {
           setRefreshKey((k) => k + 1);
         }}
       />
+      {alertElement}
     </SafeAreaView>
   );
 }

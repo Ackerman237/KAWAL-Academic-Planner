@@ -1,5 +1,7 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState } from 'react';
-import { View, Pressable, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { THEME } from '../../theme/tokens.ts';
 
 export interface CardProps {
@@ -25,7 +27,7 @@ export interface PressableCardProps extends CardProps {
 export const Card: React.FC<CardProps> = ({
   children,
   style,
-  shadowColor = THEME.colors.ink,
+  shadowColor = THEME.colors.shadow,
   shadowOffset = THEME.shadows.card,
   backgroundColor = THEME.colors.surface,
 }) => {
@@ -49,7 +51,7 @@ export const Card: React.FC<CardProps> = ({
           styles.cardContent,
           {
             backgroundColor,
-            borderColor: THEME.colors.ink,
+            borderColor: THEME.colors.line,
             borderRadius: THEME.shapes.radius.card,
           },
           style,
@@ -72,7 +74,7 @@ export const PressableCard: React.FC<PressableCardProps> = ({
   disabled = false,
   accessibilityRole,
   accessibilityLabel,
-  shadowColor = THEME.colors.ink,
+  shadowColor = THEME.colors.shadow,
   shadowOffset = THEME.shadows.card,
   backgroundColor = THEME.colors.surface,
 }) => {
@@ -98,13 +100,13 @@ export const PressableCard: React.FC<PressableCardProps> = ({
         disabled={disabled}
         accessibilityRole={accessibilityRole}
         accessibilityLabel={accessibilityLabel}
-        onPressIn={() => setIsPressed(true)}
+        onPressIn={() => setIsPressed(isTactileEnabled())}
         onPressOut={() => setIsPressed(false)}
         style={[
           styles.cardContent,
           {
             backgroundColor,
-            borderColor: THEME.colors.ink,
+            borderColor: THEME.colors.line,
             borderRadius: THEME.shapes.radius.card,
             transform: isPressed
               ? [{ translateX: shadowOffset.width }, { translateY: shadowOffset.height }]

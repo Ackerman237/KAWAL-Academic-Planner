@@ -1,94 +1,34 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { DEFAULT_LANGUAGE, type SupportedLanguage } from '../domain/language.ts';
+import { id } from './locales/id.ts';
+import { en } from './locales/en.ts';
 import { getLanguagePreference, setLanguagePreference } from '../data/repositories/languageRepo.ts';
 
 export const resources = {
-  id: {
-    translation: {
-      nav: {
-        home: 'Home',
-        calendar: 'Kalender',
-        tasks: 'Tugas',
-        courses: 'Mata Kuliah',
-        settings: 'Pengaturan',
-      },
-      settings: {
-        title: 'Pengaturan',
-        performance: 'Mode Performa HP',
-        appearance: 'Tampilan',
-        language: 'Bahasa',
-        notifications: 'Notifikasi & Alarm',
-        semester: 'Semester',
-        backup: 'Backup & Penyimpanan',
-        about: 'Tentang',
-      },
-      actions: {
-        save: 'Simpan',
-        cancel: 'Batal',
-        reset: 'Reset',
-        back: 'Kembali',
-        delete: 'Hapus',
-        restore: 'Pulihkan',
-      },
-      priority: {
-        low: 'Rendah',
-        medium: 'Sedang',
-        high: 'Tinggi',
-      },
-      status: {
-        all: 'Semua',
-        urgent: 'Mendesak',
-        done: 'Selesai',
-      },
-    },
-  },
-  en: {
-    translation: {
-      nav: {
-        home: 'Home',
-        calendar: 'Calendar',
-        tasks: 'Tasks',
-        courses: 'Courses',
-        settings: 'Settings',
-      },
-      settings: {
-        title: 'Settings',
-        performance: 'Device Performance',
-        appearance: 'Appearance',
-        language: 'Language',
-        notifications: 'Notifications & Alarms',
-        semester: 'Semester',
-        backup: 'Backup & Storage',
-        about: 'About',
-      },
-      actions: {
-        save: 'Save',
-        cancel: 'Cancel',
-        reset: 'Reset',
-        back: 'Back',
-        delete: 'Delete',
-        restore: 'Restore',
-      },
-      priority: {
-        low: 'Low',
-        medium: 'Medium',
-        high: 'High',
-      },
-      status: {
-        all: 'All',
-        urgent: 'Urgent',
-        done: 'Done',
-      },
-    },
-  },
+  id: { translation: id },
+  en: { translation: en },
 } as const;
 
+/** Salinan kamus agar i18next tidak memegang (dan mengubah) objek sumber. */
+function cloneBundle<T>(bundle: T): T {
+  return JSON.parse(JSON.stringify(bundle)) as T;
+}
+
 export function initI18n(initialLang: SupportedLanguage = getLanguagePreference()): void {
-  if (!i18n.isInitialized) {
+  if (i18n.isInitialized) {
+    // Fast Refresh / reload modul: kamus baru harus masuk ke instance yang sudah berjalan,
+    // kalau tidak kunci baru tampil mentah (mis. "tabs.home").
+    (Object.keys(resources) as Array<keyof typeof resources>).forEach((lng) => {
+      i18n.store.data[lng] = { translation: cloneBundle(resources[lng].translation) };
+    });
+  } else {
     i18n.use(initReactI18next).init({
       compatibilityJSON: 'v4',
-      resources,
+      resources: {
+        id: { translation: cloneBundle(resources.id.translation) },
+        en: { translation: cloneBundle(resources.en.translation) },
+      },
       lng: initialLang,
       fallbackLng: DEFAULT_LANGUAGE,
       interpolation: {
@@ -109,6 +49,11 @@ export function changeAppLanguage(lang: SupportedLanguage): void {
   if (i18n.isInitialized) {
     i18n.changeLanguage(lang);
   }
+}
+
+/** Tag lokal untuk Intl/toLocale*String sesuai bahasa aktif. */
+export function getLocaleTag(): string {
+  return i18n.language === 'en' ? 'en-US' : 'id-ID';
 }
 
 export default i18n;

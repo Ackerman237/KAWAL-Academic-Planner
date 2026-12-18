@@ -1,4 +1,4 @@
-import { COLORS } from '../theme/tokens.ts';
+import { COLORS, LIGHT_COLORS, DARK_COLORS } from '../theme/tokens.ts';
 
 export type ThemePreference = 'SYSTEM' | 'LIGHT' | 'DARK';
 
@@ -28,29 +28,29 @@ export function resolveActiveTheme(
 
   if (isDark) {
     return {
-      paper: COLORS.dark.background,
-      surface: COLORS.dark.surface,
-      surfacePure: COLORS.dark.surface,
-      ink: COLORS.dark.ink,
+      paper: DARK_COLORS.paper,
+      surface: DARK_COLORS.surface,
+      surfacePure: DARK_COLORS.surfacePure,
+      ink: DARK_COLORS.ink,
       border: COLORS.dark.border,
-      primary: COLORS.primary,
-      coral: COLORS.coral,
-      mint: COLORS.mint,
-      periwinkle: COLORS.periwinkle,
+      primary: DARK_COLORS.primary,
+      coral: DARK_COLORS.coral,
+      mint: DARK_COLORS.mint,
+      periwinkle: DARK_COLORS.periwinkle,
       isDark: true,
     };
   }
 
   return {
-    paper: COLORS.paper,
-    surface: COLORS.surface,
-    surfacePure: COLORS.surfacePure,
-    ink: COLORS.ink,
-    border: COLORS.ink,
-    primary: COLORS.primary,
-    coral: COLORS.coral,
-    mint: COLORS.mint,
-    periwinkle: COLORS.periwinkle,
+    paper: LIGHT_COLORS.paper,
+    surface: LIGHT_COLORS.surface,
+    surfacePure: LIGHT_COLORS.surfacePure,
+    ink: LIGHT_COLORS.ink,
+    border: LIGHT_COLORS.ink,
+    primary: LIGHT_COLORS.primary,
+    coral: LIGHT_COLORS.coral,
+    mint: LIGHT_COLORS.mint,
+    periwinkle: LIGHT_COLORS.periwinkle,
     isDark: false,
   };
 }

@@ -1,9 +1,13 @@
-import React, { useRef, useEffect } from 'react';
-import { View, Text, Pressable, Animated, StyleSheet, Modal } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text } from 'react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { AlertTriangle, X, Clock, MapPin } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { AlertTriangle, Clock, MapPin } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
-import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
+import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
+import { ModalActions } from '../../components/ui/ModalActions.tsx';
+import { playSound } from '../../features/sound/soundEngine.ts';
 import { resolveConflict } from '../add/conflictGate.ts';
 import { styles } from './conflictWarning.styles.ts';
 
@@ -32,7 +36,7 @@ export default function ConflictWarningModal({
   onDecision,
 }: ConflictWarningModalProps = {}) {
   const router = useRouter();
-  const { capabilities } = useDeviceTier();
+  const { t } = useTranslation();
   const params = useLocalSearchParams<{
     courseName?: string;
     existingTime?: string;
@@ -56,51 +60,35 @@ export default function ConflictWarningModal({
   const incomingRoom = data?.incomingRoom ?? params.incomingRoom ?? 'Gedung B 1.12';
   const overlapMinutes = String(data?.overlapMinutes ?? params.overlapMinutes ?? '40');
 
-  // Animasi slide-in & fade-in sesuai capabilities device tier
-  const slideAnim = useRef(new Animated.Value(320)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+  // Penutupan: sheet dianimasikan keluar dulu, baru navigasi/callback dijalankan.
+  const [closing, setClosing] = useState(false);
+  const afterCloseRef = useRef<(() => void) | undefined>(undefined);
 
   useEffect(() => {
-    if (isScreenMode || visible) {
-      slideAnim.setValue(320);
-      fadeAnim.setValue(0);
-      Animated.parallel([
-        Animated.timing(slideAnim, {
-          toValue: 0,
-          // Floor durasi: driver native Android bisa menahan transform
-          // di nilai awal (sheet tak terlihat) saat duration = 0 (LOW_END).
-          duration: Math.max(1, capabilities.sheetDuration.in),
-          useNativeDriver: true,
-        }),
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: Math.max(1, capabilities.sheetDuration.in),
-          useNativeDriver: true,
-        }),
-      ]).start();
-    }
-  }, [visible, isScreenMode, capabilities.sheetDuration.in, slideAnim, fadeAnim]);
+    if (visible) setClosing(false);
+  }, [visible]);
+
+  const sheetVisible = (isScreenMode || !!visible) && !closing;
+
+  // Suara peringatan saat peringatan bentrok jadwal muncul.
+  useEffect(() => {
+    if (sheetVisible) playSound('warn');
+  }, [sheetVisible]);
 
   const animateDismiss = (afterDismiss?: () => void) => {
-    Animated.parallel([
-      Animated.timing(slideAnim, {
-        toValue: 320,
-        duration: Math.max(1, capabilities.sheetDuration.out),
-        useNativeDriver: true,
-      }),
-      Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: Math.max(1, capabilities.sheetDuration.out),
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      if (isScreenMode) {
-        router.back();
-      } else {
-        onClose?.();
-      }
-      afterDismiss?.();
-    });
+    afterCloseRef.current = afterDismiss;
+    setClosing(true);
+  };
+
+  const handleClosed = () => {
+    if (isScreenMode) {
+      router.back();
+    } else {
+      onClose?.();
+    }
+    const after = afterCloseRef.current;
+    afterCloseRef.current = undefined;
+    after?.();
   };
 
   const handleDismiss = () => {
@@ -118,113 +106,28 @@ export default function ConflictWarningModal({
     }
   };
 
-  const content = (
-    <View style={styles.overlay}>
-      <Animated.View style={[styles.backdrop, { opacity: fadeAnim }]}>
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={handleDismiss}
-          accessibilityLabel="Tutup modal"
-        />
-      </Animated.View>
-      <Animated.View
-        style={[
-          styles.sheetContainer,
-          { transform: [{ translateY: slideAnim }] },
-        ]}
-      >
-        {/* Drag handle */}
-        <View style={styles.dragHandleContainer}>
-          <View style={styles.dragHandle} />
+  return (
+    <KawalSheet
+      visible={sheetVisible}
+      onClose={handleDismiss}
+      onClosed={handleClosed}
+      closeLabel={t('conflictModal.closeA11y')}
+      headerLeft={
+        <View style={styles.alertBadge}>
+          <AlertTriangle size={14} color={THEME.colors.ink} strokeWidth={2.2} />
+          <Text style={styles.alertBadgeText}>{t('conflictModal.badge')}</Text>
         </View>
-
-        {/* Header */}
-        <View style={styles.sheetHeader}>
-          <View style={styles.alertBadge}>
-            <AlertTriangle size={14} color={THEME.colors.ink} strokeWidth={2.2} />
-            <Text style={styles.alertBadgeText}>BENTROK</Text>
-          </View>
-          <View style={styles.closeButtonContainer}>
-            <View style={styles.closeButtonShadow} />
-            <Pressable
-              style={styles.closeButton}
-              onPress={handleDismiss}
-              accessibilityLabel="Tutup jendela peringatan"
-            >
-              <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Title */}
-        <Text style={styles.sheetTitle}>
-          Jadwal ini bentrok dengan {courseName}
-        </Text>
-
-        {/* Conflict Card */}
-        <View style={styles.conflictCard}>
-          {/* Existing Schedule */}
-          <View style={styles.existingSection}>
-            <View style={styles.courseHeaderRow}>
-              <View style={styles.courseTitleLeft}>
-                <View style={styles.courseDot} />
-                <Text style={styles.courseTitleText} numberOfLines={1}>
-                  {courseName}
-                </Text>
-              </View>
-              <View style={styles.statusBadge}>
-                <Text style={styles.statusBadgeText}>Sudah ada</Text>
-              </View>
-            </View>
-            <View style={styles.metaRow}>
-              <View style={styles.metaItem}>
-                <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.metaText}>{existingTime}</Text>
-              </View>
-              <Text style={styles.metaSeparator}>•</Text>
-              <View style={styles.metaItem}>
-                <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.metaText}>{existingRoom}</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Incoming Schedule */}
-          <View style={styles.incomingSection}>
-            <Text style={styles.incomingTitle} numberOfLines={1}>
-              <Text style={styles.incomingBold}>Akan ditambah: </Text>
-              {incomingName}
-            </Text>
-            <View style={styles.incomingMetaRow}>
-              <View style={styles.metaItem}>
-                <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.metaText}>{incomingTime}</Text>
-                <Text style={styles.metaSeparator}>•</Text>
-                <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.metaText}>{incomingRoom}</Text>
-              </View>
-              <View style={styles.overlapBadge}>
-                <Text style={styles.overlapBadgeText}>
-                  Tumpang tindih {overlapMinutes} menit
-                </Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        {/* Explanatory note */}
-        <Text style={styles.noteText}>Kamu tetap bisa menyimpannya.</Text>
-
-        {/* Buttons */}
-        <View style={styles.actionButtonGroup}>
+      }
+      footer={
+        <ModalActions>
           <View style={styles.buttonContainer}>
             <View style={styles.buttonShadowSecondary} />
             <Pressable
               style={styles.buttonSecondary}
               onPress={() => handleDecision(false)}
-              accessibilityLabel="Ubah jam"
+              accessibilityLabel={t('conflictModal.changeTime')}
             >
-              <Text style={styles.buttonSecondaryText}>Ubah jam</Text>
+              <Text style={styles.buttonSecondaryText}>{t('conflictModal.changeTime')}</Text>
             </Pressable>
           </View>
 
@@ -233,29 +136,72 @@ export default function ConflictWarningModal({
             <Pressable
               style={styles.buttonPrimary}
               onPress={() => handleDecision(true)}
-              accessibilityLabel="Simpan tetap"
+              accessibilityLabel={t('conflictModal.saveAnyway')}
             >
-              <Text style={styles.buttonPrimaryText}>Simpan tetap</Text>
+              <Text style={styles.buttonPrimaryText}>{t('conflictModal.saveAnyway')}</Text>
             </Pressable>
           </View>
-        </View>
-      </Animated.View>
-    </View>
-  );
-
-  if (isScreenMode) {
-    return content;
-  }
-
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="none"
-      onRequestClose={handleDismiss}
-      statusBarTranslucent
+        </ModalActions>
+      }
     >
-      {content}
-    </Modal>
+      {/* Title */}
+      <Text style={styles.sheetTitle}>
+        {t('conflictModal.title', { name: courseName })}
+      </Text>
+
+      {/* Conflict Card */}
+      <View style={styles.conflictCard}>
+        {/* Existing Schedule */}
+        <View style={styles.existingSection}>
+          <View style={styles.courseHeaderRow}>
+            <View style={styles.courseTitleLeft}>
+              <View style={styles.courseDot} />
+              <Text style={styles.courseTitleText} numberOfLines={1}>
+                {courseName}
+              </Text>
+            </View>
+            <View style={styles.statusBadge}>
+              <Text style={styles.statusBadgeText}>{t('conflictModal.existing')}</Text>
+            </View>
+          </View>
+          <View style={styles.metaRow}>
+            <View style={styles.metaItem}>
+              <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
+              <Text style={styles.metaText}>{existingTime}</Text>
+            </View>
+            <Text style={styles.metaSeparator}>•</Text>
+            <View style={styles.metaItem}>
+              <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
+              <Text style={styles.metaText}>{existingRoom}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Incoming Schedule */}
+        <View style={styles.incomingSection}>
+          <Text style={styles.incomingTitle} numberOfLines={1}>
+            <Text style={styles.incomingBold}>{t('conflictModal.incoming')}</Text>
+            {incomingName}
+          </Text>
+          <View style={styles.incomingMetaRow}>
+            <View style={styles.metaItem}>
+              <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
+              <Text style={styles.metaText}>{incomingTime}</Text>
+              <Text style={styles.metaSeparator}>•</Text>
+              <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
+              <Text style={styles.metaText}>{incomingRoom}</Text>
+            </View>
+            <View style={styles.overlapBadge}>
+              <Text style={styles.overlapBadgeText}>
+                {t('conflictModal.overlap', { count: Number(overlapMinutes) })}
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* Explanatory note */}
+      <Text style={styles.noteText}>{t('conflictModal.note')}</Text>
+    </KawalSheet>
   );
 }

@@ -1,3 +1,4 @@
+import { daysFull, monthsFull } from '../i18n/dateNames.ts';
 /**
  * Utilitas Tanggal Kalender Murni (Pure Calendar Date Utils)
  * Bekerja dalam UTC untuk menghindari pergeseran zona waktu (WIB/WITA/WIT).
@@ -72,33 +73,23 @@ export function localTodayStr(now: number): string {
 }
 
 /**
- * Nama hari & bulan Indonesia (indeks 0 = hari/bulan pertama).
- */
-export const DAYS_FULL_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-export const MONTHS_FULL_ID = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-];
-
-/**
- * Label tanggal pendek Indonesia dari 'YYYY-MM-DD': "Jumat, 20 Nov".
+ * Label tanggal pendek dari 'YYYY-MM-DD' sesuai bahasa aktif: "Jumat, 20 Nov".
  */
 export function formatDateIndoShort(dateStr: string): string {
   const parts = dateStr.split('-');
   const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12);
-  const monthShort = (MONTHS_FULL_ID[d.getMonth()] ?? '').slice(0, 3);
-  return `${DAYS_FULL_ID[d.getDay()]}, ${d.getDate()} ${monthShort}`;
+  const monthShort = (monthsFull()[d.getMonth()] ?? '').slice(0, 3);
+  return `${daysFull()[d.getDay()]}, ${d.getDate()} ${monthShort}`;
 }
 
 /**
- * Label tanggal Indonesia lengkap dengan tahun dari 'YYYY-MM-DD': "1 Sep 2026".
+ * Label tanggal lengkap dengan tahun dari 'YYYY-MM-DD' sesuai bahasa aktif: "1 Sep 2026".
  */
 export function formatDateIndoMedium(dateStr: string): string {
   const d = parseDateUtc(dateStr);
-  const monthShort = (MONTHS_FULL_ID[d.getUTCMonth()] ?? '').slice(0, 3);
+  const monthShort = (monthsFull()[d.getUTCMonth()] ?? '').slice(0, 3);
   return `${d.getUTCDate()} ${monthShort} ${d.getUTCFullYear()}`;
 }
-
 /**
  * Menghitung selisih minggu penuh dari Senin referensi ke tanggal target.
  */
@@ -112,6 +103,16 @@ export function weeksSince(mondayRef: string, targetDate: string): number {
 /**
  * Memformat menit dalam sehari (0 - 1440) menjadi format jam "HH:MM" (misal 600 -> "10:00").
  */
+/** Batasi jam ke 0-23. Input tak valid menjadi 0. */
+export function clampHour(h: number): number {
+  return Number.isFinite(h) ? Math.min(23, Math.max(0, Math.trunc(h))) : 0;
+}
+
+/** Batasi menit ke 0-59. Input tak valid menjadi 0. */
+export function clampMinute(m: number): number {
+  return Number.isFinite(m) ? Math.min(59, Math.max(0, Math.trunc(m))) : 0;
+}
+
 export function formatMinutesToTime(min: number): string {
   const h = Math.floor(min / 60);
   const m = min % 60;

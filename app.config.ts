@@ -9,21 +9,35 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   scheme: BRAND.urlScheme,
+  icon: './assets/icon.png',
   newArchEnabled: true,
   splash: {
+    // Gambar transparan: logo statis tidak ditampilkan, logo muncul lewat animasi splash di aplikasi.
+    image: './assets/splash-blank.png',
     resizeMode: 'contain',
     backgroundColor: '#F5F0E6',
   },
   android: {
     package: BRAND.appId,
     adaptiveIcon: {
+      foregroundImage: './assets/adaptive-icon.png',
       backgroundColor: '#F5F0E6',
     },
     permissions: [
+      // Android 13+ memberi USE_EXACT_ALARM otomatis (app jadwal/pengingat), sehingga alarm tepat waktu.
+      // SCHEDULE_EXACT_ALARM hanya dipakai Android 12 ke bawah (ditandai maxSdkVersion 32 di manifest).
       'SCHEDULE_EXACT_ALARM',
+      'USE_EXACT_ALARM',
       'RECEIVE_BOOT_COMPLETED',
       'POST_NOTIFICATIONS',
     ],
+    // Tidak dipakai kode (alarm memakai full-screen intent, berkas lewat document picker).
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ],
+    allowBackup: false,
   },
   ios: {
     bundleIdentifier: BRAND.appId,

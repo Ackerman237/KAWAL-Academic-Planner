@@ -2,41 +2,6 @@ import { StyleSheet } from 'react-native';
 import { THEME } from '../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: THEME.overlay.ink(0.5),
-  },
-  sheetContainer: {
-    backgroundColor: THEME.colors.paper,
-    borderTopWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
-    paddingTop: 12,
-    paddingHorizontal: 20,
-    paddingBottom: 32,
-  },
-  dragHandleContainer: {
-    width: '100%',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  dragHandle: {
-    width: 40,
-    height: 4,
-    backgroundColor: THEME.colors.ink,
-    borderRadius: THEME.shapes.radius.pill,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
   alertBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -46,7 +11,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.coral,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   alertBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -55,49 +20,23 @@ export const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
-  closeButtonContainer: {
-    width: 32,
-    height: 32,
-    position: 'relative',
-  },
-  closeButtonShadow: {
-    position: 'absolute',
-    top: 2,
-    left: 2,
-    width: 32,
-    height: 32,
-    backgroundColor: THEME.colors.ink,
-    borderRadius: THEME.shapes.radius.micro,
-  },
-  closeButton: {
-    width: 32,
-    height: 32,
-    backgroundColor: THEME.colors.surface,
-    borderRadius: THEME.shapes.radius.micro,
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   sheetTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 19,
     lineHeight: 24,
     color: THEME.colors.ink,
-    marginBottom: 12,
   },
   conflictCard: {
     backgroundColor: THEME.colors.surface,
     borderRadius: THEME.shapes.radius.card,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     padding: 14,
-    marginBottom: 12,
   },
   existingSection: {
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.overlay.ink(0.15),
+    borderBottomColor: THEME.overlay.tint(0.15),
   },
   courseHeaderRow: {
     flexDirection: 'row',
@@ -117,7 +56,7 @@ export const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: THEME.colors.periwinkle,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   courseTitleText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -130,7 +69,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 2,
     backgroundColor: THEME.colors.paper,
     borderWidth: 1,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.micro,
   },
   statusBadgeText: {
@@ -153,10 +92,10 @@ export const styles = StyleSheet.create({
   metaText: {
     fontFamily: THEME.typography.fonts.bodyMedium,
     fontSize: 12,
-    color: THEME.overlay.ink(0.8),
+    color: THEME.overlay.tint(0.8),
   },
   metaSeparator: {
-    color: THEME.overlay.ink(0.5),
+    color: THEME.overlay.tint(0.5),
     fontSize: 12,
   },
   incomingSection: {
@@ -196,8 +135,7 @@ export const styles = StyleSheet.create({
   noteText: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 12,
-    color: THEME.overlay.ink(0.75),
-    marginBottom: 16,
+    color: THEME.overlay.tint(0.75),
   },
   actionButtonGroup: {
     flexDirection: 'row',
@@ -213,7 +151,7 @@ export const styles = StyleSheet.create({
     left: 3,
     right: -3,
     bottom: -3,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.shadow,
     borderRadius: THEME.shapes.radius.card,
   },
   buttonSecondary: {
@@ -221,7 +159,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12,
     backgroundColor: THEME.colors.surface,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.card,
     alignItems: 'center',
     justifyContent: 'center',
@@ -237,7 +175,7 @@ export const styles = StyleSheet.create({
     left: 4,
     right: -4,
     bottom: -4,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.shadow,
     borderRadius: THEME.shapes.radius.card,
   },
   buttonPrimary: {
@@ -245,7 +183,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12,
     backgroundColor: THEME.colors.primary,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.card,
     alignItems: 'center',
     justifyContent: 'center',

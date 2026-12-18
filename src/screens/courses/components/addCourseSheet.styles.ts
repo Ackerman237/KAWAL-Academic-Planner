@@ -2,83 +2,12 @@ import { StyleSheet } from 'react-native';
 import { THEME } from '../../../theme/tokens.ts';
 
 export const styles = StyleSheet.create({
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: 'flex-end',
-    zIndex: 100,
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: THEME.overlay.ink(0.5),
-  },
-  sheet: {
-    backgroundColor: THEME.colors.paper,
-    borderTopWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    paddingTop: 12,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  dragHandleContainer: {
-    width: '100%',
-    alignItems: 'center',
-    marginBottom: 12,
-    paddingVertical: 6,
-  },
-  dragHandle: {
-    width: 40,
-    height: 4,
-    backgroundColor: THEME.colors.ink,
-    borderRadius: THEME.shapes.radius.pill,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  title: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 18,
-    fontWeight: '700',
-    color: THEME.colors.ink,
-  },
-  closeButtonContainer: {
-    width: 32,
-    height: 32,
-    position: 'relative',
-  },
-  closeButtonShadow: {
-    position: 'absolute',
-    top: 2,
-    left: 2,
-    width: 32,
-    height: 32,
-    backgroundColor: THEME.colors.ink,
-    borderRadius: THEME.shapes.radius.micro,
-  },
-  closeButton: {
-    width: 32,
-    height: 32,
-    backgroundColor: THEME.colors.surfacePure,
-    borderRadius: THEME.shapes.radius.micro,
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scrollContent: {
-    paddingBottom: 8,
-  },
   inputGroup: {
-    marginBottom: 12,
   },
   inputLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -87,7 +16,7 @@ export const styles = StyleSheet.create({
   input: {
     backgroundColor: THEME.colors.surface,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.input,
     paddingVertical: 9,
     paddingHorizontal: THEME.spacing.md,
@@ -106,7 +35,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: THEME.shapes.radius.input,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surfacePure,
   },
   sksChipActive: {
@@ -115,7 +44,7 @@ export const styles = StyleSheet.create({
   sksChipText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   sksChipTextActive: {
@@ -131,7 +60,7 @@ export const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   colorCircleSelected: {
     borderWidth: 3,
@@ -148,14 +77,14 @@ export const styles = StyleSheet.create({
   scheduleHeaderLabel: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   scheduleBox: {
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.input,
     backgroundColor: THEME.colors.surface,
     padding: 10,
@@ -172,7 +101,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surfacePure,
   },
   dayChipActive: {
@@ -181,7 +110,7 @@ export const styles = StyleSheet.create({
   dayChipText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   timeRows: {
@@ -198,7 +127,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: THEME.shapes.radius.micro,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surfacePure,
   },
   timeFieldStatic: {
@@ -212,7 +141,7 @@ export const styles = StyleSheet.create({
   timeValue: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   scheduleError: {
@@ -236,7 +165,7 @@ export const styles = StyleSheet.create({
     left: THEME.shadows.card.width,
     right: -THEME.shadows.card.width,
     bottom: -THEME.shadows.card.height,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.shadow,
     borderRadius: THEME.shapes.radius.card,
   },
   saveButton: {
@@ -245,23 +174,23 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.primary,
     borderRadius: THEME.shapes.radius.card,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
   saveButtonDisabled: {
     backgroundColor: THEME.colors.course.stone,
-    borderColor: THEME.overlay.ink(0.4),
+    borderColor: THEME.overlay.tint(0.4),
   },
   saveButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   saveButtonTextDisabled: {
-    color: THEME.overlay.ink(0.4),
+    color: THEME.overlay.tint(0.4),
   },
 });

@@ -9,9 +9,14 @@ import {
 } from '../src/domain/backup.ts';
 import {
   exportBackupToJson,
+  exportBackupToKbk,
   restoreBackupFromJson,
+  restoreBackupFromKbk,
   getLastBackupMetadata,
+  getDataCounts,
 } from '../src/data/repositories/backupRepo.ts';
+import { formatBytes } from '../src/domain/storageInfo.ts';
+import { bytesToBase64, base64ToBytes } from '../src/domain/base64.ts';
 import { BRAND } from '../src/config/brand.ts';
 
 test('backup: createBackupEnvelope produces valid envelope with brand magic and schemaVersion', () => {
@@ -142,6 +147,57 @@ test('backup: pruneOrphanBackupRows drops exceptions/reminders whose target is n
 
   assert.deepEqual(pruned.eventExceptions.map((x) => x.id), ['x1']);
   assert.deepEqual(pruned.reminders.map((r) => r.id), ['r1', 'r4']);
+});
+
+test('backupRepo: exportBackupToKbk/restoreBackupFromKbk round-trip polos dan terenkripsi', async () => {
+  const plain = await exportBackupToKbk();
+  assert.ok(plain.ok);
+  if (plain.ok) {
+    const res = await restoreBackupFromKbk(plain.bytes);
+    assert.equal(res.success, true);
+  }
+
+  const enc = await exportBackupToKbk('password-uji-123');
+  assert.ok(enc.ok);
+  if (enc.ok) {
+    const noPwd = await restoreBackupFromKbk(enc.bytes);
+    assert.equal(noPwd.success, false);
+    assert.equal(noPwd.needsPassword, true);
+
+    const wrong = await restoreBackupFromKbk(enc.bytes, 'salah-salah-123');
+    assert.equal(wrong.success, false);
+
+    const ok = await restoreBackupFromKbk(enc.bytes, 'password-uji-123');
+    assert.equal(ok.success, true);
+  }
+});
+
+test('storageInfo: formatBytes memakai KB di bawah 1 MB dan MB berkoma di atasnya', () => {
+  assert.equal(formatBytes(0), '0 KB');
+  assert.equal(formatBytes(2048), '2 KB');
+  assert.equal(formatBytes(1024 * 1024), '1,0 MB');
+  assert.equal(formatBytes(2.1 * 1024 * 1024), '2,1 MB');
+  assert.equal(formatBytes(-5), '0 KB');
+});
+
+test('backupRepo: getDataCounts sama dengan ringkasan ekspor', () => {
+  const counts = getDataCounts();
+  const { summary } = exportBackupToJson();
+  assert.equal(counts.semesters, summary.semesterCount);
+  assert.equal(counts.courses, summary.courseCount);
+  assert.equal(counts.events, summary.eventCount);
+  assert.equal(counts.tasks, summary.taskCount);
+  assert.equal(counts.reminders, summary.reminderCount);
+});
+
+test('base64: round-trip untuk berbagai panjang byte', () => {
+  for (const len of [0, 1, 2, 3, 4, 5, 255, 1000]) {
+    const bytes = Uint8Array.from({ length: len }, (_, i) => (i * 37 + 11) & 255);
+    const b64 = bytesToBase64(bytes);
+    assert.equal(b64, Buffer.from(bytes).toString('base64'));
+    assert.deepEqual(base64ToBytes(b64), bytes);
+  }
+  assert.throws(() => base64ToBytes('@@@@'));
 });
 
 test('backupRepo: exportBackupToJson and restoreBackupFromJson round-trip safely', () => {

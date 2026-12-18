@@ -1,3 +1,5 @@
+import i18n from '../../i18n/index.ts';
+import { daysShort, monthsFull } from '../../i18n/dateNames.ts';
 import type { Course, Event, EventCategory, EventException, EventKind, Occurrence } from '../../domain/types.ts';
 import { expandOccurrences } from '../../domain/occurrences.ts';
 import { overlaps } from '../../domain/conflicts.ts';
@@ -142,21 +144,6 @@ export interface CalendarViewData {
   monthIndicators: Record<string, DayIndicators>;
 }
 
-const INDONESIAN_DAY_NAMES: Record<number, string> = {
-  1: 'Sen',
-  2: 'Sel',
-  3: 'Rab',
-  4: 'Kam',
-  5: 'Jum',
-  6: 'Sab',
-  7: 'Min',
-};
-
-const INDONESIAN_MONTH_NAMES = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-];
-
 /**
  * Format menit ke string jam HH:MM (diexport ulang dari domain/time.ts)
  */
@@ -289,7 +276,7 @@ export function formatMonthYear(isoDate: string): string {
   const parts = isoDate.split('-');
   const year = parts[0];
   const monthIdx = parseInt(parts[1] ?? '1', 10) - 1;
-  const monthName = INDONESIAN_MONTH_NAMES[monthIdx] ?? '';
+  const monthName = monthsFull()[monthIdx] ?? '';
   return `${monthName} ${year}`;
 }
 
@@ -332,7 +319,10 @@ export function detectDayConflicts(occurrences: CalendarOccurrence[]): {
   let summary: string | null = null;
   if (conflicts.length > 0) {
     const primary = conflicts[0]!;
-    summary = `${primary.timeRangeFormatted} (Tumpang tindih ${primary.overlapMinutes} menit)`;
+    summary = i18n.t('calendar.conflictSummary', {
+      range: primary.timeRangeFormatted,
+      count: primary.overlapMinutes,
+    });
   }
 
   return { conflicts, conflictedIds, summary };
@@ -416,7 +406,7 @@ export function buildCalendarViewData(params: {
     const dayOccs = occurrencesByDate.get(d) ?? [];
     const weekdayNum = isoWeekday(d);
     const dayNumber = d.split('-')[2] ?? '';
-    const dayName = INDONESIAN_DAY_NAMES[weekdayNum] ?? '';
+    const dayName = daysShort()[weekdayNum - 1] ?? '';
 
     // Cek bentrok pada hari tersebut
     const { conflicts } = detectDayConflicts(dayOccs);
@@ -457,7 +447,10 @@ export function buildCalendarViewData(params: {
         const pair = conflicts.find((c) => c.occA.id === o.id || c.occB.id === o.id);
         if (pair) {
           const other = pair.occA.id === o.id ? pair.occB : pair.occA;
-          conflictDetails = `Tumpang tindih ${pair.overlapMinutes} menit dengan ${other.title}. Hubungi dosen/komti.`;
+          conflictDetails = i18n.t('calendar.conflictDetails', {
+            count: pair.overlapMinutes,
+            title: other.title,
+          });
         }
       }
 

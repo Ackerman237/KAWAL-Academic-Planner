@@ -1,7 +1,10 @@
+import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Pressable, StyleSheet, Animated, Easing } from 'react-native';
+import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
+import { Pressable } from './KawalPressable.tsx';
 import { Check, RotateCcw } from 'lucide-react-native';
 import { THEME } from '../../theme/tokens.ts';
+import { useMotion } from '../../features/device/useMotion.ts';
 
 export interface UndoSnackbarProps {
   visible: boolean;
@@ -18,6 +21,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
   onDismiss,
   durationMs = 4000,
 }) => {
+  const motion = useMotion();
   const progressAnim = useRef(new Animated.Value(1)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
   const onDismissRef = useRef(onDismiss);
@@ -32,12 +36,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
       slideAnim.setValue(50);
 
       // Slide in dari bawah
-      Animated.spring(slideAnim, {
-        toValue: 0,
-        useNativeDriver: true,
-        friction: 8,
-        tension: 80,
-      }).start();
+      motion.spring(slideAnim, 0, { friction: 8, tension: 80 }).start();
 
       // Drain progress bar linearly
       Animated.timing(progressAnim, {
@@ -51,7 +50,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
       const timer = setTimeout(() => {
         Animated.timing(slideAnim, {
           toValue: 50,
-          duration: 180,
+          duration: motion.ms(180),
           useNativeDriver: true,
         }).start(() => {
           onDismissRef.current();
@@ -62,7 +61,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
         clearTimeout(timer);
       };
     }
-  }, [visible, durationMs, progressAnim, slideAnim]);
+  }, [visible, durationMs, progressAnim, slideAnim, motion]);
 
   if (!visible) return null;
 
@@ -95,7 +94,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
           <Pressable
             style={({ pressed }) => [
               styles.undoButton,
-              pressed && { transform: [{ scale: 0.94 }] },
+              pressed && isTactileEnabled() && { transform: [{ translateY: 2 }] },
             ]}
             onPress={() => onUndoRef.current()}
             hitSlop={8}
@@ -130,10 +129,10 @@ const styles = StyleSheet.create({
     maxWidth: 380,
     backgroundColor: THEME.colors.paper,
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.input,
     overflow: 'hidden',
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -160,14 +159,14 @@ const styles = StyleSheet.create({
     borderRadius: THEME.shapes.radius.pill,
     backgroundColor: THEME.colors.mint,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     justifyContent: 'center',
     alignItems: 'center',
   },
   messageText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     flex: 1,
   },
@@ -177,11 +176,11 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: THEME.colors.primary,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.micro,
     paddingVertical: 4,
     paddingHorizontal: 8,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 1, height: 1 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -191,14 +190,14 @@ const styles = StyleSheet.create({
   undoText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     letterSpacing: 0.3,
   },
   progressTrack: {
     height: 3,
     width: '100%',
-    backgroundColor: 'rgba(23, 23, 23, 0.12)',
+    backgroundColor: THEME.overlay.tint(0.12),
   },
   progressBar: {
     height: '100%',

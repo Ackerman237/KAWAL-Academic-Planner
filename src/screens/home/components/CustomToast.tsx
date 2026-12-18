@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Text, StyleSheet, Animated } from 'react-native';
 import { THEME } from '../../../theme/tokens.ts';
+import { useMotion } from '../../../features/device/useMotion.ts';
 
 export interface CustomToastProps {
   visible: boolean;
@@ -17,6 +18,7 @@ export const CustomToast: React.FC<CustomToastProps> = ({
   variant = 'primary',
   durationMs = 2000,
 }) => {
+  const motion = useMotion();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   const onDismissRef = useRef(onDismiss);
@@ -31,14 +33,10 @@ export const CustomToast: React.FC<CustomToastProps> = ({
       Animated.parallel([
         Animated.timing(fadeAnim, {
           toValue: 1,
-          duration: 180,
+          duration: motion.ms(180),
           useNativeDriver: true,
         }),
-        Animated.spring(slideAnim, {
-          toValue: 0,
-          friction: 8,
-          useNativeDriver: true,
-        }),
+        motion.spring(slideAnim, 0, { friction: 8 }),
       ]).start();
 
       // Auto-dismiss setelah durationMs tanpa terganggu oleh re-render parent
@@ -46,12 +44,12 @@ export const CustomToast: React.FC<CustomToastProps> = ({
         Animated.parallel([
           Animated.timing(fadeAnim, {
             toValue: 0,
-            duration: 180,
+            duration: motion.ms(180),
             useNativeDriver: true,
           }),
           Animated.timing(slideAnim, {
             toValue: 30,
-            duration: 180,
+            duration: motion.ms(180),
             useNativeDriver: true,
           }),
         ]).start(() => {
@@ -61,7 +59,7 @@ export const CustomToast: React.FC<CustomToastProps> = ({
 
       return () => clearTimeout(timer);
     }
-  }, [visible, durationMs, fadeAnim, slideAnim]);
+  }, [visible, durationMs, fadeAnim, slideAnim, motion]);
 
   if (!visible) return null;
 
@@ -103,11 +101,11 @@ const styles = StyleSheet.create({
   },
   toastPill: {
     borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.pill,
     paddingVertical: 7,
     paddingHorizontal: 16,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -117,7 +115,7 @@ const styles = StyleSheet.create({
   toastText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textAlign: 'center',
   },

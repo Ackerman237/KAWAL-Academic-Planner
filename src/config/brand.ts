@@ -7,7 +7,8 @@ export const BRAND = {
   appName: 'KAWAL',
   appFullName: 'KAWAL: Academic Planner (Kalender & Jadwal Akademik)',
   tagline: 'Kawal studimu, tuntas tepat waktu.',
-  subTagline: 'Kendali penuh atas perjalanan akademikmu.',
+  splashBadge: 'KALENDER & JADWAL AKADEMIK',
+  subTagline:'Kendali penuh atas perjalanan akademikmu.',
   description:
     'Aplikasi manajemen jadwal dan agenda perkuliahan yang dirancang untuk menjaga ritme belajarmu tetap pada jalurnya. Bebas distraksi, tegas, dan berfokus pada ketepatan waktu.',
   appSlug: 'kawal',
@@ -16,6 +17,7 @@ export const BRAND = {
   backupDirName: 'KAWAL Backup',
   backupExtension: '.kbk',
   backupMagicHeader: 'APP_BACKUP_V1',
+  repoUrl: 'https://github.com/Ackerman237/KAWAL-Academic-Planner',
 } as const;
 
 export type BrandConfig = typeof BRAND;

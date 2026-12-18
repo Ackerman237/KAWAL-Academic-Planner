@@ -1,16 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import {
-  View,
-  Text,
-  Modal,
-  Pressable,
-  TextInput,
-  StyleSheet,
-  ScrollView,
-  Platform,
-} from 'react-native';
-import {
-  X,
   CalendarOff,
   CalendarCheck,
   BookOpen,
@@ -21,6 +13,8 @@ import {
   Info,
 } from 'lucide-react-native';
 import { THEME } from '../../../theme/tokens.ts';
+import { isTactileEnabled } from '../../../features/device/motion.ts';
+import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import type { EventException } from '../../../domain/types.ts';
 import {
   formatDateIndoShort,
@@ -41,12 +35,12 @@ interface ClassSessionActionModalProps {
   onNavigateToCourse?: (courseId: string) => void;
 }
 
-const CANCEL_REASON_CHIPS = [
-  'Dosen berhalangan hadir',
-  'Kelas pengganti menyusul',
-  'Hari libur / tanggal merah',
-  'Diganti tugas mandiri',
-];
+const CANCEL_REASON_KEYS = [
+  'session.reasonAbsent',
+  'session.reasonMakeup',
+  'session.reasonHoliday',
+  'session.reasonSelfStudy',
+] as const;
 
 export function ClassSessionActionModal({
   visible,
@@ -55,12 +49,13 @@ export function ClassSessionActionModal({
   onRefresh,
   onNavigateToCourse,
 }: ClassSessionActionModalProps) {
-  const [selectedReason, setSelectedReason] = useState<string>(CANCEL_REASON_CHIPS[0]!);
+  const { t } = useTranslation();
+  const [selectedReason, setSelectedReason] = useState<string>(CANCEL_REASON_KEYS[0]);
   const [customNote, setCustomNote] = useState<string>('');
 
   useEffect(() => {
     if (visible) {
-      setSelectedReason(CANCEL_REASON_CHIPS[0]!);
+      setSelectedReason(CANCEL_REASON_KEYS[0]);
       setCustomNote('');
     }
   }, [visible, occurrence]);
@@ -74,7 +69,7 @@ export function ClassSessionActionModal({
   const isMoved = occurrence.isMoved;
 
   const handleCancelSession = () => {
-    const finalReason = customNote.trim() ? customNote.trim() : selectedReason;
+    const finalReason = customNote.trim() ? customNote.trim() : t(selectedReason);
     const newExc: EventException = {
       id: `exc-${occurrence.eventId}-${occurrence.date}`,
       eventId: occurrence.eventId,
@@ -94,45 +89,25 @@ export function ClassSessionActionModal({
   };
 
   return (
-    <Modal
+    <KawalSheet
       visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={onClose}
+      onClose={onClose}
+      closeLabel={t('session.closeA11y')}
+      headerLeft={
+        <View>
+          <Text style={styles.headerTitle}>{t('session.title')}</Text>
+          <Text style={styles.headerSubtitle}>
+            {formatDateIndoShort(occurrence.date)} • {formatMinutesToTime(occurrence.startMin)} - {formatMinutesToTime(occurrence.endMin)} WIB
+          </Text>
+        </View>
+      }
     >
-      <View style={styles.modalOverlay}>
-        <Pressable style={styles.backdrop} onPress={onClose} />
-
-        <View style={styles.sheetCard}>
-          {/* Header */}
-          <View style={styles.headerRow}>
-            <View style={styles.headerTextGroup}>
-              <Text style={styles.headerTitle}>Pengaturan Jadwal Sesi</Text>
-              <Text style={styles.headerSubtitle}>
-                {formatDateIndoShort(occurrence.date)} • {formatMinutesToTime(occurrence.startMin)} - {formatMinutesToTime(occurrence.endMin)} WIB
-              </Text>
-            </View>
-            <Pressable
-              style={({ pressed }) => [
-                styles.closeButton,
-                pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="Tutup dialog"
-            >
-              <X size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-
-          <ScrollView style={styles.bodyScroll} showsVerticalScrollIndicator={false}>
             {/* Info Kartu Sesi */}
             <View style={styles.infoBox}>
               <View style={styles.infoBadgeRow}>
                 <View style={styles.courseCodeBadge}>
                   <Text style={styles.courseCodeBadgeText}>
-                    {occurrence.courseCode ?? 'SESI AKADEMIK'}
+                    {occurrence.courseCode ?? t('session.academicSession')}
                   </Text>
                 </View>
                 <View style={styles.timeTag}>
@@ -151,7 +126,7 @@ export function ClassSessionActionModal({
                 <View style={styles.footerItem}>
                   <MapPin size={13} color={THEME.colors.ink} strokeWidth={2} />
                   <Text style={[styles.footerText, isCancelled && styles.strikethroughText]}>
-                    {occurrence.room ?? 'Ruang belum ditentukan'}
+                    {occurrence.room ?? t('calendar.roomUnset')}
                   </Text>
                 </View>
                 {occurrence.lecturer ? (
@@ -170,24 +145,24 @@ export function ClassSessionActionModal({
                 <View style={styles.statusIndicatorRow}>
                   <View style={styles.cancelledPill}>
                     <CalendarOff size={13} color={THEME.colors.ink} strokeWidth={2.5} />
-                    <Text style={styles.cancelledPillText}>STATUS: DIBATALKAN</Text>
+                    <Text style={styles.cancelledPillText}>{t('session.statusCancelled')}</Text>
                   </View>
                 </View>
                 <Text style={styles.cancelledReasonDisplay}>
-                  "{occurrence.exceptionNote ?? 'Dosen berhalangan hadir'}"
+                  "{occurrence.exceptionNote ?? t('session.reasonAbsent')}"
                 </Text>
 
                 <Pressable
                   style={({ pressed }) => [
                     styles.actionButtonNeutral,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                    pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   onPress={handleRestoreSession}
                   accessibilityRole="button"
-                  accessibilityLabel="Pulihkan jadwal sesi normal"
+                  accessibilityLabel={t('session.restoreA11y')}
                 >
                   <CalendarCheck size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.actionButtonText}>Pulihkan Jadwal Normal</Text>
+                  <Text style={styles.actionButtonText}>{t('session.restore')}</Text>
                 </Pressable>
               </View>
             ) : isMoved ? (
@@ -195,7 +170,7 @@ export function ClassSessionActionModal({
               <View style={styles.infoBanner}>
                 <Info size={16} color={THEME.colors.ink} strokeWidth={2} />
                 <Text style={styles.infoBannerText}>
-                  Jadwal pertemuan ini telah dipindahkan ke waktu atau ruangan lain.
+                  {t('session.moved')}
                 </Text>
               </View>
             ) : isPastSession ? (
@@ -203,20 +178,20 @@ export function ClassSessionActionModal({
               <View style={styles.infoBanner}>
                 <AlertCircle size={16} color={THEME.colors.muted} strokeWidth={2} />
                 <Text style={styles.infoBannerTextMuted}>
-                  Sesi ini telah berlalu dan tidak dapat diubah status pembatalannya.
+                  {t('session.past')}
                 </Text>
               </View>
             ) : isAcademic ? (
               // State 4: Normal & Berlaku (Hari Ini / Ke Depan)
               <View style={styles.cancelFormSection}>
-                <Text style={styles.sectionTitle}>Tandai Sesi Dibatalkan</Text>
+                <Text style={styles.sectionTitle}>{t('session.cancelTitle')}</Text>
                 <Text style={styles.sectionSubtitle}>
-                  Pilih alasan untuk menampilkan pemberitahuan dicoret pada kalender:
+                  {t('session.cancelSub')}
                 </Text>
 
                 {/* Chip Pilihan Alasan Cepat */}
                 <View style={styles.chipGrid}>
-                  {CANCEL_REASON_CHIPS.map((reason) => {
+                  {CANCEL_REASON_KEYS.map((reason) => {
                     const isSelected = selectedReason === reason && !customNote.trim();
                     return (
                       <Pressable
@@ -230,7 +205,7 @@ export function ClassSessionActionModal({
                           setCustomNote('');
                         }}
                         accessibilityRole="button"
-                        accessibilityLabel={`Pilih alasan ${reason}`}
+                        accessibilityLabel={t('session.pickReasonA11y', { reason: t(reason) })}
                       >
                         <Text
                           style={[
@@ -238,7 +213,7 @@ export function ClassSessionActionModal({
                             isSelected && styles.reasonChipTextActive,
                           ]}
                         >
-                          {reason}
+                          {t(reason)}
                         </Text>
                       </Pressable>
                     );
@@ -248,7 +223,7 @@ export function ClassSessionActionModal({
                 {/* Catatan Alasan Tambahan */}
                 <TextInput
                   style={styles.customNoteInput}
-                  placeholder="Atau tulis catatan tambahan dosen..."
+                  placeholder={t('session.notePlaceholder')}
                   placeholderTextColor={THEME.colors.muted}
                   value={customNote}
                   onChangeText={setCustomNote}
@@ -261,14 +236,14 @@ export function ClassSessionActionModal({
                 <Pressable
                   style={({ pressed }) => [
                     styles.actionButtonNeutral,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                    pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   onPress={handleCancelSession}
                   accessibilityRole="button"
-                  accessibilityLabel="Tandai sesi ini dibatalkan"
+                  accessibilityLabel={t('session.cancelA11y')}
                 >
                   <CalendarOff size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.actionButtonText}>Tandai Sesi Ini Dibatalkan</Text>
+                  <Text style={styles.actionButtonText}>{t('session.cancelButton')}</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -279,69 +254,28 @@ export function ClassSessionActionModal({
                 <Pressable
                   style={({ pressed }) => [
                     styles.actionButtonPrimary,
-                    pressed && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                    pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
                   ]}
                   onPress={() => {
                     onClose();
                     onNavigateToCourse?.(occurrence.courseId!);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel="Lihat mata kuliah lengkap"
+                  accessibilityLabel={t('session.viewCourseA11y')}
                 >
                   <BookOpen size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.actionButtonText}>Lihat Mata Kuliah</Text>
+                  <Text style={styles.actionButtonText}>{t('session.viewCourse')}</Text>
                 </Pressable>
               </View>
             ) : null}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </KawalSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  sheetCard: {
-    backgroundColor: THEME.colors.surface,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderWidth: 2,
-    borderColor: THEME.colors.ink,
-    borderBottomWidth: 0,
-    paddingTop: 16,
-    paddingHorizontal: 16,
-    paddingBottom: Platform.OS === 'ios' ? 36 : 24,
-    maxHeight: '85%',
-    shadowColor: THEME.colors.ink,
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 8,
-    boxShadow: '0px -3px 0px #171717',
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    paddingBottom: 12,
-    borderBottomWidth: 1.5,
-    borderBottomColor: THEME.colors.lineSand,
-  },
-  headerTextGroup: {
-    flex: 1,
-    paddingRight: 8,
-  },
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
+    ...THEME.typography.sizes.titleMd,
     fontWeight: '800',
     color: THEME.colors.ink,
   },
@@ -351,26 +285,12 @@ const styles = StyleSheet.create({
     color: THEME.colors.muted,
     marginTop: 2,
   },
-  closeButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: THEME.colors.ink,
-    backgroundColor: THEME.colors.paper,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bodyScroll: {
-    marginTop: 12,
-  },
   infoBox: {
     backgroundColor: THEME.colors.paper,
     borderRadius: 8,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     padding: 12,
-    marginBottom: 14,
   },
   infoBadgeRow: {
     flexDirection: 'row',
@@ -384,12 +304,12 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   courseCodeBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
   },
@@ -401,13 +321,13 @@ const styles = StyleSheet.create({
   timeTagText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   occurrenceTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     marginBottom: 6,
   },
@@ -437,9 +357,8 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfaceVariant,
     borderRadius: 8,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     padding: 12,
-    marginBottom: 12,
   },
   statusIndicatorRow: {
     flexDirection: 'row',
@@ -455,12 +374,12 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   cancelledPillText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   cancelledReasonDisplay: {
@@ -471,12 +390,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   cancelFormSection: {
-    marginBottom: 14,
   },
   sectionTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -499,12 +417,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surface,
   },
   reasonChipActive: {
     backgroundColor: THEME.colors.lineSand,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
   },
   reasonChipText: {
     fontFamily: THEME.typography.fonts.body,
@@ -518,7 +436,7 @@ const styles = StyleSheet.create({
   },
   customNoteInput: {
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 6,
     backgroundColor: THEME.colors.surface,
     paddingHorizontal: 10,
@@ -536,9 +454,9 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surface,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -553,9 +471,9 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.primary,
-    shadowColor: THEME.colors.ink,
+    shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -565,7 +483,7 @@ const styles = StyleSheet.create({
   actionButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
     color: THEME.colors.ink,
   },
   infoBanner: {
@@ -574,10 +492,9 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: THEME.colors.paper,
     borderWidth: 1.5,
-    borderColor: THEME.colors.ink,
+    borderColor: THEME.colors.line,
     borderRadius: 6,
     padding: 10,
-    marginBottom: 12,
   },
   infoBannerText: {
     fontFamily: THEME.typography.fonts.body,
