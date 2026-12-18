@@ -21,27 +21,53 @@ const ROLES: readonly SoundRole[] = ['tap', 'done', 'warn'];
 const players = new Map<string, PlayerLike>();
 let playTicket = 0;
 
+/** Pemutar yang sedang disiapkan, agar satu berkas tidak disalin dua kali. */
+const loading = new Map<string, Promise<void>>();
+
 function getPlayer(pack: Exclude<SoundPackId, 'off'>, role: SoundRole): PlayerLike | null {
-  const key = pack + ':' + role;
-  const cached = players.get(key);
-  if (cached) return cached;
-
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { createAudioPlayer } = require('expo-audio');
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { SOUND_ASSETS } = require('./soundAssets.ts');
-  const source = SOUND_ASSETS[pack]?.[role];
-  if (source == null) return null;
-
-  const player = createAudioPlayer(source) as PlayerLike;
-  players.set(key, player);
-  return player;
+  return players.get(pack + ':' + role) ?? null;
 }
 
-/** Buat semua pemutar di muka (dipanggil saat aplikasi dibuka). */
+/**
+ * Siapkan satu pemutar. Di APK rilis, `require('x.wav')` hanya menghasilkan NAMA resource
+ * (bukan URL), yang tidak bisa dibuka expo-audio. Maka berkas disalin dulu ke cache lewat
+ * expo-asset, lalu pemutar dibuat dari path berkas lokalnya.
+ */
+function loadPlayer(pack: Exclude<SoundPackId, 'off'>, role: SoundRole): Promise<void> {
+  const key = pack + ':' + role;
+  if (players.has(key)) return Promise.resolve();
+  const pending = loading.get(key);
+  if (pending) return pending;
+
+  const task = (async () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { createAudioPlayer } = require('expo-audio');
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { Asset } = require('expo-asset');
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { SOUND_ASSETS } = require('./soundAssets.ts');
+    const source = SOUND_ASSETS[pack]?.[role];
+    if (source == null) return;
+
+    const asset = await Asset.fromModule(source).downloadAsync();
+    const uri: string = asset.localUri ?? asset.uri;
+    // expo-audio memperlakukan uri tanpa skema sebagai path berkas; awalan file:// merusaknya.
+    const path = uri.startsWith('file://') ? uri.slice('file://'.length) : uri;
+    players.set(key, createAudioPlayer({ uri: path }) as PlayerLike);
+  })()
+    .catch(() => undefined)
+    .finally(() => {
+      loading.delete(key);
+    });
+
+  loading.set(key, task);
+  return task;
+}
+
+/** Siapkan semua pemutar di muka (dipanggil saat aplikasi dibuka). */
 export function warmUpSounds(): void {
   try {
-    for (const pack of PACKS) for (const role of ROLES) getPlayer(pack, role);
+    for (const pack of PACKS) for (const role of ROLES) void loadPlayer(pack, role);
   } catch {
     // Tanpa modul audio (mis. tes Node) tidak ada yang perlu disiapkan.
   }
@@ -57,7 +83,11 @@ export function playSoundFromPack(pack: SoundPackId, role: SoundRole): void {
   if (pack === 'off') return;
   try {
     const player = getPlayer(pack, role);
-    if (!player) return;
+    if (!player) {
+      // Belum siap (mis. ketukan sangat awal): siapkan untuk berikutnya, kali ini hening.
+      void loadPlayer(pack, role);
+      return;
+    }
     for (const other of players.values()) {
       if (other !== player) other.pause();
     }
