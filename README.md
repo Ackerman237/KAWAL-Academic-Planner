@@ -34,15 +34,17 @@
 
 ## Tangkapan Layar
 
-> Tangkapan layar asli dari aplikasi yang berjalan di HP. Antarmuka mengacu pada standar **Academic Neo-Brutalism**: kontras tegas, border tebal, dan bayangan mekanis tanpa blur.
+> Tangkapan layar asli dari aplikasi yang berjalan di perangkat Android (`738×1600`, proporsi seragam) dengan tema **Academic Neo-Brutalism**.
 
-| Beranda | Agenda | Tugas |
+### 1. Pengenalan Awal & Jadwal Harian
+| Onboarding (Mulai Semester) | Beranda (Ringkasan Hari Ini) | Agenda (Linimasa Jadwal) |
 |:---:|:---:|:---:|
-| <img src="gambar-preview/home.jpeg" width="240" alt="Beranda"/> | <img src="gambar-preview/agenda.jpeg" width="240" alt="Agenda"/> | <img src="gambar-preview/tugas.jpeg" width="240" alt="Tugas"/> |
+| <img src="gambar-preview/onboarding.jpeg" width="240" height="520" alt="Onboarding"/> | <img src="gambar-preview/home.jpeg" width="240" height="520" alt="Beranda"/> | <img src="gambar-preview/agenda.jpeg" width="240" height="520" alt="Agenda"/> |
 
-| Mata Kuliah | Pengaturan | Onboarding |
+### 2. Manajemen Tugas, Mata Kuliah & Pengaturan
+| Tugas (Pelacak Deadline) | Mata Kuliah (SKS & Kelas) | Pengaturan (Preferensi App) |
 |:---:|:---:|:---:|
-| <img src="gambar-preview/mata-kuliah.jpeg" width="240" alt="Mata Kuliah"/> | <img src="gambar-preview/setting.jpeg" width="240" alt="Pengaturan"/> | <img src="gambar-preview/onboarding.jpeg" width="240" alt="Onboarding"/> |
+| <img src="gambar-preview/tugas.jpeg" width="240" height="520" alt="Tugas"/> | <img src="gambar-preview/mata-kuliah.jpeg" width="240" height="520" alt="Mata Kuliah"/> | <img src="gambar-preview/setting.jpeg" width="240" height="520" alt="Pengaturan"/> |
 
 ---
 
