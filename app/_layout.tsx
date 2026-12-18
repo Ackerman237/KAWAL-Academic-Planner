@@ -14,6 +14,7 @@ import {
 import { reconcileAlarmQueue } from '../src/data/repositories/alarmQueueRepo.ts';
 import { appStorage } from '../src/data/storage/appStorage.ts';
 import { warmUpSounds } from '../src/features/sound/soundEngine.ts';
+import { UpdatePrompt } from '../src/features/update/index.ts';
 import { SplashGateContext } from '../src/features/splash/SplashGate.tsx';
 import { SplashScreen as AnimatedSplash } from '../src/screens/splash/index.ts';
 import { splashVariantFor, type SplashTimings } from '../src/domain/splashTimeline.ts';
@@ -114,6 +115,8 @@ export default function RootLayout() {
           }}
         />
       </Stack>
+      {/* Setelah onboarding selesai dan splash habis; hanya aktif bila ada internet. */}
+      <UpdatePrompt enabled={splashDone && status === 'done'} />
       {!splashDone && (
         <AnimatedSplash
           variant={splashVariant.current}

@@ -30,6 +30,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'USE_EXACT_ALARM',
       'RECEIVE_BOOT_COMPLETED',
       'POST_NOTIFICATIONS',
+      // Memasang APK pembaruan yang diunduh dari rilis GitHub (popup "Pembaruan Tersedia").
+      'REQUEST_INSTALL_PACKAGES',
     ],
     // Tidak dipakai kode (alarm memakai full-screen intent, berkas lewat document picker).
     blockedPermissions: [
