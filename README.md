@@ -38,17 +38,11 @@
 
 | Beranda | Agenda | Tugas |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/01-beranda.png" width="240" alt="Beranda"/> | <img src="docs/screenshots/02-agenda.png" width="240" alt="Agenda"/> | <img src="docs/screenshots/03-tugas.png" width="240" alt="Tugas"/> |
+| <img src="gambar-preview/home.jpeg" width="240" alt="Beranda"/> | <img src="gambar-preview/agenda.jpeg" width="240" alt="Agenda"/> | <img src="gambar-preview/tugas.jpeg" width="240" alt="Tugas"/> |
 
-| Mata Kuliah | Tambah Baru |
-|:---:|:---:|
-| <img src="docs/screenshots/04-mata-kuliah.png" width="240" alt="Mata Kuliah"/> | <img src="docs/screenshots/05-tambah.png" width="240" alt="Tambah Baru"/> |
----:|:---:|:---:|
-| <img src="design-refs/screens/kalender-kamis-bentrok.png" width="240" alt="Kalender & Bentrok"/> | <img src="design-refs/screens/mata-kuliah.png" width="240" alt="Mata Kuliah"/> | <img src="design-refs/screens/tugas.png" width="240" alt="Tugas"/> |
-
-| Setelan & Profil | Backup & Sinkronisasi | Onboarding |
+| Mata Kuliah | Pengaturan | Onboarding |
 |:---:|:---:|:---:|
-| <img src="design-refs/screens/pengaturan.png" width="240" alt="Pengaturan"/> | <img src="design-refs/screens/backup-penyimpanan.png" width="240" alt="Backup"/> | <img src="design-refs/screens/onboarding.png" width="240" alt="Onboarding"/> |
+| <img src="gambar-preview/mata-kuliah.jpeg" width="240" alt="Mata Kuliah"/> | <img src="gambar-preview/setting.jpeg" width="240" alt="Pengaturan"/> | <img src="gambar-preview/onboarding.jpeg" width="240" alt="Onboarding"/> |
 
 ---
 

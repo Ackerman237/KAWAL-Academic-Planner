@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Keyboard, Modal, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Keyboard, Modal, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pressable } from './KawalPressable.tsx';
 import { THEME } from '../../theme/tokens.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
@@ -36,6 +37,7 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
 }) => {
   const { capabilities } = useDeviceTier();
   const { height: screenHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const slide = useRef(new Animated.Value(0)).current;
   const [mounted, setMounted] = React.useState(visible);
   const onClosedRef = useRef(onClosed);
@@ -64,7 +66,9 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
     }
   }, [visible, mounted, slide, capabilities.sheetDuration.in, capabilities.sheetDuration.out]);
 
-  // Modal RN berjendela sendiri: keyboard tidak otomatis menaikkan sheet, jadi naikkan manual.
+  // Manifest memakai adjustPan dan jendela Modal mewarisinya: sistem sendiri menggeser seluruh jendela
+  // setinggi keyboard. Jangan menaikkan sheet manual (terangkat dua kali, sheet melayang). Cukup batasi
+  // tinggi sheet agar setelah digeser sistem, header-nya tetap terlihat di bawah status bar.
   const [keyboardHeight, setKeyboardHeight] = React.useState(0);
   useEffect(() => {
     if (!visible) return;
@@ -77,9 +81,33 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
     };
   }, [visible]);
 
+  // Kolom yang fokus diselaraskan ke posisi nyaman dibaca (ada ruang di atasnya, label tetap terlihat),
+  // bukan sekadar "asal kelihatan" di tepi area scroll.
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollYRef = useRef(0);
+  const alignFocusedInput = React.useCallback(() => {
+    const input = TextInput.State.currentlyFocusedInput?.() as any;
+    const scroller = scrollRef.current as any;
+    if (!input?.measureInWindow || !scroller?.measureInWindow) return;
+    scroller.measureInWindow((_sx: number, sy: number, _sw: number, sh: number) => {
+      input.measureInWindow((_ix: number, iy: number, _iw: number, ih: number) => {
+        const top = iy - sy;
+        const comfortTop = FOCUS_TOP_GAP;
+        const comfortBottom = sh - ih - FOCUS_BOTTOM_GAP;
+        if (top >= comfortTop && top <= comfortBottom) return;
+        scrollRef.current?.scrollTo({ y: Math.max(0, scrollYRef.current + top - comfortTop), animated: true });
+      });
+    });
+  }, []);
+  useEffect(() => {
+    if (keyboardHeight <= 0) return;
+    const id = setTimeout(alignFocusedInput, 120);
+    return () => clearTimeout(id);
+  }, [keyboardHeight, alignFocusedInput]);
+
   const maxHeight = Math.min(
     screenHeight * THEME.modal.sheetMaxHeight,
-    screenHeight - keyboardHeight - 40,
+    screenHeight - keyboardHeight - insets.top - 16,
   );
   const translateY = slide.interpolate({ inputRange: [0, 1], outputRange: [maxHeight, 0] });
 
@@ -95,16 +123,25 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
         <Animated.View style={[styles.scrim, { opacity: slide }]}>
           <Pressable silent style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={closeLabel} />
         </Animated.View>
-        <Animated.View style={[styles.sheet, { maxHeight, marginBottom: keyboardHeight, transform: [{ translateY }] }]}>
+        <Animated.View style={[styles.sheet, { maxHeight, transform: [{ translateY }] }]}>
           <View style={styles.handleWrap}>
             <View style={styles.handle} />
           </View>
           <ModalHeader title={title} left={headerLeft} onClose={onClose} closeLabel={closeLabel} />
           <ScrollView
+            ref={scrollRef}
             style={styles.scroll}
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={[styles.scrollContent, keyboardHeight > 0 && styles.scrollContentKeyboard]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
+            scrollEventThrottle={16}
+            onScroll={(e) => {
+              scrollYRef.current = e.nativeEvent.contentOffset.y;
+            }}
+            // Pindah antar kolom saat keyboard sudah terbuka: selaraskan lagi setelah fokus berpindah.
+            onTouchEnd={() => {
+              if (keyboardHeight > 0) setTimeout(alignFocusedInput, 150);
+            }}
           >
             {children}
           </ScrollView>
@@ -116,6 +153,9 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
 };
 
 const PAD = THEME.modal.sheetPadding;
+// Jarak nyaman kolom fokus dari tepi atas / bawah area scroll (label di atas kolom ikut terlihat).
+const FOCUS_TOP_GAP = 48;
+const FOCUS_BOTTOM_GAP = 48;
 
 const styles = StyleSheet.create({
   overlay: {
@@ -153,6 +193,10 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     gap: 12,
+  },
+  // Ruang ekstra di bawah agar kolom paling bawah pun bisa digulir ke posisi nyaman.
+  scrollContentKeyboard: {
+    paddingBottom: 120,
   },
   footer: {
     marginTop: 16,
