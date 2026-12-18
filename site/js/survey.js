@@ -44,6 +44,31 @@
   bar.appendChild(el('span', { style: 'width:' + Math.round(((idx + 1) / FITUR.length) * 100) + '%' }));
   progres.appendChild(bar);
 
+  // Daftar fitur di samping (tampil di layar lebar): tanda centang untuk yang sudah diisi
+  const side = document.getElementById('side');
+  side.appendChild(el('h2', { text: 'DAFTAR FITUR' }));
+  const olSide = el('ol');
+  const semua = (window.KawalStore.ambil().jawaban || {});
+  FITUR.forEach(function (f, i) {
+    const sudah = !!semua[f.id] && f.id !== fitur.id;
+    const attrs = { href: 'masukan.html?f=' + f.id };
+    if (f.id === fitur.id) attrs['aria-current'] = 'step';
+    if (sudah) attrs.class = 'done';
+    const a = el('a', attrs, [
+      el('span', { class: 'no', 'aria-hidden': 'true', text: sudah ? '\u2713' : String(i + 1) }),
+      el('span', { text: f.judul }),
+    ]);
+    olSide.appendChild(el('li', {}, [a]));
+  });
+  side.appendChild(olSide);
+  // Pindah lewat daftar samping juga menyimpan jawaban halaman ini
+  olSide.addEventListener('click', function (e) {
+    const link = e.target.closest('a');
+    if (!link) return;
+    e.preventDefault();
+    pindah(link.getAttribute('href'));
+  });
+
   // Penjelasan fitur
   const info = document.getElementById('info');
   const teks = el('div', { class: 'stack' });
