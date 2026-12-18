@@ -1,4 +1,4 @@
-# Situs masukan KAWAL
+﻿# Situs masukan KAWAL
 
 Situs statis (HTML, CSS, JS) tanpa proses build. Satu halaman per fitur, jawaban dikirim ke Supabase setelah pengguna menekan Kirim.
 
@@ -25,4 +25,7 @@ python -m http.server 8080
 Buka http://localhost:8080.
 
 ## Menayangkan
-GitHub Pages dari folder `site/` (Settings -> Pages). Tambahkan `?v=<versi>` pada link dari aplikasi (mis. `index.html?v=1.0.0`) agar versi aplikasi ikut tercatat.
+Otomatis lewat GitHub Actions (`.github/workflows/pages.yml`): setiap perubahan di `site/` pada branch `main` ditayangkan ke GitHub Pages.
+Alamat: https://vkaxfyfimlgs.me/KAWAL-Academic-Planner/ (cek di Settings -> Pages bila berubah).
+Tambahkan `?v=<versi>` pada link dari aplikasi (mis. `index.html?v=1.0.0`) agar versi aplikasi ikut tercatat.
+
