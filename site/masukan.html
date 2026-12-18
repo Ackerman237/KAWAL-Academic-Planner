@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F0E6">
   <title>Masukan fitur | KAWAL</title>
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,13 +12,19 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip" href="#isi">Lewati ke isi</a>
   <header class="top" id="top"></header>
-  <main class="wrap">
-    <div class="progress" id="progress"></div>
-    <section class="card feature" id="info"></section>
-    <section class="card" id="form"></section>
-    <div class="nav" id="nav"></div>
-    <noscript><p class="alert">Halaman ini membutuhkan JavaScript.</p></noscript>
+  <main class="wrap wide" id="isi">
+    <div class="layout">
+      <aside class="side steps-nav" id="side" aria-label="Daftar fitur"></aside>
+      <div class="content">
+        <div class="progress" id="progress"></div>
+        <section class="card feature" id="info"></section>
+        <section class="card" id="form"></section>
+        <div class="nav" id="nav"></div>
+        <noscript><p class="alert">Halaman ini membutuhkan JavaScript.</p></noscript>
+      </div>
+    </div>
   </main>
   <footer id="foot"></footer>
   <script src="js/data.js"></script>

@@ -18,6 +18,7 @@
     kanan.textContent = j
       ? 'Puas ' + (j.puas || '-') + ' / Nyaman ' + (j.nyaman || '-') + (j.teks ? ' / ada catatan' : '')
       : 'dilewati';
+    if (!j) kanan.className = 'skip-val';
     li.appendChild(kiri);
     li.appendChild(kanan);
     daftar.appendChild(li);
