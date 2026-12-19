@@ -342,7 +342,7 @@ export default function TasksScreen() {
       {/* 1. Header (Fixed Height 64px, Posisi Terkunci) */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Text style={styles.headerTitle}>{t('tasks.title')}</Text>
+          <Text style={styles.headerTitle} numberOfLines={1}>{t('tasks.title')}</Text>
           <View style={styles.activeCountBadge}>
             <Text style={styles.activeCountText}>
               {t('tasks.activeCount', { count: viewData.totalActiveCount })}
@@ -434,6 +434,7 @@ export default function TasksScreen() {
         {/* 2. Tab: pil terpisah yang bisa digeser */}
         <ScrollPills
           inset={0}
+          equal
           style={{ marginBottom: 16 }}
           items={[
             { key: 'ALL' as TasksTab, label: t('tasks.tabAll', { count: viewData.totalActiveCount }), a11yLabel: t('tasks.tabAllA11y', { count: viewData.totalActiveCount }) },

@@ -28,6 +28,8 @@ export interface ScrollPillsProps<K extends string> {
   /** Jarak kiri-kanan isi deretan. Isi 0 bila induknya sudah punya padding sendiri. */
   inset?: number;
   style?: StyleProp<ViewStyle>;
+  /** Pil dibuat sama lebar dan memenuhi lebar (untuk sedikit pil). */
+  equal?: boolean;
 }
 
 const FADE_WIDTH = 28;
@@ -44,6 +46,7 @@ export function ScrollPills<K extends string>({
   onChange,
   inset,
   style,
+  equal,
 }: ScrollPillsProps<K>) {
   const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -80,6 +83,7 @@ export function ScrollPills<K extends string>({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={[
           styles.content,
+          equal && { flexGrow: 1 },
           inset !== undefined && { paddingLeft: inset, paddingRight: inset + 3 },
         ]}
         onContentSizeChange={(w) => setContentW(w)}
@@ -95,7 +99,7 @@ export function ScrollPills<K extends string>({
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={item.a11yLabel ?? item.label}
-              style={[styles.pill, isActive && styles.pillActive]}
+              style={[styles.pill, equal && styles.pillEqual, isActive && styles.pillActive]}
             >
               <Text style={[styles.text, isActive && styles.textActive]} numberOfLines={1}>
                 {item.label}
@@ -136,6 +140,11 @@ const createStyles = (THEME: AppTheme) =>
       shadowRadius: 0,
       elevation: 2,
       boxShadow: THEME.shadows.sm.boxShadow,
+    },
+    pillEqual: {
+      flex: 1,
+      alignItems: 'center',
+      paddingHorizontal: 8,
     },
     pillActive: {
       backgroundColor: THEME.colors.primary,
