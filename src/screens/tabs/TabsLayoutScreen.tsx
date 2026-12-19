@@ -131,7 +131,7 @@ export default function TabsLayoutScreen() {
 
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
-  const [noCourseKind, setNoCourseKind] = useState<'task' | 'exam' | 'schedule'>('schedule');
+  const [noCourseKind, setNoCourseKind] = useState<'task' | 'exam'>('task');
   const isMenuOpenRef = useRef<boolean>(false);
   const tutorial = useAppTutorial(pathname, isMenuOpen);
   // Langkah bertipe layar membuka layarnya sendiri, supaya latar sesuai dengan penjelasan
@@ -230,13 +230,13 @@ export default function TabsLayoutScreen() {
     }
   }, [openMenu, closeMenu]);
 
-  const handleSelectAction = (action: 'task' | 'schedule' | 'exam' | 'personal') => {
+  const handleSelectAction = (action: 'task' | 'exam' | 'personal') => {
     closeMenu(true);
     if (action !== 'personal') {
       const activeSem = getSemestersFromDb().find((s) => s.isActive);
       const courses = getCoursesFromDb(activeSem?.id);
       if (courses.length === 0) {
-        setNoCourseKind(action === 'task' || action === 'exam' ? action : 'schedule');
+        setNoCourseKind(action);
         setNoCourseModalVisible(true);
         return;
       }
@@ -462,28 +462,7 @@ export default function TabsLayoutScreen() {
                       </View>
                     </Pressable>
 
-                    {/* 3. Jadwal kuliah (Disabled) */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
-                      onPress={() => handleSelectAction('schedule')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.scheduleLockedLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
-                          <CalendarIcon size={26} color={THEME.colors.muted} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>{t('tabs.schedule')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
-                        </View>
-                      </View>
-                      <View style={styles.popoverLockBadge} accessibilityLabel={t('tabs.needCourseBadge')}>
-                        <Lock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                      </View>
-                    </Pressable>
-
-                    {/* 4. Ujian / Praktikum (Disabled) */}
+                    {/* 3. Ujian / Praktikum (Disabled) */}
                     <Pressable
                       style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
                       onPress={() => handleSelectAction('exam')}
@@ -526,26 +505,7 @@ export default function TabsLayoutScreen() {
                       <ChevronRight size={26} color={THEME.colors.onPrimary} strokeWidth={2.5} />
                     </Pressable>
 
-                    {/* 2. Jadwal Kuliah */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
-                      onPress={() => handleSelectAction('schedule')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.scheduleLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={styles.popoverIconBox}>
-                          <CalendarIcon size={26} color={THEME.colors.ink} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={styles.popoverRowTitle}>{t('tabs.schedule')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.scheduleSub')}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-
-                    {/* 3. Ujian / Praktikum */}
+                    {/* 2. Ujian / Praktikum */}
                     <Pressable
                       style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
                       onPress={() => handleSelectAction('exam')}
