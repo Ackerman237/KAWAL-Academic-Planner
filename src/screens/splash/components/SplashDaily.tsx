@@ -179,7 +179,11 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const kPlaceFrame = (t: number): ViewStyle => {
     'worklet';
     const v = sample(t, DAILY.kPlace);
-    return { transform: [{ translateX: v[1]! * (awalW / 2) }, { scale: v[0]! }] };
+    const out = sample(t, DAILY.kOut);
+    return {
+      opacity: out[0]!,
+      transform: [{ translateX: v[1]! * (awalW / 2) }, { translateY: out[1]! * em }, { scale: v[0]! }],
+    };
   };
   const letterFrame = (i: number) => (t: number): ViewStyle => {
     'worklet';
@@ -197,31 +201,32 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     'worklet';
     return { opacity: t >= darkEnd ? 0 : 1 };
   };
-  const wordOutFrame = (t: number): ViewStyle => {
-    'worklet';
-    return { opacity: sample(t, DAILY.wordOut)[0]! };
-  };
 
   // Persegi jauh lebih besar dari layar: latar selalu penuh walau ukuran layar terlambat terbaca.
   const fullRect = `M-100 -100H${width * 4 + 100}V${height * 4 + 100}H-100Z`;
   // Latar gelap statis; krem lahir dari titik merah sebagai cakram yang membesar. Begitu cakram menutup
   // layar, lapisan krem berlubang (untuk penyingkap beranda) mengambil alih tanpa terlihat beda.
-  const holeProps = useAnimatedProps(() => {
-    const r = sample(time.value, DAILY.hole)[0]! * rMax;
-    const opacity = time.value >= darkEnd ? 1 : 0;
-    if (r < 0.5) return { d: fullRect, opacity };
-    return {
-      d: `${fullRect}M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`,
-      opacity,
-    };
-  }, [fullRect, rMax, cx, cy, darkEnd]);
+  // Tiga lapis penyingkap: krem (depan), kuning, biru muda; masing-masing lubang bundar yang membesar.
+  const holePath = (r: number): string => {
+    'worklet';
+    if (r < 0.5) return fullRect;
+    return `${fullRect}M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  };
+  const holeA = useAnimatedProps(() => ({
+    d: holePath(sample(time.value, DAILY.holes[0]!)[0]! * rMax),
+    opacity: time.value >= darkEnd ? 1 : 0,
+  }), [fullRect, rMax, cx, cy, darkEnd]);
+  const holeB = useAnimatedProps(() => ({
+    d: holePath(sample(time.value, DAILY.holes[1]!)[0]! * rMax),
+    opacity: time.value >= darkEnd ? 1 : 0,
+  }), [fullRect, rMax, cx, cy, darkEnd]);
+  const holeC = useAnimatedProps(() => ({
+    d: holePath(sample(time.value, DAILY.holes[2]!)[0]! * rMax),
+    opacity: time.value >= darkEnd ? 1 : 0,
+  }), [fullRect, rMax, cx, cy, darkEnd]);
   const discProps = useAnimatedProps(() => ({
     r: time.value >= darkEnd ? 0 : sample(time.value, DAILY.darkHole)[0]! * rMaxDark,
   }), [rMaxDark, darkEnd]);
-  const ringProps = useAnimatedProps(() => ({
-    r: sample(time.value, DAILY.hole)[0]! * rMax,
-    opacity: sample(time.value, DAILY.ring)[0]!,
-  }), [rMax]);
   const pingA = useAnimatedProps(() => {
     const v = sample(time.value, DAILY.pings[0]!);
     return { opacity: v[0]!, r: dotRStage * v[1]! };
@@ -247,14 +252,10 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       <Svg style={styles.fill} width="100%" height="100%" pointerEvents="none">
         {/* Krem lahir dari titik merah dan membesar menggusur gelap. */}
         <AnimatedCircle cx={dotX} cy={dotY} r={0} fill={C.paper} animatedProps={discProps} />
-        {/* Krem berlubang lingkaran yang membesar di akhir (fillRule evenodd), tampil setelah cakram menutup layar. */}
-        <AnimatedPath
-          d={fullRect}
-          opacity={0}
-          fill={C.paper}
-          fillRule="evenodd"
-          animatedProps={holeProps}
-        />
+        {/* Tiga lapis penyingkap berlubang bundar (fillRule evenodd), tampil setelah cakram menutup layar. */}
+        <AnimatedPath d={fullRect} opacity={0} fill={C.periwinkle} fillRule="evenodd" animatedProps={holeC} />
+        <AnimatedPath d={fullRect} opacity={0} fill={C.primary} fillRule="evenodd" animatedProps={holeB} />
+        <AnimatedPath d={fullRect} opacity={0} fill={C.paper} fillRule="evenodd" animatedProps={holeA} />
       </Svg>
 
       {/* Pengukur lebar tiap huruf (tidak terlihat). */}
@@ -270,11 +271,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       ))}
 
       {metrics && (
-        <SplashLayer
-          time={time}
-          frame={wordOutFrame}
-          style={[styles.dailyRow, { top: rowTop, height: m.lineH }]}
-        >
+        <View style={[styles.dailyRow, { top: rowTop, height: m.lineH }]}>
           <SplashLayer time={time} frame={kPlaceFrame} style={{ width: kBoxW, height: m.lineH }}>
             <View style={[styles.absolute, { left: svgLeft, top: svgTop, width: svgW, height: svgH }]}>
               <SplashLayer time={time} frame={stemFrame} style={styles.fill}>
@@ -298,7 +295,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
               </Text>
             </SplashLayer>
           ))}
-        </SplashLayer>
+        </View>
       )}
 
       <Svg style={styles.fill} width="100%" height="100%" pointerEvents="none">
@@ -319,15 +316,6 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
           stroke={C.coral}
           strokeWidth={pingStroke}
           animatedProps={pingB}
-        />
-        <AnimatedCircle
-          cx={cx}
-          cy={cy}
-          r={0}
-          fill="none"
-          stroke={C.ink}
-          strokeWidth={Math.max(2, DAILY_LAYOUT.ringStroke * u)}
-          animatedProps={ringProps}
         />
       </Svg>
     </View>

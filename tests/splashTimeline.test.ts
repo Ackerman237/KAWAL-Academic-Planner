@@ -105,18 +105,23 @@ test('buka harian G: awal gelap, akhir KAWAL utuh tanpa titik merah, lingkaran s
   assert.equal(sample(s, DAILY.dot)[1], 0, 'titik merah hilang');
   assert.deepEqual(sample(s, DAILY.kPlace), [1, 0], 'K di ukuran dan tempat akhir');
   for (const l of DAILY.letters) assert.deepEqual(sample(s, l), [1, 0, 1, 1], 'huruf tegak tanpa penyet');
-  assert.deepEqual(sample(s, DAILY.wordOut), [1]);
-  assert.equal(sample(s, DAILY.hole)[0], 0);
+  assert.deepEqual(sample(s, DAILY.kOut), [1, 0], 'K belum keluar');
+  for (const h of DAILY.holes) assert.equal(sample(s, h)[0], 0, 'penyingkap belum membuka');
   // Titik merah sudah hilang sebelum huruf muncul, supaya tidak menimpa huruf A.
   const dotEnd = DAILY.dot[DAILY.dot.length - 1]!.t;
   assert.ok(dotEnd <= DAILY.letters[0]![0]!.t, 'titik hilang sebelum huruf muncul');
+  // Lima titik pertama tiap huruf adalah masuknya; sisanya keluar. Masuk selesai sebelum tampilan akhir.
   const lastLetter = DAILY.letters[DAILY.letters.length - 1]!;
-  assert.ok(lastLetter[lastLetter.length - 1]!.t <= DAILY.settled, 'semua huruf selesai sebelum tampilan akhir');
-  const holeEnd = DAILY.hole[DAILY.hole.length - 1]!.t;
-  assert.ok(near(holeEnd, DAILY.total));
-  assert.ok(near(DAILY.hole[0]!.t, DAILY.reveal));
-  assert.ok(DAILY.settled < DAILY.wordOut[0]!.t);
-  assert.ok(near(sample(DAILY.total, DAILY.ring)[0]!, 0));
+  assert.ok(lastLetter[4]!.t <= DAILY.settled, 'semua huruf selesai masuk sebelum tampilan akhir');
+  for (const l of DAILY.letters) assert.ok(l[5]!.t > DAILY.settled, 'huruf keluar sesudah tampilan akhir');
+  assert.ok(DAILY.kOut[0]!.t > DAILY.settled, 'K keluar sesudah tampilan akhir');
+  // Penyingkap mulai bergiliran; yang terakhir selesai tepat di total dan beranda mulai terlihat saat ia membuka.
+  const starts = DAILY.holes.map((h) => h[0]!.t);
+  assert.ok(starts[0]! < starts[1]! && starts[1]! < starts[2]!, 'lapisan membuka bergiliran');
+  const lastHole = DAILY.holes[DAILY.holes.length - 1]!;
+  assert.ok(near(lastHole[lastHole.length - 1]!.t, DAILY.total));
+  assert.ok(near(lastHole[0]!.t, DAILY.reveal));
+  for (const h of DAILY.holes) assert.ok(near(sample(DAILY.total, h)[0]!, 1), 'semua lubang menutupi layar di akhir');
 });
 
 test('cerita E: adegan selesai sebelum akhir, balok menutup sebelum isi disembunyikan', () => {

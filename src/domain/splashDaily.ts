@@ -5,7 +5,7 @@
  * 3. Titik itu menjadi pusat lingkaran krem yang membesar menggusur latar gelap; K menjadi hitam.
  * 4. K mengecil ke ukuran kata dan bergeser ke kiri, lalu huruf A W A L muncul satu per satu
  *    dengan efek penyet (memanjang lalu menekan) dari garis dasar.
- * 5. Penutup: lingkaran bergaris tinta membesar dari tengah menyingkap beranda.
+ * 5. Keluar: K lalu huruf naik dan memudar bergiliran; tiga lapis riak (krem, kuning, biru muda)\n *    membesar dari tengah dengan kecepatan berbeda dan menyingkap beranda.
  */
 import { points, track, type Bezier, type Frame, type Key } from './splashTimeline.ts';
 
@@ -17,8 +17,14 @@ const EASE_SHRINK: Bezier = [0.5, 0, 0.75, 0];
 const EASE_PLACE: Bezier = [0.5, 0, 0.2, 1];
 const EASE_POP: Bezier = [0.2, 0.9, 0.3, 1];
 const EASE_SPREAD: Bezier = [0.55, 0, 0.2, 1];
-const EASE_WORD_OUT: Bezier = [0.4, 0, 0.2, 1];
+const EASE_EXIT: Bezier = [0.4, 0, 0.8, 0.4];
 const EASE_REVEAL: Bezier = [0.65, 0, 0.25, 1];
+const EASE_REVEAL_B: Bezier = [0.5, 0, 0.2, 1];
+const EASE_REVEAL_C: Bezier = [0.4, 0, 0.15, 1];
+
+/** Detik K mulai keluar, dan jeda keluar tiap huruf sesudahnya. */
+const EXIT_AT = 2.2;
+const EXIT_STEP = 0.04;
 
 /** Ukuran dan posisi dalam satuan bingkai 390x844. */
 export const DAILY_LAYOUT = {
@@ -70,15 +76,24 @@ export const K_ALIGN = { shiftEm: 0.017, scale: 1 } as const;
 /** Huruf AWAL, satu lapisan per huruf (urutan tampil). */
 export const DAILY_WORD = ['A', 'W', 'A', 'L'] as const;
 
-/** Satu huruf: [opacity, geser Y dalam em, skala X, skala Y]; muncul dari garis dasar, memanjang, lalu menekan. */
-function letter(start: number): Key[] {
-  return track(start, 0.46, [
-    [0, [0, 0.35, 0.8, 0.15], EASE_POP],
-    [24, [1, 0.04, 0.86, 1.2], EASE_SETTLE],
-    [56, [1, 0, 1.08, 0.9], EASE_SETTLE],
-    [80, [1, 0, 0.98, 1.03], EASE_SETTLE],
-    [100, [1, 0, 1, 1]],
-  ]);
+/**
+ * Satu huruf: [opacity, geser Y dalam em, skala X, skala Y]. Muncul dari garis dasar, memanjang, lalu
+ * menekan; sesudah ditahan, naik sedikit sambil memanjang dan memudar (keluar bergiliran).
+ */
+function letter(start: number, exit: number): Key[] {
+  return [
+    ...track(start, 0.46, [
+      [0, [0, 0.35, 0.8, 0.15], EASE_POP],
+      [24, [1, 0.04, 0.86, 1.2], EASE_SETTLE],
+      [56, [1, 0, 1.08, 0.9], EASE_SETTLE],
+      [80, [1, 0, 0.98, 1.03], EASE_SETTLE],
+      [100, [1, 0, 1, 1]],
+    ]),
+    ...points([
+      [exit, [1, 0, 1, 1], EASE_EXIT],
+      [exit + 0.2, [0, -0.28, 0.94, 1.12]],
+    ]),
+  ];
 }
 
 /** Cincin kejut: tersembunyi sampai detik mulai, lalu melebar dan memudar: [opacity, skala]. */
@@ -93,12 +108,12 @@ function ping(start: number, dur: number, peak: number, scale: number): Key[] {
 }
 
 export const DAILY = {
-  /** Detik lingkaran penutup selesai: splash dilepas. */
-  total: 2.87,
+  /** Detik penyingkap terakhir selesai: splash dilepas. */
+  total: 3.07,
   /** Waktu tampilan akhir dipakai saat animasi mati (HP ringan / reduce motion). */
-  settled: 2.2,
-  /** Detik lingkaran mulai menyingkap aplikasi. */
-  reveal: 2.32,
+  settled: 2.15,
+  /** Detik beranda mulai terlihat (lapisan penyingkap terdalam mulai membuka). */
+  reveal: 2.52,
   /** Bilah status ikut gelap sampai lingkaran krem mencapai tepi atas. */
   darkUntil: 1.3,
   /** Batang K naik dari bawah: [opacity, geser Y dalam tinggi K]. */
@@ -152,22 +167,30 @@ export const DAILY = {
     [88, [0.95, -0.05], EASE_SETTLE],
     [100, [1, 0]],
   ]),
-  /** Huruf AWAL satu per satu, jeda 60 ms. */
-  letters: [0, 1, 2, 3].map((i) => letter(1.5 + 0.06 * i)),
-  /** Wordmark memudar sebelum lingkaran membesar (tanpa skala, agar huruf tetap tajam): [opacity]. */
-  wordOut: track(2.3, 0.22, [
-    [0, [1], EASE_WORD_OUT],
-    [100, [0]],
+  /** Huruf AWAL satu per satu (jeda 60 ms), lalu keluar bergiliran sesudah K. */
+  letters: [0, 1, 2, 3].map((i) => letter(1.5 + 0.06 * i, EXIT_AT + EXIT_STEP * (i + 1))),
+  /** K keluar lebih dulu: [opacity, geser Y dalam em]. */
+  kOut: track(EXIT_AT, 0.2, [
+    [0, [1, 0], EASE_EXIT],
+    [100, [0, -0.28]],
   ]),
-  /** Jari-jari lubang dan cincin, 0..1 dari jari-jari penuh layar. */
-  hole: track(2.32, 0.55, [
-    [0, [0], EASE_REVEAL],
-    [100, [1]],
-  ]),
-  /** Opacity cincin tinta. */
-  ring: track(2.32, 0.55, [
-    [0, [1], EASE_REVEAL],
-    [88, [1], EASE_REVEAL],
-    [100, [0]],
-  ]),
+  /**
+   * Tiga lapisan penyingkap beranda, tiap lapis lubang bundar 0..1 dari jari-jari penuh layar:
+   * krem paling depan, lalu kuning, lalu biru muda. Mulai bergiliran dengan kurva berbeda, jadi
+   * tepinya membentuk riak berlapis, bukan satu lingkaran.
+   */
+  holes: [
+    track(2.38, 0.55, [
+      [0, [0], EASE_REVEAL],
+      [100, [1]],
+    ]),
+    track(2.45, 0.55, [
+      [0, [0], EASE_REVEAL_B],
+      [100, [1]],
+    ]),
+    track(2.52, 0.55, [
+      [0, [0], EASE_REVEAL_C],
+      [100, [1]],
+    ]),
+  ],
 } as const;
