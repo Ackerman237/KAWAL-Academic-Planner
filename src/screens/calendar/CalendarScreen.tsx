@@ -1,7 +1,6 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import { countdownTagColors } from '../../theme/countdownColors.ts';
 import { ScrollPills } from '../../components/ui/ScrollPills.tsx';
-import { MinimalDayCell } from '../../components/ui/MinimalDayCell.tsx';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { View, Text, ScrollView, Animated, AppState, DeviceEventEmitter } from 'react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
@@ -78,7 +77,7 @@ const FILTER_ITEMS: { key: FilterKey; labelKey: string }[] = [
 ];
 
 export default function CalendarScreen() {
-  const { theme: THEME, isMinimal } = useTheme();
+  const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
@@ -581,30 +580,6 @@ export default function CalendarScreen() {
                 const isSunday = isoWeekday(day.isoDate) === 7;
                 // Minggu = kartu merah penuh; bila Minggu adalah hari ini: latar putih, tanggal merah.
                 const isSundayToday = isSunday && day.isoDate === localTodayStr(Date.now());
-                if (isMinimal) {
-                  return (
-                    <MinimalDayCell
-                      key={day.isoDate}
-                      dayName={day.dayName}
-                      dayNumber={day.dayNumber}
-                      isSelected={isSelected}
-                      isToday={day.isoDate === localTodayStr(Date.now())}
-                      isSunday={isSunday}
-                      hasEvents={day.dotCount > 0}
-                      hasConflict={day.hasConflict}
-                      onPress={() => setSelectedDate(day.isoDate)}
-                      accessibilityLabel={t('calendar.dayA11y', {
-                        name: day.dayName,
-                        num: day.dayNumber,
-                        suffix: day.hasConflict
-                          ? t('calendar.daySuffixConflict')
-                          : day.dotCount > 0
-                            ? t('calendar.daySuffixCount', { count: day.dotCount })
-                            : t('calendar.daySuffixNone'),
-                      })}
-                    />
-                  );
-                }
 
                 const cellStyle = isSundayToday
                   ? isSelected

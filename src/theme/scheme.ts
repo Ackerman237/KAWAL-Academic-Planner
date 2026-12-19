@@ -54,17 +54,3 @@ export function resolveLaunchDarkVariant(): DarkVariant {
 export function resolveLaunchLightVariant(): LightVariant {
   return normalizeLightVariant(appStorage.getString(LIGHT_VARIANT_PREF_KEY));
 }
-
-/**
- * Tema "minimalis": semua varian selain default neo-brutalism (IVORY terang, GEIST gelap).
- * Dipakai untuk memilih gaya sel hari yang lebih ringan (pil di angka, tanpa kotak bingkai).
- */
-export function isMinimalVariant(
-  scheme: ColorScheme,
-  lightVariant: LightVariant,
-  darkVariant: DarkVariant
-): boolean {
-  return scheme === 'dark'
-    ? darkVariant !== DEFAULT_DARK_VARIANT
-    : lightVariant !== DEFAULT_LIGHT_VARIANT;
-}

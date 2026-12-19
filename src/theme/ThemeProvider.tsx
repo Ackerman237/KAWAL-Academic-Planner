@@ -10,7 +10,7 @@ import {
 } from '../data/repositories/themeRepo.ts';
 import type { ThemePreference } from '../domain/theme.ts';
 import { useMotion } from '../features/device/useMotion.ts';
-import { isMinimalVariant, schemeFor, type ColorScheme, type DarkVariant, type LightVariant } from './scheme.ts';
+import { schemeFor, type ColorScheme, type DarkVariant, type LightVariant } from './scheme.ts';
 import { buildTheme, type AppTheme } from './tokens.ts';
 
 const LIGHT_THEMES: Record<LightVariant, AppTheme> = {
@@ -33,8 +33,6 @@ export interface ThemeContextValue {
   preference: ThemePreference;
   darkVariant: DarkVariant;
   lightVariant: LightVariant;
-  /** true di semua tema selain default neo-brutalism. */
-  isMinimal: boolean;
   setPreference: (next: ThemePreference) => void;
   setDarkVariant: (next: DarkVariant) => void;
   setLightVariant: (next: LightVariant) => void;
@@ -46,7 +44,6 @@ const ThemeContext = createContext<ThemeContextValue>({
   preference: 'LIGHT',
   darkVariant: 'GEIST',
   lightVariant: 'IVORY',
-  isMinimal: false,
   setPreference: () => {},
   setDarkVariant: () => {},
   setLightVariant: () => {},
@@ -118,7 +115,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       preference,
       darkVariant,
       lightVariant,
-      isMinimal: isMinimalVariant(scheme, lightVariant, darkVariant),
       setPreference,
       setDarkVariant,
       setLightVariant,
