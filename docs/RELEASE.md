@@ -44,6 +44,8 @@ Tanpa keystore, build berhenti dengan pesan jelas. `-LocalDebugSigning` hanya un
 `tests/appUpdate.test.ts` gagal bila `APP_VERSION`, `version`, dan `versionName` tidak sama.
 
 ## GitHub Release
+Catatan rilis ditulis di `docs/release-notes/vX.Y.Z.md`; isinya ditempel ke deskripsi GitHub Release dan
+sekaligus tampil di popup pembaruan (format poin dijelaskan di bagian popup di bawah).
 Buat tag `vX.Y.Z`, lalu unggah tiga APK dari `release-out\`. Pengguna memperbarui dengan mengunduh APK baru
 dan menimpa pemasangan lama (tanda tangan harus sama).
 
