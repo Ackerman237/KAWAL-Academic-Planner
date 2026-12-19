@@ -13,6 +13,7 @@ import {
   formatMinutesToTime,
 } from '../../../data/repositories/calendarRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
+import { formatCourseLabel } from '../../../domain/courseLabel.ts';
 import { getActiveSemesterIdFromDb } from '../../../data/repositories/semestersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { formatDateIndoShort, localTodayStr } from '../../../domain/time.ts';
@@ -197,7 +198,7 @@ export function ExamFormView({
                 ]}
               />
               <Text style={styles.courseSelectorText} numberOfLines={1}>
-                {activeCourse ? `${activeCourse.code} - ${activeCourse.name}` : t('form.pickCourse')}
+                {activeCourse ? formatCourseLabel(activeCourse) : t('form.pickCourse')}
               </Text>
             </View>
             <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />

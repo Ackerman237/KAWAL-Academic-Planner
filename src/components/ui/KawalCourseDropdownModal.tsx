@@ -8,6 +8,7 @@ import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import { KawalSheet } from './KawalSheet.tsx';
 import type { Course } from '../../domain/types.ts';
+import { formatCourseLabel } from '../../domain/courseLabel.ts';
 
 export interface KawalCourseDropdownModalProps {
   visible: boolean;
@@ -66,8 +67,7 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
                   />
                   <View style={styles.rowTextGroup}>
                     <Text style={styles.rowTitle} numberOfLines={1}>
-                      {course.code ? `${course.code} - ` : ''}
-                      {course.name}
+                      {formatCourseLabel(course)}
                     </Text>
                     {(course.lecturer || course.className) && (
                       <Text style={styles.rowSubtitle} numberOfLines={1}>

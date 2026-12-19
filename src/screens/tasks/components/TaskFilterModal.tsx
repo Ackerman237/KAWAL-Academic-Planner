@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatCourseLabel } from '../../../domain/courseLabel.ts';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { Check } from 'lucide-react-native';
@@ -223,7 +224,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
                         THEME.colors.course[
                           (c.colorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
                         ] ?? THEME.colors.periwinkle;
-                      const displayText = (c as any).code ? `${(c as any).code} · ${c.name}` : c.name;
+                      const displayText = formatCourseLabel(c, ' · ');
 
                       return (
                         <Pressable

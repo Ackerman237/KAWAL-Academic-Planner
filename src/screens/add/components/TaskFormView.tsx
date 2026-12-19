@@ -33,6 +33,7 @@ import { insertTaskToDb, insertTaskSeriesToDb } from '../../../data/repositories
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { ReminderPicker } from '../../../components/ui/ReminderPicker.tsx';
 import { PrioritySlider } from '../../../components/ui/PrioritySlider.tsx';
+import { formatCourseLabel } from '../../../domain/courseLabel.ts';
 import { buildReminderId, type ReminderSpec } from '../../../domain/reminderOffsets.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { runInTransaction } from '../../../data/db/client.ts';
@@ -342,7 +343,7 @@ export function TaskFormView({
               />
               <Text style={styles.courseSelectorText} numberOfLines={1}>
                 {selectedCourse
-                  ? `${selectedCourse.code} - ${selectedCourse.name}`
+                  ? formatCourseLabel(selectedCourse)
                   : t('form.noCourseYet')}
               </Text>
             </View>
