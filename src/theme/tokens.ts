@@ -254,9 +254,9 @@ export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
     course: {
       periwinkle: '#3F4F8F',
       lilac: '#6A4A93',
-      pink: '#94456A',
-      sky: '#2F6F8A',
-      peach: '#99572E',
+      pink: '#8C4166',
+      sky: '#2A6580',
+      peach: '#8A4F2A',
       stone: '#555555',
     },
 
@@ -309,9 +309,9 @@ export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
     course: {
       periwinkle: '#3F4F8F',
       lilac: '#6A4A93',
-      pink: '#94456A',
-      sky: '#2F6F8A',
-      peach: '#99572E',
+      pink: '#8C4166',
+      sky: '#2A6580',
+      peach: '#8A4F2A',
       stone: '#555555',
     },
 
@@ -364,9 +364,9 @@ export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
     course: {
       periwinkle: '#3F4F8F',
       lilac: '#6A4A93',
-      pink: '#94456A',
-      sky: '#2F6F8A',
-      peach: '#99572E',
+      pink: '#8C4166',
+      sky: '#2A6580',
+      peach: '#8A4F2A',
       stone: '#555555',
     },
 
@@ -417,11 +417,11 @@ export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
     periwinkle: '#3D3D3D',
 
     course: {
-      periwinkle: '#3C3C3C',
-      lilac: '#4A4A4A',
-      pink: '#595959',
-      sky: '#666666',
-      peach: '#727272',
+      periwinkle: '#383838',
+      lilac: '#424242',
+      pink: '#4C4C4C',
+      sky: '#565656',
+      peach: '#606060',
       stone: '#2E2E2E',
     },
 
