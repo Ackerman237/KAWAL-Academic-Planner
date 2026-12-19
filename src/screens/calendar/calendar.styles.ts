@@ -393,49 +393,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   },
 
   // 4. Segmented Control Filter Tabs (Identik dengan TasksScreen & Pas di Layar)
-  tabsContainer: {
-    flexDirection: 'row',
-    backgroundColor: THEME.colors.lineSand,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    borderRadius: 8,
-    padding: 3,
-    marginHorizontal: THEME.spacing.lg,
-    marginBottom: 16,
-    gap: 3,
-  },
-  tabButton: {
-    flex: 1,
-    paddingVertical: 7,
-    paddingHorizontal: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 6,
-  },
-  tabButtonActive: {
-    backgroundColor: THEME.colors.primary,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.line,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 1.5, height: 1.5 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  tabText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-    opacity: 0.8,
-    textAlign: 'center',
-  },
-  tabTextActive: {
-    color: THEME.colors.onPrimary,
-    fontWeight: '800',
-    opacity: 1,
-  },
 
   // 5. Conflict Alert Card
   alertContainer: {
@@ -646,25 +603,28 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     borderWidth: THEME.shapes.border.width,
     borderColor: 'transparent',
   },
-  monthCellSelected: {
-    backgroundColor: THEME.colors.primary,
-    borderColor: THEME.colors.line,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  monthCellToday: {
-    backgroundColor: THEME.colors.surfacePure,
-    borderColor: THEME.colors.line,
-  },
+  monthCellSelected: {},
+  monthCellToday: {},
   // Minggu pada kalender bulanan: sel polos, hanya angka tanggalnya yang merah.
   monthCellSunday: {},
-  monthCellSundayToday: {
-    backgroundColor: THEME.colors.surfacePure,
-    borderColor: THEME.colors.line,
+  monthCellSundayToday: {},
+  monthCellBarSelected: {
+    position: 'absolute',
+    bottom: 6,
+    left: '18%',
+    right: '18%',
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: THEME.colors.ink,
+  },
+  monthCellBarToday: {
+    position: 'absolute',
+    bottom: 6,
+    left: '18%',
+    right: '18%',
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: THEME.colors.coral,
   },
   monthCellText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -673,7 +633,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
   monthCellTextSelected: {
-    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
   monthCellTextSunday: {

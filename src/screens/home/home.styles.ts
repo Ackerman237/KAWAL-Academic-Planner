@@ -512,19 +512,25 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     borderWidth: THEME.shapes.border.width,
     borderColor: 'transparent',
   },
-  monthCellSelected: {
-    backgroundColor: THEME.colors.primary,
-    borderColor: THEME.colors.line,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
+  monthCellSelected: {},
+  monthCellToday: {},
+  monthCellBarSelected: {
+    position: 'absolute',
+    bottom: 6,
+    left: '18%',
+    right: '18%',
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: THEME.colors.ink,
   },
-  monthCellToday: {
-    backgroundColor: THEME.colors.surfacePure,
-    borderColor: THEME.colors.line,
+  monthCellBarToday: {
+    position: 'absolute',
+    bottom: 6,
+    left: '18%',
+    right: '18%',
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: THEME.colors.coral,
   },
   monthCellText: {
     fontFamily: THEME.typography.fonts.headline,
@@ -534,7 +540,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   },
   monthCellTextSelected: {
     fontWeight: '800',
-    color: THEME.colors.onPrimary,
   },
   monthCellTextInactive: {
     color: THEME.colors.muted,

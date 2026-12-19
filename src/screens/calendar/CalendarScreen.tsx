@@ -1,5 +1,6 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import { countdownTagColors } from '../../theme/countdownColors.ts';
+import { ScrollPills } from '../../components/ui/ScrollPills.tsx';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { View, Text, ScrollView, Animated, AppState, DeviceEventEmitter } from 'react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
@@ -544,6 +545,8 @@ export default function CalendarScreen() {
                     >
                       {cell.dayNumber}
                     </Text>
+                    {isToday && <View style={[styles.monthCellBarToday, isSelected && { bottom: 1 }]} />}
+                    {isSelected && <View style={styles.monthCellBarSelected} />}
                   </Pressable>
                 );
               })}
@@ -661,38 +664,19 @@ export default function CalendarScreen() {
           </View>
         )}
 
-        {/* 4. Segmented Control Filter Tabs (Pas di Layar, Tanpa Scroll Horizontal) */}
-        <View style={styles.tabsContainer} accessibilityRole="tablist">
-          {FILTER_ITEMS.map((item) => {
-            const isActive = filterKind === item.key;
+        {/* 4. Filter kategori: pil terpisah yang bisa digeser */}
+        <ScrollPills
+          items={FILTER_ITEMS.map((item) => {
             const count = filterCounts[item.key] ?? 0;
-            return (
-              <Pressable
-                key={item.key}
-                onPress={() => setFilterKind(item.key)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isActive }}
-                accessibilityLabel={t('calendar.filterA11y', { label: t(item.labelKey), count })}
-                style={({ pressed }) => [
-                  styles.tabButton,
-                  isActive && styles.tabButtonActive,
-                  pressed && !isActive && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.tabText,
-                    isActive && styles.tabTextActive,
-                  ]}
-                  numberOfLines={1}
-                >
-                  {t(item.labelKey)} ({count})
-                </Text>
-              </Pressable>
-            );
+            return {
+              key: item.key,
+              label: t(item.labelKey),
+              a11yLabel: t('calendar.filterA11y', { label: t(item.labelKey), count }),
+            };
           })}
-        </View>
-
+          value={filterKind}
+          onChange={setFilterKind}
+        />
         {/* 5. Agenda Conflict Warning Card (Hanya muncul jika ada bentrok) */}
         {viewData.conflicts.length > 0 && filterKind !== 'TASK' && (
           <Pressable

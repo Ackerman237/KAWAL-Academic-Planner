@@ -88,48 +88,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   },
 
   // 2. Segmented Control Tabs
-  tabsContainer: {
-    flexDirection: 'row',
-    backgroundColor: THEME.colors.lineSand,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    borderRadius: 8,
-    padding: 3,
-    marginBottom: 20,
-    gap: 4,
-  },
-  tabButton: {
-    flex: 1,
-    paddingVertical: 7,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 6,
-  },
-  tabButtonActive: {
-    backgroundColor: THEME.colors.primary,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.line,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 1.5, height: 1.5 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  tabText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-    opacity: 0.8,
-    textAlign: 'center',
-  },
-  tabTextActive: {
-    color: THEME.colors.onPrimary,
-    fontWeight: '800',
-    opacity: 1,
-  },
 
   // Section Headers
   section: {

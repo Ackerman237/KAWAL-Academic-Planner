@@ -1,3 +1,4 @@
+import { ScrollPills } from '../../components/ui/ScrollPills.tsx';
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { View, Text, ScrollView, DeviceEventEmitter } from 'react-native';
@@ -430,73 +431,18 @@ export default function TasksScreen() {
         showsVerticalScrollIndicator={false}
       >
 
-        {/* 2. Segmented Control Tabs */}
-        <View style={styles.tabsContainer} accessibilityRole="tablist">
-          <Pressable
-            onPress={() => setActiveTab('ALL')}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'ALL' }}
-            accessibilityLabel={t('tasks.tabAllA11y', { count: viewData.totalActiveCount })}
-            style={({ pressed }) => [
-              styles.tabButton,
-              activeTab === 'ALL' && styles.tabButtonActive,
-              pressed &&
-                activeTab !== 'ALL' && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === 'ALL' && styles.tabTextActive,
-              ]}
-            >
-              {t('tasks.tabAll', { count: viewData.totalActiveCount })}
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => setActiveTab('URGENT')}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'URGENT' }}
-            accessibilityLabel={t('tasks.tabUrgentA11y', { count: viewData.urgentCount })}
-            style={({ pressed }) => [
-              styles.tabButton,
-              activeTab === 'URGENT' && styles.tabButtonActive,
-              pressed &&
-                activeTab !== 'URGENT' && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === 'URGENT' && styles.tabTextActive,
-              ]}
-            >
-              {t('tasks.tabUrgent', { count: viewData.urgentCount })}
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => setActiveTab('DONE')}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'DONE' }}
-            accessibilityLabel={t('tasks.tabDoneA11y', { count: viewData.doneCount })}
-            style={({ pressed }) => [
-              styles.tabButton,
-              activeTab === 'DONE' && styles.tabButtonActive,
-              pressed &&
-                activeTab !== 'DONE' && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === 'DONE' && styles.tabTextActive,
-              ]}
-            >
-              {t('tasks.tabDone', { count: viewData.doneCount })}
-            </Text>
-          </Pressable>
-        </View>
-
+        {/* 2. Tab: pil terpisah yang bisa digeser */}
+        <ScrollPills
+          inset={0}
+          style={{ marginBottom: 16 }}
+          items={[
+            { key: 'ALL' as TasksTab, label: t('tasks.tabAll', { count: viewData.totalActiveCount }), a11yLabel: t('tasks.tabAllA11y', { count: viewData.totalActiveCount }) },
+            { key: 'URGENT' as TasksTab, label: t('tasks.tabUrgent', { count: viewData.urgentCount }), a11yLabel: t('tasks.tabUrgentA11y', { count: viewData.urgentCount }) },
+            { key: 'DONE' as TasksTab, label: t('tasks.tabDone', { count: viewData.doneCount }), a11yLabel: t('tasks.tabDoneA11y', { count: viewData.doneCount }) },
+          ]}
+          value={activeTab}
+          onChange={setActiveTab}
+        />
         {/* 3. Tab: SEMUA */}
         {activeTab === 'ALL' && (
           <>
