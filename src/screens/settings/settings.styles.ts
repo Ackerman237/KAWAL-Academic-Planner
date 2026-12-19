@@ -15,7 +15,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: THEME.spacing.md,
-    marginBottom: THEME.spacing.xl,
+    marginBottom: THEME.spacing.lg,
   },
   backButtonContainer: {
     width: 40,
@@ -50,7 +50,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     letterSpacing: -0.5,
   },
   sectionsWrap: {
-    gap: THEME.spacing.xl,
+    gap: THEME.spacing.lg,
   },
   sectionBlock: {
     gap: THEME.spacing.sm,
@@ -64,27 +64,27 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     letterSpacing: 0.8,
     marginLeft: 2,
   },
-  menuList: {
-    flexDirection: 'column',
+  groupCard: {
+    padding: 0,
+    overflow: 'hidden',
+  },
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: THEME.spacing.md,
+    paddingVertical: THEME.spacing.md,
+    paddingHorizontal: THEME.spacing.md,
   },
-  menuItemCard: {
-    padding: THEME.spacing.lg,
+  menuRowDivider: {
+    borderTopWidth: THEME.shapes.border.width,
+    borderTopColor: THEME.colors.line,
   },
-  menuItemInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  menuItemLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    flex: 1,
+  menuRowPressed: {
+    backgroundColor: THEME.colors.surfaceAlt,
   },
   menuIconBox: {
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     borderRadius: THEME.shapes.radius.micro,
     backgroundColor: THEME.colors.surfaceAlt,
     borderWidth: THEME.shapes.border.width,
@@ -97,8 +97,8 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   },
   menuItemTitle: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: 15,
+    lineHeight: 20,
     color: THEME.colors.ink,
   },
   menuItemSubtitle: {
@@ -109,7 +109,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     marginTop: 2,
   },
   versionContainer: {
-    marginTop: 48,
+    marginTop: THEME.spacing.xl,
     alignItems: 'center',
   },
   versionText: {

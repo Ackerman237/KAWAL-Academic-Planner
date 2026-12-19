@@ -20,7 +20,7 @@ import {
 } from 'lucide-react-native';
 import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
-import { PressableCard } from '../../components/ui/Card.tsx';
+import { Card } from '../../components/ui/Card.tsx';
 import { UpdateDot } from '../../components/ui/UpdateDot.tsx';
 import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { BRAND } from '../../config/brand.ts';
@@ -43,6 +43,9 @@ interface SettingsMenuItem {
   /** Aksi khusus; bila ada dipakai menggantikan perpindahan ke `route`. */
   onPress?: () => void;
 }
+
+/** Urutan kategori: yang paling sering dipakai di atas, bantuan/info di bawah. */
+const SECTION_ORDER = ['academic', 'reminders', 'display', 'info'] as const;
 
 export default function SettingsScreen() {
   const { theme: THEME } = useTheme();
@@ -184,33 +187,36 @@ export default function SettingsScreen() {
 
         {/* Menu Items per Kategori */}
         <View style={styles.sectionsWrap}>
-          {sections.map((sec) => (
+          {SECTION_ORDER.map((key) => sections.find((s) => s.key === key)!).map((sec) => (
             <View key={sec.key} style={styles.sectionBlock}>
               <Text style={styles.sectionLabel}>{sec.title}</Text>
-              <View style={styles.menuList}>
-                {sec.items.map((item) => (
-                  <PressableCard
+              <Card backgroundColor={THEME.colors.surfacePure} style={styles.groupCard}>
+                {sec.items.map((item, index) => (
+                  <Pressable
                     key={item.id}
-                    backgroundColor={THEME.colors.surfacePure}
-                    style={styles.menuItemCard}
+                    style={({ pressed }) => [
+                      styles.menuRow,
+                      index > 0 && styles.menuRowDivider,
+                      pressed && styles.menuRowPressed,
+                    ]}
                     onPress={item.onPress ?? (() => router.push(item.route as never))}
+                    accessibilityRole="button"
+                    accessibilityLabel={item.title}
                   >
-                    <View style={styles.menuItemInner}>
-                      <View style={styles.menuItemLeft}>
-                        <View style={styles.menuIconBox}>
-                          {item.icon}
-                          {item.id === 'about' && hasUpdate && <UpdateDot />}
-                        </View>
-                        <View style={styles.menuTextContainer}>
-                          <Text style={styles.menuItemTitle}>{item.title}</Text>
-                          <Text style={styles.menuItemSubtitle}>{item.subtitle}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={22} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <View style={styles.menuIconBox}>
+                      {item.icon}
+                      {item.id === 'about' && hasUpdate && <UpdateDot />}
                     </View>
-                  </PressableCard>
+                    <View style={styles.menuTextContainer}>
+                      <Text style={styles.menuItemTitle}>{item.title}</Text>
+                      <Text style={styles.menuItemSubtitle} numberOfLines={1}>
+                        {item.subtitle}
+                      </Text>
+                    </View>
+                    <ChevronRight size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+                  </Pressable>
                 ))}
-              </View>
+              </Card>
             </View>
           ))}
         </View>
