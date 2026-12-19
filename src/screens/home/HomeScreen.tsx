@@ -777,7 +777,6 @@ export default function HomeScreen() {
                     const isSelected = cell.date === selectedDate;
                     const isToday = cell.date === todayStr;
                     const isSunday = cell.isSunday;
-                    const ind = monthIndicators?.[cell.date];
 
                     return (
                       <Pressable
@@ -802,20 +801,6 @@ export default function HomeScreen() {
                         >
                           {cell.dayNumber}
                         </Text>
-                        <View style={styles.monthCellDotsRow}>
-                          {ind?.hasLecture && (
-                            <View style={[styles.categoryDot, { backgroundColor: THEME.colors.primary }]} />
-                          )}
-                          {ind?.hasPracticum && (
-                            <View style={[styles.categoryDot, { backgroundColor: THEME.colors.course.sky }]} />
-                          )}
-                          {ind?.hasExam && (
-                            <View style={[styles.categoryDot, { backgroundColor: THEME.colors.coral }]} />
-                          )}
-                          {!ind?.hasLecture && !ind?.hasPracticum && !ind?.hasExam && (ind?.count ?? 0) > 0 && (
-                            <View style={[styles.categoryDot, { backgroundColor: THEME.colors.ink }]} />
-                          )}
-                        </View>
                       </Pressable>
                     );
                   })}

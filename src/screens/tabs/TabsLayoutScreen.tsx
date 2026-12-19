@@ -431,7 +431,7 @@ export default function TabsLayoutScreen() {
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
-                          <User size={26} color={THEME.colors.onPrimary} strokeWidth={2.5} />
+                          <User size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                         </View>
                         <View>
                           <Text style={[styles.popoverRowTitle, styles.popoverRowTextOnPrimary]}>{t('tabs.personal')}</Text>
@@ -516,7 +516,7 @@ export default function TabsLayoutScreen() {
                     >
                       <View style={styles.popoverRowLeft}>
                         <View style={styles.popoverIconBox}>
-                          <CheckSquare size={26} color={THEME.colors.onPrimary} strokeWidth={2.5} />
+                          <CheckSquare size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                         </View>
                         <View>
                           <Text style={[styles.popoverRowTitle, styles.popoverRowTextOnPrimary]}>{t('tabs.task')}</Text>

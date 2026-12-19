@@ -639,7 +639,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   },
   monthCell: {
     width: '14.28%',
-    height: 54,
+    height: 40,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: THEME.shapes.radius.input,

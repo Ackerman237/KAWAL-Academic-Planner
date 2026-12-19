@@ -514,7 +514,6 @@ export default function CalendarScreen() {
                 // Minggu bulan ini = merah penuh; bila hari ini: latar putih, tanggal merah.
                 const isSunday = cell.isSunday && cell.isCurrentMonth;
                 const isSundayToday = isSunday && isToday;
-                const ind = viewData.monthIndicators[cell.date];
 
                 return (
                   <Pressable
@@ -544,21 +543,6 @@ export default function CalendarScreen() {
                     >
                       {cell.dayNumber}
                     </Text>
-                    {/* Multi-dot category indicator */}
-                    <View style={styles.monthCellDotsRow}>
-                      {ind?.hasLecture && (
-                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.primary }]} />
-                      )}
-                      {ind?.hasPracticum && (
-                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.course.sky }]} />
-                      )}
-                      {ind?.hasExam && (
-                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.coral }]} />
-                      )}
-                      {!ind?.hasLecture && !ind?.hasPracticum && !ind?.hasExam && (ind?.count ?? 0) > 0 && (
-                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.ink }]} />
-                      )}
-                    </View>
                   </Pressable>
                 );
               })}

@@ -13,6 +13,7 @@ export interface PrioritySliderProps {
 
 const THUMB_SIZE = 30;
 const TRACK_HEIGHT = 14;
+const EDGE_INSET = 28;
 const LEVELS: TaskPriority[] = [0, 1, 2];
 const LABEL_KEYS = ['priority.low', 'priority.medium', 'priority.high'] as const;
 
@@ -180,8 +181,10 @@ export const PrioritySlider: React.FC<PrioritySliderProps> = ({ value, onChange 
 
 const createStyles = (THEME: AppTheme) =>
   StyleSheet.create({
+    // Jarak dari tepi layar agar menggeser ke ujung tidak memicu gestur kembali Android.
     wrapper: {
       gap: 6,
+      paddingHorizontal: EDGE_INSET,
     },
     touchArea: {
       height: 44,
