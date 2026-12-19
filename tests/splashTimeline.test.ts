@@ -99,7 +99,7 @@ test('buka harian G: awal gelap, akhir KAWAL utuh tanpa titik merah, lingkaran s
   const s = DAILY.settled;
   assert.equal(sample(s, DAILY.darkHole)[0], 1, 'latar gelap tergusur habis');
   assert.deepEqual(sample(s, DAILY.stem), [1, 0], 'batang K di tempatnya');
-  assert.deepEqual(sample(s, DAILY.arms), [1, 0], 'lengan K tegak di tempatnya');
+  assert.deepEqual(sample(s, DAILY.arms), [1, 1], 'lengan K utuh di tempatnya');
   assert.deepEqual(sample(s, DAILY.dotDrop), [0, 1, 1], 'titik merah sudah mendarat');
   assert.equal(sample(s, DAILY.inkFill)[0], 1, 'K logo sudah hitam');
   assert.equal(sample(s, DAILY.dot)[1], 0, 'titik merah hilang');

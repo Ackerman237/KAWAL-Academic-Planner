@@ -14,6 +14,7 @@ import {
   DAILY_LAYOUT,
   DAILY_WORD,
   K_ALIGN,
+  K_BIG,
   K_GAP_EM,
   K_MARK,
 } from '../../../domain/splashDaily.ts';
@@ -116,7 +117,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const m = metrics ?? estimate(fontSize);
   // K penggaris setinggi huruf kapital, kaki batangnya tepat di garis dasar. Gambar digeser ke kiri
   // supaya tepi batang K berada di x=0 kotaknya; kotak selebar badan K ditambah jarak ke huruf A.
-  const svgH = ((m.cap * K_MARK.h) / K_MARK.stem) * K_ALIGN.scale;
+  const svgH = ((m.cap * K_MARK.h) / K_MARK.stem) * K_ALIGN.scale * K_BIG;
   const svgW = (svgH * K_MARK.w) / K_MARK.h;
   const svgTop = m.baseline + fontSize * K_ALIGN.shiftEm - svgH;
   const unit = svgH / K_MARK.h;
@@ -131,13 +132,13 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const em = fontSize;
   const stage = DAILY_LAYOUT.kStage;
   // Poros skala titik merah sebagai jarak dari pusat lapisannya (pusat lingkaran).
-  const dotDx = ((K_DOT.cx - 200) / K_MARK.w) * svgW - svgW / 2;
-  const dotDy = ((K_DOT.cy - 194) / K_MARK.h) * svgH - svgH / 2;
+  const dotDx = ((K_DOT.cx - K_MARK.x0) / K_MARK.w) * svgW - svgW / 2;
+  const dotDy = ((K_DOT.cy - K_MARK.y0) / K_MARK.h) * svgH - svgH / 2;
   const dotR = K_DOT.r * unit;
   const dotBottomDy = dotDy + dotR;
-  // Engsel lengan K (sudut kiri lengan), sebagai jarak dari pusat lapisan.
-  const armsDx = ((360 - 200) / K_MARK.w) * svgW - svgW / 2;
-  const armsDy = ((504.2 - 194) / K_MARK.h) * svgH - svgH / 2;
+  // Sambungan lengan ke batang (tepi kiri lengan), sebagai jarak dari pusat lapisan.
+  const armsDx = ((360 - K_MARK.x0) / K_MARK.w) * svgW - svgW / 2;
+  const armsDy = ((505 - K_MARK.y0) / K_MARK.h) * svgH - svgH / 2;
   // Titik merah di layar saat K masih besar dan sendirian di tengah: pusat lingkaran krem dan cincin kejut.
   const dotX = cx + stage * (svgLeft + svgW / 2 + dotDx - kBoxW / 2);
   const dotY = rowTop + m.lineH / 2 + stage * (svgTop + svgH / 2 + dotDy - m.lineH / 2);
@@ -159,7 +160,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const armsFrame = (t: number): ViewStyle => {
     'worklet';
     const v = sample(t, DAILY.arms);
-    return { opacity: v[0]!, transform: pivot(armsDx, armsDy, [{ rotate: `${v[1]!}deg` }]) };
+    return { opacity: v[0]!, transform: pivot(armsDx, armsDy, [{ scale: v[1]! }]) };
   };
   const dotFrame = (t: number): ViewStyle => {
     'worklet';

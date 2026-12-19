@@ -38,18 +38,24 @@ export const DAILY_LAYOUT = {
 } as const;
 
 /**
- * Simbol K penggaris, viewBox "200 194 600 606": tinggi batang 580 = tinggi huruf kapital.
- * Badan K (batang sampai kaki kanan) mulai di x=210 dan berakhir di x=720; titik merah di kanan
- * tidak dihitung ke lebar, supaya jarak ke huruf A rapat dan rata setelah titik hilang.
+ * Simbol K penggaris termasuk garis tepinya (tebal 22, jadi menjorok 11 ke luar): siluet sama dengan
+ * logo resmi. viewBox "190 190 630 621" dimulai di (x0, y0); tinggi batang dengan tepi = 602 = tinggi
+ * K yang disejajarkan dengan huruf kapital. Badan K (batang sampai kaki kanan) mulai di x=199 dan
+ * berakhir di x=731; titik merah di kanan tidak dihitung ke lebar, supaya jarak ke huruf A rapat.
  */
 export const K_MARK = {
-  viewBox: '200 194 600 606',
-  w: 600,
-  h: 606,
-  stem: 580,
-  bodyLeft: 210 - 200,
-  bodyW: 720 - 210,
+  viewBox: '190 190 630 621',
+  x0: 190,
+  y0: 190,
+  w: 630,
+  h: 621,
+  stem: 602,
+  bodyLeft: 199 - 190,
+  bodyW: 731 - 199,
 } as const;
+
+/** K logo lebih besar dari huruf AWAL (hierarki visual): kali tinggi huruf kapital, sejajar di garis dasar. */
+export const K_BIG = 1.3;
 
 /** Jarak K ke huruf A, dalam em (kira-kira sidebearing Bricolage Grotesque 800). */
 export const K_GAP_EM = 0.05;
@@ -88,11 +94,11 @@ function ping(start: number, dur: number, peak: number, scale: number): Key[] {
 
 export const DAILY = {
   /** Detik lingkaran penutup selesai: splash dilepas. */
-  total: 2.9,
+  total: 2.87,
   /** Waktu tampilan akhir dipakai saat animasi mati (HP ringan / reduce motion). */
   settled: 2.2,
   /** Detik lingkaran mulai menyingkap aplikasi. */
-  reveal: 2.35,
+  reveal: 2.32,
   /** Bilah status ikut gelap sampai lingkaran krem mencapai tepi atas. */
   darkUntil: 1.3,
   /** Batang K naik dari bawah: [opacity, geser Y dalam tinggi K]. */
@@ -100,12 +106,12 @@ export const DAILY = {
     [0, [0, 0.28], EASE_OUT],
     [100, [1, 0]],
   ]),
-  /** Lengan K terbuka dari engselnya, melewati sedikit lalu tenang: [opacity, rotasi derajat]. */
+  /** Lengan K tumbuh dari sambungan di batang, membesar sedikit lalu pas: [opacity, skala]. */
   arms: track(0.3, 0.45, [
-    [0, [0, -70], EASE_OUT],
-    [58, [1, 4], EASE_SETTLE],
-    [80, [1, -1], EASE_SETTLE],
-    [100, [1, 0]],
+    [0, [0, 0.15], EASE_OUT],
+    [55, [1, 1.06], EASE_SETTLE],
+    [80, [1, 0.99], EASE_SETTLE],
+    [100, [1, 1]],
   ]),
   /**
    * Titik merah jatuh dan memantul dua kali: [geser Y dalam tinggi K, skala X, skala Y].
@@ -154,12 +160,12 @@ export const DAILY = {
     [100, [0]],
   ]),
   /** Jari-jari lubang dan cincin, 0..1 dari jari-jari penuh layar. */
-  hole: track(2.35, 0.55, [
+  hole: track(2.32, 0.55, [
     [0, [0], EASE_REVEAL],
     [100, [1]],
   ]),
   /** Opacity cincin tinta. */
-  ring: track(2.35, 0.55, [
+  ring: track(2.32, 0.55, [
     [0, [1], EASE_REVEAL],
     [88, [1], EASE_REVEAL],
     [100, [0]],
