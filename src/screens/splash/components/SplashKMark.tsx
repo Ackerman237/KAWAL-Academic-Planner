@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Svg, { Circle, G, Line, Polygon, Rect } from 'react-native-svg';
 import { K_MARK } from '../../../domain/splashDaily.ts';
 import { SPLASH_COLORS as C } from '../splash.styles.ts';
@@ -12,8 +12,8 @@ export const K_DOT = { cx: 750, cy: 250, r: 46 } as const;
 export interface SplashKMarkProps {
   width: number;
   height: number;
-  /** yellow: K kuning dengan garis ukur; ink: K hitam polos; dot: hanya titik merah. */
-  tone: 'yellow' | 'ink' | 'dot';
+  /** stem: batang kuning dengan garis ukur; arms: lengan kuning; ink: K hitam polos; dot: hanya titik merah. */
+  tone: 'stem' | 'arms' | 'ink' | 'dot';
 }
 
 /** Huruf K penggaris tanpa garis tepi, untuk splash buka harian di atas latar gelap. */
@@ -23,22 +23,24 @@ export const SplashKMark: React.FC<SplashKMarkProps> = ({ width, height, tone })
       <Circle cx={K_DOT.cx} cy={K_DOT.cy} r={K_DOT.r} fill={C.coral} />
     ) : (
       <G>
+        {tone !== 'arms' && (
         <Rect
           x={K_STEM.x}
           y={K_STEM.y}
           width={K_STEM.w}
           height={K_STEM.h}
           rx={K_STEM.rx}
-          fill={tone === 'yellow' ? C.primary : C.ink}
+          fill={tone === 'stem' ? C.primary : C.ink}
         />
-        {tone === 'yellow' && (
+        )}
+        {tone === 'stem' && (
           <G stroke={C.ink} strokeWidth={16} strokeLinecap="round">
             {K_TICKS.map((y) => (
               <Line key={y} x1={242} y1={y} x2={306} y2={y} />
             ))}
           </G>
         )}
-        <Polygon points={K_ARMS} fill={tone === 'yellow' ? C.primary : C.ink} />
+        {tone !== 'stem' && <Polygon points={K_ARMS} fill={tone === 'arms' ? C.primary : C.ink} />}
       </G>
     )}
   </Svg>

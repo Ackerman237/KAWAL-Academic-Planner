@@ -93,10 +93,13 @@ test('semua track: waktu tidak mundur dan jumlah nilai sama di tiap titik', () =
 
 test('buka harian G: awal gelap, akhir KAWAL utuh tanpa titik merah, lingkaran selesai di total', () => {
   assert.equal(sample(0, DAILY.dark)[0], 1);
-  assert.equal(sample(0, DAILY.spinOpacity)[0], 0);
+  assert.equal(sample(0, DAILY.stem)[0], 0);
+  assert.equal(sample(0, DAILY.arms)[0], 0);
   const s = DAILY.settled;
   assert.equal(sample(s, DAILY.dark)[0], 0);
-  assert.deepEqual(sample(s, DAILY.spin), [1], 'K logo berhenti, ukuran pas');
+  assert.deepEqual(sample(s, DAILY.stem), [1, 0], 'batang K di tempatnya');
+  assert.deepEqual(sample(s, DAILY.arms), [1, 0], 'lengan K tegak di tempatnya');
+  assert.deepEqual(sample(s, DAILY.dotDrop), [0], 'titik merah sudah mendarat');
   assert.equal(sample(s, DAILY.inkFill)[0], 1, 'K logo sudah hitam');
   assert.deepEqual(sample(s, DAILY.dot), [0, 0], 'titik merah menyusut habis');
   assert.equal(sample(s, DAILY.awalGrow)[0], 1);

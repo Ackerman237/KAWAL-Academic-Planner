@@ -99,18 +99,23 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   // Poros skala titik merah sebagai jarak dari pusat lapisannya (pusat lingkaran).
   const dotDx = ((K_DOT.cx - 200) / K_MARK.w) * svgW - svgW / 2;
   const dotDy = ((K_DOT.cy - 194) / K_MARK.h) * svgH - svgH / 2;
+  // Engsel lengan K (sudut kiri lengan), sebagai jarak dari pusat lapisan.
+  const armsDx = ((360 - 200) / K_MARK.w) * svgW - svgW / 2;
+  const armsDy = ((504.2 - 194) / K_MARK.h) * svgH - svgH / 2;
 
   const darkFrame = (t: number): ViewStyle => {
     'worklet';
     return { opacity: sample(t, DAILY.dark)[0]! };
   };
-  const spinFrame = (t: number): ViewStyle => {
+  const stemFrame = (t: number): ViewStyle => {
     'worklet';
-    const spin = sample(t, DAILY.spin);
-    return {
-      opacity: sample(t, DAILY.spinOpacity)[0]!,
-      transform: [{ scale: spin[0]! }],
-    };
+    const v = sample(t, DAILY.stem);
+    return { opacity: v[0]!, transform: [{ translateY: v[1]! * svgH }] };
+  };
+  const armsFrame = (t: number): ViewStyle => {
+    'worklet';
+    const v = sample(t, DAILY.arms);
+    return { opacity: v[0]!, transform: pivot(armsDx, armsDy, [{ rotate: `${v[1]!}deg` }]) };
   };
   const inkFrame = (t: number): ViewStyle => {
     'worklet';
@@ -119,7 +124,14 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const dotFrame = (t: number): ViewStyle => {
     'worklet';
     const v = sample(t, DAILY.dot);
-    return { opacity: v[1]!, transform: pivot(dotDx, dotDy, [{ scale: v[0]! }]) };
+    const drop = sample(t, DAILY.dotDrop)[0]!;
+    return {
+      opacity: v[1]!,
+      transform: [
+        { translateY: drop * svgH },
+        ...pivot(dotDx, dotDy, [{ scale: v[0]! }]),
+      ] as ViewStyle['transform'],
+    };
   };
   const awalTextFrame = (t: number): ViewStyle => {
     'worklet';
@@ -179,12 +191,13 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
           style={[styles.dailyRow, { top: rowTop, height: m.lineH }]}
         >
           <SplashLayer time={time} frame={kShiftFrame} style={{ width: kBoxW, height: m.lineH }}>
-            <SplashLayer
-              time={time}
-              frame={spinFrame}
-              style={[styles.absolute, { left: svgLeft, top: svgTop, width: svgW, height: svgH }]}
-            >
-              <SplashKMark width={svgW} height={svgH} tone="yellow" />
+            <View style={[styles.absolute, { left: svgLeft, top: svgTop, width: svgW, height: svgH }]}>
+              <SplashLayer time={time} frame={stemFrame} style={styles.fill}>
+                <SplashKMark width={svgW} height={svgH} tone="stem" />
+              </SplashLayer>
+              <SplashLayer time={time} frame={armsFrame} style={styles.fill}>
+                <SplashKMark width={svgW} height={svgH} tone="arms" />
+              </SplashLayer>
               <SplashLayer time={time} frame={inkFrame} style={styles.fill}>
                 <SplashKMark width={svgW} height={svgH} tone="ink" />
               </SplashLayer>
@@ -195,7 +208,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
               >
                 <SplashKMark width={svgW} height={svgH} tone="dot" />
               </SplashLayer>
-            </SplashLayer>
+            </View>
           </SplashLayer>
           <SplashLayer time={time} frame={awalTextFrame} style={{ width: awalW }}>
             <Text style={displayStyle} {...textProps}>
