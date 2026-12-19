@@ -16,7 +16,7 @@ import {
   Lock,
 } from 'lucide-react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
 import { useAppTutorial } from '../../hooks/useAppTutorial.ts';
@@ -29,7 +29,7 @@ import {
 } from '../../features/tutorial/tutorialTargets.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { styles } from './tabs.styles.ts';
+import { createStyles } from './tabs.styles.ts';
 
 /**
  * Tombol Tengah FAB Bulat (+) yang Berputar Bersamaan dengan Animasi Popover Card
@@ -42,6 +42,8 @@ function FabCenterButton({
   menuAnim: Animated.Value;
   onPress: () => void;
 }) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const fabRef = useTutorialTarget<View>('fab');
   // Rotasi 0deg -> 45deg di Native Driver
@@ -82,7 +84,7 @@ function FabCenterButton({
           accessibilityLabel={t('tabs.addMenuLabel')}
         >
           <Animated.View style={{ transform: [{ rotate: spin }] }}>
-            <Plus size={28} color={THEME.colors.ink} strokeWidth={3} />
+            <Plus size={28} color={THEME.colors.onPrimary} strokeWidth={3} />
           </Animated.View>
         </Pressable>
       </View>
@@ -120,6 +122,8 @@ function TabBarButton(props: any) {
 }
 
 export default function TabsLayoutScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { t } = useTranslation();
   const pathname = usePathname();
@@ -292,7 +296,7 @@ export default function TabsLayoutScreen() {
             tabBarButtonTestID: 'tutorial-tab-index',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <Home size={20} color={color} strokeWidth={2.5} />
+                <Home size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
               </View>
             ),
           }}
@@ -311,7 +315,7 @@ export default function TabsLayoutScreen() {
             tabBarButtonTestID: 'tutorial-tab-calendar',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <CalendarIcon size={20} color={color} strokeWidth={2.5} />
+                <CalendarIcon size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
               </View>
             ),
           }}
@@ -338,7 +342,7 @@ export default function TabsLayoutScreen() {
             tabBarButtonTestID: 'tutorial-tab-tasks',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <CheckSquare size={20} color={color} strokeWidth={2.5} />
+                <CheckSquare size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
               </View>
             ),
           }}
@@ -357,7 +361,7 @@ export default function TabsLayoutScreen() {
             tabBarButtonTestID: 'tutorial-tab-courses',
             tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
               <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <BookOpen size={20} color={color} strokeWidth={2.5} />
+                <BookOpen size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
               </View>
             ),
           }}
@@ -430,11 +434,11 @@ export default function TabsLayoutScreen() {
                           <User size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                         </View>
                         <View>
-                          <Text style={styles.popoverRowTitle}>{t('tabs.personal')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.personalSub')}</Text>
+                          <Text style={[styles.popoverRowTitle, styles.popoverRowTextOnPrimary]}>{t('tabs.personal')}</Text>
+                          <Text style={[styles.popoverRowSubtitle, styles.popoverRowTextOnPrimary]}>{t('tabs.personalSub')}</Text>
                         </View>
                       </View>
-                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <ChevronRight size={26} color={THEME.colors.onPrimary} strokeWidth={2.5} />
                     </Pressable>
 
                     {/* 2. Tugas baru (Disabled) */}
@@ -515,11 +519,11 @@ export default function TabsLayoutScreen() {
                           <CheckSquare size={26} color={THEME.colors.ink} strokeWidth={2.5} />
                         </View>
                         <View>
-                          <Text style={styles.popoverRowTitle}>{t('tabs.task')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.taskSub')}</Text>
+                          <Text style={[styles.popoverRowTitle, styles.popoverRowTextOnPrimary]}>{t('tabs.task')}</Text>
+                          <Text style={[styles.popoverRowSubtitle, styles.popoverRowTextOnPrimary]}>{t('tabs.taskSub')}</Text>
                         </View>
                       </View>
-                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <ChevronRight size={26} color={THEME.colors.onPrimary} strokeWidth={2.5} />
                     </Pressable>
 
                     {/* 2. Jadwal Kuliah */}

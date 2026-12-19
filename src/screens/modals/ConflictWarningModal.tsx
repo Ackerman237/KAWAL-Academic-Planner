@@ -4,12 +4,12 @@ import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Clock, MapPin } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
 import { ModalActions } from '../../components/ui/ModalActions.tsx';
 import { playSound } from '../../features/sound/soundEngine.ts';
 import { resolveConflict } from '../add/conflictGate.ts';
-import { styles } from './conflictWarning.styles.ts';
+import { createStyles } from './conflictWarning.styles.ts';
 
 export interface ConflictModalData {
   courseName?: string;
@@ -35,6 +35,8 @@ export default function ConflictWarningModal({
   onClose,
   onDecision,
 }: ConflictWarningModalProps = {}) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{

@@ -19,7 +19,7 @@ import {
   FileUp,
   HardDrive,
 } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import {
@@ -42,7 +42,7 @@ import { MAX_BACKUP_BYTES } from '../../domain/backup.ts';
 import { getLocaleTag } from '../../i18n/index.ts';
 import { StorageCard } from './components/StorageCard.tsx';
 import { PasswordSheet, type PasswordSheetMode } from './components/PasswordSheet.tsx';
-import { styles } from './backup.styles.ts';
+import { createStyles } from './backup.styles.ts';
 
 type BackupStatus = 'idle' | 'syncing' | 'success';
 
@@ -52,6 +52,8 @@ type PendingPasswordAction =
   | { kind: 'restore'; bytes: Uint8Array };
 
 export default function BackupScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();

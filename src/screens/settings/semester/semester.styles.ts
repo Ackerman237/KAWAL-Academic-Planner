@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import type { AppTheme } from '../../../theme/tokens.ts';
 
-export const styles = StyleSheet.create({
+export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   rowTop: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -43,7 +43,7 @@ export const styles = StyleSheet.create({
   activeBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
-    color: THEME.colors.ink,
+    color: THEME.colors.onMint,
   },
   actionsRow: {
     flexDirection: 'row',

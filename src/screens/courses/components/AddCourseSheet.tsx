@@ -4,13 +4,14 @@ import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { Clock } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { daysShort } from '../../../i18n/dateNames.ts';
-import { THEME } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../../components/ui/Checkbox.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
 import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import type { Course, Event, Semester } from '../../../domain/types.ts';
 import { formatMinutesToTime } from '../../../domain/time.ts';
+import { COURSE_COLOR_KEYS, pickNextCourseColor } from '../../../domain/courseColors.ts';
 import {
   MAX_CLASS_NAME_LENGTH,
   MAX_COURSE_CODE_LENGTH,
@@ -23,9 +24,9 @@ import {
 } from '../../../domain/courseSchedule.ts';
 import { toAcademicTitleCase, sanitizeLecturerName } from '../../../domain/sanitizer.ts';
 import { insertCourseWithScheduleToDb } from '../../../data/repositories/coursesRepo.ts';
-import { styles } from './addCourseSheet.styles.ts';
+import { createStyles } from './addCourseSheet.styles.ts';
 
-const COURSE_COLORS = ['periwinkle', 'lilac', 'pink', 'sky', 'peach', 'stone'] as const;
+const COURSE_COLORS = COURSE_COLOR_KEYS;
 
 const DAY_VALUES = [1, 2, 3, 4, 5, 6, 7] as const;
 
@@ -40,11 +41,15 @@ function readEndMin(startMin: number, credits: number): { value: number | null; 
 export interface AddCourseSheetProps {
   semester: Semester | null;
   sortOrder: number;
+  /** Warna mata kuliah yang sudah ada (terlama ke terbaru), untuk memilih warna otomatis. */
+  existingColorKeys: readonly (string | undefined)[];
   onClose: () => void;
   onSaved: () => void;
 }
 
-export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCourseSheetProps) {
+export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose, onSaved }: AddCourseSheetProps) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const dayLabels = daysShort();
   const { showAlert, alertElement } = useKawalAlert();
@@ -54,7 +59,7 @@ export function AddCourseSheet({ semester, sortOrder, onClose, onSaved }: AddCou
   const [selectedCredits, setSelectedCredits] = useState<number>(3);
   const [lecturer, setLecturer] = useState('');
   const [className, setClassName] = useState('');
-  const [selectedColor, setSelectedColor] = useState<string>('periwinkle');
+  const [selectedColor, setSelectedColor] = useState<string>(() => pickNextCourseColor(existingColorKeys));
 
   const [isScheduleEnabled, setIsScheduleEnabled] = useState(true);
   const [selectedDay, setSelectedDay] = useState<number>(1);

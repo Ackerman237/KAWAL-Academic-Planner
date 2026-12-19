@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
 
-export const styles = StyleSheet.create({
+export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: THEME.colors.paper,
@@ -617,7 +617,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 15,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },

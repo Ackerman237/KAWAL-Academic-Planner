@@ -1,2 +1,2 @@
 export { default } from './CalendarScreen.tsx';
-export { styles as calendarStyles } from './calendar.styles.ts';
+export { createStyles as createCalendarStyles } from './calendar.styles.ts';

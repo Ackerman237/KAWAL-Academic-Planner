@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../../components/ui/Button.tsx';
 import { Bell, Timer, BatteryCharging } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
@@ -11,7 +11,9 @@ import { createAndRegisterTestAlarm, getActiveAlarmQueue } from '../../../data/r
 import { openAppSettings, openBatterySettings } from '../../../services/phoneSettings.ts';
 import { canShowFullScreenAlarm, openFullScreenAlarmSettings } from '../../../services/nativeAlarm.ts';
 import { getLocaleTag } from '../../../i18n/index.ts';
-import { styles } from './notifications.styles.ts';
+import { isDeveloperModeEnabled } from '../../../data/repositories/developerModeRepo.ts';
+import { AlarmReadinessCard } from '../components/AlarmReadinessCard.tsx';
+import { createStyles } from './notifications.styles.ts';
 
 const BRAND_TIPS = [
   { brand: 'Xiaomi / POCO (MIUI / HyperOS)', tipKey: 'notif.tipXiaomi' },
@@ -20,6 +22,8 @@ const BRAND_TIPS = [
   { brand: 'Samsung (One UI)', tipKey: 'notif.tipSamsung' },
 ] as const;
 export default function NotificationsScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { showAlert, alertElement } = useKawalAlert();
   const { t } = useTranslation();
   const [activeQueueCount, setActiveQueueCount] = useState<number>(() => getActiveAlarmQueue().length);
@@ -81,18 +85,24 @@ export default function NotificationsScreen() {
       </Card>
 
       <Card backgroundColor={THEME.colors.surfacePure}>
-        <View style={styles.titleRow}>
-          <Timer size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          <Text style={styles.sectionTitle}>{t('notif.testTitle')}</Text>
-        </View>
-        <Text style={styles.sectionDesc}>
-          {t('notif.testDesc')}
-        </Text>
-        <Button
-          title={testScheduled ? t('notif.testReschedule') : t('notif.testSchedule')}
-          onPress={handleTestAlarm}
-        />
+        <AlarmReadinessCard />
       </Card>
+
+      {isDeveloperModeEnabled() && (
+        <Card backgroundColor={THEME.colors.surfacePure}>
+          <View style={styles.titleRow}>
+            <Timer size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Text style={styles.sectionTitle}>{t('notif.devTestTitle')}</Text>
+          </View>
+          <Text style={styles.sectionDesc}>
+            {t('notif.testDesc')}
+          </Text>
+          <Button
+            title={testScheduled ? t('notif.testReschedule') : t('notif.testSchedule')}
+            onPress={handleTestAlarm}
+          />
+        </Card>
+      )}
 
       <Card backgroundColor={THEME.colors.surfacePure}>
         <View style={styles.titleRow}>

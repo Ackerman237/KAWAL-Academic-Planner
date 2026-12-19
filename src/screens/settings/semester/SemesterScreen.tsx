@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { useTranslation } from 'react-i18next';
 import { Check, Plus, Trash2 } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Button } from '../../../components/ui/Button.tsx';
 import { Input } from '../../../components/ui/Input.tsx';
@@ -25,9 +25,11 @@ import {
   getSemesterStats,
   updateSemesterPeriodInDb,
 } from '../../../data/repositories/semestersRepo.ts';
-import { styles } from './semester.styles.ts';
+import { createStyles } from './semester.styles.ts';
 
 export default function SemesterScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [semesters, setSemesters] = useState<Semester[]>(() => getSemestersFromDb());
   const [isAddingNew, setIsAddingNew] = useState(false);

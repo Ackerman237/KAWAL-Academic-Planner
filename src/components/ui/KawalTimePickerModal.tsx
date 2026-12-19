@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
 import { Minus, Plus } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import { KawalDialog } from './KawalDialog.tsx';
 import { clampHour, clampMinute, formatMinutesToTime } from '../../domain/time.ts';
@@ -33,6 +34,8 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
   onChange,
   onClose,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [tempMinutes, setTempMinutes] = useState(value);
   const [editingField, setEditingField] = useState<'hour' | 'minute' | null>(null);
@@ -317,7 +320,7 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   timeRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -359,7 +362,7 @@ const styles = StyleSheet.create({
   },
   timeBoxEditing: {
     backgroundColor: THEME.colors.primary,
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
     textAlign: 'center',
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 40,
@@ -435,7 +438,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   presetLabelActive: {
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
   },
   presetTime: {
     fontFamily: THEME.typography.fonts.headline,
@@ -461,6 +464,6 @@ const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
     fontWeight: '800',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
   },
 });

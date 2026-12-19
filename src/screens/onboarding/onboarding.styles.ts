@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
 
-export const styles = StyleSheet.create({
+export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: THEME.colors.paper,
@@ -51,12 +51,12 @@ export const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.onPrimary,
   },
   stepBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -258,14 +258,14 @@ export const styles = StyleSheet.create({
   primaryButtonText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 16,
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
     letterSpacing: 0.2,
   },
   primaryButtonIconCircle: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.onPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },

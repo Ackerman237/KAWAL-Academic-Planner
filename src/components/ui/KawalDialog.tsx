@@ -1,7 +1,8 @@
 import React from 'react';
 import { Modal, View, StyleSheet } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { modalAnimation } from '../../features/device/motion.ts';
 import { ModalHeader } from './ModalHeader.tsx';
 
@@ -27,7 +28,9 @@ export const KawalDialog: React.FC<KawalDialogProps> = ({
   closeLabel,
   dismissOnScrim = true,
   children,
-}) => (
+}) => {
+  const styles = useThemedStyles(createStyles);
+  return (
   <Modal
     visible={visible}
     transparent
@@ -50,9 +53,10 @@ export const KawalDialog: React.FC<KawalDialogProps> = ({
       </View>
     </View>
   </Modal>
-);
+  );
+};
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: THEME.overlay.ink(THEME.modal.scrim),

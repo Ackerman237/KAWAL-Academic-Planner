@@ -5,7 +5,8 @@ import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import { Button } from '../../../components/ui/Button.tsx';
 import { Input } from '../../../components/ui/Input.tsx';
 import { validatePassword } from '../../../domain/validation.ts';
-import { passwordSheetStyles as styles } from './passwordSheet.styles.ts';
+import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { createPasswordSheetStyles } from './passwordSheet.styles.ts';
 
 export type PasswordSheetMode = 'create' | 'unlock';
 
@@ -32,6 +33,7 @@ export const PasswordSheet: React.FC<PasswordSheetProps> = ({
   onSubmit,
   onClose,
 }) => {
+  const styles = useThemedStyles(createPasswordSheetStyles);
   const { t } = useTranslation();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');

@@ -18,7 +18,7 @@ import {
   Trash2,
   Bell,
 } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useMotion } from '../../features/device/useMotion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
@@ -37,7 +37,7 @@ import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { AddCourseSheet } from './components/AddCourseSheet.tsx';
 import { KawalSemesterModal } from './components/KawalSemesterModal.tsx';
-import { styles } from './courses.styles.ts';
+import { createStyles } from './courses.styles.ts';
 
 const COURSE_COLORS = [
   'periwinkle',
@@ -49,6 +49,8 @@ const COURSE_COLORS = [
 ] as const;
 
 export default function CoursesScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
@@ -536,6 +538,7 @@ export default function CoursesScreen() {
         <AddCourseSheet
           semester={activeSemester}
           sortOrder={(viewData.courses.length + 1) * 10}
+          existingColorKeys={viewData.courses.map((c) => c.colorKey)}
           onClose={() => setIsAddModalOpen(false)}
           onSaved={() => setRefreshKey((k) => k + 1)}
         />

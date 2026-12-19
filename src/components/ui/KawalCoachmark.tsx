@@ -4,7 +4,8 @@ import { Pressable } from './KawalPressable.tsx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
-import { THEME } from '../../theme/tokens.ts';
+import { THEME, type AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { Badge } from './Badge.tsx';
 
 export interface CoachmarkRect {
@@ -78,6 +79,8 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   onNext,
   onSkip,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
 
@@ -176,7 +179,7 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
               )}
               {nextLabel && onNext && (
                 <IconButton label={nextLabel} onPress={onNext} primary>
-                  <ArrowRight size={20} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <ArrowRight size={20} color={THEME.colors.onPrimary} strokeWidth={2.5} />
                 </IconButton>
               )}
             </View>
@@ -201,7 +204,9 @@ interface IconButtonProps {
 }
 
 /** Tombol ikon tanpa tulisan (tutup / sebelumnya / lanjut) agar kartu tidak menumpuk. */
-const IconButton: React.FC<IconButtonProps> = ({ label, onPress, primary, children }) => (
+const IconButton: React.FC<IconButtonProps> = ({ label, onPress, primary, children }) => {
+  const styles = useThemedStyles(createStyles);
+  return (
   <Pressable
     accessibilityRole="button"
     accessibilityLabel={label}
@@ -213,7 +218,8 @@ const IconButton: React.FC<IconButtonProps> = ({ label, onPress, primary, childr
   >
     {children}
   </Pressable>
-);
+  );
+};
 /** Jalur penuh layar dengan lubang membulat (evenodd) di sekeliling elemen. */
 function scrimPath(w: number, h: number, hl?: CoachmarkHighlight): string {
   const full = `M0 0H${w}V${h}H0Z`;
@@ -227,7 +233,7 @@ function scrimPath(w: number, h: number, hl?: CoachmarkHighlight): string {
     `V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`
   );
 }
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   blocker: {
     position: 'absolute',
   },

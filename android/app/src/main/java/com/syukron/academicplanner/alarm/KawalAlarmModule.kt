@@ -1,11 +1,14 @@
 package com.syukron.academicplanner.alarm
 
+import android.app.Activity
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -14,9 +17,258 @@ import com.facebook.react.bridge.ReactMethod
 
 /** Jembatan JS untuk alarm sungguhan (AlarmManager.setAlarmClock + layar alarm penuh). */
 class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
-  ReactContextBaseJavaModule(reactContext) {
+  ReactContextBaseJavaModule(reactContext), ActivityEventListener {
+
+  private var pickerPromise: Promise? = null
+  private var customPromise: Promise? = null
+  private var customMaxBytes = 0L
+  private var customMaxMs = 0L
+  private var samplePlayer: android.media.MediaPlayer? = null
+  private val sampleHandler = android.os.Handler(android.os.Looper.getMainLooper())
+  private val stopSampleRunnable = Runnable { stopSample() }
+
+  init {
+    reactContext.addActivityEventListener(this)
+  }
 
   override fun getName(): String = "KawalAlarm"
+
+  /**
+   * Buka pemilih nada dering bawaan HP (daftar nada alarm).
+   * Hasil: { uri, title } bila dipilih, null bila dibatalkan.
+   */
+  @ReactMethod
+  fun pickSystemRingtone(currentUri: String, promise: Promise) {
+    val activity = reactContext.currentActivity
+    if (activity == null) {
+      promise.reject("E_NO_ACTIVITY", "Tidak ada layar aktif")
+      return
+    }
+    pickerPromise?.resolve(null)
+    pickerPromise = promise
+    val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+      putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+      putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+      putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+      if (currentUri.isNotEmpty()) {
+        putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(currentUri))
+      }
+    }
+    try {
+      activity.startActivityForResult(intent, REQUEST_RINGTONE)
+    } catch (e: Exception) {
+      pickerPromise = null
+      promise.reject("E_PICKER", e)
+    }
+  }
+
+  /**
+   * Pilih berkas audio dari penyimpanan, salin ke folder app, lalu validasi (ukuran, durasi, bisa diputar).
+   * Hasil: { status: ok | cancelled | too_large | too_long | unreadable, uri?, title? }.
+   */
+  @ReactMethod
+  fun pickCustomSound(maxBytes: Double, maxSeconds: Double, promise: Promise) {
+    val activity = reactContext.currentActivity
+    if (activity == null) {
+      promise.reject("E_NO_ACTIVITY", "Tidak ada layar aktif")
+      return
+    }
+    customPromise?.let { customResult(it, "cancelled") }
+    customPromise = promise
+    customMaxBytes = maxBytes.toLong()
+    customMaxMs = (maxSeconds * 1000).toLong()
+    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+      addCategory(Intent.CATEGORY_OPENABLE)
+      type = "audio/*"
+    }
+    try {
+      activity.startActivityForResult(intent, REQUEST_CUSTOM)
+    } catch (e: Exception) {
+      customPromise = null
+      promise.reject("E_PICKER", e)
+    }
+  }
+
+  private fun customResult(promise: Promise, status: String, uri: String? = null, title: String? = null) {
+    val map = Arguments.createMap()
+    map.putString("status", status)
+    if (uri != null) map.putString("uri", uri)
+    if (title != null) map.putString("title", title)
+    promise.resolve(map)
+  }
+
+  /** Salin berkas pilihan ke filesDir/alarm_sounds dan periksa; berkas gagal dihapus lagi. */
+  private fun importCustomSound(source: Uri, promise: Promise) {
+    val resolver = reactContext.contentResolver
+    var name = "audio"
+    var size = -1L
+    try {
+      resolver.query(source, null, null, null, null)?.use { c ->
+        if (c.moveToFirst()) {
+          val n = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+          val s = c.getColumnIndex(android.provider.OpenableColumns.SIZE)
+          if (n >= 0) c.getString(n)?.let { name = it }
+          if (s >= 0 && !c.isNull(s)) size = c.getLong(s)
+        }
+      }
+    } catch (e: Exception) {
+      // metadata tidak terbaca; ukuran dicek saat menyalin
+    }
+    if (size > customMaxBytes) {
+      customResult(promise, "too_large")
+      return
+    }
+
+    val dir = java.io.File(reactContext.filesDir, "alarm_sounds").apply { mkdirs() }
+    dir.listFiles()?.forEach { it.delete() }
+    val ext = name.substringAfterLast('.', "").lowercase().filter { it.isLetterOrDigit() }.take(5).ifEmpty { "audio" }
+    val target = java.io.File(dir, "custom_${System.currentTimeMillis()}.$ext")
+
+    try {
+      var total = 0L
+      val input = resolver.openInputStream(source)
+      if (input == null) {
+        customResult(promise, "unreadable")
+        return
+      }
+      input.use { ins ->
+        target.outputStream().use { out ->
+          val buf = ByteArray(16 * 1024)
+          while (true) {
+            val n = ins.read(buf)
+            if (n < 0) break
+            total += n
+            if (total > customMaxBytes) {
+              target.delete()
+              customResult(promise, "too_large")
+              return
+            }
+            out.write(buf, 0, n)
+          }
+        }
+      }
+    } catch (e: Exception) {
+      target.delete()
+      customResult(promise, "unreadable")
+      return
+    }
+
+    val durationMs: Long? = try {
+      val r = android.media.MediaMetadataRetriever()
+      try {
+        r.setDataSource(target.absolutePath)
+        r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+      } finally {
+        r.release()
+      }
+    } catch (e: Exception) {
+      null
+    }
+    if (durationMs == null || durationMs <= 0) {
+      target.delete()
+      customResult(promise, "unreadable")
+      return
+    }
+    if (durationMs > customMaxMs) {
+      target.delete()
+      customResult(promise, "too_long")
+      return
+    }
+    // Pastikan benar-benar bisa diputar (retriever kadang lolos untuk berkas setengah rusak).
+    val playable = try {
+      val mp = android.media.MediaPlayer()
+      try {
+        mp.setDataSource(target.absolutePath)
+        mp.prepare()
+        true
+      } finally {
+        mp.release()
+      }
+    } catch (e: Exception) {
+      false
+    }
+    if (!playable) {
+      target.delete()
+      customResult(promise, "unreadable")
+      return
+    }
+    customResult(promise, "ok", Uri.fromFile(target).toString(), name.substringBeforeLast('.', name))
+  }
+
+  /** Putar contoh suara singkat (tanpa layar) untuk pilihan tertentu; menggantikan contoh sebelumnya. */
+  @ReactMethod
+  fun previewSound(source: String, value: String, promise: Promise) {
+    stopSample()
+    samplePlayer = AlarmSound.start(reactContext, source, value)
+    if (samplePlayer != null) sampleHandler.postDelayed(stopSampleRunnable, SAMPLE_MS)
+    promise.resolve(samplePlayer != null)
+  }
+
+  @ReactMethod
+  fun stopPreviewSound(promise: Promise) {
+    stopSample()
+    promise.resolve(true)
+  }
+
+  private fun stopSample() {
+    sampleHandler.removeCallbacks(stopSampleRunnable)
+    AlarmSound.stop(samplePlayer)
+    samplePlayer = null
+  }
+
+  /** Nama nada dering untuk ditampilkan; null bila URI tidak bisa dibaca. */
+  @ReactMethod
+  fun getRingtoneTitle(uri: String, promise: Promise) {
+    promise.resolve(ringtoneTitle(uri))
+  }
+
+  private fun ringtoneTitle(uri: String): String? = try {
+    RingtoneManager.getRingtone(reactContext, Uri.parse(uri))?.getTitle(reactContext)
+  } catch (e: Exception) {
+    null
+  }
+
+  override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
+    if (requestCode == REQUEST_CUSTOM) {
+      val promise = customPromise ?: return
+      customPromise = null
+      val picked = if (resultCode == Activity.RESULT_OK) data?.data else null
+      if (picked == null) {
+        customResult(promise, "cancelled")
+      } else {
+        Thread { importCustomSound(picked, promise) }.start()
+      }
+      return
+    }
+    if (requestCode != REQUEST_RINGTONE) return
+    val promise = pickerPromise ?: return
+    pickerPromise = null
+    val picked: Uri? = if (resultCode == Activity.RESULT_OK) {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+      } else {
+        @Suppress("DEPRECATION")
+        data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+      }
+    } else null
+    if (picked == null) {
+      promise.resolve(null)
+      return
+    }
+    val map = Arguments.createMap()
+    map.putString("uri", picked.toString())
+    map.putString("title", ringtoneTitle(picked.toString()) ?: "")
+    promise.resolve(map)
+  }
+
+  override fun onNewIntent(intent: Intent) {}
+
+  companion object {
+    private const val REQUEST_RINGTONE = 7101
+    private const val REQUEST_CUSTOM = 7102
+    /** Contoh suara di layar pengaturan berhenti sendiri setelah beberapa detik. */
+    private const val SAMPLE_MS = 5_000L
+  }
 
   @ReactMethod
   fun schedule(
@@ -38,6 +290,46 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
       promise.resolve(true)
     } catch (e: Exception) {
       promise.reject("E_ALARM_SCHEDULE", e)
+    }
+  }
+
+  /** Simpan pilihan suara alarm (source: system | kawal | ringtone | custom). */
+  @ReactMethod
+  fun setAlarmSound(source: String, value: String, promise: Promise) {
+    AlarmSoundPrefs.set(reactContext, source, value)
+    promise.resolve(true)
+  }
+
+  /**
+   * Tampilkan contoh layar alarm penuh beserta suaranya (tanpa menjadwalkan alarm apa pun).
+   * source/value = pilihan suara yang sedang dipratinjau (belum tentu sudah disimpan).
+   */
+  @ReactMethod
+  fun previewAlarm(
+    source: String,
+    value: String,
+    title: String,
+    body: String,
+    stopLabel: String,
+    snoozeLabel: String,
+    previewLabel: String,
+    promise: Promise,
+  ) {
+    try {
+      val intent = Intent(reactContext, AlarmActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        .putExtra(AlarmActivity.EXTRA_PREVIEW, true)
+        .putExtra(AlarmActivity.EXTRA_PREVIEW_LABEL, previewLabel)
+        .putExtra(AlarmActivity.EXTRA_PREVIEW_SOURCE, source)
+        .putExtra(AlarmActivity.EXTRA_PREVIEW_VALUE, value)
+        .putExtra("title", title)
+        .putExtra("body", body)
+        .putExtra("stopLabel", stopLabel)
+        .putExtra("snoozeLabel", snoozeLabel)
+      reactContext.startActivity(intent)
+      promise.resolve(true)
+    } catch (e: Exception) {
+      promise.reject("E_ALARM_PREVIEW", e)
     }
   }
 

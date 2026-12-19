@@ -43,6 +43,25 @@ data class AlarmData(
   }
 }
 
+/**
+ * Pilihan suara alarm, diset dari JS dan dibaca AlarmService saat alarm berbunyi
+ * (alarm bisa berbunyi saat app tertutup, jadi pilihan harus ada di sisi native).
+ */
+object AlarmSoundPrefs {
+  private const val PREFS = "kawal_alarm_sound"
+
+  fun set(ctx: Context, source: String, value: String) {
+    ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+      .putString("source", source).putString("value", value).apply()
+  }
+
+  fun source(ctx: Context): String =
+    ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("source", "system") ?: "system"
+
+  fun value(ctx: Context): String =
+    ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("value", "") ?: ""
+}
+
 /** Penyimpanan alarm native (SharedPreferences). */
 object AlarmStore {
   private const val PREFS = "kawal_native_alarms"

@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { THEME } from '../../../theme/tokens.ts';
+import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { OptionCard } from '../../../components/ui/OptionCard.tsx';
 import { getLanguagePreference } from '../../../data/repositories/languageRepo.ts';
 import { changeAppLanguage } from '../../../i18n/index.ts';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '../../../domain/language.ts';
-import { styles } from './language.styles.ts';
+import { createStyles } from './language.styles.ts';
 
 export default function LanguageScreen() {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [lang, setLang] = useState<SupportedLanguage>(() => getLanguagePreference());
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { PressableCard } from './Card.tsx';
 
 export interface OptionCardProps {
@@ -18,7 +19,10 @@ export const OptionCard: React.FC<OptionCardProps> = ({
   icon,
   selected,
   onPress,
-}) => (
+}) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  return (
   <PressableCard
     backgroundColor={selected ? THEME.colors.tintYellow : THEME.colors.surfacePure}
     onPress={onPress}
@@ -37,9 +41,10 @@ export const OptionCard: React.FC<OptionCardProps> = ({
       <View style={styles.radioOuter}>{selected && <View style={styles.radioInner} />}</View>
     </View>
   </PressableCard>
-);
+  );
+};
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   card: {
     padding: THEME.spacing.lg,
   },

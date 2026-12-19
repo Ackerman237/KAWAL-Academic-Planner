@@ -38,11 +38,27 @@ Tanpa keystore, build berhenti dengan pesan jelas. `-LocalDebugSigning` hanya un
 
 ## Naikkan versi tiap rilis
 - `app.config.ts` -> `version`
+- `src/config/appVersion.ts` -> `APP_VERSION` (dibandingkan dengan rilis GitHub oleh popup pembaruan)
 - `android/app/build.gradle` -> `versionCode` (harus naik tiap rilis, kalau tidak update ditolak Android) dan `versionName`
+
+`tests/appUpdate.test.ts` gagal bila `APP_VERSION`, `version`, dan `versionName` tidak sama.
 
 ## GitHub Release
 Buat tag `vX.Y.Z`, lalu unggah tiga APK dari `release-out\`. Pengguna memperbarui dengan mengunduh APK baru
 dan menimpa pemasangan lama (tanda tangan harus sama).
+
+### Popup pembaruan di dalam app
+App yang terhubung internet membaca rilis terbaru lewat `api.github.com/repos/<repo>/releases/latest`
+(maksimal sekali sehari; tanpa internet tidak ada yang tampil). Agar popup bekerja:
+- Rilis harus **Published** (bukan draft/pre-release) dan tag berbentuk `vX.Y.Z` yang lebih tinggi dari versi terpasang.
+- **Isi rilis (description)** ditampilkan sebagai daftar perubahan. Tulis satu poin per baris, mis.
+  `- **Mode Gelap**: Tampilan gelap untuk malam hari.` (judul tebal opsional).
+- Nama APK wajib memuat `universal`, `arm64`, atau `armv7` (sudah begitu di `build-release.ps1`);
+  app memilih APK sesuai CPU HP, lalu cadangan ke universal.
+- Unduhan hanya diterima dari `github.com/<repo>/releases/download/`. Android menolak pemasangan bila tanda tangan beda.
+- Izin `REQUEST_INSTALL_PACKAGES` dipakai untuk membuka pemasang bawaan. Saat pertama kali, Android meminta pengguna
+  mengizinkan "pasang aplikasi dari sumber ini" untuk KAWAL.
+- Versi lama yang sudah dibagikan (sebelum fitur ini) tidak punya popup; pembaruan pertama harus dipasang manual.
 
 ## Menuju Play Store (supaya tidak kerja dua kali)
 - Unggah **AAB** (`-Aab`), bukan APK. Play membagi per CPU sendiri.

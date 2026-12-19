@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { Check } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import type { AppTheme } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { isTactileEnabled } from '../../../features/device/motion.ts';
 import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import { ModalActions } from '../../../components/ui/ModalActions.tsx';
@@ -36,6 +37,8 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
   onApply,
   onClose,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [localFilters, setLocalFilters] = useState<TaskFilterOptions>(filters);
 
@@ -272,7 +275,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   section: {
   },
   sectionLabel: {

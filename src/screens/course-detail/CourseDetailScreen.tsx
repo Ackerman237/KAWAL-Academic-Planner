@@ -14,7 +14,7 @@ import {
   Timer,
   Calendar,
 } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { layoutAnimateNext, isTactileEnabled } from '../../features/device/motion.ts';
 import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
@@ -37,12 +37,14 @@ import { calculateCountdown } from '../home/homeUtils.ts';
 import type { Task } from '../../domain/types.ts';
 import { useTranslation } from 'react-i18next';
 import { daysFull } from '../../i18n/dateNames.ts';
-import { styles } from './courseDetail.styles.ts';
+import { createStyles } from './courseDetail.styles.ts';
 
 // weekday 1=Senin..7=Minggu; daysFull() urut Minggu..Sabtu
 const weekdayName = (wd: number): string | undefined => daysFull()[wd % 7];
 
 export default function CourseDetailScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();

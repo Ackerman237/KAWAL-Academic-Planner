@@ -4,11 +4,13 @@ import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { useTranslation } from 'react-i18next';
 import { getLocaleTag } from '../../i18n/index.ts';
 import { Bell, Timer, BatteryCharging } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { createAndRegisterTestAlarm, getActiveAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
-import { styles } from './notificationSettings.styles.ts';
+import { isDeveloperModeEnabled } from '../../data/repositories/developerModeRepo.ts';
+import { AlarmReadinessCard } from './components/AlarmReadinessCard.tsx';
+import { createStyles } from './notificationSettings.styles.ts';
 
 interface NotificationSettingsModalProps {
   visible: boolean;
@@ -23,6 +25,8 @@ const BRAND_TIPS = [
 ] as const;
 
 export function NotificationSettingsModal({ visible, onClose }: NotificationSettingsModalProps) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const [activeQueueCount, setActiveQueueCount] = useState<number>(() => {
@@ -78,21 +82,28 @@ export function NotificationSettingsModal({ visible, onClose }: NotificationSett
               </View>
             </View>
 
-            {/* Card 2: Alat Diagnosa Uji Alarm 1 Menit */}
+            {/* Card 2: Status izin alarm (menggantikan tes manual untuk pengguna biasa) */}
             <View style={styles.sectionCard}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                <Timer size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                <Text style={styles.sectionTitle}>{t('notif.testTitle')}</Text>
-              </View>
-              <Text style={styles.sectionDesc}>
-                {t('notif.testDesc')}
-              </Text>
-              <Pressable style={styles.testButton} onPress={handleTestAlarm} accessibilityLabel={t('notif.testA11y')}>
-                <Text style={styles.testButtonText}>
-                  {testStatus ? t('notif.testReschedule') : t('notif.testSchedule')}
-                </Text>
-              </Pressable>
+              <AlarmReadinessCard />
             </View>
+
+            {/* Card 2b: Tes alarm 1 menit, hanya untuk developer (ketuk versi 7x di Tentang) */}
+            {isDeveloperModeEnabled() && (
+              <View style={styles.sectionCard}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <Timer size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <Text style={styles.sectionTitle}>{t('notif.devTestTitle')}</Text>
+                </View>
+                <Text style={styles.sectionDesc}>
+                  {t('notif.testDesc')}
+                </Text>
+                <Pressable style={styles.testButton} onPress={handleTestAlarm} accessibilityLabel={t('notif.testA11y')}>
+                  <Text style={styles.testButtonText}>
+                    {testStatus ? t('notif.testReschedule') : t('notif.testSchedule')}
+                  </Text>
+                </Pressable>
+              </View>
+            )}
 
             {/* Card 3: Panduan Anti Pembunuhan Proses (dontkillmyapp) */}
             <View style={styles.sectionCard}>

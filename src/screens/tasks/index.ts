@@ -1,2 +1,2 @@
 export { default } from './TasksScreen.tsx';
-export { styles as tasksStyles } from './tasks.styles.ts';
+export { createStyles as createTasksStyles } from './tasks.styles.ts';

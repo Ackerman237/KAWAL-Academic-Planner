@@ -3,7 +3,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
 import { Check } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import { KawalSheet } from './KawalSheet.tsx';
 import type { Course } from '../../domain/types.ts';
@@ -26,7 +27,10 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
   selectedId,
   onSelect,
   onClose,
-}) => {  const { t } = useTranslation();
+}) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const { t } = useTranslation();
 
   return (
     <KawalSheet
@@ -82,7 +86,7 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   listContent: {
     gap: 10,
     paddingRight: 2,
