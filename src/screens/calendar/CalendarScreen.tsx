@@ -501,7 +501,7 @@ export default function CalendarScreen() {
                   key={wd}
                   style={[
                     styles.monthWeekdayHeader,
-                    wdIdx === 6 && { color: THEME.colors.coral },
+                    wdIdx === 6 && { color: THEME.colors.coralInk },
                   ]}
                 >
                   {wd}
@@ -706,7 +706,7 @@ export default function CalendarScreen() {
             <View style={styles.alertCard}>
               <View style={styles.alertLeft}>
                 <View style={styles.alertIconBox}>
-                  <AlertTriangle size={18} color={THEME.colors.coral} strokeWidth={2.5} />
+                  <AlertTriangle size={18} color={THEME.colors.coralInk} strokeWidth={2.5} />
                 </View>
                 <View style={styles.alertTextGroup}>
                   <Text style={styles.alertTitle}>
@@ -936,7 +936,7 @@ export default function CalendarScreen() {
                                 <Text style={styles.conflictBadgeText}>{t('calendar.conflictBadge')}</Text>
                               </View>
                               <View style={styles.timeTag}>
-                                <Clock size={12} color={THEME.colors.coral} strokeWidth={2} />
+                                <Clock size={12} color={THEME.colors.coralInk} strokeWidth={2} />
                                 <Text style={styles.timeTagTextConflict}>
                                   {formatMinutesToTime(occ.startMin)} - {formatMinutesToTime(occ.endMin)}
                                 </Text>

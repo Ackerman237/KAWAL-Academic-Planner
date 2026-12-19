@@ -599,13 +599,13 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
   dayLabelSunday: {
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
   },
   dayNumSunday: {
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
   },
   monthCellTextSunday: {
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
   },
 
   // Countdown Timer & Badges

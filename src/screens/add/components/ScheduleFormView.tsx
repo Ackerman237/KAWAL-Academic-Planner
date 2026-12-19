@@ -367,7 +367,7 @@ export function ScheduleFormView({
         {/* Realtime Conflict Warning Box */}
         {conflictSchedule && (
           <View style={styles.conflictWarningBox}>
-            <AlertTriangle size={20} color={THEME.colors.coral} strokeWidth={2.5} />
+            <AlertTriangle size={20} color={THEME.colors.coralInk} strokeWidth={2.5} />
             <View style={{ flex: 1 }}>
               <Text style={styles.conflictWarningTitle}>{t('scheduleForm.conflictTitle')}</Text>
               <Text style={styles.conflictWarningDesc}>

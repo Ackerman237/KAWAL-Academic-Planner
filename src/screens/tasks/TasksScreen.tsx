@@ -240,7 +240,7 @@ export default function TasksScreen() {
             <View style={styles.dueRow}>
               {isOverdue ? (
                 <>
-                  <Clock size={14} color={THEME.colors.coral} strokeWidth={2.5} />
+                  <Clock size={14} color={THEME.colors.coralInk} strokeWidth={2.5} />
                   <Text style={styles.dueTextOverdue}>
                     {task.formattedDue} ({task.overdueText})
                   </Text>

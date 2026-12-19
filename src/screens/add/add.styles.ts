@@ -223,7 +223,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     letterSpacing: 0.5,
   },
   requiredStar: {
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
   },
 
   // Course Selector in Form
@@ -591,7 +591,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
     fontWeight: '600',
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
     marginBottom: 2,
   },
   conflictWarningDesc: {

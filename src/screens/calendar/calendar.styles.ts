@@ -501,7 +501,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
   },
 
   // 6. Timeline Section
@@ -905,7 +905,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
     fontWeight: '600',
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
   },
   timeTagTextCancelled: {
     fontFamily: THEME.typography.fonts.headline,
@@ -952,7 +952,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontFamily: THEME.typography.fonts.bodyBold,
     fontSize: 10,
     fontWeight: '600',
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
   },
 
   cancelledBadge: {

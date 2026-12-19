@@ -765,7 +765,7 @@ export default function HomeScreen() {
                       key={wd}
                       style={[
                         styles.monthWeekdayHeader,
-                        wdIdx === 6 && { color: THEME.colors.coral },
+                        wdIdx === 6 && { color: THEME.colors.coralInk },
                       ]}
                       selectable={false}
                     >

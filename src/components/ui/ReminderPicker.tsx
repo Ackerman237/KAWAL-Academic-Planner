@@ -207,7 +207,7 @@ export const ReminderPicker: React.FC<ReminderPickerProps> = ({
           {value.map((spec) => (
             <View key={spec.offsetMin} style={styles.row}>
               {spec.channel === 'ALARM' ? (
-                <AlarmClock size={16} color={THEME.colors.coral} strokeWidth={2.5} />
+                <AlarmClock size={16} color={THEME.colors.coralInk} strokeWidth={2.5} />
               ) : (
                 <Bell size={16} color={THEME.colors.ink} strokeWidth={2.5} />
               )}
@@ -354,7 +354,7 @@ const createStyles = (THEME: AppTheme) =>
       fontFamily: THEME.typography.fonts.body,
       fontSize: 12,
       fontWeight: '600',
-      color: THEME.colors.coral,
+      color: THEME.colors.coralInk,
     },
     emptyText: {
       fontFamily: THEME.typography.fonts.body,

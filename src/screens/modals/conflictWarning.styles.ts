@@ -130,7 +130,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   overlapBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
   },
   noteText: {
     fontFamily: THEME.typography.fonts.body,

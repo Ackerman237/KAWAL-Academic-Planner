@@ -334,7 +334,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
     fontWeight: '600',
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
   },
 
   // Quick Action Buttons on Overdue Card

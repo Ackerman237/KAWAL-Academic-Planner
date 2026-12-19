@@ -15,7 +15,7 @@ export const createPasswordSheetStyles = (THEME: AppTheme) => StyleSheet.create(
   errorText: {
     fontFamily: THEME.typography.fonts.bodyMedium,
     fontSize: 12,
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
   },
   hintText: {
     fontFamily: THEME.typography.fonts.body,

@@ -190,7 +190,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                               accessibilityRole="button"
                               accessibilityLabel={t('semesterModal.deleteA11y', { name: sem.name })}
                             >
-                              <Trash2 size={13} color={THEME.colors.coral} strokeWidth={2.5} />
+                              <Trash2 size={13} color={THEME.colors.coralInk} strokeWidth={2.5} />
                             </Pressable>
                           </View>
                         )}

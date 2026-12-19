@@ -151,7 +151,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   scheduleError: {
     fontFamily: THEME.typography.fonts.body,
     fontSize: 11,
-    color: THEME.colors.coral,
+    color: THEME.colors.coralInk,
   },
   scheduleHint: {
     fontFamily: THEME.typography.fonts.body,
