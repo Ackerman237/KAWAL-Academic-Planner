@@ -57,6 +57,8 @@ import { localTodayStr, isoWeekday, formatDateIndoShort } from '../../domain/tim
 import { daysShort } from '../../i18n/dateNames.ts';
 import { createStyles } from './home.styles.ts';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
+import { UpdateDot } from '../../components/ui/UpdateDot.tsx';
+import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { CustomToast } from './components/CustomToast.tsx';
 import { calculateCountdown } from './homeUtils.ts';
 import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
@@ -69,6 +71,7 @@ export default function HomeScreen() {
   const weekdayNamesShort = daysShort();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
+  const hasUpdate = useAvailableUpdate() !== null;
   const lastBackPressRef = useRef<number>(0);
   // Tombol cari/lonceng/pengaturan: disorot oleh tutorial pertama kali.
   const headerActionsRef = useTutorialTarget<View>('home-actions');
@@ -537,6 +540,7 @@ export default function HomeScreen() {
             onPress={() => router.push('/settings')}
           >
             <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            {hasUpdate && <UpdateDot />}
           </Pressable>
         </View>
       </Animated.View>
@@ -877,7 +881,7 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t('home.addCourse')}
                 >
-                  <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <Plus size={16} color={THEME.colors.onPrimary} strokeWidth={2.5} />
                   <Text style={styles.emptyCtaButtonText}>{t('home.addCourse')}</Text>
                 </Pressable>
               </View>
@@ -994,7 +998,7 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={currentSemesterCourses.length === 0 ? t('home.addCourse') : t('home.addTask')}
                 >
-                  <Plus size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <Plus size={16} color={THEME.colors.onPrimary} strokeWidth={2.5} />
                   <Text style={styles.emptyCtaButtonText}>
                     {currentSemesterCourses.length === 0 ? t('home.addCourse') : t('home.addTask')}
                   </Text>

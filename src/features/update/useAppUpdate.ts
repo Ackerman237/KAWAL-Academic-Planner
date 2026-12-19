@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { UpdateModalProps, UpdatePhase } from '../../components/ui/UpdateModal.tsx';
-import { formatApkSize, pickApkAsset, type UpdateInfo } from '../../domain/appUpdate.ts';
+import { formatApkSize, pickApkAsset } from '../../domain/appUpdate.ts';
+import { setAvailableUpdate, useAvailableUpdate } from './updateStore.ts';
 import {
   checkForUpdate,
   ignoreUpdate,
@@ -25,7 +26,8 @@ export interface AppUpdateController {
 
 export function useAppUpdate(): AppUpdateController {
   const { t } = useTranslation();
-  const [info, setInfo] = useState<UpdateInfo | null>(null);
+  // Info versi baru dipakai bersama semua layar (titik merah, Tentang, popup).
+  const info = useAvailableUpdate();
   const [visible, setVisible] = useState(false);
   const [phase, setPhase] = useState<UpdatePhase>('available');
   const [progress, setProgress] = useState(0);
@@ -45,8 +47,9 @@ export function useAppUpdate(): AppUpdateController {
   const check = useCallback(async (manual: boolean, opts?: { silent?: boolean }) => {
     const res = await checkForUpdate({ manual });
     if (!alive.current) return res.status;
+    if (res.status === 'upToDate') setAvailableUpdate(null);
     if (res.status === 'available') {
-      setInfo(res.info);
+      setAvailableUpdate(res.info);
       setPhase('available');
       setProgress(0);
       setErrorCode(null);
