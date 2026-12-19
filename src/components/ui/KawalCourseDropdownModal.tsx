@@ -8,7 +8,6 @@ import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import { KawalSheet } from './KawalSheet.tsx';
 import type { Course } from '../../domain/types.ts';
-import { formatCourseLabel } from '../../domain/courseLabel.ts';
 
 export interface KawalCourseDropdownModalProps {
   visible: boolean;
@@ -19,8 +18,8 @@ export interface KawalCourseDropdownModalProps {
 }
 
 /**
- * Bottom sheet Neo-Brutalist untuk memilih mata kuliah.
- * Item menampilkan dot warna MK, kode + nama, serta dosen & kelas.
+ * Bottom sheet Neo-Brutalist untuk memilih mata kuliah dengan pencarian cepat.
+ * Item menampilkan strip warna matkul, badge kode, nama, serta dosen & kelas.
  */
 export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> = ({
   visible,
@@ -41,34 +40,38 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
       closeLabel={t('courses.close')}
     >
       <View style={styles.listContent}>
-            {courses.length === 0 && (
-              <Text style={styles.emptyText}>{t('pickers.courseEmpty')}</Text>
-            )}
-            {courses.map((course) => {
-              const isActive = course.id === selectedId;
-              const colorKey = (course.colorKey ?? 'periwinkle') as keyof typeof THEME.colors.course;
-              return (
-                <Pressable
-                  key={course.id}
-                  style={({ pressed }) => [
-                    styles.row,
-                    isActive && styles.rowActive,
-                    pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                  ]}
-                  onPress={() => onSelect(course)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Pilih mata kuliah ${course.name}`}
-                >
-                  <View
-                    style={[
-                      styles.courseDot,
-                      { backgroundColor: THEME.colors.course[colorKey] ?? THEME.colors.periwinkle },
-                    ]}
-                  />
+        {courses.length === 0 && (
+          <Text style={styles.emptyText}>{t('pickers.courseEmpty')}</Text>
+        )}
+        {courses.map((course) => {
+            const isActive = course.id === selectedId;
+            const colorKey = (course.colorKey ?? 'periwinkle') as keyof typeof THEME.colors.course;
+            const accentColor = THEME.colors.course[colorKey] ?? THEME.colors.periwinkle;
+            return (
+              <Pressable
+                key={course.id}
+                style={({ pressed }) => [
+                  styles.row,
+                  isActive && styles.rowActive,
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+                ]}
+                onPress={() => onSelect(course)}
+                accessibilityRole="button"
+                accessibilityLabel={`Pilih mata kuliah ${course.name}`}
+              >
+                <View style={[styles.accentStrip, { backgroundColor: accentColor }]} />
+                <View style={styles.rowBody}>
                   <View style={styles.rowTextGroup}>
-                    <Text style={styles.rowTitle} numberOfLines={1}>
-                      {formatCourseLabel(course)}
-                    </Text>
+                    <View style={styles.titleLine}>
+                      {!!course.code && (
+                        <View style={[styles.codeBadge, { backgroundColor: accentColor }]}>
+                          <Text style={styles.codeBadgeText}>{course.code}</Text>
+                        </View>
+                      )}
+                      <Text style={styles.rowTitle} numberOfLines={1}>
+                        {course.name}
+                      </Text>
+                    </View>
                     {(course.lecturer || course.className) && (
                       <Text style={styles.rowSubtitle} numberOfLines={1}>
                         {[course.lecturer, course.className].filter(Boolean).join(' · ')}
@@ -76,68 +79,106 @@ export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> =
                     )}
                   </View>
                   {isActive && (
-                    <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
+                    <View style={styles.checkBadge}>
+                      <Check size={14} color={THEME.colors.onPrimary} strokeWidth={3} />
+                    </View>
                   )}
-                </Pressable>
-              );
-            })}
+                </View>
+              </Pressable>
+            );
+          })}
       </View>
     </KawalSheet>
   );
 };
 
-const createStyles = (THEME: AppTheme) => StyleSheet.create({
-  listContent: {
-    gap: 10,
-    paddingRight: 2,
-    paddingBottom: 2,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 12,
-    borderRadius: THEME.shapes.radius.input,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surface,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  rowActive: {
-    backgroundColor: THEME.colors.tintYellow,
-  },
-  courseDot: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.line,
-  },
-  rowTextGroup: {
-    flex: 1,
-  },
-  rowTitle: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-  },
-  rowSubtitle: {
-    fontFamily: THEME.typography.fonts.body,
-    fontSize: 11,
-    color: THEME.colors.mutedStrong,
-    marginTop: 2,
-  },
-  emptyText: {
-    fontFamily: THEME.typography.fonts.body,
-    fontSize: 13,
-    color: THEME.colors.muted,
-    textAlign: 'center',
-    paddingVertical: 16,
-  },
-});
+const createStyles = (THEME: AppTheme) =>
+  StyleSheet.create({
+    listContent: {
+      gap: 10,
+      paddingRight: 2,
+      paddingBottom: 2,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'stretch',
+      borderRadius: THEME.shapes.radius.card,
+      borderWidth: 2,
+      borderColor: THEME.colors.line,
+      backgroundColor: THEME.colors.surfacePure,
+      overflow: 'hidden',
+      shadowColor: THEME.colors.shadow,
+      shadowOffset: { width: 2, height: 2 },
+      shadowOpacity: 1,
+      shadowRadius: 0,
+      elevation: 2,
+      boxShadow: THEME.shadows.sm.boxShadow,
+    },
+    rowActive: {
+      backgroundColor: THEME.colors.tintYellow,
+    },
+    accentStrip: {
+      width: 8,
+      borderRightWidth: 2,
+      borderRightColor: THEME.colors.line,
+    },
+    rowBody: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingVertical: 11,
+      paddingHorizontal: 12,
+    },
+    rowTextGroup: {
+      flex: 1,
+      gap: 3,
+    },
+    titleLine: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    codeBadge: {
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: 4,
+      borderWidth: 1.5,
+      borderColor: THEME.colors.line,
+    },
+    codeBadgeText: {
+      fontFamily: THEME.typography.fonts.headline,
+      fontSize: 10,
+      fontWeight: '800',
+      color: THEME.colors.ink,
+    },
+    rowTitle: {
+      flex: 1,
+      fontFamily: THEME.typography.fonts.headline,
+      fontSize: 14,
+      fontWeight: '700',
+      color: THEME.colors.ink,
+    },
+    rowSubtitle: {
+      fontFamily: THEME.typography.fonts.body,
+      fontSize: 11,
+      color: THEME.colors.mutedStrong,
+    },
+    checkBadge: {
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      backgroundColor: THEME.colors.primary,
+      borderWidth: 2,
+      borderColor: THEME.colors.line,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    emptyText: {
+      fontFamily: THEME.typography.fonts.body,
+      fontSize: 13,
+      color: THEME.colors.muted,
+      textAlign: 'center',
+      paddingVertical: 16,
+    },
+  });

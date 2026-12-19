@@ -197,4 +197,23 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   saveButtonTextDisabled: {
     color: THEME.overlay.tint(0.4),
   },
+  conflictBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    backgroundColor: THEME.colors.surfaceAlt,
+    borderWidth: THEME.shapes.border.width,
+    borderColor: THEME.colors.coral,
+    borderRadius: THEME.shapes.radius.micro,
+  },
+  conflictText: {
+    flex: 1,
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 12,
+    lineHeight: 16,
+    color: THEME.colors.coralInk,
+  },
 });

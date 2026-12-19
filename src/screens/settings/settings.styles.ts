@@ -49,6 +49,21 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: -0.5,
   },
+  sectionsWrap: {
+    gap: THEME.spacing.xl,
+  },
+  sectionBlock: {
+    gap: THEME.spacing.sm,
+  },
+  sectionLabel: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 12,
+    lineHeight: 16,
+    color: THEME.colors.stoneDeep,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    marginLeft: 2,
+  },
   menuList: {
     flexDirection: 'column',
     gap: THEME.spacing.md,

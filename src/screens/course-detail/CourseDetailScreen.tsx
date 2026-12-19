@@ -13,6 +13,9 @@ import {
   Check,
   Timer,
   Calendar,
+  ChevronDown,
+  ChevronUp,
+  Pencil,
 } from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { layoutAnimateNext, isTactileEnabled } from '../../features/device/motion.ts';
@@ -24,8 +27,11 @@ import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import {
   getEventsFromDb,
+  getExceptionsFromDb,
   formatMinutesToTime,
 } from '../../data/repositories/calendarRepo.ts';
+import { partitionCourseEvents } from '../../domain/courseSchedule.ts';
+import { formatDateIndoShort } from '../../domain/time.ts';
 import {
   getTasksFromDb,
   toggleTaskDoneInDb,
@@ -67,9 +73,17 @@ export default function CourseDetailScreen() {
   const courseEvents = useMemo(() => {
     if (!id) return [];
     return getEventsFromDb()
-      .filter((e) => e.courseId === id && !e.deletedAt)
-      .sort((a, b) => (a.weekday ?? 8) - (b.weekday ?? 8) || a.startMin - b.startMin);
+      .filter((e) => e.courseId === id && !e.deletedAt);
   }, [id, refreshKey]);
+
+  const { routineSchedules, upcomingExams, historyItems } = useMemo(() => {
+    if (!id || courseEvents.length === 0) {
+      return { routineSchedules: [], upcomingExams: [], historyItems: [] };
+    }
+    const eventIds = new Set(courseEvents.map((e) => e.id));
+    const exceptions = getExceptionsFromDb().filter((ex) => eventIds.has(ex.eventId));
+    return partitionCourseEvents(courseEvents, exceptions);
+  }, [id, courseEvents]);
 
   const [tasks, setTasks] = useState<Task[]>(() => {
     if (!id) return [];
@@ -96,14 +110,14 @@ export default function CourseDetailScreen() {
 
   // Status Jadwal Real-Time & Live Countdown
   const liveScheduleStatus = useMemo(() => {
-    if (courseEvents.length === 0) return null;
+    if (routineSchedules.length === 0) return null;
 
     const now = new Date();
     const todayWeekday = ((now.getDay() + 6) % 7) + 1; // 1=Senin .. 7=Minggu
     const currentMin = now.getHours() * 60 + now.getMinutes();
 
     // 1. Cek apakah ada jadwal yang sedang berlangsung sekarang
-    const ongoingEvent = courseEvents.find(
+    const ongoingEvent = routineSchedules.find(
       (ev) => ev.weekday === todayWeekday && currentMin >= ev.startMin && currentMin < ev.endMin
     );
     if (ongoingEvent) {
@@ -119,7 +133,7 @@ export default function CourseDetailScreen() {
     }
 
     // 2. Cek apakah ada jadwal hari ini yang belum mulai
-    const todayUpcoming = courseEvents.find(
+    const todayUpcoming = routineSchedules.find(
       (ev) => ev.weekday === todayWeekday && currentMin < ev.startMin
     );
     if (todayUpcoming) {
@@ -141,7 +155,7 @@ export default function CourseDetailScreen() {
     // 3. Cari jadwal terdekat di hari berikutnya
     let nextEvent = null;
     let minDaysDiff = 999;
-    for (const ev of courseEvents) {
+    for (const ev of routineSchedules) {
       if (!ev.weekday) continue;
       const daysDiff = ((ev.weekday - todayWeekday + 7) % 7) || 7;
       if (daysDiff < minDaysDiff) {
@@ -164,10 +178,12 @@ export default function CourseDetailScreen() {
     }
 
     return null;
-  }, [courseEvents, refreshKey, t]);
+  }, [routineSchedules, refreshKey, t]);
 
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
+  const [isScheduleHistoryExpanded, setIsScheduleHistoryExpanded] = useState(false);
   const [modalFeedbackMessage, setModalFeedbackMessage] = useState<string | null>(null);
   const [isEditingNotes, setIsEditingNotes] = useState<boolean>(false);
   const [editedNotes, setEditedNotes] = useState<string>('');
@@ -402,24 +418,36 @@ export default function CourseDetailScreen() {
         {/* 3. Schedules Section */}
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>{t('courses.scheduleSection')}</Text>
-          <View style={styles.sectionBadge}>
-            <Text style={styles.sectionBadgeText}>{t('courses.scheduleCount', { count: courseEvents.length })}</Text>
-          </View>
+          <Pressable
+            style={styles.sectionBadge}
+            onPress={() => router.push('/(tabs)/add?type=schedule')}
+            accessibilityRole="button"
+          >
+            <Text style={styles.sectionBadgeText}>+ {t('courses.scheduleCount', { count: routineSchedules.length })}</Text>
+          </Pressable>
         </View>
 
-        {courseEvents.length > 0 ? (
+        {routineSchedules.length > 0 ? (
           <View style={styles.scheduleCardList}>
-            {courseEvents.map((ev) => {
+            {routineSchedules.map((ev) => {
               const isEventLive = liveScheduleStatus?.eventId === ev.id && liveScheduleStatus.type === 'LIVE';
               const isEventTodayUpcoming = liveScheduleStatus?.eventId === ev.id && liveScheduleStatus.type === 'TODAY';
+              const dayLabel = ev.weekday
+                ? (weekdayName(ev.weekday) ?? t('courses.day'))
+                : ev.date
+                  ? formatDateIndoShort(ev.date)
+                  : t('courses.special');
               return (
                 <View key={ev.id} style={styles.scheduleCard}>
                   <View style={styles.scheduleLeft}>
                     <View style={styles.dayBadge}>
-                      <Text style={styles.dayBadgeText}>
-                        {ev.weekday ? (weekdayName(ev.weekday) ?? t('courses.day')) : t('courses.special')}
-                      </Text>
+                      <Text style={styles.dayBadgeText}>{dayLabel}</Text>
                     </View>
+                    {ev.kind === 'PRACTICUM' && (
+                      <View style={styles.practicumBadge}>
+                        <Text style={styles.practicumBadgeText}>{t('courses.practicumBadge')}</Text>
+                      </View>
+                    )}
                     <Text style={styles.scheduleTimeText}>
                       {formatMinutesToTime(ev.startMin)} - {formatMinutesToTime(ev.endMin)}
                     </Text>
@@ -446,9 +474,117 @@ export default function CourseDetailScreen() {
               );
             })}
           </View>
-        ) : (
+        ) : upcomingExams.length === 0 && historyItems.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyText}>{t('courses.noSchedule')}</Text>
+          </View>
+        ) : null}
+
+        {/* 3b. Upcoming Exams Section */}
+        {upcomingExams.length > 0 && (
+          <>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.sectionTitle}>{t('courses.examsSection')}</Text>
+              <Pressable
+                style={styles.sectionBadge}
+                onPress={() => router.push('/(tabs)/add?type=exam')}
+                accessibilityRole="button"
+              >
+                <Text style={styles.sectionBadgeText}>+ {t('courses.examCount', { count: upcomingExams.length })}</Text>
+              </Pressable>
+            </View>
+            <View style={styles.scheduleCardList}>
+              {upcomingExams.map((ev) => (
+                <View key={ev.id} style={styles.examCard}>
+                  <View style={styles.examTopRow}>
+                    <View style={styles.examBadge}>
+                      <Text style={styles.examBadgeText}>{t('courses.examBadge')}</Text>
+                    </View>
+                    <Text style={styles.examDateText}>
+                      {ev.date ? formatDateIndoShort(ev.date) : t('courses.special')}
+                    </Text>
+                  </View>
+                  <Text style={styles.examTitleText}>{ev.title}</Text>
+                  <View style={styles.examMetaRow}>
+                    <View style={styles.scheduleRoomRow}>
+                      <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
+                      <Text style={styles.taskDueText}>
+                        {formatMinutesToTime(ev.startMin)} - {formatMinutesToTime(ev.endMin)}
+                      </Text>
+                    </View>
+                    {ev.room && (
+                      <View style={styles.scheduleRoomRow}>
+                        <MapPin size={12} color={THEME.colors.muted} strokeWidth={2} />
+                        <Text style={styles.taskDueText}>{ev.room}</Text>
+                      </View>
+                    )}
+                  </View>
+                </View>
+              ))}
+            </View>
+          </>
+        )}
+
+        {/* 3c. Collapsible Exam & Schedule History */}
+        {historyItems.length > 0 && (
+          <View style={[styles.completedSection, { marginBottom: 20, marginTop: 0 }]}>
+            <Pressable
+              style={styles.completedHeaderRow}
+              onPress={() => {
+                layoutAnimateNext();
+                setIsScheduleHistoryExpanded((prev) => !prev);
+              }}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: isScheduleHistoryExpanded }}
+            >
+              <Text style={styles.completedHeaderTitle}>
+                {t('courses.scheduleHistorySection', { count: historyItems.length })}
+              </Text>
+              {isScheduleHistoryExpanded ? (
+                <ChevronUp size={16} color={THEME.colors.muted} strokeWidth={2.5} />
+              ) : (
+                <ChevronDown size={16} color={THEME.colors.muted} strokeWidth={2.5} />
+              )}
+            </Pressable>
+            {isScheduleHistoryExpanded &&
+              historyItems.map((item) => {
+                const statusLabel =
+                  item.status === 'CANCELLED'
+                    ? t('courses.historyCancelled')
+                    : item.status === 'MOVED'
+                      ? t('courses.historyMoved')
+                      : t('courses.historyCompleted');
+                const statusBg =
+                  item.status === 'CANCELLED'
+                    ? THEME.colors.coral
+                    : item.status === 'MOVED'
+                      ? THEME.colors.primary
+                      : THEME.colors.mint;
+                const kindLabel =
+                  item.kind === 'EXAM'
+                    ? t('courses.examLabel')
+                    : item.kind === 'PRACTICUM'
+                      ? t('courses.practicumLabel')
+                      : t('courses.lectureLabel');
+                return (
+                  <View key={item.id} style={styles.historyCard}>
+                    <View style={styles.historyTopRow}>
+                      <View style={[styles.historyStatusBadge, { backgroundColor: statusBg }]}>
+                        <Text style={styles.historyStatusText}>{statusLabel}</Text>
+                      </View>
+                      <Text style={styles.historyKindText}>{kindLabel}</Text>
+                    </View>
+                    <Text style={styles.historyTitleText}>{item.title}</Text>
+                    <Text style={styles.historyMetaText}>
+                      {formatDateIndoShort(item.date)} • {formatMinutesToTime(item.startMin)} - {formatMinutesToTime(item.endMin)}
+                      {item.room ? ` • ${item.room}` : ''}
+                    </Text>
+                    {item.note ? (
+                      <Text style={styles.historyNoteText}>{item.note}</Text>
+                    ) : null}
+                  </View>
+                );
+              })}
           </View>
         )}
 
@@ -484,32 +620,48 @@ export default function CourseDetailScreen() {
               </Pressable>
             ))}
 
-            {/* Daftar Tugas Selesai (DONE) - Meluncur ke Bawah */}
+            {/* Riwayat Tugas Selesai (DONE & Diarsipkan) - Dapat Dilipat */}
             {completedTaskList.length > 0 && (
               <View style={styles.completedSection}>
-                <Text style={styles.completedHeaderTitle}>
-                  {t('courses.completedSection', { count: completedTaskList.length })}
-                </Text>
-                {completedTaskList.map((tk) => (
-                  <Pressable
-                    key={tk.id}
-                    style={styles.taskItemCard}
-                    onPress={() => openTaskModal(tk)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('courses.taskDoneA11y', { title: tk.title })}
-                  >
-                    <Checkbox checked={true} onToggle={() => toggleTask(tk.id)} />
-                    <View style={styles.taskItemContent}>
-                      <Text style={styles.taskItemTitleDone}>{tk.title}</Text>
-                      <View style={styles.taskDueRow}>
-                        <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
-                        <Text style={styles.taskDueText}>
-                          {formatTaskDueDate(tk.dueAt, tk.dueHasTime)}
-                        </Text>
+                <Pressable
+                  style={styles.completedHeaderRow}
+                  onPress={() => {
+                    layoutAnimateNext();
+                    setIsHistoryExpanded((prev) => !prev);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: isHistoryExpanded }}
+                >
+                  <Text style={styles.completedHeaderTitle}>
+                    {t('courses.taskHistorySection', { count: completedTaskList.length })}
+                  </Text>
+                  {isHistoryExpanded ? (
+                    <ChevronUp size={16} color={THEME.colors.muted} strokeWidth={2.5} />
+                  ) : (
+                    <ChevronDown size={16} color={THEME.colors.muted} strokeWidth={2.5} />
+                  )}
+                </Pressable>
+                {isHistoryExpanded &&
+                  completedTaskList.map((tk) => (
+                    <Pressable
+                      key={tk.id}
+                      style={styles.taskItemCard}
+                      onPress={() => openTaskModal(tk)}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('courses.taskDoneA11y', { title: tk.title })}
+                    >
+                      <Checkbox checked={true} onToggle={() => toggleTask(tk.id)} />
+                      <View style={styles.taskItemContent}>
+                        <Text style={styles.taskItemTitleDone}>{tk.title}</Text>
+                        <View style={styles.taskDueRow}>
+                          <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
+                          <Text style={styles.taskDueText}>
+                            {formatTaskDueDate(tk.dueAt, tk.dueHasTime)}
+                          </Text>
+                        </View>
                       </View>
-                    </View>
-                  </Pressable>
-                ))}
+                    </Pressable>
+                  ))}
               </View>
             )}
           </View>
@@ -639,17 +791,30 @@ export default function CourseDetailScreen() {
                   })()}
 
                   {/* Bagian Catatan */}
-                  <View style={styles.modalNotesBox}>
+                  <Pressable
+                    disabled={isEditingNotes}
+                    onPress={() => {
+                      setEditedNotes(selectedTask.notes ?? '');
+                      setIsEditingNotes(true);
+                    }}
+                    style={styles.modalNotesBox}
+                    accessibilityRole={isEditingNotes ? undefined : 'button'}
+                    accessibilityLabel={isEditingNotes ? undefined : t('courses.editNotesA11y')}
+                  >
                     <View style={styles.modalNotesHeader}>
                       <Text style={styles.modalNotesLabel}>{t('tasks.notes')}</Text>
                       {!isEditingNotes && (
                         <Pressable
                           style={styles.modalNotesEditBtn}
-                          onPress={() => setIsEditingNotes(true)}
+                          onPress={() => {
+                            setEditedNotes(selectedTask.notes ?? '');
+                            setIsEditingNotes(true);
+                          }}
+                          hitSlop={6}
                           accessibilityRole="button"
                           accessibilityLabel={t('courses.editNotesA11y')}
                         >
-                          <Text style={styles.modalNotesEditText}>{t('tasks.edit')}</Text>
+                          <Pencil size={14} color={THEME.colors.ink} strokeWidth={2.5} />
                         </Pressable>
                       )}
                     </View>
@@ -689,7 +854,7 @@ export default function CourseDetailScreen() {
                           : t('tasks.noNotes')}
                       </Text>
                     )}
-                  </View>
+                  </Pressable>
 
         </KawalSheet>
       )}

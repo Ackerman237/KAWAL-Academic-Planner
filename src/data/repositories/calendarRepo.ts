@@ -3,7 +3,7 @@ import { daysShort, monthsFull } from '../../i18n/dateNames.ts';
 import type { Course, Event, EventCategory, EventException, EventKind, Occurrence } from '../../domain/types.ts';
 import { expandOccurrences } from '../../domain/occurrences.ts';
 import { overlaps } from '../../domain/conflicts.ts';
-import { eachDate, isoWeekday, mondayOf, formatMinutesToTime, buildMonthGridMatrix, type MonthGridCell } from '../../domain/time.ts';
+import { eachDate, isoWeekday, mondayOf, formatMinutesToTime, buildMonthGridMatrix, getLocalTimezoneLabel, type MonthGridCell } from '../../domain/time.ts';
 import { createCourseMap } from './coursesRepo.ts';
 import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
 import { getDb } from '../db/client.ts';
@@ -304,7 +304,8 @@ export function detectDayConflicts(occurrences: CalendarOccurrence[]): {
         const overlapEnd = Math.min(a.endMin, b.endMin);
         const overlapMinutes = overlapEnd - overlapStart;
 
-        const timeRangeFormatted = `Pukul ${formatMinutesToTime(overlapStart)} - ${formatMinutesToTime(overlapEnd)} WIB`;
+        const tzLabel = getLocalTimezoneLabel();
+        const timeRangeFormatted = `Pukul ${formatMinutesToTime(overlapStart)} - ${formatMinutesToTime(overlapEnd)}${tzLabel ? ` ${tzLabel}` : ''}`;
 
         conflicts.push({
           occA: a,

@@ -1,4 +1,4 @@
-﻿import { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import React, { useState, useCallback, useRef } from 'react';
 import { View, Text, ScrollView, BackHandler, Platform } from 'react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
@@ -10,7 +10,10 @@ import {
   Calendar as CalendarIcon,
   Clock,
   Save,
+  MapPin,
+  FileText,
 } from 'lucide-react-native';
+import { layoutAnimateNext } from '../../../features/device/motion.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
@@ -22,6 +25,7 @@ import {
   formatMinutesToTime,
   formatDateIndoShort,
   localDateStr,
+  getLocalTimezoneLabel,
 } from '../../../domain/time.ts';
 import { insertEventToDb } from '../../../data/repositories/calendarRepo.ts';
 import { getActiveSemesterIdFromDb } from '../../../data/repositories/semestersRepo.ts';
@@ -39,9 +43,11 @@ interface PersonalActivityFormViewProps {
 
 const CATEGORIES: { key: EventCategory; labelKey: string }[] = [
   { key: 'PERSONAL', labelKey: 'personalForm.catPersonal' },
-  { key: 'ORGANIZATION', labelKey: 'personalForm.catOrg' },
   { key: 'SELF_STUDY', labelKey: 'personalForm.catSelf' },
-  { key: 'COMMITTEE', labelKey: 'personalForm.catCommittee' },
+  { key: 'ORGANIZATION', labelKey: 'personalForm.catOrg' },
+  { key: 'HEALTH', labelKey: 'personalForm.catHealth' },
+  { key: 'WORK', labelKey: 'personalForm.catWork' },
+  { key: 'OTHER', labelKey: 'personalForm.catOther' },
 ];
 
 const DEFAULT_PERSONAL_REMINDERS: ReminderSpec[] = [{ offsetMin: 30, channel: 'NOTIFICATION' }];
@@ -65,6 +71,10 @@ export function PersonalActivityFormView({
   const [notes, setNotes] = useState('');
   const [reminders, setReminders] = useState<ReminderSpec[]>(DEFAULT_PERSONAL_REMINDERS);
   const [isSaved, setIsSaved] = useState(false);
+  const [activeOptionalPanel, setActiveOptionalPanel] = useState<'NONE' | 'LOCATION' | 'NOTES'>('NONE');
+  const todayDateStr = localDateStr(Date.now());
+  const tomorrowDateStr = localDateStr(Date.now() + 86_400_000);
+  const nextWeekDateStr = localDateStr(Date.now() + 7 * 86_400_000);
   const [titleEmptyAlertVisible, setTitleEmptyAlertVisible] = useState(false);
   const [timeInvalidAlertVisible, setTimeInvalidAlertVisible] = useState(false);
   const isSavingRef = useRef(false);
@@ -95,6 +105,7 @@ export function PersonalActivityFormView({
     setRoom('');
     setNotes('');
     setReminders(DEFAULT_PERSONAL_REMINDERS);
+    setActiveOptionalPanel('NONE');
     setIsSaved(false);
   };
 
@@ -254,69 +265,95 @@ export function PersonalActivityFormView({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Nama Aktivitas */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>
-            {t('personalForm.name')} <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          <Input
-            placeholder={t('personalForm.namePh')}
-            value={title}
-            onChangeText={setTitle}
-            maxLength={100}
-            autoCorrect={false}
-            autoCapitalize="sentences"
-            spellCheck={false}
-            autoComplete="off"
-            importantForAutofill="no"
-          />
+        {/* Kartu Inti: Nama Aktivitas + Kategori Fleksibel */}
+        <View style={styles.taskHeroCard}>
+          <View style={[styles.taskHeroStripe, { backgroundColor: THEME.colors.mint }]} />
+          <View style={styles.taskHeroBody}>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>
+                {t('personalForm.name')} <Text style={styles.requiredStar}>*</Text>
+              </Text>
+              <Input
+                placeholder={t('personalForm.namePh')}
+                value={title}
+                onChangeText={setTitle}
+                maxLength={100}
+                autoCorrect={false}
+                autoCapitalize="sentences"
+                spellCheck={false}
+                autoComplete="off"
+                importantForAutofill="no"
+              />
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>{t('personalForm.category')}</Text>
+              <View style={styles.categoryGrid}>
+                {CATEGORIES.map((cat) => {
+                  const isActive = category === cat.key;
+                  return (
+                    <Pressable
+                      key={cat.key}
+                      style={[
+                        styles.categoryGridChip,
+                        isActive && styles.categoryGridChipActive,
+                      ]}
+                      onPress={() => setCategory(cat.key)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isActive }}
+                      accessibilityLabel={t('personalForm.pickCategoryA11y', { name: t(cat.labelKey) })}
+                    >
+                      <Text
+                        style={[
+                          styles.categoryGridText,
+                          isActive && styles.categoryGridTextActive,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {t(cat.labelKey)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          </View>
         </View>
 
-        {/* Kategori Aktivitas */}
+        {/* Tanggal & Waktu: Quick Chips + Kartu Terpadu */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>{t('personalForm.category')}</Text>
-          <View style={styles.chipsRow}>
-            {CATEGORIES.map((cat) => {
-              const isActive = category === cat.key;
+          <Text style={styles.fieldLabel}>
+            {t('personalForm.dateTime')} <Text style={styles.requiredStar}>*</Text>
+          </Text>
+          <View style={styles.quickDateRow}>
+            {[
+              { label: t('taskForm.quickToday'), value: todayDateStr },
+              { label: t('taskForm.quickTomorrow'), value: tomorrowDateStr },
+              { label: t('taskForm.quickNextWeek'), value: nextWeekDateStr },
+            ].map((chip) => {
+              const active = selectedDate === chip.value;
               return (
                 <Pressable
-                  key={cat.key}
-                  style={[
-                    styles.timingChip,
-                    isActive && styles.timingChipActive,
-                  ]}
-                  onPress={() => setCategory(cat.key)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('personalForm.pickCategoryA11y', { name: t(cat.labelKey) })}
+                  key={chip.value}
+                  onPress={() => setSelectedDate(chip.value)}
+                  style={[styles.quickDateChip, active && styles.quickDateChipActive]}
                 >
-                  <Text
-                    style={[
-                      styles.timingChipText,
-                      isActive && styles.timingChipTextActive,
-                    ]}
-                  >
-                    {t(cat.labelKey)}
+                  <Text style={[styles.quickDateText, active && styles.quickDateTextActive]}>
+                    {chip.label}
                   </Text>
                 </Pressable>
               );
             })}
           </View>
-        </View>
 
-        {/* Tanggal & Waktu */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>
-            {t('personalForm.dateTime')} <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          <View style={styles.dateTimeRow}>
-            {/* Tanggal */}
+          <View style={styles.deadlineCard}>
             <Pressable
-              style={styles.pickerButton}
+              style={styles.deadlineDateCell}
               onPress={() => setIsDatePickerOpen(true)}
               accessibilityRole="button"
               accessibilityLabel={t('personalForm.dateA11y', { date: formatDateIndoShort(selectedDate) })}
             >
-              <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
+              <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               <View style={styles.pickerTextGroup}>
                 <Text style={styles.pickerMiniLabel}>{t('personalForm.dateMini')}</Text>
                 <Text style={styles.pickerValueText}>
@@ -325,69 +362,103 @@ export function PersonalActivityFormView({
               </View>
             </Pressable>
 
-            {/* Jam Mulai */}
-            <Pressable
-              style={styles.pickerButton}
-              onPress={() => setIsStartTimePickerOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel={t('personalForm.startA11y', { time: formatMinutesToTime(startMin) })}
+            <View
+              style={[
+                styles.deadlineSplitRow,
+                { borderTopWidth: 2, borderTopColor: THEME.colors.line },
+              ]}
             >
-              <Clock size={18} color={THEME.colors.ink} strokeWidth={2} />
-              <View style={styles.pickerTextGroup}>
-                <Text style={styles.pickerMiniLabel}>{t('personalForm.startMini')}</Text>
-                <Text style={styles.pickerValueText}>
-                  {formatMinutesToTime(startMin)} WIB
-                </Text>
-              </View>
-            </Pressable>
-          </View>
+              <Pressable
+                style={[styles.deadlineTimeCell, { flex: 1, borderLeftWidth: 0 }]}
+                onPress={() => setIsStartTimePickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t('personalForm.startA11y', { time: formatMinutesToTime(startMin) })}
+              >
+                <Clock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                <View style={styles.pickerTextGroup}>
+                  <Text style={styles.pickerMiniLabel}>{t('personalForm.startMini')}</Text>
+                  <Text style={styles.pickerValueText}>
+                    {`${formatMinutesToTime(startMin)} ${getLocalTimezoneLabel()}`.trim()}
+                  </Text>
+                </View>
+              </Pressable>
 
-          {/* Jam Selesai */}
-          <View style={[styles.dateTimeRow, { marginTop: 6 }]}>
-            <Pressable
-              style={styles.pickerButton}
-              onPress={() => setIsEndTimePickerOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel={t('personalForm.endA11y', { time: formatMinutesToTime(endMin) })}
-            >
-              <Clock size={18} color={THEME.colors.ink} strokeWidth={2} />
-              <View style={styles.pickerTextGroup}>
-                <Text style={styles.pickerMiniLabel}>{t('personalForm.endMini')}</Text>
-                <Text style={styles.pickerValueText}>
-                  {formatMinutesToTime(endMin)} WIB
-                </Text>
-              </View>
-            </Pressable>
+              <Pressable
+                style={[styles.deadlineTimeCell, { flex: 1 }]}
+                onPress={() => setIsEndTimePickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t('personalForm.endA11y', { time: formatMinutesToTime(endMin) })}
+              >
+                <Clock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                <View style={styles.pickerTextGroup}>
+                  <Text style={styles.pickerMiniLabel}>{t('personalForm.endMini')}</Text>
+                  <Text style={styles.pickerValueText}>
+                    {`${formatMinutesToTime(endMin)} ${getLocalTimezoneLabel()}`.trim()}
+                  </Text>
+                </View>
+              </Pressable>
+            </View>
           </View>
         </View>
 
-        {/* Lokasi / Tautan Pertemuan */}
+        {/* Opsi Tambahan Ringkas (Switch): Lokasi ↔ Catatan */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>{t('personalForm.location')}</Text>
-          <Input
-            placeholder={t('personalForm.locationPh')}
-            value={room}
-            onChangeText={setRoom}
-            maxLength={100}
-            autoCorrect={false}
-            autoCapitalize="sentences"
-            spellCheck={false}
-          />
-        </View>
+          <View style={styles.optionalToggleRow}>
+            <Pressable
+              onPress={() => {
+                layoutAnimateNext();
+                setActiveOptionalPanel((prev) => (prev === 'LOCATION' ? 'NONE' : 'LOCATION'));
+              }}
+              accessibilityRole="button"
+              style={[
+                styles.optionalToggleChip,
+                activeOptionalPanel === 'LOCATION' && styles.optionalToggleChipActive,
+              ]}
+            >
+              <MapPin size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+              <Text style={styles.optionalToggleText}>{t('personalForm.location')}</Text>
+            </Pressable>
 
-        {/* Catatan Tambahan */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>{t('personalForm.notes')}</Text>
-          <Input
-            placeholder={t('personalForm.notesPh')}
-            value={notes}
-            onChangeText={setNotes}
-            multiline
-            numberOfLines={3}
-            autoCorrect={false}
-            autoCapitalize="sentences"
-            spellCheck={false}
-          />
+            <Pressable
+              onPress={() => {
+                layoutAnimateNext();
+                setActiveOptionalPanel((prev) => (prev === 'NOTES' ? 'NONE' : 'NOTES'));
+              }}
+              accessibilityRole="button"
+              style={[
+                styles.optionalToggleChip,
+                activeOptionalPanel === 'NOTES' && styles.optionalToggleChipActive,
+              ]}
+            >
+              <FileText size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+              <Text style={styles.optionalToggleText}>{t('taskForm.addNotes')}</Text>
+            </Pressable>
+          </View>
+
+          {activeOptionalPanel === 'LOCATION' && (
+            <Input
+              placeholder={t('personalForm.locationPh')}
+              value={room}
+              onChangeText={setRoom}
+              maxLength={100}
+              autoCorrect={false}
+              autoCapitalize="sentences"
+              spellCheck={false}
+            />
+          )}
+
+          {activeOptionalPanel === 'NOTES' && (
+            <Input
+              placeholder={t('personalForm.notesPh')}
+              value={notes}
+              onChangeText={setNotes}
+              multiline
+              numberOfLines={3}
+              autoCorrect={false}
+              autoCapitalize="sentences"
+              spellCheck={false}
+            />
+          )}
         </View>
 
         {/* Pengingat berlapis (notifikasi) */}
@@ -441,6 +512,7 @@ export function PersonalActivityFormView({
         visible={confirmExitVisible}
         title={t('personalForm.cancelTitle')}
         message={t('personalForm.cancelMsg')}
+        variant="danger"
         confirmLabel={t('form.cancelExit')}
         cancelLabel={t('form.continueFilling')}
         onConfirm={confirmExit}

@@ -6,14 +6,13 @@ import { View, Text, ScrollView, Animated, AppState, DeviceEventEmitter } from '
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import {
   Calendar as CalendarIcon,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   MoreHorizontal,
-  Bell,
   Search,
   User,
   AlertTriangle,
@@ -50,7 +49,6 @@ import {
   getTasksFromDb,
   toggleTaskDoneInDb,
 } from '../../data/repositories/tasksRepo.ts';
-import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 import { ClassSessionActionModal } from './components/ClassSessionActionModal.tsx';
 import { BreakConfigModal } from './components/BreakConfigModal.tsx';
@@ -81,8 +79,15 @@ export default function CalendarScreen() {
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
+  const { date: paramDate } = useLocalSearchParams<{ date?: string }>();
   // Default tanggal: hari ini menurut perangkat
   const [selectedDate, setSelectedDate] = useState<string>(() => localTodayStr(Date.now()));
+
+  useEffect(() => {
+    if (paramDate && /^\d{4}-\d{2}-\d{2}$/.test(paramDate)) {
+      setSelectedDate(paramDate);
+    }
+  }, [paramDate]);
   const [filterKind, setFilterKind] = useState<FilterKey>('ALL');
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
@@ -102,7 +107,6 @@ export default function CalendarScreen() {
   }, []);
 
   // State Modal Notifikasi & Alarm
-  const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
 
   // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
@@ -378,18 +382,6 @@ export default function CalendarScreen() {
             accessibilityLabel={t('calendar.searchLabel')}
           >
             <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [
-              styles.compactIconButton,
-              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-            hitSlop={8}
-            onPress={() => setIsNotifModalOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel={t('home.notifLabel')}
-          >
-            <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
           <Pressable
             style={({ pressed }) => [
@@ -1061,7 +1053,13 @@ export default function CalendarScreen() {
                                             ? t('calendar.catSelf')
                                             : occ.category === 'COMMITTEE'
                                               ? t('calendar.catCommittee')
-                                              : t('calendar.catPersonal'),
+                                              : occ.category === 'HEALTH'
+                                                ? t('calendar.catHealth')
+                                                : occ.category === 'WORK'
+                                                  ? t('calendar.catWork')
+                                                  : occ.category === 'OTHER'
+                                                    ? t('calendar.catOther')
+                                                    : t('calendar.catPersonal'),
                                     })}
                                   </Text>
                                 )}
@@ -1105,10 +1103,6 @@ export default function CalendarScreen() {
       </Animated.ScrollView>
 
       {/* Modal Pengaturan Alarm & Notifikasi */}
-      <NotificationSettingsModal
-        visible={isNotifModalOpen}
-        onClose={() => setIsNotifModalOpen(false)}
-      />
 
       {/* Modal Detail Tugas */}
       <TaskDetailModal

@@ -2,8 +2,11 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
+import { ArrowUpCircle, ExternalLink, X } from 'lucide-react-native';
 import type { AppTheme } from '../../theme/tokens.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
+import { isTactileEnabled } from '../../features/device/motion.ts';
+import { APP_VERSION } from '../../config/appVersion.ts';
 import { monthsFull } from '../../i18n/dateNames.ts';
 import type { ReleaseNote } from '../../domain/appUpdate.ts';
 import { KawalDialog } from './KawalDialog.tsx';
@@ -27,6 +30,8 @@ export interface UpdateModalProps {
   progress: number;
   errorMessage?: string;
   ignoreChecked: boolean;
+  /** Tampilkan opsi "Jangan tampilkan lagi" (true untuk popup otomatis, false di Pengaturan). */
+  showIgnoreOption?: boolean;
   onToggleIgnore: () => void;
   onInstall: () => void;
   onClose: () => void;
@@ -44,6 +49,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   progress,
   errorMessage,
   ignoreChecked,
+  showIgnoreOption = true,
   onToggleIgnore,
   onInstall,
   onClose,
@@ -75,17 +81,42 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
     <KawalDialog
       visible={visible}
       onClose={onClose}
-      title={t('update.title')}
-      closeLabel={t('update.close')}
       dismissOnScrim={false}
     >
+      {/* Strip aksen Neo-Brutalist di atas */}
+      <View style={styles.accentStrip} />
+
+      {/* Header kustom dengan ikon & tombol tutup */}
+      <View style={styles.headerRow}>
+        <View style={styles.heroIconBox}>
+          <ArrowUpCircle size={22} color={THEME.colors.onPrimary} strokeWidth={2.5} />
+        </View>
+        <View style={styles.headerTextCol}>
+          <Text style={styles.headerTitle}>{t('update.title')}</Text>
+          {dateLabel !== '' && <Text style={styles.date}>{dateLabel}</Text>}
+        </View>
+        <Pressable
+          onPress={onClose}
+          style={({ pressed }) => [
+            styles.closeBtn,
+            pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={t('update.close')}
+        >
+          <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+        </Pressable>
+      </View>
+
+      {/* Kartu versi & catatan rilis */}
       <View style={styles.releaseCard}>
         <View style={styles.releaseHeader}>
           <View style={styles.versionRow}>
+            <Text style={styles.currentVersion}>{`v${APP_VERSION}`}</Text>
+            <Text style={styles.versionArrow}>→</Text>
             <Text style={styles.version}>{version}</Text>
-            <Badge label={t('update.latest')} variant="yellow" />
           </View>
-          {dateLabel !== '' && <Text style={styles.date}>{dateLabel}</Text>}
+          <Badge label={t('update.latest')} variant="mint" size="sm" />
         </View>
         <View style={styles.rule} />
         <ScrollView style={styles.notes} nestedScrollEnabled showsVerticalScrollIndicator>
@@ -112,34 +143,108 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
       )}
       {phase === 'error' && errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
 
-      <Button title={installLabel} onPress={onInstall} disabled={downloading} />
+      <View style={styles.actionsCol}>
+        <Button
+          title={installLabel}
+          onPress={onInstall}
+          disabled={downloading}
+        />
 
-      <Pressable
-        onPress={onOpenGithub}
-        accessibilityRole="link"
-        accessibilityLabel={t('update.openGithub')}
-        style={styles.linkWrap}
-      >
-        <Text style={styles.link}>{t('update.openGithub')}</Text>
-      </Pressable>
+        <Pressable
+          onPress={onOpenGithub}
+          accessibilityRole="link"
+          accessibilityLabel={t('update.openGithub')}
+          style={({ pressed }) => [
+            styles.githubBtn,
+            pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
+          ]}
+        >
+          <ExternalLink size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+          <Text style={styles.githubBtnText}>{t('update.openGithub')}</Text>
+        </Pressable>
+      </View>
 
-      <View style={styles.rule} />
-      <Pressable onPress={onToggleIgnore} style={styles.ignoreRow} accessibilityRole="checkbox" accessibilityState={{ checked: ignoreChecked }}>
-        <Checkbox checked={ignoreChecked} onToggle={onToggleIgnore} accessibilityLabel={t('update.dontShowAgain')} />
-        <Text style={styles.ignoreText}>{t('update.dontShowAgain')}</Text>
-      </Pressable>
+      {showIgnoreOption && (
+        <>
+          <View style={styles.rule} />
+          <Pressable
+            onPress={onToggleIgnore}
+            style={styles.ignoreRow}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: ignoreChecked }}
+          >
+            <Checkbox checked={ignoreChecked} onToggle={onToggleIgnore} accessibilityLabel={t('update.dontShowAgain')} />
+            <Text style={styles.ignoreText}>{t('update.dontShowAgain')}</Text>
+          </Pressable>
+        </>
+      )}
     </KawalDialog>
   );
 };
 
 const createStyles = (THEME: AppTheme) => StyleSheet.create({
+  accentStrip: {
+    height: 5,
+    width: '100%',
+    borderRadius: 99,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.line,
+    backgroundColor: THEME.colors.primary,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  heroIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: THEME.colors.line,
+    backgroundColor: THEME.colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: THEME.colors.shadow,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
+  },
+  headerTextCol: {
+    flex: 1,
+    gap: 2,
+  },
+  headerTitle: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 18,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+  },
+  closeBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: THEME.colors.line,
+    backgroundColor: THEME.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   releaseCard: {
     backgroundColor: THEME.colors.surface,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.line,
-    borderRadius: THEME.shapes.radius.input,
+    borderRadius: THEME.shapes.radius.card,
     padding: 14,
     gap: 10,
+    shadowColor: THEME.colors.shadow,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
   },
   releaseHeader: {
     flexDirection: 'row',
@@ -150,11 +255,23 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
   versionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
+  },
+  currentVersion: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 13,
+    fontWeight: '600',
+    color: THEME.colors.mutedStrong,
+  },
+  versionArrow: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 14,
+    fontWeight: '700',
+    color: THEME.colors.muted,
   },
   version: {
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '800',
     color: THEME.colors.ink,
   },
@@ -164,34 +281,56 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.mutedStrong,
   },
   rule: {
-    height: 2,
-    backgroundColor: THEME.colors.divider,
+    height: 1.5,
+    backgroundColor: THEME.overlay.tint(0.16),
   },
   notes: {
-    maxHeight: 260,
+    maxHeight: 220,
   },
   noteRow: {
     flexDirection: 'row',
     gap: 10,
-    marginBottom: 10,
+    marginBottom: 8,
   },
   bullet: {
-    width: 8,
-    height: 8,
-    marginTop: 6,
-    borderRadius: 4,
-    backgroundColor: THEME.colors.ink,
+    width: 7,
+    height: 7,
+    marginTop: 7,
+    borderRadius: 2,
+    backgroundColor: THEME.colors.primary,
+    borderWidth: 1,
+    borderColor: THEME.colors.line,
   },
   noteText: {
     flex: 1,
     fontFamily: THEME.typography.fonts.body,
-    fontSize: 14,
-    lineHeight: 21,
+    fontSize: 13,
+    lineHeight: 20,
     color: THEME.colors.mutedStrong,
   },
   noteTitle: {
     fontFamily: THEME.typography.fonts.headline,
     fontWeight: '800',
+    color: THEME.colors.ink,
+  },
+  actionsCol: {
+    gap: 8,
+  },
+  githubBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    height: 40,
+    borderWidth: 2,
+    borderColor: THEME.colors.line,
+    borderRadius: THEME.shapes.radius.input,
+    backgroundColor: THEME.colors.surfacePure,
+  },
+  githubBtnText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 13,
+    fontWeight: '700',
     color: THEME.colors.ink,
   },
   track: {
@@ -216,16 +355,6 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     borderColor: THEME.colors.line,
     borderRadius: THEME.shapes.radius.micro,
     padding: 10,
-  },
-  linkWrap: {
-    alignSelf: 'center',
-    paddingVertical: 2,
-  },
-  link: {
-    fontFamily: THEME.typography.fonts.body,
-    fontSize: 14,
-    color: THEME.colors.ink,
-    textDecorationLine: 'underline',
   },
   ignoreRow: {
     flexDirection: 'row',

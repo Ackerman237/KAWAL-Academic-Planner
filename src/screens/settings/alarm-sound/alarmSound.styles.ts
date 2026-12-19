@@ -45,4 +45,39 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   group: {
     gap: THEME.spacing.md,
   },
+  kawalAccordionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: THEME.colors.surfacePure,
+    borderWidth: THEME.shapes.border.width,
+    borderColor: THEME.colors.line,
+    borderRadius: THEME.shapes.radius.card,
+    padding: THEME.spacing.md,
+    shadowColor: THEME.colors.shadow,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
+  },
+  kawalAccordionActive: {
+    backgroundColor: THEME.colors.tintYellow,
+  },
+  kawalAccordionLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  kawalAccordionText: {
+    flex: 1,
+  },
+  kawalAccordionSub: {
+    fontFamily: THEME.typography.fonts.body,
+    fontSize: 12,
+    lineHeight: 16,
+    color: THEME.colors.stoneDeep,
+    marginTop: 2,
+  },
 });

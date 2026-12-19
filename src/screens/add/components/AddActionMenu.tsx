@@ -6,7 +6,6 @@ import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import {
   X,
   CheckSquare,
-  Calendar,
   FlaskConical,
   User,
   ChevronRight,
@@ -18,7 +17,6 @@ interface AddActionMenuProps {
   slideAnim: Animated.Value;
   fadeAnim: Animated.Value;
   onSelectTask: () => void;
-  onSelectSchedule: () => void;
   onSelectExam: () => void;
   onSelectPersonal?: () => void;
   onClose: () => void;
@@ -28,7 +26,6 @@ export function AddActionMenu({
   slideAnim,
   fadeAnim,
   onSelectTask,
-  onSelectSchedule,
   onSelectExam,
   onSelectPersonal,
   onClose,
@@ -103,29 +100,7 @@ export function AddActionMenu({
             <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
 
-          {/* Row 2: Jadwal kuliah */}
-          <Pressable
-            style={({ pressed }) => [
-              styles.actionRow,
-              styles.actionRowDefault,
-              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
-            ]}
-            onPress={onSelectSchedule}
-            accessibilityLabel={t('addMenu.scheduleA11y')}
-          >
-            <View style={styles.actionLeft}>
-              <View style={styles.iconBox}>
-                <Calendar size={20} color={THEME.colors.ink} strokeWidth={2} />
-              </View>
-              <View style={styles.actionTextGroup}>
-                <Text style={styles.actionTitle}>{t('addMenu.scheduleTitle')}</Text>
-                <Text style={styles.actionSubtitle}>{t('addMenu.scheduleSub')}</Text>
-              </View>
-            </View>
-            <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-
-          {/* Row 3: Ujian / Praktikum */}
+          {/* Row 2: Ujian / Praktikum */}
           <Pressable
             style={({ pressed }) => [
               styles.actionRow,

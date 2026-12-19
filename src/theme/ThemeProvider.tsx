@@ -7,25 +7,15 @@ import {
   setDarkVariantPreference,
   getLightVariantPreference,
   setLightVariantPreference,
+  getCustomAccentPreference,
+  setCustomAccentPreference,
 } from '../data/repositories/themeRepo.ts';
 import type { ThemePreference } from '../domain/theme.ts';
 import { useMotion } from '../features/device/useMotion.ts';
-import { schemeFor, type ColorScheme, type DarkVariant, type LightVariant } from './scheme.ts';
+import { normalizeHexColor, schemeFor, type ColorScheme, type DarkVariant, type LightVariant } from './scheme.ts';
 import { buildTheme, type AppTheme } from './tokens.ts';
 
-const LIGHT_THEMES: Record<LightVariant, AppTheme> = {
-  IVORY: buildTheme('light', 'GEIST', 'IVORY'),
-  SNOW: buildTheme('light', 'GEIST', 'SNOW'),
-  SAGE: buildTheme('light', 'GEIST', 'SAGE'),
-  MONO_LIGHT: buildTheme('light', 'GEIST', 'MONO_LIGHT'),
-};
-
-const DARK_THEMES: Record<DarkVariant, AppTheme> = {
-  GEIST: buildTheme('dark', 'GEIST'),
-  OLED: buildTheme('dark', 'OLED'),
-  ZINC: buildTheme('dark', 'ZINC'),
-  MONO: buildTheme('dark', 'MONO'),
-};
+const DEFAULT_LIGHT_THEME = buildTheme('light', 'GEIST', 'IVORY');
 
 export interface ThemeContextValue {
   theme: AppTheme;
@@ -33,34 +23,44 @@ export interface ThemeContextValue {
   preference: ThemePreference;
   darkVariant: DarkVariant;
   lightVariant: LightVariant;
+  customAccent: string | null;
   setPreference: (next: ThemePreference) => void;
   setDarkVariant: (next: DarkVariant) => void;
   setLightVariant: (next: LightVariant) => void;
+  setCustomAccent: (hex: string | null) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: LIGHT_THEMES.IVORY,
+  theme: DEFAULT_LIGHT_THEME,
   scheme: 'light',
   preference: 'LIGHT',
   darkVariant: 'GEIST',
   lightVariant: 'IVORY',
+  customAccent: null,
   setPreference: () => {},
   setDarkVariant: () => {},
   setLightVariant: () => {},
+  setCustomAccent: () => {},
 });
 
 /**
  * Penyedia tema reaktif aplikasi.
- * Mendukung Terang (4 varian), Gelap (4 varian), dan Ikuti Sistem (`useColorScheme`).
+ * Mendukung Terang (4 varian), Gelap (4 varian), Ikuti Sistem (`useColorScheme`), serta aksen warna kustom.
  * Transisi ganti skema/varian memakai fade overlay singkat (native driver).
  */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() => getThemePreference());
   const [darkVariant, setDarkVariantState] = useState<DarkVariant>(() => getDarkVariantPreference());
   const [lightVariant, setLightVariantState] = useState<LightVariant>(() => getLightVariantPreference());
+  const [customAccentLight, setCustomAccentLight] = useState<string | null>(() => getCustomAccentPreference('light'));
+  const [customAccentDark, setCustomAccentDark] = useState<string | null>(() => getCustomAccentPreference('dark'));
   const systemScheme: ColorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const scheme = schemeFor(preference, systemScheme);
-  const theme = scheme === 'dark' ? DARK_THEMES[darkVariant] : LIGHT_THEMES[lightVariant];
+  const customAccent = scheme === 'dark' ? customAccentDark : customAccentLight;
+  const theme = useMemo(
+    () => buildTheme(scheme, darkVariant, lightVariant, customAccent),
+    [scheme, darkVariant, lightVariant, customAccent]
+  );
   const motion = useMotion();
 
   const [fadeColor, setFadeColor] = useState<string | null>(null);
@@ -108,6 +108,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setLightVariantState(next);
   }, []);
 
+  const setCustomAccent = useCallback(
+    (hex: string | null) => {
+      const normalized = normalizeHexColor(hex);
+      setCustomAccentPreference(scheme, normalized);
+      if (scheme === 'dark') {
+        setCustomAccentDark(normalized);
+      } else {
+        setCustomAccentLight(normalized);
+      }
+    },
+    [scheme]
+  );
+
   const value = useMemo(
     () => ({
       theme,
@@ -115,11 +128,24 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       preference,
       darkVariant,
       lightVariant,
+      customAccent,
       setPreference,
       setDarkVariant,
       setLightVariant,
+      setCustomAccent,
     }),
-    [theme, scheme, preference, darkVariant, lightVariant, setPreference, setDarkVariant, setLightVariant]
+    [
+      theme,
+      scheme,
+      preference,
+      darkVariant,
+      lightVariant,
+      customAccent,
+      setPreference,
+      setDarkVariant,
+      setLightVariant,
+      setCustomAccent,
+    ]
   );
 
   return (

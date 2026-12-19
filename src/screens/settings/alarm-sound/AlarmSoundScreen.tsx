@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { FolderOpen, Music, Smartphone, Bell } from 'lucide-react-native';
+import { FolderOpen, Music, Smartphone, Bell, ChevronDown, ChevronUp } from 'lucide-react-native';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
+import { layoutAnimateNext } from '../../../features/device/motion.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { PressableCard } from '../../../components/ui/Card.tsx';
 import { OptionCard } from '../../../components/ui/OptionCard.tsx';
@@ -70,6 +72,11 @@ export default function AlarmSoundScreen() {
   };
 
   const isSelected = (candidate: AlarmSoundChoice) => isSameAlarmSound(choice, candidate);
+  const [isKawalOpen, setIsKawalOpen] = useState(choice.source === 'kawal');
+  const activeKawalTitle =
+    choice.source === 'kawal'
+      ? t(`alarmSound.kawal.${choice.value}.title`)
+      : t('alarmSound.kawalToggleSub');
 
   return (
     <SettingsPage title={t('settings.alarmSound')} subtitle={t('settings.alarmSoundSub')} overlay={alertElement}>
@@ -102,19 +109,42 @@ export default function AlarmSoundScreen() {
         />
       </View>
 
-      <Text style={styles.sectionLabel}>{t('alarmSound.kawalSection')}</Text>
-      <View style={styles.group}>
-        {KAWAL_ALARM_SOUND_IDS.map((id) => (
-          <OptionCard
-            key={id}
-            title={t(`alarmSound.kawal.${id}.title`)}
-            subtitle={t(`alarmSound.kawal.${id}.sub`)}
-            icon={<Music {...iconProps} />}
-            selected={isSelected({ source: 'kawal', value: id })}
-            onPress={() => void apply({ source: 'kawal', value: id })}
-          />
-        ))}
-      </View>
+      <Pressable
+        onPress={() => {
+          layoutAnimateNext();
+          setIsKawalOpen((prev) => !prev);
+        }}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isKawalOpen }}
+        style={[styles.kawalAccordionHeader, choice.source === 'kawal' && styles.kawalAccordionActive]}
+      >
+        <View style={styles.kawalAccordionLeft}>
+          <Music {...iconProps} />
+          <View style={styles.kawalAccordionText}>
+            <Text style={styles.sectionLabel}>{t('alarmSound.kawalSection')}</Text>
+            <Text style={styles.kawalAccordionSub}>{activeKawalTitle}</Text>
+          </View>
+        </View>
+        {isKawalOpen ? (
+          <ChevronUp size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+        ) : (
+          <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+        )}
+      </Pressable>
+      {isKawalOpen && (
+        <View style={styles.group}>
+          {KAWAL_ALARM_SOUND_IDS.map((id) => (
+            <OptionCard
+              key={id}
+              title={t(`alarmSound.kawal.${id}.title`)}
+              subtitle={t(`alarmSound.kawal.${id}.sub`)}
+              icon={<Music {...iconProps} />}
+              selected={isSelected({ source: 'kawal', value: id })}
+              onPress={() => void apply({ source: 'kawal', value: id })}
+            />
+          ))}
+        </View>
+      )}
 
       <Text style={styles.sectionLabel}>{t('alarmSound.deviceSection')}</Text>
       <View style={styles.group}>

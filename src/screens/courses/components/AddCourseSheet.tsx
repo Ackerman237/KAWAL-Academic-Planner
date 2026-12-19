@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, Keyboard } from 'react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
-import { Clock } from 'lucide-react-native';
+import { Clock, AlertTriangle } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { daysShort } from '../../../i18n/dateNames.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
@@ -24,6 +24,9 @@ import {
 } from '../../../domain/courseSchedule.ts';
 import { toAcademicTitleCase, sanitizeLecturerName } from '../../../domain/sanitizer.ts';
 import { insertCourseWithScheduleToDb } from '../../../data/repositories/coursesRepo.ts';
+import { getEventsFromDb } from '../../../data/repositories/calendarRepo.ts';
+import { overlaps } from '../../../domain/conflicts.ts';
+import ConflictWarningModal, { type ConflictModalData } from '../../modals/ConflictWarningModal.tsx';
 import { createStyles } from './addCourseSheet.styles.ts';
 
 const COURSE_COLORS = COURSE_COLOR_KEYS;
@@ -70,6 +73,9 @@ export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitLockRef = useRef(false);
+  const forceSaveRef = useRef(false);
+  const [conflictModalVisible, setConflictModalVisible] = useState(false);
+  const [conflictModalData, setConflictModalData] = useState<ConflictModalData | null>(null);
 
   const endMin = useMemo(
     () => readEndMin(startMin, selectedCredits),
@@ -77,6 +83,23 @@ export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose
   );
 
   const effectiveEndMin = customEndMin ?? (endMin.value ?? Math.min(startMin + selectedCredits * 50, 1439));
+
+  // Deteksi bentrok real-time dengan jadwal mingguan lain di semester ini
+  const conflictSchedule = useMemo(() => {
+    if (!isScheduleEnabled || !semester || effectiveEndMin <= startMin) return null;
+    const allEvents = getEventsFromDb(semester.id);
+    for (const ev of allEvents) {
+      if (
+        ev.repeat === 'WEEKLY' &&
+        ev.weekday === selectedDay &&
+        !ev.deletedAt &&
+        overlaps({ startMin, endMin: effectiveEndMin }, { startMin: ev.startMin, endMin: ev.endMin })
+      ) {
+        return ev;
+      }
+    }
+    return null;
+  }, [isScheduleEnabled, semester, selectedDay, startMin, effectiveEndMin]);
 
   // Sheet tampil sampai `open` jadi false; onClose induk dipanggil setelah animasi keluar selesai.
   const [open, setOpen] = useState(true);
@@ -107,6 +130,24 @@ export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose
     }
     if (isScheduleEnabled && !endMin.value) {
       showAlert({ title: t('semesterPage.attention'), message: endMin.error ?? t('addCourse.scheduleInvalid') });
+      return;
+    }
+
+    if (isScheduleEnabled && conflictSchedule && !forceSaveRef.current) {
+      const overlapMinutes =
+        Math.min(effectiveEndMin, conflictSchedule.endMin) -
+        Math.max(startMin, conflictSchedule.startMin);
+      setConflictModalData({
+        mode: 'confirm',
+        courseName: conflictSchedule.title,
+        existingTime: `${formatMinutesToTime(conflictSchedule.startMin)}–${formatMinutesToTime(conflictSchedule.endMin)}`,
+        existingRoom: conflictSchedule.room ?? t('calendar.roomUnset'),
+        incomingName: toAcademicTitleCase(courseName),
+        incomingTime: `${formatMinutesToTime(startMin)}–${formatMinutesToTime(effectiveEndMin)}`,
+        incomingRoom: className.trim() ? toAcademicTitleCase(className) : t('calendar.roomUnset'),
+        overlapMinutes: String(overlapMinutes),
+      });
+      setConflictModalVisible(true);
       return;
     }
 
@@ -370,6 +411,17 @@ export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose
                     : t('addCourse.autoHint', { credits: selectedCredits })}
                 </Text>
               )}
+
+              {conflictSchedule && (
+                <View style={styles.conflictBanner}>
+                  <AlertTriangle size={16} color={THEME.colors.coralInk} strokeWidth={2.5} />
+                  <Text style={styles.conflictText}>
+                    {t('scheduleForm.conflictDesc')} {conflictSchedule.title} (
+                    {formatMinutesToTime(conflictSchedule.startMin)}–
+                    {formatMinutesToTime(conflictSchedule.endMin)})
+                  </Text>
+                </View>
+              )}
             </View>
           )}
 
@@ -395,6 +447,19 @@ export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose
           setIsEndTimePickerOpen(false);
         }}
         onClose={() => setIsEndTimePickerOpen(false)}
+      />
+      <ConflictWarningModal
+        visible={conflictModalVisible}
+        data={conflictModalData}
+        onClose={() => setConflictModalVisible(false)}
+        onDecision={(saveAnyway) => {
+          setConflictModalVisible(false);
+          if (saveAnyway) {
+            forceSaveRef.current = true;
+            handleSave();
+            forceSaveRef.current = false;
+          }
+        }}
       />
       {alertElement}
     </KawalSheet>

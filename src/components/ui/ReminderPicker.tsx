@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Bell, AlarmClock, Plus, X } from 'lucide-react-native';
+import { Bell, AlarmClock, Plus, X, ChevronUp } from 'lucide-react-native';
+import { layoutAnimateNext } from '../../features/device/motion.ts';
 import { Pressable } from './KawalPressable.tsx';
 import { Input } from './Input.tsx';
 import type { AppTheme } from '../../theme/tokens.ts';
@@ -59,6 +60,7 @@ export const ReminderPicker: React.FC<ReminderPickerProps> = ({
   const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
+  const [presetsOpen, setPresetsOpen] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
   const [customAmount, setCustomAmount] = useState('');
   const [customUnit, setCustomUnit] = useState<ReminderUnit>('HOUR');
@@ -118,45 +120,68 @@ export const ReminderPicker: React.FC<ReminderPickerProps> = ({
   return (
     <View style={styles.box}>
       <View style={styles.header}>
-        <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-        <Text style={styles.title}>{t('reminderPicker.title')}</Text>
-      </View>
-
-      <View style={styles.chipsRow}>
-        {REMINDER_PRESET_OFFSETS.map((offsetMin) => {
-          const active = isSelected(offsetMin);
-          return (
-            <Pressable
-              key={offsetMin}
-              style={[styles.chip, active && styles.chipActive]}
-              onPress={() => togglePreset(offsetMin)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={t('reminderPicker.pickA11y', { name: fullLabel(offsetMin) })}
-            >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {chipLabel(offsetMin)}
-              </Text>
-            </Pressable>
-          );
-        })}
+        <View style={styles.headerLeft}>
+          <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          <Text style={styles.title}>{t('reminderPicker.title')}</Text>
+        </View>
         <Pressable
-          style={[styles.chip, customOpen && styles.chipActive]}
+          style={[styles.toggleBtn, presetsOpen && styles.toggleBtnActive]}
           onPress={() => {
+            layoutAnimateNext();
             setMessage(null);
-            setCustomOpen((prev) => !prev);
+            setPresetsOpen((prev) => !prev);
           }}
           accessibilityRole="button"
-          accessibilityState={{ expanded: customOpen }}
+          accessibilityState={{ expanded: presetsOpen }}
         >
-          <Plus size={12} color={customOpen ? THEME.colors.onPrimary : THEME.colors.ink} strokeWidth={3} />
-          <Text style={[styles.chipText, customOpen && styles.chipTextActive]}>
-            {t('reminderPicker.custom')}
+          {presetsOpen ? (
+            <ChevronUp size={14} color={THEME.colors.onPrimary} strokeWidth={2.5} />
+          ) : (
+            <Plus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+          )}
+          <Text style={[styles.toggleBtnText, presetsOpen && styles.toggleBtnTextActive]}>
+            {t('reminderPicker.customAdd')}
           </Text>
         </Pressable>
       </View>
 
-      {customOpen && (
+      {presetsOpen && (
+        <View style={styles.chipsRow}>
+          {REMINDER_PRESET_OFFSETS.map((offsetMin) => {
+            const active = isSelected(offsetMin);
+            return (
+              <Pressable
+                key={offsetMin}
+                style={[styles.chip, active && styles.chipActive]}
+                onPress={() => togglePreset(offsetMin)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={t('reminderPicker.pickA11y', { name: fullLabel(offsetMin) })}
+              >
+                <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                  {chipLabel(offsetMin)}
+                </Text>
+              </Pressable>
+            );
+          })}
+          <Pressable
+            style={[styles.chip, customOpen && styles.chipActive]}
+            onPress={() => {
+              setMessage(null);
+              setCustomOpen((prev) => !prev);
+            }}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: customOpen }}
+          >
+            <Plus size={12} color={customOpen ? THEME.colors.onPrimary : THEME.colors.ink} strokeWidth={3} />
+            <Text style={[styles.chipText, customOpen && styles.chipTextActive]}>
+              {t('reminderPicker.custom')}
+            </Text>
+          </Pressable>
+        </View>
+      )}
+
+      {presetsOpen && customOpen && (
         <View style={styles.customBox}>
           <View style={styles.customRow}>
             <Input
@@ -270,10 +295,38 @@ const createStyles = (THEME: AppTheme) =>
     header: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 6,
+      justifyContent: 'space-between',
       borderBottomWidth: 1.5,
       borderBottomColor: THEME.colors.line,
       paddingBottom: 8,
+    },
+    headerLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    toggleBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 999,
+      borderWidth: 1.5,
+      borderColor: THEME.colors.line,
+      backgroundColor: THEME.colors.surfacePure,
+    },
+    toggleBtnActive: {
+      backgroundColor: THEME.colors.primary,
+    },
+    toggleBtnText: {
+      fontFamily: THEME.typography.fonts.headline,
+      fontSize: 11,
+      fontWeight: '700',
+      color: THEME.colors.ink,
+    },
+    toggleBtnTextActive: {
+      color: THEME.colors.onPrimary,
     },
     title: {
       fontFamily: THEME.typography.fonts.headline,
@@ -288,8 +341,10 @@ const createStyles = (THEME: AppTheme) =>
       gap: 6,
     },
     chip: {
+      flexGrow: 1,
       flexDirection: 'row',
       alignItems: 'center',
+      justifyContent: 'center',
       gap: 4,
       paddingHorizontal: 10,
       paddingVertical: 5,

@@ -1,4 +1,5 @@
 import type { Course, Event, Task } from '../../domain/types.ts';
+import { overlaps } from '../../domain/conflicts.ts';
 import { formatMinutesToTime } from '../../domain/time.ts';
 import i18n from '../../i18n/index.ts';
 import { daysShort } from '../../i18n/dateNames.ts';
@@ -10,11 +11,15 @@ export interface EnrichedCourseItem extends Course {
   activeTaskCount: number;
   scheduleSummary: string;
   room?: string;
+  isConflicted: boolean;
 }
 
 export interface CoursesViewData {
   totalCourses: number;
   totalCredits: number;
+  conflictCount: number;
+  conflictSummary: string;
+  firstConflictWeekday?: number;
   courses: EnrichedCourseItem[];
 }
 
@@ -249,6 +254,38 @@ export function buildCoursesViewData(params: {
     );
   }
 
+  // Deteksi bentrok jadwal mingguan antar mata kuliah dalam semester aktif
+  const activeCourseIds = new Set(activeCourses.map((c) => c.id));
+  const weeklyEvents = allEvents.filter(
+    (e) =>
+      e.courseId &&
+      activeCourseIds.has(e.courseId) &&
+      e.repeat === 'WEEKLY' &&
+      e.weekday &&
+      !e.deletedAt
+  );
+  const conflictedCourseIds = new Set<string>();
+  const summaryParts: string[] = [];
+  let firstConflictWeekday: number | undefined;
+
+  for (let i = 0; i < weeklyEvents.length; i++) {
+    for (let j = i + 1; j < weeklyEvents.length; j++) {
+      const a = weeklyEvents[i]!;
+      const b = weeklyEvents[j]!;
+      if (a.courseId === b.courseId || a.weekday !== b.weekday) continue;
+      if (overlaps({ startMin: a.startMin, endMin: a.endMin }, { startMin: b.startMin, endMin: b.endMin })) {
+        conflictedCourseIds.add(a.courseId!);
+        conflictedCourseIds.add(b.courseId!);
+        if (summaryParts.length === 0) {
+          firstConflictWeekday = a.weekday;
+          const dayName = daysShort()[(a.weekday ?? 1) - 1] ?? '';
+          const overlapStart = Math.max(a.startMin, b.startMin);
+          summaryParts.push(`${dayName} ${formatMinutesToTime(overlapStart)} · ${a.title} & ${b.title}`);
+        }
+      }
+    }
+  }
+
   let totalCredits = 0;
   const enrichedCourses: EnrichedCourseItem[] = [];
 
@@ -287,12 +324,16 @@ export function buildCoursesViewData(params: {
       activeTaskCount,
       scheduleSummary,
       room: primaryRoom,
+      isConflicted: conflictedCourseIds.has(c.id),
     });
   }
 
   return {
     totalCourses: activeCourses.length,
     totalCredits,
+    conflictCount: conflictedCourseIds.size,
+    conflictSummary: summaryParts[0] ?? '',
+    firstConflictWeekday,
     courses: enrichedCourses,
   };
 }

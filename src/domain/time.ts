@@ -194,4 +194,25 @@ export function buildMonthGridMatrix(dateStr: string): MonthGridCell[] {
   return cells;
 }
 
+/**
+ * Mengembalikan label zona waktu lokal (WIB / WITA / WIT / singkatan zona waktu perangkat)
+ * tanpa memerlukan izin GPS.
+ */
+export function getLocalTimezoneLabel(timeZone?: string): string {
+  const tz = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (tz === 'Asia/Jakarta' || tz === 'Asia/Pontianak') return 'WIB';
+  if (tz === 'Asia/Makassar' || tz === 'Asia/Ujung_Pandang') return 'WITA';
+  if (tz === 'Asia/Jayapura') return 'WIT';
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      timeZoneName: 'short',
+    }).formatToParts(new Date());
+    return parts.find((p) => p.type === 'timeZoneName')?.value ?? '';
+  } catch {
+    return '';
+  }
+}
+
+
 

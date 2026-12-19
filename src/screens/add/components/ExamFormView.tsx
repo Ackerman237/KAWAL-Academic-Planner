@@ -4,8 +4,17 @@ import { View, Text, ScrollView, BackHandler, Platform } from 'react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
-import { ArrowLeft, Save, ChevronDown, Calendar as CalendarIcon, Clock } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  Save,
+  ChevronDown,
+  Calendar as CalendarIcon,
+  Clock,
+  GraduationCap,
+  FlaskConical,
+} from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { layoutAnimateNext } from '../../../features/device/motion.ts';
 import type { Course, Event, Reminder } from '../../../domain/types.ts';
 import {
   insertEventToDb,
@@ -14,9 +23,13 @@ import {
 } from '../../../data/repositories/calendarRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { formatCourseLabel } from '../../../domain/courseLabel.ts';
-import { getActiveSemesterIdFromDb } from '../../../data/repositories/semestersRepo.ts';
+import {
+  getActiveSemesterIdFromDb,
+  getSemestersFromDb,
+} from '../../../data/repositories/semestersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { formatDateIndoShort, localTodayStr } from '../../../domain/time.ts';
+import { daysShort } from '../../../i18n/dateNames.ts';
 import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDropdownModal.tsx';
 import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
@@ -31,6 +44,11 @@ interface ExamFormViewProps {
   onSaved: () => void;
 }
 
+type ExamOrPracticumMode = 'EXAM' | 'PRACTICUM';
+type PracticumRepeatMode = 'WEEKLY_1' | 'WEEKLY_2' | 'ONCE';
+
+const DAY_VALUES = [1, 2, 3, 4, 5, 6, 7] as const;
+
 export function ExamFormView({
   availableCourses,
   onBack,
@@ -39,7 +57,13 @@ export function ExamFormView({
   const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
+  const dayLabels = daysShort();
   const { showAlert, alertElement } = useKawalAlert();
+
+  // Mode: Ujian (1x) vs Praktikum (bisa mingguan, 2 mingguan, atau tanggal tertentu)
+  const [mode, setMode] = useState<ExamOrPracticumMode>('EXAM');
+  const [practicumRepeat, setPracticumRepeat] = useState<PracticumRepeatMode>('WEEKLY_1');
+  const [practicumWeekday, setPracticumWeekday] = useState<number>(1);
 
   // Form State
   const [examCourseIndex, setExamCourseIndex] = useState(0);
@@ -47,7 +71,7 @@ export function ExamFormView({
   const [examDate, setExamDate] = useState(() => localTodayStr(Date.now() + 7 * 86_400_000));
   const [examStartTime, setExamStartTime] = useState('08:00');
   const [examEndTime, setExamEndTime] = useState('10:00');
-  const [examRoom, setExamRoom] = useState('Gedung B 1.01');
+  const [examRoom, setExamRoom] = useState('');
 
   // Picker Modals
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
@@ -57,8 +81,16 @@ export function ExamFormView({
   const [isEndTimePickerOpen, setIsEndTimePickerOpen] = useState(false);
 
   const activeCourse = availableCourses[examCourseIndex] ?? availableCourses[0];
+  const activeCourseColor =
+    THEME.colors.course[
+      (activeCourse?.colorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
+    ] ?? THEME.colors.periwinkle;
+  const todayDateStr = localTodayStr(Date.now());
+  const tomorrowDateStr = localTodayStr(Date.now() + 86_400_000);
+  const nextWeekDateStr = localTodayStr(Date.now() + 7 * 86_400_000);
 
-  // Back button handler untuk Android
+  const isRecurringPracticum = mode === 'PRACTICUM' && practicumRepeat !== 'ONCE';
+
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== 'android') return;
@@ -71,12 +103,27 @@ export function ExamFormView({
     }, [onBack])
   );
 
+  const switchMode = (nextMode: ExamOrPracticumMode) => {
+    if (nextMode === mode) return;
+    layoutAnimateNext();
+    setMode(nextMode);
+    const trimmed = examTitle.trim();
+    if (!trimmed || trimmed === t('examForm.defaultTitle') || trimmed === t('examForm.defaultPracticumTitle')) {
+      setExamTitle(
+        nextMode === 'PRACTICUM' ? t('examForm.defaultPracticumTitle') : t('examForm.defaultTitle')
+      );
+    }
+  };
+
   const handleReset = () => {
-    setExamTitle(t('examForm.defaultTitle'));
-    setExamDate('2026-11-25');
+    setExamCourseIndex(0);
+    setExamTitle(mode === 'PRACTICUM' ? t('examForm.defaultPracticumTitle') : t('examForm.defaultTitle'));
+    setExamDate(localTodayStr(Date.now() + 7 * 86_400_000));
     setExamStartTime('08:00');
     setExamEndTime('10:00');
-    setExamRoom('Gedung B 1.01');
+    setExamRoom('');
+    setPracticumRepeat('WEEKLY_1');
+    setPracticumWeekday(1);
   };
 
   const handleSaveExam = () => {
@@ -92,16 +139,26 @@ export function ExamFormView({
       return;
     }
 
+    const semesterId = activeCourse?.semesterId ?? getActiveSemesterIdFromDb();
+    const activeSemester = getSemestersFromDb().find((s) => s.id === semesterId || s.isActive);
+    const validFrom =
+      activeSemester?.startDate && activeSemester.startDate > todayDateStr
+        ? activeSemester.startDate
+        : todayDateStr;
+
     const newEvent: Event = {
-      id: `ev-exam-${Date.now()}`,
-      semesterId: activeCourse?.semesterId ?? getActiveSemesterIdFromDb(),
+      id: `ev-${mode === 'PRACTICUM' ? 'prac' : 'exam'}-${Date.now()}`,
+      semesterId,
       courseId: activeCourse?.id,
-      kind: 'EXAM',
+      kind: mode === 'PRACTICUM' ? 'PRACTICUM' : 'EXAM',
       title: examTitle.trim(),
       room: examRoom.trim() || undefined,
-      repeat: 'NONE',
-      intervalWeeks: 1,
-      date: examDate.trim(),
+      repeat: isRecurringPracticum ? 'WEEKLY' : 'NONE',
+      weekday: isRecurringPracticum ? practicumWeekday : undefined,
+      intervalWeeks: mode === 'PRACTICUM' && practicumRepeat === 'WEEKLY_2' ? 2 : 1,
+      validFrom: isRecurringPracticum ? validFrom : undefined,
+      validUntil: isRecurringPracticum ? activeSemester?.endDate : undefined,
+      date: isRecurringPracticum ? undefined : examDate.trim(),
       startMin: sMin,
       endMin: eMin,
       createdAt: Date.now(),
@@ -119,19 +176,18 @@ export function ExamFormView({
       return;
     }
 
-    // Pengingat ujian (ALARM channel, 1 jam sebelum ujian)
-    const examReminder: Reminder = {
+    const reminder: Reminder = {
       id: `rem-${newEvent.id}`,
       targetType: 'EVENT',
       eventId: newEvent.id,
       title: newEvent.title,
-      channel: 'ALARM',
-      offsetMin: 60,
+      channel: mode === 'EXAM' ? 'ALARM' : 'NOTIFICATION',
+      offsetMin: mode === 'EXAM' ? 60 : 30,
       isEnabled: true,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
-    insertReminderToDb(examReminder);
+    insertReminderToDb(reminder);
     reconcileAlarmQueue();
 
     showAlert({
@@ -169,108 +225,248 @@ export function ExamFormView({
         contentContainerStyle={styles.formScroll}
         showsVerticalScrollIndicator={false}
       >
-        {/* Field 1: Mata Kuliah */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>
-            {t('form.course')} <Text style={styles.requiredStar}>*</Text>
-          </Text>
+        {/* Pemilih Jenis: Ujian vs Praktikum */}
+        <View style={styles.optionalToggleRow}>
           <Pressable
-            style={styles.courseSelector}
-            onPress={() => {
-              if (availableCourses.length === 0) {
-                setIsNoCourseModalOpen(true);
-                return;
-              }
-              setIsCourseModalOpen(true);
-            }}
-          >
-            <View style={styles.courseSelectorLeft}>
-              <View
-                style={[
-                  styles.courseDot,
-                  {
-                    backgroundColor:
-                      THEME.colors.course[
-                        (activeCourse?.colorKey as keyof typeof THEME.colors.course) ??
-                          'periwinkle'
-                      ] ?? THEME.colors.primary,
-                  },
-                ]}
-              />
-              <Text style={styles.courseSelectorText} numberOfLines={1}>
-                {activeCourse ? formatCourseLabel(activeCourse) : t('form.pickCourse')}
-              </Text>
-            </View>
-            <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-        </View>
-
-        {/* Field 2: Nama Agenda Ujian */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>
-            {t('examForm.name')} <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          <Input
-            placeholder={t('examForm.namePh')}
-            value={examTitle}
-            onChangeText={setExamTitle}
-            spellCheck={false}
-            autoComplete="off"
-            importantForAutofill="no"
-          />
-        </View>
-
-        {/* Field 3: Tanggal Ujian */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>
-            {t('examForm.date')} <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          <Pressable
-            style={styles.pickerButton}
-            onPress={() => setIsDatePickerOpen(true)}
+            style={[
+              styles.optionalToggleChip,
+              mode === 'EXAM' && styles.optionalToggleChipActive,
+            ]}
+            onPress={() => switchMode('EXAM')}
             accessibilityRole="button"
-            accessibilityLabel={t('examForm.pickDateA11y')}
+            accessibilityState={{ selected: mode === 'EXAM' }}
           >
-            <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
-            <View style={styles.pickerTextGroup}>
-              <Text style={styles.pickerMiniLabel}>{t('examForm.dateMini')}</Text>
-              <Text style={styles.pickerValueText}>{formatDateIndoShort(examDate)}</Text>
-            </View>
+            <GraduationCap size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Text style={styles.optionalToggleText}>{t('examForm.modeExam')}</Text>
+          </Pressable>
+
+          <Pressable
+            style={[
+              styles.optionalToggleChip,
+              mode === 'PRACTICUM' && styles.optionalToggleChipActive,
+            ]}
+            onPress={() => switchMode('PRACTICUM')}
+            accessibilityRole="button"
+            accessibilityState={{ selected: mode === 'PRACTICUM' }}
+          >
+            <FlaskConical size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Text style={styles.optionalToggleText}>{t('examForm.modePracticum')}</Text>
           </Pressable>
         </View>
 
-        {/* Field 4: Waktu Mulai & Waktu Selesai */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>
-            {t('examForm.time')} <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          <View style={styles.timeInputsRow}>
-            <View style={styles.timeInputCol}>
-              <Text style={styles.pickerMiniLabel}>{t('form.startHH')}</Text>
-              <Pressable
-                style={styles.timeInput}
-                onPress={() => setIsStartTimePickerOpen(true)}
-                accessibilityRole="button"
-                accessibilityLabel={t('examForm.pickStartA11y')}
-              >
-                <Text style={styles.timeInputText}>{examStartTime}</Text>
-              </Pressable>
+        {/* Kartu Inti: Nama Agenda + Pemilih Mata Kuliah */}
+        <View style={styles.taskHeroCard}>
+          <View style={[styles.taskHeroStripe, { backgroundColor: activeCourseColor }]} />
+          <View style={styles.taskHeroBody}>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>
+                {t('examForm.name')} <Text style={styles.requiredStar}>*</Text>
+              </Text>
+              <Input
+                placeholder={mode === 'PRACTICUM' ? t('examForm.practicumPh') : t('examForm.namePh')}
+                value={examTitle}
+                onChangeText={setExamTitle}
+                spellCheck={false}
+                autoComplete="off"
+                importantForAutofill="no"
+              />
             </View>
-            <View style={styles.timeInputCol}>
-              <Text style={styles.pickerMiniLabel}>{t('form.endHH')}</Text>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>
+                {t('form.course')} <Text style={styles.requiredStar}>*</Text>
+              </Text>
               <Pressable
-                style={styles.timeInput}
-                onPress={() => setIsEndTimePickerOpen(true)}
+                style={styles.courseInlineRow}
+                onPress={() => {
+                  if (availableCourses.length === 0) {
+                    setIsNoCourseModalOpen(true);
+                    return;
+                  }
+                  setIsCourseModalOpen(true);
+                }}
                 accessibilityRole="button"
-                accessibilityLabel={t('examForm.pickEndA11y')}
               >
-                <Text style={styles.timeInputText}>{examEndTime}</Text>
+                <View style={styles.courseSelectorLeft}>
+                  <View style={[styles.courseDot, { backgroundColor: activeCourseColor }]} />
+                  <Text style={styles.courseSelectorText} numberOfLines={1}>
+                    {activeCourse ? formatCourseLabel(activeCourse) : t('form.pickCourse')}
+                  </Text>
+                </View>
+                <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               </Pressable>
             </View>
           </View>
         </View>
 
-        {/* Field 5: Ruangan */}
+        {/* Khusus Praktikum: Pola Pengulangan */}
+        {mode === 'PRACTICUM' && (
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>{t('examForm.practicumRepeat')}</Text>
+            <View style={styles.quickDateRow}>
+              {(
+                [
+                  { key: 'WEEKLY_1', label: t('examForm.practicumWeekly') },
+                  { key: 'WEEKLY_2', label: t('examForm.practicumBiweekly') },
+                  { key: 'ONCE', label: t('examForm.practicumOnce') },
+                ] as const
+              ).map((opt) => {
+                const active = practicumRepeat === opt.key;
+                return (
+                  <Pressable
+                    key={opt.key}
+                    onPress={() => {
+                      layoutAnimateNext();
+                      setPracticumRepeat(opt.key);
+                    }}
+                    style={[styles.quickDateChip, active && styles.quickDateChipActive]}
+                  >
+                    <Text style={[styles.quickDateText, active && styles.quickDateTextActive]}>
+                      {opt.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
+        {/* Waktu Pelaksanaan */}
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>
+            {isRecurringPracticum ? t('scheduleForm.day') : t('examForm.date')} & {t('examForm.time')}{' '}
+            <Text style={styles.requiredStar}>*</Text>
+          </Text>
+
+          {isRecurringPracticum ? (
+            <>
+              <View style={styles.weekdayRow}>
+                {DAY_VALUES.map((d) => {
+                  const isActive = practicumWeekday === d;
+                  return (
+                    <Pressable
+                      key={d}
+                      style={[styles.weekdayChip, isActive && styles.weekdayChipActive]}
+                      onPress={() => setPracticumWeekday(d)}
+                    >
+                      <Text
+                        style={[
+                          styles.weekdayChipText,
+                          isActive && styles.weekdayChipTextActive,
+                        ]}
+                      >
+                        {dayLabels[d - 1]}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <View style={styles.deadlineCard}>
+                <View style={styles.deadlineSplitRow}>
+                  <Pressable
+                    style={[styles.deadlineTimeCell, { flex: 1, borderLeftWidth: 0 }]}
+                    onPress={() => setIsStartTimePickerOpen(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('examForm.pickStartA11y')}
+                  >
+                    <Clock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <View style={styles.pickerTextGroup}>
+                      <Text style={styles.pickerMiniLabel}>{t('form.startHH')}</Text>
+                      <Text style={styles.pickerValueText}>{examStartTime}</Text>
+                    </View>
+                  </Pressable>
+
+                  <Pressable
+                    style={[styles.deadlineTimeCell, { flex: 1 }]}
+                    onPress={() => setIsEndTimePickerOpen(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('examForm.pickEndA11y')}
+                  >
+                    <Clock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <View style={styles.pickerTextGroup}>
+                      <Text style={styles.pickerMiniLabel}>{t('form.endHH')}</Text>
+                      <Text style={styles.pickerValueText}>{examEndTime}</Text>
+                    </View>
+                  </Pressable>
+                </View>
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={styles.quickDateRow}>
+                {[
+                  { label: t('taskForm.quickToday'), value: todayDateStr },
+                  { label: t('taskForm.quickTomorrow'), value: tomorrowDateStr },
+                  { label: t('taskForm.quickNextWeek'), value: nextWeekDateStr },
+                ].map((chip) => {
+                  const active = examDate === chip.value;
+                  return (
+                    <Pressable
+                      key={chip.value}
+                      onPress={() => setExamDate(chip.value)}
+                      style={[styles.quickDateChip, active && styles.quickDateChipActive]}
+                    >
+                      <Text style={[styles.quickDateText, active && styles.quickDateTextActive]}>
+                        {chip.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <View style={styles.deadlineCard}>
+                <Pressable
+                  style={styles.deadlineDateCell}
+                  onPress={() => setIsDatePickerOpen(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('examForm.pickDateA11y')}
+                >
+                  <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <View style={styles.pickerTextGroup}>
+                    <Text style={styles.pickerMiniLabel}>{t('examForm.dateMini')}</Text>
+                    <Text style={styles.pickerValueText}>{formatDateIndoShort(examDate)}</Text>
+                  </View>
+                </Pressable>
+
+                <View
+                  style={[
+                    styles.deadlineSplitRow,
+                    { borderTopWidth: 2, borderTopColor: THEME.colors.line },
+                  ]}
+                >
+                  <Pressable
+                    style={[styles.deadlineTimeCell, { flex: 1, borderLeftWidth: 0 }]}
+                    onPress={() => setIsStartTimePickerOpen(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('examForm.pickStartA11y')}
+                  >
+                    <Clock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <View style={styles.pickerTextGroup}>
+                      <Text style={styles.pickerMiniLabel}>{t('form.startHH')}</Text>
+                      <Text style={styles.pickerValueText}>{examStartTime}</Text>
+                    </View>
+                  </Pressable>
+
+                  <Pressable
+                    style={[styles.deadlineTimeCell, { flex: 1 }]}
+                    onPress={() => setIsEndTimePickerOpen(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('examForm.pickEndA11y')}
+                  >
+                    <Clock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <View style={styles.pickerTextGroup}>
+                      <Text style={styles.pickerMiniLabel}>{t('form.endHH')}</Text>
+                      <Text style={styles.pickerValueText}>{examEndTime}</Text>
+                    </View>
+                  </Pressable>
+                </View>
+              </View>
+            </>
+          )}
+        </View>
+
+        {/* Ruangan */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{t('examForm.room')}</Text>
           <Input
@@ -319,11 +515,10 @@ export function ExamFormView({
       <KawalTimePickerModal
         visible={isStartTimePickerOpen}
         value={parseTimeToMinutes(examStartTime)}
-        onChange={(min) => {
-          setExamStartTime(formatMinutesToTime(min));
-          const eMin = parseTimeToMinutes(examEndTime);
-          if (eMin <= min) {
-            setExamEndTime(formatMinutesToTime(Math.min(1439, min + 120)));
+        onChange={(mins) => {
+          setExamStartTime(formatMinutesToTime(mins));
+          if (parseTimeToMinutes(examEndTime) <= mins) {
+            setExamEndTime(formatMinutesToTime(Math.min(1439, mins + 120)));
           }
         }}
         onClose={() => setIsStartTimePickerOpen(false)}
@@ -331,19 +526,21 @@ export function ExamFormView({
       <KawalTimePickerModal
         visible={isEndTimePickerOpen}
         value={parseTimeToMinutes(examEndTime)}
-        onChange={(min) => setExamEndTime(formatMinutesToTime(min))}
+        onChange={(mins) => setExamEndTime(formatMinutesToTime(mins))}
         onClose={() => setIsEndTimePickerOpen(false)}
       />
 
       {/* Modal Peringatan: Belum Ada Mata Kuliah */}
       <KawalConfirmModal
         visible={isNoCourseModalOpen}
-        title={t('form.noCourseTitle')}
-        message={t('examForm.noCourseMsg')}
-        variant="info"
+        title={t('form.courseNeeded')}
+        message={t('examForm.needCourseMsg')}
+        variant="warning"
         confirmLabel={t('actions.understood')}
+        onConfirm={() => setIsNoCourseModalOpen(false)}
         onCancel={() => setIsNoCourseModalOpen(false)}
       />
+
       {alertElement}
     </SafeAreaView>
   );

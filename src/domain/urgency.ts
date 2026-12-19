@@ -1,4 +1,4 @@
-import type { TaskPriority } from './types.ts';
+import type { TaskPriority, TaskStatus } from './types.ts';
 
 const HOUR = 3_600_000; // ms per jam
 const PRIORITY_WEIGHT: Record<TaskPriority, number> = {
@@ -6,6 +6,23 @@ const PRIORITY_WEIGHT: Record<TaskPriority, number> = {
   1: 60,  // Sedang
   2: 120, // Tinggi
 };
+
+/**
+ * Eskalasi prioritas otomatis mendekati tenggat (hanya naik, tidak pernah turun):
+ * - Sisa <= 24 jam (atau terlambat) -> Tinggi (2)
+ * - Sisa <= 72 jam (1-3 hari)       -> minimal Sedang (1)
+ * - Tugas selesai (DONE)            -> tetap prioritas awal
+ */
+export function effectivePriority(
+  task: { dueAt: number; priority: TaskPriority; status?: TaskStatus },
+  now: number
+): TaskPriority {
+  if (task.status === 'DONE') return task.priority;
+  const hoursLeft = (task.dueAt - now) / HOUR;
+  if (hoursLeft <= 24) return 2;
+  if (hoursLeft <= 72) return (task.priority < 1 ? 1 : task.priority) as TaskPriority;
+  return task.priority;
+}
 
 /**
  * Menghitung skor urgensi tugas dengan algoritma peluruhan kontinu (half-life 48 jam).

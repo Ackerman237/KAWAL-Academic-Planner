@@ -16,8 +16,12 @@ import {
   MapPin,
   X,
   Trash2,
-  Bell,
+  AlertTriangle,
+  List,
+  LayoutGrid,
 } from 'lucide-react-native';
+import { appStorage } from '../../data/storage/appStorage.ts';
+import { layoutAnimateNext } from '../../features/device/motion.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useMotion } from '../../features/device/useMotion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
@@ -34,7 +38,7 @@ import {
 import { getEventsFromDb } from '../../data/repositories/calendarRepo.ts';
 import { getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
+import { isoWeekday, localDateStr } from '../../domain/time.ts';
 import { AddCourseSheet } from './components/AddCourseSheet.tsx';
 import { KawalSemesterModal } from './components/KawalSemesterModal.tsx';
 import { createStyles } from './courses.styles.ts';
@@ -55,6 +59,16 @@ export default function CoursesScreen() {
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const [refreshKey, setRefreshKey] = useState(0);
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>(() =>
+    appStorage.getString('courses.viewMode') === 'grid' ? 'grid' : 'list'
+  );
+
+  const handleChangeViewMode = (mode: 'list' | 'grid') => {
+    if (mode === viewMode) return;
+    layoutAnimateNext();
+    setViewMode(mode);
+    appStorage.setString('courses.viewMode', mode);
+  };
 
   // Focus effect untuk sinkronisasi SQLite
   useFocusEffect(
@@ -116,7 +130,6 @@ export default function CoursesScreen() {
   const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
   const selectionAnim = useRef(new Animated.Value(0)).current;
   const motion = useMotion();
-  const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
 
   const enterSelectionMode = (initialId?: string) => {
     setIsSelectionMode(true);
@@ -206,6 +219,72 @@ export default function CoursesScreen() {
       ] ?? THEME.colors.periwinkle;
     const isSelected = selectedCourseIds.includes(item.id);
 
+    if (viewMode === 'grid') {
+      return (
+        <View key={item.id} style={styles.courseGridCardWrap}>
+          <Pressable
+            onPress={() => {
+              if (isSelectionMode) {
+                toggleSelectCourse(item.id);
+              } else {
+                router.push(`/course/${item.id}`);
+              }
+            }}
+            onLongPress={() => {
+              if (!isSelectionMode) {
+                enterSelectionMode(item.id);
+              }
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t('courses.cardA11y', { name: item.name, credits: item.credits, cls: item.className ? `, ${item.className}` : '' })}
+            accessibilityHint={isSelectionMode ? t('courses.hintSelect') : t('courses.hintOpen')}
+            style={({ pressed }) => [
+              styles.courseGridCard,
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+            ]}
+          >
+            <View style={[styles.gridColorStrip, { backgroundColor: courseColor }]} />
+            <View style={styles.gridCardContent}>
+              <View>
+                <View style={styles.gridTopRow}>
+                  <View style={[styles.codeBadge, { backgroundColor: courseColor }]}>
+                    <Text style={styles.codeBadgeText}>{item.code ?? 'MK'}</Text>
+                  </View>
+                  {isSelectionMode ? (
+                    <Checkbox
+                      checked={isSelected}
+                      onToggle={() => toggleSelectCourse(item.id)}
+                      accessibilityLabel={t('courses.pickA11y', { name: item.name })}
+                    />
+                  ) : item.isConflicted ? (
+                    <View style={styles.conflictMiniBadge}>
+                      <Text style={styles.conflictMiniBadgeText}>{t('courses.conflictBadge')}</Text>
+                    </View>
+                  ) : item.activeTaskCount > 0 ? (
+                    <View style={styles.taskPill}>
+                      <View style={styles.taskDot} />
+                      <Text style={styles.taskPillText}>{item.activeTaskCount}</Text>
+                    </View>
+                  ) : null}
+                </View>
+
+                <Text style={[styles.gridTitle, { marginTop: 8 }]} numberOfLines={2}>
+                  {item.name}
+                </Text>
+              </View>
+
+              <View style={styles.gridFooter}>
+                <Text style={styles.gridMetaText} numberOfLines={1}>
+                  {item.scheduleSummary}
+                </Text>
+                <Text style={styles.gridSksText}>{t('courses.sks', { count: item.credits })}</Text>
+              </View>
+            </View>
+          </Pressable>
+        </View>
+      );
+    }
+
     return (
       <View key={item.id} style={styles.courseItemRow}>
         {isSelectionMode && (
@@ -276,6 +355,11 @@ export default function CoursesScreen() {
                   <View style={[styles.codeBadge, { backgroundColor: courseColor }]}>
                     <Text style={styles.codeBadgeText}>{item.code ?? 'MK'}</Text>
                   </View>
+                  {item.isConflicted && (
+                    <View style={styles.conflictMiniBadge}>
+                      <Text style={styles.conflictMiniBadgeText}>{t('courses.conflictBadge')}</Text>
+                    </View>
+                  )}
                   <Text style={styles.classSksText}>
                     {item.className ? `${item.className} · ` : ''}{t('courses.sks', { count: item.credits })}
                   </Text>
@@ -408,18 +492,6 @@ export default function CoursesScreen() {
                 pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
               ]}
               hitSlop={8}
-              onPress={() => setIsNotifModalOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel={t('home.notifLabel')}
-            >
-              <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.iconButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              hitSlop={8}
               onPress={() => router.push('/settings')}
               accessibilityRole="button"
               accessibilityLabel={t('home.settingsLabel')}
@@ -444,7 +516,7 @@ export default function CoursesScreen() {
       >
         {/* Top Controls: Semester Selector & Summary Bar */}
         <View style={styles.topSection}>
-          {/* Semester Selector */}
+          {/* Semester Selector + View Mode Toggle (List / Grid) */}
           <View style={styles.semesterButtonRow}>
             <Pressable
               style={({ pressed }) => [
@@ -460,6 +532,44 @@ export default function CoursesScreen() {
               </Text>
               <ChevronDown size={16} color={THEME.colors.ink} strokeWidth={2.5} />
             </Pressable>
+
+            {viewData.totalCourses > 0 && (
+              <View style={styles.viewToggleGroup} accessibilityRole="radiogroup">
+                <Pressable
+                  style={[
+                    styles.viewToggleBtn,
+                    viewMode === 'list' && styles.viewToggleBtnActive,
+                  ]}
+                  onPress={() => handleChangeViewMode('list')}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: viewMode === 'list' }}
+                  accessibilityLabel={t('courses.viewListA11y')}
+                >
+                  <List
+                    size={16}
+                    color={viewMode === 'list' ? THEME.colors.onPrimary : THEME.colors.ink}
+                    strokeWidth={2.5}
+                  />
+                </Pressable>
+                <View style={styles.viewToggleDivider} />
+                <Pressable
+                  style={[
+                    styles.viewToggleBtn,
+                    viewMode === 'grid' && styles.viewToggleBtnActive,
+                  ]}
+                  onPress={() => handleChangeViewMode('grid')}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: viewMode === 'grid' }}
+                  accessibilityLabel={t('courses.viewGridA11y')}
+                >
+                  <LayoutGrid
+                    size={16}
+                    color={viewMode === 'grid' ? THEME.colors.onPrimary : THEME.colors.ink}
+                    strokeWidth={2.5}
+                  />
+                </Pressable>
+              </View>
+            )}
           </View>
 
           {/* Summary Stat Bar */}
@@ -495,8 +605,51 @@ export default function CoursesScreen() {
           </View>
         </View>
 
-        {/* Course Cards Vertical Feed */}
-        <View style={styles.courseList}>
+        {/* Kartu Peringatan Bentrok Mata Kuliah */}
+        {viewData.conflictCount > 0 && (
+          <Pressable
+            style={({ pressed }) => [
+              styles.alertContainer,
+              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+            ]}
+            onPress={() => {
+              const targetWd = viewData.firstConflictWeekday;
+              if (targetWd) {
+                const today = localDateStr(Date.now());
+                const diff = (targetWd - isoWeekday(today) + 7) % 7;
+                const targetDate = localDateStr(Date.now() + diff * 86_400_000);
+                router.push({ pathname: '/(tabs)/calendar', params: { date: targetDate } });
+              } else {
+                router.push('/(tabs)/calendar');
+              }
+            }}
+            accessibilityRole="button"
+          >
+            <View style={styles.alertCard}>
+              <View style={styles.alertLeft}>
+                <View style={styles.alertIconBox}>
+                  <AlertTriangle size={18} color={THEME.colors.coralInk} strokeWidth={2.5} />
+                </View>
+                <View style={styles.alertTextGroup}>
+                  <Text style={styles.alertTitle}>
+                    {t('courses.conflictTitle', { count: viewData.conflictCount })}
+                  </Text>
+                  {!!viewData.conflictSummary && (
+                    <Text style={styles.alertSubtitle} numberOfLines={1}>
+                      {viewData.conflictSummary}
+                    </Text>
+                  )}
+                </View>
+              </View>
+              <View style={styles.alertBadge}>
+                <Text style={styles.alertBadgeText}>{t('courses.conflictBadge')}</Text>
+              </View>
+            </View>
+          </Pressable>
+        )}
+
+        {/* Course Cards Vertical Feed or Grid */}
+        <View style={displayedCourses.length > 0 && viewMode === 'grid' ? styles.courseGrid : styles.courseList}>
           {displayedCourses.length === 0 ? (
             <View style={styles.emptyCard}>
               <View style={styles.emptyIconBox}>
@@ -545,10 +698,6 @@ export default function CoursesScreen() {
       )}
 
       {/* Modal Pengaturan Alarm & Notifikasi */}
-      <NotificationSettingsModal
-        visible={isNotifModalOpen}
-        onClose={() => setIsNotifModalOpen(false)}
-      />
 
       {/* Modal Pemilih Semester */}
       <KawalSemesterModal

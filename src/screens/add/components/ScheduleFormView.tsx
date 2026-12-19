@@ -464,6 +464,7 @@ export function ScheduleFormView({
         visible={confirmExitVisible}
         title={t('scheduleForm.cancelTitle')}
         message={t('form.unsaved')}
+        variant="danger"
         cancelLabel={t('form.continueFilling')}
         confirmLabel={t('form.cancelExit')}
         onCancel={() => setConfirmExitVisible(false)}

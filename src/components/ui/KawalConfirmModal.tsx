@@ -106,17 +106,36 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
     }
   };
 
+  const getAccentColor = () => {
+    switch (variant) {
+      case 'danger':
+        return THEME.colors.coral;
+      case 'info':
+        return THEME.colors.periwinkle;
+      case 'success':
+        return THEME.colors.mint;
+      case 'warning':
+      default:
+        return THEME.colors.primary;
+    }
+  };
+
   return (
     <KawalDialog visible={visible} onClose={onCancel} dismissOnScrim={false}>
-          <View style={styles.headerRow}>
-            <View style={[styles.alertIconBadge, getBadgeStyle()]}>
-              {renderIcon()}
-            </View>
-            <Text style={styles.title}>{title}</Text>
-          </View>
+      <View style={[styles.accentStrip, { backgroundColor: getAccentColor() }]} />
+      <View style={styles.headerRow}>
+        <View style={[styles.alertIconBadge, getBadgeStyle()]}>
+          {renderIcon()}
+        </View>
+        <View style={styles.headerTextCol}>
+          <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
+        </View>
+      </View>
 
-          <ModalActions>
+      <View style={styles.actionsDivider} />
+
+      <ModalActions>
             {!isSingleButton && (
               <Pressable
                 style={({ pressed }) => [
@@ -159,19 +178,37 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
 };
 
 const createStyles = (THEME: AppTheme) => StyleSheet.create({
+  accentStrip: {
+    height: 5,
+    width: '100%',
+    borderRadius: 99,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.line,
+  },
   headerRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 12,
   },
+  headerTextCol: {
+    flex: 1,
+    gap: 6,
+  },
   alertIconBadge: {
-    width: 44,
-    height: 54,
-    borderRadius: 8,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
     borderWidth: 2,
     borderColor: THEME.colors.line,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: THEME.colors.shadow,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
+    boxShadow: THEME.shadows.sm.boxShadow,
+    marginTop: 2,
   },
   badgeWarning: {
     backgroundColor: THEME.colors.primary,
@@ -186,17 +223,22 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     backgroundColor: THEME.colors.mint,
   },
   title: {
-    flex: 1,
     fontFamily: THEME.typography.fonts.headline,
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '800',
     color: THEME.colors.ink,
+    lineHeight: 24,
   },
   message: {
     fontFamily: THEME.typography.fonts.body,
-    fontSize: 16,
+    fontSize: 14,
     color: THEME.colors.mutedStrong,
-    lineHeight: 23,
+    lineHeight: 20,
+  },
+  actionsDivider: {
+    height: 1.5,
+    backgroundColor: THEME.overlay.tint(0.16),
+    marginTop: 2,
   },
   button: {
     flex: 1,

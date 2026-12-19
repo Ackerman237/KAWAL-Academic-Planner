@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { View, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../../components/ui/Button.tsx';
-import { Bell, Timer, BatteryCharging } from 'lucide-react-native';
+import { Bell, Timer, BatteryCharging, ChevronDown, ChevronUp } from 'lucide-react-native';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
+import { layoutAnimateNext } from '../../../features/device/motion.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
@@ -28,6 +30,7 @@ export default function NotificationsScreen() {
   const { t } = useTranslation();
   const [activeQueueCount, setActiveQueueCount] = useState<number>(() => getActiveAlarmQueue().length);
   const [testScheduled, setTestScheduled] = useState(false);
+  const [showBrandTips, setShowBrandTips] = useState(false);
 
   const handleTestAlarm = async () => {
     if (!(await canShowFullScreenAlarm())) {
@@ -69,6 +72,10 @@ export default function NotificationsScreen() {
       overlay={alertElement}
     >
       <Card backgroundColor={THEME.colors.surfacePure}>
+        <AlarmReadinessCard />
+      </Card>
+
+      <Card backgroundColor={THEME.colors.surfacePure}>
         <View style={styles.titleRow}>
           <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           <Text style={styles.sectionTitle}>{t('notif.queueTitle')}</Text>
@@ -82,10 +89,6 @@ export default function NotificationsScreen() {
             <Text style={styles.queueBadgeText}>{t('notif.queueCount', { count: activeQueueCount })}</Text>
           </View>
         </View>
-      </Card>
-
-      <Card backgroundColor={THEME.colors.surfacePure}>
-        <AlarmReadinessCard />
       </Card>
 
       {isDeveloperModeEnabled() && (
@@ -116,17 +119,35 @@ export default function NotificationsScreen() {
           <Button title={t('notif.openBattery')} variant="secondary" onPress={openBatterySettings} />
           <Button title={t('notif.openAppSettings')} variant="secondary" onPress={openAppSettings} />
         </View>
-        <View style={styles.brandList}>
-          {BRAND_TIPS.map((item) => (
-            <View key={item.brand} style={styles.brandItem}>
-              <View style={styles.brandDot} />
-              <View style={styles.brandTextGroup}>
-                <Text style={styles.brandName}>{item.brand}</Text>
-                <Text style={styles.brandTip}>{t(item.tipKey)}</Text>
+        <Pressable
+          style={styles.brandToggleRow}
+          onPress={() => {
+            layoutAnimateNext();
+            setShowBrandTips((prev) => !prev);
+          }}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showBrandTips }}
+        >
+          <Text style={styles.brandToggleText}>{t('notif.batteryTipsToggle')}</Text>
+          {showBrandTips ? (
+            <ChevronUp size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+          ) : (
+            <ChevronDown size={16} color={THEME.colors.ink} strokeWidth={2.5} />
+          )}
+        </Pressable>
+        {showBrandTips && (
+          <View style={styles.brandList}>
+            {BRAND_TIPS.map((item) => (
+              <View key={item.brand} style={styles.brandItem}>
+                <View style={styles.brandDot} />
+                <View style={styles.brandTextGroup}>
+                  <Text style={styles.brandName}>{item.brand}</Text>
+                  <Text style={styles.brandTip}>{t(item.tipKey)}</Text>
+                </View>
               </View>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
+        )}
       </Card>
     </SettingsPage>
   );

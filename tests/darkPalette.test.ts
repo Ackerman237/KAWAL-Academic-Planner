@@ -66,7 +66,11 @@ test('dark variants: surfaces stay dark and GEIST/OLED/MONO neutrals have zero b
   }
   for (const id of ['GEIST', 'OLED', 'MONO'] as const) {
     const p = DARK_VARIANTS[id];
-    for (const color of [p.paper, p.surface, p.surfacePure, p.ink, p.line, p.shadow, p.primary]) {
+    const neutrals =
+      id === 'MONO'
+        ? [p.paper, p.surface, p.surfacePure, p.ink, p.line, p.shadow, p.primary]
+        : [p.paper, p.surface, p.surfacePure, p.ink, p.line, p.shadow];
+    for (const color of neutrals) {
       assert.ok(isPureGray(color), `${id}: ${color} is not pure grayscale (R=G=B)`);
     }
   }

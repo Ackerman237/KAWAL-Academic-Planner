@@ -9,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 import {
   Search,
   Settings,
-  Bell,
   AlertTriangle,
   ChevronDown,
   ChevronUp,
@@ -62,7 +61,6 @@ import { countdownTagColors } from '../../theme/countdownColors.ts';
 import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { CustomToast } from './components/CustomToast.tsx';
 import { calculateCountdown } from './homeUtils.ts';
-import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 
 export default function HomeScreen() {
@@ -177,7 +175,6 @@ export default function HomeScreen() {
 
   // State Search Bar
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
 
   // State Dialog Peringatan Mata Kuliah Diperlukan
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
@@ -200,42 +197,10 @@ export default function HomeScreen() {
     setToastInfo({ visible: true, message, variant });
   };
 
-  // State Batching Multi-Centang Tugas & Undo
-  const [optimisticallyHiddenIds, setOptimisticallyHiddenIds] = useState<string[]>([]);
-  const [pendingBatch, setPendingBatch] = useState<TaskDetailModalTask[]>([]);
-  const [undoSnackbarVisible, setUndoSnackbarVisible] = useState<boolean>(false);
-  const pendingTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const pendingBatchRef = useRef<TaskDetailModalTask[]>([]);
+  // Daftar tugas yang baru dicentang untuk Undo cepat (langsung tersimpan ke DB)
+  const [undoTasks, setUndoTasks] = useState<{ id: string; title: string }[]>([]);
 
   const [refreshKey, setRefreshKey] = useState<number>(0);
-
-  // Sinkronisasi ref untuk pending batch
-  useEffect(() => {
-    pendingBatchRef.current = pendingBatch;
-  }, [pendingBatch]);
-
-  // Flush seluruh tugas yang ada di batch pending ke database
-  const flushPendingBatch = useCallback(() => {
-    if (pendingTimerRef.current) {
-      clearTimeout(pendingTimerRef.current);
-      pendingTimerRef.current = null;
-    }
-    const currentTasks = pendingBatchRef.current;
-    if (currentTasks.length > 0) {
-      try {
-        for (const t of currentTasks) {
-          toggleTaskDoneInDb(t.id, true);
-        }
-      } catch (err: any) {
-        showAlert({ title: t('home.updateFailed'), message: err?.message || t('home.markFailed'), variant: 'danger' });
-        return;
-      }
-      setPendingBatch([]);
-      setOptimisticallyHiddenIds([]);
-      setUndoSnackbarVisible(false);
-      setRefreshKey((k) => k + 1);
-    }
-  }, []);
 
   // Re-query database & penanganan double-tap back untuk keluar aplikasi
   useFocusEffect(
@@ -247,7 +212,6 @@ export default function HomeScreen() {
       const onBackPress = () => {
         const now = Date.now();
         if (now - lastBackPressRef.current < 2000) {
-          flushPendingBatch();
           BackHandler.exitApp();
           return true;
         }
@@ -259,9 +223,8 @@ export default function HomeScreen() {
       const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
       return () => {
         subscription.remove();
-        flushPendingBatch();
       };
-    }, [flushPendingBatch])
+    }, [])
   );
 
   // Semester aktif dari SQLite (dipakai pencarian & view data)
@@ -313,14 +276,8 @@ export default function HomeScreen() {
     currentMonthName,
   } = viewData;
 
-  // Filter tasks yang sedang disembunyikan optimistik selama masa tunggu Undo
-  const visibleOverdueTasks = useMemo(() => {
-    return overdueTasks.filter((t) => !optimisticallyHiddenIds.includes(t.id));
-  }, [overdueTasks, optimisticallyHiddenIds]);
-
-  const visibleNearestTasks = useMemo(() => {
-    return nearestTasks.filter((t) => !optimisticallyHiddenIds.includes(t.id));
-  }, [nearestTasks, optimisticallyHiddenIds]);
+  const visibleOverdueTasks = overdueTasks;
+  const visibleNearestTasks = nearestTasks;
 
   // Tick per detik hanya saat ada tugas dengan sisa < 30 menit — satu-satunya
   // tampilan countdown yang berbasis detik (calculateCountdown). Selebihnya
@@ -389,50 +346,38 @@ export default function HomeScreen() {
     };
   }, [hasUrgentCountdown]);
 
-  // Eksekusi commit database saat waktu Undo habis (4 detik)
-  const handleCommitPendingBatch = useCallback(() => {
-    flushPendingBatch();
-  }, [flushPendingBatch]);
-
-  // Trigger penyelesaian tugas dengan Batching Multi-Centang
+  // Tandai selesai langsung ke database, simpan ID untuk Undo cepat
   const handleTriggerTaskDone = (task: TaskDetailModalTask) => {
-    // Jika modal detail sedang membuka tugas ini, tutup modal
     if (selectedTask?.id === task.id) {
       setSelectedTask(null);
     }
 
-    // Tambahkan tugas ke batch dan sembunyikan secara instan
-    setOptimisticallyHiddenIds((prev) => (prev.includes(task.id) ? prev : [...prev, task.id]));
-    setPendingBatch((prev) => {
-      const exists = prev.some((item) => item.id === task.id);
-      return exists ? prev : [...prev, task];
-    });
-
-    setUndoSnackbarVisible(true);
-
-    // Reset timer 4000ms untuk batch
-    if (pendingTimerRef.current) {
-      clearTimeout(pendingTimerRef.current);
+    try {
+      toggleTaskDoneInDb(task.id, true);
+    } catch (err: any) {
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t('home.markFailed'), variant: 'danger' });
+      return;
     }
-    pendingTimerRef.current = setTimeout(() => {
-      handleCommitPendingBatch();
-    }, 4000);
+
+    setRefreshKey((k) => k + 1);
+    setUndoTasks((prev) =>
+      prev.some((item) => item.id === task.id) ? prev : [...prev, { id: task.id, title: task.title }]
+    );
   };
 
-  // Batalkan seluruh penyelesaian tugas dalam batch (Undo Multi-Tugas)
+  // Batalkan penyelesaian tugas yang baru dicentang tanpa toast susulan
   const handleUndoTask = () => {
-    if (pendingTimerRef.current) {
-      clearTimeout(pendingTimerRef.current);
-      pendingTimerRef.current = null;
+    if (undoTasks.length === 0) return;
+    try {
+      for (const item of undoTasks) {
+        toggleTaskDoneInDb(item.id, false);
+      }
+    } catch (err: any) {
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t('home.markFailed'), variant: 'danger' });
+      return;
     }
-    const count = pendingBatch.length;
-    setPendingBatch([]);
-    setOptimisticallyHiddenIds([]);
-    setUndoSnackbarVisible(false);
-    showCustomToast(
-      count > 1 ? t('home.restoredMany', { count }) : t('home.undoCancelled'),
-      'mint'
-    );
+    setUndoTasks([]);
+    setRefreshKey((k) => k + 1);
   };
 
   // Label dinamis jadwal: "Hari ini" atau tanggal yang dipilih
@@ -463,12 +408,12 @@ export default function HomeScreen() {
     extrapolate: 'clamp',
   });
 
-  // Pesan Undo Snackbar adaptif untuk multi-centang
+  // Pesan Undo Snackbar adaptif
   const undoMessage =
-    pendingBatch.length > 1
-      ? t('home.undoMany', { count: pendingBatch.length })
-      : pendingBatch[0]
-        ? t('home.undoOne', { title: pendingBatch[0].title })
+    undoTasks.length > 1
+      ? t('home.undoMany', { count: undoTasks.length })
+      : undoTasks[0]
+        ? t('home.undoOne', { title: undoTasks[0].title })
         : t('home.undoFallback');
 
   return (
@@ -523,15 +468,6 @@ export default function HomeScreen() {
             onPress={() => setIsSearchOpen((prev) => !prev)}
           >
             <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-          <Pressable
-            style={styles.compactIconButton}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('home.notifLabel')}
-            onPress={() => setIsNotifModalOpen(true)}
-          >
-            <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
           <Pressable
             style={styles.compactIconButton}
@@ -1060,19 +996,16 @@ export default function HomeScreen() {
         onTaskUpdated={() => setRefreshKey((k) => k + 1)}
       />
 
-      {/* 7. UndoSnackbar Ramping Mengambang di Bawah Aplikasi (Mendukung Batching Multi-Centang) */}
+      {/* 7. UndoSnackbar Ramping Mengambang di Bawah Aplikasi */}
       <UndoSnackbar
-        visible={undoSnackbarVisible}
+        key={undoTasks[undoTasks.length - 1]?.id ?? 'none'}
+        visible={undoTasks.length > 0}
         message={undoMessage}
         onUndo={handleUndoTask}
-        onDismiss={handleCommitPendingBatch}
+        onDismiss={() => setUndoTasks([])}
         durationMs={4000}
       />
       {/* 8. Modal Pengaturan Alarm & Notifikasi */}
-      <NotificationSettingsModal
-        visible={isNotifModalOpen}
-        onClose={() => setIsNotifModalOpen(false)}
-      />
 
       {/* 9. Modal Peringatan: Mata Kuliah Diperlukan */}
       <KawalConfirmModal

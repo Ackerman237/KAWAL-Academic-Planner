@@ -13,9 +13,9 @@ import {
   Clock,
   Calendar as CalendarIcon,
   CheckCircle,
-  Bell,
   Settings,
   Plus,
+  Archive,
 } from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
@@ -31,12 +31,22 @@ import {
 } from '../../data/repositories/tasksRepo.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
+import {
+  getTaskArchivePreference,
+  getManuallyArchivedTaskIds,
+  archiveTasksManually,
+} from '../../data/repositories/taskArchiveRepo.ts';
+import { layoutAnimateNext } from '../../features/device/motion.ts';
 import { Input } from '../../components/ui/Input.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from './TaskDetailModal.tsx';
-import { TaskFilterModal, type TaskFilterOptions } from './components/TaskFilterModal.tsx';
+import {
+  DEFAULT_TASK_FILTERS,
+  TaskFilterModal,
+  type TaskFilterOptions,
+} from './components/TaskFilterModal.tsx';
+import { localDateStr, localTodayStr } from '../../domain/time.ts';
 import { createStyles } from './tasks.styles.ts';
 
 function PriorityIndicator({ priority }: { priority: TaskPriority }) {
@@ -76,6 +86,8 @@ export default function TasksScreen() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TasksTab>('ALL');
   const [hideCompleted, setHideCompleted] = useState<boolean>(false);
+  const [isArchiveSelectMode, setIsArchiveSelectMode] = useState<boolean>(false);
+  const [selectedArchiveIds, setSelectedArchiveIds] = useState<string[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Ambil semester aktif dari database
@@ -89,17 +101,12 @@ export default function TasksScreen() {
   }, [activeSemester, refreshKey]);
 
   const [tasks, setTasks] = useState<Task[]>(() => getTasksFromDb(activeSemester?.id));
-  const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [isNoFilterModalOpen, setIsNoFilterModalOpen] = useState(false);
   const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [filterOptions, setFilterOptions] = useState<TaskFilterOptions>({
-    courseId: null,
-    priority: null,
-    sortBy: 'deadline',
-  });
+  const [filterOptions, setFilterOptions] = useState<TaskFilterOptions>(DEFAULT_TASK_FILTERS);
 
   // Reset filter mata kuliah jika courseId tidak ada di daftar mata kuliah semester ini
   useEffect(() => {
@@ -111,6 +118,9 @@ export default function TasksScreen() {
   const isFilterActive =
     filterOptions.courseId !== null ||
     filterOptions.priority !== null ||
+    filterOptions.taskType !== null ||
+    filterOptions.dueWindow !== 'ALL' ||
+    filterOptions.hasNotesOnly ||
     filterOptions.sortBy !== 'deadline';
 
   const scrollViewRef = useRef<ScrollView>(null);
@@ -156,8 +166,10 @@ export default function TasksScreen() {
       allCourses: allCourses,
       semesterId: activeSemester?.id ?? '',
       nowTime: Date.now(),
+      archivePolicy: getTaskArchivePreference(),
+      manuallyArchivedIds: getManuallyArchivedTaskIds(),
     });
-  }, [tasks, allCourses, activeSemester]);
+  }, [tasks, allCourses, activeSemester, refreshKey]);
 
   const applyFilterAndSort = useCallback(
     (items: EnrichedTaskItem[]) => {
@@ -166,12 +178,28 @@ export default function TasksScreen() {
         result = result.filter((t) => t.courseId === filterOptions.courseId);
       }
       if (filterOptions.priority !== null) {
-        result = result.filter((t) => t.priority === filterOptions.priority);
+        result = result.filter((t) => t.effectivePriority === filterOptions.priority);
+      }
+      if (filterOptions.taskType !== null) {
+        result = result.filter((t) => t.type === filterOptions.taskType);
+      }
+      if (filterOptions.hasNotesOnly) {
+        result = result.filter((t) => Boolean(t.notes && t.notes.trim().length > 0));
+      }
+      if (filterOptions.dueWindow === 'TODAY') {
+        const today = localTodayStr(Date.now());
+        result = result.filter((t) => localDateStr(t.dueAt) === today);
+      } else if (filterOptions.dueWindow === 'WEEK') {
+        const now = Date.now();
+        const horizon = now + 7 * 86_400_000;
+        result = result.filter((t) => t.dueAt >= now && t.dueAt <= horizon);
       }
       if (filterOptions.sortBy === 'priority') {
-        result = [...result].sort((a, b) => b.priority - a.priority);
+        result = [...result].sort((a, b) => b.effectivePriority - a.effectivePriority);
       } else if (filterOptions.sortBy === 'course') {
         result = [...result].sort((a, b) => (a.courseName || '').localeCompare(b.courseName || ''));
+      } else if (filterOptions.sortBy === 'newest') {
+        result = [...result].sort((a, b) => b.createdAt - a.createdAt);
       }
       return result;
     },
@@ -231,7 +259,7 @@ export default function TasksScreen() {
                   {task.courseName ?? t('tasks.general')}
                 </Text>
               </View>
-              <PriorityIndicator priority={task.priority} />
+              <PriorityIndicator priority={task.effectivePriority} />
             </View>
 
             {/* Title */}
@@ -294,23 +322,107 @@ export default function TasksScreen() {
     );
   };
 
+  const toggleArchiveSelection = (taskId: string) => {
+    setSelectedArchiveIds((prev) =>
+      prev.includes(taskId) ? prev.filter((id) => id !== taskId) : [...prev, taskId]
+    );
+  };
+
+  const handleConfirmManualArchive = () => {
+    if (selectedArchiveIds.length === 0) return;
+    layoutAnimateNext();
+    archiveTasksManually(selectedArchiveIds);
+    setSelectedArchiveIds([]);
+    setIsArchiveSelectMode(false);
+    setRefreshKey((k) => k + 1);
+  };
+
+  const renderArchiveActionBar = () => (
+    <View style={styles.archiveActionBar}>
+      <View style={styles.archiveBarLeft}>
+        <Text style={styles.archiveSmallBtnText}>
+          {t('tasks.selectedArchiveCount', { count: selectedArchiveIds.length })}
+        </Text>
+        <Pressable
+          style={styles.archiveSmallBtn}
+          onPress={() => setSelectedArchiveIds(displayedDoneTasks.map((item) => item.id))}
+          accessibilityRole="button"
+        >
+          <Text style={styles.archiveSmallBtnText}>{t('tasks.selectAll')}</Text>
+        </Pressable>
+      </View>
+      <View style={styles.archiveBarRight}>
+        <Pressable
+          style={styles.archiveSmallBtn}
+          onPress={() => {
+            setIsArchiveSelectMode(false);
+            setSelectedArchiveIds([]);
+          }}
+          accessibilityRole="button"
+        >
+          <Text style={styles.archiveSmallBtnText}>{t('tasks.cancelSelect')}</Text>
+        </Pressable>
+        <Pressable
+          style={[
+            styles.archiveConfirmBtn,
+            selectedArchiveIds.length === 0 && styles.archiveConfirmBtnDisabled,
+          ]}
+          disabled={selectedArchiveIds.length === 0}
+          onPress={handleConfirmManualArchive}
+          accessibilityRole="button"
+        >
+          <Archive size={13} color={THEME.colors.onPrimary} strokeWidth={2.5} />
+          <Text style={styles.archiveConfirmBtnText}>
+            {t('tasks.archiveSelected', { count: selectedArchiveIds.length })}
+          </Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+
   // Render kartu tugas yang sudah selesai
   const renderCompletedCard = (task: EnrichedTaskItem) => {
     const courseColor =
       THEME.colors.course[
         (task.courseColorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
       ] ?? THEME.colors.periwinkle;
+    const isSelectedForArchive = selectedArchiveIds.includes(task.id);
 
     return (
-      <View key={task.id} style={styles.taskCardCompleted}>
+      <View
+        key={task.id}
+        style={[
+          styles.taskCardCompleted,
+          isArchiveSelectMode && isSelectedForArchive && { borderColor: THEME.colors.primary },
+        ]}
+      >
         <View style={styles.taskCardTopRow}>
           <Checkbox
-            checked={true}
-            onToggle={() => toggleTaskStatus(task.id)}
+            checked={isArchiveSelectMode ? isSelectedForArchive : true}
+            onToggle={() => {
+              if (isArchiveSelectMode) {
+                toggleArchiveSelection(task.id);
+              } else {
+                toggleTaskStatus(task.id);
+              }
+            }}
           />
           <Pressable
             style={styles.taskMainCol}
-            onPress={() => setSelectedTask(task)}
+            onPress={() => {
+              if (isArchiveSelectMode) {
+                toggleArchiveSelection(task.id);
+              } else {
+                setSelectedTask(task);
+              }
+            }}
+            onLongPress={() => {
+              if (!isArchiveSelectMode) {
+                setHideCompleted(false);
+                setIsArchiveSelectMode(true);
+                setSelectedArchiveIds([task.id]);
+              }
+            }}
             accessibilityRole="button"
             accessibilityLabel={t('tasks.openDetailA11y', { title: task.title })}
           >
@@ -385,18 +497,6 @@ export default function TasksScreen() {
             onPress={() => setIsSearchOpen((prev) => !prev)}
           >
             <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [
-              styles.iconButton,
-              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('home.notifLabel')}
-            onPress={() => setIsNotifModalOpen(true)}
-          >
-            <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
           <Pressable
             style={({ pressed }) => [
@@ -503,17 +603,36 @@ export default function TasksScreen() {
                     </Text>
                     <CheckCircle size={16} color={THEME.colors.muted} strokeWidth={2.5} />
                   </View>
-                  <Pressable onPress={() => setHideCompleted((prev) => !prev)}>
-                    <Text style={styles.toggleHideText}>
-                      {hideCompleted ? t('tasks.show') : t('tasks.hide')}
-                    </Text>
-                  </Pressable>
+                  <View style={styles.completedHeaderActions}>
+                    {!isArchiveSelectMode && (
+                      <Pressable
+                        style={styles.selectModeBtn}
+                        onPress={() => {
+                          setHideCompleted(false);
+                          setIsArchiveSelectMode(true);
+                          setSelectedArchiveIds([]);
+                        }}
+                        accessibilityRole="button"
+                      >
+                        <Archive size={12} color={THEME.colors.ink} strokeWidth={2.5} />
+                        <Text style={styles.selectModeBtnText}>{t('tasks.selectArchive')}</Text>
+                      </Pressable>
+                    )}
+                    <Pressable onPress={() => setHideCompleted((prev) => !prev)}>
+                      <Text style={styles.toggleHideText}>
+                        {hideCompleted ? t('tasks.show') : t('tasks.hide')}
+                      </Text>
+                    </Pressable>
+                  </View>
                 </View>
 
                 {!hideCompleted && (
-                  <View style={styles.taskCardList}>
-                    {displayedDoneTasks.map((t) => renderCompletedCard(t))}
-                  </View>
+                  <>
+                    {isArchiveSelectMode && renderArchiveActionBar()}
+                    <View style={styles.taskCardList}>
+                      {displayedDoneTasks.map((t) => renderCompletedCard(t))}
+                    </View>
+                  </>
                 )}
               </View>
             )}
@@ -609,9 +728,34 @@ export default function TasksScreen() {
         {activeTab === 'DONE' && (
           <View style={styles.section}>
             {displayedDoneTasks.length > 0 ? (
-              <View style={styles.taskCardList}>
-                {displayedDoneTasks.map((t) => renderCompletedCard(t))}
-              </View>
+              <>
+                {!isArchiveSelectMode ? (
+                  <View style={styles.completedHeaderRow}>
+                    <View style={styles.completedTitleGroup}>
+                      <Text style={styles.completedHeaderText}>
+                        {t('tasks.sectionDone', { count: displayedDoneTasks.length })}
+                      </Text>
+                      <CheckCircle size={16} color={THEME.colors.muted} strokeWidth={2.5} />
+                    </View>
+                    <Pressable
+                      style={styles.selectModeBtn}
+                      onPress={() => {
+                        setIsArchiveSelectMode(true);
+                        setSelectedArchiveIds([]);
+                      }}
+                      accessibilityRole="button"
+                    >
+                      <Archive size={12} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <Text style={styles.selectModeBtnText}>{t('tasks.selectArchive')}</Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  renderArchiveActionBar()
+                )}
+                <View style={styles.taskCardList}>
+                  {displayedDoneTasks.map((t) => renderCompletedCard(t))}
+                </View>
+              </>
             ) : (
               <View style={styles.emptyCard}>
                 <Text style={styles.emptyTitle}>{t('tasks.doneEmptyTitle')}</Text>
@@ -645,10 +789,6 @@ export default function TasksScreen() {
       />
 
       {/* Modal Pengaturan Alarm & Notifikasi */}
-      <NotificationSettingsModal
-        visible={isNotifModalOpen}
-        onClose={() => setIsNotifModalOpen(false)}
-      />
 
       {/* Modal Peringatan: Tidak Ada Tugas untuk Difilter */}
       <KawalConfirmModal

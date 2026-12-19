@@ -1,7 +1,9 @@
 import i18n from '../../i18n/index.ts';
 import { daysFull, monthsAbbr } from '../../i18n/dateNames.ts';
 import type { Course, Task, TaskPriority, TaskType } from '../../domain/types.ts';
-import { urgencyScore } from '../../domain/urgency.ts';
+import { isTaskArchivedByAge, type TaskArchivePolicy } from '../../domain/taskArchive.ts';
+import { unarchiveTaskManually } from './taskArchiveRepo.ts';
+import { urgencyScore, effectivePriority } from '../../domain/urgency.ts';
 import { createCourseMap } from './coursesRepo.ts';
 import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
 import { getDb, runInTransaction } from '../db/client.ts';
@@ -225,7 +227,11 @@ export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
       [status, prevStatus, completedAt, now, taskId]
     );
     // Satu titik untuk semua layar: suara "selesai" hanya saat tugas ditandai selesai.
-    if (isDone) playSound('done');
+    if (isDone) {
+      playSound('done');
+    } else {
+      unarchiveTaskManually(taskId);
+    }
   } catch (err) {
     console.error('Failed to toggle task status in SQLite:', err);
     throw err;
@@ -236,6 +242,7 @@ export interface EnrichedTaskItem extends Task {
   courseName?: string;
   courseColorKey?: string;
   urgency: number;
+  effectivePriority: TaskPriority;
   formattedDue: string;
   overdueText?: string;
 }
@@ -337,13 +344,20 @@ export function buildTasksViewData(params: {
   allCourses: Course[];
   semesterId: string;
   nowTime: number;
+  archivePolicy?: TaskArchivePolicy;
+  manuallyArchivedIds?: string[];
 }): TasksViewData {
-  const { allTasks, allCourses, semesterId, nowTime } = params;
+  const { allTasks, allCourses, semesterId, nowTime, archivePolicy = 'NEVER', manuallyArchivedIds = [] } = params;
 
   const courseMap = createCourseMap(allCourses);
   const activeTasks = filterActiveTasks(allTasks, semesterId);
   const doneTasksRaw = allTasks.filter(
-    (t) => t.semesterId === semesterId && t.status === 'DONE' && !t.deletedAt
+    (t) =>
+      t.semesterId === semesterId &&
+      t.status === 'DONE' &&
+      !t.deletedAt &&
+      !manuallyArchivedIds.includes(t.id) &&
+      !isTaskArchivedByAge(t, archivePolicy, nowTime)
   );
 
   // Batas akhir "Minggu ini" (7 hari dari nowTime)
@@ -373,6 +387,7 @@ export function buildTasksViewData(params: {
       courseName: course?.name,
       courseColorKey: course?.colorKey ?? 'periwinkle',
       urgency: urgencyScore(task, nowTime),
+      effectivePriority: effectivePriority(task, nowTime),
       formattedDue: formatTaskDueDate(task.dueAt, task.dueHasTime),
       overdueText,
     };
@@ -405,7 +420,7 @@ export function buildTasksViewData(params: {
   // Tugas mendesak: Seluruh overdue + tugas prioritas tinggi atau due dalam 48 jam
   const urgentTasks = activeTasks
     .map(enrich)
-    .filter((t) => t.dueAt < nowTime || t.priority === 2 || t.urgency > 200)
+    .filter((t) => t.dueAt < nowTime || t.effectivePriority === 2 || t.urgency > 200)
     .sort((a, b) => b.urgency - a.urgency);
 
   return {

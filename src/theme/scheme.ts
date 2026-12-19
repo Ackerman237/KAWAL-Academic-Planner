@@ -4,6 +4,8 @@ import { appStorage } from '../data/storage/appStorage.ts';
 export const THEME_PREF_KEY = 'app_theme_preference_v1';
 export const DARK_VARIANT_PREF_KEY = 'app_dark_variant_v1';
 export const LIGHT_VARIANT_PREF_KEY = 'app_light_variant_v1';
+export const CUSTOM_ACCENT_LIGHT_KEY = 'app_custom_accent_light_v1';
+export const CUSTOM_ACCENT_DARK_KEY = 'app_custom_accent_dark_v1';
 
 export type ColorScheme = 'light' | 'dark';
 export type DarkVariant = 'GEIST' | 'OLED' | 'ZINC' | 'MONO';
@@ -53,4 +55,27 @@ export function resolveLaunchDarkVariant(): DarkVariant {
 
 export function resolveLaunchLightVariant(): LightVariant {
   return normalizeLightVariant(appStorage.getString(LIGHT_VARIANT_PREF_KEY));
+}
+
+/** Normalisasi kode warna HEX (#RGB atau #RRGGBB) ke #RRGGBB, null jika tidak valid. */
+export function normalizeHexColor(raw: string | undefined | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{3}$/.test(trimmed)) {
+    const expanded = trimmed
+      .split('')
+      .map((c) => c + c)
+      .join('')
+      .toUpperCase();
+    return `#${expanded}`;
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(trimmed)) {
+    return `#${trimmed.toUpperCase()}`;
+  }
+  return null;
+}
+
+export function resolveLaunchCustomAccent(scheme: ColorScheme): string | null {
+  const key = scheme === 'dark' ? CUSTOM_ACCENT_DARK_KEY : CUSTOM_ACCENT_LIGHT_KEY;
+  return normalizeHexColor(appStorage.getString(key));
 }

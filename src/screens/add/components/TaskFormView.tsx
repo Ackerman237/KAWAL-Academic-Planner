@@ -1,6 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { View, Text, ScrollView, BackHandler, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  BackHandler,
+  Platform,
+} from 'react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -10,10 +16,13 @@ import {
   Calendar as CalendarIcon,
   Clock,
   Save,
-  ChevronDown,
   Minus,
   Plus,
+  Repeat,
+  FileText,
+  ChevronDown,
 } from 'lucide-react-native';
+import { layoutAnimateNext } from '../../../features/device/motion.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { Checkbox } from '../../../components/ui/Checkbox.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
@@ -28,6 +37,7 @@ import {
   formatMinutesToTime,
   formatDateIndoShort,
   localDateStr,
+  getLocalTimezoneLabel,
 } from '../../../domain/time.ts';
 import { insertTaskToDb, insertTaskSeriesToDb } from '../../../data/repositories/tasksRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
@@ -70,10 +80,11 @@ export function TaskFormView({
   const isSavingRef = useRef(false);
   const { showAlert, alertElement } = useKawalAlert();
 
-  // Seri Pengulangan Tugas
+  // Seri Pengulangan Tugas & Catatan Opsional
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurringInterval, setRecurringInterval] = useState<1 | 2>(1);
-  const [recurringCount, setRecurringCount] = useState<number>(8);
+  const [recurringCount, setRecurringCount] = useState<number>(2);
+  const [activeOptionalPanel, setActiveOptionalPanel] = useState<'NONE' | 'RECURRING' | 'NOTES'>('NONE');
 
   // Tenggat riil (default: besok 23:59, sesuai referensi desain tugas-baru)
   const [dueDate, setDueDate] = useState<string>(() => localDateStr(Date.now() + 86_400_000));
@@ -89,7 +100,16 @@ export function TaskFormView({
     Parameters<Parameters<typeof usePreventRemove>[1]>[0]['data']['action'] | null
   >(null);
 
-  const selectedCourse = availableCourses[selectedCourseIndex] ?? availableCourses[0];
+  const safeCourseIndex =
+    selectedCourseIndex < availableCourses.length ? selectedCourseIndex : 0;
+  const selectedCourse = availableCourses[safeCourseIndex] ?? availableCourses[0];
+  const selectedCourseColor =
+    THEME.colors.course[
+      (selectedCourse?.colorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
+    ] ?? THEME.colors.periwinkle;
+  const todayDateStr = localDateStr(Date.now());
+  const tomorrowDateStr = localDateStr(Date.now() + 86_400_000);
+  const nextWeekDateStr = localDateStr(Date.now() + 7 * 86_400_000);
 
   useEffect(() => {
     if (availableCourses.length === 0) {
@@ -164,7 +184,8 @@ export function TaskFormView({
     setReminders(DEFAULT_TASK_REMINDERS);
     setIsRecurring(false);
     setRecurringInterval(1);
-    setRecurringCount(8);
+    setRecurringCount(2);
+    setActiveOptionalPanel('NONE');
     setDueDate(localDateStr(Date.now() + 86_400_000));
     setDueMinutes(23 * 60 + 59);
     setIsSaved(false);
@@ -298,201 +319,126 @@ export function TaskFormView({
         contentContainerStyle={styles.formScroll}
         showsVerticalScrollIndicator={false}
       >
-        {/* Field 1: Judul Tugas */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>
-            {t('taskForm.fieldTitle')} <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          <Input
-            placeholder={t('taskForm.titlePh')}
-            value={title}
-            onChangeText={setTitle}
-            spellCheck={false}
-            autoComplete="off"
-            importantForAutofill="no"
-          />
-        </View>
-
-        {/* Field 2: Mata Kuliah */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>
-            {t('form.course')} <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          <Pressable
-            style={styles.courseSelector}
-            onPress={() => {
-              if (availableCourses.length === 0) {
-                setIsNoCourseModalOpen(true);
-                return;
-              }
-              setIsCourseModalOpen(true);
-            }}
-          >
-            <View style={styles.courseSelectorLeft}>
-              <View
-                style={[
-                  styles.courseDot,
-                  {
-                    backgroundColor:
-                      THEME.colors.course[
-                        (selectedCourse?.colorKey as keyof typeof THEME.colors.course) ??
-                          'periwinkle'
-                      ] ?? THEME.colors.periwinkle,
-                  },
-                ]}
-              />
-              <Text style={styles.courseSelectorText} numberOfLines={1}>
-                {selectedCourse
-                  ? formatCourseLabel(selectedCourse)
-                  : t('form.noCourseYet')}
+        {/* Kartu Inti: Judul Tugas + Pil Warna Mata Kuliah */}
+        <View style={styles.taskHeroCard}>
+          <View style={[styles.taskHeroStripe, { backgroundColor: selectedCourseColor }]} />
+          <View style={styles.taskHeroBody}>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>
+                {t('taskForm.fieldTitle')} <Text style={styles.requiredStar}>*</Text>
               </Text>
+              <Input
+                placeholder={t('taskForm.titlePh')}
+                value={title}
+                onChangeText={setTitle}
+                spellCheck={false}
+                autoComplete="off"
+                importantForAutofill="no"
+              />
             </View>
-            <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>
+                {t('form.course')} <Text style={styles.requiredStar}>*</Text>
+              </Text>
+              <Pressable
+                style={styles.courseInlineRow}
+                onPress={() => {
+                  if (availableCourses.length === 0) {
+                    setIsNoCourseModalOpen(true);
+                    return;
+                  }
+                  setIsCourseModalOpen(true);
+                }}
+                accessibilityRole="button"
+              >
+                <View style={styles.courseSelectorLeft}>
+                  <View
+                    style={[
+                      styles.courseDot,
+                      { backgroundColor: selectedCourseColor },
+                    ]}
+                  />
+                  <Text style={styles.courseSelectorText} numberOfLines={1}>
+                    {selectedCourse
+                      ? formatCourseLabel(selectedCourse)
+                      : t('form.noCourseYet')}
+                  </Text>
+                </View>
+                <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+              </Pressable>
+            </View>
+          </View>
         </View>
 
-        {/* Field 3: Tenggat Waktu */}
+        {/* Field 3: Tenggat Waktu + Quick Chips */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
             {t('taskForm.due')} <Text style={styles.requiredStar}>*</Text>
           </Text>
-          <View style={styles.dateTimeRow}>
-            <Pressable
-              style={styles.pickerButton}
-              onPress={() => setIsDatePickerOpen(true)}
-              accessibilityLabel={t('taskForm.pickDateA11y')}
-            >
-              <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
-              <View style={styles.pickerTextGroup}>
-                <Text style={styles.pickerMiniLabel}>{t('taskForm.date')}</Text>
-                <Text style={styles.pickerValueText}>{formatDateIndoShort(dueDate)}</Text>
-              </View>
-            </Pressable>
-
-            <Pressable
-              style={[styles.pickerButton, allDay && styles.pickerDisabled]}
-              disabled={allDay}
-              onPress={() => setIsTimePickerOpen(true)}
-              accessibilityLabel={t('taskForm.pickTimeA11y')}
-            >
-              <Clock
-                size={18}
-                color={allDay ? THEME.colors.mutedFaint : THEME.colors.ink}
-                strokeWidth={2}
-              />
-              <View style={styles.pickerTextGroup}>
-                <Text style={styles.pickerMiniLabel}>{t('taskForm.at')}</Text>
-                <Text
-                  style={[
-                    styles.pickerValueText,
-                    allDay && { color: THEME.colors.mutedFaint },
-                  ]}
+          <View style={styles.quickDateRow}>
+            {[
+              { label: t('taskForm.quickToday'), value: todayDateStr },
+              { label: t('taskForm.quickTomorrow'), value: tomorrowDateStr },
+              { label: t('taskForm.quickNextWeek'), value: nextWeekDateStr },
+            ].map((chip) => {
+              const active = dueDate === chip.value;
+              return (
+                <Pressable
+                  key={chip.value}
+                  onPress={() => setDueDate(chip.value)}
+                  style={[styles.quickDateChip, active && styles.quickDateChipActive]}
                 >
-                  {allDay ? '-- : --' : `${formatMinutesToTime(dueMinutes)} WIB`}
-                </Text>
-              </View>
-            </Pressable>
+                  <Text style={[styles.quickDateText, active && styles.quickDateTextActive]}>
+                    {chip.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
-
-          <View style={styles.allDayRow}>
-            <Checkbox checked={allDay} onToggle={() => setAllDay(!allDay)} />
-            <Text style={styles.allDayText}>{t('taskForm.allDay')}</Text>
-          </View>
-        </View>
-
-        {/* Field: Pengulangan Tugas (Recurring / Praktikum Mingguan) */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>{t('taskForm.repeat')}</Text>
-          <View style={styles.recurringBox}>
-            <View style={styles.recurringSegment}>
+          <View style={styles.deadlineCard}>
+            <View style={styles.deadlineSplitRow}>
               <Pressable
-                style={[styles.recurringBtn, !isRecurring && styles.recurringBtnActive]}
-                onPress={() => setIsRecurring(false)}
-                accessibilityRole="button"
-                accessibilityLabel={t('taskForm.onceA11y')}
+                style={styles.deadlineDateCell}
+                onPress={() => setIsDatePickerOpen(true)}
+                accessibilityLabel={t('taskForm.pickDateA11y')}
               >
-                <Text
-                  style={[
-                    styles.recurringBtnText,
-                    !isRecurring && styles.recurringBtnTextActive,
-                  ]}
-                >
-                  {t('taskForm.once')}
-                </Text>
+                <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                <View style={styles.pickerTextGroup}>
+                  <Text style={styles.pickerMiniLabel}>{t('taskForm.date')}</Text>
+                  <Text style={styles.pickerValueText}>{formatDateIndoShort(dueDate)}</Text>
+                </View>
               </Pressable>
+
               <Pressable
-                style={[styles.recurringBtn, isRecurring && styles.recurringBtnActive]}
-                onPress={() => setIsRecurring(true)}
-                accessibilityRole="button"
-                accessibilityLabel={t('taskForm.weeklyA11y')}
+                style={[styles.deadlineTimeCell, allDay && styles.pickerDisabled]}
+                disabled={allDay}
+                onPress={() => setIsTimePickerOpen(true)}
+                accessibilityLabel={t('taskForm.pickTimeA11y')}
               >
-                <Text
-                  style={[
-                    styles.recurringBtnText,
-                    isRecurring && styles.recurringBtnTextActive,
-                  ]}
-                >
-                  {t('taskForm.weekly')}
-                </Text>
+                <Clock
+                  size={18}
+                  color={allDay ? THEME.colors.mutedFaint : THEME.colors.ink}
+                  strokeWidth={2.5}
+                />
+                <View style={styles.pickerTextGroup}>
+                  <Text style={styles.pickerMiniLabel}>{t('taskForm.at')}</Text>
+                  <Text
+                    style={[
+                      styles.pickerValueText,
+                      allDay && { color: THEME.colors.mutedFaint },
+                    ]}
+                  >
+                    {allDay ? '-- : --' : `${formatMinutesToTime(dueMinutes)} ${getLocalTimezoneLabel()}`.trim()}
+                  </Text>
+                </View>
               </Pressable>
             </View>
 
-            {isRecurring && (
-              <View style={styles.recurringSubCard}>
-                <Text style={styles.recurringSubLabel}>{t('taskForm.frequency')}</Text>
-                <View style={styles.recurringChipRow}>
-                  <Pressable
-                    style={[
-                      styles.recurringChip,
-                      recurringInterval === 1 && styles.recurringChipActive,
-                    ]}
-                    onPress={() => setRecurringInterval(1)}
-                  >
-                    <Text style={[styles.recurringChipText, recurringInterval === 1 && styles.recurringChipTextActive]}>{t('form.everyWeek')}</Text>
-                  </Pressable>
-                  <Pressable
-                    style={[
-                      styles.recurringChip,
-                      recurringInterval === 2 && styles.recurringChipActive,
-                    ]}
-                    onPress={() => setRecurringInterval(2)}
-                  >
-                    <Text style={[styles.recurringChipText, recurringInterval === 2 && styles.recurringChipTextActive]}>{t('form.everyTwoWeeks')}</Text>
-                  </Pressable>
-                </View>
-
-                <View style={styles.stepperRow}>
-                  <Text style={styles.pickerMiniLabel}>{t('taskForm.moduleCount')}</Text>
-                  <View style={styles.stepperControls}>
-                    <Pressable
-                      style={styles.stepperBtn}
-                      onPress={() => setRecurringCount((prev) => Math.max(2, prev - 1))}
-                      accessibilityLabel={t('taskForm.lessA11y')}
-                    >
-                      <Minus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-                    <Text style={styles.stepperValueText}>{t('taskForm.countTasks', { count: recurringCount })}</Text>
-                    <Pressable
-                      style={styles.stepperBtn}
-                      onPress={() => setRecurringCount((prev) => Math.min(16, prev + 1))}
-                      accessibilityLabel={t('taskForm.moreA11y')}
-                    >
-                      <Plus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-                  </View>
-                </View>
-
-                <View style={styles.recurringInfoBox}>
-                  <Text style={styles.recurringInfoText}>
-                    {t('taskForm.info', {
-                      count: recurringCount,
-                      title: title.trim() || t('taskForm.defaultName'),
-                      every: recurringInterval === 1 ? t('taskForm.everyWeekLower') : t('taskForm.everyTwoWeeksLower'),
-                    })}
-                  </Text>
-                </View>
-              </View>
-            )}
+            <View style={styles.deadlineFooterRow}>
+              <Checkbox checked={allDay} onToggle={() => setAllDay(!allDay)} />
+              <Text style={styles.allDayText}>{t('taskForm.allDay')}</Text>
+            </View>
           </View>
         </View>
 
@@ -502,19 +448,117 @@ export function TaskFormView({
           <PrioritySlider value={priority} onChange={setPriority} />
         </View>
 
-        {/* Field 5: Catatan Tambahan */}
+        {/* Opsi Tambahan Ringkas: Pengulangan & Catatan */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>{t('taskForm.notes')}</Text>
-          <Input
-            placeholder={t('taskForm.notesPh')}
-            multiline
-            numberOfLines={3}
-            value={notes}
-            onChangeText={setNotes}
-            spellCheck={false}
-            autoComplete="off"
-            importantForAutofill="no"
-          />
+          <View style={styles.optionalToggleRow}>
+            <Pressable
+              onPress={() => {
+                layoutAnimateNext();
+                if (activeOptionalPanel === 'RECURRING') {
+                  setActiveOptionalPanel('NONE');
+                  setIsRecurring(false);
+                } else {
+                  setIsRecurring(true);
+                  setActiveOptionalPanel('RECURRING');
+                }
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={t('taskForm.weeklyA11y')}
+              style={[
+                styles.optionalToggleChip,
+                activeOptionalPanel === 'RECURRING' && styles.optionalToggleChipActive,
+              ]}
+            >
+              <Repeat size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+              <Text style={styles.optionalToggleText}>{t('taskForm.weekly')}</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                layoutAnimateNext();
+                setIsRecurring(false);
+                setActiveOptionalPanel((prev) => (prev === 'NOTES' ? 'NONE' : 'NOTES'));
+              }}
+              accessibilityRole="button"
+              style={[
+                styles.optionalToggleChip,
+                activeOptionalPanel === 'NOTES' && styles.optionalToggleChipActive,
+              ]}
+            >
+              <FileText size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+              <Text style={styles.optionalToggleText}>{t('taskForm.addNotes')}</Text>
+            </Pressable>
+          </View>
+
+          {activeOptionalPanel === 'RECURRING' && (
+            <View style={styles.recurringBox}>
+              <Text style={styles.recurringSubLabel}>{t('taskForm.frequency')}</Text>
+              <View style={styles.recurringChipRow}>
+                <Pressable
+                  style={[
+                    styles.recurringChip,
+                    recurringInterval === 1 && styles.recurringChipActive,
+                  ]}
+                  onPress={() => setRecurringInterval(1)}
+                >
+                  <Text style={[styles.recurringChipText, recurringInterval === 1 && styles.recurringChipTextActive]}>{t('form.everyWeek')}</Text>
+                </Pressable>
+                <Pressable
+                  style={[
+                    styles.recurringChip,
+                    recurringInterval === 2 && styles.recurringChipActive,
+                  ]}
+                  onPress={() => setRecurringInterval(2)}
+                >
+                  <Text style={[styles.recurringChipText, recurringInterval === 2 && styles.recurringChipTextActive]}>{t('form.everyTwoWeeks')}</Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.stepperRow}>
+                <Text style={styles.pickerMiniLabel}>{t('taskForm.moduleCount')}</Text>
+                <View style={styles.stepperControls}>
+                  <Pressable
+                    style={styles.stepperBtn}
+                    onPress={() => setRecurringCount((prev) => Math.max(2, prev - 1))}
+                    accessibilityLabel={t('taskForm.lessA11y')}
+                  >
+                    <Minus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                  </Pressable>
+                  <Text style={styles.stepperValueText}>{t('taskForm.countTasks', { count: recurringCount })}</Text>
+                  <Pressable
+                    style={styles.stepperBtn}
+                    onPress={() => setRecurringCount((prev) => Math.min(16, prev + 1))}
+                    accessibilityLabel={t('taskForm.moreA11y')}
+                  >
+                    <Plus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                  </Pressable>
+                </View>
+              </View>
+
+              <View style={styles.recurringInfoBox}>
+                <Text style={styles.recurringInfoText}>
+                  {t('taskForm.info', {
+                    count: recurringCount,
+                    title: title.trim() || t('taskForm.defaultName'),
+                    every: recurringInterval === 1 ? t('taskForm.everyWeekLower') : t('taskForm.everyTwoWeeksLower'),
+                  })}
+                </Text>
+              </View>
+            </View>
+          )}
+
+          {activeOptionalPanel === 'NOTES' && (
+            <Input
+              placeholder={t('taskForm.notesPh')}
+              multiline
+              numberOfLines={3}
+              value={notes}
+              onChangeText={setNotes}
+              spellCheck={false}
+              autoComplete="off"
+              importantForAutofill="no"
+            />
+          )}
         </View>
 
         {/* Section: Pengingat berlapis */}
@@ -563,6 +607,7 @@ export function TaskFormView({
         visible={confirmExitVisible}
         title={t('taskForm.cancelTitle')}
         message={t('form.unsaved')}
+        variant="danger"
         cancelLabel={t('form.continueFilling')}
         confirmLabel={t('form.cancelExit')}
         onCancel={() => setConfirmExitVisible(false)}

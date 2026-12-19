@@ -48,7 +48,7 @@ test('calendarRepo: detectDayConflicts finds overlapping schedule pairs', () => 
   assert.equal(conflicts[0]?.overlapMinutes, 40);
   assert.ok(conflictedIds.has('occ1'));
   assert.ok(conflictedIds.has('occ2'));
-  assert.ok(summary?.includes('11:00 - 11:40 WIB'));
+  assert.ok(summary?.includes('11:00 - 11:40'));
   assert.ok(summary?.includes('Tumpang tindih 40 menit'));
 
   // Uji kasus jadwal bersambung tepat (back-to-back: tidak boleh dianggap bentrok)
@@ -185,6 +185,86 @@ test('buildCalendarViewData: includes cancelled events with isCancelled flag', (
     'Dosen berhalangan hadir. Sesi pengganti akan diinfokan lebih lanjut.'
   );
   assert.equal(viewData.conflicts.length, 0);
+});
+
+test('buildCalendarViewData: filterKind CLASS combines LECTURE and PRACTICUM', () => {
+  const events: Event[] = [
+    {
+      id: 'e-lec',
+      semesterId: 'sem1',
+      kind: 'LECTURE',
+      title: 'Basis Data',
+      repeat: 'WEEKLY',
+      weekday: 3,
+      intervalWeeks: 1,
+      validFrom: '2026-11-01',
+      validUntil: '2026-11-30',
+      startMin: 480,
+      endMin: 580,
+      createdAt: 0,
+      updatedAt: 0,
+    },
+    {
+      id: 'e-prac',
+      semesterId: 'sem1',
+      kind: 'PRACTICUM',
+      title: 'Praktikum Basis Data',
+      repeat: 'WEEKLY',
+      weekday: 3,
+      intervalWeeks: 1,
+      validFrom: '2026-11-01',
+      validUntil: '2026-11-30',
+      startMin: 600,
+      endMin: 700,
+      createdAt: 0,
+      updatedAt: 0,
+    },
+    {
+      id: 'e-exam',
+      semesterId: 'sem1',
+      kind: 'EXAM',
+      title: 'UTS Basis Data',
+      repeat: 'WEEKLY',
+      weekday: 3,
+      intervalWeeks: 1,
+      validFrom: '2026-11-01',
+      validUntil: '2026-11-30',
+      startMin: 780,
+      endMin: 880,
+      createdAt: 0,
+      updatedAt: 0,
+    },
+    {
+      id: 'e-pers',
+      semesterId: 'sem1',
+      kind: 'PERSONAL',
+      title: 'Rapat Himpunan',
+      repeat: 'WEEKLY',
+      weekday: 3,
+      intervalWeeks: 1,
+      validFrom: '2026-11-01',
+      validUntil: '2026-11-30',
+      startMin: 960,
+      endMin: 1020,
+      createdAt: 0,
+      updatedAt: 0,
+    },
+  ];
+
+  const viewData = buildCalendarViewData({
+    allEvents: events,
+    allExceptions: [],
+    allCourses: [],
+    selectedDate: '2026-11-18',
+    filterKind: 'CLASS',
+  });
+
+  assert.deepEqual(
+    viewData.dayOccurrences.map((o) => o.eventId),
+    ['e-lec', 'e-prac']
+  );
+  assert.equal(viewData.kindCounts.LECTURE, 1);
+  assert.equal(viewData.kindCounts.PRACTICUM, 1);
 });
 
 test('calendarRepo: parseTimeToMinutes parses HH:mm correctly and insertEventToDb runs safely', () => {

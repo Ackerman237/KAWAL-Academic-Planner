@@ -55,3 +55,12 @@ test('buildMonthGridMatrix: handles month starting on Monday without leading pad
   assert.equal(matrix[matrix.length - 1]?.isCurrentMonth, true);
   assert.equal(matrix[matrix.length - 1]?.isSunday, true);
 });
+
+import { getLocalTimezoneLabel } from '../src/domain/time.ts';
+
+test('getLocalTimezoneLabel: maps Indonesian timezones dynamically', () => {
+  assert.equal(getLocalTimezoneLabel('Asia/Jakarta'), 'WIB');
+  assert.equal(getLocalTimezoneLabel('Asia/Pontianak'), 'WIB');
+  assert.equal(getLocalTimezoneLabel('Asia/Makassar'), 'WITA');
+  assert.equal(getLocalTimezoneLabel('Asia/Jayapura'), 'WIT');
+});

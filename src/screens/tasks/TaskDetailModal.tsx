@@ -3,12 +3,14 @@ import { View, Text, TextInput } from 'react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Check, Timer, Clock, Minus, Plus } from 'lucide-react-native';
+import { Check, Timer, Clock, Calendar, Plus, Pencil, ArrowUpRight } from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
+import { KawalDatePickerModal } from '../../components/ui/KawalDatePickerModal.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import type { Task } from '../../domain/types.ts';
+import { localDateStr } from '../../domain/time.ts';
 import {
   formatTaskDueDate,
   updateTaskDueAtInDb,
@@ -48,6 +50,7 @@ export function TaskDetailModal({
   const [currentTask, setCurrentTask] = useState<TaskDetailModalTask | null>(task);
   const [isEditingNotes, setIsEditingNotes] = useState(false);
   const [editedNotes, setEditedNotes] = useState('');
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [modalFeedbackMessage, setModalFeedbackMessage] = useState<string | null>(null);
   const [nowTime, setNowTime] = useState<number>(() => Date.now());
 
@@ -96,6 +99,28 @@ export function TaskDetailModal({
     setModalFeedbackMessage(
       deltaDays > 0 ? t('tasks.dueExtended') : t('tasks.dueAdvanced')
     );
+    setTimeout(() => {
+      setModalFeedbackMessage(null);
+    }, 2200);
+  };
+
+  const handlePickDueDate = (dateStr: string) => {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    if (!year || !month || !day) return;
+    const prevDate = new Date(activeTask.dueAt);
+    const hours = activeTask.dueHasTime ? prevDate.getHours() : 23;
+    const mins = activeTask.dueHasTime ? prevDate.getMinutes() : 59;
+    const newDue = new Date(year, month - 1, day, hours, mins, 0, 0).getTime();
+    try {
+      updateTaskDueAtInDb(activeTask.id, newDue);
+    } catch (err: any) {
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.dueUpdateFailed'), variant: 'danger' });
+      return;
+    }
+    const updated: TaskDetailModalTask = { ...activeTask, dueAt: newDue };
+    setCurrentTask(updated);
+    onTaskUpdated?.(updated);
+    setModalFeedbackMessage(t('tasks.dueDateUpdated'));
     setTimeout(() => {
       setModalFeedbackMessage(null);
     }, 2200);
@@ -157,46 +182,7 @@ export function TaskDetailModal({
         </View>
       }
       footer={
-              <View style={styles.modalActionButtons}>
-                {/* Tombol Utama: Tandai Selesai / Buka Kembali */}
-                <Pressable
-                  style={[
-                    styles.modalPrimaryBtn,
-                    isDone && { backgroundColor: THEME.colors.surface },
-                  ]}
-                  onPress={handleToggle}
-                  accessibilityRole="button"
-                  accessibilityLabel={isDone ? t('tasks.reopenA11y') : t('tasks.markDoneA11y')}
-                >
-                  <Check size={18} color={THEME.colors.onPrimary} strokeWidth={3} />
-                  <Text style={styles.modalPrimaryBtnText}>
-                    {isDone ? t('tasks.reopen') : t('tasks.markDone')}
-                  </Text>
-                </Pressable>
-
-                {/* Stepper Penyesuaian Tenggat: Tombol -1 Hari dan +1 Hari */}
-                <View style={styles.modalStepperRow}>
-                  <Pressable
-                    style={styles.modalStepperBtn}
-                    onPress={() => handleAdjustDue(-1)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('tasks.minusDayA11y')}
-                  >
-                    <Minus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
-                    <Text style={styles.modalStepperBtnText}>{t('tasks.minusDay')}</Text>
-                  </Pressable>
-
-                  <Pressable
-                    style={styles.modalStepperBtn}
-                    onPress={() => handleAdjustDue(1)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('tasks.plusDayA11y')}
-                  >
-                    <Plus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
-                    <Text style={styles.modalStepperBtnText}>{t('tasks.plusDay')}</Text>
-                  </Pressable>
-                </View>
-
+              <View style={styles.modalFooterRow}>
                 {/* Pintasan ke Layar Tugas */}
                 <Pressable
                   style={styles.modalSecondaryBtn}
@@ -207,7 +193,26 @@ export function TaskDetailModal({
                   accessibilityRole="button"
                   accessibilityLabel={t('tasks.openTasksA11y')}
                 >
-                  <Text style={styles.modalSecondaryBtnText}>{t('tasks.openTasks')}</Text>
+                  <ArrowUpRight size={15} color={THEME.colors.ink} strokeWidth={2.5} />
+                  <Text style={styles.modalSecondaryBtnText} numberOfLines={1}>
+                    {t('tabs.tasks')}
+                  </Text>
+                </Pressable>
+
+                {/* Tombol Utama: Tandai Selesai / Buka Kembali */}
+                <Pressable
+                  style={[
+                    styles.modalPrimaryBtn,
+                    isDone && { backgroundColor: THEME.colors.surface },
+                  ]}
+                  onPress={handleToggle}
+                  accessibilityRole="button"
+                  accessibilityLabel={isDone ? t('tasks.reopenA11y') : t('tasks.markDoneA11y')}
+                >
+                  <Check size={18} color={isDone ? THEME.colors.ink : THEME.colors.onPrimary} strokeWidth={3} />
+                  <Text style={[styles.modalPrimaryBtnText, isDone && { color: THEME.colors.ink }]}>
+                    {isDone ? t('tasks.reopen') : t('tasks.markDone')}
+                  </Text>
                 </Pressable>
               </View>
       }
@@ -223,54 +228,98 @@ export function TaskDetailModal({
                 </View>
               )}
 
-              {/* Live Countdown Box Adaptif */}
-              <View
-                style={[
-                  styles.modalCountdownBox,
-                  { backgroundColor: countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).bg },
-                ]}
-              >
-                <View style={styles.modalCountdownLeft}>
-                  <Timer size={18} color={countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).fg} strokeWidth={2.5} />
-                  <Text style={[styles.modalCountdownText, { color: countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).fg }]}>{countdown.text}</Text>
-                </View>
-                <Badge label={countdown.badgeLabel} variant="white" size="sm" />
-              </View>
+              {/* Bento Row Asimetris: Info Tenggat + Countdown */}
+              <View style={styles.bentoRow}>
+                <View style={styles.bentoInfoCard}>
+                  {activeTask.courseName && (
+                    <Pressable
+                      onPress={() => {
+                        if (activeTask.courseId) {
+                          onClose();
+                          router.push({
+                            pathname: '/course/[id]',
+                            params: { id: activeTask.courseId },
+                          });
+                        }
+                      }}
+                      hitSlop={4}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('tasks.openCourseA11y', { name: activeTask.courseName })}
+                      style={{ alignSelf: 'flex-start' }}
+                    >
+                      <Badge
+                        label={activeTask.courseName}
+                        variant={(activeTask.courseColorKey ?? 'periwinkle') as 'periwinkle'}
+                        size="sm"
+                      />
+                    </Pressable>
+                  )}
 
-              {/* Meta Tugas: Mata Kuliah & Tanggal Formal */}
-              <View style={styles.modalMetaRow}>
-                {activeTask.courseName && (
-                  <Pressable
-                    onPress={() => {
-                      if (activeTask.courseId) {
-                        onClose();
-                        router.push({
-                          pathname: '/course/[id]',
-                          params: { id: activeTask.courseId },
-                        });
-                      }
-                    }}
-                    hitSlop={4}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('tasks.openCourseA11y', { name: activeTask.courseName })}
-                  >
-                    <Badge
-                      label={activeTask.courseName}
-                      variant={(activeTask.courseColorKey ?? 'periwinkle') as 'periwinkle'}
-                      size="sm"
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                    <Clock size={13} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <Text style={styles.taskDueText}>
+                      {formatTaskDueDate(activeTask.dueAt, activeTask.dueHasTime)}
+                    </Text>
+                  </View>
+
+                  <View style={styles.dueActionRow}>
+                    <Pressable
+                      style={styles.dueChipBtn}
+                      onPress={() => setIsDatePickerOpen(true)}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('tasks.changeDate')}
+                    >
+                      <Calendar size={12} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <Text style={styles.dueChipText}>{t('tasks.changeDate')}</Text>
+                    </Pressable>
+                    <Pressable
+                      style={styles.dueChipBtn}
+                      onPress={() => handleAdjustDue(1)}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('tasks.plusDayA11y')}
+                    >
+                      <Plus size={12} color={THEME.colors.ink} strokeWidth={2.5} />
+                      <Text style={styles.dueChipText}>{t('tasks.plusOneDayShort')}</Text>
+                    </Pressable>
+                  </View>
+                </View>
+
+                <View
+                  style={[
+                    styles.bentoCountdownCard,
+                    { backgroundColor: countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).bg },
+                  ]}
+                >
+                  <View style={styles.bentoCountdownTop}>
+                    <Timer
+                      size={16}
+                      color={countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).fg}
+                      strokeWidth={2.5}
                     />
-                  </Pressable>
-                )}
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Clock size={14} color={THEME.colors.ink} strokeWidth={2} />
-                  <Text style={styles.taskDueText}>
-                    {formatTaskDueDate(activeTask.dueAt, activeTask.dueHasTime)}
+                    <Badge label={countdown.badgeLabel} variant="white" size="sm" />
+                  </View>
+                  <Text
+                    style={[
+                      styles.modalCountdownText,
+                      { color: countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).fg },
+                    ]}
+                  >
+                    {countdown.text}
                   </Text>
                 </View>
               </View>
 
               {/* Catatan / Notes dengan Fitur Edit Langsung */}
-              <View style={styles.modalNotesBox}>
+              <Pressable
+                disabled={isEditingNotes}
+                onPress={() => {
+                  setEditedNotes(activeTask.notes ?? '');
+                  setIsEditingNotes(true);
+                }}
+                style={styles.modalNotesBox}
+                accessibilityRole={isEditingNotes ? undefined : 'button'}
+                accessibilityLabel={isEditingNotes ? undefined : t('tasks.editNotesA11y')}
+              >
                 <View style={styles.modalNotesHeader}>
                   <Text style={styles.modalNotesLabel} selectable={false}>
                     {t('tasks.notes')}
@@ -286,7 +335,7 @@ export function TaskDetailModal({
                       accessibilityRole="button"
                       accessibilityLabel={t('tasks.editNotesA11y')}
                     >
-                      <Text style={styles.modalNotesEditText}>{t('tasks.edit')}</Text>
+                      <Pencil size={14} color={THEME.colors.ink} strokeWidth={2.5} />
                     </Pressable>
                   )}
                 </View>
@@ -331,8 +380,17 @@ export function TaskDetailModal({
                       : t('tasks.noNotes')}
                   </Text>
                 )}
-              </View>
+              </Pressable>
 
+      <KawalDatePickerModal
+        visible={isDatePickerOpen}
+        value={localDateStr(activeTask.dueAt)}
+        onChange={(dateStr) => {
+          setIsDatePickerOpen(false);
+          handlePickDueDate(dateStr);
+        }}
+        onClose={() => setIsDatePickerOpen(false)}
+      />
       {alertElement}
     </KawalSheet>
   );

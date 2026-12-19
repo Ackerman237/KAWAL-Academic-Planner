@@ -159,7 +159,7 @@ export default function AboutScreen() {
         </Pressable>
         {devMessage && <Text style={styles.infoValue}>{devMessage}</Text>}
       </View>
-      <UpdateModal {...update.modalProps} />
+      <UpdateModal {...update.modalProps} showIgnoreOption={false} />
     </SettingsPage>
   );
 }

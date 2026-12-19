@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Sumber Kebenaran Desain Tunggal (Design Tokens SSOT)
  * Mengacu pada Restrained Neo-Brutalist Academic (design-refs/ dan Master Plan §10.3-§10.5).
  * Seluruh inkonsistensi Stitch telah distandardisasi di sini.
@@ -7,9 +7,11 @@
  * Semua layar membaca `THEME.colors`, yang sudah berisi palet aktif.
  */
 import {
+  normalizeHexColor,
   resolveLaunchScheme,
   resolveLaunchDarkVariant,
   resolveLaunchLightVariant,
+  resolveLaunchCustomAccent,
   type ColorScheme,
   type DarkVariant,
   type LightVariant,
@@ -156,20 +158,23 @@ export const LIGHT_VARIANTS: Record<LightVariant, ColorPalette> = {
   IVORY: LIGHT_COLORS,
   SNOW: {
     ...LIGHT_COLORS,
-    paper: '#F7F7F8',
+    paper: '#F6F8FB',
     surface: '#FFFFFF',
     surfacePure: '#FFFFFF',
-    surfaceVariant: '#E4E4E7',
-    surfaceAlt: '#F4F4F5',
-    surfaceSunken: '#EEEEF0',
-    surfaceWarm: '#F4F4F5',
-    surfaceCreamNote: '#FAFAFA',
-    lineSand: '#E4E4E7',
-    lineSandDeep: '#D4D4D8',
-    tintYellow: '#FEF9C3',
-    divider: '#D4D4D8',
-    trackSoft: '#E4E4E7',
-    trackSoftDeep: '#D4D4D8',
+    primary: '#60A5FA',
+    onPrimary: '#171717',
+    periwinkle: '#C7D2FE',
+    surfaceVariant: '#E2E8F0',
+    surfaceAlt: '#F1F5F9',
+    surfaceSunken: '#EAEFF5',
+    surfaceWarm: '#F1F5F9',
+    surfaceCreamNote: '#F8FAFC',
+    lineSand: '#E2E8F0',
+    lineSandDeep: '#CBD5E1',
+    tintYellow: '#DBEAFE',
+    divider: '#CBD5E1',
+    trackSoft: '#E2E8F0',
+    trackSoftDeep: '#CBD5E1',
   },
   SAGE: {
     ...LIGHT_COLORS,
@@ -236,130 +241,20 @@ export const LIGHT_VARIANTS: Record<LightVariant, ColorPalette> = {
  */
 export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
   GEIST: {
-    paper: '#1C1C1C',
-    surface: '#262626',
-    surfacePure: '#303030',
-    ink: '#EDEDED',
-    line: '#454545',
-    shadow: '#3B3B3B',
+    paper: '#181818',
+    surface: '#222222',
+    surfacePure: '#2B2B2B',
+    ink: '#F4F4F4',
+    line: '#464646',
+    shadow: '#0A0A0A',
 
-    primary: '#EDEDED',
+    primary: '#F4C430',
     priorityLow: PRIORITY_COLORS.low,
     priorityMid: PRIORITY_COLORS.mid,
     priorityHigh: PRIORITY_COLORS.high,
-    coral: '#E5484D',
-    mint: '#30A46C',
-    periwinkle: '#3D3D3D',
-
-    course: {
-      periwinkle: '#3F4F8F',
-      lilac: '#6A4A93',
-      pink: '#8C4166',
-      sky: '#2A6580',
-      peach: '#8A4F2A',
-      stone: '#555555',
-    },
-
-    muted: '#999999',
-    mutedStrong: '#B5B5B5',
-    mutedFaint: '#898989',
-    inkSoft: '#CCCCCC',
-    stoneDeep: '#B0B0B0',
-    stoneMid: '#858585',
-
-    surfaceVariant: '#343434',
-    surfaceAlt: '#2C2C2C',
-    surfaceSunken: '#171717',
-    surfaceWarm: '#222222',
-    surfaceCreamNote: '#292929',
-    lineSand: '#383838',
-    lineSandDeep: '#454545',
-
-    tintCoralSoft: '#382526',
-    tintCoralPale: '#322324',
-    tintCoralWash: '#2C2122',
-    tintCoralShadow: '#45292B',
-    tintPeriwinkle: '#343434',
-    tintYellow: '#383838',
-    coralInk: '#FF7B7E',
-    onPrimary: '#0A0A0A',
-    onCoral: '#0A0A0A',
-    onMint: '#0A0A0A',
-
-    divider: '#3C3C3C',
-    trackSoft: '#313131',
-    trackSoftDeep: '#3B3B3B',
-  },
-  OLED: {
-    paper: '#121212',
-    surface: '#212121',
-    surfacePure: '#2C2C2C',
-    ink: '#F5F5F5',
-    line: '#4F4F4F',
-    shadow: '#3E3E3E',
-
-    primary: '#F5F5F5',
-    priorityLow: PRIORITY_COLORS.low,
-    priorityMid: PRIORITY_COLORS.mid,
-    priorityHigh: PRIORITY_COLORS.high,
-    coral: '#FF453A',
-    mint: '#34C759',
-    periwinkle: '#383838',
-
-    course: {
-      periwinkle: '#3F4F8F',
-      lilac: '#6A4A93',
-      pink: '#8C4166',
-      sky: '#2A6580',
-      peach: '#8A4F2A',
-      stone: '#555555',
-    },
-
-    muted: '#949494',
-    mutedStrong: '#B8B8B8',
-    mutedFaint: '#868686',
-    inkSoft: '#D1D1D1',
-    stoneDeep: '#B0B0B0',
-    stoneMid: '#808080',
-
-    surfaceVariant: '#313131',
-    surfaceAlt: '#262626',
-    surfaceSunken: '#121212',
-    surfaceWarm: '#1C1C1C',
-    surfaceCreamNote: '#242424',
-    lineSand: '#343434',
-    lineSandDeep: '#454545',
-
-    tintCoralSoft: '#402224',
-    tintCoralPale: '#361F20',
-    tintCoralWash: '#2C1C1D',
-    tintCoralShadow: '#4F2629',
-    tintPeriwinkle: '#303030',
-    tintYellow: '#343434',
-    coralInk: '#FF7D75',
-    onPrimary: '#000000',
-    onCoral: '#000000',
-    onMint: '#000000',
-
-    divider: '#383838',
-    trackSoft: '#2C2C2C',
-    trackSoftDeep: '#383838',
-  },
-  ZINC: {
-    paper: '#1B1B1D',
-    surface: '#232326',
-    surfacePure: '#2A2A2E',
-    ink: '#FAFAFA',
-    line: '#44444C',
-    shadow: '#37373E',
-
-    primary: '#FAFAFA',
-    priorityLow: PRIORITY_COLORS.low,
-    priorityMid: PRIORITY_COLORS.mid,
-    priorityHigh: PRIORITY_COLORS.high,
-    coral: '#F43F5E',
+    coral: '#FF6B6B',
     mint: '#34D399',
-    periwinkle: '#393941',
+    periwinkle: '#4B5587',
 
     course: {
       periwinkle: '#3F4F8F',
@@ -370,35 +265,145 @@ export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
       stone: '#555555',
     },
 
-    muted: '#A1A1AA',
-    mutedStrong: '#C2C2CA',
-    mutedFaint: '#878790',
-    inkSoft: '#D4D4D8',
+    muted: '#9CA3AF',
+    mutedStrong: '#D1D5DB',
+    mutedFaint: '#8B929E',
+    inkSoft: '#E4E4E7',
     stoneDeep: '#B4B4BC',
     stoneMid: '#8A8A94',
 
-    surfaceVariant: '#323239',
-    surfaceAlt: '#28282D',
-    surfaceSunken: '#171719',
-    surfaceWarm: '#202023',
-    surfaceCreamNote: '#26262A',
-    lineSand: '#35353B',
-    lineSandDeep: '#44444C',
+    surfaceVariant: '#323232',
+    surfaceAlt: '#272727',
+    surfaceSunken: '#141414',
+    surfaceWarm: '#202020',
+    surfaceCreamNote: '#272727',
+    lineSand: '#363636',
+    lineSandDeep: '#464646',
 
-    tintCoralSoft: '#38262A',
-    tintCoralPale: '#312226',
-    tintCoralWash: '#2A1F22',
-    tintCoralShadow: '#452B32',
-    tintPeriwinkle: '#303036',
-    tintYellow: '#34343A',
-    coralInk: '#FB7185',
-    onPrimary: '#09090B',
-    onCoral: '#09090B',
-    onMint: '#09090B',
+    tintCoralSoft: '#3B2527',
+    tintCoralPale: '#332123',
+    tintCoralWash: '#2B1D1E',
+    tintCoralShadow: '#4A292C',
+    tintPeriwinkle: '#2F3448',
+    tintYellow: '#38321F',
+    coralInk: '#FF8585',
+    onPrimary: '#171717',
+    onCoral: '#171717',
+    onMint: '#171717',
 
-    divider: '#393940',
-    trackSoft: '#2D2D33',
-    trackSoftDeep: '#393941',
+    divider: '#383840',
+    trackSoft: '#2E2E34',
+    trackSoftDeep: '#3B3B42',
+  },
+  OLED: {
+    paper: '#121212',
+    surface: '#1D1D1D',
+    surfacePure: '#272727',
+    ink: '#F5F5F5',
+    line: '#474747',
+    shadow: '#050505',
+
+    primary: '#38BDF8',
+    priorityLow: PRIORITY_COLORS.low,
+    priorityMid: PRIORITY_COLORS.mid,
+    priorityHigh: PRIORITY_COLORS.high,
+    coral: '#FB7185',
+    mint: '#34D399',
+    periwinkle: '#37486B',
+
+    course: {
+      periwinkle: '#3F4F8F',
+      lilac: '#6A4A93',
+      pink: '#8C4166',
+      sky: '#2A6580',
+      peach: '#8A4F2A',
+      stone: '#555555',
+    },
+
+    muted: '#94A3B8',
+    mutedStrong: '#CBD5E1',
+    mutedFaint: '#7E8C9F',
+    inkSoft: '#E2E8F0',
+    stoneDeep: '#A8B3C4',
+    stoneMid: '#7D899C',
+
+    surfaceVariant: '#2E2E2E',
+    surfaceAlt: '#222222',
+    surfaceSunken: '#0E0E0E',
+    surfaceWarm: '#191919',
+    surfaceCreamNote: '#212121',
+    lineSand: '#303030',
+    lineSandDeep: '#474747',
+
+    tintCoralSoft: '#3D2229',
+    tintCoralPale: '#331E23',
+    tintCoralWash: '#291A1E',
+    tintCoralShadow: '#4D2630',
+    tintPeriwinkle: '#243047',
+    tintYellow: '#1E3342',
+    coralInk: '#FDA4AF',
+    onPrimary: '#0B1120',
+    onCoral: '#0B1120',
+    onMint: '#0B1120',
+
+    divider: '#333845',
+    trackSoft: '#262A34',
+    trackSoftDeep: '#333845',
+  },
+  ZINC: {
+    paper: '#161B22',
+    surface: '#1F2630',
+    surfacePure: '#28313D',
+    ink: '#F0F6FC',
+    line: '#424E5E',
+    shadow: '#090D12',
+
+    primary: '#4ADE80',
+    priorityLow: PRIORITY_COLORS.low,
+    priorityMid: PRIORITY_COLORS.mid,
+    priorityHigh: PRIORITY_COLORS.high,
+    coral: '#F87171',
+    mint: '#4ADE80',
+    periwinkle: '#384660',
+
+    course: {
+      periwinkle: '#3F4F8F',
+      lilac: '#6A4A93',
+      pink: '#8C4166',
+      sky: '#2A6580',
+      peach: '#8A4F2A',
+      stone: '#555555',
+    },
+
+    muted: '#94A3B8',
+    mutedStrong: '#CBD5E1',
+    mutedFaint: '#7E8E9F',
+    inkSoft: '#DCE4EE',
+    stoneDeep: '#AAB6C4',
+    stoneMid: '#7F8E9F',
+
+    surfaceVariant: '#2F3947',
+    surfaceAlt: '#242C37',
+    surfaceSunken: '#12161C',
+    surfaceWarm: '#1C222B',
+    surfaceCreamNote: '#222934',
+    lineSand: '#313B49',
+    lineSandDeep: '#424E5E',
+
+    tintCoralSoft: '#3A2326',
+    tintCoralPale: '#311F22',
+    tintCoralWash: '#281B1D',
+    tintCoralShadow: '#49282D',
+    tintPeriwinkle: '#273345',
+    tintYellow: '#1E3629',
+    coralInk: '#FCA5A5',
+    onPrimary: '#052E16',
+    onCoral: '#090D12',
+    onMint: '#052E16',
+
+    divider: '#343F4E',
+    trackSoft: '#28313E',
+    trackSoftDeep: '#354050',
   },
   MONO: {
     paper: '#1C1C1C',
@@ -582,13 +587,48 @@ export const COACHMARK = {
   arrow: 16,
 } as const;
 
+/** Pilihan warna aksen cepat untuk kustomisasi warna mandiri. */
+export const ACCENT_PRESETS: readonly string[] = [
+  '#F4C430', // Gold Elektrik
+  '#38BDF8', // Sky Cyan
+  '#4ADE80', // Mint Segar
+  '#FB7185', // Rose Coral
+  '#C084FC', // Lilac
+  '#FB923C', // Amber Peach
+  '#818CF8', // Indigo Periwinkle
+  '#171717', // Hitam Tegas
+];
+
+/** Pilih warna teks kontras (#171717 atau #FFFFFF) di atas warna latar HEX. */
+export function computeContrastInk(hex: string): string {
+  const clean = normalizeHexColor(hex);
+  if (!clean) return '#171717';
+  const r = parseInt(clean.slice(1, 3), 16) / 255;
+  const g = parseInt(clean.slice(3, 5), 16) / 255;
+  const b = parseInt(clean.slice(5, 7), 16) / 255;
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance > 0.52 ? '#171717' : '#FFFFFF';
+}
+
+export function applyCustomAccent(palette: ColorPalette, accentHex: string | null | undefined): ColorPalette {
+  const clean = normalizeHexColor(accentHex);
+  if (!clean) return palette;
+  return {
+    ...palette,
+    primary: clean,
+    onPrimary: computeContrastInk(clean),
+  };
+}
+
 export function buildTheme(
   scheme: ColorScheme,
   darkVariant: DarkVariant = 'GEIST',
-  lightVariant: LightVariant = 'IVORY'
+  lightVariant: LightVariant = 'IVORY',
+  customAccentHex: string | null = null
 ) {
   const isDark = scheme === 'dark';
-  const active: ColorPalette = isDark ? DARK_VARIANTS[darkVariant] : LIGHT_VARIANTS[lightVariant];
+  const base: ColorPalette = isDark ? DARK_VARIANTS[darkVariant] : LIGHT_VARIANTS[lightVariant];
+  const active: ColorPalette = applyCustomAccent(base, customAccentHex);
   const colors = {
     ...active,
     dark: {
@@ -654,10 +694,12 @@ export function buildTheme(
 
 export type AppTheme = ReturnType<typeof buildTheme>;
 
+const INITIAL_LAUNCH_SCHEME = resolveLaunchScheme();
 const INITIAL_THEME = buildTheme(
-  resolveLaunchScheme(),
+  INITIAL_LAUNCH_SCHEME,
   resolveLaunchDarkVariant(),
-  resolveLaunchLightVariant()
+  resolveLaunchLightVariant(),
+  resolveLaunchCustomAccent(INITIAL_LAUNCH_SCHEME)
 );
 
 export const COLOR_SCHEME: ColorScheme = INITIAL_THEME.isDark ? 'dark' : 'light';

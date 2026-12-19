@@ -9,7 +9,7 @@ import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import { KawalDialog } from './KawalDialog.tsx';
 import { monthsFull } from '../../i18n/dateNames.ts';
-import { isoWeekday, localDateStr } from '../../domain/time.ts';
+import { isoWeekday, localDateStr, formatDateIndoShort } from '../../domain/time.ts';
 
 export interface KawalDatePickerModalProps {
   visible: boolean;
@@ -74,6 +74,19 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
       title={t('pickers.dateTitle')}
       closeLabel={t('pickers.dateCloseA11y')}
     >
+          {/* Ringkasan tanggal terpilih & pintasan Hari Ini */}
+          <View style={styles.selectedBanner}>
+            <Text style={styles.selectedBannerText}>{formatDateIndoShort(value || today)}</Text>
+            <Pressable
+              style={styles.todayChip}
+              onPress={() => pick(today)}
+              accessibilityRole="button"
+              accessibilityLabel={t('pickers.todayA11y')}
+            >
+              <Text style={styles.todayChipText}>{t('pickers.today')}</Text>
+            </Pressable>
+          </View>
+
           {/* Header bulan & navigasi */}
           <View style={styles.headerRow}>
             <Pressable
@@ -105,8 +118,8 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
 
           {/* Header hari Sen-Min */}
           <View style={styles.weekHeaderRow}>
-            {daysShort().map((w) => (
-              <Text key={w} style={styles.weekHeaderText}>
+            {daysShort().map((w, idx) => (
+              <Text key={w} style={[styles.weekHeaderText, idx === 6 && styles.sundayHeaderText]}>
                 {w}
               </Text>
             ))}
@@ -122,6 +135,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               const dateStr = monthDateStr(day);
               const isSelected = dateStr === value;
               const isToday = dateStr === today;
+              const isSunday = (leadSpaces + i) % 7 === 6;
               return (
                 <Pressable
                   key={dateStr}
@@ -140,6 +154,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
                     <Text
                       style={[
                         styles.dayText,
+                        isSunday && !isSelected && styles.dayTextSunday,
                         isToday && !isSelected && styles.dayTextToday,
                         isSelected && styles.dayTextSelected,
                       ]}
@@ -152,19 +167,6 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
               );
             })}
           </View>
-
-          {/* Pintasan ke hari ini */}
-          <Pressable
-            style={({ pressed }) => [
-              styles.todayButton,
-              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-            onPress={() => pick(today)}
-            accessibilityRole="button"
-            accessibilityLabel={t('pickers.todayA11y')}
-          >
-            <Text style={styles.todayButtonText}>{t('pickers.today')}</Text>
-          </Pressable>
     </KawalDialog>
   );
 };
@@ -173,6 +175,37 @@ const BORDER = THEME.shapes.border.width;
 const SIZES = THEME.typography.sizes;
 
 const createStyles = (THEME: AppTheme) => StyleSheet.create({
+  selectedBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: THEME.colors.surfaceAlt,
+    borderWidth: BORDER,
+    borderColor: THEME.colors.line,
+    borderRadius: THEME.shapes.radius.card,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  selectedBannerText: {
+    fontFamily: THEME.typography.fonts.headline,
+    ...SIZES.titleMd,
+    fontWeight: '800',
+    color: THEME.colors.ink,
+  },
+  todayChip: {
+    backgroundColor: THEME.colors.primary,
+    borderWidth: BORDER,
+    borderColor: THEME.colors.line,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
+  todayChipText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 11,
+    fontWeight: '800',
+    color: THEME.colors.onPrimary,
+  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -180,9 +213,9 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     paddingVertical: 2,
   },
   navButton: {
-    width: 44,
-    height: 44,
-    borderRadius: THEME.shapes.radius.input,
+    width: 40,
+    height: 40,
+    borderRadius: 999,
     borderWidth: BORDER,
     borderColor: THEME.colors.line,
     backgroundColor: THEME.colors.surface,
@@ -217,6 +250,9 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.muted,
     textTransform: 'uppercase',
   },
+  sundayHeaderText: {
+    color: THEME.colors.coralInk,
+  },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -229,9 +265,9 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     justifyContent: 'center',
   },
   dayCellBox: {
-    width: 44,
-    height: 44,
-    borderRadius: THEME.shapes.radius.input,
+    width: 42,
+    height: 42,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: BORDER,
@@ -260,6 +296,9 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     textAlign: 'center',
     textAlignVertical: 'center',
     includeFontPadding: false,
+  },
+  dayTextSunday: {
+    color: THEME.colors.coralInk,
   },
   dayTextToday: {
     fontWeight: '800',

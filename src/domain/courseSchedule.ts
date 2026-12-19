@@ -1,4 +1,4 @@
-import type { Course, Event, Semester } from './types.ts';
+import type { Course, Event, EventException, EventKind, Semester } from './types.ts';
 import { localTodayStr } from './time.ts';
 import i18n from '../i18n/index.ts';
 import { MINUTES_PER_DAY, MINUTES_PER_SKS } from './constants.ts';
@@ -86,4 +86,120 @@ export function buildWeeklyCourseEvent(params: {
     createdAt: now,
     updatedAt: now,
   };
+}
+
+export interface CourseEventHistoryItem {
+  id: string;
+  kind: EventKind;
+  title: string;
+  date: string;
+  startMin: number;
+  endMin: number;
+  room?: string;
+  status: 'COMPLETED' | 'CANCELLED' | 'MOVED';
+  note?: string;
+}
+
+export interface PartitionedCourseEvents {
+  routineSchedules: Event[];
+  upcomingExams: Event[];
+  historyItems: CourseEventHistoryItem[];
+}
+
+function isPastOneTimeEvent(ev: Event, todayStr: string, nowMin: number): boolean {
+  if (!ev.date) return false;
+  if (ev.date < todayStr) return true;
+  return ev.date === todayStr && ev.endMin <= nowMin;
+}
+
+/**
+ * Memisahkan event milik suatu mata kuliah menjadi:
+ * 1) jadwal rutin aktif (kuliah & praktikum),
+ * 2) ujian/evaluasi mendatang,
+ * 3) riwayat ujian lewat, praktikum tunggal lewat, serta sesi dibatalkan/digeser.
+ */
+export function partitionCourseEvents(
+  events: Event[],
+  exceptions: EventException[] = [],
+  now: number = Date.now()
+): PartitionedCourseEvents {
+  const todayStr = localTodayStr(now);
+  const nowDate = new Date(now);
+  const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+
+  const routineSchedules: Event[] = [];
+  const upcomingExams: Event[] = [];
+  const historyItems: CourseEventHistoryItem[] = [];
+  const eventById = new Map<string, Event>();
+
+  for (const ev of events) {
+    if (ev.deletedAt) continue;
+    eventById.set(ev.id, ev);
+
+    if (ev.kind === 'EXAM') {
+      if (ev.repeat === 'NONE' && isPastOneTimeEvent(ev, todayStr, nowMin)) {
+        historyItems.push({
+          id: ev.id,
+          kind: ev.kind,
+          title: ev.title,
+          date: ev.date!,
+          startMin: ev.startMin,
+          endMin: ev.endMin,
+          room: ev.room,
+          status: 'COMPLETED',
+        });
+      } else {
+        upcomingExams.push(ev);
+      }
+      continue;
+    }
+
+    if (ev.repeat === 'NONE' && isPastOneTimeEvent(ev, todayStr, nowMin)) {
+      historyItems.push({
+        id: ev.id,
+        kind: ev.kind,
+        title: ev.title,
+        date: ev.date!,
+        startMin: ev.startMin,
+        endMin: ev.endMin,
+        room: ev.room,
+        status: 'COMPLETED',
+      });
+    } else {
+      routineSchedules.push(ev);
+    }
+  }
+
+  for (const exc of exceptions) {
+    const ev = eventById.get(exc.eventId);
+    if (!ev) continue;
+    historyItems.push({
+      id: exc.id,
+      kind: ev.kind,
+      title: ev.title,
+      date: exc.date,
+      startMin: exc.newStartMin ?? ev.startMin,
+      endMin: exc.newEndMin ?? ev.endMin,
+      room: exc.newRoom ?? ev.room,
+      status: exc.type,
+      note: exc.note,
+    });
+  }
+
+  routineSchedules.sort(
+    (a, b) =>
+      (a.weekday ?? 8) - (b.weekday ?? 8) ||
+      (a.date ?? '').localeCompare(b.date ?? '') ||
+      a.startMin - b.startMin
+  );
+  upcomingExams.sort(
+    (a, b) =>
+      (a.date ?? '9999-99-99').localeCompare(b.date ?? '9999-99-99') ||
+      a.startMin - b.startMin
+  );
+  historyItems.sort(
+    (a, b) => b.date.localeCompare(a.date) || b.startMin - a.startMin
+  );
+
+  return { routineSchedules, upcomingExams, historyItems };
 }

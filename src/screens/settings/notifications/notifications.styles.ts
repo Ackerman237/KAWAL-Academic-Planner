@@ -54,8 +54,25 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     gap: 8,
     marginBottom: THEME.spacing.md,
   },
+  brandToggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    backgroundColor: THEME.colors.surfaceAlt,
+    borderWidth: THEME.shapes.border.width,
+    borderColor: THEME.colors.line,
+    borderRadius: THEME.shapes.radius.micro,
+  },
+  brandToggleText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 13,
+    color: THEME.colors.ink,
+  },
   brandList: {
     gap: 8,
+    marginTop: 10,
   },
   brandItem: {
     flexDirection: 'row',
