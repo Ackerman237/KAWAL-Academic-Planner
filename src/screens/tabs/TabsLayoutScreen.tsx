@@ -1,7 +1,9 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { Tabs, useRouter, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { View, Text, Animated, TouchableWithoutFeedback, Easing, StyleSheet, DeviceEventEmitter, useWindowDimensions } from 'react-native';
+import { View, Text, Animated, TouchableWithoutFeedback, Easing, StyleSheet, DeviceEventEmitter, useWindowDimensions, Keyboard } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import {
   Home,
@@ -38,9 +40,13 @@ import { createStyles } from './tabs.styles.ts';
 function FabCenterButton({
   menuAnim,
   onPress,
+  fabSize,
+  plusSize,
 }: {
   menuAnim: Animated.Value;
   onPress: () => void;
+  fabSize: number;
+  plusSize: number;
 }) {
   const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -57,14 +63,18 @@ function FabCenterButton({
   const pressShift = pressed ? THEME.fab.shadowOffset : 0;
 
   return (
-    <View style={styles.fabContainer}>
-      <View style={styles.fabShadow} />
+    <View style={[styles.fabContainer, { top: 0, width: fabSize, height: fabSize }]}>
+      <View style={[styles.fabShadow, { width: fabSize, height: fabSize }]} />
       <View
         ref={fabRef}
         collapsable={false}
         style={[
           styles.fabButton,
-          { transform: [{ translateX: pressShift }, { translateY: pressShift }] },
+          {
+            width: fabSize,
+            height: fabSize,
+            transform: [{ translateX: pressShift }, { translateY: pressShift }],
+          },
         ]}
       >
         {/* Layer Coral Beranimasi Opacity di Native Driver */}
@@ -84,7 +94,7 @@ function FabCenterButton({
           accessibilityLabel={t('tabs.addMenuLabel')}
         >
           <Animated.View style={{ transform: [{ rotate: spin }] }}>
-            <Plus size={28} color={THEME.colors.onPrimary} strokeWidth={3} />
+            <Plus size={plusSize} color={THEME.colors.onPrimary} strokeWidth={3} />
           </Animated.View>
         </Pressable>
       </View>
@@ -94,30 +104,206 @@ function FabCenterButton({
 
 /** testID tombol tab -> sasaran tutorial. Dipakai agar posisi tab DIUKUR, bukan diperkirakan. */
 const TAB_BUTTON_TARGETS: Record<string, TutorialTargetId> = {
-  'tutorial-tab-index': 'tab-home',
-  'tutorial-tab-calendar': 'tab-agenda',
-  'tutorial-tab-tasks': 'tab-tasks',
-  'tutorial-tab-courses': 'tab-courses',
+  index: 'tab-home',
+  calendar: 'tab-agenda',
+  tasks: 'tab-tasks',
+  courses: 'tab-courses',
 };
 
-function TabBarButton(props: any) {
+const SCROLL_TOP_EVENTS: Record<string, string> = {
+  index: 'scrollToTop_home',
+  calendar: 'scrollToTop_calendar',
+  tasks: 'scrollToTop_tasks',
+  courses: 'scrollToTop_courses',
+};
+
+function CurvedTabItem({
+  routeName,
+  label,
+  focused,
+  iconSize,
+  labelSize,
+  onPress,
+}: {
+  routeName: string;
+  label: string;
+  focused: boolean;
+  iconSize: number;
+  labelSize: number;
+  onPress: () => void;
+}) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const motion = useMotion();
   const ref = useRef<View>(null);
-  const targetId = props.testID ? TAB_BUTTON_TARGETS[props.testID] : undefined;
+  const targetId = TAB_BUTTON_TARGETS[routeName];
   React.useEffect(
     () => (targetId ? registerTutorialTarget(targetId, ref) : undefined),
     [targetId]
   );
+
+  const iconColor = focused ? THEME.colors.onPrimary : THEME.colors.ink;
+  const renderIcon = () => {
+    switch (routeName) {
+      case 'index':
+        return <Home size={iconSize} color={iconColor} strokeWidth={2.5} />;
+      case 'calendar':
+        return <CalendarIcon size={iconSize} color={iconColor} strokeWidth={2.5} />;
+      case 'tasks':
+        return <CheckSquare size={iconSize} color={iconColor} strokeWidth={2.5} />;
+      case 'courses':
+        return <BookOpen size={iconSize} color={iconColor} strokeWidth={2.5} />;
+      default:
+        return null;
+    }
+  };
+
   return (
     <Pressable
-      {...props}
       ref={ref}
       collapsable={false}
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={label}
       style={({ pressed }) => [
-        props.style,
+        styles.tabButtonWrap,
+        { flex: focused ? 1.35 : 0.85 },
         pressed && motion.tactile && { transform: [{ translateY: 2 }] },
       ]}
-    />
+    >
+      <View style={[styles.tabItem, focused && styles.tabItemActive]}>
+        {renderIcon()}
+        {focused && (
+          <Text
+            style={[
+              styles.tabLabel,
+              { fontSize: labelSize, color: THEME.colors.onPrimary },
+              styles.tabLabelActive,
+            ]}
+            numberOfLines={1}
+          >
+            {label}
+          </Text>
+        )}
+      </View>
+    </Pressable>
+  );
+}
+
+function CurvedTabBar({
+  state,
+  descriptors,
+  navigation,
+  navScale,
+  barHeight,
+  fabSize,
+  hidden,
+}: any) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+
+  if (hidden) return null;
+
+  const floatingBottom = insets.bottom + 18;
+  const maxRowW = Math.min(width - 32, Math.round(358 * navScale));
+  const pillW = Math.max(210, maxRowW - fabSize - 8);
+  const pillRadius = Math.round(barHeight * 0.44);
+
+  const glassTop = THEME.isDark ? 'rgba(34, 34, 38, 0.86)' : 'rgba(255, 255, 255, 0.84)';
+  const glassBottom = THEME.isDark ? 'rgba(22, 22, 26, 0.76)' : 'rgba(248, 248, 245, 0.70)';
+  const glassBorder = THEME.isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(23, 23, 23, 0.22)';
+
+  const iconSize = Math.round(21 * navScale);
+  const labelSize = Math.round(10 * navScale);
+
+  const visibleRoutes = state.routes.filter((rItem: any) => rItem.name !== 'add');
+
+  const renderRoute = (route: any) => {
+    const routeIndex = state.routes.findIndex((rItem: any) => rItem.key === route.key);
+    const focused = state.index === routeIndex;
+    const { options } = descriptors[route.key];
+    const label = options.title ?? route.name;
+
+    const onPress = () => {
+      if (focused) {
+        const evt = SCROLL_TOP_EVENTS[route.name];
+        if (evt) DeviceEventEmitter.emit(evt);
+        return;
+      }
+      const event = navigation.emit({
+        type: 'tabPress',
+        target: route.key,
+        canPreventDefault: true,
+      });
+      if (!event.defaultPrevented) {
+        navigation.navigate(route.name);
+      }
+    };
+
+    return (
+      <CurvedTabItem
+        key={route.key}
+        routeName={route.name}
+        label={label}
+        focused={focused}
+        iconSize={iconSize}
+        labelSize={labelSize}
+        onPress={onPress}
+      />
+    );
+  };
+
+  return (
+    <View
+      style={[
+        styles.tabBarOuter,
+        {
+          bottom: floatingBottom,
+          height: barHeight,
+        },
+      ]}
+      pointerEvents="box-none"
+    >
+      <View
+        style={[
+          styles.tabBarPill,
+          {
+            maxWidth: pillW,
+            height: barHeight,
+            borderRadius: pillRadius,
+            borderColor: glassBorder,
+          },
+        ]}
+      >
+        <Svg
+          width="100%"
+          height={barHeight}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        >
+          <Defs>
+            <LinearGradient id="navGlassGrad" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={glassTop} />
+              <Stop offset="1" stopColor={glassBottom} />
+            </LinearGradient>
+          </Defs>
+          <Path
+            d={`M 0 0 H ${pillW} V ${barHeight} H 0 Z`}
+            fill="url(#navGlassGrad)"
+          />
+        </Svg>
+
+        <View style={styles.tabBarRow}>
+          {visibleRoutes.map(renderRoute)}
+        </View>
+      </View>
+
+      {/* Spacer selebar tombol + bulat di paling kanan */}
+      <View style={{ width: fabSize, height: fabSize }} pointerEvents="none" />
+    </View>
   );
 }
 
@@ -128,6 +314,26 @@ export default function TabsLayoutScreen() {
   const { t } = useTranslation();
   const pathname = usePathname();
   const isAddScreen = pathname === '/add' || pathname.startsWith('/add');
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  // Skala tengah yang seimbang untuk HP DPI rendah (314 dpi -> ~550dp) maupun HP standar (360-412dp)
+  const navScale = Math.min(Math.max(width / 390, 0.95), 1.18);
+  const barHeight = Math.round(58 * navScale);
+  const fabSize = Math.round(52 * navScale);
+  const plusSize = Math.round(26 * navScale);
+  const maxRowW = Math.min(width - 32, Math.round(358 * navScale));
+  const fabRightOffset = Math.max(16, (width - maxRowW) / 2);
 
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
@@ -264,6 +470,15 @@ export default function TabsLayoutScreen() {
     >
       <Tabs
         backBehavior="firstRoute"
+        tabBar={(props: any) => (
+          <CurvedTabBar
+            {...props}
+            navScale={navScale}
+            barHeight={barHeight}
+            fabSize={fabSize}
+            hidden={isAddScreen || keyboardVisible}
+          />
+        )}
         screenOptions={{
           headerShown: false,
           // Transisi pindah tab: fade cepat (sebelumnya potong langsung tanpa animasi)
@@ -272,98 +487,36 @@ export default function TabsLayoutScreen() {
             animation: 'timing',
             config: { duration: motion.ms(THEME.motion.duration.fast) },
           },
-          tabBarShowLabel: true,
-          // Manifest memakai adjustResize, jadi tab bar ikut terdorong keyboard. Sembunyikan saat keyboard terbuka.
-          tabBarHideOnKeyboard: true,
-          tabBarStyle: styles.tabBar,
-          tabBarActiveTintColor: THEME.colors.ink,
-          tabBarInactiveTintColor: THEME.colors.ink,
-          tabBarLabelStyle: styles.tabLabel,
-          tabBarButton: (props: any) => <TabBarButton {...props} />,
         }}
       >
         <Tabs.Screen
           name="index"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_home');
-              }
-            },
-          })}
           options={{
             title: t('tabs.home'),
-            tabBarButtonTestID: 'tutorial-tab-index',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <Home size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
-              </View>
-            ),
           }}
         />
         <Tabs.Screen
           name="calendar"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_calendar');
-              }
-            },
-          })}
           options={{
             title: t('tabs.agenda'),
-            tabBarButtonTestID: 'tutorial-tab-calendar',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <CalendarIcon size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
-              </View>
-            ),
           }}
         />
         <Tabs.Screen
           name="add"
           options={{
             title: '',
-            tabBarStyle: { display: 'none' },
-            tabBarButton: () => null,
           }}
         />
         <Tabs.Screen
           name="tasks"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_tasks');
-              }
-            },
-          })}
           options={{
             title: t('tabs.tasks'),
-            tabBarButtonTestID: 'tutorial-tab-tasks',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <CheckSquare size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
-              </View>
-            ),
           }}
         />
         <Tabs.Screen
           name="courses"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_courses');
-              }
-            },
-          })}
           options={{
             title: t('tabs.courses'),
-            tabBarButtonTestID: 'tutorial-tab-courses',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <BookOpen size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
-              </View>
-            ),
           }}
         />
       </Tabs>
@@ -462,28 +615,7 @@ export default function TabsLayoutScreen() {
                       </View>
                     </Pressable>
 
-                    {/* 3. Jadwal kuliah (Disabled) */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
-                      onPress={() => handleSelectAction('schedule')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.scheduleLockedLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
-                          <CalendarIcon size={26} color={THEME.colors.muted} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>{t('tabs.schedule')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
-                        </View>
-                      </View>
-                      <View style={styles.popoverLockBadge} accessibilityLabel={t('tabs.needCourseBadge')}>
-                        <Lock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                      </View>
-                    </Pressable>
-
-                    {/* 4. Ujian / Praktikum (Disabled) */}
+                    {/* 3. Ujian / Praktikum (Disabled) */}
                     <Pressable
                       style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
                       onPress={() => handleSelectAction('exam')}
@@ -526,26 +658,7 @@ export default function TabsLayoutScreen() {
                       <ChevronRight size={26} color={THEME.colors.onPrimary} strokeWidth={2.5} />
                     </Pressable>
 
-                    {/* 2. Jadwal Kuliah */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
-                      onPress={() => handleSelectAction('schedule')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.scheduleLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={styles.popoverIconBox}>
-                          <CalendarIcon size={26} color={THEME.colors.ink} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={styles.popoverRowTitle}>{t('tabs.schedule')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.scheduleSub')}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-
-                    {/* 3. Ujian / Praktikum */}
+                    {/* 2. Ujian / Praktikum */}
                     <Pressable
                       style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
                       onPress={() => handleSelectAction('exam')}
@@ -593,15 +706,23 @@ export default function TabsLayoutScreen() {
         </>
       )}
 
-      {/* Tombol FAB Tunggal: Berada di atas Tab Bar & Mengambang di atas Overlay Redup */}
-      {!isAddScreen && (
+      {/* Tombol FAB Tunggal: Bulat terpisah di paling ujung kanan sejajar navbar */}
+      {!isAddScreen && !keyboardVisible && (
         <View
-          style={styles.fabCenterFloating}
+          style={[
+            styles.fabCenterFloating,
+            {
+              right: fabRightOffset,
+              bottom: insets.bottom + 18 + Math.round((barHeight - fabSize) / 2),
+            },
+          ]}
           pointerEvents={tutorial.step && tutorial.step.target !== 'fab' ? 'none' : 'box-none'}
         >
           <FabCenterButton
             menuAnim={menuAnim}
             onPress={toggleMenu}
+            fabSize={fabSize}
+            plusSize={plusSize}
           />
         </View>
       )}
