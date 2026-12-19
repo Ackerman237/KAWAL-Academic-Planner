@@ -1,18 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
+import { INITIAL_VERSION_TAP, registerVersionTap, type VersionTapState } from '../../../domain/developerMode.ts';
+import { enableDeveloperMode, isDeveloperModeEnabled } from '../../../data/repositories/developerModeRepo.ts';
 import { useTranslation } from 'react-i18next';
 import { View, Text, Linking, Alert } from 'react-native';
 import { Github, ExternalLink, RefreshCw } from 'lucide-react-native';
 import { UpdateModal } from '../../../components/ui/UpdateModal.tsx';
 import { useAppUpdate } from '../../../features/update/index.ts';
-import { THEME } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { Card, PressableCard } from '../../../components/ui/Card.tsx';
 import { KawalLogo } from '../../../components/ui/KawalLogo.tsx';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { BRAND } from '../../../config/brand.ts';
 import { APP_VERSION } from '../../../config/appVersion.ts';
-import { styles } from './about.styles.ts';
+import { createStyles } from './about.styles.ts';
 
 export default function AboutScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
 
   const handleOpenRepo = () => {
@@ -30,6 +35,25 @@ export default function AboutScreen() {
   useEffect(() => {
     void checkUpdate(true, { silent: true });
   }, [checkUpdate]);
+
+  const tapRef = useRef<VersionTapState>(INITIAL_VERSION_TAP);
+  const [devMessage, setDevMessage] = useState<string | null>(null);
+
+  // Ketuk versi beberapa kali berturut-turut untuk membuka mode developer (tes alarm, dll).
+  const handleVersionTap = () => {
+    if (isDeveloperModeEnabled()) {
+      setDevMessage(t('about.devAlready'));
+      return;
+    }
+    const result = registerVersionTap(tapRef.current, Date.now());
+    tapRef.current = { count: result.count, lastAt: result.lastAt };
+    if (result.unlocked) {
+      enableDeveloperMode();
+      setDevMessage(t('about.devUnlocked'));
+    } else {
+      setDevMessage(result.hintRemaining === null ? null : t('about.devTapsLeft', { count: result.hintRemaining }));
+    }
+  };
 
   const handleCheckUpdate = async () => {
     if (checking) return;
@@ -128,10 +152,11 @@ export default function AboutScreen() {
           </View>
         </PressableCard>
 
-        <View style={styles.infoRow}>
+        <Pressable style={styles.infoRow} onPress={handleVersionTap} accessibilityLabel={t('about.versionLabel')}>
           <Text style={styles.infoLabel}>{t('about.versionLabel')}</Text>
           <Text style={styles.infoValue}>{APP_VERSION}</Text>
-        </View>
+        </Pressable>
+        {devMessage && <Text style={styles.infoValue}>{devMessage}</Text>}
       </View>
       <UpdateModal {...update.modalProps} />
     </SettingsPage>

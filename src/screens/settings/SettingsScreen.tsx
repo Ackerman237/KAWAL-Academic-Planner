@@ -9,6 +9,7 @@ import {
   Palette,
   Languages,
   Bell,
+  AlarmClock,
   Calendar,
   Info,
   ChevronRight,
@@ -17,7 +18,7 @@ import {
   Play,
 } from 'lucide-react-native';
 import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { PressableCard } from '../../components/ui/Card.tsx';
 import { BRAND } from '../../config/brand.ts';
 import { APP_VERSION } from '../../config/appVersion.ts';
@@ -27,7 +28,7 @@ import { getLanguagePreference } from '../../data/repositories/languageRepo.ts';
 import { getSoundPackPreference } from '../../data/repositories/soundRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { getThemePreferenceLabel, getDeviceTierLabel } from '../../domain/settingsLabels.ts';
-import { styles } from './settings.styles.ts';
+import { createStyles } from './settings.styles.ts';
 
 interface SettingsMenuItem {
   id: string;
@@ -39,9 +40,10 @@ interface SettingsMenuItem {
   onPress?: () => void;
 }
 
-const ICON_PROPS = { size: 20, color: THEME.colors.ink, strokeWidth: 2.5 } as const;
-
 export default function SettingsScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const ICON_PROPS = { size: 20, color: THEME.colors.ink, strokeWidth: 2.5 } as const;
   const router = useRouter();
   const { t } = useTranslation();
   const { preference } = useDeviceTier();
@@ -90,6 +92,13 @@ export default function SettingsScreen() {
       subtitle: t('settings.notificationsSub'),
       icon: <Bell {...ICON_PROPS} />,
       route: '/settings/notifications',
+    },
+    {
+      id: 'alarmSound',
+      title: t('settings.alarmSound'),
+      subtitle: t('settings.alarmSoundSub'),
+      icon: <AlarmClock {...ICON_PROPS} />,
+      route: '/settings/alarm-sound',
     },
     {
       id: 'semester',
