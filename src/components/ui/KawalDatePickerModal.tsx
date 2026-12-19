@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { THEME, type AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import { KawalDialog } from './KawalDialog.tsx';
 import { monthsFull } from '../../i18n/dateNames.ts';
@@ -28,6 +29,8 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
   onChange,
   onClose,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [viewYear, setViewYear] = useState(0);
   const [viewMonth, setViewMonth] = useState(0); // 0-11
@@ -169,7 +172,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
 const BORDER = THEME.shapes.border.width;
 const SIZES = THEME.typography.sizes;
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -264,6 +267,7 @@ const styles = StyleSheet.create({
   },
   dayTextSelected: {
     fontWeight: '800',
+    color: THEME.colors.onPrimary,
   },
   todayIndicatorDot: {
     position: 'absolute',
@@ -291,7 +295,7 @@ const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     ...SIZES.titleSm,
     fontWeight: '800',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
     letterSpacing: 0.5,
   },
 });

@@ -2,14 +2,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Database, Trash2 } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Button } from '../../../components/ui/Button.tsx';
 import { getDataCounts } from '../../../data/repositories/backupRepo.ts';
 import { getDatabaseBytes, getCacheBytes, clearCache } from '../../../services/storageService.ts';
 import { formatBytes, type StorageInfo } from '../../../domain/storageInfo.ts';
-import { styles as screenStyles } from '../backup.styles.ts';
-import { storageCardStyles as styles } from './storageCard.styles.ts';
+import { createStyles as createScreenStyles } from '../backup.styles.ts';
+import { createStorageCardStyles } from './storageCard.styles.ts';
 
 interface StorageCardProps {
   /** Teks "Cadangan terakhir" yang sudah diformat oleh layar. */
@@ -26,6 +26,9 @@ interface StorageCardProps {
 
 /** Kartu info penyimpanan dengan bahasa awam, plus tombol bersihkan berkas sementara. */
 export const StorageCard: React.FC<StorageCardProps> = ({ lastBackupText, showAlert }) => {
+  const { theme: THEME } = useTheme();
+  const screenStyles = useThemedStyles(createScreenStyles);
+  const styles = useThemedStyles(createStorageCardStyles);
   const { t } = useTranslation();
   const [info, setInfo] = useState<StorageInfo | null>(null);
   const [clearing, setClearing] = useState(false);

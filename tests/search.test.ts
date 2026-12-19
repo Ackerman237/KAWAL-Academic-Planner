@@ -27,6 +27,8 @@ test('searchAcademicEntities: finds events by title or room', () => {
   assert.ok(results.length > 0);
   const found = results.find((r) => r.subtitle?.includes('Lab') || r.title.includes('Lab'));
   assert.ok(found);
+  assert.equal(found?.type, 'event');
+  assert.ok(found?.eventKind);
 });
 
 test('searchAcademicEntities: respects limit parameter', () => {

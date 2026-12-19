@@ -24,7 +24,7 @@ import {
   Settings,
   Plus,
 } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
@@ -58,7 +58,7 @@ import { calculateCountdown } from '../home/homeUtils.ts';
 import { getLocaleTag } from '../../i18n/index.ts';
 import { daysShort } from '../../i18n/dateNames.ts';
 import { displayBreakLabel } from '../../domain/breakLabels.ts';
-import { styles } from './calendar.styles.ts';
+import { createStyles } from './calendar.styles.ts';
 
 const TIMELINE_START_HOUR = 7;
 const TIMELINE_HOURS = [TIMELINE_START_HOUR, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
@@ -75,6 +75,8 @@ const FILTER_ITEMS: { key: FilterKey; labelKey: string }[] = [
 ];
 
 export default function CalendarScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();

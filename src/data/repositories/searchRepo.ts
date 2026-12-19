@@ -6,6 +6,7 @@ export interface SearchResultItem {
   id: string;
   title: string;
   subtitle?: string;
+  eventKind?: string;
 }
 
 /**
@@ -31,13 +32,13 @@ export function searchAcademicEntities(
       const likePattern = `%${cleanQuery.replace(/[\\%_]/g, '\\$&')}%`;
 
       const sql = `
-        SELECT 'task' AS type, id, title, notes AS subtitle FROM tasks
+        SELECT 'task' AS type, id, title, notes AS subtitle, NULL AS eventKind FROM tasks
           WHERE semester_id = ? AND deleted_at IS NULL AND (title LIKE ? ESCAPE '\\' OR notes LIKE ? ESCAPE '\\')
         UNION ALL
-        SELECT 'course' AS type, id, name AS title, (code || ' • ' || lecturer) AS subtitle FROM courses
+        SELECT 'course' AS type, id, name AS title, (code || ' • ' || lecturer) AS subtitle, NULL AS eventKind FROM courses
           WHERE semester_id = ? AND deleted_at IS NULL AND (name LIKE ? ESCAPE '\\' OR code LIKE ? ESCAPE '\\' OR lecturer LIKE ? ESCAPE '\\')
         UNION ALL
-        SELECT 'event' AS type, id, title, room AS subtitle FROM events
+        SELECT 'event' AS type, id, title, room AS subtitle, kind AS eventKind FROM events
           WHERE semester_id = ? AND deleted_at IS NULL AND (title LIKE ? ESCAPE '\\' OR room LIKE ? ESCAPE '\\')
         ORDER BY type, title
         LIMIT ?;
@@ -56,6 +57,7 @@ export function searchAcademicEntities(
           id: r.id,
           title: r.title,
           subtitle: r.subtitle ?? undefined,
+          eventKind: r.eventKind ?? undefined,
         }));
       }
       // DB siap tapi tidak ada hasil: benar-benar kosong, jangan pakai mock
@@ -115,6 +117,7 @@ export function searchAcademicEntities(
           id: e.id,
           title: e.title,
           subtitle: e.room ?? undefined,
+          eventKind: e.kind,
         });
       }
     }

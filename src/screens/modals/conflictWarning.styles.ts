@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
 
-export const styles = StyleSheet.create({
+export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   alertBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
   alertBadgeText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
-    color: THEME.colors.ink,
+    color: THEME.colors.onCoral,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -191,6 +191,6 @@ export const styles = StyleSheet.create({
   buttonPrimaryText: {
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
   },
 });

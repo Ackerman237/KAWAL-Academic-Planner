@@ -24,6 +24,8 @@ export const id = {
     back: 'Kembali',
     version: 'Versi {{version}}',
     notificationsSub: 'Pengingat kuliah, tugas, ujian',
+    alarmSound: 'Alarm & Suara',
+    alarmSoundSub: 'Pilih suara dan lihat contoh layar alarm',
     tutorial: 'Ulangi tutorial',
     tutorialSub: 'Lihat lagi cara memakai aplikasi',
     noSemester: 'Belum ada semester',
@@ -51,14 +53,52 @@ export const id = {
       label: 'Terang (Kertas Gading)',
     },
     dark: {
-      title: 'Gelap (Dark)',
-      subtitle: 'Latar biru-hitam dengan teks krem, tidak menyilaukan',
-      label: 'Gelap (Dark Mode)',
+      title: 'Gelap',
+      subtitle: 'Hitam & putih bersih, nyaman dipakai malam hari',
+      label: 'Tema Gelap',
     },
     system: {
       title: 'Ikuti Sistem',
       subtitle: 'Otomatis menyesuaikan dengan setelan perangkatmu',
       label: 'Ikuti Pengaturan Sistem',
+    },
+    darkStyleTitle: 'Tema',
+    darkStyleSubtitle: 'Pilih nuansa tampilan aplikasi yang paling nyaman di matamu. Perubahan langsung aktif tanpa mulai ulang.',
+    lightVariants: {
+      IVORY: {
+        title: 'Kertas Gading',
+        subtitle: 'Palet akademis klasik bernuansa hangat dengan aksen kuning',
+      },
+      SNOW: {
+        title: 'Putih Bersih',
+        subtitle: 'Latar putih netral yang cerah dan rapi dengan aksen kuning',
+      },
+      SAGE: {
+        title: 'Sage Lembut',
+        subtitle: 'Nuansa kertas hijau-sage yang tenang untuk membaca lama',
+      },
+      MONO_LIGHT: {
+        title: 'Monokrom Terang',
+        subtitle: 'Hitam dan putih bersih dengan warna status merah dan hijau',
+      },
+    },
+    variants: {
+      GEIST: {
+        title: 'Geist',
+        subtitle: 'Abu netral murni dengan warna status merah dan hijau',
+      },
+      OLED: {
+        title: 'OLED Pekat',
+        subtitle: 'Hitam murni hemat baterai dengan kontras tegas',
+      },
+      ZINC: {
+        title: 'Zinc',
+        subtitle: 'Abu gelap bernuansa sejuk dan tenang',
+      },
+      MONO: {
+        title: 'Monokrom',
+        subtitle: 'Sepenuhnya hitam dan putih tanpa warna status',
+      },
     },
     closeTitle: 'Aplikasi Akan Ditutup',
     closeMessage:
@@ -184,7 +224,7 @@ export const id = {
       mekanik: { title: 'Mekanik', sub: 'Jam weker klasik yang ramai, untuk yang susah bangun' },
     },
   },
-
+  semesterPage: {
     empty: 'Belum ada semester.',
     setPeriod: 'Atur periode',
     editPeriodLabel: 'Ubah periode {{name}}',
@@ -1061,6 +1101,12 @@ export const id = {
     typeTask: 'TUGAS',
     typeCourse: 'MATKUL',
     typeSchedule: 'JADWAL',
+    groupTask: 'Tugas',
+    groupCourse: 'Matkul',
+    groupPracticum: 'Praktikum',
+    groupExam: 'Ujian',
+    groupPersonal: 'Pribadi',
+    groupSchedule: 'Jadwal',
   },
 
   onboarding: {

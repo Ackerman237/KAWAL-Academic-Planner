@@ -31,6 +31,8 @@ export const en: Widen<typeof id> = {
     back: 'Back',
     version: 'Version {{version}}',
     notificationsSub: 'Class, task and exam reminders',
+    alarmSound: 'Alarm & Sound',
+    alarmSoundSub: 'Pick a sound and preview the alarm screen',
     tutorial: 'Replay tutorial',
     tutorialSub: 'See how to use the app again',
     noSemester: 'No semester yet',
@@ -59,13 +61,51 @@ export const en: Widen<typeof id> = {
     },
     dark: {
       title: 'Dark',
-      subtitle: 'Blue-black background with cream text, easy on the eyes',
-      label: 'Dark (Dark Mode)',
+      subtitle: 'Clean black & white, easy on the eyes at night',
+      label: 'Dark Theme',
     },
     system: {
       title: 'Follow System',
       subtitle: 'Automatically matches your device setting',
       label: 'Follow System Setting',
+    },
+    darkStyleTitle: 'Theme',
+    darkStyleSubtitle: 'Pick the look that feels most comfortable. Changes apply right away without restarting.',
+    lightVariants: {
+      IVORY: {
+        title: 'Ivory Paper',
+        subtitle: 'Classic warm stationery palette with yellow accents',
+      },
+      SNOW: {
+        title: 'Clean White',
+        subtitle: 'Crisp neutral white background with yellow accents',
+      },
+      SAGE: {
+        title: 'Soft Sage',
+        subtitle: 'Calm mint-sage paper tint for long study sessions',
+      },
+      MONO_LIGHT: {
+        title: 'Light Monochrome',
+        subtitle: 'Clean black and white with red and green status colors',
+      },
+    },
+    variants: {
+      GEIST: {
+        title: 'Geist',
+        subtitle: 'Pure neutral grayscale with red and green status colors',
+      },
+      OLED: {
+        title: 'True OLED',
+        subtitle: 'Pure black for OLED screens with sharp contrast',
+      },
+      ZINC: {
+        title: 'Zinc',
+        subtitle: 'Cool, calm dark gray palette',
+      },
+      MONO: {
+        title: 'Monochrome',
+        subtitle: 'Strictly black and white with no status colors',
+      },
     },
     closeTitle: 'The App Will Close',
     closeMessage:
@@ -191,7 +231,7 @@ export const en: Widen<typeof id> = {
       mekanik: { title: 'Mechanical', sub: 'A busy classic alarm clock for heavy sleepers' },
     },
   },
-
+  semesterPage: {
     empty: 'No semester yet.',
     setPeriod: 'Set period',
     editPeriodLabel: 'Edit period of {{name}}',
@@ -1065,6 +1105,12 @@ export const en: Widen<typeof id> = {
     typeTask: 'TASK',
     typeCourse: 'COURSE',
     typeSchedule: 'SCHEDULE',
+    groupTask: 'Tasks',
+    groupCourse: 'Courses',
+    groupPracticum: 'Practicum',
+    groupExam: 'Exams',
+    groupPersonal: 'Personal',
+    groupSchedule: 'Schedule',
   },
 
   onboarding: {

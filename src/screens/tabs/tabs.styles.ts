@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
 
-export const styles = StyleSheet.create({
+export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   tabBar: {
     backgroundColor: THEME.colors.paper,
     borderTopWidth: THEME.shapes.border.width,
@@ -207,5 +207,8 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     color: THEME.colors.ink,
     opacity: 0.75,
+  },
+  popoverRowTextOnPrimary: {
+    color: THEME.colors.onPrimary,
   },
 });

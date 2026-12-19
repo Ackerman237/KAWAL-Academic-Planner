@@ -16,7 +16,7 @@ import {
   Settings,
   Plus,
 } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import type { Task, TaskPriority } from '../../domain/types.ts';
@@ -36,9 +36,10 @@ import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from './TaskDetailModal.tsx';
 import { TaskFilterModal, type TaskFilterOptions } from './components/TaskFilterModal.tsx';
-import { styles } from './tasks.styles.ts';
+import { createStyles } from './tasks.styles.ts';
 
 function PriorityIndicator({ priority }: { priority: TaskPriority }) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const label =
     priority === 2 ? t('priority.high') : priority === 1 ? t('priority.medium') : t('priority.low');
@@ -67,6 +68,8 @@ function PriorityIndicator({ priority }: { priority: TaskPriority }) {
 }
 
 export default function TasksScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();

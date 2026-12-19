@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import type { AppTheme } from '../../../theme/tokens.ts';
 
-export const passwordSheetStyles = StyleSheet.create({
+export const createPasswordSheetStyles = (THEME: AppTheme) => StyleSheet.create({
   inputGroup: {
     gap: 6,
   },

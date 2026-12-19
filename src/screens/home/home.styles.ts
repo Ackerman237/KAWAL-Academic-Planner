@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
 
-export const styles = StyleSheet.create({
+export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: THEME.colors.paper,
@@ -96,7 +96,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onCoral,
   },
   section: {
     marginBottom: THEME.spacing.xl,
@@ -187,7 +187,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 9,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
     letterSpacing: 0.5,
   },
   classTitle: {
@@ -534,6 +534,7 @@ export const styles = StyleSheet.create({
   },
   monthCellTextSelected: {
     fontWeight: '800',
+    color: THEME.colors.onPrimary,
   },
   monthCellTextInactive: {
     color: THEME.colors.muted,
@@ -589,7 +590,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.bodyBold,
     fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
   },
   sectionLink: {
     fontFamily: THEME.typography.fonts.headline,
@@ -676,6 +677,6 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
   },
 });

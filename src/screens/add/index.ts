@@ -1,2 +1,2 @@
 export { default } from './AddActionSheetScreen.tsx';
-export { styles as addStyles } from './add.styles.ts';
+export { createStyles as createAddStyles } from './add.styles.ts';

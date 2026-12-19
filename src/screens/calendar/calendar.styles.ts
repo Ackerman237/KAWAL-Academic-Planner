@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
 
-export const styles = StyleSheet.create({
+export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: THEME.colors.paper,
@@ -171,7 +171,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
   },
   tuneButton: {
     width: 36,
@@ -289,7 +289,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
     textTransform: 'uppercase',
   },
   dayNumberText: {
@@ -317,7 +317,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 20,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
     marginVertical: 4,
   },
   dotRow: {
@@ -335,7 +335,7 @@ export const styles = StyleSheet.create({
     backgroundColor: THEME.colors.ink,
   },
   dotSelected: {
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.onPrimary,
   },
   dotSunday: {
     backgroundColor: THEME.colors.onCoral,
@@ -388,7 +388,7 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
   },
   segmentedTabTextActive: {
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
 
@@ -432,6 +432,7 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
   },
   tabTextActive: {
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
     opacity: 1,
   },
@@ -672,6 +673,7 @@ export const styles = StyleSheet.create({
     color: THEME.colors.ink,
   },
   monthCellTextSelected: {
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
   monthCellTextSunday: {
@@ -823,7 +825,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
   },
 
   // Event Cards
@@ -1117,7 +1119,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onMint,
     flex: 1,
     marginLeft: 8,
   },
@@ -1140,7 +1142,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onMint,
   },
   personalBadge: {
     flexDirection: 'row',

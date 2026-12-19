@@ -12,7 +12,8 @@ import {
   AlertCircle,
   Info,
 } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import type { AppTheme } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { isTactileEnabled } from '../../../features/device/motion.ts';
 import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import type { EventException } from '../../../domain/types.ts';
@@ -49,6 +50,8 @@ export function ClassSessionActionModal({
   onRefresh,
   onNavigateToCourse,
 }: ClassSessionActionModalProps) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [selectedReason, setSelectedReason] = useState<string>(CANCEL_REASON_KEYS[0]);
   const [customNote, setCustomNote] = useState<string>('');
@@ -272,7 +275,7 @@ export function ClassSessionActionModal({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   headerTitle: {
     fontFamily: THEME.typography.fonts.headline,
     ...THEME.typography.sizes.titleMd,

@@ -2,7 +2,8 @@ import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState } from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 
 export interface CheckboxProps {
   checked: boolean;
@@ -25,6 +26,8 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   style,
   accessibilityLabel = 'Tandai selesai',
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [isPressed, setIsPressed] = useState(false);
 
   return (
@@ -60,7 +63,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   box: {
     width: 20,
     height: 20,
@@ -80,7 +83,7 @@ const styles = StyleSheet.create({
     top: 5,
     width: 4,
     height: 2.5,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.onMint,
     transform: [{ rotate: '45deg' }],
   },
   checkStemLong: {
@@ -89,7 +92,7 @@ const styles = StyleSheet.create({
     top: 3.5,
     width: 8,
     height: 2.5,
-    backgroundColor: THEME.colors.ink,
+    backgroundColor: THEME.colors.onMint,
     transform: [{ rotate: '-45deg' }],
   },
 });

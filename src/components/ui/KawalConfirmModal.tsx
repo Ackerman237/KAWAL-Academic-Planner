@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { View, Text, StyleSheet } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
 import { AlertTriangle, Info, Check } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import { playSound } from '../../features/sound/soundEngine.ts';
 import { KawalDialog } from './KawalDialog.tsx';
@@ -42,6 +43,8 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
   onConfirm,
   icon,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   // Suara peringatan saat dialog berisiko (hapus/peringatan) muncul.
   React.useEffect(() => {
@@ -54,14 +57,14 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
     if (icon) return icon;
     switch (variant) {
       case 'danger':
-        return <AlertTriangle size={24} color={THEME.colors.surface} strokeWidth={2.5} />;
+        return <AlertTriangle size={24} color={THEME.colors.onCoral} strokeWidth={2.5} />;
       case 'info':
         return <Info size={24} color={THEME.colors.ink} strokeWidth={2.5} />;
       case 'success':
-        return <Check size={24} color={THEME.colors.ink} strokeWidth={3} />;
+        return <Check size={24} color={THEME.colors.onMint} strokeWidth={3} />;
       case 'warning':
       default:
-        return <AlertTriangle size={24} color={THEME.colors.ink} strokeWidth={2.5} />;
+        return <AlertTriangle size={24} color={THEME.colors.onPrimary} strokeWidth={2.5} />;
     }
   };
 
@@ -155,7 +158,7 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -235,9 +238,9 @@ const styles = StyleSheet.create({
     color: THEME.colors.ink,
   },
   buttonPrimaryText: {
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
   },
   buttonDangerText: {
-    color: THEME.colors.surface,
+    color: THEME.colors.onCoral,
   },
 });

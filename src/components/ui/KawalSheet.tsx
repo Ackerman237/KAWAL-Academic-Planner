@@ -2,7 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Keyboard, Modal, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pressable } from './KawalPressable.tsx';
-import { THEME } from '../../theme/tokens.ts';
+import { THEME, type AppTheme } from '../../theme/tokens.ts';
+import { useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { ModalHeader } from './ModalHeader.tsx';
 
@@ -35,6 +36,7 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
   footer,
   children,
 }) => {
+  const styles = useThemedStyles(createStyles);
   const { capabilities } = useDeviceTier();
   const { height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -157,7 +159,7 @@ const PAD = THEME.modal.sheetPadding;
 const FOCUS_TOP_GAP = 48;
 const FOCUS_BOTTOM_GAP = 48;
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',

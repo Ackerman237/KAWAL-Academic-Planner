@@ -3,7 +3,8 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
 import { Check, RotateCcw } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useMotion } from '../../features/device/useMotion.ts';
 
 export interface UndoSnackbarProps {
@@ -21,6 +22,8 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
   onDismiss,
   durationMs = 4000,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const motion = useMotion();
   const progressAnim = useRef(new Animated.Value(1)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
@@ -84,7 +87,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
         <View style={styles.contentRow}>
           <View style={styles.leftInfo}>
             <View style={styles.checkIconBadge}>
-              <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
+              <Check size={11} color={THEME.colors.onMint} strokeWidth={3} />
             </View>
             <Text style={styles.messageText} numberOfLines={1}>
               {message}
@@ -101,7 +104,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Urungkan tindakan penyelesaian tugas"
           >
-            <RotateCcw size={11} color={THEME.colors.ink} strokeWidth={2.5} />
+            <RotateCcw size={11} color={THEME.colors.onPrimary} strokeWidth={2.5} />
             <Text style={styles.undoText}>URUNGKAN</Text>
           </Pressable>
         </View>
@@ -115,7 +118,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   container: {
     position: 'absolute',
     bottom: 12, // Tepat di atas bilah menu navigasi di bawah (tidak menempel di card tugas)
@@ -191,7 +194,7 @@ const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 10,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
     letterSpacing: 0.3,
   },
   progressTrack: {

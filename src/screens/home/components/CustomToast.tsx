@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Text, StyleSheet, Animated } from 'react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import type { AppTheme } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useMotion } from '../../../features/device/useMotion.ts';
 
 export interface CustomToastProps {
@@ -18,6 +19,8 @@ export const CustomToast: React.FC<CustomToastProps> = ({
   variant = 'primary',
   durationMs = 2000,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const motion = useMotion();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
@@ -90,7 +93,7 @@ export const CustomToast: React.FC<CustomToastProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   toastWrapper: {
     position: 'absolute',
     bottom: 12, // Tepat di bagian bawah, pas di atas bilah menu navigasi

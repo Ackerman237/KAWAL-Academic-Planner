@@ -2,7 +2,8 @@ import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState } from 'react';
 import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 
 export interface CardProps {
   children: React.ReactNode;
@@ -27,10 +28,15 @@ export interface PressableCardProps extends CardProps {
 export const Card: React.FC<CardProps> = ({
   children,
   style,
-  shadowColor = THEME.colors.shadow,
-  shadowOffset = THEME.shadows.card,
-  backgroundColor = THEME.colors.surface,
+  shadowColor,
+  shadowOffset,
+  backgroundColor,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const resolvedShadowColor = shadowColor ?? THEME.colors.shadow;
+  const resolvedShadowOffset = shadowOffset ?? THEME.shadows.card;
+  const resolvedBackgroundColor = backgroundColor ?? THEME.colors.surface;
   return (
     <View style={styles.container}>
       {/* Layer Bayangan Keras (Offset View) */}
@@ -38,9 +44,9 @@ export const Card: React.FC<CardProps> = ({
         style={[
           styles.shadowLayer,
           {
-            backgroundColor: shadowColor,
-            top: shadowOffset.height,
-            left: shadowOffset.width,
+            backgroundColor: resolvedShadowColor,
+            top: resolvedShadowOffset.height,
+            left: resolvedShadowOffset.width,
             borderRadius: THEME.shapes.radius.card,
           },
         ]}
@@ -50,7 +56,7 @@ export const Card: React.FC<CardProps> = ({
         style={[
           styles.cardContent,
           {
-            backgroundColor,
+            backgroundColor: resolvedBackgroundColor,
             borderColor: THEME.colors.line,
             borderRadius: THEME.shapes.radius.card,
           },
@@ -74,10 +80,15 @@ export const PressableCard: React.FC<PressableCardProps> = ({
   disabled = false,
   accessibilityRole,
   accessibilityLabel,
-  shadowColor = THEME.colors.shadow,
-  shadowOffset = THEME.shadows.card,
-  backgroundColor = THEME.colors.surface,
+  shadowColor,
+  shadowOffset,
+  backgroundColor,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const resolvedShadowColor = shadowColor ?? THEME.colors.shadow;
+  const resolvedShadowOffset = shadowOffset ?? THEME.shadows.card;
+  const resolvedBackgroundColor = backgroundColor ?? THEME.colors.surface;
   const [isPressed, setIsPressed] = useState(false);
 
   return (
@@ -87,9 +98,9 @@ export const PressableCard: React.FC<PressableCardProps> = ({
         style={[
           styles.shadowLayer,
           {
-            backgroundColor: shadowColor,
-            top: shadowOffset.height,
-            left: shadowOffset.width,
+            backgroundColor: resolvedShadowColor,
+            top: resolvedShadowOffset.height,
+            left: resolvedShadowOffset.width,
             borderRadius: THEME.shapes.radius.card,
           },
         ]}
@@ -105,11 +116,11 @@ export const PressableCard: React.FC<PressableCardProps> = ({
         style={[
           styles.cardContent,
           {
-            backgroundColor,
+            backgroundColor: resolvedBackgroundColor,
             borderColor: THEME.colors.line,
             borderRadius: THEME.shapes.radius.card,
             transform: isPressed
-              ? [{ translateX: shadowOffset.width }, { translateY: shadowOffset.height }]
+              ? [{ translateX: resolvedShadowOffset.width }, { translateY: resolvedShadowOffset.height }]
               : [{ translateX: 0 }, { translateY: 0 }],
           },
           style,
@@ -121,7 +132,7 @@ export const PressableCard: React.FC<PressableCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   container: {
     position: 'relative',
     marginRight: THEME.shadows.card.width,

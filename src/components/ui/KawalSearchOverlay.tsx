@@ -4,11 +4,31 @@ import { View, Text, Animated, Keyboard, TouchableWithoutFeedback, ScrollView, S
 import { Pressable } from './KawalPressable.tsx';
 import { useRouter } from 'expo-router';
 import { Search } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useMotion } from '../../features/device/useMotion.ts';
 import { Input } from './Input.tsx';
-import { Badge } from './Badge.tsx';
 import { searchAcademicEntities, type SearchResultItem } from '../../data/repositories/searchRepo.ts';
+
+type SearchGroupKey = 'task' | 'course' | 'practicum' | 'exam' | 'schedule' | 'personal';
+
+const GROUP_ORDER: readonly SearchGroupKey[] = [
+  'task',
+  'course',
+  'schedule',
+  'practicum',
+  'exam',
+  'personal',
+];
+
+function groupKeyFor(item: SearchResultItem): SearchGroupKey {
+  if (item.type === 'task') return 'task';
+  if (item.type === 'course') return 'course';
+  if (item.eventKind === 'PRACTICUM') return 'practicum';
+  if (item.eventKind === 'EXAM') return 'exam';
+  if (item.eventKind === 'PERSONAL') return 'personal';
+  return 'schedule';
+}
 
 export interface KawalSearchOverlayProps {
   visible: boolean;
@@ -27,6 +47,8 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
   semesterId = 'sem-5',
   placeholder,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const router = useRouter();
   const [mounted, setMounted] = useState(visible);
@@ -69,6 +91,35 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
     if (!debouncedQuery) return [];
     return searchAcademicEntities(debouncedQuery, semesterId);
   }, [debouncedQuery, semesterId]);
+
+  const groupedResults = React.useMemo(() => {
+    const buckets: Partial<Record<SearchGroupKey, SearchResultItem[]>> = {};
+    for (const item of searchResults) {
+      const key = groupKeyFor(item);
+      (buckets[key] ??= []).push(item);
+    }
+    return GROUP_ORDER
+      .filter((key) => (buckets[key]?.length ?? 0) > 0)
+      .map((key) => ({ key, items: buckets[key]! }));
+  }, [searchResults]);
+
+  const groupLabel = (key: SearchGroupKey): string => {
+    switch (key) {
+      case 'task':
+        return t('pickers.groupTask');
+      case 'course':
+        return t('pickers.groupCourse');
+      case 'practicum':
+        return t('pickers.groupPracticum');
+      case 'exam':
+        return t('pickers.groupExam');
+      case 'personal':
+        return t('pickers.groupPersonal');
+      case 'schedule':
+      default:
+        return t('pickers.groupSchedule');
+    }
+  };
 
   const handleDismiss = () => {
     Keyboard.dismiss();
@@ -153,47 +204,41 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
               showsVerticalScrollIndicator
               style={styles.resultsScroll}
             >
-              {searchResults.length === 0 ? (
+              {groupedResults.length === 0 ? (
                 <Text style={styles.emptySearchText}>
                   {t('pickers.noResults', { query: debouncedQuery })}
                 </Text>
               ) : (
-                searchResults.map((item) => (
-                  <Pressable
-                    key={`${item.type}-${item.id}`}
-                    style={styles.searchResultItem}
-                    onPress={() => handleSelectResult(item)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${item.type}: ${item.title}`}
-                  >
-                    <View style={styles.searchResultLeft}>
-                      <Text style={styles.searchResultTitle} numberOfLines={1}>
-                        {item.title}
-                      </Text>
-                      {item.subtitle && (
-                        <Text style={styles.searchResultSubtitle} numberOfLines={1}>
-                          {item.subtitle}
-                        </Text>
-                      )}
+                groupedResults.map((group, gIdx) => (
+                  <View key={group.key} style={gIdx > 0 ? styles.groupSectionSpaced : undefined}>
+                    <View style={styles.groupHeaderRow}>
+                      <Text style={styles.groupHeaderText}>{groupLabel(group.key)}</Text>
+                      <View style={styles.groupHeaderLine} />
                     </View>
-                    <Badge
-                      label={
-                        item.type === 'task'
-                          ? t('pickers.typeTask')
-                          : item.type === 'course'
-                            ? t('pickers.typeCourse')
-                            : t('pickers.typeSchedule')
-                      }
-                      variant={
-                        item.type === 'task'
-                          ? 'mint'
-                          : item.type === 'course'
-                            ? 'periwinkle'
-                            : 'peach'
-                      }
-                      size="sm"
-                    />
-                  </Pressable>
+                    {group.items.map((item, idx) => (
+                      <Pressable
+                        key={`${item.type}-${item.id}`}
+                        style={[
+                          styles.searchResultItem,
+                          idx === group.items.length - 1 && styles.searchResultItemLast,
+                        ]}
+                        onPress={() => handleSelectResult(item)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${groupLabel(group.key)}: ${item.title}`}
+                      >
+                        <View style={styles.searchResultLeft}>
+                          <Text style={styles.searchResultTitle} numberOfLines={1}>
+                            {item.title}
+                          </Text>
+                          {item.subtitle && (
+                            <Text style={styles.searchResultSubtitle} numberOfLines={1}>
+                              {item.subtitle}
+                            </Text>
+                          )}
+                        </View>
+                      </Pressable>
+                    ))}
+                  </View>
                 ))
               )}
             </ScrollView>
@@ -204,7 +249,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   searchBackdrop: {
     position: 'absolute',
     top: 64,
@@ -238,16 +283,42 @@ const styles = StyleSheet.create({
     boxShadow: THEME.shadows.card.boxShadow,
   },
   resultsScroll: {
-    maxHeight: 280,
+    maxHeight: 340,
+  },
+  groupSectionSpaced: {
+    marginTop: 10,
+  },
+  groupHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 8,
+    paddingTop: 4,
+    paddingBottom: 2,
+  },
+  groupHeaderText: {
+    fontFamily: THEME.typography.fonts.headline,
+    fontSize: 11,
+    fontWeight: '700',
+    color: THEME.colors.mutedStrong,
+    letterSpacing: 0.4,
+  },
+  groupHeaderLine: {
+    flex: 1,
+    height: 1.5,
+    backgroundColor: THEME.colors.divider,
   },
   searchResultItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 10,
+    paddingVertical: 9,
     paddingHorizontal: 8,
     borderBottomWidth: 1,
     borderBottomColor: THEME.overlay.tint(0.08),
+  },
+  searchResultItemLast: {
+    borderBottomWidth: 0,
   },
   searchResultLeft: {
     flex: 1,

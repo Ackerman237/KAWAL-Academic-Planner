@@ -11,8 +11,8 @@ import {
   User,
   ChevronRight,
 } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
-import { styles } from '../add.styles.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { createStyles } from '../add.styles.ts';
 
 interface AddActionMenuProps {
   slideAnim: Animated.Value;
@@ -33,6 +33,8 @@ export function AddActionMenu({
   onSelectPersonal,
   onClose,
 }: AddActionMenuProps) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   return (
     <View style={styles.safeArea}>
