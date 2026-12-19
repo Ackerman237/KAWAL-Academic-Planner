@@ -173,6 +173,17 @@ export function ensureAlarmPermission(): Promise<boolean> {
   return permissionInFlight;
 }
 
+/** Cek izin notifikasi tanpa memunculkan dialog permintaan. */
+export async function isNotificationPermissionGranted(): Promise<boolean> {
+  const N = getNotifications();
+  if (!N) return false;
+  try {
+    return (await N.getPermissionsAsync()).granted;
+  } catch {
+    return false;
+  }
+}
+
 async function requestAlarmPermission(): Promise<boolean> {
   const N = getNotifications();
   if (!N) return false;

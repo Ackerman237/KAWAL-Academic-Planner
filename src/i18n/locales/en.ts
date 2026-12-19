@@ -120,6 +120,23 @@ export const en: Widen<typeof id> = {
     fullScreenMessage:
       'To show the alarm on the full screen while your phone is locked, turn on "Full-screen notifications" for KAWAL in your phone settings.',
     fullScreenOpen: 'Open Settings',
+    readyTitle: 'Alarm Status',
+    readyDesc: 'Some settings need to be turned on so alarms can ring and show full screen.',
+    readyAllOk: 'All set. Alarms will ring and show full screen on time.',
+    readyOn: 'On',
+    readyOff: 'Needs setup',
+    readyFix: 'Fix',
+    ready: {
+      notifications: {
+        label: 'Notification permission',
+        hint: 'Without it alarms cannot ring. Turn it on in App Info.',
+      },
+      fullScreen: {
+        label: 'Full-screen display',
+        hint: 'So the alarm appears full screen when the phone is locked.',
+      },
+    },
+    devTestTitle: 'Developer: Alarm Test',
     actionSnoozeAlarm: 'Snooze {{min}} min',
     actionSnooze: 'Snooze',
     actionOpenSchedule: 'Open Schedule',
@@ -188,6 +205,9 @@ export const en: Widen<typeof id> = {
     githubSub: 'View source code & project releases',
     openRepoFailed: 'Could not open the repository link on this device.',
     versionLabel: 'Version',
+    devTapsLeft: '{{count}} more taps to enable developer mode',
+    devUnlocked: 'Developer mode enabled',
+    devAlready: 'Developer mode is already enabled',
   },
   update: {
     title: 'Update Available',

@@ -113,6 +113,23 @@ export const id = {
     fullScreenMessage:
       'Supaya alarm muncul di layar penuh saat HP terkunci, nyalakan "Notifikasi layar penuh" untuk KAWAL di pengaturan HP.',
     fullScreenOpen: 'Buka Pengaturan',
+    readyTitle: 'Status Alarm',
+    readyDesc: 'Ada pengaturan yang perlu diaktifkan agar alarm berbunyi dan tampil di layar penuh.',
+    readyAllOk: 'Semua siap. Alarm akan berbunyi dan tampil penuh tepat waktu.',
+    readyOn: 'Aktif',
+    readyOff: 'Perlu diatur',
+    readyFix: 'Atur',
+    ready: {
+      notifications: {
+        label: 'Izin notifikasi',
+        hint: 'Tanpa izin ini alarm tidak bisa berbunyi. Nyalakan di Info Aplikasi.',
+      },
+      fullScreen: {
+        label: 'Tampil layar penuh',
+        hint: 'Supaya alarm muncul di layar penuh saat HP terkunci.',
+      },
+    },
+    devTestTitle: 'Developer: Tes Alarm',
     actionSnoozeAlarm: 'Tunda {{min}} mnt',
     actionSnooze: 'Tunda',
     actionOpenSchedule: 'Buka Jadwal',
@@ -181,6 +198,9 @@ export const id = {
     githubSub: 'Lihat kode sumber & rilisan proyek',
     openRepoFailed: 'Tidak dapat membuka tautan repositori di perangkat ini.',
     versionLabel: 'Versi',
+    devTapsLeft: '{{count}} ketukan lagi untuk membuka mode developer',
+    devUnlocked: 'Mode developer aktif',
+    devAlready: 'Mode developer sudah aktif',
   },
   update: {
     title: 'Pembaruan Tersedia',
