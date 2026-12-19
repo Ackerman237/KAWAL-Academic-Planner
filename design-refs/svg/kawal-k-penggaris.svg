@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 194 600 606" width="600" height="606">
+  <!-- K penggaris KAWAL (papan F di design-refs/splash/Logo.dc.html). Batang = penggaris kuning, lengan K, titik merah. -->
+  <rect x="210" y="220" width="150" height="580" rx="18" fill="#FFD84D"/>
+  <g stroke="#171717" stroke-width="16" stroke-linecap="round">
+    <line x1="242" y1="330" x2="306" y2="330"/>
+    <line x1="242" y1="450" x2="306" y2="450"/>
+    <line x1="242" y1="570" x2="306" y2="570"/>
+    <line x1="242" y1="690" x2="306" y2="690"/>
+  </g>
+  <polygon points="360,430 480,220 660,220 520,500 720,800 540,800 360,580" fill="#FFD84D"/>
+  <circle cx="750" cy="250" r="46" fill="#FF705D"/>
+</svg>

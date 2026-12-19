@@ -1,10 +1,12 @@
 <resources>
-  <!-- Android 12+: splash sistem hanya layar krem polos (tanpa ikon peluncur yang muncul mendadak);
+  <!-- Android 12+: splash sistem hanya layar gelap polos, sama dengan awal splash animasi (tanpa ikon peluncur yang muncul mendadak);
        logo KAWAL tampil lewat animasi splash di aplikasi. -->
   <style name="Theme.App.SplashScreen" parent="AppTheme">
     <item name="android:windowBackground">@drawable/ic_launcher_background</item>
     <item name="android:windowSplashScreenBackground">@color/splashscreen_background</item>
     <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_transparent</item>
     <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+    <item name="android:statusBarColor">@color/splashscreen_background</item>
+    <item name="android:windowLightStatusBar">false</item>
   </style>
 </resources>

@@ -10,6 +10,29 @@ type Widen<T> = T extends string
  * English dictionary. Typed against id.ts so a missing or extra key fails `tsc`.
  */
 export const en: Widen<typeof id> = {
+  splash: {
+    skipHint: 'Tap anywhere to skip',
+    skipLabel: 'Skip intro',
+    cap1: 'Deadlines piling up?',
+    cap2: 'Schedule clash?',
+    cap3: 'Relax, let KAWAL keep watch.',
+    card1Title: 'Term Paper',
+    card1Sub: 'Submit online · yesterday',
+    card1Badge: 'OVERDUE',
+    card2Title: 'Midterm Exam',
+    card2Sub: 'Room 2.04 · 08.00',
+    card2Badge: 'TODAY',
+    card3Title: 'Weekly Quiz',
+    card3Sub: 'Online · tomorrow',
+    card3Badge: 'TOMORROW',
+    card4Title: 'Group Presentation',
+    card4Sub: 'Prep slides · in 3 days',
+    card4Badge: '3 DAYS',
+    block1Title: 'Morning Class',
+    block2Title: 'Club Meeting',
+    blockTime: 'Mon · 08.00',
+    clash: 'CLASH',
+  },
   nav: {
     home: 'Home',
     calendar: 'Calendar',

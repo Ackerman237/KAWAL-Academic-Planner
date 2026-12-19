@@ -15,7 +15,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Gambar transparan: logo statis tidak ditampilkan, logo muncul lewat animasi splash di aplikasi.
     image: './assets/splash-blank.png',
     resizeMode: 'contain',
-    backgroundColor: '#F5F0E6',
+    // Gelap: sama dengan awal splash animasi (K kuning di atas tinta), tanpa kedipan krem.
+    backgroundColor: '#171717',
   },
   android: {
     package: BRAND.appId,

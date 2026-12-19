@@ -17,9 +17,7 @@ import { warmUpSounds } from '../src/features/sound/soundEngine.ts';
 import { UpdatePrompt } from '../src/features/update/index.ts';
 import { SplashGateContext } from '../src/features/splash/SplashGate.tsx';
 import { SplashScreen as AnimatedSplash } from '../src/screens/splash/index.ts';
-import { splashVariantFor, type SplashTimings } from '../src/domain/splashTimeline.ts';
-
-type SplashVariant = SplashTimings['variant'];
+import { splashVariantFor, type SplashVariant } from '../src/domain/splashTimeline.ts';
 
 let splashAlreadyShown = false;
 

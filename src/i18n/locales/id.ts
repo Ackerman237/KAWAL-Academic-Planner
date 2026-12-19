@@ -3,6 +3,29 @@
  * tests/i18n.test.ts memeriksa kesamaan kunci.
  */
 export const id = {
+  splash: {
+    skipHint: 'Ketuk di mana saja untuk lewati',
+    skipLabel: 'Lewati pembuka',
+    cap1: 'Deadline menumpuk?',
+    cap2: 'Jadwal bentrok?',
+    cap3: 'Tenang, biar KAWAL yang jaga.',
+    card1Title: 'Tugas Makalah',
+    card1Sub: 'Kumpul daring · kemarin',
+    card1Badge: 'TERLAMBAT',
+    card2Title: 'Ujian Tengah',
+    card2Sub: 'Ruang 2.04 · 08.00',
+    card2Badge: 'HARI INI',
+    card3Title: 'Kuis Mingguan',
+    card3Sub: 'Daring · besok',
+    card3Badge: 'BESOK',
+    card4Title: 'Presentasi Kelompok',
+    card4Sub: 'Siapkan slide · 3 hari lagi',
+    card4Badge: '3 HARI',
+    block1Title: 'Kelas Pagi',
+    block2Title: 'Rapat Organisasi',
+    blockTime: 'Sen · 08.00',
+    clash: 'BENTROK',
+  },
   nav: {
     home: 'Home',
     calendar: 'Kalender',
