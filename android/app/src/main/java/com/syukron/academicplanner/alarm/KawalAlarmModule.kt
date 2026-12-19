@@ -20,6 +20,9 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext), ActivityEventListener {
 
   private var pickerPromise: Promise? = null
+  private var customPromise: Promise? = null
+  private var customMaxBytes = 0L
+  private var customMaxMs = 0L
 
   init {
     reactContext.addActivityEventListener(this)
@@ -56,6 +59,139 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /**
+   * Pilih berkas audio dari penyimpanan, salin ke folder app, lalu validasi (ukuran, durasi, bisa diputar).
+   * Hasil: { status: ok | cancelled | too_large | too_long | unreadable, uri?, title? }.
+   */
+  @ReactMethod
+  fun pickCustomSound(maxBytes: Double, maxSeconds: Double, promise: Promise) {
+    val activity = reactContext.currentActivity
+    if (activity == null) {
+      promise.reject("E_NO_ACTIVITY", "Tidak ada layar aktif")
+      return
+    }
+    customPromise?.let { customResult(it, "cancelled") }
+    customPromise = promise
+    customMaxBytes = maxBytes.toLong()
+    customMaxMs = (maxSeconds * 1000).toLong()
+    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+      addCategory(Intent.CATEGORY_OPENABLE)
+      type = "audio/*"
+    }
+    try {
+      activity.startActivityForResult(intent, REQUEST_CUSTOM)
+    } catch (e: Exception) {
+      customPromise = null
+      promise.reject("E_PICKER", e)
+    }
+  }
+
+  private fun customResult(promise: Promise, status: String, uri: String? = null, title: String? = null) {
+    val map = Arguments.createMap()
+    map.putString("status", status)
+    if (uri != null) map.putString("uri", uri)
+    if (title != null) map.putString("title", title)
+    promise.resolve(map)
+  }
+
+  /** Salin berkas pilihan ke filesDir/alarm_sounds dan periksa; berkas gagal dihapus lagi. */
+  private fun importCustomSound(source: Uri, promise: Promise) {
+    val resolver = reactContext.contentResolver
+    var name = "audio"
+    var size = -1L
+    try {
+      resolver.query(source, null, null, null, null)?.use { c ->
+        if (c.moveToFirst()) {
+          val n = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+          val s = c.getColumnIndex(android.provider.OpenableColumns.SIZE)
+          if (n >= 0) c.getString(n)?.let { name = it }
+          if (s >= 0 && !c.isNull(s)) size = c.getLong(s)
+        }
+      }
+    } catch (e: Exception) {
+      // metadata tidak terbaca; ukuran dicek saat menyalin
+    }
+    if (size > customMaxBytes) {
+      customResult(promise, "too_large")
+      return
+    }
+
+    val dir = java.io.File(reactContext.filesDir, "alarm_sounds").apply { mkdirs() }
+    dir.listFiles()?.forEach { it.delete() }
+    val ext = name.substringAfterLast('.', "").lowercase().filter { it.isLetterOrDigit() }.take(5).ifEmpty { "audio" }
+    val target = java.io.File(dir, "custom_${System.currentTimeMillis()}.$ext")
+
+    try {
+      var total = 0L
+      val input = resolver.openInputStream(source)
+      if (input == null) {
+        customResult(promise, "unreadable")
+        return
+      }
+      input.use { ins ->
+        target.outputStream().use { out ->
+          val buf = ByteArray(16 * 1024)
+          while (true) {
+            val n = ins.read(buf)
+            if (n < 0) break
+            total += n
+            if (total > customMaxBytes) {
+              target.delete()
+              customResult(promise, "too_large")
+              return
+            }
+            out.write(buf, 0, n)
+          }
+        }
+      }
+    } catch (e: Exception) {
+      target.delete()
+      customResult(promise, "unreadable")
+      return
+    }
+
+    val durationMs: Long? = try {
+      val r = android.media.MediaMetadataRetriever()
+      try {
+        r.setDataSource(target.absolutePath)
+        r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+      } finally {
+        r.release()
+      }
+    } catch (e: Exception) {
+      null
+    }
+    if (durationMs == null || durationMs <= 0) {
+      target.delete()
+      customResult(promise, "unreadable")
+      return
+    }
+    if (durationMs > customMaxMs) {
+      target.delete()
+      customResult(promise, "too_long")
+      return
+    }
+    // Pastikan benar-benar bisa diputar (retriever kadang lolos untuk berkas setengah rusak).
+    val playable = try {
+      val mp = android.media.MediaPlayer()
+      try {
+        mp.setDataSource(target.absolutePath)
+        mp.prepare()
+        true
+      } finally {
+        mp.release()
+      }
+    } catch (e: Exception) {
+      false
+    }
+    if (!playable) {
+      target.delete()
+      customResult(promise, "unreadable")
+      return
+    }
+    customResult(promise, "ok", Uri.fromFile(target).toString(), name.substringBeforeLast('.', name))
+  }
+
   /** Nama nada dering untuk ditampilkan; null bila URI tidak bisa dibaca. */
   @ReactMethod
   fun getRingtoneTitle(uri: String, promise: Promise) {
@@ -69,6 +205,17 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   }
 
   override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
+    if (requestCode == REQUEST_CUSTOM) {
+      val promise = customPromise ?: return
+      customPromise = null
+      val picked = if (resultCode == Activity.RESULT_OK) data?.data else null
+      if (picked == null) {
+        customResult(promise, "cancelled")
+      } else {
+        Thread { importCustomSound(picked, promise) }.start()
+      }
+      return
+    }
     if (requestCode != REQUEST_RINGTONE) return
     val promise = pickerPromise ?: return
     pickerPromise = null
@@ -94,6 +241,7 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
 
   companion object {
     private const val REQUEST_RINGTONE = 7101
+    private const val REQUEST_CUSTOM = 7102
   }
 
   @ReactMethod

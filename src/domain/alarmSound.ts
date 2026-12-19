@@ -56,6 +56,43 @@ export function normalizeAlarmSound(raw: unknown): AlarmSoundChoice {
   return DEFAULT_ALARM_SOUND;
 }
 
+/** Hasil memilih berkas suara sendiri; semua selain 'ok' dan 'cancelled' adalah penolakan. */
+export type CustomSoundStatus = 'ok' | 'cancelled' | 'too_large' | 'too_long' | 'unreadable';
+
+export interface CustomSoundPick {
+  status: CustomSoundStatus;
+  uri?: string;
+  title?: string;
+}
+
+const CUSTOM_STATUSES: CustomSoundStatus[] = ['ok', 'cancelled', 'too_large', 'too_long', 'unreadable'];
+
+/** Memvalidasi hasil mentah dari native; apa pun yang aneh dianggap berkas tidak terbaca. */
+export function normalizeCustomSoundPick(raw: unknown): CustomSoundPick {
+  if (typeof raw !== 'object' || raw === null) return { status: 'cancelled' };
+  const { status, uri, title } = raw as { status?: unknown; uri?: unknown; title?: unknown };
+  if (!CUSTOM_STATUSES.includes(status as CustomSoundStatus)) return { status: 'unreadable' };
+  if (status === 'ok') {
+    if (typeof uri !== 'string' || uri.length === 0) return { status: 'unreadable' };
+    return { status: 'ok', uri, title: typeof title === 'string' ? title : '' };
+  }
+  return { status: status as CustomSoundStatus };
+}
+
+/** Kunci teks galat untuk penolakan; null bila tidak perlu pesan (berhasil atau dibatalkan). */
+export function customSoundErrorKey(status: CustomSoundStatus): string | null {
+  switch (status) {
+    case 'too_large':
+      return 'notif.customTooLarge';
+    case 'too_long':
+      return 'notif.customTooLong';
+    case 'unreadable':
+      return 'notif.customUnreadable';
+    default:
+      return null;
+  }
+}
+
 /** Berkas custom layak dipakai bila ukurannya dalam batas. Durasi dicek terpisah oleh pemutar. */
 export function isCustomSoundSizeOk(bytes: number): boolean {
   return Number.isFinite(bytes) && bytes > 0 && bytes <= CUSTOM_SOUND_MAX_BYTES;

@@ -1,6 +1,12 @@
 import i18n from '../i18n/index.ts';
 import type { AlarmDraft } from '../domain/types.ts';
-import type { AlarmSoundChoice } from '../domain/alarmSound.ts';
+import {
+  CUSTOM_SOUND_MAX_BYTES,
+  CUSTOM_SOUND_MAX_SECONDS,
+  normalizeCustomSoundPick,
+  type AlarmSoundChoice,
+  type CustomSoundPick,
+} from '../domain/alarmSound.ts';
 import { SNOOZE_MINUTES } from '../domain/alarmOsSync.ts';
 
 interface KawalAlarmNative {
@@ -17,6 +23,7 @@ interface KawalAlarmNative {
   setAlarmSound(source: string, value: string): Promise<boolean>;
   pickSystemRingtone(currentUri: string): Promise<{ uri: string; title: string } | null>;
   getRingtoneTitle(uri: string): Promise<string | null>;
+  pickCustomSound(maxBytes: number, maxSeconds: number): Promise<unknown>;
   previewAlarm(
     source: string,
     value: string,
@@ -87,6 +94,20 @@ export async function pickSystemRingtone(currentUri = ''): Promise<{ uri: string
     return (await getNative()?.pickSystemRingtone(currentUri)) ?? null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Pilih berkas suara sendiri. Native menyalin ke folder app dan memeriksa ukuran, durasi,
+ * dan keterbacaan, jadi hasil 'ok' dijamin bisa diputar.
+ */
+export async function pickCustomSound(): Promise<CustomSoundPick> {
+  try {
+    const native = getNative();
+    if (!native) return { status: 'unreadable' };
+    return normalizeCustomSoundPick(await native.pickCustomSound(CUSTOM_SOUND_MAX_BYTES, CUSTOM_SOUND_MAX_SECONDS));
+  } catch {
+    return { status: 'unreadable' };
   }
 }
 
