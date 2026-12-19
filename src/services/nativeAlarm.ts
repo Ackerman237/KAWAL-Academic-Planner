@@ -1,5 +1,6 @@
 import i18n from '../i18n/index.ts';
 import type { AlarmDraft } from '../domain/types.ts';
+import type { AlarmSoundChoice } from '../domain/alarmSound.ts';
 import { SNOOZE_MINUTES } from '../domain/alarmOsSync.ts';
 
 interface KawalAlarmNative {
@@ -13,6 +14,7 @@ interface KawalAlarmNative {
     snoozeLabel: string,
     openLabel: string
   ): Promise<boolean>;
+  setAlarmSound(source: string, value: string): Promise<boolean>;
   cancel(id: string): Promise<boolean>;
   listIds(): Promise<string[]>;
   canUseFullScreenIntent(): Promise<boolean>;
@@ -54,6 +56,15 @@ export async function scheduleNativeAlarm(id: string, d: AlarmDraft): Promise<bo
       i18n.t('notif.actionSnoozeAlarm', { min: SNOOZE_MINUTES }),
       i18n.t('notif.actionOpenSchedule')
     );
+  } catch {
+    return false;
+  }
+}
+
+/** Kirim pilihan suara alarm ke sisi native (dibaca saat alarm berbunyi, juga saat app tertutup). */
+export async function syncNativeAlarmSound(choice: AlarmSoundChoice): Promise<boolean> {
+  try {
+    return (await getNative()?.setAlarmSound(choice.source, choice.value)) ?? false;
   } catch {
     return false;
   }

@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -139,23 +140,52 @@ class AlarmService : Service() {
       .build()
   }
 
-  private fun startSound() {
-    val uri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
+  private fun systemAlarmUri(): Uri =
+    RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
       ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
       ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-    try {
-      player = MediaPlayer().apply {
-        setAudioAttributes(
-          AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ALARM)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
-        )
-        setDataSource(this@AlarmService, uri)
-        isLooping = true
-        prepare()
-        start()
+
+  /** Uri suara sesuai pilihan pengguna; null bila tidak valid (pemanggil jatuh ke nada alarm HP). */
+  private fun chosenSoundUri(): Uri? {
+    val value = AlarmSoundPrefs.value(this)
+    return when (AlarmSoundPrefs.source(this)) {
+      "kawal" -> {
+        val resName = "alarm_" + value.replace('-', '_')
+        val resId = resources.getIdentifier(resName, "raw", packageName)
+        if (resId != 0) Uri.parse("android.resource://$packageName/$resId") else null
       }
+      "ringtone", "custom" -> if (value.isNotEmpty()) Uri.parse(value) else null
+      else -> null
+    }
+  }
+
+  private fun createPlayer(uri: Uri): MediaPlayer = MediaPlayer().apply {
+    setAudioAttributes(
+      AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+    )
+    setDataSource(this@AlarmService, uri)
+    isLooping = true
+    prepare()
+    start()
+  }
+
+  private fun startSound() {
+    val chosen = chosenSoundUri()
+    if (chosen != null) {
+      try {
+        player = createPlayer(chosen)
+        return
+      } catch (e: Exception) {
+        // berkas hilang atau rusak: jatuh ke nada alarm bawaan HP
+        player?.release()
+        player = null
+      }
+    }
+    try {
+      player = createPlayer(systemAlarmUri())
     } catch (e: Exception) {
       player?.release()
       player = null

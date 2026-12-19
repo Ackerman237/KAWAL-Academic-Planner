@@ -41,6 +41,13 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /** Simpan pilihan suara alarm (source: system | kawal | ringtone | custom). */
+  @ReactMethod
+  fun setAlarmSound(source: String, value: String, promise: Promise) {
+    AlarmSoundPrefs.set(reactContext, source, value)
+    promise.resolve(true)
+  }
+
   @ReactMethod
   fun cancel(id: String, promise: Promise) {
     try {
