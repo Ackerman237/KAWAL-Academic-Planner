@@ -438,7 +438,7 @@ export function ScheduleFormView({
           onPress={handleSaveSchedule}
           accessibilityLabel={t('scheduleForm.saveA11y')}
         >
-          <Save size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          <Save size={18} color={THEME.colors.onPrimary} strokeWidth={2.5} />
           <Text style={styles.saveButtonText}>{t('scheduleForm.save')}</Text>
         </Pressable>
       </ScrollView>

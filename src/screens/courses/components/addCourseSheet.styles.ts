@@ -48,6 +48,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
   sksChipTextActive: {
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
   colorRow: {
@@ -112,6 +113,9 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: THEME.colors.ink,
+  },
+  dayChipTextActive: {
+    color: THEME.colors.onPrimary,
   },
   timeRows: {
     flexDirection: 'row',

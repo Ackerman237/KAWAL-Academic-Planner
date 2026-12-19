@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { View, Text, Linking, Alert } from 'react-native';
 import { Github, ExternalLink, RefreshCw } from 'lucide-react-native';
 import { UpdateModal } from '../../../components/ui/UpdateModal.tsx';
+import { UpdateDot } from '../../../components/ui/UpdateDot.tsx';
 import { useAppUpdate } from '../../../features/update/index.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { Card, PressableCard } from '../../../components/ui/Card.tsx';
@@ -139,7 +140,7 @@ export default function AboutScreen() {
           <View style={styles.repoRowLeft}>
             <View style={styles.repoIconBox}>
               <RefreshCw size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-              {update.availableTag && <View style={styles.updateDot} />}
+              {update.availableTag && <UpdateDot />}
             </View>
             <View style={styles.repoTextCol}>
               <Text style={styles.repoTitle}>{t('update.check.title')}</Text>

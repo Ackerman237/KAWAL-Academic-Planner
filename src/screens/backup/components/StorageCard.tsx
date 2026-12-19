@@ -86,7 +86,7 @@ export const StorageCard: React.FC<StorageCardProps> = ({ lastBackupText, showAl
     <Card backgroundColor={THEME.colors.surfacePure} style={screenStyles.sectionCard}>
       <View style={screenStyles.cardHeaderRow}>
         <View style={screenStyles.cardIconBoxYellow}>
-          <Database size={22} color={THEME.colors.ink} strokeWidth={2.5} />
+          <Database size={22} color={THEME.colors.onPrimary} strokeWidth={2.5} />
         </View>
         <View style={screenStyles.cardHeaderTextGroup}>
           <Text style={screenStyles.cardTitle}>{t('backup.storageTitle')}</Text>

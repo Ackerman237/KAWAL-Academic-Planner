@@ -262,7 +262,7 @@ export default function SemesterScreen() {
           />
           <Pressable style={styles.toggleRow} onPress={() => setMakeActive((prev) => !prev)}>
             <View style={[styles.checkBox, makeActive && styles.checkBoxActive]}>
-              {makeActive && <Check size={14} color={THEME.colors.ink} strokeWidth={3} />}
+              {makeActive && <Check size={14} color={THEME.colors.onMint} strokeWidth={3} />}
             </View>
             <Text style={styles.toggleText}>{t('semesterPage.makeCurrentActive')}</Text>
           </Pressable>
@@ -283,7 +283,7 @@ export default function SemesterScreen() {
       ) : (
         <Button
           title={t('semesterPage.add')}
-          leftIcon={<Plus size={18} color={THEME.colors.ink} strokeWidth={2.5} />}
+          leftIcon={<Plus size={18} color={THEME.colors.onPrimary} strokeWidth={2.5} />}
           onPress={() => {
             setEditingPeriodId(null);
             setIsAddingNew(true);

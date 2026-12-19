@@ -455,7 +455,7 @@ export function TaskFormView({
                     ]}
                     onPress={() => setRecurringInterval(1)}
                   >
-                    <Text style={styles.recurringChipText}>{t('form.everyWeek')}</Text>
+                    <Text style={[styles.recurringChipText, recurringInterval === 1 && styles.recurringChipTextActive]}>{t('form.everyWeek')}</Text>
                   </Pressable>
                   <Pressable
                     style={[
@@ -464,7 +464,7 @@ export function TaskFormView({
                     ]}
                     onPress={() => setRecurringInterval(2)}
                   >
-                    <Text style={styles.recurringChipText}>{t('form.everyTwoWeeks')}</Text>
+                    <Text style={[styles.recurringChipText, recurringInterval === 2 && styles.recurringChipTextActive]}>{t('form.everyTwoWeeks')}</Text>
                   </Pressable>
                 </View>
 
@@ -533,7 +533,7 @@ export function TaskFormView({
               <Text
                 style={[
                   styles.priorityBtnText,
-                  priority === 1 && styles.priorityBtnTextActive,
+                  priority === 1 && styles.priorityBtnTextActiveSedang,
                 ]}
               >
                 {t('priority.medium')}
@@ -593,7 +593,7 @@ export function TaskFormView({
                 ]}
                 onPress={() => setReminderType('notif')}
               >
-                <Text style={styles.typeToggleText}>{t('taskForm.notif')}</Text>
+                <Text style={[styles.typeToggleText, reminderType === 'notif' && styles.typeToggleTextActive]}>{t('taskForm.notif')}</Text>
               </Pressable>
               <Pressable
                 style={[
@@ -602,7 +602,7 @@ export function TaskFormView({
                 ]}
                 onPress={() => setReminderType('alarm')}
               >
-                <Text style={styles.typeToggleText}>{t('taskForm.alarm')}</Text>
+                <Text style={[styles.typeToggleText, reminderType === 'alarm' && styles.typeToggleTextActive]}>{t('taskForm.alarm')}</Text>
               </Pressable>
             </View>
           </View>
@@ -667,7 +667,7 @@ export function TaskFormView({
           onPress={handleSaveTask}
           accessibilityLabel={t('taskForm.save')}
         >
-          <Save size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+          <Save size={18} color={THEME.colors.onPrimary} strokeWidth={2.5} />
           <Text style={styles.saveButtonText}>{t('taskForm.save')}</Text>
         </Pressable>
       </ScrollView>

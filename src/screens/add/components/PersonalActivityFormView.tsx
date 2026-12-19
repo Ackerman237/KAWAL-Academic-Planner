@@ -434,7 +434,7 @@ export function PersonalActivityFormView({
             accessibilityRole="button"
             accessibilityLabel={t('personalForm.saveA11y')}
           >
-            <Save size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+            <Save size={18} color={THEME.colors.onPrimary} strokeWidth={2.5} />
             <Text style={styles.saveButtonText}>{t('personalForm.save')}</Text>
           </Pressable>
         </View>

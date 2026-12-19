@@ -5,7 +5,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: BRAND.appName,
   slug: BRAND.appSlug,
-  version: '1.2.0',
+  version: '1.2.1',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   scheme: BRAND.urlScheme,
