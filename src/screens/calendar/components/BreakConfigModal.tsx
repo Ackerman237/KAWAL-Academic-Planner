@@ -128,7 +128,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                   accessibilityState={{ checked: settings.enabled }}
                 >
                   <View style={[styles.checkbox, settings.enabled && styles.checkboxActive]}>
-                    {settings.enabled && <Check size={12} color={THEME.colors.ink} strokeWidth={3} />}
+                    {settings.enabled && <Check size={12} color={THEME.colors.onPrimary} strokeWidth={3} />}
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.toggleLabel}>{t('breakCfg.toggleLabel')}</Text>
@@ -196,7 +196,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                       ]}
                     >
                       {settings.fridaySpecialEnabled && (
-                        <Check size={12} color={THEME.colors.ink} strokeWidth={3} />
+                        <Check size={12} color={THEME.colors.onPrimary} strokeWidth={3} />
                       )}
                     </View>
                     <View style={{ flex: 1 }}>
@@ -427,6 +427,7 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
   labelChipTextSelected: {
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
   customInput: {

@@ -325,6 +325,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
   semesterItemTextActive: {
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
   semesterHintText: {

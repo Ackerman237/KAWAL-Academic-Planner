@@ -488,7 +488,7 @@ export default function CoursesScreen() {
                 accessibilityLabel={t('courses.addNewA11y')}
                 accessibilityHint={t('courses.addNewHint')}
               >
-                <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
+                <Plus size={14} color={THEME.colors.onPrimary} strokeWidth={3} />
                 <Text style={styles.addCourseButtonText}>{t('courses.addShort')}</Text>
               </Pressable>
             )}
@@ -523,7 +523,7 @@ export default function CoursesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('courses.addCourse')}
               >
-                <Plus size={16} color={THEME.colors.ink} strokeWidth={3} />
+                <Plus size={16} color={THEME.colors.onPrimary} strokeWidth={3} />
                 <Text style={styles.emptyAddButtonText}>{t('courses.addCourse')}</Text>
               </Pressable>
             </View>

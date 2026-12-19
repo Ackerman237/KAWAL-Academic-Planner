@@ -324,6 +324,7 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     textAlign: 'center',
   },
   gridBtnTextActive: {
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
   priorityDot: {
@@ -388,6 +389,7 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     flex: 1,
   },
   courseRowTextSelected: {
+    color: THEME.colors.onPrimary,
     fontFamily: THEME.typography.fonts.headline,
     fontWeight: '600',
   },
@@ -441,7 +443,7 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 13,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
   },
   emptyCoursesContainer: {
     paddingVertical: 14,

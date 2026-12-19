@@ -428,7 +428,7 @@ export default function BackupScreen() {
           <Card backgroundColor={THEME.colors.surfacePure} style={styles.sectionCard}>
             <View style={styles.cardHeaderRow}>
               <View style={styles.cardIconBoxYellow}>
-                <Cloud size={22} color={THEME.colors.ink} strokeWidth={2.5} />
+                <Cloud size={22} color={THEME.colors.onPrimary} strokeWidth={2.5} />
               </View>
               <View style={styles.cardHeaderTextGroup}>
                 <Text style={styles.cardTitle}>{t('backup.cardTitle')}</Text>
@@ -491,7 +491,7 @@ export default function BackupScreen() {
                 >
                   {backupStatus === 'syncing' ? (
                     <>
-                      <ActivityIndicator size="small" color={THEME.colors.ink} />
+                      <ActivityIndicator size="small" color={THEME.colors.onPrimary} />
                       <Text style={styles.primaryActionButtonText}>{t('backup.syncing')}</Text>
                     </>
                   ) : backupStatus === 'success' ? (
@@ -527,7 +527,7 @@ export default function BackupScreen() {
           <Card backgroundColor={THEME.colors.surfacePure} style={styles.sectionCard}>
             <View style={styles.cardHeaderRow}>
               <View style={styles.cardIconBoxYellow}>
-                <HardDrive size={22} color={THEME.colors.ink} strokeWidth={2.5} />
+                <HardDrive size={22} color={THEME.colors.onPrimary} strokeWidth={2.5} />
               </View>
               <View style={styles.cardHeaderTextGroup}>
                 <Text style={styles.cardTitle}>{t('backup.localTitle')}</Text>
@@ -545,7 +545,7 @@ export default function BackupScreen() {
                   accessibilityLabel={t('backup.localSave')}
                 >
                   {fileBusy ? (
-                    <ActivityIndicator size="small" color={THEME.colors.ink} />
+                    <ActivityIndicator size="small" color={THEME.colors.onPrimary} />
                   ) : (
                     <FileDown size={20} color={THEME.colors.ink} strokeWidth={2.5} />
                   )}

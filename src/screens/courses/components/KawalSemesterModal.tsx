@@ -302,7 +302,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                     onPress={() => setSetAsActiveImmediately((prev) => !prev)}
                   >
                     <View style={[styles.miniCheck, setAsActiveImmediately && styles.miniCheckActive]}>
-                      {setAsActiveImmediately && <Check size={12} color={THEME.colors.ink} strokeWidth={3} />}
+                      {setAsActiveImmediately && <Check size={12} color={THEME.colors.onMint} strokeWidth={3} />}
                     </View>
                     <Text style={styles.activeToggleText}>{t('semesterPage.makeCurrentActive')}</Text>
                   </Pressable>
@@ -439,6 +439,7 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
   semesterNameTextSelected: {
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
   semesterRowTextCol: {
@@ -657,6 +658,6 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 12,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
   },
 });
