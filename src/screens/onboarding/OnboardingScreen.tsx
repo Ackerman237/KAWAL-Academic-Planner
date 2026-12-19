@@ -66,8 +66,6 @@ export default function OnboardingScreen() {
         {
           id: `sem-${chosenSemester}`,
           name: `Semester ${chosenSemester}`,
-          startDate: '2026-09-01',
-          endDate: '2027-01-31',
           isActive: true,
           createdAt: now,
           updatedAt: now,

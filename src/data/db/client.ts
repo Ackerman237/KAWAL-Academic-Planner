@@ -16,8 +16,9 @@ let isInitialized = false;
  * v2: tasks.prev_status (status sebelum DONE, untuk un-toggle)
  * v3: events.category (kategori aktivitas pribadi)
  * v4: tasks.series_id (grup seri tugas mingguan berulang)
+ * v5: bersihkan tanggal periode semester (fitur dihapus)
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /**
  * Menginisialisasi koneksi SQLite lokal, menerapkan PRAGMA, membuat tabel,
@@ -84,6 +85,16 @@ export function getDb(): AppDatabase | null {
               throw migrateErr;
             }
           }
+        }
+
+        if (userVersion < 5) {
+          // Periode semester dihapus dari aplikasi: bersihkan tanggal lama dan
+          // batas akhir jadwal kuliah yang disalin darinya, agar jadwal tidak
+          // berhenti diam-diam di tanggal yang tak bisa diubah lagi.
+          expoDb.execSync('UPDATE semesters SET start_date = NULL, end_date = NULL;');
+          expoDb.execSync(
+            'UPDATE events SET valid_until = NULL WHERE course_id IS NOT NULL AND repeat = \'WEEKLY\';'
+          );
         }
 
         // Database baru sengaja kosong: semester pertama dibuat lewat onboarding.

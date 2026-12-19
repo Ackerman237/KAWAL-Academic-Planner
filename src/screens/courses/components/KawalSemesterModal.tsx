@@ -7,21 +7,17 @@ import type { AppTheme } from '../../../theme/tokens.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
-import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import type { Semester } from '../../../domain/types.ts';
 import {
   validateSemesterName,
-  validateSemesterPeriod,
   SEMESTER_NAME_MAX_LENGTH,
 } from '../../../domain/validation.ts';
-import { formatDateIndoMedium, localTodayStr } from '../../../domain/time.ts';
 import {
   getSemestersFromDb,
   createSemesterInDb,
   setActiveSemesterInDb,
   deleteSemesterFromDb,
   getSemesterStats,
-  updateSemesterPeriodInDb,
 } from '../../../data/repositories/semestersRepo.ts';
 
 export interface KawalSemesterModalProps {
@@ -46,39 +42,9 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
   const [setAsActiveImmediately, setSetAsActiveImmediately] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string; msg: string } | null>(null);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
-  const [editingPeriodId, setEditingPeriodId] = useState<string | null>(null);
-  const [periodStart, setPeriodStart] = useState('');
-  const [periodEnd, setPeriodEnd] = useState('');
-  const [datePickerTarget, setDatePickerTarget] = useState<'start' | 'end' | null>(null);
 
   const refreshList = () => {
     setSemesters(getSemestersFromDb());
-  };
-
-  const openPeriodEditor = (sem: Semester) => {
-    const today = localTodayStr(Date.now());
-    setPeriodStart(sem.startDate ?? today);
-    setPeriodEnd(sem.endDate ?? today);
-    setEditingPeriodId(sem.id);
-    setIsAddingNew(false);
-  };
-
-  const handleSavePeriod = () => {
-    if (!editingPeriodId) return;
-
-    const validation = validateSemesterPeriod(periodStart, periodEnd);
-    if (!validation.isValid) {
-      setWarningMessage(validation.error ?? t('semesterPage.invalidPeriod'));
-      return;
-    }
-
-    try {
-      updateSemesterPeriodInDb(editingPeriodId, periodStart, periodEnd);
-      setEditingPeriodId(null);
-      refreshList();
-    } catch {
-      setWarningMessage(t('semesterPage.savePeriodFailed'));
-    }
   };
 
   const handleCreateSemester = () => {
@@ -192,22 +158,6 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                             >
                               {sem.name}
                             </Text>
-                            <Pressable
-                              style={styles.semesterPeriodChip}
-                              onPress={(e) => {
-                                e.stopPropagation();
-                                openPeriodEditor(sem);
-                              }}
-                              hitSlop={10}
-                              accessibilityRole="button"
-                              accessibilityLabel={t('semesterPage.editPeriodLabel', { name: sem.name })}
-                            >
-                              <Text style={styles.semesterPeriodText} numberOfLines={1}>
-                                {sem.startDate && sem.endDate
-                                  ? `${formatDateIndoMedium(sem.startDate)} – ${formatDateIndoMedium(sem.endDate)}`
-                                  : t('semesterPage.setPeriod')}
-                              </Text>
-                            </Pressable>
                           </View>
                         </View>
                         {sem.isActive ? (
@@ -248,41 +198,6 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                     );
                   })}
                 </View>
-
-              {/* Editor Periode Semester */}
-              {editingPeriodId !== null && (
-                <View style={styles.addNewBox}>
-                  <Text style={styles.inputLabel}>{t('semesterPage.periodHeading')}</Text>
-                  <View style={styles.periodRow}>
-                    <Pressable
-                      style={styles.periodDateBtn}
-                      onPress={() => setDatePickerTarget('start')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('semesterPage.pickStartLabel')}
-                    >
-                      <Text style={styles.periodDateLabel}>{t('semesterPage.start')}</Text>
-                      <Text style={styles.periodDateValue}>{formatDateIndoMedium(periodStart)}</Text>
-                    </Pressable>
-                    <Pressable
-                      style={styles.periodDateBtn}
-                      onPress={() => setDatePickerTarget('end')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('semesterPage.pickEndLabel')}
-                    >
-                      <Text style={styles.periodDateLabel}>{t('semesterPage.end')}</Text>
-                      <Text style={styles.periodDateValue}>{formatDateIndoMedium(periodEnd)}</Text>
-                    </Pressable>
-                  </View>
-                  <View style={styles.addNewActionsRow}>
-                    <Pressable style={styles.cancelBtn} onPress={() => setEditingPeriodId(null)}>
-                      <Text style={styles.cancelBtnText}>{t('actions.cancel')}</Text>
-                    </Pressable>
-                    <Pressable style={styles.confirmAddBtn} onPress={handleSavePeriod}>
-                      <Text style={styles.confirmAddBtnText}>{t('actions.save')}</Text>
-                    </Pressable>
-                  </View>
-                </View>
-              )}
 
               {/* Add New Semester Section */}
               {isAddingNew ? (
@@ -327,10 +242,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
               ) : (
                 <Pressable
                   style={styles.addSemesterBtn}
-                  onPress={() => {
-                    setEditingPeriodId(null);
-                    setIsAddingNew(true);
-                  }}
+                  onPress={() => setIsAddingNew(true)}
                   accessibilityRole="button"
                   accessibilityLabel={t('semesterModal.createA11y')}
                 >
@@ -339,18 +251,6 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                 </Pressable>
               )}
       </KawalSheet>
-
-    {/* Modal Pemilih Tanggal Periode Semester */}
-    <KawalDatePickerModal
-      visible={datePickerTarget !== null}
-      value={datePickerTarget === 'end' ? periodEnd : periodStart}
-      onChange={(dateStr) => {
-        if (datePickerTarget === 'end') setPeriodEnd(dateStr);
-        else setPeriodStart(dateStr);
-        setDatePickerTarget(null);
-      }}
-      onClose={() => setDatePickerTarget(null)}
-    />
 
     {/* Modal Konfirmasi Hapus Semester */}
     <KawalConfirmModal
