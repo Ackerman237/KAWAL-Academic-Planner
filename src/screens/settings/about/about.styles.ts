@@ -101,17 +101,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  updateDot: {
-    position: 'absolute',
-    top: -6,
-    right: -6,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: THEME.colors.coral,
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-  },
   repoTextCol: {
     flex: 1,
   },

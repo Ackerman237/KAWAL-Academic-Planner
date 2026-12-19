@@ -625,7 +625,7 @@ export default function TasksScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={allCourses.length === 0 ? t('tasks.addCourseA11y') : t('tasks.addTaskA11y')}
                   >
-                    <Plus size={15} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <Plus size={15} color={THEME.colors.onPrimary} strokeWidth={2.5} />
                     <Text
                       style={{
                         fontFamily: THEME.typography.fonts.headline,

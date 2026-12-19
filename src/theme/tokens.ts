@@ -182,6 +182,8 @@ export const LIGHT_VARIANTS: Record<LightVariant, ColorPalette> = {
   },
   MONO_LIGHT: {
     ...LIGHT_COLORS,
+    // Bayangan abu agar elemen berlatar hitam (primary) tetap terlihat punya bayangan, tidak menyatu.
+    shadow: '#A1A1AA',
     paper: '#F4F4F5',
     surface: '#FFFFFF',
     surfacePure: '#FFFFFF',

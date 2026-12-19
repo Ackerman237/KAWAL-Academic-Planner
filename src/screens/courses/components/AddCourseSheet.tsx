@@ -324,7 +324,7 @@ export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose
                       accessibilityState={{ selected: isActive }}
                       accessibilityLabel={t('addCourse.dayA11y', { name: label })}
                     >
-                      <Text style={styles.dayChipText}>{label}</Text>
+                      <Text style={[styles.dayChipText, isActive && styles.dayChipTextActive]}>{label}</Text>
                     </Pressable>
                   );
                 })}

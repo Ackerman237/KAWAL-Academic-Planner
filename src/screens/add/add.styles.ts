@@ -373,6 +373,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
   recurringBtnTextActive: {
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
   recurringSubCard: {
@@ -412,6 +413,9 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: THEME.colors.ink,
+  },
+  recurringChipTextActive: {
+    color: THEME.colors.onPrimary,
   },
   stepperRow: {
     flexDirection: 'row',
@@ -504,6 +508,9 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   priorityBtnTextActive: {
     fontWeight: '800',
   },
+  priorityBtnTextActiveSedang: {
+    color: THEME.colors.onPrimary,
+  },
 
   // Reminder Box
   reminderBox: {
@@ -562,6 +569,9 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontWeight: '600',
     color: THEME.colors.ink,
   },
+  typeToggleTextActive: {
+    color: THEME.colors.onPrimary,
+  },
   chipsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -591,6 +601,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
   timingChipTextActive: {
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
 
@@ -647,6 +658,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
   weekdayChipTextActive: {
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
 
@@ -728,6 +740,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
   intervalBtnTextActive: {
+    color: THEME.colors.onPrimary,
     fontWeight: '800',
   },
 });

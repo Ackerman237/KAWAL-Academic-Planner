@@ -266,8 +266,8 @@ export function ClassSessionActionModal({
                   accessibilityRole="button"
                   accessibilityLabel={t('session.viewCourseA11y')}
                 >
-                  <BookOpen size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.actionButtonText}>{t('session.viewCourse')}</Text>
+                  <BookOpen size={16} color={THEME.colors.onPrimary} strokeWidth={2.5} />
+                  <Text style={[styles.actionButtonText, styles.actionButtonTextOnPrimary]}>{t('session.viewCourse')}</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -488,6 +488,9 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: THEME.colors.ink,
+  },
+  actionButtonTextOnPrimary: {
+    color: THEME.colors.onPrimary,
   },
   infoBanner: {
     flexDirection: 'row',

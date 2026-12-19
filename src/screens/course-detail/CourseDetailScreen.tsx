@@ -523,7 +523,7 @@ export default function CourseDetailScreen() {
               onPress={() => router.push('/(tabs)/add')}
               accessibilityLabel={t('courses.addTaskA11y')}
             >
-              <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
+              <Plus size={14} color={THEME.colors.onPrimary} strokeWidth={3} />
               <Text style={styles.addTaskButtonText}>{t('courses.createTask')}</Text>
             </Pressable>
           </View>
@@ -559,7 +559,7 @@ export default function CourseDetailScreen() {
                       onPress={handleToggleTaskDoneFromModal}
                       accessibilityRole="button"
                     >
-                      <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
+                      <Check size={18} color={THEME.colors.onPrimary} strokeWidth={3} />
                       <Text style={styles.modalPrimaryBtnText}>
                         {selectedTask.status === 'DONE' ? t('courses.undoDone') : t('tasks.markDone')}
                       </Text>
@@ -592,7 +592,7 @@ export default function CourseDetailScreen() {
                   {/* Feedback Pill Inline */}
                   {modalFeedbackMessage && (
                     <View style={styles.modalFeedbackPill}>
-                      <Check size={12} color={THEME.colors.ink} strokeWidth={3} />
+                      <Check size={12} color={THEME.colors.onMint} strokeWidth={3} />
                       <Text style={styles.modalFeedbackText}>{modalFeedbackMessage}</Text>
                     </View>
                   )}

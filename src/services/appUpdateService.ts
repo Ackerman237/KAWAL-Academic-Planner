@@ -78,6 +78,11 @@ export async function checkForUpdate(opts: { manual: boolean }): Promise<CheckRe
   return { status: 'available', info };
 }
 
+/** Apakah pengguna sudah memilih "jangan tampilkan lagi" untuk tag ini. */
+export function isUpdateIgnored(tag: string): boolean {
+  return appStorage.getString(IGNORED_TAG_KEY) === tag;
+}
+
 /** Ingat bahwa pengguna tidak mau diingatkan lagi tentang versi ini (versi berikutnya tetap muncul). */
 export function ignoreUpdate(tag: string): void {
   appStorage.setString(IGNORED_TAG_KEY, tag);

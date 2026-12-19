@@ -167,7 +167,7 @@ export function TaskDetailModal({
                   accessibilityRole="button"
                   accessibilityLabel={isDone ? t('tasks.reopenA11y') : t('tasks.markDoneA11y')}
                 >
-                  <Check size={18} color={THEME.colors.ink} strokeWidth={3} />
+                  <Check size={18} color={THEME.colors.onPrimary} strokeWidth={3} />
                   <Text style={styles.modalPrimaryBtnText}>
                     {isDone ? t('tasks.reopen') : t('tasks.markDone')}
                   </Text>
@@ -217,7 +217,7 @@ export function TaskDetailModal({
               {/* Notifikasi Feedback Perubahan Tenggat/Catatan Langsung di Dalam Kartu */}
               {modalFeedbackMessage && (
                 <View style={styles.modalFeedbackPill}>
-                  <Check size={12} color={THEME.colors.ink} strokeWidth={3} />
+                  <Check size={12} color={THEME.colors.onMint} strokeWidth={3} />
                   <Text style={styles.modalFeedbackText}>{modalFeedbackMessage}</Text>
                 </View>
               )}

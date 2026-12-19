@@ -20,6 +20,8 @@ import {
 import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { PressableCard } from '../../components/ui/Card.tsx';
+import { UpdateDot } from '../../components/ui/UpdateDot.tsx';
+import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { BRAND } from '../../config/brand.ts';
 import { APP_VERSION } from '../../config/appVersion.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
@@ -46,6 +48,7 @@ export default function SettingsScreen() {
   const ICON_PROPS = { size: 20, color: THEME.colors.ink, strokeWidth: 2.5 } as const;
   const router = useRouter();
   const { t } = useTranslation();
+  const hasUpdate = useAvailableUpdate() !== null;
   const { preference } = useDeviceTier();
   // Paksa render ulang saat layar kembali fokus agar subjudul ikut berubah setelah pilihan diubah.
   const [, setTick] = React.useState(0);
@@ -157,7 +160,10 @@ export default function SettingsScreen() {
             >
               <View style={styles.menuItemInner}>
                 <View style={styles.menuItemLeft}>
-                  <View style={styles.menuIconBox}>{item.icon}</View>
+                  <View style={styles.menuIconBox}>
+                    {item.icon}
+                    {item.id === 'about' && hasUpdate && <UpdateDot />}
+                  </View>
                   <View style={styles.menuTextContainer}>
                     <Text style={styles.menuItemTitle}>{item.title}</Text>
                     <Text style={styles.menuItemSubtitle}>{item.subtitle}</Text>
