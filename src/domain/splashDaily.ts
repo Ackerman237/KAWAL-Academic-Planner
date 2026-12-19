@@ -1,8 +1,8 @@
 /**
  * Garis waktu splash buka harian (papan G, design-refs/splash/Daily.dc.html).
- * Layar gelap, K penggaris kuning berputar masuk lalu membesar; latar berubah krem dan K
- * menjadi hitam; AWAL melebar keluar dari K sampai terbaca satu kata KAWAL (titik merah
- * hilang). Penutup: lingkaran bergaris tinta membesar dari tengah menyingkap beranda.
+ * Layar gelap, K penggaris kuning berputar masuk lalu membesar; titik merah menyusut hilang,
+ * latar berubah krem dan K menjadi hitam tanpa berganti bentuk; AWAL melebar keluar dari K
+ * sampai terbaca satu kata KAWAL (K tetap bentuk logo, hanya AWAL memakai font biasa). Penutup: lingkaran bergaris tinta membesar dari tengah menyingkap beranda.
  */
 import { EASE_CSS, points, track, type Bezier } from './splashTimeline.ts';
 
@@ -13,7 +13,6 @@ const EASE_AWAL: Bezier = [0.2, 0.8, 0.2, 1];
 const EASE_WORD_OUT: Bezier = [0.4, 0, 0.2, 1];
 const EASE_REVEAL: Bezier = [0.65, 0, 0.25, 1];
 const EASE_SHRINK: Bezier = [0.5, 0, 0.75, 0];
-const EASE_POP: Bezier = [0.2, 0.8, 0.3, 1];
 
 /** Ukuran dan posisi dalam satuan bingkai 390x844. */
 export const DAILY_LAYOUT = {
@@ -32,8 +31,29 @@ export const DAILY_LAYOUT = {
   descentRatio: 0.27,
 } as const;
 
-/** Rasio viewBox simbol K penggaris ("200 194 600 606"): tinggi batang 580 = tinggi huruf kapital. */
-export const K_MARK = { viewBox: '200 194 600 606', w: 600, h: 606, stem: 580 } as const;
+/**
+ * Simbol K penggaris, viewBox "200 194 600 606": tinggi batang 580 = tinggi huruf kapital.
+ * Badan K (batang sampai kaki kanan) mulai di x=210 dan berakhir di x=720; titik merah di kanan
+ * tidak dihitung ke lebar, supaya jarak ke huruf A rapat dan rata setelah titik hilang.
+ */
+export const K_MARK = {
+  viewBox: '200 194 600 606',
+  w: 600,
+  h: 606,
+  stem: 580,
+  bodyLeft: 210 - 200,
+  bodyW: 720 - 210,
+} as const;
+
+/** Jarak K ke huruf A, dalam em (kira-kira sidebearing Bricolage Grotesque 800). */
+export const K_GAP_EM = 0.05;
+
+/**
+ * Koreksi hasil ukur di Android (rekaman layar, tepi atas dan bawah huruf A/W/L vs K): garis dasar
+ * teks sekitar 0,017 em lebih rendah dari hhea ascender, dan K perlu ±2% lebih tinggi agar
+ * sama tinggi dengan huruf kapital. Tanpa ini K tampak naik dan lebih pendek dari AWAL.
+ */
+export const K_ALIGN = { shiftEm: 0.017, scale: 1.02 } as const;
 
 export const DAILY = {
   /** Detik lingkaran penutup selesai: splash dilepas. */
@@ -63,35 +83,24 @@ export const DAILY = {
     [0.1, [0], EASE_SPIN_IN],
     [0.22, [1]],
   ]),
-  /** K penggaris pamit perlahan: [skala, opacity], dikalikan dengan putaran. */
-  kOut: track(1.35, 0.45, [
-    [0, [1, 1], EASE_SHRINK],
-    [100, [0.55, 0]],
-  ]),
   /** Lapisan K hitam di atas K kuning (warna isi kuning ke hitam). */
   inkFill: points([
     [1.006, [0]],
     [1.36, [1]],
   ]),
   /** Titik merah berdenyut kecil lalu menyusut sampai hilang: [skala, opacity]. */
-  dot: track(0.95, 0.4, [
+  dot: track(0.7, 0.35, [
     [0, [1, 1], EASE_CSS],
     [30, [1.25, 1], EASE_SHRINK],
     [100, [0, 0]],
   ]),
-  /** Huruf K asli tumbuh dari kecil dengan sedikit pantulan: [opacity, skala]. */
-  glyph: track(1.45, 0.55, [
-    [0, [0, 0.4], EASE_POP],
-    [60, [1, 1.08], EASE_CSS],
-    [100, [1, 1]],
-  ]),
   /** Lebar AWAL yang tersingkap, 0..1 dari lebar penuh. */
-  awalGrow: track(1.02, 0.62, [
+  awalGrow: track(1.1, 0.62, [
     [0, [0], EASE_GROW],
     [100, [1]],
   ]),
   /** AWAL: [opacity, geser X dalam em]. */
-  awalText: track(1.06, 0.6, [
+  awalText: track(1.14, 0.6, [
     [0, [0, -0.5], EASE_AWAL],
     [100, [1, 0]],
   ]),

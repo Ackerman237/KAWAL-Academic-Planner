@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Text,
   View,
@@ -9,7 +9,7 @@ import Animated, { useAnimatedProps } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { StatusBar } from 'expo-status-bar';
 import { SPLASH_FRAME, sample } from '../../../domain/splashTimeline.ts';
-import { DAILY, DAILY_LAYOUT, K_MARK } from '../../../domain/splashDaily.ts';
+import { DAILY, DAILY_LAYOUT, K_ALIGN, K_GAP_EM, K_MARK } from '../../../domain/splashDaily.ts';
 import { useSplashClock } from '../useSplashClock.ts';
 import { useSplashSize } from '../useSplashSize.ts';
 import { SPLASH_COLORS as C, styles } from '../splash.styles.ts';
@@ -26,8 +26,6 @@ const STATIC_HOLD_MS = 700;
 const MEASURE_TIMEOUT_MS = 800;
 
 interface WordMetrics {
-  /** Lebar kotak huruf K (KAWAL dikurangi AWAL, termasuk jarak kerning). */
-  kBoxW: number;
   awalW: number;
   lineH: number;
   /** Jarak garis dasar dari atas baris. */
@@ -46,10 +44,10 @@ function fontBox(fontSize: number): Pick<WordMetrics, 'lineH' | 'baseline' | 'ca
 }
 
 function estimate(fontSize: number): WordMetrics {
-  return { kBoxW: fontSize * 0.62, awalW: fontSize * 2.5, ...fontBox(fontSize) };
+  return { awalW: fontSize * 2.5, ...fontBox(fontSize) };
 }
 
-/** Splash buka harian (papan G): K kuning berputar, menjadi huruf, AWAL melebar, lingkaran penyingkap. */
+/** Splash buka harian (papan G): K logo berputar, menjadi hitam, AWAL melebar, lingkaran penyingkap. */
 export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }) => {
   const { width, height, onLayout } = useSplashSize();
   const u = width / SPLASH_FRAME.w;
@@ -57,30 +55,14 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const fontSize = DAILY_LAYOUT.fontSize * u;
 
   const [metrics, setMetrics] = useState<WordMetrics | null>(null);
-  const wordWidth = useRef<number | null>(null);
-  const awalWidth = useRef<number | null>(null);
-  // Lebar teks diukur dengan onLayout biasa. onTextLayout tidak dipakai: di RN 0.76 (arsitektur
+  // Lebar AWAL diukur dengan onLayout biasa. onTextLayout tidak dipakai: di RN 0.76 (arsitektur
   // baru) ia bisa membuat app crash (cache LineMeasure), dan capHeight-nya di Android keliru.
-  // Tinggi kapital dan garis dasar diambil dari metrik font.
-  const commit = useCallback(() => {
-    const w = wordWidth.current;
-    const a = awalWidth.current;
-    if (w === null || a === null) return;
-    setMetrics({ kBoxW: Math.max(w - a, fontSize * 0.4), awalW: a, ...fontBox(fontSize) });
-  }, [fontSize]);
-  const onWordLayout = useCallback(
-    (e: LayoutChangeEvent) => {
-      wordWidth.current = e.nativeEvent.layout.width;
-      commit();
-    },
-    [commit]
-  );
+  // Tinggi kapital dan garis dasar diambil dari metrik font; K adalah gambar logo, tak perlu diukur.
   const onAwalLayout = useCallback(
     (e: LayoutChangeEvent) => {
-      awalWidth.current = e.nativeEvent.layout.width;
-      commit();
+      setMetrics({ awalW: e.nativeEvent.layout.width, ...fontBox(fontSize) });
     },
-    [commit]
+    [fontSize]
   );
   useEffect(() => {
     const id = setTimeout(() => setMetrics((m) => m ?? estimate(fontSize)), MEASURE_TIMEOUT_MS);
@@ -99,10 +81,14 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   });
 
   const m = metrics ?? estimate(fontSize);
-  // K penggaris setinggi huruf kapital, kaki batangnya tepat di garis dasar.
-  const svgH = (m.cap * K_MARK.h) / K_MARK.stem;
+  // K penggaris setinggi huruf kapital, kaki batangnya tepat di garis dasar. Gambar digeser ke kiri
+  // supaya tepi batang K berada di x=0 kotaknya; kotak selebar badan K ditambah jarak ke huruf A.
+  const svgH = ((m.cap * K_MARK.h) / K_MARK.stem) * K_ALIGN.scale;
   const svgW = (svgH * K_MARK.w) / K_MARK.h;
-  const svgTop = m.baseline - svgH;
+  const svgTop = m.baseline + fontSize * K_ALIGN.shiftEm - svgH;
+  const unit = svgH / K_MARK.h;
+  const svgLeft = -K_MARK.bodyLeft * unit;
+  const kBoxW = K_MARK.bodyW * unit + fontSize * K_GAP_EM;
   const wordCenter = frameTop + DAILY_LAYOUT.wordCenterY * u;
   const rowTop = wordCenter - (m.baseline - m.cap / 2);
   const cx = width / 2;
@@ -111,10 +97,9 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const perspective = DAILY_LAYOUT.perspective * u;
   const awalW = m.awalW;
   const em = fontSize;
-  // Poros skala sebagai jarak dari pusat lapisan (titik merah: pusat lingkaran; huruf K: tengah kapital).
+  // Poros skala titik merah sebagai jarak dari pusat lapisannya (pusat lingkaran).
   const dotDx = ((K_DOT.cx - 200) / K_MARK.w) * svgW - svgW / 2;
   const dotDy = ((K_DOT.cy - 194) / K_MARK.h) * svgH - svgH / 2;
-  const glyphDy = m.baseline - m.cap / 2 - m.lineH / 2;
 
   const darkFrame = (t: number): ViewStyle => {
     'worklet';
@@ -123,10 +108,9 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const spinFrame = (t: number): ViewStyle => {
     'worklet';
     const spin = sample(t, DAILY.spin);
-    const out = sample(t, DAILY.kOut);
     return {
-      opacity: sample(t, DAILY.spinOpacity)[0]! * out[1]!,
-      transform: [{ perspective }, { scale: spin[0]! * out[0]! }, { rotateY: `${spin[1]!}deg` }],
+      opacity: sample(t, DAILY.spinOpacity)[0]!,
+      transform: [{ perspective }, { scale: spin[0]! }, { rotateY: `${spin[1]!}deg` }],
     };
   };
   const inkFrame = (t: number): ViewStyle => {
@@ -137,11 +121,6 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     'worklet';
     const v = sample(t, DAILY.dot);
     return { opacity: v[1]!, transform: pivot(dotDx, dotDy, [{ scale: v[0]! }]) };
-  };
-  const glyphFrame = (t: number): ViewStyle => {
-    'worklet';
-    const v = sample(t, DAILY.glyph);
-    return { opacity: v[0]!, transform: pivot(0, glyphDy, [{ scale: v[1]! }]) };
   };
   const awalClipFrame = (t: number): ViewStyle => {
     'worklet';
@@ -188,10 +167,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       </Svg>
       <SplashLayer time={time} frame={darkFrame} style={styles.dark} />
 
-      {/* Pengukur lebar (tidak terlihat): KAWAL dan AWAL. */}
-      <Text style={[displayStyle, styles.measure]} onLayout={onWordLayout} {...textProps}>
-        KAWAL
-      </Text>
+      {/* Pengukur lebar AWAL (tidak terlihat). */}
       <Text style={[displayStyle, styles.measure]} onLayout={onAwalLayout} {...textProps}>
         AWAL
       </Text>
@@ -202,20 +178,11 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
           frame={wordOutFrame}
           style={[styles.dailyRow, { top: rowTop, height: m.lineH }]}
         >
-          <View style={{ width: m.kBoxW, height: m.lineH }}>
-            <SplashLayer
-              time={time}
-              frame={glyphFrame}
-              style={[styles.absolute, { left: 0, top: 0, width: m.kBoxW, height: m.lineH }]}
-            >
-              <Text style={displayStyle} {...textProps}>
-                K
-              </Text>
-            </SplashLayer>
+          <View style={{ width: kBoxW, height: m.lineH }}>
             <SplashLayer
               time={time}
               frame={spinFrame}
-              style={[styles.absolute, { left: 0, top: svgTop, width: svgW, height: svgH }]}
+              style={[styles.absolute, { left: svgLeft, top: svgTop, width: svgW, height: svgH }]}
             >
               <SplashKMark width={svgW} height={svgH} tone="yellow" />
               <SplashLayer time={time} frame={inkFrame} style={styles.fill}>

@@ -94,20 +94,18 @@ test('semua track: waktu tidak mundur dan jumlah nilai sama di tiap titik', () =
 test('buka harian G: awal gelap, akhir KAWAL utuh tanpa titik merah, lingkaran selesai di total', () => {
   assert.equal(sample(0, DAILY.dark)[0], 1);
   assert.equal(sample(0, DAILY.spinOpacity)[0], 0);
-  assert.equal(sample(0, DAILY.glyph)[0], 0);
   const s = DAILY.settled;
   assert.equal(sample(s, DAILY.dark)[0], 0);
-  assert.equal(sample(s, DAILY.kOut)[1], 0, 'K penggaris sudah pamit');
+  assert.deepEqual(sample(s, DAILY.spin), [1, 0], 'K logo berhenti tegak, ukuran pas');
+  assert.equal(sample(s, DAILY.inkFill)[0], 1, 'K logo sudah hitam');
   assert.deepEqual(sample(s, DAILY.dot), [0, 0], 'titik merah menyusut habis');
-  assert.deepEqual(sample(s, DAILY.glyph), [1, 1], 'huruf K asli utuh');
   assert.equal(sample(s, DAILY.awalGrow)[0], 1);
   assert.deepEqual(sample(s, DAILY.awalText), [1, 0]);
   assert.deepEqual(sample(s, DAILY.wordOut), [1, 1]);
   assert.equal(sample(s, DAILY.hole)[0], 0);
-  // Pergantian K bertahap: huruf K mulai tumbuh sebelum K penggaris hilang.
-  assert.ok(DAILY.glyph[0]!.t < DAILY.kOut[DAILY.kOut.length - 1]!.t);
-  assert.ok(DAILY.glyph[DAILY.glyph.length - 1]!.t - DAILY.glyph[0]!.t >= 0.4);
-  assert.ok(sample(1.75, DAILY.glyph)[1]! > 1, 'huruf K sedikit memantul');
+  // Titik merah sudah hilang sebelum AWAL mulai keluar, supaya tidak menimpa huruf A.
+  const dotEnd = DAILY.dot[DAILY.dot.length - 1]!.t;
+  assert.ok(dotEnd <= DAILY.awalGrow[0]!.t, 'titik hilang sebelum AWAL melebar');
   const holeEnd = DAILY.hole[DAILY.hole.length - 1]!.t;
   assert.ok(near(holeEnd, DAILY.total));
   assert.ok(near(DAILY.hole[0]!.t, DAILY.reveal));
