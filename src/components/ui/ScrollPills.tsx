@@ -107,8 +107,8 @@ export function ScrollPills<K extends string>({
                 {item.label}
               </Text>
               {!!item.count && item.count > 0 && (
-                <View style={[styles.badge, isActive && styles.badgeActive]}>
-                  <Text style={[styles.badgeText, isActive && styles.badgeTextActive]}>{item.count}</Text>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{item.count}</Text>
                 </View>
               )}
             </Pressable>
@@ -124,11 +124,11 @@ export function ScrollPills<K extends string>({
 const createStyles = (THEME: AppTheme) =>
   StyleSheet.create({
     wrapper: {
-      marginBottom: 12,
+      marginBottom: 8,
     },
     content: {
       paddingHorizontal: THEME.spacing.lg,
-      paddingTop: 2,
+      paddingTop: 10,
       paddingBottom: 5,
       paddingRight: THEME.spacing.lg + 3,
       gap: 8,
@@ -165,31 +165,29 @@ const createStyles = (THEME: AppTheme) =>
       fontWeight: '700',
       color: THEME.colors.ink,
     },
+    textActive: {
+      color: THEME.colors.onPrimary,
+      fontWeight: '800',
+    },
     badge: {
+      position: 'absolute',
+      top: -9,
+      right: -5,
       minWidth: 20,
       height: 20,
       paddingHorizontal: 5,
       borderRadius: 10,
       borderWidth: 1.5,
       borderColor: THEME.colors.line,
-      backgroundColor: THEME.colors.paper,
+      backgroundColor: THEME.colors.coral,
       alignItems: 'center',
       justifyContent: 'center',
-    },
-    badgeActive: {
-      backgroundColor: THEME.colors.ink,
     },
     badgeText: {
       fontFamily: THEME.typography.fonts.headline,
       fontSize: 11,
       fontWeight: '800',
-      color: THEME.colors.ink,
-    },
-    badgeTextActive: {
-      color: THEME.colors.paper,
-    },    textActive: {
-      color: THEME.colors.onPrimary,
-      fontWeight: '800',
+      color: THEME.colors.onCoral,
     },
     fade: {
       position: 'absolute',
