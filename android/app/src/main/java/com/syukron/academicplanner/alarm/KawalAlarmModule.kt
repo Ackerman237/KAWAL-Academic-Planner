@@ -1,11 +1,14 @@
 package com.syukron.academicplanner.alarm
 
+import android.app.Activity
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -14,9 +17,84 @@ import com.facebook.react.bridge.ReactMethod
 
 /** Jembatan JS untuk alarm sungguhan (AlarmManager.setAlarmClock + layar alarm penuh). */
 class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
-  ReactContextBaseJavaModule(reactContext) {
+  ReactContextBaseJavaModule(reactContext), ActivityEventListener {
+
+  private var pickerPromise: Promise? = null
+
+  init {
+    reactContext.addActivityEventListener(this)
+  }
 
   override fun getName(): String = "KawalAlarm"
+
+  /**
+   * Buka pemilih nada dering bawaan HP (daftar nada alarm).
+   * Hasil: { uri, title } bila dipilih, null bila dibatalkan.
+   */
+  @ReactMethod
+  fun pickSystemRingtone(currentUri: String, promise: Promise) {
+    val activity = reactContext.currentActivity
+    if (activity == null) {
+      promise.reject("E_NO_ACTIVITY", "Tidak ada layar aktif")
+      return
+    }
+    pickerPromise?.resolve(null)
+    pickerPromise = promise
+    val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+      putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+      putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+      putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+      if (currentUri.isNotEmpty()) {
+        putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(currentUri))
+      }
+    }
+    try {
+      activity.startActivityForResult(intent, REQUEST_RINGTONE)
+    } catch (e: Exception) {
+      pickerPromise = null
+      promise.reject("E_PICKER", e)
+    }
+  }
+
+  /** Nama nada dering untuk ditampilkan; null bila URI tidak bisa dibaca. */
+  @ReactMethod
+  fun getRingtoneTitle(uri: String, promise: Promise) {
+    promise.resolve(ringtoneTitle(uri))
+  }
+
+  private fun ringtoneTitle(uri: String): String? = try {
+    RingtoneManager.getRingtone(reactContext, Uri.parse(uri))?.getTitle(reactContext)
+  } catch (e: Exception) {
+    null
+  }
+
+  override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
+    if (requestCode != REQUEST_RINGTONE) return
+    val promise = pickerPromise ?: return
+    pickerPromise = null
+    val picked: Uri? = if (resultCode == Activity.RESULT_OK) {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+      } else {
+        @Suppress("DEPRECATION")
+        data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+      }
+    } else null
+    if (picked == null) {
+      promise.resolve(null)
+      return
+    }
+    val map = Arguments.createMap()
+    map.putString("uri", picked.toString())
+    map.putString("title", ringtoneTitle(picked.toString()) ?: "")
+    promise.resolve(map)
+  }
+
+  override fun onNewIntent(intent: Intent) {}
+
+  companion object {
+    private const val REQUEST_RINGTONE = 7101
+  }
 
   @ReactMethod
   fun schedule(

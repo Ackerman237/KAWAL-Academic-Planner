@@ -134,6 +134,7 @@ export const id = {
     previewTitle: 'Contoh: Pemrograman Mobile',
     previewBody: '08:00 • Lab 3. Ini hanya contoh tampilan alarm.',
     devPreview: 'Pratinjau Layar Alarm',
+    devPickRingtone: 'Pilih Nada Dering HP',
     actionSnoozeAlarm: 'Tunda {{min}} mnt',
     actionSnooze: 'Tunda',
     actionOpenSchedule: 'Buka Jadwal',

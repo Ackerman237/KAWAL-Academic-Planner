@@ -141,6 +141,7 @@ export const en: Widen<typeof id> = {
     previewTitle: 'Example: Mobile Programming',
     previewBody: '08:00 • Lab 3. This is only a sample of the alarm screen.',
     devPreview: 'Preview Alarm Screen',
+    devPickRingtone: 'Pick Phone Ringtone',
     actionSnoozeAlarm: 'Snooze {{min}} min',
     actionSnooze: 'Snooze',
     actionOpenSchedule: 'Open Schedule',

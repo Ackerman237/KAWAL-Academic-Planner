@@ -15,6 +15,8 @@ interface KawalAlarmNative {
     openLabel: string
   ): Promise<boolean>;
   setAlarmSound(source: string, value: string): Promise<boolean>;
+  pickSystemRingtone(currentUri: string): Promise<{ uri: string; title: string } | null>;
+  getRingtoneTitle(uri: string): Promise<string | null>;
   previewAlarm(
     source: string,
     value: string,
@@ -76,6 +78,24 @@ export async function syncNativeAlarmSound(choice: AlarmSoundChoice): Promise<bo
     return (await getNative()?.setAlarmSound(choice.source, choice.value)) ?? false;
   } catch {
     return false;
+  }
+}
+
+/** Buka pemilih nada dering bawaan HP. null bila dibatalkan atau tidak tersedia. */
+export async function pickSystemRingtone(currentUri = ''): Promise<{ uri: string; title: string } | null> {
+  try {
+    return (await getNative()?.pickSystemRingtone(currentUri)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Nama nada dering untuk ditampilkan (null bila tidak terbaca). */
+export async function getRingtoneTitle(uri: string): Promise<string | null> {
+  try {
+    return (await getNative()?.getRingtoneTitle(uri)) ?? null;
+  } catch {
+    return null;
   }
 }
 
