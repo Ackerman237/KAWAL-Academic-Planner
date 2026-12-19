@@ -23,6 +23,9 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   private var customPromise: Promise? = null
   private var customMaxBytes = 0L
   private var customMaxMs = 0L
+  private var samplePlayer: android.media.MediaPlayer? = null
+  private val sampleHandler = android.os.Handler(android.os.Looper.getMainLooper())
+  private val stopSampleRunnable = Runnable { stopSample() }
 
   init {
     reactContext.addActivityEventListener(this)
@@ -192,6 +195,27 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     customResult(promise, "ok", Uri.fromFile(target).toString(), name.substringBeforeLast('.', name))
   }
 
+  /** Putar contoh suara singkat (tanpa layar) untuk pilihan tertentu; menggantikan contoh sebelumnya. */
+  @ReactMethod
+  fun previewSound(source: String, value: String, promise: Promise) {
+    stopSample()
+    samplePlayer = AlarmSound.start(reactContext, source, value)
+    if (samplePlayer != null) sampleHandler.postDelayed(stopSampleRunnable, SAMPLE_MS)
+    promise.resolve(samplePlayer != null)
+  }
+
+  @ReactMethod
+  fun stopPreviewSound(promise: Promise) {
+    stopSample()
+    promise.resolve(true)
+  }
+
+  private fun stopSample() {
+    sampleHandler.removeCallbacks(stopSampleRunnable)
+    AlarmSound.stop(samplePlayer)
+    samplePlayer = null
+  }
+
   /** Nama nada dering untuk ditampilkan; null bila URI tidak bisa dibaca. */
   @ReactMethod
   fun getRingtoneTitle(uri: String, promise: Promise) {
@@ -242,6 +266,8 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   companion object {
     private const val REQUEST_RINGTONE = 7101
     private const val REQUEST_CUSTOM = 7102
+    /** Contoh suara di layar pengaturan berhenti sendiri setelah beberapa detik. */
+    private const val SAMPLE_MS = 5_000L
   }
 
   @ReactMethod

@@ -170,7 +170,28 @@ export const en: Widen<typeof id> = {
     tipSamsung:
       'Settings > Device Care > Battery > Background Usage Limits > Add to "Never sleeping apps".',
   },
-  semesterPage: {
+  alarmSound: {
+    previewTime: '07:30',
+    previewHint: 'Tap to see the full-screen alarm and hear its sound',
+    soundSection: 'Alarm sound',
+    kawalSection: 'KAWAL sounds',
+    deviceSection: 'From your phone',
+    system: 'Phone default',
+    systemSub: 'The alarm tone set on your phone',
+    ringtone: 'Phone ringtone',
+    ringtoneSub: 'Pick from the ringtones on your phone',
+    custom: 'My sound file',
+    customSub: 'Pick an audio file (max 2 MB, 30 seconds)',
+    kawal: {
+      'bel-kampus': { title: 'Campus Bell', sub: 'Rising bells, great for early classes' },
+      kentongan: { title: 'Kentongan', sub: 'A wooden slit-drum knock from the archipelago' },
+      'marimba-pagi': { title: 'Morning Marimba', sub: 'Bright and gentle for a calm wake-up' },
+      'pulse-8bit': { title: '8-bit Pulse', sub: 'Firm arcade beeps, good for deadlines' },
+      'gong-tegas': { title: 'Firm Gong', sub: 'A long serious gong, good for exams' },
+      mekanik: { title: 'Mechanical', sub: 'A busy classic alarm clock for heavy sleepers' },
+    },
+  },
+
     empty: 'No semester yet.',
     setPeriod: 'Set period',
     editPeriodLabel: 'Edit period of {{name}}',

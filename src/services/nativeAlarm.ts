@@ -24,6 +24,8 @@ interface KawalAlarmNative {
   pickSystemRingtone(currentUri: string): Promise<{ uri: string; title: string } | null>;
   getRingtoneTitle(uri: string): Promise<string | null>;
   pickCustomSound(maxBytes: number, maxSeconds: number): Promise<unknown>;
+  previewSound(source: string, value: string): Promise<boolean>;
+  stopPreviewSound(): Promise<boolean>;
   previewAlarm(
     source: string,
     value: string,
@@ -108,6 +110,23 @@ export async function pickCustomSound(): Promise<CustomSoundPick> {
     return normalizeCustomSoundPick(await native.pickCustomSound(CUSTOM_SOUND_MAX_BYTES, CUSTOM_SOUND_MAX_SECONDS));
   } catch {
     return { status: 'unreadable' };
+  }
+}
+
+/** Putar contoh suara singkat untuk sebuah pilihan; berhenti sendiri (sekitar 5 detik). */
+export async function previewNativeSound(choice: AlarmSoundChoice): Promise<boolean> {
+  try {
+    return (await getNative()?.previewSound(choice.source, choice.value)) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+export async function stopNativeSoundPreview(): Promise<void> {
+  try {
+    await getNative()?.stopPreviewSound();
+  } catch {
+    // tidak ada yang diputar
   }
 }
 

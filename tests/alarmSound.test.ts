@@ -5,6 +5,7 @@ import {
   DEFAULT_ALARM_SOUND,
   customSoundErrorKey,
   isCustomSoundSizeOk,
+  isSameAlarmSound,
   normalizeAlarmSound,
   normalizeCustomSoundPick,
 } from '../src/domain/alarmSound.ts';
@@ -33,6 +34,31 @@ test('alarmSound: normalize falls back to system for invalid data', () => {
   assert.deepEqual(normalizeAlarmSound({ source: 'kawal', value: 'tidak-ada' }), DEFAULT_ALARM_SOUND);
   assert.deepEqual(normalizeAlarmSound({ source: 'custom', value: '' }), DEFAULT_ALARM_SOUND);
   assert.deepEqual(normalizeAlarmSound({ source: 'aneh', value: 'x' }), DEFAULT_ALARM_SOUND);
+});
+
+test('alarmSound: label is kept for ringtone/custom and dropped elsewhere', () => {
+  assert.deepEqual(normalizeAlarmSound({ source: 'ringtone', value: 'content://x/1', label: 'Fresh Start' }), {
+    source: 'ringtone',
+    value: 'content://x/1',
+    label: 'Fresh Start',
+  });
+  assert.deepEqual(normalizeAlarmSound({ source: 'custom', value: 'file:///a.mp3', label: '' }), {
+    source: 'custom',
+    value: 'file:///a.mp3',
+  });
+  assert.deepEqual(normalizeAlarmSound({ source: 'kawal', value: 'kentongan', label: 'x' }), {
+    source: 'kawal',
+    value: 'kentongan',
+  });
+});
+
+test('alarmSound: isSameAlarmSound ignores the label', () => {
+  assert.equal(
+    isSameAlarmSound({ source: 'custom', value: 'a', label: 'X' }, { source: 'custom', value: 'a' }),
+    true
+  );
+  assert.equal(isSameAlarmSound({ source: 'kawal', value: 'kentongan' }, { source: 'kawal', value: 'gong-tegas' }), false);
+  assert.equal(isSameAlarmSound(DEFAULT_ALARM_SOUND, { source: 'system', value: '' }), true);
 });
 
 test('alarmSound: custom size limit', () => {

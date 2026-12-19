@@ -163,7 +163,28 @@ export const id = {
     tipSamsung:
       'Pengaturan > Perawatan Perangkat > Baterai > Batas Penggunaan Latar Belakang > Tambahkan ke "Aplikasi tidak pernah tidur".',
   },
-  semesterPage: {
+  alarmSound: {
+    previewTime: '07:30',
+    previewHint: 'Ketuk untuk melihat layar alarm penuh beserta suaranya',
+    soundSection: 'Suara alarm',
+    kawalSection: 'Suara KAWAL',
+    deviceSection: 'Dari HP-mu',
+    system: 'Bawaan HP',
+    systemSub: 'Nada alarm yang diatur di HP-mu',
+    ringtone: 'Nada dering HP',
+    ringtoneSub: 'Pilih dari daftar nada di HP-mu',
+    custom: 'File suaraku',
+    customSub: 'Pilih file audio (maks. 2 MB, 30 detik)',
+    kawal: {
+      'bel-kampus': { title: 'Bel Kampus', sub: 'Lonceng bertingkat, pas untuk kuliah pagi' },
+      kentongan: { title: 'Kentongan', sub: 'Ketukan kayu khas Nusantara' },
+      'marimba-pagi': { title: 'Marimba Pagi', sub: 'Riang dan lembut untuk bangun santai' },
+      'pulse-8bit': { title: 'Pulse 8-bit', sub: 'Bip tegas ala arkade, cocok untuk tenggat' },
+      'gong-tegas': { title: 'Gong Tegas', sub: 'Gong panjang yang serius, cocok untuk ujian' },
+      mekanik: { title: 'Mekanik', sub: 'Jam weker klasik yang ramai, untuk yang susah bangun' },
+    },
+  },
+
     empty: 'Belum ada semester.',
     setPeriod: 'Atur periode',
     editPeriodLabel: 'Ubah periode {{name}}',

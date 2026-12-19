@@ -34,6 +34,8 @@ export const CUSTOM_SOUND_MAX_SECONDS = 30;
 export interface AlarmSoundChoice {
   source: AlarmSoundSource;
   value: string;
+  /** Nama untuk ditampilkan (judul nada dering / nama berkas); hanya untuk ringtone dan custom. */
+  label?: string;
 }
 
 export const DEFAULT_ALARM_SOUND: AlarmSoundChoice = { source: 'system', value: '' };
@@ -45,15 +47,21 @@ export function isKawalAlarmSoundId(value: unknown): value is KawalAlarmSoundId 
 /** Memvalidasi data mentah; apa pun yang tidak valid jatuh ke nada alarm bawaan HP. */
 export function normalizeAlarmSound(raw: unknown): AlarmSoundChoice {
   if (typeof raw !== 'object' || raw === null) return DEFAULT_ALARM_SOUND;
-  const { source, value } = raw as { source?: unknown; value?: unknown };
+  const { source, value, label } = raw as { source?: unknown; value?: unknown; label?: unknown };
   if (source === 'system') return DEFAULT_ALARM_SOUND;
   if (source === 'kawal') {
     return isKawalAlarmSoundId(value) ? { source, value } : DEFAULT_ALARM_SOUND;
   }
   if (source === 'ringtone' || source === 'custom') {
-    return typeof value === 'string' && value.length > 0 ? { source, value } : DEFAULT_ALARM_SOUND;
+    if (typeof value !== 'string' || value.length === 0) return DEFAULT_ALARM_SOUND;
+    return typeof label === 'string' && label.length > 0 ? { source, value, label } : { source, value };
   }
   return DEFAULT_ALARM_SOUND;
+}
+
+/** Dua pilihan dianggap sama bila sumber dan nilainya sama (label hanya tampilan). */
+export function isSameAlarmSound(a: AlarmSoundChoice, b: AlarmSoundChoice): boolean {
+  return a.source === b.source && a.value === b.value;
 }
 
 /** Hasil memilih berkas suara sendiri; semua selain 'ok' dan 'cancelled' adalah penolakan. */
