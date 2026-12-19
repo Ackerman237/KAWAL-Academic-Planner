@@ -37,6 +37,13 @@ export const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: SPLASH_COLORS.ink,
   },
+  // Di bawah lapisan splash (root, zIndex 1000), di atas layar aplikasi.
+  cover: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: SPLASH_COLORS.ink,
+    zIndex: 999,
+    elevation: 999,
+  },
   absolute: {
     position: 'absolute',
   },

@@ -16,7 +16,8 @@ import { appStorage } from '../src/data/storage/appStorage.ts';
 import { warmUpSounds } from '../src/features/sound/soundEngine.ts';
 import { UpdatePrompt } from '../src/features/update/index.ts';
 import { SplashGateContext } from '../src/features/splash/SplashGate.tsx';
-import { SplashScreen as AnimatedSplash } from '../src/screens/splash/index.ts';
+import { SplashScreen as AnimatedSplash, SplashCover } from '../src/screens/splash/index.ts';
+import { SPLASH_COLORS } from '../src/screens/splash/splash.styles.ts';
 import { splashVariantFor, type SplashVariant } from '../src/domain/splashTimeline.ts';
 
 let splashAlreadyShown = false;
@@ -94,13 +95,19 @@ function RootLayoutContent() {
   if (!splashDone && splashVariant.current !== null) splashAlreadyShown = true;
 
   if (status === 'loading' || !fontsReady || splashVariant.current === null) {
-    return null;
+    // ThemeProvider sudah menggambar latar tema (terang) sejak render pertama; selama menunggu
+    // font dan status onboarding, tutup dengan layar gelap supaya tidak ada kedipan terang.
+    return splashDone ? null : <SplashCover />;
   }
 
   return (
     <SafeAreaProvider style={{ backgroundColor: theme.colors.paper }}>
       <SplashGateContext.Provider value={splashDone || appRevealed}>
-      <StatusBar style={theme.isDark ? 'light' : 'dark'} backgroundColor={theme.colors.paper} />
+      {/* Selama splash belum menyingkap beranda, status bar gelap (sama dengan splash), bukan krem. */}
+      <StatusBar
+        style={splashDone || appRevealed ? (theme.isDark ? 'light' : 'dark') : 'light'}
+        backgroundColor={splashDone || appRevealed ? theme.colors.paper : SPLASH_COLORS.ink}
+      />
       {status === 'pending' && <OnboardingRedirect />}
       <Stack
         screenOptions={{
@@ -132,6 +139,9 @@ function RootLayoutContent() {
       </Stack>
       {/* Setelah onboarding selesai dan splash habis; hanya aktif bila ada internet. */}
       <UpdatePrompt enabled={splashDone && status === 'done'} />
+      {/* Penutup gelap polos: layar Stack (latar tema) tidak boleh terlihat sebelum lapisan splash
+          animasi tergambar. Dilepas begitu splash mulai menyingkap beranda. */}
+      {!splashDone && !appRevealed && <SplashCover />}
       {!splashDone && (
         <AnimatedSplash
           variant={splashVariant.current}

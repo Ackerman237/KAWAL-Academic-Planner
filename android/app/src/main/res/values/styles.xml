@@ -4,7 +4,11 @@
     <item name="android:editTextStyle">@style/ResetEditText</item>
     <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     <item name="colorPrimary">@color/colorPrimary</item>
-    <item name="android:statusBarColor">#F5F0E6</item>
+    <!-- MainActivity memasang tema ini sebelum layar React tergambar. Latar dan status bar dibuat gelap
+         (sama dengan splash sistem dan awal splash animasi) supaya tidak ada kedipan krem/terang. -->
+    <item name="android:windowBackground">@drawable/ic_launcher_background</item>
+    <item name="android:statusBarColor">@color/splashscreen_background</item>
+    <item name="android:windowLightStatusBar">false</item>
   </style>
   <style name="ResetEditText" parent="@android:style/Widget.EditText">
     <item name="android:padding">0dp</item>
