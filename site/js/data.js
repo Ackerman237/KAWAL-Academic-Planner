@@ -142,6 +142,66 @@ window.KAWAL_FITUR = [
   },
 ];
 
+// Tanya jawab umum (tampil di beranda dan halaman masukan).
+window.KAWAL_FAQ = [
+  {
+    t: 'Apa itu KAWAL?',
+    j: 'KAWAL adalah aplikasi jadwal dan tugas untuk mahasiswa. Isinya jadwal kuliah berulang, ujian, praktikum, tugas dengan tenggat, dan pengingat alarm, semuanya dalam satu aplikasi. Namanya dari kata "kawal": menjaga dan mendampingi supaya semua tuntas tepat waktu.',
+  },
+  {
+    t: 'Siapa yang cocok memakai KAWAL?',
+    j: 'Mahasiswa yang ingin mengatur jadwal kuliah, ujian, dan tugas tanpa ribet. Cocok juga untuk siapa saja yang butuh pengingat jadwal mingguan yang rapi.',
+  },
+  {
+    t: 'Apakah KAWAL gratis? Ada iklan atau pelacak?',
+    j: 'Tidak ada iklan dan tidak ada pelacak. Datamu tersimpan di HP sendiri.',
+  },
+  {
+    t: 'Perlu internet untuk memakainya?',
+    j: 'Tidak. KAWAL berjalan offline, termasuk alarm pengingat. Internet hanya dipakai saat kamu memeriksa atau mengunduh pembaruan.',
+  },
+  {
+    t: 'Di perangkat apa KAWAL bisa dipasang?',
+    j: 'KAWAL dibagikan sebagai berkas APK untuk HP Android. Pemasangan langsung dari dalam aplikasi hanya tersedia di Android.',
+  },
+  {
+    t: 'Bagaimana cara memasang KAWAL pertama kali?',
+    j: 'Tekan tombol "Unduh aplikasi" di halaman ini, lalu unduh berkas APK dari rilis terbaru. Buka berkasnya di HP. Kalau Android meminta izin memasang dari sumber ini, izinkan, lalu lanjutkan pemasangan.',
+  },
+  {
+    t: 'Bagaimana cara memperbarui KAWAL?',
+    j: 'Ada dua cara. Pertama, saat versi baru tersedia, popup "Pembaruan Tersedia" muncul ketika aplikasi dibuka, dan titik merah tampil di Beranda. Tekan "Unduh & pasang". Kedua, buka Pengaturan lalu Tentang, kemudian pilih "Periksa pembaruan". Kalau pemasangan langsung gagal, tekan "Buka di GitHub" dan pasang APK-nya secara manual.',
+  },
+  {
+    t: 'Apakah data saya hilang kalau memperbarui aplikasi?',
+    j: 'Tidak, memasang versi baru di atas versi lama tidak menghapus datamu. Meski begitu, sebaiknya buat cadangan dulu sebelum memperbarui. Jangan hapus aplikasinya (uninstall) sebelum membuat cadangan, karena itu menghapus semua datamu.',
+  },
+  {
+    t: 'Bagaimana cara membuat dan memulihkan cadangan?',
+    j: 'Buka Pengaturan lalu menu Cadangan. Cadangan disimpan sebagai berkas .kbk yang bisa kamu simpan atau kirim ke tempat lain. Untuk memulihkan di HP baru, pasang KAWAL, lalu pilih berkas .kbk tadi di menu yang sama.',
+  },
+  {
+    t: 'Bagaimana kalau jadwal kuliah bentrok?',
+    j: 'KAWAL mendeteksi bentrok jadwal secara otomatis dan menampilkan peringatan sebelum kamu menyimpan kegiatan baru, jadi kamu bisa menyesuaikannya lebih awal.',
+  },
+  {
+    t: 'Alarm pengingat tidak berbunyi, apa yang harus dicek?',
+    j: 'Pastikan izin notifikasi dan alarm untuk KAWAL sudah diberikan, serta penghematan baterai tidak membatasi aplikasi. Di beberapa merek HP, aplikasi perlu diizinkan berjalan di latar belakang. Kalau masih bermasalah, ceritakan kejadiannya di halaman masukan Pengingat Alarm, lengkap dengan merek dan versi Android HP-mu.',
+  },
+  {
+    t: 'Data apa yang dikirim lewat form masukan ini?',
+    j: 'Hanya nilai 1 sampai 5 dan teks yang kamu tulis sendiri. Tidak ada nama, email, atau data pribadi yang diminta. Tidak ada yang dikirim sebelum kamu menekan tombol Kirim di akhir.',
+  },
+  {
+    t: 'Saya belum pernah memakai sebagian fitur. Apakah harus diisi semua?',
+    j: 'Tidak. Lewati saja fitur yang belum pernah kamu pakai. Jawaban yang kosong tidak dikirim.',
+  },
+  {
+    t: 'Menemukan bug atau punya ide fitur, ke mana melapornya?',
+    j: 'Tulis di kolom pendapat pada halaman fitur yang bersangkutan, atau di halaman Kesan Keseluruhan untuk hal yang umum. Semakin jelas langkah kejadiannya, semakin mudah diperbaiki.',
+  },
+];
+
 // Label ujung skala 1 sampai 5.
 window.KAWAL_SKALA = {
   puas: ['Kecewa', 'Sangat puas'],
