@@ -140,56 +140,16 @@ class AlarmService : Service() {
       .build()
   }
 
-  private fun systemAlarmUri(): Uri =
-    RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
-      ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-      ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-
-  /** Uri suara sesuai pilihan pengguna; null bila tidak valid (pemanggil jatuh ke nada alarm HP). */
-  private fun chosenSoundUri(): Uri? {
-    val value = AlarmSoundPrefs.value(this)
-    return when (AlarmSoundPrefs.source(this)) {
-      "kawal" -> {
-        val resName = "alarm_" + value.replace('-', '_')
-        val resId = resources.getIdentifier(resName, "raw", packageName)
-        if (resId != 0) Uri.parse("android.resource://$packageName/$resId") else null
-      }
-      "ringtone", "custom" -> if (value.isNotEmpty()) Uri.parse(value) else null
-      else -> null
-    }
-  }
-
-  private fun createPlayer(uri: Uri): MediaPlayer = MediaPlayer().apply {
-    setAudioAttributes(
-      AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ALARM)
-        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-        .build()
-    )
-    setDataSource(this@AlarmService, uri)
-    isLooping = true
-    prepare()
-    start()
-  }
-
   private fun startSound() {
-    val chosen = chosenSoundUri()
-    if (chosen != null) {
-      try {
-        player = createPlayer(chosen)
-        return
-      } catch (e: Exception) {
-        // berkas hilang atau rusak: jatuh ke nada alarm bawaan HP
-        player?.release()
-        player = null
-      }
-    }
-    try {
-      player = createPlayer(systemAlarmUri())
-    } catch (e: Exception) {
-      player?.release()
-      player = null
-    }
+    player = AlarmSound.startChosen(this)
+    chosenSoundLog()
+  }
+
+  private fun chosenSoundLog() {
+    android.util.Log.d(
+      "KawalAlarm",
+      "sound source=${AlarmSoundPrefs.source(this)} value=${AlarmSoundPrefs.value(this)} playing=${player != null}",
+    )
   }
 
   private fun vibrator(): Vibrator =
@@ -221,12 +181,7 @@ class AlarmService : Service() {
 
   private fun finishAlarm() {
     handler.removeCallbacks(autoStop)
-    try {
-      player?.stop()
-    } catch (e: Exception) {
-      // sudah berhenti
-    }
-    player?.release()
+    AlarmSound.stop(player)
     player = null
     vibrator().cancel()
     wakeLock?.let { if (it.isHeld) it.release() }

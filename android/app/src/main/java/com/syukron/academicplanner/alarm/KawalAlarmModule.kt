@@ -48,6 +48,39 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     promise.resolve(true)
   }
 
+  /**
+   * Tampilkan contoh layar alarm penuh beserta suaranya (tanpa menjadwalkan alarm apa pun).
+   * source/value = pilihan suara yang sedang dipratinjau (belum tentu sudah disimpan).
+   */
+  @ReactMethod
+  fun previewAlarm(
+    source: String,
+    value: String,
+    title: String,
+    body: String,
+    stopLabel: String,
+    snoozeLabel: String,
+    previewLabel: String,
+    promise: Promise,
+  ) {
+    try {
+      val intent = Intent(reactContext, AlarmActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        .putExtra(AlarmActivity.EXTRA_PREVIEW, true)
+        .putExtra(AlarmActivity.EXTRA_PREVIEW_LABEL, previewLabel)
+        .putExtra(AlarmActivity.EXTRA_PREVIEW_SOURCE, source)
+        .putExtra(AlarmActivity.EXTRA_PREVIEW_VALUE, value)
+        .putExtra("title", title)
+        .putExtra("body", body)
+        .putExtra("stopLabel", stopLabel)
+        .putExtra("snoozeLabel", snoozeLabel)
+      reactContext.startActivity(intent)
+      promise.resolve(true)
+    } catch (e: Exception) {
+      promise.reject("E_ALARM_PREVIEW", e)
+    }
+  }
+
   @ReactMethod
   fun cancel(id: String, promise: Promise) {
     try {

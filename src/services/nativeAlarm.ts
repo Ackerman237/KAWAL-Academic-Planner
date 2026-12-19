@@ -15,6 +15,15 @@ interface KawalAlarmNative {
     openLabel: string
   ): Promise<boolean>;
   setAlarmSound(source: string, value: string): Promise<boolean>;
+  previewAlarm(
+    source: string,
+    value: string,
+    title: string,
+    body: string,
+    stopLabel: string,
+    snoozeLabel: string,
+    previewLabel: string
+  ): Promise<boolean>;
   cancel(id: string): Promise<boolean>;
   listIds(): Promise<string[]>;
   canUseFullScreenIntent(): Promise<boolean>;
@@ -65,6 +74,28 @@ export async function scheduleNativeAlarm(id: string, d: AlarmDraft): Promise<bo
 export async function syncNativeAlarmSound(choice: AlarmSoundChoice): Promise<boolean> {
   try {
     return (await getNative()?.setAlarmSound(choice.source, choice.value)) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Tampilkan contoh layar alarm penuh dengan suara pilihan (tanpa menjadwalkan alarm).
+ * `choice` boleh pilihan yang belum disimpan, supaya pengguna bisa mendengar sebelum memilih.
+ */
+export async function previewNativeAlarm(choice: AlarmSoundChoice): Promise<boolean> {
+  try {
+    return (
+      (await getNative()?.previewAlarm(
+        choice.source,
+        choice.value,
+        i18n.t('notif.previewTitle'),
+        i18n.t('notif.previewBody'),
+        i18n.t('notif.alarmStop'),
+        i18n.t('notif.actionSnoozeAlarm', { min: SNOOZE_MINUTES }),
+        i18n.t('notif.previewBadge')
+      )) ?? false
+    );
   } catch {
     return false;
   }
