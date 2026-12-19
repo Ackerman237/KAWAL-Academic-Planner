@@ -594,7 +594,7 @@ export const id = {
     filterLecture: 'Kuliah',
     filterPracticum: 'Praktik',
     filterExam: 'Ujian',
-    filterPersonal: 'Pribadi',
+    filterPersonal: 'Kegiatan',
     filterTask: 'Tugas',
     toggleMonthA11y: 'Perluas atau ciutkan kalender bulanan',
     prevWeek: 'Minggu Sebelumnya',

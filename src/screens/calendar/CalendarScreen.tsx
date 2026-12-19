@@ -65,15 +65,14 @@ import { createStyles } from './calendar.styles.ts';
 const TIMELINE_START_HOUR = 7;
 const TIMELINE_HOURS = [TIMELINE_START_HOUR, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
 
-type FilterKey = EventKind | 'ALL' | 'TASK';
+type FilterKey = Exclude<EventKind, 'PRACTICUM'> | 'ALL' | 'TASK';
 
 const FILTER_ITEMS: { key: FilterKey; labelKey: string }[] = [
   { key: 'ALL', labelKey: 'calendar.filterAll' },
   { key: 'LECTURE', labelKey: 'calendar.filterLecture' },
-  { key: 'PRACTICUM', labelKey: 'calendar.filterPracticum' },
+  { key: 'TASK', labelKey: 'calendar.filterTask' },
   { key: 'EXAM', labelKey: 'calendar.filterExam' },
   { key: 'PERSONAL', labelKey: 'calendar.filterPersonal' },
-  { key: 'TASK', labelKey: 'calendar.filterTask' },
 ];
 
 export default function CalendarScreen() {
@@ -190,8 +189,9 @@ export default function CalendarScreen() {
   const [selectedSessionOcc, setSelectedSessionOcc] = useState<CalendarOccurrence | null>(null);
   const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
 
-  // Query events & view data
-  const calendarFilterKind: EventKind | 'ALL' = filterKind === 'TASK' ? 'ALL' : filterKind;
+  // Query events & view data (Kuliah menggabungkan LECTURE + PRACTICUM)
+  const calendarFilterKind: EventKind | 'CLASS' | 'ALL' =
+    filterKind === 'TASK' ? 'ALL' : filterKind === 'LECTURE' ? 'CLASS' : filterKind;
   const allSemesterEvents = useMemo(() => getEventsFromDb(activeSemester?.id), [activeSemester, refreshKey]);
   const viewData = useMemo(() => {
     return buildCalendarViewData({
@@ -253,8 +253,7 @@ export default function CalendarScreen() {
 
     return {
       ALL: totalOccs + dayTasksCount,
-      LECTURE: lectureCount,
-      PRACTICUM: practicumCount,
+      LECTURE: lectureCount + practicumCount,
       EXAM: examCount,
       PERSONAL: viewData.kindCounts?.PERSONAL ?? 0,
       TASK: dayTasksCount,
@@ -664,8 +663,9 @@ export default function CalendarScreen() {
           </View>
         )}
 
-        {/* 4. Filter kategori: pil terpisah yang bisa digeser */}
+        {/* 4. Filter kategori: 5 pil universal rata kiri-kanan */}
         <ScrollPills
+          fill
           items={FILTER_ITEMS.map((item) => {
             const count = filterCounts[item.key] ?? 0;
             return {

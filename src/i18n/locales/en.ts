@@ -598,7 +598,7 @@ export const en: Widen<typeof id> = {
     filterLecture: 'Lectures',
     filterPracticum: 'Labs',
     filterExam: 'Exams',
-    filterPersonal: 'Personal',
+    filterPersonal: 'Events',
     filterTask: 'Tasks',
     toggleMonthA11y: 'Expand or collapse the month calendar',
     prevWeek: 'Previous Week',

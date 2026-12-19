@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Garis waktu splash buka harian (papan G, design-refs/splash/Daily.dc.html), disempurnakan.
  * 1. Layar gelap: K penggaris kuning dirakit besar di tengah (batang naik, lengan terbuka dari engsel).
  * 2. Titik merah jatuh, memantul dua kali (pipih saat mendarat, memanjang saat naik), cincin kejut melebar.
@@ -73,6 +73,13 @@ export const K_GAP_EM = 0.05;
  */
 export const K_ALIGN = { shiftEm: 0.017, scale: 1 } as const;
 
+/**
+ * Cincin penyingkap berupa View bergaris tebal yang diskalakan. scalePerRadius: skala saat lubang selesai
+ * (jari-jari dalam dasar = jari-jari layar / angka ini); minHole: lubang awal (0..1 dari jari-jari layar);
+ * outerFrac: jari-jari luar dasar sebagai pecahan jari-jari layar. Syarat menutup layar di lubang terkecil:
+ * outerFrac * minHole * scalePerRadius >= 1.
+ */
+export const REVEAL_RING = { scalePerRadius: 50, minHole: 0.04, outerFrac: 0.5 } as const;
 /** Huruf AWAL, satu lapisan per huruf (urutan tampil). */
 export const DAILY_WORD = ['A', 'W', 'A', 'L'] as const;
 

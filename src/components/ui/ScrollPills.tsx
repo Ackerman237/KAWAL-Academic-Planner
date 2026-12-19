@@ -32,6 +32,8 @@ export interface ScrollPillsProps<K extends string> {
   style?: StyleProp<ViewStyle>;
   /** Pil dibuat sama lebar dan memenuhi lebar (untuk sedikit pil). */
   equal?: boolean;
+  /** Pil melebar proporsional agar rata kiri-kanan memenuhi lebar tanpa memotong teks. */
+  fill?: boolean;
 }
 
 const FADE_WIDTH = 28;
@@ -49,6 +51,7 @@ export function ScrollPills<K extends string>({
   inset,
   style,
   equal,
+  fill,
 }: ScrollPillsProps<K>) {
   const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -85,8 +88,9 @@ export function ScrollPills<K extends string>({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={[
           styles.content,
-          equal && { flexGrow: 1 },
-          inset !== undefined && { paddingLeft: inset, paddingRight: inset + 3 },
+          (equal || fill) && { flexGrow: 1, paddingRight: THEME.spacing.lg },
+          fill && { gap: 6 },
+          inset !== undefined && { paddingLeft: inset, paddingRight: inset + (equal || fill ? 0 : 3) },
         ]}
         onContentSizeChange={(w) => setContentW(w)}
         onScroll={onScroll}
@@ -101,7 +105,12 @@ export function ScrollPills<K extends string>({
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={item.a11yLabel ?? item.label}
-              style={[styles.pill, equal && styles.pillEqual, isActive && styles.pillActive]}
+              style={[
+                styles.pill,
+                equal && styles.pillEqual,
+                fill && styles.pillFill,
+                isActive && styles.pillActive,
+              ]}
             >
               <Text style={[styles.text, isActive && styles.textActive]} numberOfLines={1}>
                 {item.label}
@@ -155,6 +164,11 @@ const createStyles = (THEME: AppTheme) =>
       flex: 1,
       justifyContent: 'center',
       paddingHorizontal: 8,
+    },
+    pillFill: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      paddingHorizontal: 10,
     },
     pillActive: {
       backgroundColor: THEME.colors.primary,

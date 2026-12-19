@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Text,
   View,
@@ -6,7 +6,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
 import { StatusBar } from 'expo-status-bar';
 import { SPLASH_FRAME, sample } from '../../../domain/splashTimeline.ts';
 import {
@@ -17,6 +17,7 @@ import {
   K_BIG,
   K_GAP_EM,
   K_MARK,
+  REVEAL_RING,
 } from '../../../domain/splashDaily.ts';
 import { useSplashClock } from '../useSplashClock.ts';
 import { useSplashSize } from '../useSplashSize.ts';
@@ -26,7 +27,6 @@ import { SplashLayer, pivot } from './SplashLayer.tsx';
 import { K_DOT, SplashKMark } from './SplashKMark.tsx';
 import type { SplashVariantProps } from './types.ts';
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /** Lama tampilan akhir ditahan saat animasi mati. */
@@ -202,32 +202,46 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     return { opacity: t >= darkEnd ? 0 : 1 };
   };
 
-  // Persegi jauh lebih besar dari layar: latar selalu penuh walau ukuran layar terlambat terbaca.
-  const fullRect = `M-100 -100H${width * 4 + 100}V${height * 4 + 100}H-100Z`;
-  // Latar gelap statis; krem lahir dari titik merah sebagai cakram yang membesar. Begitu cakram menutup
-  // layar, lapisan krem berlubang (untuk penyingkap beranda) mengambil alih tanpa terlihat beda.
-  // Tiga lapis penyingkap: krem (depan), kuning, biru muda; masing-masing lubang bundar yang membesar.
-  const holePath = (r: number): string => {
+  // Latar gelap statis; krem lahir dari titik merah sebagai cakram View yang membesar (skala).
+  // Begitu cakram menutup layar, tiga lapis penyingkap mengambil alih tanpa terlihat beda.
+  // Semua bentuk besar memakai View + transform skala (jalur paling ringan di Android); Svg hanya untuk
+  // lingkaran kecil. Tiap lapis penyingkap = cincin View bergaris sangat tebal yang diskalakan: tepi dalamnya
+  // adalah lubang yang membesar, tepi luarnya selalu di luar layar. Sebelum giliran lapisnya, ia diganti
+  // pelat polos penuh layar.
+  const ringInner = rMax / REVEAL_RING.scalePerRadius;
+  const ringOuter = rMax * REVEAL_RING.outerFrac;
+  const discFrame = (t: number): ViewStyle => {
     'worklet';
-    if (r < 0.5) return fullRect;
-    return `${fullRect}M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+    return { transform: [{ scale: t >= darkEnd ? 0 : sample(t, DAILY.darkHole)[0]! }] };
   };
-  const holeA = useAnimatedProps(() => ({
-    d: holePath(sample(time.value, DAILY.holes[0]!)[0]! * rMax),
-    opacity: time.value >= darkEnd ? 1 : 0,
-  }), [fullRect, rMax, cx, cy, darkEnd]);
-  const holeB = useAnimatedProps(() => ({
-    d: holePath(sample(time.value, DAILY.holes[1]!)[0]! * rMax),
-    opacity: time.value >= darkEnd ? 1 : 0,
-  }), [fullRect, rMax, cx, cy, darkEnd]);
-  const holeC = useAnimatedProps(() => ({
-    d: holePath(sample(time.value, DAILY.holes[2]!)[0]! * rMax),
-    opacity: time.value >= darkEnd ? 1 : 0,
-  }), [fullRect, rMax, cx, cy, darkEnd]);
-  const discProps = useAnimatedProps(() => ({
-    r: time.value >= darkEnd ? 0 : sample(time.value, DAILY.darkHole)[0]! * rMaxDark,
-  }), [rMaxDark, darkEnd]);
-  const pingA = useAnimatedProps(() => {
+  const slabFrame = (i: number) => (t: number): ViewStyle => {
+    'worklet';
+    return { opacity: t >= darkEnd && t < DAILY.holes[i]![0]!.t ? 1 : 0 };
+  };
+  const ringFrame = (i: number) => (t: number): ViewStyle => {
+    'worklet';
+    const p = REVEAL_RING.minHole + (1 - REVEAL_RING.minHole) * sample(t, DAILY.holes[i]!)[0]!;
+    return {
+      opacity: t >= DAILY.holes[i]![0]!.t ? 1 : 0,
+      transform: [{ scale: p * REVEAL_RING.scalePerRadius }],
+    };
+  };
+  const ringStyle = (color: string): ViewStyle => ({
+    position: 'absolute',
+    left: cx - ringOuter,
+    top: cy - ringOuter,
+    width: ringOuter * 2,
+    height: ringOuter * 2,
+    borderRadius: ringOuter,
+    borderWidth: ringOuter - ringInner,
+    borderColor: color,
+  });
+  // Lapisan dari belakang ke depan: biru muda, kuning, krem.
+  const revealLayers = [
+    { i: 2, color: C.periwinkle },
+    { i: 1, color: C.primary },
+    { i: 0, color: C.paper },
+  ] as const;  const pingA = useAnimatedProps(() => {
     const v = sample(time.value, DAILY.pings[0]!);
     return { opacity: v[0]!, r: dotRStage * v[1]! };
   }, [dotRStage]);
@@ -249,15 +263,27 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       />
       {/* Latar gelap awal, statis: langsung tergambar sejak frame pertama. */}
       <SplashLayer time={time} frame={darkBgFrame} style={styles.dark} />
-      <Svg style={styles.fill} width="100%" height="100%" pointerEvents="none">
-        {/* Krem lahir dari titik merah dan membesar menggusur gelap. */}
-        <AnimatedCircle cx={dotX} cy={dotY} r={0} fill={C.paper} animatedProps={discProps} />
-        {/* Tiga lapis penyingkap berlubang bundar (fillRule evenodd), tampil setelah cakram menutup layar. */}
-        <AnimatedPath d={fullRect} opacity={0} fill={C.periwinkle} fillRule="evenodd" animatedProps={holeC} />
-        <AnimatedPath d={fullRect} opacity={0} fill={C.primary} fillRule="evenodd" animatedProps={holeB} />
-        <AnimatedPath d={fullRect} opacity={0} fill={C.paper} fillRule="evenodd" animatedProps={holeA} />
-      </Svg>
-
+      {/* Krem lahir dari titik merah dan membesar menggusur gelap. */}
+      <SplashLayer
+        time={time}
+        frame={discFrame}
+        style={{
+          position: 'absolute',
+          left: dotX - rMaxDark,
+          top: dotY - rMaxDark,
+          width: rMaxDark * 2,
+          height: rMaxDark * 2,
+          borderRadius: rMaxDark,
+          backgroundColor: C.paper,
+        }}
+      />
+      {/* Tiga lapis penyingkap beranda: pelat polos dulu, lalu cincin yang lubangnya membesar. */}
+      {revealLayers.map(({ i, color }) => (
+        <React.Fragment key={i}>
+          <SplashLayer time={time} frame={slabFrame(i)} style={[styles.fill, { backgroundColor: color }]} />
+          <SplashLayer time={time} frame={ringFrame(i)} style={ringStyle(color)} />
+        </React.Fragment>
+      ))}
       {/* Pengukur lebar tiap huruf (tidak terlihat). */}
       {DAILY_WORD.map((ch, i) => (
         <Text

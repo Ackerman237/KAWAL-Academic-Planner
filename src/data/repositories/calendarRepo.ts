@@ -337,7 +337,7 @@ export function buildCalendarViewData(params: {
   allExceptions: EventException[];
   allCourses: Course[];
   selectedDate: string;
-  filterKind?: EventKind | 'ALL';
+  filterKind?: EventKind | 'CLASS' | 'ALL';
 }): CalendarViewData {
   const {
     allEvents,
@@ -466,7 +466,9 @@ export function buildCalendarViewData(params: {
   const dayOccurrences =
     filterKind === 'ALL'
       ? enrichedDayOccs
-      : enrichedDayOccs.filter((o) => o.kind === filterKind);
+      : filterKind === 'CLASS'
+        ? enrichedDayOccs.filter((o) => o.kind === 'LECTURE' || o.kind === 'PRACTICUM')
+        : enrichedDayOccs.filter((o) => o.kind === filterKind);
 
   // 5. Ringkasan kalender bulanan (untuk mode expand grid)
   const dObj = new Date(`${selectedDate}T00:00:00Z`);
