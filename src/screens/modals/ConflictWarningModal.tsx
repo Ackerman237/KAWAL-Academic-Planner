@@ -116,7 +116,7 @@ export default function ConflictWarningModal({
       closeLabel={t('conflictModal.closeA11y')}
       headerLeft={
         <View style={styles.alertBadge}>
-          <AlertTriangle size={14} color={THEME.colors.ink} strokeWidth={2.2} />
+          <AlertTriangle size={14} color={THEME.colors.onCoral} strokeWidth={2.2} />
           <Text style={styles.alertBadgeText}>{t('conflictModal.badge')}</Text>
         </View>
       }

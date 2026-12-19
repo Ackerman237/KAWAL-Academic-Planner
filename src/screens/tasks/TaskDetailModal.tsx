@@ -15,6 +15,7 @@ import {
   updateTaskNotesInDb,
 } from '../../data/repositories/tasksRepo.ts';
 import { calculateCountdown } from '../home/homeUtils.ts';
+import { countdownTagColors } from '../../theme/countdownColors.ts';
 import { createStyles } from './taskDetailModal.styles.ts';
 
 export interface TaskDetailModalTask extends Task {
@@ -226,19 +227,12 @@ export function TaskDetailModal({
               <View
                 style={[
                   styles.modalCountdownBox,
-                  {
-                    backgroundColor:
-                      countdown.colorKey === 'coral'
-                        ? THEME.colors.coral
-                        : countdown.colorKey === 'yellow'
-                          ? THEME.colors.primary
-                          : THEME.colors.mint,
-                  },
+                  { backgroundColor: countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).bg },
                 ]}
               >
                 <View style={styles.modalCountdownLeft}>
-                  <Timer size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.modalCountdownText}>{countdown.text}</Text>
+                  <Timer size={18} color={countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).fg} strokeWidth={2.5} />
+                  <Text style={[styles.modalCountdownText, { color: countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).fg }]}>{countdown.text}</Text>
                 </View>
                 <Badge label={countdown.badgeLabel} variant="white" size="sm" />
               </View>

@@ -34,6 +34,7 @@ import {
   updateTaskNotesInDb,
 } from '../../data/repositories/tasksRepo.ts';
 import { calculateCountdown } from '../home/homeUtils.ts';
+import { countdownTagColors } from '../../theme/countdownColors.ts';
 import type { Task } from '../../domain/types.ts';
 import { useTranslation } from 'react-i18next';
 import { daysFull } from '../../i18n/dateNames.ts';
@@ -609,17 +610,21 @@ export default function CourseDetailScreen() {
                           style={[
                             styles.modalCountdownBox,
                             countdown && {
-                              backgroundColor:
-                                countdown.colorKey === 'coral'
-                                  ? THEME.colors.coral
-                                  : countdown.colorKey === 'yellow'
-                                    ? THEME.colors.primary
-                                    : THEME.colors.mint,
+                              backgroundColor: countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).bg,
                             },
                           ]}
                         >
-                          <Timer size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                          <Text style={styles.modalCountdownText}>
+                          <Timer
+                            size={14}
+                            color={countdown ? countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).fg : THEME.colors.ink}
+                            strokeWidth={2.5}
+                          />
+                          <Text
+                            style={[
+                              styles.modalCountdownText,
+                              countdown && { color: countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).fg },
+                            ]}
+                          >
                             {countdown ? countdown.text : t('courses.noDue')}
                           </Text>
                         </View>

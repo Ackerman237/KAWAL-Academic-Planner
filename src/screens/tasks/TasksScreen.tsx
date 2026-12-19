@@ -505,7 +505,7 @@ export default function TasksScreen() {
               <View style={styles.section}>
                 <View style={styles.sectionHeaderRow}>
                   <View style={styles.overdueHeaderBadge}>
-                    <AlertTriangle size={14} color={THEME.colors.ink} strokeWidth={2.5} />
+                    <AlertTriangle size={14} color={THEME.colors.onCoral} strokeWidth={2.5} />
                     <Text style={styles.overdueHeaderText}>
                       {t('tasks.sectionOverdue', { count: displayedOverdueTasks.length })}
                     </Text>

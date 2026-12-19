@@ -1,4 +1,5 @@
 import { isTactileEnabled } from '../../features/device/motion.ts';
+import { countdownTagColors } from '../../theme/countdownColors.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { View, Text, ScrollView, Animated, AppState, DeviceEventEmitter } from 'react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
@@ -821,18 +822,11 @@ export default function CalendarScreen() {
                             <View
                               style={[
                                 styles.timelineTaskDueTag,
-                                {
-                                  backgroundColor:
-                                    countdown.colorKey === 'coral'
-                                      ? THEME.colors.coral
-                                      : countdown.colorKey === 'yellow'
-                                        ? THEME.colors.primary
-                                        : THEME.colors.surface,
-                                },
+                                { backgroundColor: countdownTagColors(THEME.colors, countdown.colorKey).bg },
                               ]}
                             >
-                              <Timer size={11} color={THEME.colors.ink} strokeWidth={2.5} />
-                              <Text style={styles.timelineTaskDueText}>{countdown.text}</Text>
+                              <Timer size={11} color={countdownTagColors(THEME.colors, countdown.colorKey).fg} strokeWidth={2.5} />
+                              <Text style={[styles.timelineTaskDueText, { color: countdownTagColors(THEME.colors, countdown.colorKey).fg }]}>{countdown.text}</Text>
                             </View>
                           </View>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

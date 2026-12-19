@@ -58,6 +58,7 @@ import { daysShort } from '../../i18n/dateNames.ts';
 import { createStyles } from './home.styles.ts';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { UpdateDot } from '../../components/ui/UpdateDot.tsx';
+import { countdownTagColors } from '../../theme/countdownColors.ts';
 import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { CustomToast } from './components/CustomToast.tsx';
 import { calculateCountdown } from './homeUtils.ts';
@@ -582,12 +583,12 @@ export default function HomeScreen() {
               onPress={() => router.push('/(tabs)/tasks')}
             >
               <View style={styles.overdueLeft}>
-                <AlertTriangle size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+                <AlertTriangle size={18} color={THEME.colors.onCoral} strokeWidth={2.5} />
                 <Text style={styles.overdueText}>
                   {t('home.overdueText', { count: visibleOverdueTasks.length })}
                 </Text>
               </View>
-              <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
+              <ChevronRight size={18} color={THEME.colors.onCoral} strokeWidth={2.5} />
             </Pressable>
           </View>
         )}
@@ -1028,18 +1029,11 @@ export default function HomeScreen() {
                           <View
                             style={[
                               styles.taskCountdownTag,
-                              {
-                                backgroundColor:
-                                  countdown.colorKey === 'coral'
-                                    ? THEME.colors.coral
-                                    : countdown.colorKey === 'yellow'
-                                      ? THEME.colors.primary
-                                      : THEME.colors.surface,
-                              },
+                              { backgroundColor: countdownTagColors(THEME.colors, countdown.colorKey).bg },
                             ]}
                           >
-                            <Timer size={11} color={THEME.colors.ink} strokeWidth={2.5} />
-                            <Text style={styles.taskCountdownTagText}>{countdown.text}</Text>
+                            <Timer size={11} color={countdownTagColors(THEME.colors, countdown.colorKey).fg} strokeWidth={2.5} />
+                            <Text style={[styles.taskCountdownTagText, { color: countdownTagColors(THEME.colors, countdown.colorKey).fg }]}>{countdown.text}</Text>
                           </View>
                         </View>
                         {/* JUDUL TUGAS DI BAWAH PENANDA */}

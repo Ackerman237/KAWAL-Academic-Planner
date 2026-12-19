@@ -110,7 +110,8 @@ test('buildTheme: builds isolated light and dark variant theme objects', () => {
   assert.equal(light.colors.onPrimary, LIGHT_COLORS.onPrimary);
 
   assert.equal(oled.isDark, true);
-  assert.equal(oled.colors.paper, '#000000');
+  assert.equal(oled.colors.paper, DARK_VARIANTS.OLED.paper);
+  assert.notEqual(oled.colors.paper, '#000000');
   assert.equal(oled.shapes.border.color, DARK_VARIANTS.OLED.line);
   assert.equal(oled.shadows.card.color, DARK_VARIANTS.OLED.shadow);
   assert.equal(oled.overlay.tint(0.5), 'rgba(237, 237, 237, 0.5)');
