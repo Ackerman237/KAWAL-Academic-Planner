@@ -1,7 +1,7 @@
 # Splash KAWAL (disetujui pemilik, 2026-12-19)
 
 Salinan papan dari kanvas Claude Design "Rencana splash screen KAWAL baru".
-Ini sumber kebenaran untuk splash, menggantikan svg/kawal-splash*.svg yang lama.
+Ini sumber kebenaran untuk splash, menggantikan svg/kawal-splash*.svg yang lama (disimpan di svg/archive/).
 
 - `Daily.dc.html`: papan G, splash buka harian (src/domain/splashDaily.ts).
 - `Story.dc.html`: papan E, cerita pertama kali buka (src/domain/splashStory.ts).
