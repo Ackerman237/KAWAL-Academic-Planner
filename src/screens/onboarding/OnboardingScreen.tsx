@@ -11,14 +11,16 @@ import {
   BookOpen,
   Sparkles,
 } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { useOnboardingStatus } from '../../hooks/useOnboardingStatus.ts';
 import { Reveal } from '../../components/ui/Reveal.tsx';
 import { createSemesterInDb } from '../../data/repositories/semestersRepo.ts';
-import { styles } from './onboarding.styles.ts';
+import { createStyles } from './onboarding.styles.ts';
 
 export default function OnboardingScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();

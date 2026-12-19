@@ -2,7 +2,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { monthsFull } from '../../i18n/dateNames.ts';
 import type { ReleaseNote } from '../../domain/appUpdate.ts';
 import { KawalDialog } from './KawalDialog.tsx';
@@ -48,6 +49,8 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   onClose,
   onOpenGithub,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const date = new Date(publishedAt);
   const dateLabel = Number.isNaN(date.getTime())
@@ -129,7 +132,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   releaseCard: {
     backgroundColor: THEME.colors.surface,
     borderWidth: THEME.shapes.border.width,
@@ -207,7 +210,7 @@ const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.body,
     fontSize: 13,
     lineHeight: 19,
-    color: THEME.colors.ink,
+    color: THEME.colors.onCoral,
     backgroundColor: THEME.colors.coral,
     borderWidth: THEME.shapes.border.width,
     borderColor: THEME.colors.line,

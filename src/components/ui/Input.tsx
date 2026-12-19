@@ -2,7 +2,8 @@ import React from 'react';
 import { View, TextInput, StyleSheet, ViewStyle, TextStyle, StyleProp, TextInputProps } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
 import { X } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 
 export interface InputProps extends Omit<TextInputProps, 'style'> {
   value: string;
@@ -32,6 +33,8 @@ export const Input: React.FC<InputProps> = ({
   accessibilityLabel,
   ...rest
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const isMultiline = rest.multiline === true;
   return (
     <View style={[styles.container, isMultiline && styles.containerMultiline, containerStyle]}>
@@ -68,7 +71,7 @@ export const Input: React.FC<InputProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   container: {
     height: 52,
     flexDirection: 'row',

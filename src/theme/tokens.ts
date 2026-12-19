@@ -6,7 +6,14 @@
  * Tema (terang/gelap) dipilih SEKALI saat aplikasi dibuka (lihat theme/scheme.ts).
  * Semua layar membaca `THEME.colors`, yang sudah berisi palet aktif.
  */
-import { resolveLaunchScheme } from './scheme.ts';
+import {
+  resolveLaunchScheme,
+  resolveLaunchDarkVariant,
+  resolveLaunchLightVariant,
+  type ColorScheme,
+  type DarkVariant,
+  type LightVariant,
+} from './scheme.ts';
 
 export interface ColorPalette {
   paper: string;
@@ -55,8 +62,12 @@ export interface ColorPalette {
   tintPeriwinkle: string;
   tintYellow: string;
   coralInk: string;
-  /** Teks/ikon di atas latar coral penuh (mis. kartu hari Minggu). */
+  /** Teks/ikon di atas latar primary penuh (tombol utama, FAB, badge aktif). */
+  onPrimary: string;
+  /** Teks/ikon di atas latar coral penuh (mis. kartu hari Minggu, badge mendesak). */
   onCoral: string;
+  /** Teks/ikon di atas latar mint penuh (badge selesai, centang). */
+  onMint: string;
 
   /** Garis pemisah tegas (sumbu linimasa, batas kolom). */
   divider: string;
@@ -115,7 +126,9 @@ export const LIGHT_COLORS: ColorPalette = {
   tintPeriwinkle: '#DAE2FF',
   tintYellow: '#FFF8DB',
   coralInk: '#8A1B12',
+  onPrimary: '#171717',
   onCoral: '#FFFFFF',
+  onMint: '#171717',
 
   divider: '#DCDAD4',
   trackSoft: '#EBEBE9',
@@ -123,94 +136,324 @@ export const LIGHT_COLORS: ColorPalette = {
 };
 
 /**
- * Palet gelap "Tinta Malam": identitas sendiri, bukan sekadar kebalikan palet terang.
- * Latar biru-hitam, teks tulang/krem, aksen utama teal. Warna emas/kuning dan merah-ungu
- * sengaja tidak dipakai karena terlihat keruh di latar gelap. Semua aksen cukup gelap
- * dan bersih (biru, teal, hijau, merah bata) sehingga teks krem tetap terbaca, tanpa putih
- * atau pastel menyilaukan. Tetap neo-brutalist: border 2px solid, bayangan keras tanpa blur,
- * hanya warna border/bayangan yang diredupkan agar daftar tidak terlalu tegas.
+ * 4 varian palet terang:
+ * - IVORY (default): Kertas gading klasik KAWAL + kuning elektrik.
+ * - SNOW: Putih bersih netral + kuning elektrik.
+ * - SAGE: Kertas mint lembut yang tenang di mata.
+ * - MONO_LIGHT: Hitam putih murni + status merah/hijau.
  */
-export const DARK_COLORS: ColorPalette = {
-  paper: '#0E1014',
-  surface: '#151821',
-  surfacePure: '#1B1F2A',
-  ink: '#ECE7D9',
-  line: '#8A8676',
-  shadow: '#4F4C42',
-
-  primary: '#0B6E78',
-  coral: '#B33232',
-  mint: '#146A43',
-  periwinkle: '#3556B8',
-
-  course: {
-    periwinkle: '#3556B8',
-    lilac: '#524FC2',
-    pink: '#A63D40',
-    sky: '#25619F',
-    peach: '#9A4F14',
-    stone: '#4B5563',
+export const LIGHT_VARIANTS: Record<LightVariant, ColorPalette> = {
+  IVORY: LIGHT_COLORS,
+  SNOW: {
+    ...LIGHT_COLORS,
+    paper: '#F7F7F8',
+    surface: '#FFFFFF',
+    surfacePure: '#FFFFFF',
+    surfaceVariant: '#E4E4E7',
+    surfaceAlt: '#F4F4F5',
+    surfaceSunken: '#EEEEF0',
+    surfaceWarm: '#F4F4F5',
+    surfaceCreamNote: '#FAFAFA',
+    lineSand: '#E4E4E7',
+    lineSandDeep: '#D4D4D8',
+    tintYellow: '#FEF9C3',
+    divider: '#D4D4D8',
+    trackSoft: '#E4E4E7',
+    trackSoftDeep: '#D4D4D8',
   },
-
-  muted: '#A3A094',
-  mutedStrong: '#BAB6A9',
-  mutedFaint: '#85827A',
-  inkSoft: '#CFCBBE',
-  stoneDeep: '#BAB6A9',
-  stoneMid: '#98958A',
-
-  surfaceVariant: '#242936',
-  surfaceAlt: '#1F2430',
-  surfaceSunken: '#0B0D11',
-  surfaceWarm: '#12151C',
-  surfaceCreamNote: '#181C25',
-  lineSand: '#2A303D',
-  lineSandDeep: '#3A4152',
-
-  tintCoralSoft: '#341719',
-  tintCoralPale: '#2E1517',
-  tintCoralWash: '#251214',
-  tintCoralShadow: '#391A1C',
-  tintPeriwinkle: '#16203A',
-  tintYellow: '#102A2E',
-  coralInk: '#FF8A80',
-  onCoral: '#ECE7D9',
-
-  divider: '#2F3646',
-  trackSoft: '#222836',
-  trackSoftDeep: '#2C3342',
+  SAGE: {
+    ...LIGHT_COLORS,
+    paper: '#EEF4F0',
+    surface: '#F9FCFA',
+    surfacePure: '#FFFFFF',
+    primary: '#8FD4B4',
+    periwinkle: '#B8D4E8',
+    surfaceVariant: '#DCE6DF',
+    surfaceAlt: '#E6EFE9',
+    surfaceSunken: '#DFE9E2',
+    surfaceWarm: '#E8F0EB',
+    surfaceCreamNote: '#F3F8F5',
+    lineSand: '#D7E3DB',
+    lineSandDeep: '#BFCFC5',
+    tintYellow: '#DCF2E7',
+    divider: '#C8D6CD',
+    trackSoft: '#E1EBE4',
+    trackSoftDeep: '#D3E0D7',
+  },
+  MONO_LIGHT: {
+    ...LIGHT_COLORS,
+    paper: '#F4F4F5',
+    surface: '#FFFFFF',
+    surfacePure: '#FFFFFF',
+    primary: '#171717',
+    coral: '#E5484D',
+    mint: '#30A46C',
+    periwinkle: '#E4E4E7',
+    course: {
+      periwinkle: '#E4E4E7',
+      lilac: '#EAEAEF',
+      pink: '#DFDFE4',
+      sky: '#EDEDEF',
+      peach: '#D4D4D8',
+      stone: '#E5E5E5',
+    },
+    surfaceVariant: '#E4E4E7',
+    surfaceAlt: '#F4F4F5',
+    surfaceSunken: '#E4E4E7',
+    surfaceWarm: '#EFEFF1',
+    surfaceCreamNote: '#FAFAFA',
+    lineSand: '#E4E4E7',
+    lineSandDeep: '#D4D4D8',
+    tintYellow: '#E4E4E7',
+    tintPeriwinkle: '#E4E4E7',
+    onPrimary: '#FFFFFF',
+    onCoral: '#FFFFFF',
+    onMint: '#FFFFFF',
+    divider: '#D4D4D8',
+    trackSoft: '#E4E4E7',
+    trackSoftDeep: '#D4D4D8',
+  },
 };
-export const COLOR_SCHEME = resolveLaunchScheme();
-export const IS_DARK = COLOR_SCHEME === 'dark';
-
-const ACTIVE: ColorPalette = IS_DARK ? DARK_COLORS : LIGHT_COLORS;
-
-/** Palet aktif + alias `dark` untuk domain/theme.ts dan test. */
-export const COLORS = {
-  ...ACTIVE,
-  dark: {
-    background: DARK_COLORS.paper,
-    surface: DARK_COLORS.surface,
-    ink: DARK_COLORS.ink,
-    border: DARK_COLORS.line,
-  },
-} as const;
 
 /**
- * Warna overlay transparan (alpha) — dihitung dari warna dasar token.
- * - `ink`: scrim/penggelap latar modal (selalu gelap, hitam pekat di mode gelap).
- * - `tint`: garis halus, placeholder, dan teks redup; mengikuti warna `ink` aktif.
+ * 4 varian palet gelap hitam-putih murni (tanpa undertone cokelat/sepia):
+ * - GEIST (default): Pure grayscale R=G=B (referensi Vercel Geist) + status merah/hijau.
+ * - OLED: Hitam pekat #000000 (referensi Nothing OS) + status merah/hijau.
+ * - ZINC: Abu gelap dingin (referensi Linear/Tailwind Zinc) + status merah/hijau.
+ * - MONO: Hitam putih murni tanpa warna status.
  */
-const INK_RGB = IS_DARK ? '242, 237, 224' : '23, 23, 23';
+export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
+  GEIST: {
+    paper: '#0A0A0A',
+    surface: '#141414',
+    surfacePure: '#1E1E1E',
+    ink: '#EDEDED',
+    line: '#333333',
+    shadow: '#292929',
 
-export const OVERLAY = {
-  ink: (alpha: number) => (IS_DARK ? `rgba(0, 0, 0, ${alpha})` : `rgba(23, 23, 23, ${alpha})`),
-  tint: (alpha: number) => `rgba(${INK_RGB}, ${alpha})`,
-  coral: (alpha: number) => `rgba(255, 112, 93, ${alpha})`,
-  black: (alpha: number) => `rgba(0, 0, 0, ${alpha})`,
-} as const;
+    primary: '#EDEDED',
+    coral: '#E5484D',
+    mint: '#30A46C',
+    periwinkle: '#2B2B2B',
 
+    course: {
+      periwinkle: '#2E2E2E',
+      lilac: '#262626',
+      pink: '#333333',
+      sky: '#292929',
+      peach: '#383838',
+      stone: '#222222',
+    },
+
+    muted: '#999999',
+    mutedStrong: '#B5B5B5',
+    mutedFaint: '#737373',
+    inkSoft: '#CCCCCC',
+    stoneDeep: '#B0B0B0',
+    stoneMid: '#858585',
+
+    surfaceVariant: '#222222',
+    surfaceAlt: '#1A1A1A',
+    surfaceSunken: '#050505',
+    surfaceWarm: '#101010',
+    surfaceCreamNote: '#171717',
+    lineSand: '#262626',
+    lineSandDeep: '#333333',
+
+    tintCoralSoft: '#261314',
+    tintCoralPale: '#201112',
+    tintCoralWash: '#1A0F10',
+    tintCoralShadow: '#331719',
+    tintPeriwinkle: '#222222',
+    tintYellow: '#262626',
+    coralInk: '#FF7B7E',
+    onPrimary: '#0A0A0A',
+    onCoral: '#0A0A0A',
+    onMint: '#0A0A0A',
+
+    divider: '#2A2A2A',
+    trackSoft: '#1F1F1F',
+    trackSoftDeep: '#292929',
+  },
+  OLED: {
+    paper: '#000000',
+    surface: '#0F0F0F',
+    surfacePure: '#1A1A1A',
+    ink: '#F5F5F5',
+    line: '#3D3D3D',
+    shadow: '#2C2C2C',
+
+    primary: '#F5F5F5',
+    coral: '#FF453A',
+    mint: '#34C759',
+    periwinkle: '#262626',
+
+    course: {
+      periwinkle: '#2B2B2B',
+      lilac: '#232323',
+      pink: '#303030',
+      sky: '#262626',
+      peach: '#363636',
+      stone: '#1E1E1E',
+    },
+
+    muted: '#949494',
+    mutedStrong: '#B8B8B8',
+    mutedFaint: '#707070',
+    inkSoft: '#D1D1D1',
+    stoneDeep: '#B0B0B0',
+    stoneMid: '#808080',
+
+    surfaceVariant: '#1F1F1F',
+    surfaceAlt: '#141414',
+    surfaceSunken: '#000000',
+    surfaceWarm: '#0A0A0A',
+    surfaceCreamNote: '#121212',
+    lineSand: '#222222',
+    lineSandDeep: '#333333',
+
+    tintCoralSoft: '#2E1012',
+    tintCoralPale: '#240D0E',
+    tintCoralWash: '#1A0A0B',
+    tintCoralShadow: '#3D1417',
+    tintPeriwinkle: '#1E1E1E',
+    tintYellow: '#222222',
+    coralInk: '#FF7D75',
+    onPrimary: '#000000',
+    onCoral: '#000000',
+    onMint: '#000000',
+
+    divider: '#262626',
+    trackSoft: '#1A1A1A',
+    trackSoftDeep: '#262626',
+  },
+  ZINC: {
+    paper: '#09090B',
+    surface: '#111114',
+    surfacePure: '#18181C',
+    ink: '#FAFAFA',
+    line: '#32323A',
+    shadow: '#25252C',
+
+    primary: '#FAFAFA',
+    coral: '#F43F5E',
+    mint: '#34D399',
+    periwinkle: '#27272F',
+
+    course: {
+      periwinkle: '#2B2B34',
+      lilac: '#24242C',
+      pink: '#30303A',
+      sky: '#272730',
+      peach: '#353540',
+      stone: '#202027',
+    },
+
+    muted: '#A1A1AA',
+    mutedStrong: '#C2C2CA',
+    mutedFaint: '#71717A',
+    inkSoft: '#D4D4D8',
+    stoneDeep: '#B4B4BC',
+    stoneMid: '#8A8A94',
+
+    surfaceVariant: '#202027',
+    surfaceAlt: '#16161B',
+    surfaceSunken: '#050507',
+    surfaceWarm: '#0E0E11',
+    surfaceCreamNote: '#141418',
+    lineSand: '#232329',
+    lineSandDeep: '#32323A',
+
+    tintCoralSoft: '#261418',
+    tintCoralPale: '#1F1014',
+    tintCoralWash: '#180D10',
+    tintCoralShadow: '#331920',
+    tintPeriwinkle: '#1E1E24',
+    tintYellow: '#222228',
+    coralInk: '#FB7185',
+    onPrimary: '#09090B',
+    onCoral: '#09090B',
+    onMint: '#09090B',
+
+    divider: '#27272E',
+    trackSoft: '#1B1B21',
+    trackSoftDeep: '#27272F',
+  },
+  MONO: {
+    paper: '#0A0A0A',
+    surface: '#141414',
+    surfacePure: '#1E1E1E',
+    ink: '#EDEDED',
+    line: '#363636',
+    shadow: '#2B2B2B',
+
+    primary: '#EDEDED',
+    coral: '#D4D4D4',
+    mint: '#A3A3A3',
+    periwinkle: '#2B2B2B',
+
+    course: {
+      periwinkle: '#2E2E2E',
+      lilac: '#262626',
+      pink: '#333333',
+      sky: '#292929',
+      peach: '#383838',
+      stone: '#222222',
+    },
+
+    muted: '#999999',
+    mutedStrong: '#B5B5B5',
+    mutedFaint: '#737373',
+    inkSoft: '#CCCCCC',
+    stoneDeep: '#B0B0B0',
+    stoneMid: '#858585',
+
+    surfaceVariant: '#222222',
+    surfaceAlt: '#1A1A1A',
+    surfaceSunken: '#050505',
+    surfaceWarm: '#101010',
+    surfaceCreamNote: '#171717',
+    lineSand: '#262626',
+    lineSandDeep: '#333333',
+
+    tintCoralSoft: '#222222',
+    tintCoralPale: '#1C1C1C',
+    tintCoralWash: '#171717',
+    tintCoralShadow: '#2E2E2E',
+    tintPeriwinkle: '#222222',
+    tintYellow: '#262626',
+    coralInk: '#E5E5E5',
+    onPrimary: '#0A0A0A',
+    onCoral: '#0A0A0A',
+    onMint: '#0A0A0A',
+
+    divider: '#2A2A2A',
+    trackSoft: '#1F1F1F',
+    trackSoftDeep: '#292929',
+  },
+};
+
+/** Palet gelap default (Geist B&W + Status). */
+export const DARK_COLORS: ColorPalette = DARK_VARIANTS.GEIST;
 export type CourseColorKey = keyof ColorPalette['course'];
+
+export function createOverlay(isDark: boolean) {
+  const inkRgb = isDark ? '237, 237, 237' : '23, 23, 23';
+  return {
+    ink: (alpha: number) => (isDark ? `rgba(0, 0, 0, ${alpha})` : `rgba(23, 23, 23, ${alpha})`),
+    tint: (alpha: number) => `rgba(${inkRgb}, ${alpha})`,
+    coral: (alpha: number) => `rgba(255, 112, 93, ${alpha})`,
+    black: (alpha: number) => `rgba(0, 0, 0, ${alpha})`,
+  };
+}
+
+const RADIUS = {
+  card: 8,
+  input: 6,
+  badge: 6,
+  micro: 4,
+  pill: 9999,
+} as const;
 
 export const TYPOGRAPHY = {
   fonts: {
@@ -230,52 +473,6 @@ export const TYPOGRAPHY = {
     bodySm: { fontSize: 12, lineHeight: 16, letterSpacing: 0 },
     labelMd: { fontSize: 12, lineHeight: 16, letterSpacing: 0.5 },
     labelSm: { fontSize: 11, lineHeight: 14, letterSpacing: 0.5 },
-  },
-} as const;
-
-export const SHAPES = {
-  radius: {
-    card: 8,
-    input: 6,
-    badge: 6,
-    micro: 4,
-    pill: 9999,
-  },
-  border: {
-    width: 2,
-    color: COLORS.line,
-  },
-} as const;
-
-export const SHADOWS = {
-  // Hard Neo-Brutalist Shadows (offset tanpa blur); warna mengikuti ink aktif
-  card: {
-    width: 3,
-    height: 3,
-    color: COLORS.shadow,
-    boxShadow: `3px 3px 0px ${COLORS.shadow}`,
-  },
-  button: {
-    width: 4,
-    height: 4,
-    color: COLORS.shadow,
-    boxShadow: `4px 4px 0px ${COLORS.shadow}`,
-  },
-  sm: {
-    width: 2,
-    height: 2,
-    color: COLORS.shadow,
-    boxShadow: `2px 2px 0px ${COLORS.shadow}`,
-  },
-  badge: {
-    width: 1,
-    height: 1,
-    color: COLORS.shadow,
-    boxShadow: `1px 1px 0px ${COLORS.shadow}`,
-  },
-  /** Bayangan sheet yang menempel di bawah layar (offset ke atas). */
-  sheetTop: {
-    boxShadow: `0px -3px 0px ${COLORS.line}`,
   },
 } as const;
 
@@ -359,18 +556,98 @@ export const COACHMARK = {
   arrow: 16,
 } as const;
 
-export const THEME = {
-  modal: MODAL,
-  coachmark: COACHMARK,
-  colors: COLORS,
-  typography: TYPOGRAPHY,
-  shapes: SHAPES,
-  shadows: SHADOWS,
-  spacing: SPACING,
-  overlay: OVERLAY,
-  fab: FAB,
-  motion: MOTION,
-  isDark: IS_DARK,
-} as const;
+export function buildTheme(
+  scheme: ColorScheme,
+  darkVariant: DarkVariant = 'GEIST',
+  lightVariant: LightVariant = 'IVORY'
+) {
+  const isDark = scheme === 'dark';
+  const active: ColorPalette = isDark ? DARK_VARIANTS[darkVariant] : LIGHT_VARIANTS[lightVariant];
+  const colors = {
+    ...active,
+    dark: {
+      background: DARK_COLORS.paper,
+      surface: DARK_COLORS.surface,
+      ink: DARK_COLORS.ink,
+      border: DARK_COLORS.line,
+    },
+  };
+  const shapes = {
+    radius: RADIUS,
+    border: {
+      width: 2,
+      color: colors.line,
+    },
+  };
+  // Hard Neo-Brutalist Shadows (offset tanpa blur); warna mengikuti ink aktif
+  const shadows = {
+    card: {
+      width: 3,
+      height: 3,
+      color: colors.shadow,
+      boxShadow: `3px 3px 0px ${colors.shadow}`,
+    },
+    button: {
+      width: 4,
+      height: 4,
+      color: colors.shadow,
+      boxShadow: `4px 4px 0px ${colors.shadow}`,
+    },
+    sm: {
+      width: 2,
+      height: 2,
+      color: colors.shadow,
+      boxShadow: `2px 2px 0px ${colors.shadow}`,
+    },
+    badge: {
+      width: 1,
+      height: 1,
+      color: colors.shadow,
+      boxShadow: `1px 1px 0px ${colors.shadow}`,
+    },
+    /** Bayangan sheet yang menempel di bawah layar (offset ke atas). */
+    sheetTop: {
+      boxShadow: `0px -3px 0px ${colors.line}`,
+    },
+  };
+
+  return {
+    modal: MODAL,
+    coachmark: COACHMARK,
+    colors,
+    typography: TYPOGRAPHY,
+    shapes,
+    shadows,
+    spacing: SPACING,
+    overlay: createOverlay(isDark),
+    fab: FAB,
+    motion: MOTION,
+    isDark,
+  };
+}
+
+export type AppTheme = ReturnType<typeof buildTheme>;
+
+const INITIAL_THEME = buildTheme(
+  resolveLaunchScheme(),
+  resolveLaunchDarkVariant(),
+  resolveLaunchLightVariant()
+);
+
+export const COLOR_SCHEME: ColorScheme = INITIAL_THEME.isDark ? 'dark' : 'light';
+export const IS_DARK: boolean = INITIAL_THEME.isDark;
+/** Palet aktif + alias `dark` untuk domain/theme.ts dan test. */
+export const COLORS = INITIAL_THEME.colors;
+/**
+ * Warna overlay transparan (alpha) — dihitung dari warna dasar token.
+ * - `ink`: scrim/penggelap latar modal (selalu gelap, hitam pekat di mode gelap).
+ * - `tint`: garis halus, placeholder, dan teks redup; mengikuti warna `ink` aktif.
+ */
+export const OVERLAY = INITIAL_THEME.overlay;
+export const SHAPES = INITIAL_THEME.shapes;
+export const SHADOWS = INITIAL_THEME.shadows;
+export const THEME = INITIAL_THEME;
 
 export default THEME;
+
+

@@ -5,7 +5,7 @@ import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { ArrowLeft, Save, ChevronDown, Calendar as CalendarIcon, Clock } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import type { Course, Event, Reminder } from '../../../domain/types.ts';
 import {
   insertEventToDb,
@@ -22,7 +22,7 @@ import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModa
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { Input } from '../../../components/ui/Input.tsx';
-import { styles } from '../add.styles.ts';
+import { createStyles } from '../add.styles.ts';
 
 interface ExamFormViewProps {
   availableCourses: Course[];
@@ -35,6 +35,8 @@ export function ExamFormView({
   onBack,
   onSaved,
 }: ExamFormViewProps) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
 

@@ -2,7 +2,8 @@ import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger';
 export type ButtonSize = 'md' | 'sm';
@@ -35,6 +36,8 @@ export const Button: React.FC<ButtonProps> = ({
   leftIcon,
   rightIcon,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [isPressed, setIsPressed] = useState(false);
 
   const shadowOffset = variant === 'primary' ? THEME.shadows.button : THEME.shadows.card;
@@ -49,6 +52,19 @@ export const Button: React.FC<ButtonProps> = ({
       case 'secondary':
       default:
         return THEME.colors.surfacePure;
+    }
+  };
+
+  const getTextColor = () => {
+    if (disabled) return THEME.colors.ink;
+    switch (variant) {
+      case 'primary':
+        return THEME.colors.onPrimary;
+      case 'danger':
+        return THEME.colors.onCoral;
+      case 'secondary':
+      default:
+        return THEME.colors.ink;
     }
   };
 
@@ -91,6 +107,7 @@ export const Button: React.FC<ButtonProps> = ({
             style={[
               styles.textBase,
               size === 'md' ? styles.textMd : styles.textSm,
+              { color: getTextColor() },
               textStyle,
             ]}
           >
@@ -103,7 +120,7 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   container: {
     position: 'relative',
   },

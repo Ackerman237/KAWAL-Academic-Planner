@@ -8,9 +8,12 @@ import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -26,6 +29,13 @@ class AlarmActivity : Activity() {
     override fun onReceive(context: Context, intent: Intent) {
       finish()
     }
+  }
+
+  private var previewPlayer: MediaPlayer? = null
+  private val previewHandler = Handler(Looper.getMainLooper())
+  private val stopPreviewSound = Runnable {
+    AlarmSound.stop(previewPlayer)
+    previewPlayer = null
   }
 
   private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
@@ -72,11 +82,30 @@ class AlarmActivity : Activity() {
     val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: "Snooze"
     val openLabel = intent.getStringExtra("openLabel") ?: "Open"
 
+    val preview = intent.getBooleanExtra(EXTRA_PREVIEW, false)
+    val previewLabel = intent.getStringExtra(EXTRA_PREVIEW_LABEL) ?: "PREVIEW"
+
     val root = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.CENTER_HORIZONTAL
       setBackgroundColor(PAPER)
       setPadding(dp(24), dp(72), dp(24), dp(40))
+    }
+    if (preview) {
+      // Penanda jelas bahwa ini hanya contoh tampilan, bukan alarm sungguhan.
+      root.addView(TextView(this).apply {
+        text = previewLabel
+        textSize = 13f
+        setTypeface(typeface, Typeface.BOLD)
+        setTextColor(INK)
+        gravity = Gravity.CENTER
+        background = box(PRIMARY, 8)
+        setPadding(dp(14), dp(6), dp(14), dp(6))
+        layoutParams = LinearLayout.LayoutParams(
+          LinearLayout.LayoutParams.WRAP_CONTENT,
+          LinearLayout.LayoutParams.WRAP_CONTENT,
+        ).apply { bottomMargin = dp(12) }
+      })
     }
 
     val time = TextView(this).apply {
@@ -112,9 +141,14 @@ class AlarmActivity : Activity() {
     root.addView(time)
     root.addView(card)
     root.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f))
-    root.addView(button(stopLabel, PRIMARY) { sendToService(AlarmService.ACTION_STOP) })
-    root.addView(button(snoozeLabel, Color.WHITE) { sendToService(AlarmService.ACTION_SNOOZE) })
-    if (deepLink.isNotEmpty()) {
+    // Mode preview: tombol hanya menutup layar; tidak menyentuh service alarm sungguhan.
+    root.addView(button(stopLabel, PRIMARY) {
+      if (preview) finish() else sendToService(AlarmService.ACTION_STOP)
+    })
+    root.addView(button(snoozeLabel, Color.WHITE) {
+      if (preview) finish() else sendToService(AlarmService.ACTION_SNOOZE)
+    })
+    if (!preview && deepLink.isNotEmpty()) {
       root.addView(button(openLabel, Color.WHITE) {
         sendToService(AlarmService.ACTION_STOP)
         startActivity(
@@ -125,6 +159,16 @@ class AlarmActivity : Activity() {
       })
     }
     setContentView(root)
+
+    if (preview) {
+      // Suara contoh: sesuai pilihan yang sedang dipratinjau, berhenti sendiri atau saat layar ditutup.
+      previewPlayer = AlarmSound.start(
+        this,
+        intent.getStringExtra(EXTRA_PREVIEW_SOURCE) ?: "system",
+        intent.getStringExtra(EXTRA_PREVIEW_VALUE) ?: "",
+      )
+      previewHandler.postDelayed(stopPreviewSound, PREVIEW_SOUND_MS)
+    }
 
     val filter = IntentFilter(AlarmService.ACTION_STOPPED_BROADCAST)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -141,6 +185,8 @@ class AlarmActivity : Activity() {
   }
 
   override fun onDestroy() {
+    previewHandler.removeCallbacks(stopPreviewSound)
+    stopPreviewSound.run()
     try {
       unregisterReceiver(closeReceiver)
     } catch (e: Exception) {
@@ -150,6 +196,12 @@ class AlarmActivity : Activity() {
   }
 
   companion object {
+    const val EXTRA_PREVIEW = "preview"
+    const val EXTRA_PREVIEW_LABEL = "previewLabel"
+    const val EXTRA_PREVIEW_SOURCE = "previewSource"
+    const val EXTRA_PREVIEW_VALUE = "previewValue"
+    /** Suara contoh berhenti sendiri setelah beberapa detik agar tidak mengganggu. */
+    private const val PREVIEW_SOUND_MS = 8_000L
     private const val INK = 0xFF171717.toInt()
     private const val PAPER = 0xFFF5F0E6.toInt()
     private const val PRIMARY = 0xFFFFD84D.toInt()

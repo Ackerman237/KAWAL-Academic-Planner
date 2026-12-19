@@ -4,7 +4,7 @@ import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Check, Timer, Clock, Minus, Plus } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
@@ -15,7 +15,7 @@ import {
   updateTaskNotesInDb,
 } from '../../data/repositories/tasksRepo.ts';
 import { calculateCountdown } from '../home/homeUtils.ts';
-import { styles } from './taskDetailModal.styles.ts';
+import { createStyles } from './taskDetailModal.styles.ts';
 
 export interface TaskDetailModalTask extends Task {
   courseName?: string;
@@ -37,6 +37,8 @@ export function TaskDetailModal({
   onToggleDone,
   onTaskUpdated,
 }: TaskDetailModalProps) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();

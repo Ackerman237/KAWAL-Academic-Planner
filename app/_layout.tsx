@@ -3,7 +3,7 @@ import { Stack, Redirect, SplashScreen, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../src/i18n/index.ts';
-import { THEME } from '../src/theme/tokens.ts';
+import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider.tsx';
 import { useOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
 import { useAppFonts } from '../src/hooks/useAppFonts.ts';
 import {
@@ -35,6 +35,15 @@ const PERMISSION_ASKED_KEY = 'permissions.notificationAsked';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <RootLayoutContent />
+    </ThemeProvider>
+  );
+}
+
+function RootLayoutContent() {
+  const { theme } = useTheme();
   const router = useRouter();
   const { status } = useOnboardingStatus();
   const fontsReady = useAppFonts();
@@ -84,14 +93,14 @@ export default function RootLayout() {
   }
 
   return (
-    <SafeAreaProvider style={{ backgroundColor: THEME.colors.paper }}>
+    <SafeAreaProvider style={{ backgroundColor: theme.colors.paper }}>
       <SplashGateContext.Provider value={splashDone || appRevealed}>
-      <StatusBar style={THEME.isDark ? 'light' : 'dark'} backgroundColor={THEME.colors.paper} />
+      <StatusBar style={theme.isDark ? 'light' : 'dark'} backgroundColor={theme.colors.paper} />
       {status === 'pending' && <OnboardingRedirect />}
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: THEME.colors.paper },
+          contentStyle: { backgroundColor: theme.colors.paper },
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -103,6 +112,7 @@ export default function RootLayout() {
         <Stack.Screen name="settings/sound" options={{ headerShown: false }} />
         <Stack.Screen name="settings/performance" options={{ headerShown: false }} />
         <Stack.Screen name="settings/notifications" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/alarm-sound" options={{ headerShown: false }} />
         <Stack.Screen name="settings/semester" options={{ headerShown: false }} />
         <Stack.Screen name="settings/about" options={{ headerShown: false }} />
         <Stack.Screen name="course/[id]" options={{ headerShown: false }} />

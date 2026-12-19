@@ -24,7 +24,7 @@ import {
   Minus,
   Timer,
 } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useMotion } from '../../features/device/useMotion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Card, PressableCard } from '../../components/ui/Card.tsx';
@@ -55,7 +55,7 @@ import { getTasksFromDb, formatTaskDueDate } from '../../data/repositories/tasks
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { localTodayStr, isoWeekday, formatDateIndoShort } from '../../domain/time.ts';
 import { daysShort } from '../../i18n/dateNames.ts';
-import { styles } from './home.styles.ts';
+import { createStyles } from './home.styles.ts';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { CustomToast } from './components/CustomToast.tsx';
 import { calculateCountdown } from './homeUtils.ts';
@@ -63,6 +63,8 @@ import { NotificationSettingsModal } from '../settings/NotificationSettingsModal
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 
 export default function HomeScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const weekdayNamesShort = daysShort();
   const { showAlert, alertElement } = useKawalAlert();
@@ -703,6 +705,7 @@ export default function HomeScreen() {
                         <Text
                           style={[
                             styles.dayLabel,
+                            isSelected && { color: THEME.colors.onPrimary },
                             isSunday && !isSelected && styles.dayLabelSunday,
                           ]}
                           selectable={false}
@@ -712,6 +715,7 @@ export default function HomeScreen() {
                         <Text
                           style={[
                             styles.dayNum,
+                            isSelected && { color: THEME.colors.onPrimary },
                             isSunday && !isSelected && styles.dayNumSunday,
                           ]}
                           selectable={false}
@@ -720,7 +724,10 @@ export default function HomeScreen() {
                         </Text>
                         <View style={styles.dotsContainer}>
                           {Array.from({ length: Math.min(weekDots[date] ?? 0, 3) }).map((_, dIdx) => (
-                            <View key={dIdx} style={styles.dot} />
+                            <View
+                              key={dIdx}
+                              style={[styles.dot, isSelected && { backgroundColor: THEME.colors.onPrimary }]}
+                            />
                           ))}
                         </View>
                       </Pressable>

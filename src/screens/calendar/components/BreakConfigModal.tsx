@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { Check, Utensils, Clock } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import type { AppTheme } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import { formatMinutesToTime } from '../../../domain/time.ts';
 import { BREAK_PRESETS, isBreakPreset } from '../../../domain/breakLabels.ts';
@@ -27,6 +28,8 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
   onClose,
   onUpdated,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [settings, setSettingsState] = useState<BreakSettings>(() => getBreakSettings());
   const [customLabel, setCustomLabel] = useState(
@@ -283,7 +286,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   headerTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',

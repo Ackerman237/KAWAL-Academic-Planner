@@ -16,7 +16,7 @@ import {
   Minus,
   Plus,
 } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { Checkbox } from '../../../components/ui/Checkbox.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
@@ -36,7 +36,7 @@ import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts'
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { runInTransaction } from '../../../data/db/client.ts';
 import { isTaskFormDirty } from '../../../domain/validation.ts';
-import { styles } from '../add.styles.ts';
+import { createStyles } from '../add.styles.ts';
 
 interface TaskFormViewProps {
   availableCourses: Course[];
@@ -49,6 +49,8 @@ export function TaskFormView({
   onBack,
   onSaved,
 }: TaskFormViewProps) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const navigation = useNavigation();
   const router = useRouter();

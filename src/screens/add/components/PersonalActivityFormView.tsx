@@ -12,7 +12,7 @@ import {
   Bell,
   Save,
 } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { Input } from '../../../components/ui/Input.tsx';
@@ -29,7 +29,7 @@ import { getActiveSemesterIdFromDb } from '../../../data/repositories/semestersR
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { isPersonalFormDirty } from '../../../domain/validation.ts';
-import { styles } from '../add.styles.ts';
+import { createStyles } from '../add.styles.ts';
 
 interface PersonalActivityFormViewProps {
   onBack: () => void;
@@ -53,6 +53,8 @@ export function PersonalActivityFormView({
   onBack,
   onSaved,
 }: PersonalActivityFormViewProps) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const navigation = useNavigation();
 

@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Pressable } from './KawalPressable.tsx';
 import { X } from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { isTactileEnabled } from '../../features/device/motion.ts';
 
 export interface ModalHeaderProps {
@@ -14,7 +15,10 @@ export interface ModalHeaderProps {
 }
 
 /** Header bersama KawalSheet & KawalDialog: judul di kiri, tombol tutup 32px di kanan. */
-export const ModalHeader: React.FC<ModalHeaderProps> = ({ title, left, onClose, closeLabel }) => (
+export const ModalHeader: React.FC<ModalHeaderProps> = ({ title, left, onClose, closeLabel }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  return (
   <View style={styles.row}>
     <View style={styles.left}>
       {left ?? (
@@ -35,9 +39,10 @@ export const ModalHeader: React.FC<ModalHeaderProps> = ({ title, left, onClose, 
       <X size={16} color={THEME.colors.ink} strokeWidth={2.5} />
     </Pressable>
   </View>
-);
+  );
+};
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',

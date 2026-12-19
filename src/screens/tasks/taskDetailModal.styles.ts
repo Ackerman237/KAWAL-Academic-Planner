@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
 
-export const styles = StyleSheet.create({
+export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   modalHeaderBadges: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -76,7 +76,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onMint,
   },
   modalNotesBox: {
     backgroundColor: THEME.colors.surface,
@@ -183,7 +183,7 @@ export const styles = StyleSheet.create({
     fontFamily: THEME.typography.fonts.headline,
     fontSize: 14,
     fontWeight: '600',
-    color: THEME.colors.ink,
+    color: THEME.colors.onPrimary,
   },
   modalStepperRow: {
     flexDirection: 'row',

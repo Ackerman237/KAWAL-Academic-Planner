@@ -4,7 +4,7 @@ import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { Clock } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { daysShort } from '../../../i18n/dateNames.ts';
-import { THEME } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../../components/ui/Checkbox.tsx';
 import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
@@ -24,7 +24,7 @@ import {
 } from '../../../domain/courseSchedule.ts';
 import { toAcademicTitleCase, sanitizeLecturerName } from '../../../domain/sanitizer.ts';
 import { insertCourseWithScheduleToDb } from '../../../data/repositories/coursesRepo.ts';
-import { styles } from './addCourseSheet.styles.ts';
+import { createStyles } from './addCourseSheet.styles.ts';
 
 const COURSE_COLORS = COURSE_COLOR_KEYS;
 
@@ -48,6 +48,8 @@ export interface AddCourseSheetProps {
 }
 
 export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose, onSaved }: AddCourseSheetProps) {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const dayLabels = daysShort();
   const { showAlert, alertElement } = useKawalAlert();

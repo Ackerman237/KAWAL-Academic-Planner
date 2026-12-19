@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { THEME } from '../../theme/tokens.ts';
+import type { AppTheme } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 
 export interface SettingsPageProps {
   title: string;
@@ -25,6 +26,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   children,
   overlay,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { t } = useTranslation();
 
@@ -54,7 +57,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: THEME.colors.paper,

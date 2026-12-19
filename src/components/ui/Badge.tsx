@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
-import { THEME, CourseColorKey } from '../../theme/tokens.ts';
+import { type AppTheme, type CourseColorKey } from '../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 
 export type BadgeColorVariant =
   | 'yellow'
@@ -29,6 +30,8 @@ export const Badge: React.FC<BadgeProps> = ({
   textStyle,
   size = 'sm',
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const getBackgroundColor = (): string => {
     switch (variant) {
       case 'yellow':
@@ -42,6 +45,19 @@ export const Badge: React.FC<BadgeProps> = ({
       default:
         // Course color variants
         return THEME.colors.course[variant] ?? THEME.colors.surfacePure;
+    }
+  };
+
+  const getTextColor = (): string => {
+    switch (variant) {
+      case 'yellow':
+        return THEME.colors.onPrimary;
+      case 'coral':
+        return THEME.colors.onCoral;
+      case 'mint':
+        return THEME.colors.onMint;
+      default:
+        return THEME.colors.ink;
     }
   };
 
@@ -67,6 +83,7 @@ export const Badge: React.FC<BadgeProps> = ({
           style={[
             styles.labelBase,
             size === 'sm' ? styles.labelSm : styles.labelMd,
+            { color: getTextColor() },
             textStyle,
           ]}
         >
@@ -77,7 +94,7 @@ export const Badge: React.FC<BadgeProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   container: {
     position: 'relative',
     alignSelf: 'flex-start',

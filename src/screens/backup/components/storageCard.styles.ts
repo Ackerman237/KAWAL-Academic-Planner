@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import type { AppTheme } from '../../../theme/tokens.ts';
 
-export const storageCardStyles = StyleSheet.create({
+export const createStorageCardStyles = (THEME: AppTheme) => StyleSheet.create({
   rowsBox: {
     backgroundColor: THEME.colors.surfaceAlt,
     borderRadius: THEME.shapes.radius.micro,

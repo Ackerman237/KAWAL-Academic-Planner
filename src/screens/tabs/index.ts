@@ -1,3 +1,3 @@
 export { default } from './TabsLayoutScreen.tsx';
-export { styles as tabsStyles } from './tabs.styles.ts';
+export { createStyles as createTabsStyles } from './tabs.styles.ts';
 

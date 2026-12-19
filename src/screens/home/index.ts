@@ -1,2 +1,2 @@
 export { default } from './HomeScreen.tsx';
-export { styles as homeStyles } from './home.styles.ts';
+export { createStyles as createHomeStyles } from './home.styles.ts';

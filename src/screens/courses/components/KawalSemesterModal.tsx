@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { Check, Plus, Layers, Trash2 } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
+import type { AppTheme } from '../../../theme/tokens.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
 import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
@@ -36,6 +37,8 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
   onSelectSemester,
   onClose,
 }) => {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [semesters, setSemesters] = useState<Semester[]>(() => getSemestersFromDb());
   const [isAddingNew, setIsAddingNew] = useState(false);
@@ -374,7 +377,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
 );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (THEME: AppTheme) => StyleSheet.create({
   headerTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
