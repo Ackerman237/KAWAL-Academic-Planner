@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bezierEase,
@@ -96,12 +96,12 @@ test('buka harian G: awal gelap, akhir KAWAL utuh tanpa titik merah, lingkaran s
   assert.equal(sample(0, DAILY.spinOpacity)[0], 0);
   const s = DAILY.settled;
   assert.equal(sample(s, DAILY.dark)[0], 0);
-  assert.deepEqual(sample(s, DAILY.spin), [1, 0], 'K logo berhenti tegak, ukuran pas');
+  assert.deepEqual(sample(s, DAILY.spin), [1], 'K logo berhenti, ukuran pas');
   assert.equal(sample(s, DAILY.inkFill)[0], 1, 'K logo sudah hitam');
   assert.deepEqual(sample(s, DAILY.dot), [0, 0], 'titik merah menyusut habis');
   assert.equal(sample(s, DAILY.awalGrow)[0], 1);
   assert.deepEqual(sample(s, DAILY.awalText), [1, 0]);
-  assert.deepEqual(sample(s, DAILY.wordOut), [1, 1]);
+  assert.deepEqual(sample(s, DAILY.wordOut), [1]);
   assert.equal(sample(s, DAILY.hole)[0], 0);
   // Titik merah sudah hilang sebelum AWAL mulai keluar, supaya tidak menimpa huruf A.
   const dotEnd = DAILY.dot[DAILY.dot.length - 1]!.t;
@@ -129,7 +129,7 @@ test('cerita E: adegan selesai sebelum akhir, balok menutup sebelum isi disembun
   assert.ok(STORY.reveal >= coverAt, 'isi disembunyikan setelah balok pertama menutup');
   assert.ok(STORY.reveal < first![2]!.t, 'sebelum balok mulai terangkat');
   assert.ok(near(second![second!.length - 1]!.t, STORY.total));
-  assert.deepEqual(sample(STORY.total, second!), [-1.05, -6]);
+  assert.deepEqual(sample(STORY.total, second!), [-1.05, -2]);
 });
 
 test('varian: onboarding belum selesai memakai cerita pertama kali', () => {

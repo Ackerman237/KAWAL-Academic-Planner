@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+﻿import React, { useCallback, useEffect, useState } from 'react';
 import {
   Text,
   View,
@@ -94,7 +94,6 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const cx = width / 2;
   const cy = wordCenter;
   const rMax = Math.hypot(Math.max(cx, width - cx), Math.max(cy, height - cy)) + 4;
-  const perspective = DAILY_LAYOUT.perspective * u;
   const awalW = m.awalW;
   const em = fontSize;
   // Poros skala titik merah sebagai jarak dari pusat lapisannya (pusat lingkaran).
@@ -110,7 +109,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     const spin = sample(t, DAILY.spin);
     return {
       opacity: sample(t, DAILY.spinOpacity)[0]!,
-      transform: [{ perspective }, { scale: spin[0]! }, { rotateY: `${spin[1]!}deg` }],
+      transform: [{ scale: spin[0]! }],
     };
   };
   const inkFrame = (t: number): ViewStyle => {
@@ -122,10 +121,6 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     const v = sample(t, DAILY.dot);
     return { opacity: v[1]!, transform: pivot(dotDx, dotDy, [{ scale: v[0]! }]) };
   };
-  const awalClipFrame = (t: number): ViewStyle => {
-    'worklet';
-    return { width: awalW * sample(t, DAILY.awalGrow)[0]! };
-  };
   const awalTextFrame = (t: number): ViewStyle => {
     'worklet';
     const v = sample(t, DAILY.awalText);
@@ -134,7 +129,12 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const wordOutFrame = (t: number): ViewStyle => {
     'worklet';
     const v = sample(t, DAILY.wordOut);
-    return { opacity: v[0]!, transform: [{ scale: v[1]! }] };
+    return { opacity: v[0]! };
+  };
+  // K bermula di tengah layar lalu bergeser ke kiri selagi AWAL muncul (hanya transform, tanpa ubah tata letak).
+  const kShiftFrame = (t: number): ViewStyle => {
+    'worklet';
+    return { transform: [{ translateX: (1 - sample(t, DAILY.awalGrow)[0]!) * (awalW / 2) }] };
   };
 
   // Persegi jauh lebih besar dari layar: latar krem selalu penuh walau ukuran layar terlambat terbaca.
@@ -178,7 +178,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
           frame={wordOutFrame}
           style={[styles.dailyRow, { top: rowTop, height: m.lineH }]}
         >
-          <View style={{ width: kBoxW, height: m.lineH }}>
+          <SplashLayer time={time} frame={kShiftFrame} style={{ width: kBoxW, height: m.lineH }}>
             <SplashLayer
               time={time}
               frame={spinFrame}
@@ -196,13 +196,11 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
                 <SplashKMark width={svgW} height={svgH} tone="dot" />
               </SplashLayer>
             </SplashLayer>
-          </View>
-          <SplashLayer time={time} frame={awalClipFrame} style={[styles.clip, { height: m.lineH }]}>
-            <SplashLayer time={time} frame={awalTextFrame} style={{ width: awalW }}>
-              <Text style={displayStyle} {...textProps}>
-                AWAL
-              </Text>
-            </SplashLayer>
+          </SplashLayer>
+          <SplashLayer time={time} frame={awalTextFrame} style={{ width: awalW }}>
+            <Text style={displayStyle} {...textProps}>
+              AWAL
+            </Text>
           </SplashLayer>
         </SplashLayer>
       )}

@@ -7,7 +7,6 @@
 import { EASE_CSS, points, track, type Bezier } from './splashTimeline.ts';
 
 const EASE_SPIN_IN: Bezier = [0.15, 0.6, 0.25, 1];
-const EASE_SPIN_SETTLE: Bezier = [0.6, 0, 0.2, 1];
 const EASE_GROW: Bezier = [0.7, 0, 0.2, 1];
 const EASE_AWAL: Bezier = [0.2, 0.8, 0.2, 1];
 const EASE_WORD_OUT: Bezier = [0.4, 0, 0.2, 1];
@@ -70,18 +69,15 @@ export const DAILY = {
     [76, [1]],
     [100, [0]],
   ]),
-  /** K berputar seperti koin: [skala, rotateY derajat]. */
-  spin: track(0.1, 1.2, [
-    [0, [0.3, -540], EASE_SPIN_IN],
-    [55, [1.3, 0]],
-    [62, [1.3, 0], EASE_SPIN_SETTLE],
-    [85, [0.97, 0]],
-    [100, [1, 0]],
+  /** K penggaris muncul tenang: membesar halus ke ukuran akhir, tanpa putaran: [skala]. */
+  spin: track(0.1, 0.75, [
+    [0, [0.82], EASE_SPIN_IN],
+    [100, [1]],
   ]),
   /** Opacity K penggaris saat muncul. */
   spinOpacity: points([
     [0.1, [0], EASE_SPIN_IN],
-    [0.22, [1]],
+    [0.4, [1]],
   ]),
   /** Lapisan K hitam di atas K kuning (warna isi kuning ke hitam). */
   inkFill: points([
@@ -104,10 +100,10 @@ export const DAILY = {
     [0, [0, -0.5], EASE_AWAL],
     [100, [1, 0]],
   ]),
-  /** Wordmark menyusut dan memudar sebelum lingkaran membesar: [opacity, skala]. */
+  /** Wordmark memudar sebelum lingkaran membesar (tanpa skala, agar huruf tetap tajam): [opacity]. */
   wordOut: track(1.95, 0.25, [
-    [0, [1, 1], EASE_WORD_OUT],
-    [100, [0, 0.94]],
+    [0, [1], EASE_WORD_OUT],
+    [100, [0]],
   ]),
   /** Jari-jari lubang dan cincin, 0..1 dari jari-jari penuh layar. */
   hole: track(2.0, 0.55, [

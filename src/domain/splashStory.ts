@@ -19,9 +19,9 @@ const EASE_RISE: Bezier = [0, 0.55, 0.45, 1];
 const EASE_SPRING: Bezier = [0.34, 1.5, 0.5, 1];
 const EASE_SUCK: Bezier = [0.6, 0, 0.8, 0.4];
 const EASE_MORPH: Bezier = [0.7, 0, 0.2, 1];
-const EASE_GROW: Bezier = [0.34, 1.56, 0.64, 1];
+const EASE_GROW: Bezier = [0.34, 1.3, 0.64, 1];
 const EASE_STAMP: Bezier = [0.2, 0.9, 0.3, 1.25];
-const EASE_LETTER: Bezier = [0.34, 1.45, 0.5, 1];
+const EASE_LETTER: Bezier = [0.16, 1, 0.3, 1];
 const EASE_WORD: Bezier = [0.2, 0.8, 0.3, 1];
 const EASE_BAND: Bezier = [0.76, 0, 0.24, 1];
 
@@ -63,10 +63,10 @@ function clashBlock(dir: -1 | 1, endX: number): Key[] {
   ]);
 }
 
-/** Huruf KAWAL: [opacity, geser Y, rotasi, skala]. */
-function letter(delay: number, rot: number): Key[] {
-  return track(delay, 0.65, [
-    [0, [0, 46, rot, 0.45], EASE_LETTER],
+/** Huruf KAWAL naik bersih satu per satu, tanpa putar dan tanpa skala agar bentuk huruf tetap tajam: [opacity, geser Y, rotasi, skala]. */
+function letter(delay: number): Key[] {
+  return track(delay, 0.55, [
+    [0, [0, 24, 0, 1], EASE_LETTER],
     [100, [1, 0, 0, 1]],
   ]);
 }
@@ -82,14 +82,14 @@ function word(delay: number): Key[] {
 /** Balok penutup: [geser Y dalam tinggi layar, skewY derajat]. */
 function band(start: number): Key[] {
   return track(start, 0.95, [
-    [0, [1.05, 8], EASE_BAND],
+    [0, [1.05, 3], EASE_BAND],
     [45, [0, 0], EASE_BAND],
     [58, [0, 0], EASE_BAND],
-    [100, [-1.05, -6]],
+    [100, [-1.05, -2]],
   ]);
 }
 
-const LETTER_ROT = [-16, 12, -10, 14, -12] as const;
+const LETTER_COUNT = 5;
 
 export const STORY = {
   total: post(10.39),
@@ -116,11 +116,11 @@ export const STORY = {
   blocks: [clashBlock(-1, -40), clashBlock(1, -200)],
   /** Lencana BENTROK: [opacity, skala, rotasi]. */
   clash: track(pre(2.85), 1.6 * F, [
-    [0, [0, 0.3, 0]],
-    [12, [1, 1.15, -6]],
-    [20, [1, 1, 5]],
-    [28, [1, 1, -4]],
-    [36, [1, 1, 3]],
+    [0, [0, 0.6, 0]],
+    [12, [1, 1.06, -3]],
+    [20, [1, 1, 3]],
+    [28, [1, 1, -2]],
+    [36, [1, 1, 1.5]],
     [44, [1, 1, 0]],
     [70, [1, 1, 0]],
     [100, [0, 0.6, 0]],
@@ -134,8 +134,8 @@ export const STORY = {
   ]),
   /** Penggaris: [geser X, geser Y, skala X, skala Y]. Jatuh, memantul, lalu menjadi batang K. */
   ruler: track(pre(3.6), 3.4 * F, [
-    [0, [0, -500, 0.9, 1.1], EASE_FALL],
-    [12, [0, 0, 1.08, 0.9], EASE_RISE],
+    [0, [0, -500, 0.97, 1.03], EASE_FALL],
+    [12, [0, 0, 1.03, 0.97], EASE_RISE],
     [18, [0, -18, 1, 1]],
     [24, [0, 0, 1, 1], EASE_MORPH],
     [77, [0, 0, 1, 1], EASE_MORPH],
@@ -148,9 +148,9 @@ export const STORY = {
   ]),
   /** Lengan K: [opacity, rotasi, skala], berayun dari engselnya. */
   arms: track(post(6.95), 0.7, [
-    [0, [0, -120, 0.5]],
-    [55, [1, 14, 1]],
-    [78, [1, -5, 1]],
+    [0, [0, -90, 0.7]],
+    [55, [1, 8, 1]],
+    [78, [1, -3, 1]],
     [100, [1, 0, 1]],
   ]),
   /** Kotak biru: [skala, rotasi]. */
@@ -173,9 +173,9 @@ export const STORY = {
   dot: track(post(7.35), 1, [
     [0, [-1500, 0.9, 1.12], EASE_FALL],
     [46, [0, 1, 1], EASE_OUT_CSS],
-    [56, [0, 1.28, 0.72], EASE_RISE],
-    [72, [-110, 0.94, 1.07], EASE_FALL],
-    [84, [0, 1.1, 0.9]],
+    [56, [0, 1.12, 0.88], EASE_RISE],
+    [72, [-110, 0.97, 1.04], EASE_FALL],
+    [84, [0, 1.05, 0.95]],
     [92, [-18, 1, 1]],
     [100, [0, 1, 1]],
   ]),
@@ -185,7 +185,7 @@ export const STORY = {
     [15, [0.85, 1.1]],
     [100, [0, 3]],
   ]),
-  letters: LETTER_ROT.map((rot, i) => letter(post(7.8) + 0.07 * i, rot)),
+  letters: Array.from({ length: LETTER_COUNT }, (_, i) => letter(post(7.8) + 0.06 * i)),
   /** Jeda antar kata tagline mulai detik 8,25. */
   wordAt: (i: number): Key[] => word(post(8.25) + 0.05 * i),
   bands: [band(post(9.35)), band(post(9.44))],
