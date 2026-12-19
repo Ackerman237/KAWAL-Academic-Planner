@@ -1,3 +1,4 @@
+import { MinimalDayCell } from '../../components/ui/MinimalDayCell.tsx';
 import { isTactileEnabled } from '../../features/device/motion.ts';
 import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
@@ -66,7 +67,7 @@ import { NotificationSettingsModal } from '../settings/NotificationSettingsModal
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 
 export default function HomeScreen() {
-  const { theme: THEME } = useTheme();
+  const { theme: THEME, isMinimal } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const weekdayNamesShort = daysShort();
@@ -695,6 +696,21 @@ export default function HomeScreen() {
                     const isSelected = date === selectedDate;
                     const isToday = date === todayStr;
                     const isSunday = isoWeekday(date) === 7;
+                    if (isMinimal) {
+                      return (
+                        <MinimalDayCell
+                          key={date}
+                          dayName={formatWeekDayLabel(date)}
+                          dayNumber={Number(date.slice(8, 10))}
+                          isSelected={isSelected}
+                          isToday={isToday}
+                          isSunday={isSunday}
+                          hasEvents={(weekDots[date] ?? 0) > 0}
+                          onPress={() => setSelectedDate(date)}
+                          accessibilityLabel={t('home.pickDate', { date })}
+                        />
+                      );
+                    }
                     return (
                       <Pressable
                         key={date}

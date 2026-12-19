@@ -1,5 +1,6 @@
 export * from './Card.tsx';
 export * from './ScrollPills.tsx';
+export * from './MinimalDayCell.tsx';
 export * from './Button.tsx';
 export * from './Badge.tsx';
 export * from './Checkbox.tsx';
