@@ -321,11 +321,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
 
-  // Priority Segment Row
-  priorityGrid: {
-    flexDirection: 'row',
-    gap: 8,
-  },
 
   // Recurring Task Box
   recurringBox: {
@@ -464,113 +459,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     lineHeight: 15,
     color: THEME.colors.ink,
     fontWeight: '500',
-  },
-  priorityBtn: {
-    flex: 1,
-    height: 42,
-    backgroundColor: THEME.colors.surface,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    borderRadius: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  priorityBtnActiveRendah: {
-    backgroundColor: THEME.colors.tintPeriwinkle,
-  },
-  priorityBtnActiveSedang: {
-    backgroundColor: THEME.colors.primary,
-  },
-  priorityBtnActiveTinggi: {
-    backgroundColor: THEME.colors.tintCoralSoft,
-  },
-  priorityDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: THEME.colors.line,
-  },
-  priorityBtnText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-  },
-  priorityBtnTextActive: {
-    fontWeight: '800',
-  },
-  priorityBtnTextActiveSedang: {
-    color: THEME.colors.onPrimary,
-  },
-
-  // Reminder Box
-  reminderBox: {
-    padding: 14,
-    backgroundColor: THEME.colors.surface,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    borderRadius: 8,
-    gap: 12,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  reminderHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomWidth: 1.5,
-    borderBottomColor: THEME.overlay.tint(0.15),
-    paddingBottom: 8,
-  },
-  reminderTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  reminderTitle: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-    textTransform: 'uppercase',
-  },
-  typeToggleSegment: {
-    flexDirection: 'row',
-    borderWidth: 1.5,
-    borderColor: THEME.colors.line,
-    borderRadius: 6,
-    padding: 2,
-    backgroundColor: THEME.colors.paper,
-  },
-  typeToggleBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
-  },
-  typeToggleBtnActive: {
-    backgroundColor: THEME.colors.primary,
-  },
-  typeToggleText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 10,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-  },
-  typeToggleTextActive: {
-    color: THEME.colors.onPrimary,
   },
   chipsRow: {
     flexDirection: 'row',

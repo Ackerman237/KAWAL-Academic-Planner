@@ -30,6 +30,10 @@ export interface ColorPalette {
   coral: string;
   mint: string;
   periwinkle: string;
+  /** Warna fungsional prioritas tugas (slider): rendah hijau, sedang kuning, tinggi merah. */
+  priorityLow: string;
+  priorityMid: string;
+  priorityHigh: string;
 
   course: {
     periwinkle: string;
@@ -76,6 +80,9 @@ export interface ColorPalette {
   trackSoftDeep: string;
 }
 
+/** Trio warna prioritas: sama di semua tema agar makna hijau-kuning-merah tetap terbaca. */
+const PRIORITY_COLORS = { low: '#A9D9C3', mid: '#FFD84D', high: '#FF705D' } as const;
+
 /** Palet terang (Kertas Gading). */
 export const LIGHT_COLORS: ColorPalette = {
   paper: '#F5F0E6', // Latar belakang canvas layar
@@ -87,6 +94,9 @@ export const LIGHT_COLORS: ColorPalette = {
 
   // Status & Aksen Fungsional
   primary: '#FFD84D', // Electric Yellow: Nav aktif, tombol utama, FAB
+  priorityLow: PRIORITY_COLORS.low,
+  priorityMid: PRIORITY_COLORS.mid,
+  priorityHigh: PRIORITY_COLORS.high,
   coral: '#FF705D', // Coral: HANYA untuk tugas terlambat, darurat, bentrok
   mint: '#A9D9C3', // Mint: HANYA untuk status selesai / centang tugas
   periwinkle: '#B8C9FF', // Aksen sekunder
@@ -234,6 +244,9 @@ export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
     shadow: '#292929',
 
     primary: '#EDEDED',
+    priorityLow: PRIORITY_COLORS.low,
+    priorityMid: PRIORITY_COLORS.mid,
+    priorityHigh: PRIORITY_COLORS.high,
     coral: '#E5484D',
     mint: '#30A46C',
     periwinkle: '#2B2B2B',
@@ -286,6 +299,9 @@ export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
     shadow: '#2C2C2C',
 
     primary: '#F5F5F5',
+    priorityLow: PRIORITY_COLORS.low,
+    priorityMid: PRIORITY_COLORS.mid,
+    priorityHigh: PRIORITY_COLORS.high,
     coral: '#FF453A',
     mint: '#34C759',
     periwinkle: '#262626',
@@ -338,6 +354,9 @@ export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
     shadow: '#25252C',
 
     primary: '#FAFAFA',
+    priorityLow: PRIORITY_COLORS.low,
+    priorityMid: PRIORITY_COLORS.mid,
+    priorityHigh: PRIORITY_COLORS.high,
     coral: '#F43F5E',
     mint: '#34D399',
     periwinkle: '#27272F',
@@ -390,6 +409,9 @@ export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
     shadow: '#2B2B2B',
 
     primary: '#EDEDED',
+    priorityLow: PRIORITY_COLORS.low,
+    priorityMid: PRIORITY_COLORS.mid,
+    priorityHigh: PRIORITY_COLORS.high,
     coral: '#D4D4D4',
     mint: '#A3A3A3',
     periwinkle: '#2B2B2B',

@@ -9,8 +9,6 @@ import {
   ArrowLeft,
   Calendar as CalendarIcon,
   Clock,
-  Bell,
-  AlarmClock,
   Save,
   ChevronDown,
   Minus,
@@ -33,9 +31,14 @@ import {
 } from '../../../domain/time.ts';
 import { insertTaskToDb, insertTaskSeriesToDb } from '../../../data/repositories/tasksRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
+import { ReminderPicker } from '../../../components/ui/ReminderPicker.tsx';
+import { PrioritySlider } from '../../../components/ui/PrioritySlider.tsx';
+import { buildReminderId, type ReminderSpec } from '../../../domain/reminderOffsets.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { runInTransaction } from '../../../data/db/client.ts';
 import { isTaskFormDirty } from '../../../domain/validation.ts';
+
+const DEFAULT_TASK_REMINDERS: ReminderSpec[] = [{ offsetMin: 180, channel: 'NOTIFICATION' }];
 import { createStyles } from '../add.styles.ts';
 
 interface TaskFormViewProps {
@@ -61,8 +64,7 @@ export function TaskFormView({
   const [allDay, setAllDay] = useState(false);
   const [priority, setPriority] = useState<TaskPriority>(1); // Sedang
   const [notes, setNotes] = useState('');
-  const [reminderType, setReminderType] = useState<'notif' | 'alarm'>('notif');
-  const [reminderTiming, setReminderTiming] = useState<'1hari' | '3jam' | '30menit'>('3jam');
+  const [reminders, setReminders] = useState<ReminderSpec[]>(DEFAULT_TASK_REMINDERS);
   const [isSaved, setIsSaved] = useState(false);
   const isSavingRef = useRef(false);
   const { showAlert, alertElement } = useKawalAlert();
@@ -158,8 +160,7 @@ export function TaskFormView({
     setPriority(1);
     setNotes('');
     setSelectedCourseIndex(0);
-    setReminderType('notif');
-    setReminderTiming('3jam');
+    setReminders(DEFAULT_TASK_REMINDERS);
     setIsRecurring(false);
     setRecurringInterval(1);
     setRecurringCount(8);
@@ -212,41 +213,32 @@ export function TaskFormView({
 
     isSavingRef.current = true;
     try {
-      const offsetMin = reminderTiming === '1hari' ? 1440 : reminderTiming === '3jam' ? 180 : 30;
-
       // Tugas + pengingatnya tersimpan bersama atau tidak sama sekali,
       // agar simpan ulang setelah gagal tidak membuat tugas dobel.
       runInTransaction(() => {
-        if (isRecurring) {
-          const createdTasks = insertTaskSeriesToDb(newTask, recurringCount, recurringInterval);
-          for (const t of createdTasks) {
+        const saveReminders = (task: Task) => {
+          for (const spec of reminders) {
             const newReminder: Reminder = {
-              id: `rem-${t.id}`,
+              id: buildReminderId(task.id, spec.offsetMin),
               targetType: 'TASK',
-              taskId: t.id,
-              title: t.title,
-              channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
-              offsetMin,
+              taskId: task.id,
+              title: task.title,
+              channel: spec.channel,
+              offsetMin: spec.offsetMin,
               isEnabled: true,
               createdAt: Date.now(),
               updatedAt: Date.now(),
             };
             insertReminderToDb(newReminder);
           }
+        };
+
+        if (isRecurring) {
+          const createdTasks = insertTaskSeriesToDb(newTask, recurringCount, recurringInterval);
+          createdTasks.forEach(saveReminders);
         } else {
           insertTaskToDb(newTask);
-          const newReminder: Reminder = {
-            id: `rem-${newTask.id}`,
-            targetType: 'TASK',
-            taskId: newTask.id,
-            title: newTask.title,
-            channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
-            offsetMin,
-            isEnabled: true,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          };
-          insertReminderToDb(newReminder);
+          saveReminders(newTask);
         }
       });
 
@@ -506,56 +498,7 @@ export function TaskFormView({
         {/* Field 4: Prioritas */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{t('taskForm.priority')}</Text>
-          <View style={styles.priorityGrid}>
-            <Pressable
-              style={[
-                styles.priorityBtn,
-                priority === 0 && styles.priorityBtnActiveRendah,
-              ]}
-              onPress={() => setPriority(0)}
-            >
-              <Text
-                style={[
-                  styles.priorityBtnText,
-                  priority === 0 && styles.priorityBtnTextActive,
-                ]}
-              >
-                {t('priority.low')}
-              </Text>
-            </Pressable>
-            <Pressable
-              style={[
-                styles.priorityBtn,
-                priority === 1 && styles.priorityBtnActiveSedang,
-              ]}
-              onPress={() => setPriority(1)}
-            >
-              <Text
-                style={[
-                  styles.priorityBtnText,
-                  priority === 1 && styles.priorityBtnTextActiveSedang,
-                ]}
-              >
-                {t('priority.medium')}
-              </Text>
-            </Pressable>
-            <Pressable
-              style={[
-                styles.priorityBtn,
-                priority === 2 && styles.priorityBtnActiveTinggi,
-              ]}
-              onPress={() => setPriority(2)}
-            >
-              <Text
-                style={[
-                  styles.priorityBtnText,
-                  priority === 2 && styles.priorityBtnTextActive,
-                ]}
-              >
-                {t('priority.high')}
-              </Text>
-            </Pressable>
-          </View>
+          <PrioritySlider value={priority} onChange={setPriority} />
         </View>
 
         {/* Field 5: Catatan Tambahan */}
@@ -573,93 +516,8 @@ export function TaskFormView({
           />
         </View>
 
-        {/* Section: Pengingat & Alarm */}
-        <View style={styles.reminderBox}>
-          <View style={styles.reminderHeader}>
-            <View style={styles.reminderTitleRow}>
-              {reminderType === 'alarm' ? (
-                <AlarmClock size={18} color={THEME.colors.coral} strokeWidth={2.5} />
-              ) : (
-                <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-              )}
-              <Text style={styles.reminderTitle}>{t('taskForm.reminder')}</Text>
-            </View>
-
-            <View style={styles.typeToggleSegment}>
-              <Pressable
-                style={[
-                  styles.typeToggleBtn,
-                  reminderType === 'notif' && styles.typeToggleBtnActive,
-                ]}
-                onPress={() => setReminderType('notif')}
-              >
-                <Text style={[styles.typeToggleText, reminderType === 'notif' && styles.typeToggleTextActive]}>{t('taskForm.notif')}</Text>
-              </Pressable>
-              <Pressable
-                style={[
-                  styles.typeToggleBtn,
-                  reminderType === 'alarm' && styles.typeToggleBtnActive,
-                ]}
-                onPress={() => setReminderType('alarm')}
-              >
-                <Text style={[styles.typeToggleText, reminderType === 'alarm' && styles.typeToggleTextActive]}>{t('taskForm.alarm')}</Text>
-              </Pressable>
-            </View>
-          </View>
-
-          <View style={styles.chipsRow}>
-            <Pressable
-              style={[
-                styles.timingChip,
-                reminderTiming === '1hari' && styles.timingChipActive,
-              ]}
-              onPress={() => setReminderTiming('1hari')}
-            >
-              <Text
-                style={[
-                  styles.timingChipText,
-                  reminderTiming === '1hari' && styles.timingChipTextActive,
-                ]}
-              >
-                {t('taskForm.before1d')}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              style={[
-                styles.timingChip,
-                reminderTiming === '3jam' && styles.timingChipActive,
-              ]}
-              onPress={() => setReminderTiming('3jam')}
-            >
-              <Text
-                style={[
-                  styles.timingChipText,
-                  reminderTiming === '3jam' && styles.timingChipTextActive,
-                ]}
-              >
-                {t('taskForm.before3h')}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              style={[
-                styles.timingChip,
-                reminderTiming === '30menit' && styles.timingChipActive,
-              ]}
-              onPress={() => setReminderTiming('30menit')}
-            >
-              <Text
-                style={[
-                  styles.timingChipText,
-                  reminderTiming === '30menit' && styles.timingChipTextActive,
-                ]}
-              >
-                {t('taskForm.before30m')}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
+        {/* Section: Pengingat berlapis */}
+        <ReminderPicker value={reminders} onChange={setReminders} />
 
         {/* Save Button */}
         <Pressable

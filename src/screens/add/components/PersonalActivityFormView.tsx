@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+﻿import { useTranslation } from 'react-i18next';
 import React, { useState, useCallback, useRef } from 'react';
 import { View, Text, ScrollView, BackHandler, Platform } from 'react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   Calendar as CalendarIcon,
   Clock,
-  Bell,
   Save,
 } from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
@@ -27,6 +26,8 @@ import {
 import { insertEventToDb } from '../../../data/repositories/calendarRepo.ts';
 import { getActiveSemesterIdFromDb } from '../../../data/repositories/semestersRepo.ts';
 import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
+import { ReminderPicker } from '../../../components/ui/ReminderPicker.tsx';
+import { buildReminderId, type ReminderSpec } from '../../../domain/reminderOffsets.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { isPersonalFormDirty } from '../../../domain/validation.ts';
 import { createStyles } from '../add.styles.ts';
@@ -43,11 +44,7 @@ const CATEGORIES: { key: EventCategory; labelKey: string }[] = [
   { key: 'COMMITTEE', labelKey: 'personalForm.catCommittee' },
 ];
 
-const REMINDER_OPTIONS: { key: 'none' | '30menit' | '1jam'; labelKey: string }[] = [
-  { key: 'none', labelKey: 'personalForm.remNone' },
-  { key: '30menit', labelKey: 'personalForm.rem30' },
-  { key: '1jam', labelKey: 'personalForm.rem60' },
-];
+const DEFAULT_PERSONAL_REMINDERS: ReminderSpec[] = [{ offsetMin: 30, channel: 'NOTIFICATION' }];
 
 export function PersonalActivityFormView({
   onBack,
@@ -66,7 +63,7 @@ export function PersonalActivityFormView({
   const [endMin, setEndMin] = useState<number>(18 * 60);     // 18:00
   const [room, setRoom] = useState('');
   const [notes, setNotes] = useState('');
-  const [reminderTiming, setReminderTiming] = useState<'none' | '30menit' | '1jam'>('30menit');
+  const [reminders, setReminders] = useState<ReminderSpec[]>(DEFAULT_PERSONAL_REMINDERS);
   const [isSaved, setIsSaved] = useState(false);
   const [titleEmptyAlertVisible, setTitleEmptyAlertVisible] = useState(false);
   const [timeInvalidAlertVisible, setTimeInvalidAlertVisible] = useState(false);
@@ -97,7 +94,7 @@ export function PersonalActivityFormView({
     setEndMin(18 * 60);
     setRoom('');
     setNotes('');
-    setReminderTiming('30menit');
+    setReminders(DEFAULT_PERSONAL_REMINDERS);
     setIsSaved(false);
   };
 
@@ -205,20 +202,21 @@ export function PersonalActivityFormView({
       return;
     }
 
-    if (reminderTiming !== 'none') {
-      const offsetMin = reminderTiming === '1jam' ? 60 : 30;
-      const newReminder: Reminder = {
-        id: `rem-${newEvent.id}`,
-        targetType: 'EVENT',
-        eventId: newEvent.id,
-        title: newEvent.title,
-        channel: 'NOTIFICATION',
-        offsetMin,
-        isEnabled: true,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-      };
-      insertReminderToDb(newReminder);
+    if (reminders.length > 0) {
+      for (const spec of reminders) {
+        const newReminder: Reminder = {
+          id: buildReminderId(newEvent.id, spec.offsetMin),
+          targetType: 'EVENT',
+          eventId: newEvent.id,
+          title: newEvent.title,
+          channel: spec.channel,
+          offsetMin: spec.offsetMin,
+          isEnabled: true,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        };
+        insertReminderToDb(newReminder);
+      }
       reconcileAlarmQueue();
     }
 
@@ -392,39 +390,8 @@ export function PersonalActivityFormView({
           />
         </View>
 
-        {/* Pengingat (Notifikasi) */}
-        <View style={styles.fieldGroup}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-            <Bell size={14} color={THEME.colors.ink} strokeWidth={2} />
-            <Text style={styles.fieldLabel}>{t('personalForm.reminder')}</Text>
-          </View>
-          <View style={styles.chipsRow}>
-            {REMINDER_OPTIONS.map((opt) => {
-              const isActive = reminderTiming === opt.key;
-              return (
-                <Pressable
-                  key={opt.key}
-                  style={[
-                    styles.timingChip,
-                    isActive && styles.timingChipActive,
-                  ]}
-                  onPress={() => setReminderTiming(opt.key)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('personalForm.pickOptionA11y', { name: t(opt.labelKey) })}
-                >
-                  <Text
-                    style={[
-                      styles.timingChipText,
-                      isActive && styles.timingChipTextActive,
-                    ]}
-                  >
-                    {t(opt.labelKey)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
+        {/* Pengingat berlapis (notifikasi) */}
+        <ReminderPicker value={reminders} onChange={setReminders} allowAlarm={false} />
 
         {/* Tombol Simpan */}
         <View style={{ marginTop: 12 }}>
