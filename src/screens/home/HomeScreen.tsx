@@ -802,7 +802,7 @@ export default function HomeScreen() {
                         >
                           {cell.dayNumber}
                         </Text>
-                        {isToday && <View style={[styles.monthCellBarToday, isSelected && { bottom: 1 }]} />}
+                        {isToday && !isSelected && <View style={styles.monthCellBarToday} />}
                         {isSelected && <View style={styles.monthCellBarSelected} />}
                       </Pressable>
                     );
