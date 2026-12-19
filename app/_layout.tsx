@@ -71,11 +71,18 @@ function RootLayoutContent() {
     reconcileAlarmQueue();
   }, [splashDone]);
 
+  // Splash bawaan dilepas oleh splash animasi setelah tergambar (lihat useHideNativeSplash).
+  // Tanpa splash animasi (sudah pernah tayang), dilepas langsung; batas waktu menjaga bila
+  // splash animasi tak kunjung tergambar.
   useEffect(() => {
-    if (status !== 'loading' && fontsReady) {
-      SplashScreen.hideAsync();
+    if (status === 'loading' || !fontsReady) return;
+    if (splashDone) {
+      SplashScreen.hideAsync().catch(() => undefined);
+      return;
     }
-  }, [status, fontsReady]);
+    const id = setTimeout(() => SplashScreen.hideAsync().catch(() => undefined), 1500);
+    return () => clearTimeout(id);
+  }, [status, fontsReady, splashDone]);
 
   // Varian splash ditentukan sekali saat status pertama terbaca (onboarding yang selesai
   // di tengah sesi tidak boleh mengganti splash yang sedang tayang).

@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useState } from 'react';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Text,
   View,
@@ -9,9 +9,17 @@ import Animated, { useAnimatedProps } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { StatusBar } from 'expo-status-bar';
 import { SPLASH_FRAME, sample } from '../../../domain/splashTimeline.ts';
-import { DAILY, DAILY_LAYOUT, K_ALIGN, K_GAP_EM, K_MARK } from '../../../domain/splashDaily.ts';
+import {
+  DAILY,
+  DAILY_LAYOUT,
+  DAILY_WORD,
+  K_ALIGN,
+  K_GAP_EM,
+  K_MARK,
+} from '../../../domain/splashDaily.ts';
 import { useSplashClock } from '../useSplashClock.ts';
 import { useSplashSize } from '../useSplashSize.ts';
+import { useHideNativeSplash } from '../useHideNativeSplash.ts';
 import { SPLASH_COLORS as C, styles } from '../splash.styles.ts';
 import { SplashLayer, pivot } from './SplashLayer.tsx';
 import { K_DOT, SplashKMark } from './SplashKMark.tsx';
@@ -24,8 +32,13 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const STATIC_HOLD_MS = 700;
 /** Batas tunggu ukuran teks sebelum memakai perkiraan. */
 const MEASURE_TIMEOUT_MS = 800;
+/** Perkiraan lebar huruf A, W, A, L dalam em, bila pengukuran terlambat. */
+const LETTER_EM_ESTIMATE = [0.74, 0.98, 0.74, 0.56] as const;
 
 interface WordMetrics {
+  /** Lebar tiap huruf A W A L. */
+  lw: readonly number[];
+  /** Jumlah lebar huruf. */
   awalW: number;
   lineH: number;
   /** Jarak garis dasar dari atas baris. */
@@ -43,24 +56,44 @@ function fontBox(fontSize: number): Pick<WordMetrics, 'lineH' | 'baseline' | 'ca
   };
 }
 
-function estimate(fontSize: number): WordMetrics {
-  return { awalW: fontSize * 2.5, ...fontBox(fontSize) };
+function withWidths(lw: readonly number[], fontSize: number): WordMetrics {
+  return { lw, awalW: lw.reduce((a, b) => a + b, 0), ...fontBox(fontSize) };
 }
 
-/** Splash buka harian (papan G): K logo berputar, menjadi hitam, AWAL melebar, lingkaran penyingkap. */
+function estimate(fontSize: number): WordMetrics {
+  return withWidths(LETTER_EM_ESTIMATE.map((e) => e * fontSize), fontSize);
+}
+
+/**
+ * Splash buka harian (papan G): K dirakit besar di layar gelap, titik merah memantul lalu melahirkan
+ * lingkaran krem, K mengecil dan bergeser, huruf AWAL muncul satu per satu dengan efek penyet,
+ * lingkaran penutup menyingkap beranda.
+ */
 export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }) => {
   const { width, height, onLayout } = useSplashSize();
+  const hideNativeSplash = useHideNativeSplash();
+  const handleLayout = useCallback(
+    (e: LayoutChangeEvent) => {
+      onLayout(e);
+      hideNativeSplash();
+    },
+    [onLayout, hideNativeSplash]
+  );
   const u = width / SPLASH_FRAME.w;
   const frameTop = (height - SPLASH_FRAME.h * u) / 2;
   const fontSize = DAILY_LAYOUT.fontSize * u;
 
   const [metrics, setMetrics] = useState<WordMetrics | null>(null);
-  // Lebar AWAL diukur dengan onLayout biasa. onTextLayout tidak dipakai: di RN 0.76 (arsitektur
+  // Lebar tiap huruf diukur dengan onLayout biasa. onTextLayout tidak dipakai: di RN 0.76 (arsitektur
   // baru) ia bisa membuat app crash (cache LineMeasure), dan capHeight-nya di Android keliru.
   // Tinggi kapital dan garis dasar diambil dari metrik font; K adalah gambar logo, tak perlu diukur.
-  const onAwalLayout = useCallback(
-    (e: LayoutChangeEvent) => {
-      setMetrics({ awalW: e.nativeEvent.layout.width, ...fontBox(fontSize) });
+  const widths = useRef<number[]>([]);
+  const onLetterLayout = useCallback(
+    (i: number) => (e: LayoutChangeEvent) => {
+      widths.current[i] = e.nativeEvent.layout.width;
+      if (DAILY_WORD.every((_, k) => widths.current[k] !== undefined)) {
+        setMetrics(withWidths([...widths.current], fontSize));
+      }
     },
     [fontSize]
   );
@@ -96,16 +129,27 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const rMax = Math.hypot(Math.max(cx, width - cx), Math.max(cy, height - cy)) + 4;
   const awalW = m.awalW;
   const em = fontSize;
+  const stage = DAILY_LAYOUT.kStage;
   // Poros skala titik merah sebagai jarak dari pusat lapisannya (pusat lingkaran).
   const dotDx = ((K_DOT.cx - 200) / K_MARK.w) * svgW - svgW / 2;
   const dotDy = ((K_DOT.cy - 194) / K_MARK.h) * svgH - svgH / 2;
+  const dotR = K_DOT.r * unit;
+  const dotBottomDy = dotDy + dotR;
   // Engsel lengan K (sudut kiri lengan), sebagai jarak dari pusat lapisan.
   const armsDx = ((360 - 200) / K_MARK.w) * svgW - svgW / 2;
   const armsDy = ((504.2 - 194) / K_MARK.h) * svgH - svgH / 2;
+  // Titik merah di layar saat K masih besar dan sendirian di tengah: pusat lingkaran krem dan cincin kejut.
+  const dotX = cx + stage * (svgLeft + svgW / 2 + dotDx - kBoxW / 2);
+  const dotY = rowTop + m.lineH / 2 + stage * (svgTop + svgH / 2 + dotDy - m.lineH / 2);
+  const dotRStage = dotR * stage;
+  const rMaxDark = Math.hypot(Math.max(dotX, width - dotX), Math.max(dotY, height - dotY)) + 4;
+  const darkEnd = DAILY.darkHole[DAILY.darkHole.length - 1]!.t;
+  // Huruf tumbuh dari garis dasar: poros skala di garis dasar, relatif pusat lapisan huruf.
+  const letterPivotDy = m.baseline - m.lineH / 2;
 
-  const darkFrame = (t: number): ViewStyle => {
+  const inkFrame = (t: number): ViewStyle => {
     'worklet';
-    return { opacity: sample(t, DAILY.dark)[0]! };
+    return { opacity: sample(t, DAILY.inkFill)[0]! };
   };
   const stemFrame = (t: number): ViewStyle => {
     'worklet';
@@ -117,72 +161,112 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     const v = sample(t, DAILY.arms);
     return { opacity: v[0]!, transform: pivot(armsDx, armsDy, [{ rotate: `${v[1]!}deg` }]) };
   };
-  const inkFrame = (t: number): ViewStyle => {
-    'worklet';
-    return { opacity: sample(t, DAILY.inkFill)[0]! };
-  };
   const dotFrame = (t: number): ViewStyle => {
     'worklet';
     const v = sample(t, DAILY.dot);
-    const drop = sample(t, DAILY.dotDrop)[0]!;
+    const d = sample(t, DAILY.dotDrop);
     return {
       opacity: v[1]!,
       transform: [
-        { translateY: drop * svgH },
+        { translateY: d[0]! * svgH },
+        ...pivot(dotDx, dotBottomDy, [{ scaleX: d[1]! }, { scaleY: d[2]! }]),
         ...pivot(dotDx, dotDy, [{ scale: v[0]! }]),
       ] as ViewStyle['transform'],
     };
   };
-  const awalTextFrame = (t: number): ViewStyle => {
+  // K bermula besar di tengah layar, lalu mengecil dan bergeser ke kiri (hanya transform, tanpa ubah tata letak).
+  const kPlaceFrame = (t: number): ViewStyle => {
     'worklet';
-    const v = sample(t, DAILY.awalText);
-    return { opacity: v[0]!, transform: [{ translateX: v[1]! * em }] };
+    const v = sample(t, DAILY.kPlace);
+    return { transform: [{ translateX: v[1]! * (awalW / 2) }, { scale: v[0]! }] };
+  };
+  const letterFrame = (i: number) => (t: number): ViewStyle => {
+    'worklet';
+    const v = sample(t, DAILY.letters[i]!);
+    return {
+      opacity: v[0]!,
+      transform: [
+        { translateY: v[1]! * em },
+        ...pivot(0, letterPivotDy, [{ scaleX: v[2]! }, { scaleY: v[3]! }]),
+      ] as ViewStyle['transform'],
+    };
+  };
+  // Latar gelap lenyap begitu cakram krem menutup layar, supaya penyingkap beranda tidak membuka ke gelap.
+  const darkBgFrame = (t: number): ViewStyle => {
+    'worklet';
+    return { opacity: t >= darkEnd ? 0 : 1 };
   };
   const wordOutFrame = (t: number): ViewStyle => {
     'worklet';
-    const v = sample(t, DAILY.wordOut);
-    return { opacity: v[0]! };
-  };
-  // K bermula di tengah layar lalu bergeser ke kiri selagi AWAL muncul (hanya transform, tanpa ubah tata letak).
-  const kShiftFrame = (t: number): ViewStyle => {
-    'worklet';
-    return { transform: [{ translateX: (1 - sample(t, DAILY.awalGrow)[0]!) * (awalW / 2) }] };
+    return { opacity: sample(t, DAILY.wordOut)[0]! };
   };
 
-  // Persegi jauh lebih besar dari layar: latar krem selalu penuh walau ukuran layar terlambat terbaca.
+  // Persegi jauh lebih besar dari layar: latar selalu penuh walau ukuran layar terlambat terbaca.
   const fullRect = `M-100 -100H${width * 4 + 100}V${height * 4 + 100}H-100Z`;
+  // Latar gelap statis; krem lahir dari titik merah sebagai cakram yang membesar. Begitu cakram menutup
+  // layar, lapisan krem berlubang (untuk penyingkap beranda) mengambil alih tanpa terlihat beda.
   const holeProps = useAnimatedProps(() => {
     const r = sample(time.value, DAILY.hole)[0]! * rMax;
-    if (r < 0.5) return { d: fullRect };
+    const opacity = time.value >= darkEnd ? 1 : 0;
+    if (r < 0.5) return { d: fullRect, opacity };
     return {
       d: `${fullRect}M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`,
+      opacity,
     };
-  }, [fullRect, rMax, cx, cy]);
+  }, [fullRect, rMax, cx, cy, darkEnd]);
+  const discProps = useAnimatedProps(() => ({
+    r: time.value >= darkEnd ? 0 : sample(time.value, DAILY.darkHole)[0]! * rMaxDark,
+  }), [rMaxDark, darkEnd]);
   const ringProps = useAnimatedProps(() => ({
     r: sample(time.value, DAILY.hole)[0]! * rMax,
     opacity: sample(time.value, DAILY.ring)[0]!,
   }), [rMax]);
+  const pingA = useAnimatedProps(() => {
+    const v = sample(time.value, DAILY.pings[0]!);
+    return { opacity: v[0]!, r: dotRStage * v[1]! };
+  }, [dotRStage]);
+  const pingB = useAnimatedProps(() => {
+    const v = sample(time.value, DAILY.pings[1]!);
+    return { opacity: v[0]!, r: dotRStage * v[1]! };
+  }, [dotRStage]);
 
   const textProps = { allowFontScaling: false, numberOfLines: 1 } as const;
   const displayStyle = [styles.display, { fontSize }];
+  const pingStroke = Math.max(2, 3 * u);
 
   return (
-    <View style={styles.root} pointerEvents="auto" onLayout={onLayout}>
+    <View style={styles.root} pointerEvents="auto" onLayout={handleLayout}>
       <StatusBar
         style={darkBar ? 'light' : 'dark'}
         backgroundColor={darkBar ? C.ink : C.paper}
         animated
       />
-      {/* Latar krem dengan lubang lingkaran yang membesar di akhir (fillRule evenodd). */}
+      {/* Latar gelap awal, statis: langsung tergambar sejak frame pertama. */}
+      <SplashLayer time={time} frame={darkBgFrame} style={styles.dark} />
       <Svg style={styles.fill} width="100%" height="100%" pointerEvents="none">
-        <AnimatedPath d={fullRect} fill={C.paper} fillRule="evenodd" animatedProps={holeProps} />
+        {/* Krem lahir dari titik merah dan membesar menggusur gelap. */}
+        <AnimatedCircle cx={dotX} cy={dotY} r={0} fill={C.paper} animatedProps={discProps} />
+        {/* Krem berlubang lingkaran yang membesar di akhir (fillRule evenodd), tampil setelah cakram menutup layar. */}
+        <AnimatedPath
+          d={fullRect}
+          opacity={0}
+          fill={C.paper}
+          fillRule="evenodd"
+          animatedProps={holeProps}
+        />
       </Svg>
-      <SplashLayer time={time} frame={darkFrame} style={styles.dark} />
 
-      {/* Pengukur lebar AWAL (tidak terlihat). */}
-      <Text style={[displayStyle, styles.measure]} onLayout={onAwalLayout} {...textProps}>
-        AWAL
-      </Text>
+      {/* Pengukur lebar tiap huruf (tidak terlihat). */}
+      {DAILY_WORD.map((ch, i) => (
+        <Text
+          key={i}
+          style={[displayStyle, styles.measure]}
+          onLayout={onLetterLayout(i)}
+          {...textProps}
+        >
+          {ch}
+        </Text>
+      ))}
 
       {metrics && (
         <SplashLayer
@@ -190,7 +274,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
           frame={wordOutFrame}
           style={[styles.dailyRow, { top: rowTop, height: m.lineH }]}
         >
-          <SplashLayer time={time} frame={kShiftFrame} style={{ width: kBoxW, height: m.lineH }}>
+          <SplashLayer time={time} frame={kPlaceFrame} style={{ width: kBoxW, height: m.lineH }}>
             <View style={[styles.absolute, { left: svgLeft, top: svgTop, width: svgW, height: svgH }]}>
               <SplashLayer time={time} frame={stemFrame} style={styles.fill}>
                 <SplashKMark width={svgW} height={svgH} tone="stem" />
@@ -201,24 +285,40 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
               <SplashLayer time={time} frame={inkFrame} style={styles.fill}>
                 <SplashKMark width={svgW} height={svgH} tone="ink" />
               </SplashLayer>
-              <SplashLayer
-                time={time}
-                frame={dotFrame}
-                style={styles.fill}
-              >
+              <SplashLayer time={time} frame={dotFrame} style={styles.fill}>
                 <SplashKMark width={svgW} height={svgH} tone="dot" />
               </SplashLayer>
             </View>
           </SplashLayer>
-          <SplashLayer time={time} frame={awalTextFrame} style={{ width: awalW }}>
-            <Text style={displayStyle} {...textProps}>
-              AWAL
-            </Text>
-          </SplashLayer>
+          {DAILY_WORD.map((ch, i) => (
+            <SplashLayer key={i} time={time} frame={letterFrame(i)} style={{ width: m.lw[i]! }}>
+              <Text style={displayStyle} {...textProps}>
+                {ch}
+              </Text>
+            </SplashLayer>
+          ))}
         </SplashLayer>
       )}
 
       <Svg style={styles.fill} width="100%" height="100%" pointerEvents="none">
+        <AnimatedCircle
+          cx={dotX}
+          cy={dotY}
+          r={0}
+          fill="none"
+          stroke={C.coral}
+          strokeWidth={pingStroke}
+          animatedProps={pingA}
+        />
+        <AnimatedCircle
+          cx={dotX}
+          cy={dotY}
+          r={0}
+          fill="none"
+          stroke={C.coral}
+          strokeWidth={pingStroke}
+          animatedProps={pingB}
+        />
         <AnimatedCircle
           cx={cx}
           cy={cy}

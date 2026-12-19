@@ -7,6 +7,7 @@ import { SPLASH_FRAME, sample, type Key } from '../../../domain/splashTimeline.t
 import { STORY, STORY_LAYOUT as L } from '../../../domain/splashStory.ts';
 import { useSplashClock } from '../useSplashClock.ts';
 import { useSplashSize } from '../useSplashSize.ts';
+import { useHideNativeSplash } from '../useHideNativeSplash.ts';
 import { SPLASH_COLORS as C, styles } from '../splash.styles.ts';
 import { SplashBox } from './SplashBox.tsx';
 import { SplashLayer } from './SplashLayer.tsx';
@@ -26,6 +27,7 @@ const LETTERS = ['K', 'A', 'W', 'A', 'L'] as const;
 export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }) => {
   const { t } = useTranslation();
   const { width, height, onLayout } = useSplashSize();
+  const hideNativeSplash = useHideNativeSplash();
   const u = width / SPLASH_FRAME.w;
   const top0 = (height - SPLASH_FRAME.h * u) / 2;
   const fy = (y: number) => top0 + y * u;
@@ -127,7 +129,14 @@ export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const textProps = { allowFontScaling: false } as const;
 
   return (
-    <View style={styles.root} pointerEvents="auto" onLayout={onLayout}>
+    <View
+      style={styles.root}
+      pointerEvents="auto"
+      onLayout={(e) => {
+        onLayout(e);
+        hideNativeSplash();
+      }}
+    >
       <StatusBar
         style={darkBar ? 'light' : 'dark'}
         backgroundColor={darkBar ? C.ink : C.paper}

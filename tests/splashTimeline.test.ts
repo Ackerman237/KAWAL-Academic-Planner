@@ -10,7 +10,7 @@ import {
   splashVariantFor,
   type Key,
 } from '../src/domain/splashTimeline.ts';
-import { DAILY } from '../src/domain/splashDaily.ts';
+import { DAILY, DAILY_LAYOUT } from '../src/domain/splashDaily.ts';
 import { STORY } from '../src/domain/splashStory.ts';
 
 const near = (a: number, b: number, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -92,28 +92,31 @@ test('semua track: waktu tidak mundur dan jumlah nilai sama di tiap titik', () =
 });
 
 test('buka harian G: awal gelap, akhir KAWAL utuh tanpa titik merah, lingkaran selesai di total', () => {
-  assert.equal(sample(0, DAILY.dark)[0], 1);
   assert.equal(sample(0, DAILY.stem)[0], 0);
   assert.equal(sample(0, DAILY.arms)[0], 0);
+  assert.equal(sample(0, DAILY.darkHole)[0], 0, 'awal layar gelap penuh');
+  assert.deepEqual(sample(0, DAILY.kPlace), [DAILY_LAYOUT.kStage, 1], 'K besar di tengah');
   const s = DAILY.settled;
-  assert.equal(sample(s, DAILY.dark)[0], 0);
+  assert.equal(sample(s, DAILY.darkHole)[0], 1, 'latar gelap tergusur habis');
   assert.deepEqual(sample(s, DAILY.stem), [1, 0], 'batang K di tempatnya');
   assert.deepEqual(sample(s, DAILY.arms), [1, 0], 'lengan K tegak di tempatnya');
-  assert.deepEqual(sample(s, DAILY.dotDrop), [0], 'titik merah sudah mendarat');
+  assert.deepEqual(sample(s, DAILY.dotDrop), [0, 1, 1], 'titik merah sudah mendarat');
   assert.equal(sample(s, DAILY.inkFill)[0], 1, 'K logo sudah hitam');
-  assert.deepEqual(sample(s, DAILY.dot), [0, 0], 'titik merah menyusut habis');
-  assert.equal(sample(s, DAILY.awalGrow)[0], 1);
-  assert.deepEqual(sample(s, DAILY.awalText), [1, 0]);
+  assert.equal(sample(s, DAILY.dot)[1], 0, 'titik merah hilang');
+  assert.deepEqual(sample(s, DAILY.kPlace), [1, 0], 'K di ukuran dan tempat akhir');
+  for (const l of DAILY.letters) assert.deepEqual(sample(s, l), [1, 0, 1, 1], 'huruf tegak tanpa penyet');
   assert.deepEqual(sample(s, DAILY.wordOut), [1]);
   assert.equal(sample(s, DAILY.hole)[0], 0);
-  // Titik merah sudah hilang sebelum AWAL mulai keluar, supaya tidak menimpa huruf A.
+  // Titik merah sudah hilang sebelum huruf muncul, supaya tidak menimpa huruf A.
   const dotEnd = DAILY.dot[DAILY.dot.length - 1]!.t;
-  assert.ok(dotEnd <= DAILY.awalGrow[0]!.t, 'titik hilang sebelum AWAL melebar');
+  assert.ok(dotEnd <= DAILY.letters[0]![0]!.t, 'titik hilang sebelum huruf muncul');
+  const lastLetter = DAILY.letters[DAILY.letters.length - 1]!;
+  assert.ok(lastLetter[lastLetter.length - 1]!.t <= DAILY.settled, 'semua huruf selesai sebelum tampilan akhir');
   const holeEnd = DAILY.hole[DAILY.hole.length - 1]!.t;
   assert.ok(near(holeEnd, DAILY.total));
   assert.ok(near(DAILY.hole[0]!.t, DAILY.reveal));
   assert.ok(DAILY.settled < DAILY.wordOut[0]!.t);
-  assert.equal(sample(DAILY.total, DAILY.ring)[0], 0);
+  assert.ok(near(sample(DAILY.total, DAILY.ring)[0]!, 0));
 });
 
 test('cerita E: adegan selesai sebelum akhir, balok menutup sebelum isi disembunyikan', () => {
