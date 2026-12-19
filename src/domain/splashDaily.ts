@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Garis waktu splash buka harian (papan G, design-refs/splash/Daily.dc.html).
  * Layar gelap, K penggaris kuning berputar masuk lalu membesar; titik merah menyusut hilang,
  * latar berubah krem dan K menjadi hitam tanpa berganti bentuk; AWAL melebar keluar dari K
@@ -57,21 +57,21 @@ export const K_ALIGN = { shiftEm: 0.017, scale: 1.02 } as const;
 
 export const DAILY = {
   /** Detik lingkaran penutup selesai: splash dilepas. */
-  total: 2.98,
+  total: 2.55,
   /** Waktu tampilan akhir dipakai saat animasi mati (HP ringan / reduce motion). */
-  settled: 2.1,
+  settled: 1.6,
   /** Detik lingkaran mulai menyingkap aplikasi. */
-  reveal: 2.3,
+  reveal: 2.0,
   /** Bilah status ikut gelap sampai latar mulai berubah krem. */
-  darkUntil: 1.0,
+  darkUntil: 0.8,
   /** Opacity lapisan gelap. */
-  dark: track(0, 1.32, [
+  dark: track(0, 1.06, [
     [0, [1]],
     [76, [1]],
     [100, [0]],
   ]),
   /** K berputar seperti koin: [skala, rotateY derajat]. */
-  spin: track(0.1, 1.5, [
+  spin: track(0.1, 1.2, [
     [0, [0.3, -540], EASE_SPIN_IN],
     [55, [1.3, 0]],
     [62, [1.3, 0], EASE_SPIN_SETTLE],
@@ -85,37 +85,37 @@ export const DAILY = {
   ]),
   /** Lapisan K hitam di atas K kuning (warna isi kuning ke hitam). */
   inkFill: points([
-    [1.006, [0]],
-    [1.36, [1]],
+    [0.806, [0]],
+    [1.12, [1]],
   ]),
   /** Titik merah berdenyut kecil lalu menyusut sampai hilang: [skala, opacity]. */
-  dot: track(0.7, 0.35, [
+  dot: track(0.55, 0.3, [
     [0, [1, 1], EASE_CSS],
     [30, [1.25, 1], EASE_SHRINK],
     [100, [0, 0]],
   ]),
   /** Lebar AWAL yang tersingkap, 0..1 dari lebar penuh. */
-  awalGrow: track(1.1, 0.62, [
+  awalGrow: track(0.9, 0.55, [
     [0, [0], EASE_GROW],
     [100, [1]],
   ]),
   /** AWAL: [opacity, geser X dalam em]. */
-  awalText: track(1.14, 0.6, [
+  awalText: track(0.94, 0.5, [
     [0, [0, -0.5], EASE_AWAL],
     [100, [1, 0]],
   ]),
   /** Wordmark menyusut dan memudar sebelum lingkaran membesar: [opacity, skala]. */
-  wordOut: track(2.25, 0.3, [
+  wordOut: track(1.95, 0.25, [
     [0, [1, 1], EASE_WORD_OUT],
     [100, [0, 0.94]],
   ]),
   /** Jari-jari lubang dan cincin, 0..1 dari jari-jari penuh layar. */
-  hole: track(2.3, 0.68, [
+  hole: track(2.0, 0.55, [
     [0, [0], EASE_REVEAL],
     [100, [1]],
   ]),
   /** Opacity cincin tinta. */
-  ring: track(2.3, 0.68, [
+  ring: track(2.0, 0.55, [
     [0, [1], EASE_REVEAL],
     [88, [1], EASE_REVEAL],
     [100, [0]],
