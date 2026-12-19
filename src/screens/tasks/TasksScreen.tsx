@@ -343,11 +343,6 @@ export default function TasksScreen() {
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Text style={styles.headerTitle} numberOfLines={1}>{t('tasks.title')}</Text>
-          <View style={styles.activeCountBadge}>
-            <Text style={styles.activeCountText}>
-              {t('tasks.activeCount', { count: viewData.totalActiveCount })}
-            </Text>
-          </View>
         </View>
         <View style={styles.headerActions}>
           <Pressable
