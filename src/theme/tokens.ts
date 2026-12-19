@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Sumber Kebenaran Desain Tunggal (Design Tokens SSOT)
  * Mengacu pada Restrained Neo-Brutalist Academic (design-refs/ dan Master Plan §10.3-§10.5).
  * Seluruh inkonsistensi Stitch telah distandardisasi di sini.
@@ -486,8 +486,8 @@ export const TYPOGRAPHY = {
     body: 'Inter-Regular',
     bodyMedium: 'Inter-Medium',
     bodyBold: 'Inter-Bold',
-    /** Wordmark KAWAL di splash (Bricolage Grotesque 800, bobot asli tanpa trik garis tepi). */
-    display: 'BricolageGrotesque-ExtraBold',
+    /** Wordmark KAWAL dan judul di splash (Fredoka Bold: bulat, tebal, ramah). */
+    display: 'Fredoka-Bold',
   },
   sizes: {
     displayLg: { fontSize: 26, lineHeight: 32, letterSpacing: -0.5 },

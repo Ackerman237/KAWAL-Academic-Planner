@@ -29,12 +29,12 @@ export const DAILY_LAYOUT = {
   /** Skala K saat dirakit di layar gelap, sebelum mengecil ke ukuran kata. */
   kStage: 2.4,
   /**
-   * Metrik Bricolage Grotesque 800 dari tabel font (per 1 em): tinggi kapital (OS/2 sCapHeight
-   * 660/1000) dan ascender (hhea 930/1000). capHeight dari onTextLayout Android tidak dapat dipercaya.
+   * Metrik Fredoka Bold dari tabel font (per 1 em): tinggi kapital (OS/2 sCapHeight
+   * 700/1000) dan ascender (hhea 974/1000, descender 236/1000). capHeight dari onTextLayout Android tidak dapat dipercaya.
    */
-  capRatio: 0.66,
-  ascentRatio: 0.93,
-  descentRatio: 0.27,
+  capRatio: 0.7,
+  ascentRatio: 0.974,
+  descentRatio: 0.236,
 } as const;
 
 /**
@@ -57,7 +57,7 @@ export const K_MARK = {
 /** K logo lebih besar dari huruf AWAL (hierarki visual): kali tinggi huruf kapital, sejajar di garis dasar. */
 export const K_BIG = 1.3;
 
-/** Jarak K ke huruf A, dalam em (kira-kira sidebearing Bricolage Grotesque 800). */
+/** Jarak K ke huruf A, dalam em (kira-kira sidebearing Fredoka Bold). */
 export const K_GAP_EM = 0.05;
 
 /**
@@ -65,7 +65,7 @@ export const K_GAP_EM = 0.05;
  * teks sekitar 0,017 em lebih rendah dari hhea ascender, dan K perlu ±2% lebih tinggi agar
  * sama tinggi dengan huruf kapital. Tanpa ini K tampak naik dan lebih pendek dari AWAL.
  */
-export const K_ALIGN = { shiftEm: 0.017, scale: 1.02 } as const;
+export const K_ALIGN = { shiftEm: 0.017, scale: 1 } as const;
 
 /** Huruf AWAL, satu lapisan per huruf (urutan tampil). */
 export const DAILY_WORD = ['A', 'W', 'A', 'L'] as const;
