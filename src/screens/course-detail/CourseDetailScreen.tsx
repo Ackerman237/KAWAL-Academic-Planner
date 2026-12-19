@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, Text, ScrollView, TextInput } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -9,20 +9,14 @@ import {
   MapPin,
   Clock,
   Plus,
-  Minus,
-  Check,
-  Timer,
   Calendar,
   ChevronDown,
   ChevronUp,
-  Pencil,
 } from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { layoutAnimateNext, isTactileEnabled } from '../../features/device/motion.ts';
-import { KawalSheet } from '../../components/ui/KawalSheet.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
-import { Badge } from '../../components/ui/Badge.tsx';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import {
@@ -36,11 +30,8 @@ import {
   getTasksFromDb,
   toggleTaskDoneInDb,
   formatTaskDueDate,
-  updateTaskDueAtInDb,
-  updateTaskNotesInDb,
 } from '../../data/repositories/tasksRepo.ts';
-import { calculateCountdown } from '../home/homeUtils.ts';
-import { countdownTagColors } from '../../theme/countdownColors.ts';
+import { TaskDetailModal } from '../tasks/TaskDetailModal.tsx';
 import type { Task } from '../../domain/types.ts';
 import { useTranslation } from 'react-i18next';
 import { daysFull } from '../../i18n/dateNames.ts';
@@ -180,81 +171,13 @@ export default function CourseDetailScreen() {
     return null;
   }, [routineSchedules, refreshKey, t]);
 
-  // State Task Detail Modal
+  // Detail tugas memakai TaskDetailModal bersama (tenggat, catatan, tandai selesai)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
   const [isScheduleHistoryExpanded, setIsScheduleHistoryExpanded] = useState(false);
-  const [modalFeedbackMessage, setModalFeedbackMessage] = useState<string | null>(null);
-  const [isEditingNotes, setIsEditingNotes] = useState<boolean>(false);
-  const [editedNotes, setEditedNotes] = useState<string>('');
 
   const openTaskModal = (task: Task) => {
     setSelectedTask(task);
-    setEditedNotes(task.notes ?? '');
-    setIsEditingNotes(false);
-    setModalFeedbackMessage(null);
-  };
-
-  const closeTaskModal = () => {
-    setSelectedTask(null);
-    setIsEditingNotes(false);
-    setModalFeedbackMessage(null);
-  };
-
-  const handleAdjustDueDate = (daysDelta: number) => {
-    if (!selectedTask) return;
-    const currentDue = selectedTask.dueAt ? new Date(selectedTask.dueAt).getTime() : Date.now();
-    const newDue = currentDue + daysDelta * 24 * 60 * 60 * 1000;
-    try {
-      updateTaskDueAtInDb(selectedTask.id, newDue);
-    } catch (err: any) {
-      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.dueUpdateFailed'), variant: 'danger' });
-      return;
-    }
-
-    const updated = { ...selectedTask, dueAt: newDue };
-    setSelectedTask(updated);
-    setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updated : t)));
-
-    setModalFeedbackMessage(
-      daysDelta > 0
-        ? t('courses.dueExtended', { count: daysDelta })
-        : t('courses.dueAdvanced', { count: daysDelta })
-    );
-  };
-
-  const handleSaveNotes = () => {
-    if (!selectedTask) return;
-    try {
-      updateTaskNotesInDb(selectedTask.id, editedNotes.trim());
-    } catch (err: any) {
-      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.notesUpdateFailed'), variant: 'danger' });
-      return;
-    }
-    const updated = { ...selectedTask, notes: editedNotes.trim() };
-    setSelectedTask(updated);
-    setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updated : t)));
-    setIsEditingNotes(false);
-    setModalFeedbackMessage(t('tasks.notesUpdated'));
-  };
-
-  const handleToggleTaskDoneFromModal = () => {
-    if (!selectedTask) return;
-    const isNowDone = selectedTask.status !== 'DONE';
-    try {
-      toggleTaskDoneInDb(selectedTask.id, isNowDone);
-    } catch (err: any) {
-      showAlert({ title: 'Gagal Memperbarui', message: err?.message || 'Tidak dapat mengubah status tugas.', variant: 'danger' });
-      return;
-    }
-    const updated = {
-      ...selectedTask,
-      status: (isNowDone ? 'DONE' : 'TODO') as 'DONE' | 'TODO',
-      completedAt: isNowDone ? Date.now() : undefined,
-    };
-    setSelectedTask(updated);
-    setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updated : t)));
-    setModalFeedbackMessage(isNowDone ? t('courses.taskMarkedDone') : t('courses.taskReopened'));
   };
 
   const toggleTask = (taskId: string) => {
@@ -683,181 +606,16 @@ export default function CourseDetailScreen() {
         )}
       </ScrollView>
 
-      {/* 5. Modal Detail Tugas Interaktif */}
-      {selectedTask && (
-        <KawalSheet
-          visible
-          onClose={closeTaskModal}
-          closeLabel={t('tasks.closeA11y')}
-          headerLeft={
-                    <View style={styles.modalHeaderBadges}>
-                      <Badge label={t('courses.taskBadge')} variant="mint" size="sm" />
-                      {course && (
-                        <Badge
-                          label={course.code ?? course.name}
-                          variant={(course.colorKey ?? 'periwinkle') as any}
-                          size="sm"
-                        />
-                      )}
-                    </View>
-          }
-          footer={
-                  <View style={styles.modalActionButtons}>
-                    {/* Tombol Tandai Selesai */}
-                    <Pressable
-                      style={[
-                        styles.modalPrimaryBtn,
-                        selectedTask.status === 'DONE' && { backgroundColor: THEME.colors.mint },
-                      ]}
-                      onPress={handleToggleTaskDoneFromModal}
-                      accessibilityRole="button"
-                    >
-                      <Check size={18} color={THEME.colors.onPrimary} strokeWidth={3} />
-                      <Text style={styles.modalPrimaryBtnText}>
-                        {selectedTask.status === 'DONE' ? t('courses.undoDone') : t('tasks.markDone')}
-                      </Text>
-                    </Pressable>
-
-                    {/* Stepper Geser Tenggat (-1 Hari / +1 Hari) */}
-                    <View style={styles.modalStepperRow}>
-                      <Pressable
-                        style={styles.modalStepperBtn}
-                        onPress={() => handleAdjustDueDate(-1)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('courses.advanceA11y')}
-                      >
-                        <Minus size={14} color={THEME.colors.ink} strokeWidth={3} />
-                        <Text style={styles.modalStepperBtnText}>{t('tasks.minusDay')}</Text>
-                      </Pressable>
-                      <Pressable
-                        style={styles.modalStepperBtn}
-                        onPress={() => handleAdjustDueDate(1)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('courses.postponeA11y')}
-                      >
-                        <Plus size={14} color={THEME.colors.ink} strokeWidth={3} />
-                        <Text style={styles.modalStepperBtnText}>{t('tasks.plusDay')}</Text>
-                      </Pressable>
-                    </View>
-                  </View>
-          }
-        >
-                  {/* Feedback Pill Inline */}
-                  {modalFeedbackMessage && (
-                    <View style={styles.modalFeedbackPill}>
-                      <Check size={12} color={THEME.colors.onMint} strokeWidth={3} />
-                      <Text style={styles.modalFeedbackText}>{modalFeedbackMessage}</Text>
-                    </View>
-                  )}
-
-                  {/* Judul Tugas */}
-                  <Text style={styles.modalTitle}>{selectedTask.title}</Text>
-
-                  {/* Countdown Box */}
-                  {(() => {
-                    const countdown = selectedTask.dueAt ? calculateCountdown(selectedTask.dueAt, Date.now()) : null;
-                    return (
-                      <View style={styles.modalMetaRow}>
-                        <View
-                          style={[
-                            styles.modalCountdownBox,
-                            countdown && {
-                              backgroundColor: countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).bg,
-                            },
-                          ]}
-                        >
-                          <Timer
-                            size={14}
-                            color={countdown ? countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).fg : THEME.colors.ink}
-                            strokeWidth={2.5}
-                          />
-                          <Text
-                            style={[
-                              styles.modalCountdownText,
-                              countdown && { color: countdownTagColors(THEME.colors, countdown.colorKey, THEME.colors.mint).fg },
-                            ]}
-                          >
-                            {countdown ? countdown.text : t('courses.noDue')}
-                          </Text>
-                        </View>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                          <Clock size={12} color={THEME.colors.ink} strokeWidth={2} />
-                          <Text style={{ fontSize: 11, color: THEME.colors.ink }}>
-                            {formatTaskDueDate(selectedTask.dueAt, selectedTask.dueHasTime)}
-                          </Text>
-                        </View>
-                      </View>
-                    );
-                  })()}
-
-                  {/* Bagian Catatan */}
-                  <Pressable
-                    disabled={isEditingNotes}
-                    onPress={() => {
-                      setEditedNotes(selectedTask.notes ?? '');
-                      setIsEditingNotes(true);
-                    }}
-                    style={styles.modalNotesBox}
-                    accessibilityRole={isEditingNotes ? undefined : 'button'}
-                    accessibilityLabel={isEditingNotes ? undefined : t('courses.editNotesA11y')}
-                  >
-                    <View style={styles.modalNotesHeader}>
-                      <Text style={styles.modalNotesLabel}>{t('tasks.notes')}</Text>
-                      {!isEditingNotes && (
-                        <Pressable
-                          style={styles.modalNotesEditBtn}
-                          onPress={() => {
-                            setEditedNotes(selectedTask.notes ?? '');
-                            setIsEditingNotes(true);
-                          }}
-                          hitSlop={6}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('courses.editNotesA11y')}
-                        >
-                          <Pencil size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                        </Pressable>
-                      )}
-                    </View>
-
-                    {isEditingNotes ? (
-                      <View>
-                        <TextInput
-                          style={styles.modalNotesInput}
-                          value={editedNotes}
-                          onChangeText={setEditedNotes}
-                          placeholder={t('tasks.notesPlaceholder')}
-                          placeholderTextColor={THEME.overlay.tint(0.4)}
-                          multiline={true}
-                          autoFocus={true}
-                          autoCorrect={false}
-                          autoComplete="off"
-                        />
-                        <View style={styles.modalNotesActionRow}>
-                          <Pressable
-                            style={styles.modalNotesCancelBtn}
-                            onPress={() => {
-                              setEditedNotes(selectedTask.notes ?? '');
-                              setIsEditingNotes(false);
-                            }}
-                          >
-                            <Text style={styles.modalNotesBtnText}>{t('actions.cancel')}</Text>
-                          </Pressable>
-                          <Pressable style={styles.modalNotesSaveBtn} onPress={handleSaveNotes}>
-                            <Text style={styles.modalNotesBtnText}>{t('actions.save')}</Text>
-                          </Pressable>
-                        </View>
-                      </View>
-                    ) : (
-                      <Text style={styles.modalNotesText}>
-                        {selectedTask.notes && selectedTask.notes.trim().length > 0
-                          ? selectedTask.notes
-                          : t('tasks.noNotes')}
-                      </Text>
-                    )}
-                  </Pressable>
-
-        </KawalSheet>
-      )}
+      {/* 5. Detail Tugas: komponen yang sama dengan layar Tugas, Beranda, dan Agenda */}
+      <TaskDetailModal
+        task={selectedTask}
+        visible={selectedTask !== null}
+        onClose={() => setSelectedTask(null)}
+        onToggleDone={(tk) => toggleTask(tk.id)}
+        onTaskUpdated={(updated) =>
+          setTasks((prev) => prev.map((tk) => (tk.id === updated.id ? { ...tk, ...updated } : tk)))
+        }
+      />
 
       {/* Undo Toast saat Tugas Dicentang Selesai */}
       <UndoSnackbar
