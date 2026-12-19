@@ -1,5 +1,5 @@
-/**
- * Garis waktu cerita pertama kali buka (papan E, design-refs/splash/Story.dc.html), ±10 detik.
+﻿/**
+ * Garis waktu cerita pertama kali buka (papan E, design-refs/splash/Story.dc.html), ±10,4 detik.
  * 1. "Deadline menumpuk?": empat kartu tugas jatuh berantakan.
  * 2. "Jadwal bentrok?": dua jadwal bertabrakan, lencana BENTROK bergetar.
  * 3. "Tenang, biar KAWAL yang jaga.": penggaris jatuh jadi garis waktu, kartu tersusun rapi.
@@ -15,7 +15,7 @@ const EASE_SUCK: Bezier = [0.6, 0, 0.8, 0.4];
 const EASE_MORPH: Bezier = [0.7, 0, 0.2, 1];
 const EASE_GROW: Bezier = [0.34, 1.56, 0.64, 1];
 const EASE_STAMP: Bezier = [0.2, 0.9, 0.3, 1.25];
-const EASE_LETTER: Bezier = [0.34, 1.7, 0.5, 1];
+const EASE_LETTER: Bezier = [0.34, 1.45, 0.5, 1];
 const EASE_WORD: Bezier = [0.2, 0.8, 0.3, 1];
 const EASE_BAND: Bezier = [0.76, 0, 0.24, 1];
 
@@ -86,10 +86,10 @@ function band(start: number): Key[] {
 const LETTER_ROT = [-16, 12, -10, 14, -12] as const;
 
 export const STORY = {
-  total: 10.09,
+  total: 10.39,
   settled: 9.0,
   /** Balok sudah menutup: isi cerita disembunyikan dan layar di bawahnya boleh mulai animasi. */
-  reveal: 9.48,
+  reveal: 9.78,
   darkUntil: 0.15,
   /** Splash bawaan Android gelap; cerita memudar ke krem. */
   dark: track(0, 0.35, [
@@ -182,7 +182,7 @@ export const STORY = {
   letters: LETTER_ROT.map((rot, i) => letter(7.8 + 0.07 * i, rot)),
   /** Jeda antar kata tagline mulai detik 8,25. */
   wordAt: (i: number): Key[] => word(8.25 + 0.05 * i),
-  bands: [band(9.05), band(9.14)],
+  bands: [band(9.35), band(9.44)],
 } as const;
 
 /** Posisi dalam satuan bingkai 390x844 (papan E). */
