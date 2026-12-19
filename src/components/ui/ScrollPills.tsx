@@ -161,7 +161,7 @@ const createStyles = (THEME: AppTheme) =>
     },
     text: {
       fontFamily: THEME.typography.fonts.headline,
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '700',
       color: THEME.colors.ink,
     },
