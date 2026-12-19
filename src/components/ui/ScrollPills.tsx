@@ -19,6 +19,8 @@ export interface ScrollPillItem<K extends string> {
   key: K;
   label: string;
   a11yLabel?: string;
+  /** Lencana angka; hanya tampil bila > 0. */
+  count?: number;
 }
 
 export interface ScrollPillsProps<K extends string> {
@@ -104,6 +106,11 @@ export function ScrollPills<K extends string>({
               <Text style={[styles.text, isActive && styles.textActive]} numberOfLines={1}>
                 {item.label}
               </Text>
+              {!!item.count && item.count > 0 && (
+                <View style={[styles.badge, isActive && styles.badgeActive]}>
+                  <Text style={[styles.badgeText, isActive && styles.badgeTextActive]}>{item.count}</Text>
+                </View>
+              )}
             </Pressable>
           );
         })}
@@ -128,6 +135,9 @@ const createStyles = (THEME: AppTheme) =>
       alignItems: 'center',
     },
     pill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
       paddingVertical: 7,
       paddingHorizontal: 14,
       borderRadius: 999,
@@ -143,7 +153,7 @@ const createStyles = (THEME: AppTheme) =>
     },
     pillEqual: {
       flex: 1,
-      alignItems: 'center',
+      justifyContent: 'center',
       paddingHorizontal: 8,
     },
     pillActive: {
@@ -155,7 +165,29 @@ const createStyles = (THEME: AppTheme) =>
       fontWeight: '700',
       color: THEME.colors.ink,
     },
-    textActive: {
+    badge: {
+      minWidth: 20,
+      height: 20,
+      paddingHorizontal: 5,
+      borderRadius: 10,
+      borderWidth: 1.5,
+      borderColor: THEME.colors.line,
+      backgroundColor: THEME.colors.paper,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    badgeActive: {
+      backgroundColor: THEME.colors.ink,
+    },
+    badgeText: {
+      fontFamily: THEME.typography.fonts.headline,
+      fontSize: 11,
+      fontWeight: '800',
+      color: THEME.colors.ink,
+    },
+    badgeTextActive: {
+      color: THEME.colors.paper,
+    },    textActive: {
       color: THEME.colors.onPrimary,
       fontWeight: '800',
     },

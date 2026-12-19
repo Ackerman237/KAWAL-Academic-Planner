@@ -432,9 +432,9 @@ export default function TasksScreen() {
           equal
           style={{ marginBottom: 16 }}
           items={[
-            { key: 'ALL' as TasksTab, label: t('tasks.tabAll', { count: viewData.totalActiveCount }), a11yLabel: t('tasks.tabAllA11y', { count: viewData.totalActiveCount }) },
-            { key: 'URGENT' as TasksTab, label: t('tasks.tabUrgent', { count: viewData.urgentCount }), a11yLabel: t('tasks.tabUrgentA11y', { count: viewData.urgentCount }) },
-            { key: 'DONE' as TasksTab, label: t('tasks.tabDone', { count: viewData.doneCount }), a11yLabel: t('tasks.tabDoneA11y', { count: viewData.doneCount }) },
+            { key: 'ALL' as TasksTab, label: t('tasks.tabAll'), count: viewData.totalActiveCount, a11yLabel: t('tasks.tabAllA11y', { count: viewData.totalActiveCount }) },
+            { key: 'URGENT' as TasksTab, label: t('tasks.tabUrgent'), count: viewData.urgentCount, a11yLabel: t('tasks.tabUrgentA11y', { count: viewData.urgentCount }) },
+            { key: 'DONE' as TasksTab, label: t('tasks.tabDone'), count: viewData.doneCount, a11yLabel: t('tasks.tabDoneA11y', { count: viewData.doneCount }) },
           ]}
           value={activeTab}
           onChange={setActiveTab}
