@@ -133,6 +133,11 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Siswa: baris "Semester" jadi "Tahun ajaran" (usul, belum disetujui); mahasiswa tetap "Semester". Baris "Pilih jenjang" ditambahkan nanti bersama onboarding.
 - Belum digambar: layar isi tiap baris (Tampilan, Bahasa, Notifikasi, Semester, Backup, Tentang). Layar lama Backup ada di `design-refs/screens/backup-penyimpanan.png`.
 
+## Backup & Penyimpanan (draf, frame `Backup & Penyimpanan`)
+- Dari layar lama `backup-penyimpanan.png`, isi sama: bilah atas (judul + "Kelola arsip data semester"), kartu "Cadangkan ke Google Drive" (ikon, subjudul, chip akun terhubung, kotak "Terakhir: tanggal, ukuran" + catatan cadangan manual, tombol utama "Cadangkan sekarang", tombol "Pulihkan dari Drive"), kartu "Enkripsi dengan password" (sakelar, kolom password tersamar + tombol Ubah, kotak peringatan `danger-soft`), catatan ukuran file.
+- Gaya baru: kartu krem berbingkai `line` radius 24, kuning hilang: tombol utama `primary`, tombol kedua garis tipis, chip akun `primary-soft`. Sakelar nyala = `primary`. Email di chip hanya contoh ("nama@gmail.com").
+- Belum digambar: keadaan belum masuk Google, sedang mencadangkan/memulihkan, berhasil/gagal, dialog masukkan password, dialog konfirmasi pulihkan. Login Drive belum berfungsi di kode (lihat catatan proyek), desain ini hanya tampilan.
+
 ## Detail jadwal Kalender (draf, frame `Kalender (detail jadwal)`)
 - Sheet dari bawah di atas tirai 35% (gaya sama dengan pemilih tanggal/jam), Kalender tetap terlihat di belakang. Isi: pegangan, jenis (Kuliah/Praktikum/Ujian, teks muted), judul matkul, hari-tanggal + jam; baris Tempat, Dosen, Pengulangan (label muted kiri, nilai tebal kanan); tombol "Ubah jadwal" (primary), "Batalkan hari ini" (garis tipis), tautan "Hapus jadwal" (teks muted, kecil).
 - Aksi mengikuti fitur lama (jadwal bisa dibatalkan per hari, diubah, dihapus). Siswa: baris Tempat disembunyikan, "Dosen" jadi "Guru".
