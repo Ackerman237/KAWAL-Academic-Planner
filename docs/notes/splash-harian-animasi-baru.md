@@ -43,8 +43,28 @@ Hemat gerak (HP ringan atau reduce motion): langsung tampilan kata KAWAL (detik 
 - Logo vektor diambil dari master Figma `Logo E master (kalender)`; warna latar splash mengikuti token (hijau tua), bukan hitam/krem seperti sekarang.
 - Cerita pertama kali buka (`splashStory.ts`, papan E) belum dibahas; perlu keputusan sendiri.
 
+## Keputusan pemilik (2026-12-20)
+- **Latar splash: hijau tua #264236** (disetujui; pemilik mengganti branding ke warna hijau).
+
+## Splash pertama kali buka (usulan; frame Figma `Storyboard splash pertama kali` `22:5130`, x20400 y600)
+Menggantikan cerita lama (deadline menumpuk, jadwal bentrok, penggaris jadi K; `splashStory.ts`, ±8,3 detik). Permintaan pemilik: dari kalender bertanggal, mengecil jadi logo KAWAL (kalender), lalu jadi tulisan KAWAL; keluarnya terserah.
+| Detik | Adegan | Gerak |
+|---|---|---|
+| 0,20 | Kalender muncul | kartu kalender Desember 2026 penuh tanggal di tengah, krem di atas hijau tua, tanggal 20 disorot kuning (selaras tanggal contoh di desain) |
+| 0,90 | Tanggal menyingkir | tanggal lain memudar bergelombang menjauhi angka 20 |
+| 1,40 | Mengecil jadi logo | kartu mengecil ke ukuran logo dan menguning, angka 20 berubah jadi huruf K hijau, dua cincin jatuh dan klik |
+| 2,00 | Logo utuh | logo K kalender ditahan, berdetak sekali |
+| 2,70 | Jadi huruf lalu kata | sama seperti splash harian: kartu pudar, K kuning geser kiri, A W A L tumbuh kenyal |
+| 3,50 | Kata + tagline | KAWAL membesar sedikit; tagline "Kawal studimu, tuntas tepat waktu." muncul kata per kata |
+| 4,30 | Keluar (pilihan saya) | kotak-kotak tanggal krem tumbuh bergelombang dari pojok kanan bawah menutup layar (gema kalender dari awal cerita) |
+| 4,80 | Selesai | layar krem penuh, lalu layar tujuan (pilih jenjang/onboarding) muncul |
+Total sekitar 4,8 detik (lebih pendek dari cerita lama; harian tetap ±2,9). Hemat gerak: tampilkan kata KAWAL + tagline lalu pudar ke layar tujuan.
+Perubahan kode nanti: `splashStory.ts` dan komponen `SplashStory.tsx`, `StoryEmblem.tsx` ditulis ulang; adegan kalender perlu data tanggal Desember 2026 contoh (jangan ambil dari tanggal sungguhan agar tetap sama tiap pembukaan, atau pakai bulan berjalan: TANYA pemilik).
+
 ## Pertanyaan untuk pemilik
-1. Latar splash hijau tua (usul, selaras logo) atau hitam?
+1. (selesai) Latar hijau tua.
+- Kalender di awal memakai bulan berjalan (sesuai hari pengguna) atau selalu Desember 2026?
+- Keluar dengan kotak tanggal krem menutup layar: cocok?
 2. Detak (membesar 12%) cukup, atau mau lebih besar sampai memenuhi layar?
 3. Keluar dengan halaman terangkat: cocok, atau mau gaya lain (mis. kata mengecil masuk ke ikon)?
 4. Lanjut ke splash cerita pertama kali buka?
