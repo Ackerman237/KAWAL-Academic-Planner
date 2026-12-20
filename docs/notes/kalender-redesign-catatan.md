@@ -123,7 +123,7 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 ## Detail jadwal Kalender (draf, frame `Kalender (detail jadwal)`)
 - Sheet dari bawah di atas tirai 35% (gaya sama dengan pemilih tanggal/jam), Kalender tetap terlihat di belakang. Isi: pegangan, jenis (Kuliah/Praktikum/Ujian, teks muted), judul matkul, hari-tanggal + jam; baris Tempat, Dosen, Pengulangan (label muted kiri, nilai tebal kanan); tombol "Ubah jadwal" (primary), "Batalkan hari ini" (garis tipis), tautan "Hapus jadwal" (teks muted, kecil).
 - Aksi mengikuti fitur lama (jadwal bisa dibatalkan per hari, diubah, dihapus). Siswa: baris Tempat disembunyikan, "Dosen" jadi "Guru".
-- Pertanyaan terbuka: hapus jadwal perlu dialog konfirmasi (usul ya, belum digambar); hapus untuk "hanya hari ini" vs "semua pertemuan" belum diputuskan.
+- **Konfirmasi hapus** (frame `Kalender (hapus jadwal)`): dialog di tengah, di atas sheet detail yang diredupkan lagi. "Hapus jadwal ini?", ringkasan jadwal, tombol "Hapus hari ini saja" (garis tipis), "Hapus semua pertemuan" (merah `danger`, aksi tak bisa dibalik), "Batal" (teks muted). Untuk jadwal sekali (tidak berulang) cukup satu tombol hapus + Batal (belum digambar). Warna danger masih usulan.
 
 ## Catatan implementasi
 - Urutan kerja menurut AGENTS.md: perbarui `src/theme/tokens.ts` dulu, lalu layar, satu layar per sesi.
