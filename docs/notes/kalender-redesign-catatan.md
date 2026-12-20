@@ -96,7 +96,11 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 
 - Dari layar lama `tugas-baru.png`, gaya baru: bilah atas (kembali, "Tugas baru", Reset teks), Judul tugas*, Mata kuliah* (dropdown; siswa: "Pelajaran*"), Tenggat waktu* (kartu Tanggal + kartu Jam, ikon kalender/jam), kotak centang "Tanpa jam (sepanjang hari)", Prioritas (tiga pil Rendah/Sedang/Tinggi; yang dipilih berlatar `primary`), Catatan tambahan (area teks), Pengingat (pilihan Notif/Alarm + pil waktu 1 hari/3 jam/30 menit/Kustom; yang dipilih berlatar `primary`), tombol Simpan tugas.
 - Tanpa titik warna matkul di dropdown (warna per matkul dihapus). Prioritas di form netral (bukan huruf berwarna), warna prioritas hanya di daftar/kartu.
-- Belum digambar: keadaan error/wajib terisi, pemilih tanggal/jam, sheet pilih matkul, sheet pengingat kustom, mode ubah tugas.
+- Pengingat dirapikan: empat pil waktu berukuran sama dalam grid 2x2 selebar kolom (tidak ada ruang kosong di kanan).
+- **Pemilih tanggal** (`Tambah tugas (tanggal)`): sheet dari bawah di atas tirai 35%: judul "Pilih tanggal" + "Hari ini", panah bulan, grid Sen–Min, tanggal terpilih lingkaran `primary`, hari ini berbingkai `primary`, tanggal bulan lain muted, tombol Batal / Pilih tanggal.
+- **Pemilih jam** (`Tambah tugas (jam)`): sheet dengan roda dua kolom jam : menit, nilai terpilih di tengah berlatar `primary-soft` dan lebih besar, label zona WIB, tombol Batal / Pilih jam.
+- **Prioritas: tetap tiga pil (segmen), bukan geser.** Alasan: hanya tiga nilai terpisah, satu ketukan, semua pilihan terlihat; slider cocok untuk nilai kontinu dan lebih sulit diketuk tepat.
+- Belum digambar: keadaan error/wajib terisi, sheet pilih matkul, sheet pengingat kustom, mode ubah tugas.
 
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
 - Layar Tugas: setujui nilai warna merah dan kuning usulan? Aturan prioritas otomatis (tenggat dekat naik jadi Tinggi) tetap seperti layar lama?
