@@ -78,7 +78,10 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - **Istilah mengikuti jenjang**: siswa memakai **"Pelajaran"** (atau "Mata pelajaran"), mahasiswa memakai **"Mata kuliah"**. Tab, judul layar, kartu, dan teks terkait berganti sesuai jenjang.
 - Pilihan seperti **praktikum tidak dikunci per jenjang**: jenis jadwal bisa dinyalakan/dimatikan siapa pun (SMK TKJ punya praktikum, SMA biasa tidak; tidak semua mahasiswa teknik). SD/SMP: opsi tambah yang rumit disembunyikan atau diganti; mahasiswa mendapat opsi lebih banyak.
 - Profil menyesuaikan jenjang (mis. NIM untuk mahasiswa, NISN untuk siswa) dan "SKS" hanya untuk mahasiswa. Daftar jenjang dan jenis jadwal belum ditetapkan: tanya pemilik.
-- Draf Figma `Pelajaran` (versi siswa, dari layar Mata Kuliah lama): judul + subjudul jumlah, ikon cari, pemilih periode (Semester/Tahun ajaran) + tombol Tambah, kartu: kode/kelas, "N tugas aktif" (teks `primary`, tanpa pil), nama (Poppins 17), guru, jadwal, tempat. Tanpa warna per pelajaran, tanpa pita kiri, tanpa pil/badge. Belum ada navbar di frame ini; navbar perlu varian tab Pelajaran/Mata kuliah.
+- Dua layar di Figma: **`Mata kuliah`** (mahasiswa, detail penuh) dan **`Pelajaran`** (siswa SMA Kelas 11, lebih simpel). Gaya sama: judul + subjudul jumlah, ikon cari, pemilih periode + tombol Tambah, kartu tanpa warna per matkul, tanpa pita kiri, tanpa pil/badge, "N tugas aktif" teks `primary`.
+- **Mata kuliah**: kode · kelas · SKS, nama, dosen, jadwal, tempat (gedung/ruang). Subjudul "N mata kuliah · M SKS".
+- **Pelajaran (siswa)**: kategori singkat (Wajib/Peminatan), nama, guru, jadwal. **Tanpa kode, kelas, SKS, ruang/gedung** (siswa umumnya tetap di satu kelas). Subjudul memuat jenjang dan kelas ("SMA Kelas 11 · 4 pelajaran"). Pelajaran SMP memakai susunan yang sama.
+- Navbar: varian baru `Aktif=Matkul` (tab keempat aktif). Label tab mengikuti jenjang: "Matkul" untuk mahasiswa, "Pelajaran" untuk siswa.
 
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
 - Layar Tugas: setujui nilai warna merah dan kuning usulan? Aturan prioritas otomatis (tenggat dekat naik jadi Tinggi) tetap seperti layar lama?
