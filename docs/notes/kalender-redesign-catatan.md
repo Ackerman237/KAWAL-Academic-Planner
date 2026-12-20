@@ -59,9 +59,9 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Chip filter bergaya sama dengan Kalender. Kartu tugas: lingkaran centang, badge mata kuliah, prioritas (teks), judul Poppins, tenggat berikon. Kartu terlambat punya dua tombol aksi.
 - **Keputusan pemilik: warna per mata kuliah dihapus.** Semua badge matkul hijau muda seragam.
 - **Lingkaran di kiri kartu adalah kotak centang (tandai selesai), bukan penanda warna.** Tetap netral.
-- **Prioritas terbaca sekilas lewat warna, selain tulisan.** Dua penanda per kartu: (1) pil prioritas berlatar lembut + teks "Tinggi/Sedang/Rendah"; (2) garis tebal 5px di tepi kiri kartu dengan warna yang sama. Tinggi = merah, Sedang = kuning, Rendah = hijau (hijau muda `primary-soft` dengan teks `primary`; belum digambar). Tulisan tetap ada agar tidak bergantung pada warna saja.
+- **Prioritas terbaca sekilas lewat warna, selain tulisan.** Cukup hurufnya yang diwarnai: teks "Tinggi/Sedang/Rendah" Bold 12 di pojok kanan atas kartu, tanpa latar pil. Tinggi = merah (`danger`), Sedang = kuning tua (`warning`), Rendah = hijau (`primary`; belum digambar). **Dilarang**: garis warna di tepi kiri kartu dan latar pil (pemilik menilai itu terkesan template AI). Tulisan tetap ada agar tidak bergantung pada warna saja.
 - Tugas terlambat: teks tenggat dan ikon jamnya merah, label seksi "TERLAMBAT" merah. Terlambat dianggap berprioritas Tinggi.
-- Token baru di Figma: `color/danger #B5473A`, `color/danger-soft #F2D9D2`, `color/warning #8A6414`, `color/warning-soft #F3E3B5`. Nilai ini usulan saya, perlu disetujui pemilik, lalu masuk `tokens.ts`.
+- Token baru di Figma: `color/danger #B5473A`, `color/warning #8A6414` (varian `-soft` ikut dibuat tapi tidak terpakai; hapus bila tetap tidak dipakai). Nilai ini usulan saya, perlu disetujui pemilik, lalu masuk `tokens.ts`.
 - Navbar mendapat varian baru `Aktif=Tugas`. Navbar tetap tampil di layar ini (aturan sembunyi-saat-diam masih terbuka).
 - Data contoh (judul, tanggal) dari layar lama. Belum digambar: seksi Nanti, Telah selesai, mode pilih arsip, keadaan kosong, dan lembar detail tugas.
 
