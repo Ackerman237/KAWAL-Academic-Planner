@@ -126,6 +126,13 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Mode Praktikum (belum digambar): judul jadi "Praktikum baru", muncul pilihan pengulangan (Tiap minggu / Tiap 2 minggu / Sekali) menggantikan pintasan tanggal. Siswa: "Ulangan" menggantikan "Ujian", mata kuliah jadi "Pelajaran", ruang bisa disembunyikan.
 - Belum digambar: mode Praktikum, error nama wajib, peringatan belum ada mata kuliah.
 
+## Pengaturan (draf, frame `Pengaturan`)
+- Dari layar lama `pengaturan.png`: enam baris menu yang sama dan berurutan: Tampilan, Bahasa, Notifikasi, Semester, Backup & Penyimpanan, Tentang; di bawah "Versi 0.1.0".
+- Gaya baru: bilah atas (kembali + judul "Pengaturan" Poppins), tiap baris kartu `surface` berbingkai `line` radius 20, ikon di kotak `primary-soft` radius 14, judul Poppins + subjudul muted, panah kanan muted. Tanpa bayangan keras/bingkai hitam (gaya legacy).
+- Subjudul "Tentang" diganti "KAWAL" (nama app; di layar lama "Academic Planner"). Tanyakan pemilik bila nama berbeda.
+- Siswa: baris "Semester" jadi "Tahun ajaran" (usul, belum disetujui); mahasiswa tetap "Semester". Baris "Pilih jenjang" ditambahkan nanti bersama onboarding.
+- Belum digambar: layar isi tiap baris (Tampilan, Bahasa, Notifikasi, Semester, Backup, Tentang). Layar lama Backup ada di `design-refs/screens/backup-penyimpanan.png`.
+
 ## Detail jadwal Kalender (draf, frame `Kalender (detail jadwal)`)
 - Sheet dari bawah di atas tirai 35% (gaya sama dengan pemilih tanggal/jam), Kalender tetap terlihat di belakang. Isi: pegangan, jenis (Kuliah/Praktikum/Ujian, teks muted), judul matkul, hari-tanggal + jam; baris Tempat, Dosen, Pengulangan (label muted kiri, nilai tebal kanan); tombol "Ubah jadwal" (primary), "Batalkan hari ini" (garis tipis), tautan "Hapus jadwal" (teks muted, kecil).
 - Aksi mengikuti fitur lama (jadwal bisa dibatalkan per hari, diubah, dihapus). Siswa: baris Tempat disembunyikan, "Dosen" jadi "Guru".
