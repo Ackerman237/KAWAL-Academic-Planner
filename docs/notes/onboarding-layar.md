@@ -27,6 +27,15 @@ Dari kartu profil di Beranda (ketuk avatar): ada banner "Lengkapi data diri · 2
 | Profil 4 Data lengkap | 22:6838 | keadaan semua terisi: kartu kemajuan hijau tua "Semua data terisi" |
 Layar isi untuk kampus, prodi, NIM, foto memakai pola layar 3 (satu kolom, Simpan); tidak digambar satu per satu. Jenjang dan semester diubah dari Pengaturan (ada peringatan istilah berubah).
 
+## Mengubah data diri setelah semuanya terisi (pertanyaan pemilik)
+Jawaban: bagian "Lengkapi data diri" adalah satu layar yang sama dengan "Data diri"; hanya judul, kartu kemajuan, dan isi baris yang berubah menurut keadaan.
+- **Pintu masuk**: selama ada data kosong, kartu profil menampilkan banner "Lengkapi data diri · n dari 7 terisi" (titik merah). Begitu semua terisi, banner hilang dan diganti baris tetap **"Data diri"** (ikon orang) di paling atas menu profil, selalu bisa dibuka (Profil 5, Figma `23:6958`).
+- **Layar Data diri** (Profil 4, `23:6880`): judul "Data diri", chip kecil "Semua data terisi", tujuh baris dengan nilai sekarang dan tanda panah; tidak ada tombol "Isi" karena semua sudah ada. Ketuk baris mana pun untuk mengubahnya.
+- **Ubah satu data**: ketuk baris, masuk layar satu kolom dengan nilai sekarang dan tombol Simpan (pola sama dengan "Isi nama lengkap"). **Nama panggilan** (Profil 6, `23:7077`) tidak boleh dikosongkan (Simpan mati bila kosong; pratinjau sapaan ikut berubah). Data lain boleh dikosongkan (kembali jadi "Belum diisi" dan banner muncul lagi).
+- **Ganti jenjang** (Pelajar/Mahasiswa): menampilkan dialog peringatan (Profil 7, `23:7095`): istilah akan berubah (Mata kuliah jadi Pelajaran, Semester jadi Tahun ajaran), jadwal dan tugas tidak dihapus; tombol "Ganti jenjang" dan "Batal". Pemilih jenjang dan kelas/semester memakai tata letak yang sama dengan layar onboarding 1 dan 2.
+- **Foto**: ketuk baris Foto membuka pilihan "Pilih dari galeri", "Ambil foto", "Hapus foto (pakai inisial)" (lembar bawah; belum digambar, pola lembar yang sudah ada).
+- Semester berjalan tetap diatur di layar Semester (Pengaturan), bukan di Data diri; baris "Jenjang dan semester" hanya mengubah nomor semester profil.
+
 ## Catatan implementasi (belum dikerjakan)
 - Model profil dan `profileRepo` di `src/domain/` dan `src/data/repositories/`; kolom `fullName`, `institution`, `major`, `idNumber`, `photoUri` boleh kosong; `nickname` wajib.
 - Jumlah data untuk kemajuan: 7 (nama panggilan, jenjang+semester, nama lengkap, kampus, prodi, NIM, foto). Untuk pelajar, prodi diganti kelas/jurusan SMK (disesuaikan saat implementasi).
