@@ -4,7 +4,7 @@ Dibuat 2026-12-20, mengikuti `inventaris-layar-dan-perilaku.md`. Figma baris y13
 
 | Layar | Id Figma | Isi |
 |---|---|---|
-| Buat 1 Tambah mata kuliah | `26:10939` | Nama (wajib), Kode (opsional), Bobot SKS 1-6, Dosen pengampu, Kelas/Ruang, Warna label (enam warna), sakelar "Tambahkan jadwal kuliah ke kalender", tombol Simpan Mata Kuliah |
+| Buat 1 Tambah mata kuliah | `26:10939` | Nama (wajib), Kode (opsional), Bobot SKS 1-6, Dosen pengampu, Kelas/Ruang, sakelar "Tambahkan jadwal kuliah ke kalender", tombol Simpan Mata Kuliah |
 | Buat 2 Tambah mata kuliah (galat) | `26:10991` | nama kosong ("Nama mata kuliah wajib diisi."), jadwal terbuka dengan pilihan hari dan jam, galat "Jam selesai harus setelah jam mulai.", petunjuk "Otomatis: 3 SKS × 50 menit." |
 | Buat 3 Ubah mata kuliah | `26:11052` | terisi, judul "Ubah Mata Kuliah", tombol "Simpan Perubahan", tautan merah "Hapus mata kuliah" |
 | Buat 4 Aktivitas pribadi | `26:11109` | Nama aktivitas, Kategori (Pribadi, Komunitas, Belajar, Kepanitiaan, Olahraga, Kerja, Lainnya), Tanggal, Mulai, Selesai, Lokasi (opsional), Catatan (opsional), Simpan Aktivitas |
@@ -12,6 +12,8 @@ Dibuat 2026-12-20, mengikuti `inventaris-layar-dan-perilaku.md`. Figma baris y13
 | Buat 6 Pengingat (lembar) | `26:11219` | pilihan cepat (Tepat waktu, 10 mnt, 30 mnt, 1 jam, 1 hari, 1 mgg), kotak **Kustom** (jumlah dengan tombol kurang-tambah, satuan Menit/Jam/Hari/Minggu, tombol Tambah), daftar terpilih dengan pilihan Notif atau Alarm dan tombol hapus, "Maksimal 5 pengingat.", tombol Selesai |
 | Buat 7 Ujian atau Praktikum (praktikum) | `26:11365` | mode Praktikum: Nama agenda, Mata kuliah, **Jadwal Praktikum** (Tanggal tertentu, Tiap minggu, 2 minggu sekali), Hari, Waktu, Ruang |
 | Buat 8 Ujian (galat dan tanpa mata kuliah) | `26:11419` | kartu peringatan "Semester ini belum memiliki mata kuliah terdaftar…" (agenda umum tetap boleh), galat "Nama agenda wajib diisi!", "Jam selesai harus setelah jam mulai." |
+
+**Keputusan pemilik (2026-12-20): "Warna Label" DIHAPUS dari form mata kuliah** karena tidak dipakai (desain baru menampilkan mata kuliah sebagai tulisan biasa, tanpa penanda warna per mata kuliah). Saat implementasi: buang bidang warna dari `AddCourseSheet` dan teks `addCourse.color*` (enam nama warna); kode lama masih memakai `color` mata kuliah di beberapa layar (Kalender, Tugas, Beranda, Detail, form jadwal/ujian/tugas, `coursesRepo`, `types.ts`), jadi pemakaiannya harus ditelusuri dan diganti dengan warna netral dari token (atau bidang `color` dibuang lewat migrasi data) agar tidak ada warna acak yang muncul.
 
 ## Catatan perilaku
 - **Pola umum form (semua)**: kolom wajib diberi tanda, galat tampil di bawah kolom dengan bingkai merah (bukan pop-up) dan menggulir ke kolom pertama yang salah; tombol Simpan tidak dimatikan (galat muncul setelah ditekan); tombol kembali atau X dengan isian belum disimpan memunculkan dialog buang perubahan (Buat 5); layar Ubah memakai nilai sekarang, tombol "Simpan Perubahan", dan tautan merah Hapus yang meminta konfirmasi (menyebut jumlah data terkait, mis. jadwal dan tugas mata kuliah itu).
