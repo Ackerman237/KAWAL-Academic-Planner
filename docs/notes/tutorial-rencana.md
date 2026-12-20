@@ -79,7 +79,7 @@ Gelembung kecil dengan panah, tanpa menggelapkan layar, satu atau dua kalimat, t
 9. Form tugas pertama dibuka: prioritas dan pengingat.
 10. Detail mata kuliah pertama dibuka: jadwal dan tugas per mata kuliah.
 11. Pengingat pertama aktif: izin notifikasi dan alarm layar penuh.
-12. Backup pertama dibuka: Drive, enkripsi, jangan lupa password.
+12. Backup pertama dibuka: cadangan ke Drive atau berkas (enkripsi dihapus 2026-12-20).
 13. Semester pertama dibuka: tekan lama untuk hapus, jadikan aktif.
 14. Tampilan pertama dibuka: mode, palet warna, font.
 Fitur yang cukup jelas sendiri tidak diberi tutorial (mis. tombol kembali, Bahasa).
