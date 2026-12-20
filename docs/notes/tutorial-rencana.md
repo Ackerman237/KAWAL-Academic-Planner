@@ -26,6 +26,21 @@ Menggantikan layar kasar di bawah. Perbaikan utama: lubang sorotan sungguhan (ti
 | Tutorial final 7 Pusat bantuan (pencarian, kartu Ulangi tur awal, topik berkelompok dengan penanda Baru dan centang) | `23:8868` |
 Catatan: ekor di sorotan bawah-ke-atas masih tipis; panah ditunjukkan terutama oleh letak kartu dan cincin; animasi (masuk kartu, denyut cincin 1,2 detik, gelembung muncul dari ekor) ditentukan saat implementasi dengan sistem gerak splash/UI. Baris "Bantuan" di Pengaturan belum digambar.
 
+## Tutorial saat data masih kosong dan saat diulang (pertanyaan pemilik)
+Masalah: tur awal berjalan saat semua kosong (tidak ada kartu untuk disorot), sedangkan "Ulangi tur awal" berjalan saat data sudah ada. Konsepnya sama, tetapi sasaran sorotan, bentuk lubang, dan teksnya berbeda.
+**Prinsip**: satu daftar langkah, dua varian per langkah (kosong dan terisi), dipilih otomatis dari data saat langkah tampil. Tidak membuat data palsu; yang disorot selalu elemen asli yang ada di layar pada saat itu (kartu isi, atau kartu keadaan kosong).
+| Langkah | Varian kosong (pengguna baru) | Varian terisi (ulangi tur) |
+|---|---|---|
+| 1 Beranda | sorot kartu **Misi pertama** (kartu besar membulat); teks "Mulai dari misi pertama" | sorot kartu **Kelas berikutnya** (atau kartu Tugas terdekat bila tidak ada kelas hari ini) |
+| 2 Mata kuliah | buka layar Mata kuliah kosong; sorot tombol **Tambah mata kuliah** (kapsul); langkah ketuk, tur menunggu sampai mata kuliah pertama tersimpan | sorot **kartu mata kuliah pertama** dan tombol tambah; langkah tombol Lanjut |
+| 3 Tombol + | sorot panel menu dengan butir bergembok (Tugas, Jadwal, Ujian terkunci, Kegiatan pribadi terbuka) | sorot panel menu semua terbuka |
+| 4 Kalender | sorot kartu bulan polos dan keadaan "belum ada kegiatan" | sorot hari bertitik dan item linimasa pertama |
+| 5 Tugas | sorot kartu **Belum ada tugas** (kartu besar) | sorot kartu tugas pertama dan kotak centangnya |
+| 6 Profil dan Pengaturan | sama (avatar/menu selalu ada) | sama |
+**Mesin**: tiap langkah mendefinisikan `targets: { empty: id, filled: id }` dan salinan teks `body.empty` / `body.filled`; pemilih varian membaca jumlah data (mata kuliah, jadwal, tugas) lewat repositori (bukan di layar). Bila sasaran varian terpilih tidak ada di layar (belum terpasang atau tergulir), langkah menunggu 300 ms lalu mengulang ukur; jika tetap tidak ada, langkah dilewati dan dicatat. Bentuk lubang mengikuti bentuk elemen hasil ukur (kartu membulat, kapsul, lingkaran), sehingga otomatis berbeda antar varian. Setelah pengguna menambah data di tengah tur (mis. mata kuliah pertama), langkah berikutnya otomatis memakai varian terisi.
+**Layar kosong versi akhir (Figma baris y10000, x20400, jarak 430)**: `Tutorial kosong 1 Beranda: Misi pertama` `23:8998`; `Tutorial kosong 2 Mata kuliah: tombol tambah` `23:9117` (layar Mata kuliah kosong baru, kartu kosong dengan ikon, teks, dan tombol "Tambah mata kuliah"; langkah ketuk memakai chip "Ketuk yang menyala" menggantikan tombol Lanjut); `Tutorial kosong 3 Menu tambah terkunci` `23:9299`; `Tutorial kosong 4 Tugas` `23:9434` (kartu "Belum ada tugas"). Keadaan kosong Mata kuliah dan Tugas ini BARU (sebelumnya belum didesain). Kalender kosong belum digambar.
+Tour ulang (terisi) memakai layar final bagian atas (kartu Kelas berikutnya, tab Mata kuliah, tombol +, Kalender, Tugas).
+
 ## Layar contoh kasar (DIGANTIKAN oleh versi final di atas; Figma baris y8000, x20400, jarak 430)
 - `Tutorial 1 Tur awal: Mata kuliah` `23:7603`: tirai gelap 62% dengan lubang di tab Mata kuliah, cincin kuning, kartu langkah ("Langkah 2 dari 6", judul, isi, "Lewati tur", tombol Lanjut).
 - `Tutorial 2 Tur awal: Tombol +` `23:7666`: sorotan di tombol +; teks mengajak menekan (langkah interaktif).
