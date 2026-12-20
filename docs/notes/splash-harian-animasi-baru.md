@@ -46,7 +46,23 @@ Hemat gerak (HP ringan atau reduce motion): langsung tampilan kata KAWAL (detik 
 ## Keputusan pemilik (2026-12-20)
 - **Latar splash: hijau tua #264236** (disetujui; pemilik mengganti branding ke warna hijau).
 
-## Splash pertama kali buka, VERSI TERBARU (masalah ke solusi ke KAWAL; frame Figma `Storyboard splash pertama kali (masalah ke solusi)` `22:5302`, x20400 y600)
+## Splash pertama kali buka, VERSI PALING BARU: "benang kusut jadi garis lurus" (DISETUJUI konsepnya oleh pemilik; frame Figma `Storyboard splash pertama kali (benang jadi lurus)` `22:5774`, x20400 y1200)
+Pemilik minta tidak terpaku pada kalender dari awal. Dipilih ide A (hasil skill intro-stories): SATU garis kuning jadi benang merah cerita. Kalender baru muncul sebagai hasil penyelesaian.
+| Detik | Adegan | Gerak (hero) |
+|---|---|---|
+| 0,3 | Garis kuning masuk | garis meliuk pelan dari kiri, menggambar dirinya |
+| 1,3 | "Jadwal padat?" | tag jadwal (Kuis, Praktik, Tugas, Rapat...) jatuh dan menggantung di garis, garis melengkung berat |
+| 2,6 | "Jadwal tertunda?" | satu tag terdorong lepas, jatuh miring; garis tersentak; bekas tag jadi garis putus |
+| 3,9 | "Susah atur waktu?" | garis membelit jadi simpul, tag menumpuk miring di tengah |
+| 5,1 | Menarik napas | gerak melambat; dua ujung garis mulai ditarik, simpul mengencang (teks: "Mulai dari membagi waktu.") |
+| 6,1 | Ditarik lurus | garis lurus, tag berurutan rapi dengan jam 07.30, 10.00, 13.00, 19.00 (teks: "Lalu atur rencananya.") |
+| 7,4 | Melipat jadi kartu | garis lurus melipat jadi tepi kartu kalender, tag masuk jadi kotak di dalamnya, cincin muncul |
+| 8,4 | Jadi logo | kartu menguning, angka hari ini jadi huruf K hijau, cincin jatuh |
+| 9,4 | Huruf K lalu kata | kartu pudar, K kuning geser kiri, A W A L tumbuh kenyal (sama seperti splash harian) |
+| 10,4 | Kata + tagline, keluar | KAWAL membesar sedikit, tagline muncul; keluar: garis kuning menyapu dari kiri dan layar krem terbuka |
+Total sekitar 11,5 detik. Aturan intro-stories yang ikut: batang kemajuan per adegan di atas, tombol "Lewati" selalu terlihat, ketuk kanan/kiri untuk maju/mundur, tahan untuk jeda, hemat gerak = kartu diam dengan tombol Lanjut, tampil sekali (flag tersimpan) dan bisa diputar ulang dari Pengaturan/Tentang. Usulan: adegan terakhir berakhir pada tombol "Mulai" menuju pilih jenjang (BELUM diputuskan). Tag jadwal hanya hiasan, bukan data pengguna. Mulus karena satu garis yang sama berubah bentuk tanpa ganti layar. Kalender bulan berjalan (keputusan sebelumnya) dipakai saat garis melipat jadi kartu.
+
+## Versi kalender di awal (DIGANTIKAN; frame `22:5302` diberi nama "versi kalender"; masalah ke solusi ke KAWAL; frame Figma `Storyboard splash pertama kali (masalah ke solusi)` `22:5302`, x20400 y600)
 Permintaan pemilik: jangan sekadar kalender. Mulai dari MASALAH (jadwal padat, jadwal tertunda, susah atur waktu), lalu CARA MENYELESAIKAN (bagi waktu, atur rencana), baru KAWAL diperkenalkan. Transisi harus mulus, tidak terasa ganti cerita drastis. Kalender memakai BULAN BERJALAN (DISETUJUI; storyboard memakai Desember 2026 sebagai contoh).
 Prinsip mulus: (1) satu kartu kalender bulan ini hadir sepanjang cerita dan berubah bentuk, tidak pernah diganti layar; (2) teks atas berganti lewat silang pudar sambil bergeser 8 px (lama naik memudar, baru naik masuk), tumpang tindih 0,3 detik; (3) setiap adegan mulai 0,4 detik SEBELUM adegan sebelumnya selesai; (4) warna kotak kegiatan bergeser pelan dari kuning/merah muda (resah) ke hijau (tenang), tidak berganti mendadak; (5) kecepatan melambat sebelum titik balik (detik 5,0) supaya terasa seperti menarik napas.
 | Detik | Adegan | Gerak |
