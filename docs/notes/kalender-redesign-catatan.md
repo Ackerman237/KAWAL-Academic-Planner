@@ -65,7 +65,9 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Tugas terlambat: teks tenggat dan ikon jamnya merah, label seksi "TERLAMBAT" merah. Terlambat dianggap berprioritas Tinggi.
 - Token baru di Figma: `color/danger #B5473A`, `color/warning #8A6414` (varian `-soft` ikut dibuat tapi tidak terpakai; hapus bila tetap tidak dipakai). Nilai ini usulan saya, perlu disetujui pemilik, lalu masuk `tokens.ts`.
 - Navbar mendapat varian baru `Aktif=Tugas`. Navbar tetap tampil di layar ini (aturan sembunyi-saat-diam masih terbuka).
-- Data contoh (judul, tanggal) dari layar lama. Belum digambar: seksi Nanti, Telah selesai, mode pilih arsip, keadaan kosong, dan lembar detail tugas.
+- **Layar boleh memanjang ke bawah** (keputusan pemilik): frame Tugas setinggi 1280 px agar semua seksi muat, tidak harus 844. Navbar menempel di bagian bawah frame yang diperpanjang. Aturan ini berlaku untuk layar lain juga.
+- Seksi yang sudah digambar: Terlambat (2), Minggu ini (2), Nanti (1; prioritas Rendah = huruf hijau tua `primary`), Telah selesai (1; latar `surface-sunken`, centang terisi hijau, judul dicoret dan muted).
+- Data contoh (judul, tanggal) dari layar lama. Belum digambar: mode pilih arsip, tombol Sembunyikan seksi selesai, keadaan kosong, dan lembar detail tugas.
 
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
 - Layar Tugas: setujui nilai warna merah dan kuning usulan? Aturan prioritas otomatis (tenggat dekat naik jadi Tinggi) tetap seperti layar lama?
