@@ -175,7 +175,39 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Mode gelap (usulan token, untuk palet Hutan): bg #141C18, surface #1D2823, line #2C3A33, text #EDEBE0, text-muted #9AA597, primary #A9C4A0 (di gelap primary jadi hijau muda), on-primary #14201A, primary-soft #2A3A31. Tiap palet punya versi gelapnya sendiri (swatch di frame gelap sudah memakai nada lebih terang).
 - Belum digambar: layar lain dalam mode gelap (Beranda, Kalender, dst.), dan token danger/warning versi gelap. Implementasi nanti: `tokens.ts` perlu skema terang/gelap x palet.
 
-## Layar mode gelap dan pilihan font (USULAN; pemilik minta beberapa layar utama saja, sisanya disesuaikan lewat kode)
+## Spesifikasi font per elemen (daftar, BUKAN layar baru; permintaan pemilik 2026-12-20)
+Mode gelap: DISETUJUI pemilik (pemetaan token di bagian bawah). Font: pemilik hanya minta daftar bentuk dan ukuran per elemen, tanpa menggambar ulang layar.
+
+Peran teks yang dipakai desain sekarang (diukur dari Beranda, Kalender, Tugas) dan nilai BAWAAN (judul Poppins, isi DM Sans):
+| Peran | Contoh | Bawaan |
+|---|---|---|
+| Judul layar besar | "Selamat siang Fifi", "Tugas" | Poppins SemiBold 26 |
+| Judul bilah atas (layar isi/form) | "Tampilan", "Semester" | Poppins SemiBold 24 |
+| Judul kartu utama | "Pemrograman Web" (Kelas berikutnya) | Poppins SemiBold 24 |
+| Judul bulan | "Desember" | Poppins SemiBold 30 |
+| Judul seksi | "Tugas terdekat" | Poppins SemiBold 20 |
+| Judul item (daftar/kartu) | judul tugas, mata kuliah di agenda | Poppins SemiBold 16 (agenda 17) |
+| Jam mulai di linimasa | "08:00" | Poppins SemiBold 14 |
+| Teks isi/judul kartu kecil | "Laporan Praktikum…", angka tanggal | DM Sans SemiBold/Medium 15 |
+| Teks sedang | jam, "Setelah ini: …" | DM Sans Medium 13–14 |
+| Subjudul | "Minggu, 20 Desember" | DM Sans Regular 14 |
+| Label kecil/chip/tab | "Kuliah", "1 jam 20 menit lagi", nama hari | DM Sans Medium/SemiBold/Regular 12 |
+| Lencana angka | jumlah mendesak | DM Sans Bold 11 |
+| Tombol | "Simpan", "Unduh" | DM Sans SemiBold 14–15 |
+Catatan ketidakkonsistenan di desain sekarang: judul "Desember" (Kalender, 30) dan "Tugas terdekat" (Beranda, 20) tertulis Manrope, padahal seharusnya Poppins SemiBold seperti judul lain; kode harus mengikuti Poppins kecuali pemilik bilang lain.
+
+Enam pilihan font (pasangan judul / isi) dan perubahan bentuk/ukuran:
+| Pilihan | Judul | Isi | Bobot tersedia | Ukuran |
+|---|---|---|---|---|
+| Bawaan | Poppins | DM Sans | semua | sesuai tabel di atas |
+| Nunito | Nunito Bold | Nunito Medium/SemiBold | semua | sama |
+| Manrope | Manrope SemiBold | Manrope Medium/SemiBold | Medium, SemiBold, Bold | sama |
+| Lora (berkait) | Lora SemiBold | tetap DM Sans (Lora berkait kurang terbaca di 12–13) | Regular, Medium, SemiBold, Bold | judul sama; isi tidak berubah |
+| Mono | JetBrains Mono Bold | JetBrains Mono Regular/Medium | Regular, Medium, Bold (SemiBold→Bold) | turun 1 pt untuk semua teks ≥ 13 (lebar huruf tetap); judul layar 26 → 24 |
+| Mudah dibaca | Atkinson Hyperlegible Bold | Atkinson Hyperlegible Regular | Regular, Bold (Medium→Regular, SemiBold→Bold) | sama; teks isi minimal 13 |
+Aturan penerapan: font hanya mengganti keluarga huruf (dan bobot terdekat); tata letak, jarak, dan radius tidak berubah. Nama panjang tetap dipotong sesuai aturan nama panjang. Pilihan font disimpan di pengaturan Tampilan dan berlaku di seluruh app.
+
+## Layar mode gelap dan pilihan font (mode gelap DISETUJUI pemilik; kotak pilihan font di Tampilan sudah digambar, tidak ada layar font baru)
 - **Layar gelap yang digambar**: `Beranda (gelap)` `20:3745` x17600, `Kalender (gelap)` `20:3832` x18050, `Tugas (gelap)` `20:4008` x18500 (klon dari layar terang, warna diganti lewat token). Pemetaan token terang → gelap (palet Hutan): bg #F3EFE4 → #141C18, surface #FBF9F3 → #1D2823, surface-sunken → #222F29, primary #264236 → #A9C4A0, primary-soft #D8DEC9 → #2A3A31, on-primary #F7F4EA → #14201A, text #1E2A23 → #EDEBE0, text-muted #6F776B → #9AA597, line #E2DDCD → #2C3A33, accent → #D9A066, danger → #E0867A, danger-soft → #3A2420, warning → #E0B45A, warning-soft → #3A3018. Di Figma token gelap ada di koleksi terpisah "KAWAL Gelap" (paket Figma ini hanya boleh 1 mode per koleksi); di kode cukup satu `tokens.ts` dengan skema terang/gelap.
 - Ciri mode gelap: kartu "Kelas berikutnya" dan tombol utama menjadi hijau muda dengan teks gelap (bukan hijau tua), sehingga tetap menonjol di latar hijau-hitam. Kalau pemilik mau gelap yang lebih berbeda untuk fitur utama (mis. aksen lain), katakan.
 - **Pilihan font** (di layar Tampilan, bagian "Font" di bawah palet; terang `20:3613`, gelap `20:3679`): enam kotak 3x2, tiap kotak "Aa" dengan fontnya sendiri + nama: Bawaan (Poppins + DM Sans), Nunito, Manrope, Lora (serif), Mono (JetBrains Mono), Mudah dibaca (Atkinson Hyperlegible, untuk keterbacaan). Terpilih = bingkai 2 px primary. Daftar font masih usulan; hanya mengganti font isi/judul, bukan ukuran. Perlu dipastikan lisensi dan bundel font di Expo (`expo-font`) saat implementasi.
