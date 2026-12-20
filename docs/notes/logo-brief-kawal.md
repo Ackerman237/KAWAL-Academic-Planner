@@ -26,6 +26,10 @@ Ini rencana, bukan keputusan akhir. Bagian "Asumsi" menunggu koreksi pemilik.
 4. **Ikon peluncur adaptif**: huruf harus muat zona aman (sekitar dua pertiga dari kanvas). Latar ikon: hitam (usul, selaras keinginan pemilik) atau hijau tua #264236 (selaras app). TANYA pemilik.
 5. **SVG di repo sudah usang**: `design-refs/svg/kawal-k-penggaris.svg` masih bentuk lama bersudut dengan titik merah; perlu diganti saat implementasi.
 
+## Keputusan pemilik (2026-12-20)
+- **Latar ikon peluncur dan wadah logo di layar terang: hijau tua #264236** (bukan hitam). Kuning di atas hijau tua kontrasnya tinggi, dan selaras warna app. Masalah nomor 1 dan 4 di atas selesai dengan ini.
+- Panel logo berlatar hitam polos tetap ada sebagai satu tampilan lain (permintaan sebelumnya). Digambar di Figma: frame `Logo KAWAL` kini punya panel terang, hitam, hijau tua, dan deretan ukuran; layar Tentang memakai kotak hijau tua berisi logo (sudut bulat 22).
+
 ## Langkah yang direncanakan
 1. Pemilik menyetujui brief ini dan menjawab pertanyaan nomor 1 dan 4 di atas.
 2. Bangun varian: utama, kecil (3 garis), monokrom/siluet, terbalik (latar hitam), dengan skrip skill `export_variants.py` setelah master diekspor sebagai SVG dari Figma (`Logo K master`).
