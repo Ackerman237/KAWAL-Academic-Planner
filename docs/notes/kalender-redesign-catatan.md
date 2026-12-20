@@ -156,7 +156,8 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 ## Semester (draf, frame `Semester` `16:2784`, x11750)
 - Dari kunci lama `semesterPage.*`: daftar kartu semester. Semester aktif di atas = kartu `primary-soft` bingkai `primary` + label "Aktif", dua kotak Mulai/Selesai, tombol "Ubah periode". Semester lain = kartu `surface` berbingkai `line`: subjudul tahun ajaran + rentang tanggal (atau "periode belum diatur"), tombol "Ubah periode"/"Atur periode" dan "Jadikan aktif" (pil hijau). Tombol bawah "Tambah semester baru" (pil berbingkai hijau).
 - **Form Semester baru** (frame `Semester baru` `20:2848`, x12200, layar penuh bergaya form Tambah jadwal): Nama semester* (placeholder dari kode lama), Periode semester (kotak Mulai/Selesai, ketuk membuka pemilih tanggal yang sudah didesain), sakelar "Jadikan semester aktif saat ini" (hidup), tombol "Simpan semester". Tanggal contoh saja. Belum digambar: keadaan error (nama kosong/periode tidak valid, teks `invalidName`/`invalidPeriod`).
-- Belum digambar: dialog hapus semester (teks `deleteWithData`/`deleteEmpty`), keadaan kosong ("Belum ada semester."). Cara menghapus semester (geser/tahan) belum ditentukan, TANYA pemilik.
+- **Dialog hapus semester** (frame `Semester (hapus)` `20:2874`, x12650): dialog di tengah di atas tirai 35% (pola sama dengan konfirmasi hapus jadwal). Judul "Hapus Semester 3?", isi dari `deleteWithData` (jumlah matkul dan tugas contoh; bila kosong pakai `deleteEmpty`), tombol merah "Hapus semester" (token danger usulan, belum disetujui) dan "Batal". Kalimat lama "Apakah Anda yakin…" dibuang karena judul sudah bertanya.
+- Belum digambar: keadaan kosong ("Belum ada semester."). Cara memicu hapus (geser/tekan lama/tombol di kartu) belum ditentukan, TANYA pemilik; kartu semester di desain belum punya pemicu hapus.
 - Siswa: "Semester" → "Tahun ajaran" (usul, belum disetujui).
 
 ## Detail jadwal Kalender (draf, frame `Kalender (detail jadwal)`)
