@@ -2,6 +2,16 @@
 
 Dibuat 2026-12-20. Diagram: frame Figma `Peta tutorial (rencana)` `23:7461` (x20400 y7000).
 
+**DISETUJUI pemilik (2026-12-20)**: pembagian tiga lapis (tur awal ±7 fitur, tips kontekstual ±14, bantuan selalu ada) dan Misi pertama.
+
+## Layar contoh (Figma baris y8000, x20400, jarak 430)
+- `Tutorial 1 Tur awal: Mata kuliah` `23:7603`: tirai gelap 62% dengan lubang di tab Mata kuliah, cincin kuning, kartu langkah ("Langkah 2 dari 6", judul, isi, "Lewati tur", tombol Lanjut).
+- `Tutorial 2 Tur awal: Tombol +` `23:7666`: sorotan di tombol +; teks mengajak menekan (langkah interaktif).
+- `Tutorial 3 Beranda pengguna baru (Misi pertama)` `23:7729`: kartu "Misi pertama" (1 dari 3 selesai, batang kemajuan, tiga butir, tombol tutup) dan keadaan kosong "Belum ada kelas hari ini". Keadaan kosong Beranda ini BARU (sebelumnya belum didesain).
+- `Tutorial 4 Tips kontekstual (Kalender)` `23:7803`: gelembung hijau tua berpanah di atas Kalender: "Geser kartu ke atas", tombol kuning "Mengerti", "1 dari 2".
+- `Tutorial 5 Pusat bantuan` `23:7986`: tombol "Ulangi tur awal", daftar topik (yang sudah dibaca bercentang, abu), "Atur ulang semua tips".
+Catatan: baris "Bantuan" perlu ditambahkan ke layar Pengaturan (belum digambar). Panah kartu di tur awal belum rapi (hanya sorotan dan kartu); detail panah ditentukan saat implementasi.
+
 ## Kondisi sekarang (dari kode)
 - `src/domain/tutorial.ts`: satu tur 7 langkah sorotan (Beranda, tombol header, Agenda, tombol +, menu tambah, Tugas, Mata kuliah), teks satu kalimat per langkah, satu penanda "sudah lihat" (`tutorialRepo`, kunci `app_has_seen_tutorial_v1`). Sorotan memakai ukuran asli elemen (`tutorialTargets.ts`) dan sebagian langkah meminta pengguna menekan elemen aslinya (`route`, `menuOpen`).
 - Masalah: hanya sebagian fitur tersentuh, teksnya terlalu pendek untuk menjelaskan "kenapa", tidak ada tur untuk fitur yang muncul belakangan (Mendesak, bentrok, pengulangan, pengingat, backup, semester), tidak bisa dibuka lagi per topik, dan menu tambah punya bagian bergembok ("terbuka setelah ada mata kuliah") yang membuat pengguna baru buntu.
