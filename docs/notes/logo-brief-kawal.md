@@ -30,6 +30,15 @@ Ini rencana, bukan keputusan akhir. Bagian "Asumsi" menunggu koreksi pemilik.
 - **Latar ikon peluncur dan wadah logo di layar terang: hijau tua #264236** (bukan hitam). Kuning di atas hijau tua kontrasnya tinggi, dan selaras warna app. Masalah nomor 1 dan 4 di atas selesai dengan ini.
 - Panel logo berlatar hitam polos tetap ada sebagai satu tampilan lain (permintaan sebelumnya). Digambar di Figma: frame `Logo KAWAL` kini punya panel terang, hitam, hijau tua, dan deretan ukuran; layar Tentang memakai kotak hijau tua berisi logo (sudut bulat 22).
 
+## Alternatif logo (permintaan pemilik; frame Figma `Alternatif logo` `22:4855`, x19900)
+Semua di kotak hijau tua dan kuning #FFD84D, ide dari brief (penggaris = ukuran waktu, K = penjaga):
+- **A. K bulat bergaris (saat ini)**: huruf Fredoka Bold + enam garis ukur di batang.
+- **B. K dari batang bulat**: K dibangun dari tiga batang bertepi bulat (batang tegak dan dua lengan), garis ukur di batang. Paling geometris dan mudah digambar ulang di ukuran kecil.
+- **C. K garis tunggal**: K dari garis tipis bertepi bulat, garis ukur kuning di sisi kiri batang. Paling ringan dan modern, tapi paling lemah di ukuran kecil dan di latar terang.
+- **D. K di atas penggaris**: huruf K tebal tanpa garis di batang, penggaris pendek-panjang di bawahnya. Penggaris terbaca jelas, K tetap sederhana.
+- **E. K kalender**: K hijau di kartu kuning berbentuk halaman kalender dengan dua cincin. Paling langsung bercerita "jadwal", tapi mirip ikon kalender umum.
+Belum ada pilihan; menunggu pemilik. Catatan teknis: B, C, D, E masih sketsa; yang dipilih perlu digambar ulang rapi dan diuji (16/24/48 px, satu warna).
+
 ## Langkah yang direncanakan
 1. Pemilik menyetujui brief ini dan menjawab pertanyaan nomor 1 dan 4 di atas.
 2. Bangun varian: utama, kecil (3 garis), monokrom/siluet, terbalik (latar hitam), dengan skrip skill `export_variants.py` setelah master diekspor sebagai SVG dari Figma (`Logo K master`).
