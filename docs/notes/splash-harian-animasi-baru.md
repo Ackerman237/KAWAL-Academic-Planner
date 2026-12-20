@@ -46,7 +46,25 @@ Hemat gerak (HP ringan atau reduce motion): langsung tampilan kata KAWAL (detik 
 ## Keputusan pemilik (2026-12-20)
 - **Latar splash: hijau tua #264236** (disetujui; pemilik mengganti branding ke warna hijau).
 
-## Splash pertama kali buka (usulan; frame Figma `Storyboard splash pertama kali` `22:5130`, x20400 y600)
+## Splash pertama kali buka, VERSI TERBARU (masalah ke solusi ke KAWAL; frame Figma `Storyboard splash pertama kali (masalah ke solusi)` `22:5302`, x20400 y600)
+Permintaan pemilik: jangan sekadar kalender. Mulai dari MASALAH (jadwal padat, jadwal tertunda, susah atur waktu), lalu CARA MENYELESAIKAN (bagi waktu, atur rencana), baru KAWAL diperkenalkan. Transisi harus mulus, tidak terasa ganti cerita drastis. Kalender memakai BULAN BERJALAN (DISETUJUI; storyboard memakai Desember 2026 sebagai contoh).
+Prinsip mulus: (1) satu kartu kalender bulan ini hadir sepanjang cerita dan berubah bentuk, tidak pernah diganti layar; (2) teks atas berganti lewat silang pudar sambil bergeser 8 px (lama naik memudar, baru naik masuk), tumpang tindih 0,3 detik; (3) setiap adegan mulai 0,4 detik SEBELUM adegan sebelumnya selesai; (4) warna kotak kegiatan bergeser pelan dari kuning/merah muda (resah) ke hijau (tenang), tidak berganti mendadak; (5) kecepatan melambat sebelum titik balik (detik 5,0) supaya terasa seperti menarik napas.
+| Detik | Adegan | Gerak |
+|---|---|---|
+| 0,3 | Kalender bulan berjalan | kartu muncul tenang (pudar dan membesar 4%), nama bulan dan tanggal terbaca |
+| 1,4 | "Jadwal padat?" | kotak kegiatan berwarna-warni jatuh pelan dan menumpuk di beberapa tanggal |
+| 2,7 | "Jadwal tertunda?" | sebagian kotak bergeser mundur ke hari berikutnya, bekasnya tersisa garis putus |
+| 4,0 | "Susah atur waktu?" | kotak makin banyak, miring, tanggal meredup; ketegangan memuncak lalu semua melambat dan berhenti |
+| 5,3 | Membagi waktu (teks: "Mulai dari membagi waktu.") | kotak menyebar pelan, mencari jalur per hari |
+| 6,5 | Mengatur rencana (teks: "Lalu atur rencananya.") | kotak rapi seragam hijau, centang kuning kecil muncul, tanggal hari ini disorot kuning |
+| 7,6 | Mengecil jadi logo | kartu yang sama mengecil dan menguning, angka hari ini jadi huruf K hijau, cincin jatuh; teks memudar |
+| 8,6 | Huruf K lalu kata | kartu pudar, K kuning geser kiri, A W A L tumbuh kenyal (sama seperti splash harian) |
+| 9,6 | Kata + tagline | KAWAL membesar sedikit, tagline "Kawal studimu, tuntas tepat waktu." muncul kata per kata |
+| 10,6 | Keluar | kotak tanggal krem menutup layar dari pojok kanan bawah, lalu layar tujuan (pilih jenjang) |
+Total sekitar 11 detik. Karena panjang, perlu cara lewati (ketuk layar = lompat ke kata KAWAL). Hemat gerak: tampilkan hanya kalender yang rapi lalu logo dan kata, tanpa gerak jatuh. Kopi teks masalah (usulan, ubah bila perlu): "Jadwal padat?", "Jadwal tertunda?", "Susah atur waktu?", "Mulai dari membagi waktu.", "Lalu atur rencananya."
+Perubahan kode nanti: `splashStory.ts`, `SplashStory.tsx`, `StoryEmblem.tsx` ditulis ulang; kartu kalender bulan berjalan butuh data tanggal dari perangkat; kotak kegiatan hanya hiasan (bukan data pengguna).
+
+## Splash pertama kali buka, versi sebelumnya (DIGANTIKAN oleh versi di atas; frame lama dihapus)
 Menggantikan cerita lama (deadline menumpuk, jadwal bentrok, penggaris jadi K; `splashStory.ts`, ±8,3 detik). Permintaan pemilik: dari kalender bertanggal, mengecil jadi logo KAWAL (kalender), lalu jadi tulisan KAWAL; keluarnya terserah.
 | Detik | Adegan | Gerak |
 |---|---|---|
