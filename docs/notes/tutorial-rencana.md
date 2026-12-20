@@ -4,7 +4,16 @@ Dibuat 2026-12-20. Diagram: frame Figma `Peta tutorial (rencana)` `23:7461` (x20
 
 **DISETUJUI pemilik (2026-12-20)**: pembagian tiga lapis (tur awal ±7 fitur, tips kontekstual ±14, bantuan selalu ada) dan Misi pertama.
 
-## Layar contoh (Figma baris y8000, x20400, jarak 430)
+## Status layar contoh: GAMBARAN KASAR SAJA (keputusan pemilik 2026-12-20)
+Pemilik setuju layar di bawah sebagai gambaran kasar, TIDAK setuju sebagai desain final: sorotan tidak rapi, kartu masih banyak kekurangan. Jangan dijadikan acuan visual saat implementasi. Desain final tutorial harus digambar ulang dengan standar lebih tinggi. Daftar yang harus dibenahi pada versi final:
+- Sorotan: lubang mengikuti bentuk asli elemen (lingkaran untuk +, kapsul untuk tab), tepi lubang halus (bukan empat persegi tirai), cincin tipis dengan cahaya lembut, denyut pelan; tirai satu lapis utuh dengan lubang sungguhan.
+- Kartu: hierarki jelas (penanda langkah berupa titik, judul, isi, tombol), ukuran dan jarak konsisten dengan komponen `ui/`, panah/ekor yang menempel ke sorotan, tidak menutupi elemen yang disorot, ada ilustrasi atau ikon kecil bila perlu.
+- Penanda kemajuan berbentuk titik atau batang kecil, bukan hanya teks "Langkah n dari 6".
+- Variasi posisi kartu (atas atau bawah) sesuai ruang, dan keadaan terang dan gelap.
+- Tombol: Lanjut sebagai utama, Lewati tur sebagai tautan, tombol kembali pada langkah 2 ke atas.
+- Gelembung tips: lebih ringkas, ekor halus, ikon kecil, animasi masuk; Misi pertama dan Pusat bantuan juga dirapikan.
+
+## Layar contoh kasar (Figma baris y8000, x20400, jarak 430)
 - `Tutorial 1 Tur awal: Mata kuliah` `23:7603`: tirai gelap 62% dengan lubang di tab Mata kuliah, cincin kuning, kartu langkah ("Langkah 2 dari 6", judul, isi, "Lewati tur", tombol Lanjut).
 - `Tutorial 2 Tur awal: Tombol +` `23:7666`: sorotan di tombol +; teks mengajak menekan (langkah interaktif).
 - `Tutorial 3 Beranda pengguna baru (Misi pertama)` `23:7729`: kartu "Misi pertama" (1 dari 3 selesai, batang kemajuan, tiga butir, tombol tutup) dan keadaan kosong "Belum ada kelas hari ini". Keadaan kosong Beranda ini BARU (sebelumnya belum didesain).
