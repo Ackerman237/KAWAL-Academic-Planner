@@ -40,6 +40,12 @@ function loadPlayer(pack: Exclude<SoundPackId, 'off'>, role: SoundRole): Promise
   if (pending) return pending;
 
   const task = (async () => {
+    // Expo Go tidak selalu membawa modul native ExpoAudio; me-require expo-audio tanpa modul itu
+    // melempar error yang tercatat di log. Cek dulu, lalu lewati diam-diam bila tidak ada.
+    const nativeModules = (globalThis as { expo?: { modules?: Record<string, unknown> } }).expo
+      ?.modules;
+    if (nativeModules && nativeModules.ExpoAudio == null) return;
+
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { createAudioPlayer } = require('expo-audio');
     // eslint-disable-next-line @typescript-eslint/no-var-requires
