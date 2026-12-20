@@ -83,6 +83,15 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - **Pelajaran (siswa)**: kategori singkat (Wajib/Peminatan), nama, guru, jadwal. **Tanpa kode, kelas, SKS, ruang/gedung** (siswa umumnya tetap di satu kelas). Subjudul memuat jenjang dan kelas ("SMA Kelas 11 · 4 pelajaran"). Pelajaran SMP memakai susunan yang sama.
 - Navbar: varian baru `Aktif=Matkul` (tab keempat aktif). Label tab mengikuti jenjang: "Matkul" untuk mahasiswa, "Pelajaran" untuk siswa.
 
+## Detail Mata kuliah dan Pelajaran (draf 2026-12-20, frame `Detail mata kuliah`, `Detail pelajaran`)
+
+- Urutan keputusan pemilik: fokus fitur utama dulu. **Pilih jenjang, onboarding, logo, dan splash screen didesain belakangan, bersamaan.**
+- Susunan (sama untuk dua jenjang): bilah atas (kembali, judul, ubah), kepala (keterangan kecil, nama Poppins 26, dosen/guru), kartu **Berikutnya** (latar `primary-soft`), seksi **Jadwal**, seksi **Ujian** (siswa: **Ulangan**), seksi **Tugas aktif**, tombol **Tambah tugas**, tautan **Riwayat jadwal dan tugas**.
+- **Mata kuliah**: keterangan "kode · kelas · SKS", jadwal dengan gedung/ruang per baris, ujian (UTS/UAS) dengan tempat.
+- **Pelajaran**: keterangan hanya kategori (Wajib/Peminatan), jadwal hanya hari + jam, ulangan hanya tanggal + jam. Tanpa tempat, kode, kelas, SKS.
+- Prioritas tugas tetap huruf berwarna (Rendah `primary`, Sedang `warning`); kartu tugas tanpa pil dan tanpa garis kiri.
+- Dari layar lama (course-detail) yang belum digambar: badge Praktikum, status jadwal Dibatalkan/Dipindah/Selesai di riwayat, keadaan "Sedang berlangsung", tanpa jadwal, tanpa tugas, hapus mata kuliah.
+
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
 - Layar Tugas: setujui nilai warna merah dan kuning usulan? Aturan prioritas otomatis (tenggat dekat naik jadi Tinggi) tetap seperti layar lama?
 - Batas karakter nama panggilan (usulan 12) dan apakah perlu dibatasi di kolom isian.
