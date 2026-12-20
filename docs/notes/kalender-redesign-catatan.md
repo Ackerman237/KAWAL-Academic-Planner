@@ -57,13 +57,16 @@ Contoh kasus: "Muhammad Syukron Abdullah" (3 kata), sedangkan panggilannya "Abdu
 Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seksi Terlambat/Minggu ini/Nanti/Telah selesai, aksi cepat Jadwal ulang dan Selesai), dengan gaya baru krem + hijau tua.
 - Header: judul "Tugas", subjudul ringkasan ("5 aktif · 2 terlambat"), ikon cari dan filter polos (tanpa latar), sama seperti Beranda.
 - Chip filter bergaya sama dengan Kalender. Kartu tugas: lingkaran centang, badge mata kuliah, prioritas (teks), judul Poppins, tenggat berikon. Kartu terlambat punya dua tombol aksi.
-- Tanpa pembeda warna per mata kuliah: semua badge hijau muda (warna per matkul pada layar lama dihapus; tanya pemilik bila ingin dipertahankan).
-- Terlambat memakai warna aksen karena token merah belum ada. Prioritas Tinggi juga aksen, Sedang dan Rendah muted. Ini sementara.
+- **Keputusan pemilik: warna per mata kuliah dihapus.** Semua badge matkul hijau muda seragam.
+- **Lingkaran di kiri kartu adalah kotak centang (tandai selesai), bukan penanda warna.** Tetap netral.
+- **Prioritas terbaca sekilas lewat warna, selain tulisan.** Dua penanda per kartu: (1) pil prioritas berlatar lembut + teks "Tinggi/Sedang/Rendah"; (2) garis tebal 5px di tepi kiri kartu dengan warna yang sama. Tinggi = merah, Sedang = kuning, Rendah = hijau (hijau muda `primary-soft` dengan teks `primary`; belum digambar). Tulisan tetap ada agar tidak bergantung pada warna saja.
+- Tugas terlambat: teks tenggat dan ikon jamnya merah, label seksi "TERLAMBAT" merah. Terlambat dianggap berprioritas Tinggi.
+- Token baru di Figma: `color/danger #B5473A`, `color/danger-soft #F2D9D2`, `color/warning #8A6414`, `color/warning-soft #F3E3B5`. Nilai ini usulan saya, perlu disetujui pemilik, lalu masuk `tokens.ts`.
 - Navbar mendapat varian baru `Aktif=Tugas`. Navbar tetap tampil di layar ini (aturan sembunyi-saat-diam masih terbuka).
 - Data contoh (judul, tanggal) dari layar lama. Belum digambar: seksi Nanti, Telah selesai, mode pilih arsip, keadaan kosong, dan lembar detail tugas.
 
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
-- Layar Tugas: warna per mata kuliah dipertahankan atau seragam? Ikon prioritas (batang) dari layar lama dipertahankan atau cukup teks?
+- Layar Tugas: setujui nilai warna merah dan kuning usulan? Aturan prioritas otomatis (tenggat dekat naik jadi Tinggi) tetap seperti layar lama?
 - Batas karakter nama panggilan (usulan 12) dan apakah perlu dibatasi di kolom isian.
 - Layar Pengaturan baru belum didesain; Kalender tidak punya jalan ke Pengaturan selain lewat Beranda. Cukup begitu?
 - Apakah aksi di plus langsung membuka formnya, atau lewat lembar Tambah yang sudah ada?
