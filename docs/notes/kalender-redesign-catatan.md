@@ -12,8 +12,21 @@ Catatan ini berisi perilaku yang tidak terlihat di gambar diam. Detail yang belu
 - **Navbar menghilang otomatis saat layar tidak disentuh** selama sekitar 2 sampai 3 detik. Yang tersisa hanya tombol plus, supaya layar bersih.
 - **Begitu pengguna menyentuh layar lagi, navbar langsung muncul seketika** (tanpa jeda).
 - Navbar juga muncul lagi saat menggulir sedikit ke atas.
-- Strip minggu bisa diketuk untuk membuka kalender bulan lagi; ada panah kecil di bawahnya sebagai petunjuk.
 - Pemicu "gulir" dan "diam" adalah dua mekanisme terpisah: gulir mengubah kalender, diam menyembunyikan navbar.
+
+## Perilaku kalender expand / minimize (keputusan 2026-12-20)
+- **Default: expand** (kalender bulan penuh).
+- **Gulir ke bawah** -> kalender menyusut jadi strip 1 minggu (minggu ini).
+- **Gulir kembali ke atas tapi belum mentok** -> kalender TETAP menyusut.
+- **Sudah mentok di paling atas, lalu pengguna menarik/geser ke bawah lagi** -> kalender expand lagi.
+- **Interaksi manual**: pengguna juga bisa expand atau minimize kalender sendiri kapan saja (ketuk strip atau panah kecil di bawah strip sebagai pegangan). Aksi manual tidak boleh bertentangan dengan aturan gulir di atas: keadaan terakhir yang dipilih pengguna dipakai sampai pemicu gulir berikutnya.
+- Catatan tafsir: "geser ke bawah lagi setelah mentok" kutafsirkan sebagai tarik ke bawah (overscroll) di posisi paling atas. Konfirmasi ke pemilik sebelum dikode.
+
+## Beranda: pendobelan kalender dihapus (keputusan 2026-12-20)
+- Strip 7 hari di hero Beranda dan daftar "Kelas hari ini" dihapus karena menggandakan layar Kalender.
+- Diganti satu kartu besar "Kelas berikutnya" (hijau tua): nama kelas, jam, ruang, hitung mundur, dan ringkasan "Setelah ini". "Tugas terdekat" tetap.
+- Peran: Kalender menjawab "kapan saja jadwalku?", Beranda menjawab "sekarang aku harus ngapain?".
+- Belum diputuskan: isi kartu bila hari ini tidak ada kelas (tampilkan kelas hari lain atau "Tidak ada kelas"); ketuk kartu menuju Kalender.
 
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
 - Apakah sembunyi-saat-diam berlaku hanya di layar Kalender, atau di semua layar?
