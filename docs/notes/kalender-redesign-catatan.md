@@ -143,6 +143,11 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Layar lama punya pilihan palet (Terang: Kertas Gading, Putih Langit, Sage Lembut, Monokrom Terang; Gelap: beberapa varian). Di redesain belum ada palet kedua, jadi pilihan palet tidak digambar.
 - Pertanyaan terbuka: apakah pilihan palet dipertahankan? Mode Gelap membutuhkan palet gelap baru (belum didesain; tokens Figma baru hanya terang). Sampai itu ada, pilihan Gelap tidak boleh diaktifkan di kode.
 
+## Notifikasi (draf, frame `Notifikasi`)
+- Dari modal lama "Pengingat & Alarm" (kunci `notif.*`), dijadikan layar sendiri dari baris Notifikasi di Pengaturan. Tiga kartu: **Status alarm** (Izin notifikasi: Aktif; Tampil layar penuh: Perlu diatur + tombol "Atur"), **Pengingat yang akan datang** (teks otomatis 14 hari + "Pengingat aktif: N terjadwal"), **Tes alarm 1 menit** (penjelasan + tombol "Jadwalkan tes alarm").
+- Baris status: ikon centang di `primary-soft` bila aktif, ikon netral abu bila perlu diatur. Teks sama dengan app lama. Alat developer (pratinjau layar alarm, pilih nada) tidak dimasukkan.
+- Belum digambar: keadaan semua siap ("Semua siap..."), izin notifikasi ditolak, setelah tes dijadwalkan ("Alarm akan berbunyi sekitar pukul ..."), pilihan nada.
+
 ## Detail jadwal Kalender (draf, frame `Kalender (detail jadwal)`)
 - Sheet dari bawah di atas tirai 35% (gaya sama dengan pemilih tanggal/jam), Kalender tetap terlihat di belakang. Isi: pegangan, jenis (Kuliah/Praktikum/Ujian, teks muted), judul matkul, hari-tanggal + jam; baris Tempat, Dosen, Pengulangan (label muted kiri, nilai tebal kanan); tombol "Ubah jadwal" (primary), "Batalkan hari ini" (garis tipis), tautan "Hapus jadwal" (teks muted, kecil).
 - Aksi mengikuti fitur lama (jadwal bisa dibatalkan per hari, diubah, dihapus). Siswa: baris Tempat disembunyikan, "Dosen" jadi "Guru".
