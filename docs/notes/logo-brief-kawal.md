@@ -37,7 +37,9 @@ Semua di kotak hijau tua dan kuning #FFD84D, ide dari brief (penggaris = ukuran 
 - **C. K garis tunggal**: K dari garis tipis bertepi bulat, garis ukur kuning di sisi kiri batang. Paling ringan dan modern, tapi paling lemah di ukuran kecil dan di latar terang.
 - **D. K di atas penggaris**: huruf K tebal tanpa garis di batang, penggaris pendek-panjang di bawahnya. Penggaris terbaca jelas, K tetap sederhana.
 - **E. K kalender**: K hijau di kartu kuning berbentuk halaman kalender dengan dua cincin. Paling langsung bercerita "jadwal", tapi mirip ikon kalender umum.
-Belum ada pilihan; menunggu pemilik. Catatan teknis: B, C, D, E masih sketsa; yang dipilih perlu digambar ulang rapi dan diuji (16/24/48 px, satu warna).
+**DIPILIH pemilik: E (K kalender)** ("bagus banget untuk kalender"). Logo K penggaris sebelumnya (A) diganti. Digambar rapi di Figma sebagai `Logo E master (kalender)` (di atas kanvas, x19900 y-400, 104 x 118): kartu kuning #FFD84D bersudut 24, dua cincin kuning dengan lubang hijau #264236, huruf K Fredoka Bold (vektor) hijau tua #264236 di tengah. Sudah dipasang di frame `Logo KAWAL` (panel terang, hitam, hijau tua, deretan ukuran) dan di layar Tentang (kotak hijau tua).
+Hal yang perlu diperhatikan: kartu kuning di atas krem terang kontrasnya rendah, jadi logo selalu ditaruh di kotak hijau tua atau hitam (ikon peluncur, Tentang, splash). Garis ukur penggaris tidak dipakai lagi di logo ini (konsep penggaris digantikan konsep kalender). Mirip ikon kalender umum, dibedakan oleh huruf K dan warna kuning-hijau tua.
+Sisa pekerjaan: varian kecil (≤24 px; cincin disederhanakan), monokrom/siluet untuk ikon notifikasi, ikon peluncur adaptif, favicon, lockup dengan tulisan KAWAL. Catatan teknis (untuk sketsa lama): B, C, D, E masih sketsa; yang dipilih perlu digambar ulang rapi dan diuji (16/24/48 px, satu warna).
 
 ## Langkah yang direncanakan
 1. Pemilik menyetujui brief ini dan menjawab pertanyaan nomor 1 dan 4 di atas.
