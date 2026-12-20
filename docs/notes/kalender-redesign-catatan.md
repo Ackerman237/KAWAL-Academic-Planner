@@ -38,7 +38,23 @@ Catatan ini berisi perilaku yang tidak terlihat di gambar diam. Detail yang belu
 - **Avatar**: awalnya inisial pengguna (huruf pertama nama) di lingkaran hijau tua. Pengguna bisa mengganti dengan fotonya sendiri (atur di Pengaturan > Profil). Foto tampil terpotong bulat menggantikan inisial. Belum digambar: layar ganti foto, dan perilaku bila nama kosong.
 - Ukuran judul sapaan Beranda turun ke 26px agar muat di sebelah search dan avatar.
 
+## Nama pengguna yang panjang (catatan 2026-12-20)
+Contoh kasus: "Muhammad Syukron Abdullah" (3 kata), sedangkan panggilannya "Abdul". Satu kolom nama tidak cukup.
+
+**Dua isian terpisah:**
+- **Nama lengkap**: dipakai di kartu profil dan data resmi.
+- **Nama panggilan**: dipakai di sapaan Beranda ("Selamat siang <panggilan>") dan inisial avatar.
+- Saat pertama kali memakai app, tanyakan "Dipanggil apa?" dengan isian awal kata pertama nama lengkap yang bisa diubah. Jangan menebak otomatis: kata pertama sering bukan panggilan (Muhammad, Ahmad, dan sejenisnya). Panggilan bisa diganti kapan saja di Pengaturan > Profil.
+
+**Aturan tampilan:**
+- **Sapaan Beranda**: satu baris saja, hanya nama panggilan, dipotong dengan "..." bila terlalu panjang (batas wajar sekitar 12 karakter; ukuran judul tetap 26px). Judul tidak boleh turun ke baris kedua karena berbagi baris dengan ikon search dan avatar.
+- **Kartu profil**: nama lengkap boleh turun baris, rata tengah, maksimal 2 baris, dipotong "..." setelah itu. Contoh: "Muhammad Syukron" di baris atas, "Abdullah" di bawah, dengan jeda baris di antara kata, tidak memotong kata. Tinggi kartu mengikuti isi. Nama lengkap utuh selalu terlihat di Pengaturan > Profil.
+- **Inisial avatar**: satu huruf pertama dari nama panggilan (bukan nama lengkap), supaya "Abdul" menjadi "A", bukan "M".
+- **Kasus tepi**: nama satu kata (tampil apa adanya), satu kata sangat panjang tanpa spasi (potong dengan "..."), huruf non-Latin (inisial memakai huruf pertama apa pun skripnya), nama panggilan kosong (jatuh ke kata pertama nama lengkap).
+- **Belum didesain di Figma**: contoh kartu profil dengan nama 2 baris. Spesifikasi di atas yang jadi acuan.
+
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
+- Batas karakter nama panggilan (usulan 12) dan apakah perlu dibatasi di kolom isian.
 - Layar Pengaturan baru belum didesain; Kalender tidak punya jalan ke Pengaturan selain lewat Beranda. Cukup begitu?
 - Apakah aksi di plus langsung membuka formnya, atau lewat lembar Tambah yang sudah ada?
 - Apakah sembunyi-saat-diam berlaku hanya di layar Kalender, atau di semua layar?
