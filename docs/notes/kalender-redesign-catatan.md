@@ -120,6 +120,12 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Warna garis per jenis jadwal (kuliah, praktikum, ujian) belum diputuskan; token merah untuk ujian/bentrok belum ada.
 - Detail jadwal yang diketuk sudah didraf (lihat bagian "Detail jadwal Kalender"). Belum ada: catatan jadwal, jadwal dibatalkan, bentrok.
 
+## Form Tambah ujian (draf, frame `Tambah ujian`)
+- Dari form lama (kunci `examForm.*`). Bilah atas (kembali, "Ujian baru", Reset), pilihan mode dua pil lebar sama (Ujian / Praktikum; terpilih = fill `primary`), Nama ujian*, Mata kuliah* (dropdown), Tanggal* (kartu tanggal + tiga pintasan Hari ini / Besok / Minggu depan), Waktu* (Mulai + Selesai), Gedung / ruang, tombol Simpan ujian.
+- Pemilih tanggal dan jam memakai sheet yang sama dengan form tugas.
+- Mode Praktikum (belum digambar): judul jadi "Praktikum baru", muncul pilihan pengulangan (Tiap minggu / Tiap 2 minggu / Sekali) menggantikan pintasan tanggal. Siswa: "Ulangan" menggantikan "Ujian", mata kuliah jadi "Pelajaran", ruang bisa disembunyikan.
+- Belum digambar: mode Praktikum, error nama wajib, peringatan belum ada mata kuliah.
+
 ## Detail jadwal Kalender (draf, frame `Kalender (detail jadwal)`)
 - Sheet dari bawah di atas tirai 35% (gaya sama dengan pemilih tanggal/jam), Kalender tetap terlihat di belakang. Isi: pegangan, jenis (Kuliah/Praktikum/Ujian, teks muted), judul matkul, hari-tanggal + jam; baris Tempat, Dosen, Pengulangan (label muted kiri, nilai tebal kanan); tombol "Ubah jadwal" (primary), "Batalkan hari ini" (garis tipis), tautan "Hapus jadwal" (teks muted, kecil).
 - Aksi mengikuti fitur lama (jadwal bisa dibatalkan per hari, diubah, dihapus). Siswa: baris Tempat disembunyikan, "Dosen" jadi "Guru".
