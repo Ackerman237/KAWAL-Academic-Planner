@@ -9,6 +9,8 @@ Konteks kode sekarang: `src/screens/onboarding/OnboardingScreen.tsx` hanya 3 lan
 - (Catatan: pesan pemilik menulis "tidak apa-apa kamu tambahkan tombol skip" untuk yang wajib; saya baca sebagai "jangan tambahkan". Mohon dikoreksi bila salah.)
 - Tombol Kembali selalu ada (kecuali langkah 1). Jawaban tersimpan per langkah (draf) supaya bila app ditutup di tengah, onboarding lanjut dari langkah terakhir.
 
+**Keputusan pemilik (2026-12-20)**: hanya NAMA PANGGILAN yang wajib; nama lengkap tidak ditanya di onboarding, diisi nanti lewat "Lengkapi data diri" dari profil. Tampilan layar ada di `onboarding-layar.md`. Tabel di bawah masih versi awal (langkah 3 campuran sudah tidak berlaku).
+
 ## Langkah
 | # | Layar | Isi | Status |
 |---|---|---|---|
