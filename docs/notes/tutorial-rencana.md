@@ -26,7 +26,7 @@ Menggantikan layar kasar di bawah. Perbaikan utama: lubang sorotan sungguhan (ti
 | Tutorial final 7 Pusat bantuan (pencarian, kartu Ulangi tur awal, topik berkelompok dengan penanda Baru dan centang) | `23:8868` |
 Catatan: ekor di sorotan bawah-ke-atas masih tipis; panah ditunjukkan terutama oleh letak kartu dan cincin; animasi (masuk kartu, denyut cincin 1,2 detik, gelembung muncul dari ekor) ditentukan saat implementasi dengan sistem gerak splash/UI. Baris "Bantuan" di Pengaturan belum digambar.
 
-## Tutorial saat data masih kosong dan saat diulang (pertanyaan pemilik)
+## Tutorial saat data masih kosong dan saat diulang (pertanyaan pemilik; cara dua varian DISETUJUI pemilik 2026-12-20)
 Masalah: tur awal berjalan saat semua kosong (tidak ada kartu untuk disorot), sedangkan "Ulangi tur awal" berjalan saat data sudah ada. Konsepnya sama, tetapi sasaran sorotan, bentuk lubang, dan teksnya berbeda.
 **Prinsip**: satu daftar langkah, dua varian per langkah (kosong dan terisi), dipilih otomatis dari data saat langkah tampil. Tidak membuat data palsu; yang disorot selalu elemen asli yang ada di layar pada saat itu (kartu isi, atau kartu keadaan kosong).
 | Langkah | Varian kosong (pengguna baru) | Varian terisi (ulangi tur) |
