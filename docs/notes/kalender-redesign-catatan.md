@@ -118,7 +118,12 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Durasi pastinya 2 atau 3 detik?
 - Animasi masuk/keluar navbar (durasi dan jenis gerak) belum ditentukan.
 - Warna garis per jenis jadwal (kuliah, praktikum, ujian) belum diputuskan; token merah untuk ujian/bentrok belum ada.
-- Desain kartu jadwal yang diketuk (detail dosen, catatan, tombol aksi) belum dibuat.
+- Detail jadwal yang diketuk sudah didraf (lihat bagian "Detail jadwal Kalender"). Belum ada: catatan jadwal, jadwal dibatalkan, bentrok.
+
+## Detail jadwal Kalender (draf, frame `Kalender (detail jadwal)`)
+- Sheet dari bawah di atas tirai 35% (gaya sama dengan pemilih tanggal/jam), Kalender tetap terlihat di belakang. Isi: pegangan, jenis (Kuliah/Praktikum/Ujian, teks muted), judul matkul, hari-tanggal + jam; baris Tempat, Dosen, Pengulangan (label muted kiri, nilai tebal kanan); tombol "Ubah jadwal" (primary), "Batalkan hari ini" (garis tipis), tautan "Hapus jadwal" (teks muted, kecil).
+- Aksi mengikuti fitur lama (jadwal bisa dibatalkan per hari, diubah, dihapus). Siswa: baris Tempat disembunyikan, "Dosen" jadi "Guru".
+- Pertanyaan terbuka: hapus jadwal perlu dialog konfirmasi (usul ya, belum digambar); hapus untuk "hanya hari ini" vs "semua pertemuan" belum diputuskan.
 
 ## Catatan implementasi
 - Urutan kerja menurut AGENTS.md: perbarui `src/theme/tokens.ts` dulu, lalu layar, satu layar per sesi.
