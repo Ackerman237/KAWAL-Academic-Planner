@@ -58,6 +58,8 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Header: judul "Tugas", subjudul ringkasan ("5 aktif · 2 terlambat"), ikon cari dan filter polos (tanpa latar), sama seperti Beranda.
 - Chip filter bergaya sama dengan Kalender. Kartu tugas: lingkaran centang, badge mata kuliah, prioritas (teks), judul Poppins, tenggat berikon. Kartu terlambat punya dua tombol aksi.
 - **Keputusan pemilik: warna per mata kuliah dihapus.** Semua badge matkul hijau muda seragam.
+- **Nama mata kuliah di kartu: tulisan biasa tanpa latar badge** (DM Sans 12, warna muted).
+- **Kartu terlambat teratas = kartu "fokus"**: tanpa lingkaran centang, memuat dua tombol aksi (Jadwal ulang, Selesai). Tujuannya agar tidak ada dua fungsi "selesai" di satu kartu. Kartu terlambat lain dan semua kartu biasa: ada lingkaran centang, tanpa tombol aksi. Setelah kartu teratas diselesaikan, kartu terlambat berikutnya naik jadi kartu fokus. Aturan kartu fokus untuk seksi selain Terlambat belum ditentukan.
 - **Lingkaran di kiri kartu adalah kotak centang (tandai selesai), bukan penanda warna.** Tetap netral.
 - **Prioritas terbaca sekilas lewat warna, selain tulisan.** Cukup hurufnya yang diwarnai: teks "Tinggi/Sedang/Rendah" Bold 12 di pojok kanan atas kartu, tanpa latar pil. Tinggi = merah (`danger`), Sedang = kuning tua (`warning`), Rendah = hijau (`primary`; belum digambar). **Dilarang**: garis warna di tepi kiri kartu dan latar pil (pemilik menilai itu terkesan template AI). Tulisan tetap ada agar tidak bergantung pada warna saja.
 - Tugas terlambat: teks tenggat dan ikon jamnya merah, label seksi "TERLAMBAT" merah. Terlambat dianggap berprioritas Tinggi.
