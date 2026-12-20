@@ -194,7 +194,7 @@ Peran teks yang dipakai desain sekarang (diukur dari Beranda, Kalender, Tugas) d
 | Label kecil/chip/tab | "Kuliah", "1 jam 20 menit lagi", nama hari | DM Sans Medium/SemiBold/Regular 12 |
 | Lencana angka | jumlah mendesak | DM Sans Bold 11 |
 | Tombol | "Simpan", "Unduh" | DM Sans SemiBold 14–15 |
-Catatan ketidakkonsistenan di desain sekarang: judul "Desember" (Kalender, 30) dan "Tugas terdekat" (Beranda, 20) tertulis Manrope, padahal seharusnya Poppins SemiBold seperti judul lain; kode harus mengikuti Poppins kecuali pemilik bilang lain.
+Ketidakkonsistenan lama SUDAH DIPERBAIKI (disetujui pemilik): judul "Desember" (30), judul agenda "Minggu, 20 Desember" (20), dan "Tugas terdekat" (20) tadinya Manrope; semuanya kini Poppins SemiBold di semua layar Figma (terang dan gelap).
 
 Enam pilihan font (pasangan judul / isi) dan perubahan bentuk/ukuran:
 | Pilihan | Judul | Isi | Bobot tersedia | Ukuran |
