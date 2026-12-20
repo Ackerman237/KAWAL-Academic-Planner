@@ -148,6 +148,11 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Baris status: ikon centang di `primary-soft` bila aktif, ikon netral abu bila perlu diatur. Teks sama dengan app lama. Alat developer (pratinjau layar alarm, pilih nada) tidak dimasukkan.
 - Belum digambar: keadaan semua siap ("Semua siap..."), izin notifikasi ditolak, setelah tes dijadwalkan ("Alarm akan berbunyi sekitar pukul ..."), pilihan nada.
 
+## Bahasa dan Tentang (draf, frame `Bahasa`, `Tentang`)
+- **Bahasa**: pola sama dengan Tampilan (satu-pilih, terpilih = `primary-soft` + bingkai `primary` + centang): Indonesia (terpilih), English. Catatan "Perubahan langsung aktif tanpa mulai ulang." Hanya dua bahasa ada di kode (`id.ts`, `en.ts`).
+- **Tentang**: bilah atas, identitas (slot logo kosong 72 px `primary-soft`, nama KAWAL, tagline "Kawal studimu, tuntas tepat waktu."), kartu deskripsi, kartu "Makna nama KAWAL", baris Repositori GitHub, baris Versi. Teks dari kunci `about.*`.
+- Slot logo sengaja kosong sampai logo didesain (bersama splash/onboarding). Kartu "Filosofi Desain & Prinsip" dari layar lama TIDAK dimasukkan karena isinya menyebut Neo-Brutalisme (sudah usang); teks baru perlu ditulis pemilik. Mode developer (ketuk versi 7x) tetap ada di kode, tanpa tampilan khusus.
+
 ## Detail jadwal Kalender (draf, frame `Kalender (detail jadwal)`)
 - Sheet dari bawah di atas tirai 35% (gaya sama dengan pemilih tanggal/jam), Kalender tetap terlihat di belakang. Isi: pegangan, jenis (Kuliah/Praktikum/Ujian, teks muted), judul matkul, hari-tanggal + jam; baris Tempat, Dosen, Pengulangan (label muted kiri, nilai tebal kanan); tombol "Ubah jadwal" (primary), "Batalkan hari ini" (garis tipis), tautan "Hapus jadwal" (teks muted, kecil).
 - Aksi mengikuti fitur lama (jadwal bisa dibatalkan per hari, diubah, dihapus). Siswa: baris Tempat disembunyikan, "Dosen" jadi "Guru".
