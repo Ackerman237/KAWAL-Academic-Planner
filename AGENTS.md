@@ -11,6 +11,14 @@ Tugasmu meniru desain itu semirip mungkin. Kamu BUKAN desainer di proyek ini.
 
 Jika sumber bertentangan, ikuti urutan di atas.
 
+## Redesain besar (berlaku sejak 2026-12-20)
+App sedang didesain ulang secara besar-besaran. Referensi desain BARU ditaruh di `/design-refs/` dan menjadi satu-satunya sumber kebenaran; desainnya dibuat/disimpan di Figma lalu diekspor ke folder itu.
+- Isi `/design-refs/` yang lama (export Stitch Neo-Brutalism: `code/`, `screens/`, `raw-stitch/`, `DESIGN-stitch.md`) berstatus LEGACY. Pakai hanya untuk layar yang belum punya referensi baru. Jika bertentangan dengan referensi baru, referensi baru menang.
+- Aturan keras nomor 9 (Neo-Brutalism) hanya berlaku untuk layar legacy. Untuk layar yang sudah punya referensi baru, ikuti gaya di referensi baru, bukan nomor 9.
+- Aturan lain (nomor 1-8: tanpa menebak, token di `src/theme/tokens.ts`, komponen `ui/` dipakai ulang, SVG asli, pemisahan style dan skrip, tanpa duplikasi) tetap berlaku penuh.
+- Tiap layar yang selesai didesain ulang: perbarui `tokens.ts` dulu, lalu layar, satu layar per sesi. Jangan campur dua gaya dalam satu layar.
+- Detail yang belum ada di referensi baru: TANYA pemilik, jangan mengarang.
+
 ## Aturan keras
 1. Jangan menebak. Nilai warna, ukuran, spasi, radius, border, dan font harus diambil dari export Stitch, bukan dari perkiraan screenshot.
 2. Jangan berimprovisasi. Jangan menambah, mengurangi, atau "memperbaiki" elemen desain, warna, atau gaya.
