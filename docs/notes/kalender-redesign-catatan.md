@@ -28,7 +28,18 @@ Catatan ini berisi perilaku yang tidak terlihat di gambar diam. Detail yang belu
 - Peran: Kalender menjawab "kapan saja jadwalku?", Beranda menjawab "sekarang aku harus ngapain?".
 - Belum diputuskan: isi kartu bila hari ini tidak ada kelas (tampilkan kelas hari lain atau "Tidak ada kelas"); ketuk kartu menuju Kalender.
 
+## Elemen yang dikurangi / ditambah (keputusan 2026-12-20, desain di Figma: "Beranda (hijau muda)", "Kalender", "Kalender (gulir)", "Kalender (tambah)")
+- **Search di Beranda**: lingkaran latar dihapus, jadi ikon garis polos 20px (tanpa latar dan border). Fungsi tidak berubah.
+- **Panah geser bulan di Kalender dihapus.** Ganti bulan dengan geser kalender kiri/kanan. Ketuk judul bulan membuka pemilih bulan (petunjuk visual belum digambar).
+- **Pil "Hari ini"**: muncul hanya saat pengguna di bulan/minggu lain, hilang saat sudah kembali. Digambar sebagai spesifikasi terpisah di kanvas.
+- **Tombol plus saat dibuka** ("Kalender (tambah)"): plus berubah jadi tanda x, latar meredup (scrim hijau tua 50%), tiga pil menumpuk di atas plus rata kanan: Tugas, Jadwal kuliah, Ujian (jenis yang sama dengan layar Tambah sekarang). Ketuk x atau scrim untuk menutup.
+- **Pengaturan TIDAK di plus dan TIDAK di navbar.** Dibuka lewat **avatar bulat di pojok kanan atas Beranda** (di sebelah ikon search).
+- **Avatar**: awalnya inisial pengguna (huruf pertama nama) di lingkaran hijau tua. Pengguna bisa mengganti dengan fotonya sendiri (atur di Pengaturan > Profil). Foto tampil terpotong bulat menggantikan inisial. Belum digambar: layar ganti foto, dan perilaku bila nama kosong.
+- Ukuran judul sapaan Beranda turun ke 26px agar muat di sebelah search dan avatar.
+
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
+- Layar Pengaturan baru belum didesain; Kalender tidak punya jalan ke Pengaturan selain lewat Beranda. Cukup begitu?
+- Apakah aksi di plus langsung membuka formnya, atau lewat lembar Tambah yang sudah ada?
 - Apakah sembunyi-saat-diam berlaku hanya di layar Kalender, atau di semua layar?
 - Apakah berlaku juga pada keadaan awal (kalender bulan terbuka), atau hanya keadaan gulir?
 - Durasi pastinya 2 atau 3 detik?
