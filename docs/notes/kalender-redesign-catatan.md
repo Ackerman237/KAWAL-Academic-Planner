@@ -105,7 +105,8 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 ## Form Tambah jadwal (draf, frame `Tambah jadwal`)
 - Dari form lama (kunci: course, day, time, room, frequency). Bilah atas (kembali, "Jadwal baru", Reset), Mata kuliah* (dropdown; siswa: "Pelajaran*"), Hari* (7 pil Sen–Min, satu terpilih), Waktu* (kartu Mulai + Selesai, ikon jam), Gedung / ruang, Pengulangan (pil Tiap minggu / Tiap 2 minggu), tombol Simpan jadwal.
 - Siswa: kolom Gedung / ruang disembunyikan (pelajaran tanpa tempat). Jam di kartu Mulai/Selesai memakai pemilih jam yang sama dengan form tugas.
-- Belum digambar: peringatan bentrok jadwal (ada di kode lama: conflictTitle/conflictDesc), sheet pilih mata kuliah, jenis jadwal/praktikum, keadaan error.
+- **Peringatan bentrok** (frame `Tambah jadwal (bentrok)`): kotak sebaris di bawah kartu Waktu, muncul saat jam bertabrakan; latar `danger-soft`, ikon segitiga + judul "Bentrok terdeteksi!" berwarna `danger`, isi "Jadwal bertabrakan dengan <nama> (<hari, jam>) di <ruang>." Teks mengikuti kunci lama `scheduleForm.conflictTitle/conflictDesc/inRoom`. Tombol Simpan tetap aktif (kode lama tidak memblokir). Warna danger masih usulan, belum disetujui.
+- Belum digambar: sheet pilih mata kuliah, jenis jadwal/praktikum, keadaan error.
 
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
 - Layar Tugas: setujui nilai warna merah dan kuning usulan? Aturan prioritas otomatis (tenggat dekat naik jadi Tinggi) tetap seperti layar lama?
