@@ -22,5 +22,6 @@ Menggantikan storyboard harian sebelumnya (`22:5072`, hanya "muncul membal"). Ko
 | 1,60 | Jadi kata | K mengecil ke kiri, A W A L tumbuh kenyal (sama seperti sekarang) |
 | 2,00 | Kata membesar | KAWAL membesar sedikit lalu mengendap |
 | 2,35 | Keluar | halaman hijau terangkat ke atas, kata ikut naik dan memudar, Beranda naik pelan |
+**Aturan posisi huruf K (permintaan pemilik)**: huruf K tidak pernah keluar dari kartu kalender (selalu menempel di dalam tepinya, ikut bergerak dan ikut dipipihkan bersama kartu). Saat jatuh dan memantul, kartu boleh bergoyang (miring kiri-kanan, peredam makin kecil). Saat sudah diam, K harus TEPAT di tengah kartu (titik tengah K = titik tengah kartu; di master Figma sudah diperbaiki di semua salinan, margin K ke tepi kartu ±21 px atas-bawah dan ±29 px kiri-kanan dari kartu 104 px). Transisi jadi huruf K dimulai dari keadaan diam di tengah itu.
 Total sekitar 2,9 detik. Kurva pegas/kenyal dengan pantulan; suara klik cincin dan thud pendaratan opsional (ada aset suara di `assets/sounds`, mis. `tap-klik.wav`, bisa dipakai; TANYA pemilik).
 Perubahan kode nanti: `src/domain/splashDaily.ts` (ganti keyframe lama), `SplashKMark.tsx` (simbol baru), `SplashDaily.tsx`, `SplashCover.tsx`.
