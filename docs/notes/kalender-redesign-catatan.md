@@ -72,6 +72,14 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Seksi yang sudah digambar: Terlambat (2), Minggu ini (2), Nanti (1; prioritas Rendah = huruf hijau tua `primary`), Telah selesai (1; latar `surface-sunken`, centang terisi hijau, judul dicoret dan muted).
 - Data contoh (judul, tanggal) dari layar lama. Belum digambar: mode pilih arsip, tombol Sembunyikan seksi selesai, keadaan kosong, dan lembar detail tugas.
 
+## Untuk semua pelajar: jenjang dan istilah (keputusan pemilik 2026-12-20)
+
+- App bukan hanya untuk mahasiswa: juga siswa SD, SMP, SMA/SMK. Di awal pengguna **memilih jenjang** (layar pilih jenjang belum didesain).
+- **Istilah mengikuti jenjang**: siswa memakai **"Pelajaran"** (atau "Mata pelajaran"), mahasiswa memakai **"Mata kuliah"**. Tab, judul layar, kartu, dan teks terkait berganti sesuai jenjang.
+- Pilihan seperti **praktikum tidak dikunci per jenjang**: jenis jadwal bisa dinyalakan/dimatikan siapa pun (SMK TKJ punya praktikum, SMA biasa tidak; tidak semua mahasiswa teknik). SD/SMP: opsi tambah yang rumit disembunyikan atau diganti; mahasiswa mendapat opsi lebih banyak.
+- Profil menyesuaikan jenjang (mis. NIM untuk mahasiswa, NISN untuk siswa) dan "SKS" hanya untuk mahasiswa. Daftar jenjang dan jenis jadwal belum ditetapkan: tanya pemilik.
+- Draf Figma `Pelajaran` (versi siswa, dari layar Mata Kuliah lama): judul + subjudul jumlah, ikon cari, pemilih periode (Semester/Tahun ajaran) + tombol Tambah, kartu: kode/kelas, "N tugas aktif" (teks `primary`, tanpa pil), nama (Poppins 17), guru, jadwal, tempat. Tanpa warna per pelajaran, tanpa pita kiri, tanpa pil/badge. Belum ada navbar di frame ini; navbar perlu varian tab Pelajaran/Mata kuliah.
+
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
 - Layar Tugas: setujui nilai warna merah dan kuning usulan? Aturan prioritas otomatis (tenggat dekat naik jadi Tinggi) tetap seperti layar lama?
 - Batas karakter nama panggilan (usulan 12) dan apakah perlu dibatasi di kolom isian.
