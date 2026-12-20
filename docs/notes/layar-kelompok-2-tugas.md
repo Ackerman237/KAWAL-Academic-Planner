@@ -1,0 +1,23 @@
+# Layar kelompok 2: Tugas (usulan desain)
+
+Dibuat 2026-12-20, mengikuti `inventaris-layar-dan-perilaku.md`. Figma baris y12000, x20400, jarak 430. Teks diambil dari `tasks.*`, `taskArchive.*`, `pickers.*` di `id.ts`.
+
+| Layar | Id Figma | Isi |
+|---|---|---|
+| Tugas 1 Detail tugas | `26:9992` | lembar di atas daftar Tugas: pil jenis (TUGAS/LAPORAN/KUIS/PROYEK) dan PRIORITAS TINGGI, judul, tautan ke mata kuliah, kartu tenggat dengan keterangan "Terlambat 2 hari" dan tombol -1 Hari, Ubah Tanggal, +1 Hari (Tunda), catatan dengan tautan Ubah, tombol Tandai Selesai, tautan "Buka Layar Tugas →" |
+| Tugas 2 Detail tugas (selesai) | `26:10154` | pil SELESAI, judul dan tenggat meredup, "Tidak ada catatan tambahan untuk tugas ini.", tombol "Buka Kembali Tugas" |
+| Tugas 3 Filter dan urutkan | `26:10306` | lembar: Urutkan (Tenggat, Prioritas, Nama MK, Terbaru), Jenis tugas, Rentang waktu dan catatan (Kapan saja, Hari ini, 7 Hari ke depan, Punya Catatan), Prioritas, Mata kuliah; "Reset" dan "Terapkan (n)" |
+| Tugas 4 Mode pilih dan arsip | `26:10482` | di atas tab Selesai: bilah atas "Batal", "n dipilih", "Pilih Semua"; kartu terpilih berbingkai hijau dengan centang; bilah bawah melayang "Arsipkan (n)" |
+| Tugas 5 Arsip tugas selesai (pengaturan) | `26:10555` | tiga pilihan: 7 hari, 30 hari, Jangan arsipkan (dengan keterangan), catatan bahwa arsip tidak menghapus |
+| Pencarian 1 Hasil | `26:10582` | kolom cari dengan tombol hapus dan "Batal"; hasil dikelompokkan: Tugas, Matkul, Jadwal (juga Praktikum, Ujian, Pribadi bila ada) |
+| Pencarian 2 Tidak ditemukan | `26:10651` | kartu keadaan "Tidak ditemukan hasil untuk "…"" dengan saran kata lain |
+Catatan: data contoh saja. Tombol Ubah catatan membuka kolom isian di tempat (pola sama dengan form), tidak digambar sendiri.
+
+## Catatan perilaku
+- **Detail tugas** dibuka dari kartu di Tugas, Beranda, atau Kalender; tautan "Buka Layar Tugas →" hanya muncul bila dibuka dari luar layar Tugas. Menutup dengan geser turun, tombol X, atau tombol kembali sistem.
+- **Tenggat**: -1 Hari dan +1 Hari (Tunda) langsung menggeser tenggat satu hari dan menjadwalkan ulang pengingatnya; "Ubah Tanggal" membuka pemilih tanggal dan jam yang sudah didesain. Tugas selesai tidak bisa diubah tenggatnya (tombol disembunyikan) sampai dibuka kembali.
+- **Selesai** memindahkan tugas ke tab Selesai dan membatalkan pengingatnya; **Buka Kembali** mengembalikannya ke Aktif dan menjadwalkan ulang bila tenggat belum lewat. Setelah ditandai selesai ada toast dengan aksi "Batalkan".
+- **Filter**: pilihan disimpan selama sesi (tidak permanen); tombol Terapkan menampilkan jumlah hasil; bila tidak ada hasil, daftar menampilkan "Tidak ada tugas sesuai filter" dengan tombol reset. Filter aktif ditandai titik pada ikon filter.
+- **Mode pilih**: dimulai dari tekan lama kartu di tab Selesai (atau tombol "Pilih"); hanya tugas selesai yang bisa dipilih; "Arsipkan" memindahkan ke riwayat mata kuliah (bukan menghapus); batal mengembalikan tanpa perubahan; tombol kembali sistem keluar dari mode pilih dulu.
+- **Arsip otomatis**: pilihan 7 hari, 30 hari, atau jangan arsipkan menentukan kapan tugas selesai hilang dari tab Selesai (tetap ada di riwayat mata kuliah). Mengubah pilihan berlaku untuk semua tugas selesai, termasuk yang lama.
+- **Pencarian**: mencari di tugas, mata kuliah, dosen (guru), ruangan, ujian, praktikum, dan kegiatan pribadi; hasil muncul setelah ketik berhenti 250 ms; ketuk hasil membuka detailnya; tanpa riwayat pencarian (privasi, dan offline-first). Teks petunjuk memakai istilah jenjang (Dosen/Guru, Mata kuliah/Pelajaran).
