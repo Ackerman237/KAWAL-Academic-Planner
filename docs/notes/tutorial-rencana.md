@@ -13,7 +13,20 @@ Pemilik setuju layar di bawah sebagai gambaran kasar, TIDAK setuju sebagai desai
 - Tombol: Lanjut sebagai utama, Lewati tur sebagai tautan, tombol kembali pada langkah 2 ke atas.
 - Gelembung tips: lebih ringkas, ekor halus, ikon kecil, animasi masuk; Misi pertama dan Pusat bantuan juga dirapikan.
 
-## Layar contoh kasar (Figma baris y8000, x20400, jarak 430)
+## Desain tutorial versi final (usulan, menunggu persetujuan; Figma baris y9000, x20400, jarak 430)
+Menggantikan layar kasar di bawah. Perbaikan utama: lubang sorotan sungguhan (tirai satu lapis dengan lubang hasil pengurangan bentuk, bukan empat persegi), mengikuti bentuk elemen (persegi sangat membulat untuk kartu, kapsul untuk tab, lingkaran untuk tombol +), cincin kuning dengan cahaya lembut dan cincin denyut tipis; kartu bergaya komponen app (radius 28, bayangan lembut, ikon dalam kotak primary-soft, penanda kemajuan berupa titik panjang-pendek, judul Poppins, isi DM Sans, tombol Lanjut berpanah, tombol kembali bulat, tautan Lewati tur); ekor kecil yang menempel ke sorotan; kartu diletakkan di atas atau di bawah sasaran agar tidak menutupinya.
+| Layar | Id Figma |
+|---|---|
+| Tutorial final 1 Tur: Kelas berikutnya (kartu di bawah sorotan) | `23:8169` |
+| Tutorial final 2 Tur: Mata kuliah (kartu di atas sorotan tab, ada tombol kembali) | `23:8245` |
+| Tutorial final 3 Tur: Tombol + (sorotan lingkaran) | `23:8325` |
+| Tutorial final 4 Tur gelap: Mata kuliah | `23:8405` |
+| Tutorial final 5 Tips: Kalender (gelembung hijau tua, ikon geser, pegangan kartu menyala, tombol "Mengerti", titik 1 dari 2) | `23:8589` |
+| Tutorial final 6 Beranda baru: Misi pertama (cincin kemajuan 1/3, tiga butir, butir aktif disorot dengan tombol Mulai, tombol tutup) dan keadaan kosong | `23:8779` |
+| Tutorial final 7 Pusat bantuan (pencarian, kartu Ulangi tur awal, topik berkelompok dengan penanda Baru dan centang) | `23:8868` |
+Catatan: ekor di sorotan bawah-ke-atas masih tipis; panah ditunjukkan terutama oleh letak kartu dan cincin; animasi (masuk kartu, denyut cincin 1,2 detik, gelembung muncul dari ekor) ditentukan saat implementasi dengan sistem gerak splash/UI. Baris "Bantuan" di Pengaturan belum digambar.
+
+## Layar contoh kasar (DIGANTIKAN oleh versi final di atas; Figma baris y8000, x20400, jarak 430)
 - `Tutorial 1 Tur awal: Mata kuliah` `23:7603`: tirai gelap 62% dengan lubang di tab Mata kuliah, cincin kuning, kartu langkah ("Langkah 2 dari 6", judul, isi, "Lewati tur", tombol Lanjut).
 - `Tutorial 2 Tur awal: Tombol +` `23:7666`: sorotan di tombol +; teks mengajak menekan (langkah interaktif).
 - `Tutorial 3 Beranda pengguna baru (Misi pertama)` `23:7729`: kartu "Misi pertama" (1 dari 3 selesai, batang kemajuan, tiga butir, tombol tutup) dan keadaan kosong "Belum ada kelas hari ini". Keadaan kosong Beranda ini BARU (sebelumnya belum didesain).
