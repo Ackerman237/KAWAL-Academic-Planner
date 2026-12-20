@@ -153,9 +153,10 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - **Tentang**: bilah atas, identitas (slot logo kosong 72 px `primary-soft`, nama KAWAL, tagline "Kawal studimu, tuntas tepat waktu."), kartu deskripsi, kartu "Makna nama KAWAL", baris Repositori GitHub, baris Versi. Teks dari kunci `about.*`.
 - Slot logo sengaja kosong sampai logo didesain (bersama splash/onboarding). Kartu "Filosofi Desain & Prinsip" dari layar lama TIDAK dimasukkan karena isinya menyebut Neo-Brutalisme (sudah usang); teks baru perlu ditulis pemilik. Mode developer (ketuk versi 7x) tetap ada di kode, tanpa tampilan khusus.
 
-## Semester (RENCANA, belum selesai digambar; frame `Semester` di Figma baru berisi bilah atas)
-- Dari kunci lama `semesterPage.*`: daftar kartu semester. Semester aktif = kartu `primary-soft` bingkai `primary` + label "Aktif", dua kotak Mulai/Selesai, tombol "Ubah periode". Semester lain = kartu `surface` + "Ubah periode"/"Atur periode" dan "Jadikan aktif". Tombol bawah "Tambah semester baru". Hapus semester: dialog konfirmasi (teks `deleteWithData`/`deleteEmpty`).
-- Tertunda karena plugin Figma menolak/lambat membuat frame bersarang (timeout); perlu diulang bertahap.
+## Semester (draf, frame `Semester` `16:2784`, x11750)
+- Dari kunci lama `semesterPage.*`: daftar kartu semester. Semester aktif di atas = kartu `primary-soft` bingkai `primary` + label "Aktif", dua kotak Mulai/Selesai, tombol "Ubah periode". Semester lain = kartu `surface` berbingkai `line`: subjudul tahun ajaran + rentang tanggal (atau "periode belum diatur"), tombol "Ubah periode"/"Atur periode" dan "Jadikan aktif" (pil hijau). Tombol bawah "Tambah semester baru" (pil berbingkai hijau).
+- Belum digambar: form/sheet Semester baru (nama + periode + "Jadikan semester aktif saat ini"), dialog hapus semester (teks `deleteWithData`/`deleteEmpty`), keadaan kosong ("Belum ada semester."). Cara menghapus semester (geser/tahan) belum ditentukan, TANYA pemilik.
+- Siswa: "Semester" → "Tahun ajaran" (usul, belum disetujui).
 
 ## Detail jadwal Kalender (draf, frame `Kalender (detail jadwal)`)
 - Sheet dari bawah di atas tirai 35% (gaya sama dengan pemilih tanggal/jam), Kalender tetap terlihat di belakang. Isi: pegangan, jenis (Kuliah/Praktikum/Ujian, teks muted), judul matkul, hari-tanggal + jam; baris Tempat, Dosen, Pengulangan (label muted kiri, nilai tebal kanan); tombol "Ubah jadwal" (primary), "Batalkan hari ini" (garis tipis), tautan "Hapus jadwal" (teks muted, kecil).
