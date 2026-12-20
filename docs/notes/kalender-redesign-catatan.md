@@ -92,6 +92,12 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Prioritas tugas tetap huruf berwarna (Rendah `primary`, Sedang `warning`); kartu tugas tanpa pil dan tanpa garis kiri.
 - Dari layar lama (course-detail) yang belum digambar: badge Praktikum, status jadwal Dibatalkan/Dipindah/Selesai di riwayat, keadaan "Sedang berlangsung", tanpa jadwal, tanpa tugas, hapus mata kuliah.
 
+## Form Tambah tugas (draf 2026-12-20, frame `Tambah tugas`)
+
+- Dari layar lama `tugas-baru.png`, gaya baru: bilah atas (kembali, "Tugas baru", Reset teks), Judul tugas*, Mata kuliah* (dropdown; siswa: "Pelajaran*"), Tenggat waktu* (kartu Tanggal + kartu Jam, ikon kalender/jam), kotak centang "Tanpa jam (sepanjang hari)", Prioritas (tiga pil Rendah/Sedang/Tinggi; yang dipilih berlatar `primary`), Catatan tambahan (area teks), Pengingat (pilihan Notif/Alarm + pil waktu 1 hari/3 jam/30 menit/Kustom; yang dipilih berlatar `primary`), tombol Simpan tugas.
+- Tanpa titik warna matkul di dropdown (warna per matkul dihapus). Prioritas di form netral (bukan huruf berwarna), warna prioritas hanya di daftar/kartu.
+- Belum digambar: keadaan error/wajib terisi, pemilih tanggal/jam, sheet pilih matkul, sheet pengingat kustom, mode ubah tugas.
+
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
 - Layar Tugas: setujui nilai warna merah dan kuning usulan? Aturan prioritas otomatis (tenggat dekat naik jadi Tinggi) tetap seperti layar lama?
 - Batas karakter nama panggilan (usulan 12) dan apakah perlu dibatasi di kolom isian.
