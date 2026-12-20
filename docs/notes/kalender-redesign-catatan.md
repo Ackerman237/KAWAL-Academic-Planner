@@ -102,6 +102,11 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - **Prioritas: tetap tiga pil (segmen), bukan geser. Disetujui pemilik.** Alasan: hanya tiga nilai terpisah, satu ketukan, semua pilihan terlihat; slider cocok untuk nilai kontinu dan lebih sulit diketuk tepat.
 - Belum digambar: keadaan error/wajib terisi, sheet pilih matkul, sheet pengingat kustom, mode ubah tugas.
 
+## Form Tambah jadwal (draf, frame `Tambah jadwal`)
+- Dari form lama (kunci: course, day, time, room, frequency). Bilah atas (kembali, "Jadwal baru", Reset), Mata kuliah* (dropdown; siswa: "Pelajaran*"), Hari* (7 pil Sen–Min, satu terpilih), Waktu* (kartu Mulai + Selesai, ikon jam), Gedung / ruang, Pengulangan (pil Tiap minggu / Tiap 2 minggu), tombol Simpan jadwal.
+- Siswa: kolom Gedung / ruang disembunyikan (pelajaran tanpa tempat). Jam di kartu Mulai/Selesai memakai pemilih jam yang sama dengan form tugas.
+- Belum digambar: peringatan bentrok jadwal (ada di kode lama: conflictTitle/conflictDesc), sheet pilih mata kuliah, jenis jadwal/praktikum, keadaan error.
+
 ## Pertanyaan terbuka (tanya pemilik sebelum dikode)
 - Layar Tugas: setujui nilai warna merah dan kuning usulan? Aturan prioritas otomatis (tenggat dekat naik jadi Tinggi) tetap seperti layar lama?
 - Batas karakter nama panggilan (usulan 12) dan apakah perlu dibatasi di kolom isian.
