@@ -138,6 +138,11 @@ Figma: frame `Tugas`. Isi mengikuti layar lama (tab Semua/Mendesak/Selesai, seks
 - Gaya baru: kartu krem berbingkai `line` radius 24, kuning hilang: tombol utama `primary`, tombol kedua garis tipis, chip akun `primary-soft`. Sakelar nyala = `primary`. Email di chip hanya contoh ("nama@gmail.com").
 - Belum digambar: keadaan belum masuk Google, sedang mencadangkan/memulihkan, berhasil/gagal, dialog masukkan password, dialog konfirmasi pulihkan. Login Drive belum berfungsi di kode (lihat catatan proyek), desain ini hanya tampilan.
 
+## Tampilan (draf, frame `Tampilan`)
+- Tiga pilihan satu-pilih: Terang, Gelap, Ikuti sistem. Kartu `surface` berbingkai `line`; terpilih = latar `primary-soft`, bingkai `primary` 1,5 px, lingkaran centang `primary` di kanan; belum terpilih = lingkaran kosong berbingkai. Catatan "Perubahan langsung aktif tanpa mulai ulang."
+- Layar lama punya pilihan palet (Terang: Kertas Gading, Putih Langit, Sage Lembut, Monokrom Terang; Gelap: beberapa varian). Di redesain belum ada palet kedua, jadi pilihan palet tidak digambar.
+- Pertanyaan terbuka: apakah pilihan palet dipertahankan? Mode Gelap membutuhkan palet gelap baru (belum didesain; tokens Figma baru hanya terang). Sampai itu ada, pilihan Gelap tidak boleh diaktifkan di kode.
+
 ## Detail jadwal Kalender (draf, frame `Kalender (detail jadwal)`)
 - Sheet dari bawah di atas tirai 35% (gaya sama dengan pemilih tanggal/jam), Kalender tetap terlihat di belakang. Isi: pegangan, jenis (Kuliah/Praktikum/Ujian, teks muted), judul matkul, hari-tanggal + jam; baris Tempat, Dosen, Pengulangan (label muted kiri, nilai tebal kanan); tombol "Ubah jadwal" (primary), "Batalkan hari ini" (garis tipis), tautan "Hapus jadwal" (teks muted, kecil).
 - Aksi mengikuti fitur lama (jadwal bisa dibatalkan per hari, diubah, dihapus). Siswa: baris Tempat disembunyikan, "Dosen" jadi "Guru".
