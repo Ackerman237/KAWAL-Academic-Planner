@@ -230,3 +230,19 @@ Aturan penerapan: font hanya mengganti keluarga huruf (dan bobot terdekat); tata
 ## Catatan implementasi
 - Urutan kerja menurut AGENTS.md: perbarui `src/theme/tokens.ts` dulu, lalu layar, satu layar per sesi.
 - Token font dan bayangan belum ada di file Figma; judul sapaan Beranda memakai Poppins, teks kecil DM Sans. Nilai ukuran dan bayangan tanyakan ke pemilik.
+
+## Pertemuan per mata kuliah (draf 2026-12-23, frame `Pertemuan 1` sampai `Pertemuan 5`, x0-1720 y18000)
+
+Status: baru desain, menunggu persetujuan pemilik. Implementasi direncanakan terpisah.
+
+- `Pertemuan 1`: Detail mata kuliah + seksi Pertemuan (dua terbaru, "Lihat semua pertemuan").
+- `Pertemuan 2`: Daftar pertemuan (nomor, judul, tanggal, isi, penanda penting/selesai, tombol Tambah pertemuan).
+- `Pertemuan 3`: Detail pertemuan (Penting, Tandai selesai, Catatan, Tautan, File di HP, Tugas, Tambah ke pertemuan).
+- `Pertemuan 4`: Lembar tambah (File dari HP, Foto, Tautan, Tugas).
+- `Pertemuan 5`: Hari Senin di Kalender (nomor pertemuan di kartu kelas, "Tugas jatuh tempo hari ini"; kalender dalam keadaan tersembunyi/digulir).
+
+Rencana penyimpanan (pemilik, sementara): file lampiran disimpan di penyimpanan HP; cadangan Drive hanya data penting, file lampiran tidak ikut.
+
+Belum diputuskan: apakah nomor pertemuan dibuat otomatis dari jadwal mingguan (usulan); apakah catatan dan tautan ikut cadangan (usulan: ikut).
+
+Belum digambar: keadaan kosong, form tautan/catatan/pertemuan, hapus lampiran, versi Pelajaran (siswa), mode gelap.
