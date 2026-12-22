@@ -13,6 +13,18 @@ Dibuat 2026-12-20, mengikuti `inventaris-layar-dan-perilaku.md`. Figma baris y12
 | Pencarian 2 Tidak ditemukan | `26:10651` | kartu keadaan "Tidak ditemukan hasil untuk "…"" dengan saran kata lain |
 Catatan: data contoh saja. Tombol Ubah catatan membuka kolom isian di tempat (pola sama dengan form), tidak digambar sendiri.
 
+## Tambahan cari dan filter (2026-12-23, menunggu persetujuan pemilik)
+
+Figma baris y23600.
+
+| Layar | Id Figma | Isi |
+|---|---|---|
+| Pencarian 0 Baru dibuka | `44:1916` | kolom cari kosong, "Batal", keterangan "Coba cari lewat" (chip hanya petunjuk) |
+| Tugas 6 Hasil filter | `44:1955` | titik pada ikon filter, chip filter aktif (ketuk x untuk melepas), jumlah hasil, daftar tersaring |
+| Tugas 7 Filter kosong | `44:2055` | chip filter aktif, kartu "Tidak ada tugas sesuai filter", tombol "Reset filter" |
+
+Belum diputuskan: angka pada "Terapkan (n)" berarti jumlah hasil (catatan di bawah) atau jumlah filter aktif (kode sekarang).
+
 ## Catatan perilaku
 - **Detail tugas** dibuka dari kartu di Tugas, Beranda, atau Kalender; tautan "Buka Layar Tugas →" hanya muncul bila dibuka dari luar layar Tugas. Menutup dengan geser turun, tombol X, atau tombol kembali sistem.
 - **Tenggat**: -1 Hari dan +1 Hari (Tunda) langsung menggeser tenggat satu hari dan menjadwalkan ulang pengingatnya; "Ubah Tanggal" membuka pemilih tanggal dan jam yang sudah didesain. Tugas selesai tidak bisa diubah tenggatnya (tombol disembunyikan) sampai dibuka kembali.
