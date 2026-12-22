@@ -276,3 +276,14 @@ Saat tautan ditempel, ikon dan nama sumbernya dipilih otomatis dari alamat (doma
 Menunggu persetujuan pemilik. Polesan 2026-12-23: tombol Simpan menempel di bawah, kolom catatan mengisi layar, ikon sumber di ubin sendiri, keadaan kosong diberi chip Catatan, Tautan, File (hanya keterangan, bukan tombol). Tombol Reset disembunyikan di kedua form.
 
 Belum digambar: keadaan galat (tautan kosong atau tidak valid), form tambah atau ubah pertemuan, hapus lampiran, versi Pelajaran (siswa), mode gelap.
+
+### File gagal disimpan (permintaan pemilik 2026-12-23, frame `Pertemuan 10` dan `Pertemuan 11`, x0-430 y20300)
+
+Lampiran disimpan di HP, jadi "upload" berarti menyalin file ke penyimpanan app.
+
+- `Pertemuan 10`: detail pertemuan dengan baris file sedang disalin (bilah progres) dan baris gagal (Coba lagi, Hapus).
+- `Pertemuan 11`: dialog penyimpanan HP penuh (Coba lagi, Batal).
+
+Untuk implementasi (usulan): kalau gagal, salinan setengah jadi dihapus dan file asli tidak disentuh; isi lain di pertemuan tetap aman; baris gagal tidak dihitung di jumlah file; kalau app ditutup saat menyalin, baris muncul sebagai gagal saat dibuka lagi. Penyebab lain (file terlalu besar, izin ditolak) memakai baris gagal yang sama dengan teks berbeda.
+
+Menunggu persetujuan pemilik.
