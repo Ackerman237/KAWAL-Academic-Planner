@@ -108,3 +108,13 @@ Yang belum ada:
 - Boleh diisi salah satu saja. `updateSemesterPeriodInDb` sekarang mewajibkan keduanya.
 - Sistem blok (contoh Farmasi), usulan: tanggal mulai dan selesai opsional per mata kuliah. Kosong berarti ikut semester.
 - Perhatikan: mengubah periode semester menimpa `valid_until` semua jadwal mata kuliah, jadi tanggal blok harus dikecualikan.
+
+## Absensi mandiri (permintaan pemilik 2026-12-23, desain saja, belum dikerjakan)
+
+Figma `Pertemuan 12` sampai `Pertemuan 15` (x0-1290 y21300): menu titik tiga, aktifkan absensi, tombol absen di kelas berlangsung, rekap kehadiran.
+
+- Opsional per mata kuliah, default mati. Catatan pribadi, bukan absensi resmi.
+- Status: Hadir, Sakit, Izin, Alfa. Belum diisi tetap "Belum dicatat", tidak otomatis Alfa. Kelas libur atau dibatalkan tidak dihitung.
+- Batas minimal kehadiran opsional, default kosong.
+- Laporan CSV dengan tulisan "dicatat mandiri"; PDF menyusul bila perlu.
+- Belum diputuskan: apakah Sakit dan Izin dihitung hadir (contoh di desain: hanya Hadir, 12 dari 14 = 86%).
