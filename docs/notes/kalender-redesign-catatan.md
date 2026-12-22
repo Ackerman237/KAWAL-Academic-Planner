@@ -287,3 +287,11 @@ Lampiran disimpan di HP, jadi "upload" berarti menyalin file ke penyimpanan app.
 Untuk implementasi (usulan): kalau gagal, salinan setengah jadi dihapus dan file asli tidak disentuh; isi lain di pertemuan tetap aman; baris gagal tidak dihitung di jumlah file; kalau app ditutup saat menyalin, baris muncul sebagai gagal saat dibuka lagi. Penyebab lain (file terlalu besar, izin ditolak) memakai baris gagal yang sama dengan teks berbeda.
 
 Menunggu persetujuan pemilik.
+
+## Gaya navigasi: dua pilihan (permintaan pemilik 2026-12-23, desain menunggu persetujuan)
+
+- Figma baris y25000: `Navigasi 1 Pilih gaya` (`44:3009`, bagian "Gaya navigasi" di Tampilan), `Navigasi 2 Beranda menyatu` (`44:3099`), `Navigasi 3 Tugas menyatu` (`44:3149`), sumber `Navbar menyatu` (`44:3300`).
+- Melayang: pil di bawah dengan tombol + di kanan (desain sekarang). Menyatu: bilah penuh menempel di bawah, tombol + di tengah menonjol.
+- Gaya lain bisa ditambah nanti: simpan pilihan sebagai daftar gaya, bukan sakelar ya/tidak.
+- Menggantikan usulan "satu gaya saja" di `Planing-next-update.md`.
+- Belum diputuskan: gaya bawaan; apakah bilah menyatu juga sembunyi saat diam atau digulir.
