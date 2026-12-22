@@ -301,3 +301,4 @@ Menunggu persetujuan pemilik.
 - Bentuk bilah menyatu: cekungan di bawah tombol + (pilihan A). Menggantikan bilah rata `44:3300`.
 - Posisi tombol + bisa dipilih Kiri atau Kanan, khusus gaya Melayang (untuk pengguna kidal). Gaya Menyatu selalu di tengah. Pemilih ada di `44:3009`.
 - Sumber: cekungan `44:3935` (celah diperlebar dan diberi bayangan lembut); Melayang tombol kiri `44:3809`. Contoh layar: menyatu `44:3099` dan `44:3149`, melayang kiri `44:3810`.
+- Tab terpilih sama di semua gaya navbar: pil `primary` berisi ikon dan nama; tab lain ikon saja (permintaan pemilik 2026-12-23).
