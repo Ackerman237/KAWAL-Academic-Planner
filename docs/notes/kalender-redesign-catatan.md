@@ -295,3 +295,10 @@ Menunggu persetujuan pemilik.
 - Gaya lain bisa ditambah nanti: simpan pilihan sebagai daftar gaya, bukan sakelar ya/tidak.
 - Menggantikan usulan "satu gaya saja" di `Planing-next-update.md`.
 - Belum diputuskan: gaya bawaan; apakah bilah menyatu juga sembunyi saat diam atau digulir.
+
+### Tambahan 2026-12-23 (pilihan pemilik)
+
+- Bentuk bilah menyatu: cekungan di bawah tombol + (pilihan A). Menggantikan bilah rata `44:3300`.
+- Posisi tombol + bisa dipilih: Kiri, Tengah, Kanan (untuk pengguna kidal). Pemilih ada di `44:3009`.
+- Sumber bilah: Tengah `44:3410`, Kiri `44:3411`, Kanan `44:3412`. Contoh layar: tengah `44:3099` dan `44:3149`, kiri `44:3506`, kanan `44:3587`.
+- Belum didesain: gaya Melayang dengan tombol + di kiri, dan Melayang dengan + di tengah.
