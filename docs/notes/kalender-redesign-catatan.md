@@ -303,3 +303,4 @@ Menunggu persetujuan pemilik.
 - Sumber: cekungan `44:3935` (celah diperlebar dan diberi bayangan lembut); Melayang tombol kiri `44:3809`. Contoh layar: menyatu `44:3099` dan `44:3149`, melayang kiri `44:3810`.
 - Tab terpilih sama di semua gaya navbar: pil `primary` berisi ikon dan nama; tab lain ikon saja (permintaan pemilik 2026-12-23).
 - Popup Tambah untuk tombol + di tengah (gaya Menyatu): `Navigasi 5 Tambah tombol tengah` (`44:4097`). Isi sama dengan `Kalender (tambah)`; panel di tengah, ekor menunjuk ke tombol x, navbar ikut diredupkan.
+- Popup Tambah untuk Melayang dengan + di kiri: `Navigasi 6 Tambah tombol kiri` (`44:4333`), cermin dari popup kanan.
