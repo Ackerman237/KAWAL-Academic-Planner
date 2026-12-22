@@ -101,3 +101,10 @@ Yang belum ada:
 2. V2.1: pertemuan per mata kuliah → lampiran tugas
 3. V2.2: tema clean → navbar pill (+ geser pada pill, + saklar)
 4. Website unduh → website masukan → iklan
+
+## Tanggal semester dan sistem blok (permintaan pemilik 2026-12-23, belum dikerjakan)
+
+- Tanggal awal dan akhir semester opsional. Default kosong, pengguna boleh menambahkan (kalender akademik tiap kampus dan sekolah berbeda). Semester baru sudah dibuat tanpa tanggal; yang belum ada adalah tempat mengisinya.
+- Boleh diisi salah satu saja. `updateSemesterPeriodInDb` sekarang mewajibkan keduanya.
+- Sistem blok (contoh Farmasi), usulan: tanggal mulai dan selesai opsional per mata kuliah. Kosong berarti ikut semester.
+- Perhatikan: mengubah periode semester menimpa `valid_until` semua jadwal mata kuliah, jadi tanggal blok harus dikecualikan.
