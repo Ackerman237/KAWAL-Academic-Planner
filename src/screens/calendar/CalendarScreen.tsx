@@ -12,6 +12,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   MoreHorizontal,
   Search,
   User,
@@ -57,11 +58,9 @@ import ConflictWarningModal, { type ConflictModalData } from '../modals/Conflict
 import { calculateCountdown } from '../home/homeUtils.ts';
 import { getLocaleTag } from '../../i18n/index.ts';
 import { daysShort } from '../../i18n/dateNames.ts';
+import { DAY_HOURS, EARLY_END_HOUR, isEarlyOpen, visibleHours } from '../../domain/calendarTimeline.ts';
 import { displayBreakLabel } from '../../domain/breakLabels.ts';
 import { createStyles } from './calendar.styles.ts';
-
-const TIMELINE_START_HOUR = 7;
-const TIMELINE_HOURS = [TIMELINE_START_HOUR, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
 
 type FilterKey = Exclude<EventKind, 'PRACTICUM'> | 'ALL' | 'TASK';
 
@@ -153,7 +152,7 @@ export default function CalendarScreen() {
   const currentMinute = currentTime.getMinutes();
   const isCurrentDay = selectedDate === localTodayStr(currentTime.getTime());
   const currentTimeString = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
-  const isBeforeTimeline = isCurrentDay && currentHour < TIMELINE_START_HOUR;
+  const [earlyChoice, setEarlyChoice] = useState<{ date: string; open: boolean } | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -190,7 +189,7 @@ export default function CalendarScreen() {
   const tasks = useMemo(() => getTasksFromDb(activeSemester?.id), [refreshKey, activeSemester]);
   const tasksByHour = useMemo(() => {
     const map = new Map<number, TaskDetailModalTask[]>();
-    for (const h of TIMELINE_HOURS) {
+    for (const h of DAY_HOURS) {
       map.set(h, []);
     }
 
@@ -212,7 +211,7 @@ export default function CalendarScreen() {
         courseName: course?.name,
         courseColorKey: course?.colorKey,
       };
-      const list = map.get(h) ?? map.get(23);
+      const list = map.get(h);
       if (list) {
         list.push(enriched);
       } else {
@@ -279,7 +278,7 @@ export default function CalendarScreen() {
 
   const occurrencesByHour = useMemo(() => {
     const map = new Map<number, CalendarOccurrence[]>();
-    for (const h of TIMELINE_HOURS) {
+    for (const h of DAY_HOURS) {
       map.set(h, []);
     }
 
@@ -309,7 +308,13 @@ export default function CalendarScreen() {
     });
     return total;
   }, [occurrencesByHour, tasksByHour]);
-  const activeFilterKey = FILTER_ITEMS.find((f) => f.key === filterKind)?.labelKey;
+  const earlyOpen = isEarlyOpen(
+    [occurrencesByHour, tasksByHour],
+    earlyChoice?.date === selectedDate ? earlyChoice.open : null
+  );
+  const earlyRange = `00:00 - ${String(EARLY_END_HOUR).padStart(2, '0')}:00`;
+  const isNowFolded = !earlyOpen && isCurrentDay && currentHour < EARLY_END_HOUR;
+  const activeFilterKey =FILTER_ITEMS.find((f) => f.key === filterKind)?.labelKey;
   const activeFilterLabel = activeFilterKey ? t(activeFilterKey) : '';
 
   const headerPaddingVertical = scrollY.interpolate({
@@ -667,7 +672,44 @@ export default function CalendarScreen() {
         )}
 
         <View style={styles.timelineSection}>
-          {TIMELINE_HOURS.map((hour) => {
+          <View style={styles.timelineRow}>
+            <View style={styles.hourLabelCol}>
+              <Text style={styles.hourText}>00:00</Text>
+            </View>
+            <View style={styles.hourContentCol}>
+              <View style={styles.hourDividerLine} />
+              {isNowFolded && (
+                <View style={styles.nowIndicatorRow}>
+                  <View style={styles.nowDot} />
+                  <View style={styles.nowLine} />
+                  <View style={styles.nowBadge}>
+                    <Text style={styles.nowBadgeText}>{t('calendar.nowBadge', { time: currentTimeString })}</Text>
+                  </View>
+                </View>
+              )}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.earlyToggle,
+                  pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+                ]}
+                onPress={() => setEarlyChoice({ date: selectedDate, open: !earlyOpen })}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: earlyOpen }}
+                accessibilityLabel={t(earlyOpen ? 'calendar.earlyHideA11y' : 'calendar.earlyShowA11y', { range: earlyRange })}
+              >
+                <Text style={styles.ishomaText}>
+                  {t('calendar.earlyLabel').toUpperCase()} ({earlyRange})
+                </Text>
+                {earlyOpen ? (
+                  <ChevronUp size={14} color={THEME.colors.ink} strokeWidth={2} />
+                ) : (
+                  <ChevronDown size={14} color={THEME.colors.ink} strokeWidth={2} />
+                )}
+              </Pressable>
+            </View>
+          </View>
+
+          {visibleHours(earlyOpen).map((hour) => {
               const hourFormatted = `${hour.toString().padStart(2, '0')}:00`;
               const occsInHour = occurrencesByHour.get(hour) ?? [];
               const tasksInHour = tasksByHour.get(hour) ?? [];
@@ -682,12 +724,8 @@ export default function CalendarScreen() {
                   : breakSettings.endMin;
               const isBreakHour = hour === Math.floor(effectiveBreakStart / 60);
 
-              const isThisHour = isBeforeTimeline
-                ? hour === TIMELINE_START_HOUR
-                : isCurrentDay && hour === currentHour;
-              const minuteProgress = isBeforeTimeline
-                ? 0
-                : Math.min(Math.max(currentMinute / 60, 0), 0.96);
+              const isThisHour = isCurrentDay && hour === currentHour;
+              const minuteProgress = Math.min(Math.max(currentMinute / 60, 0), 0.96);
               const nowTopOffset = Math.round(minuteProgress * 65);
 
               return (
