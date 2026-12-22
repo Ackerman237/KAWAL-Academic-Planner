@@ -448,7 +448,7 @@ export const en: Widen<typeof id> = {
     savedTitle: 'Saved',
     savedMsg: 'The encryption password was updated.',
     disconnectTitle: 'Disconnect Google Drive?',
-    disconnectMsg: 'The account {{email}} will be disconnected from automatic backup sync.',
+    disconnectMsg: 'The account {{email}} will be disconnected from Google Drive backups.',
     disconnect: 'Disconnect',
     connectTitle: 'Connect Google Drive',
     connectMsg:
