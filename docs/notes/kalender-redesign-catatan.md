@@ -273,6 +273,6 @@ Saat tautan ditempel, ikon dan nama sumbernya dipilih otomatis dari alamat (doma
 - `Pertemuan 8`: daftar pertemuan kosong.
 - `Pertemuan 9`: detail pertemuan kosong.
 
-Menunggu persetujuan pemilik. Tombol Reset di form mengikuti form lama.
+Menunggu persetujuan pemilik. Polesan 2026-12-23: tombol Simpan menempel di bawah, kolom catatan mengisi layar, ikon sumber di ubin sendiri, keadaan kosong diberi chip Catatan, Tautan, File (hanya keterangan, bukan tombol). Tombol Reset disembunyikan di kedua form.
 
 Belum digambar: keadaan galat (tautan kosong atau tidak valid), form tambah atau ubah pertemuan, hapus lampiran, versi Pelajaran (siswa), mode gelap.
