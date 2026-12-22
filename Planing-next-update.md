@@ -117,4 +117,4 @@ Figma `Pertemuan 12` sampai `Pertemuan 15` (x0-1290 y21300): menu titik tiga, ak
 - Status: Hadir, Sakit, Izin, Alfa. Belum diisi tetap "Belum dicatat", tidak otomatis Alfa. Kelas libur atau dibatalkan tidak dihitung.
 - Batas minimal kehadiran opsional, default kosong.
 - Laporan CSV dengan tulisan "dicatat mandiri"; PDF menyusul bila perlu.
-- Belum diputuskan: apakah Sakit dan Izin dihitung hadir (contoh di desain: hanya Hadir, 12 dari 14 = 86%).
+- Sakit dan Izin dihitung hadir atau tidak diatur sendiri per mata kuliah (keputusan pemilik 2026-12-23), dua sakelar terpisah. Default mati, jadi hanya Hadir (12 dari 14 = 86%).
