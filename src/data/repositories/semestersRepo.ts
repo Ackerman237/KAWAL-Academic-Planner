@@ -1,5 +1,7 @@
 import type { Semester } from '../../domain/types.ts';
 import { sortSemestersByDisplayOrder } from '../../domain/semesterOrder.ts';
+import { alignValidFrom } from '../../domain/semesterPeriod.ts';
+import { localTodayStr } from '../../domain/time.ts';
 import { getDb } from '../db/client.ts';
 
 export const SEMESTER_UPSERT_SQL = `
@@ -25,6 +27,12 @@ export const SEMESTER_PERIOD_UPDATE_SQL =
 
 export const SEMESTER_EVENT_PERIOD_SYNC_SQL =
   'UPDATE events SET valid_until = ?, updated_at = ? WHERE semester_id = ? AND course_id IS NOT NULL;';
+
+export const SEMESTER_WEEKLY_EVENTS_SQL =
+  "SELECT id, valid_from, interval_weeks FROM events WHERE semester_id = ? AND course_id IS NOT NULL AND repeat = 'WEEKLY' AND valid_from IS NOT NULL;";
+
+export const EVENT_VALID_FROM_UPDATE_SQL =
+  'UPDATE events SET valid_from = ?, updated_at = ? WHERE id = ?;';
 
 export type SqlParam = string | number | null;
 export type SqlRunner = (sql: string, params: SqlParam[]) => void;
@@ -147,8 +155,8 @@ export function setActiveSemesterInDb(semesterId: string): void {
 
 export function updateSemesterPeriodInDb(
   semesterId: string,
-  startDate: string,
-  endDate: string
+  startDate: string | undefined,
+  endDate: string | undefined
 ): void {
   const db = getDb();
   if (!db) return;
@@ -157,9 +165,17 @@ export function updateSemesterPeriodInDb(
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const now = Date.now();
+    const today = localTodayStr(now);
     expoDb.withTransactionSync(() => {
-      expoDb.runSync(SEMESTER_PERIOD_UPDATE_SQL, [startDate, endDate, now, semesterId]);
-      expoDb.runSync(SEMESTER_EVENT_PERIOD_SYNC_SQL, [endDate, now, semesterId]);
+      expoDb.runSync(SEMESTER_PERIOD_UPDATE_SQL, [startDate ?? null, endDate ?? null, now, semesterId]);
+      expoDb.runSync(SEMESTER_EVENT_PERIOD_SYNC_SQL, [endDate ?? null, now, semesterId]);
+      const rows = expoDb.getAllSync(SEMESTER_WEEKLY_EVENTS_SQL, [semesterId]) as any[];
+      for (const row of rows) {
+        const validFrom = alignValidFrom(row.valid_from, startDate, row.interval_weeks, today);
+        if (validFrom !== row.valid_from) {
+          expoDb.runSync(EVENT_VALID_FROM_UPDATE_SQL, [validFrom, now, row.id]);
+        }
+      }
     });
   } catch (err) {
     console.error('Failed to update semester period in SQLite:', err);

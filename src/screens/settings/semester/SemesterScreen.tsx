@@ -9,9 +9,11 @@ import { Button } from '../../../components/ui/Button.tsx';
 import { Input } from '../../../components/ui/Input.tsx';
 import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
 import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
+import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
 import type { Semester } from '../../../domain/types.ts';
 import {
   validateSemesterName,
+  validateSemesterPeriod,
   SEMESTER_NAME_MAX_LENGTH,
 } from '../../../domain/validation.ts';
 import {
@@ -20,7 +22,9 @@ import {
   setActiveSemesterInDb,
   deleteSemesterFromDb,
   getSemesterStats,
+  updateSemesterPeriodInDb,
 } from '../../../data/repositories/semestersRepo.ts';
+import { formatDateIndoMedium, localTodayStr } from '../../../domain/time.ts';
 import { createStyles } from './semester.styles.ts';
 
 export default function SemesterScreen() {
@@ -36,7 +40,75 @@ export default function SemesterScreen() {
   );
   const [warning, setWarning] = useState<string | null>(null);
 
+  const [editingPeriodId, setEditingPeriodId] = useState<string | null>(null);
+  const [periodStart, setPeriodStart] = useState<string | undefined>(undefined);
+  const [periodEnd, setPeriodEnd] = useState<string | undefined>(undefined);
+  const [datePickerTarget, setDatePickerTarget] = useState<'start' | 'end' | null>(null);
+
   const refresh = () => setSemesters(getSemestersFromDb());
+
+  const openPeriodEditor = (sem: Semester) => {
+    setPeriodStart(sem.startDate);
+    setPeriodEnd(sem.endDate);
+    setEditingPeriodId(sem.id);
+    setIsAddingNew(false);
+  };
+
+  const handleSavePeriod = () => {
+    if (!editingPeriodId) return;
+    const validation = validateSemesterPeriod(periodStart, periodEnd);
+    if (!validation.isValid) {
+      setWarning(validation.error ?? t('semesterPage.invalidPeriod'));
+      return;
+    }
+    try {
+      updateSemesterPeriodInDb(editingPeriodId, periodStart, periodEnd);
+      setEditingPeriodId(null);
+      refresh();
+    } catch {
+      setWarning(t('semesterPage.savePeriodFailed'));
+    }
+  };
+
+  const periodLabel = (sem: Semester) => {
+    if (sem.startDate && sem.endDate) {
+      return `${formatDateIndoMedium(sem.startDate)} – ${formatDateIndoMedium(sem.endDate)}`;
+    }
+    if (sem.startDate) {
+      return t('semesterPage.fromDate', { date: formatDateIndoMedium(sem.startDate) });
+    }
+    if (sem.endDate) {
+      return t('semesterPage.untilDate', { date: formatDateIndoMedium(sem.endDate) });
+    }
+    return t('semesterPage.setPeriod');
+  };
+
+  const periodField = (target: 'start' | 'end') => {
+    const value = target === 'start' ? periodStart : periodEnd;
+    const clear = target === 'start' ? setPeriodStart : setPeriodEnd;
+    return (
+      <View style={styles.periodField}>
+        <Pressable
+          style={styles.periodDateBtn}
+          onPress={() => setDatePickerTarget(target)}
+          accessibilityRole="button"
+          accessibilityLabel={t(target === 'start' ? 'semesterPage.pickStartLabel' : 'semesterPage.pickEndLabel')}
+        >
+          <Text style={styles.periodDateLabel}>
+            {t(target === 'start' ? 'semesterPage.start' : 'semesterPage.end')}
+          </Text>
+          <Text style={styles.periodDateValue}>
+            {value ? formatDateIndoMedium(value) : t('semesterPage.notSet')}
+          </Text>
+        </Pressable>
+        {value && (
+          <Pressable onPress={() => clear(undefined)} accessibilityRole="button" hitSlop={8}>
+            <Text style={styles.periodClearText}>{t('semesterPage.clearDate')}</Text>
+          </Pressable>
+        )}
+      </View>
+    );
+  };
 
   const handleCreate = () => {
     const validation = validateSemesterName(
@@ -90,6 +162,16 @@ export default function SemesterScreen() {
 
   const overlay = (
     <>
+      <KawalDatePickerModal
+        visible={datePickerTarget !== null}
+        value={(datePickerTarget === 'end' ? periodEnd : periodStart) ?? localTodayStr(Date.now())}
+        onChange={(dateStr) => {
+          if (datePickerTarget === 'end') setPeriodEnd(dateStr);
+          else setPeriodStart(dateStr);
+          setDatePickerTarget(null);
+        }}
+        onClose={() => setDatePickerTarget(null)}
+      />
       <KawalConfirmModal
         visible={deleteTarget !== null}
         title={deleteTarget ? t('semesterPage.deleteTitle', { name: deleteTarget.name }) : t('semesterPage.deleteTitleFallback')}
@@ -123,6 +205,14 @@ export default function SemesterScreen() {
           <View style={styles.rowTop}>
             <View style={styles.rowTextCol}>
               <Text style={styles.semesterName}>{sem.name}</Text>
+              <Pressable
+                style={styles.periodChip}
+                onPress={() => openPeriodEditor(sem)}
+                accessibilityRole="button"
+                accessibilityLabel={t('semesterPage.editPeriodLabel', { name: sem.name })}
+              >
+                <Text style={styles.periodText}>{periodLabel(sem)}</Text>
+              </Pressable>
             </View>
             {sem.isActive && (
               <View style={styles.activeBadge}>
@@ -154,6 +244,30 @@ export default function SemesterScreen() {
             </View>
           )}
 
+          {editingPeriodId === sem.id && (
+            <View style={styles.periodEditor}>
+              <Text style={styles.formLabel}>{t('semesterPage.periodHeading')}</Text>
+              <View style={styles.periodRow}>
+                {periodField('start')}
+                {periodField('end')}
+              </View>
+              <View style={styles.actionsRow}>
+                <Button
+                  title={t('actions.cancel')}
+                  variant="secondary"
+                  size="sm"
+                  style={styles.actionButton}
+                  onPress={() => setEditingPeriodId(null)}
+                />
+                <Button
+                  title={t('actions.save')}
+                  size="sm"
+                  style={styles.actionButton}
+                  onPress={handleSavePeriod}
+                />
+              </View>
+            </View>
+          )}
         </Card>
       ))}
 
@@ -192,7 +306,10 @@ export default function SemesterScreen() {
         <Button
           title={t('semesterPage.add')}
           leftIcon={<Plus size={18} color={THEME.colors.onPrimary} strokeWidth={2.5} />}
-          onPress={() => setIsAddingNew(true)}
+          onPress={() => {
+            setEditingPeriodId(null);
+            setIsAddingNew(true);
+          }}
         />
       )}
     </SettingsPage>

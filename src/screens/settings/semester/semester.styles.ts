@@ -70,8 +70,20 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     flexDirection: 'row',
     gap: THEME.spacing.md,
   },
-  periodDateBtn: {
+  periodEditor: {
+    marginTop: THEME.spacing.md,
+  },
+  periodField: {
     flex: 1,
+    gap: 6,
+  },
+  periodClearText: {
+    fontFamily: THEME.typography.fonts.bodyBold,
+    fontSize: 12,
+    color: THEME.colors.stoneDeep,
+    textAlign: 'center',
+  },
+  periodDateBtn: {
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: THEME.shapes.radius.micro,

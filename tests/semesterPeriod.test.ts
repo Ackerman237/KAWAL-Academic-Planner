@@ -8,10 +8,12 @@ import {
 } from '../src/data/repositories/semestersRepo.ts';
 import { validateSemesterPeriod } from '../src/domain/validation.ts';
 import { formatDateIndoMedium } from '../src/domain/time.ts';
+import { alignValidFrom } from '../src/domain/semesterPeriod.ts';
 
-test('periode semester: menolak tanggal kosong, sama, dan urutan terbalik', () => {
-  assert.equal(validateSemesterPeriod('', '2027-01-31').isValid, false);
-  assert.equal(validateSemesterPeriod('2026-09-01', '').isValid, false);
+test('periode semester: tanggal opsional, tapi sama atau terbalik ditolak', () => {
+  assert.equal(validateSemesterPeriod(undefined, '2027-01-31').isValid, true);
+  assert.equal(validateSemesterPeriod('2026-09-01', undefined).isValid, true);
+  assert.equal(validateSemesterPeriod(undefined, undefined).isValid, true);
 
   const reversed = validateSemesterPeriod('2027-01-31', '2026-09-01');
   assert.equal(reversed.isValid, false);
@@ -76,4 +78,19 @@ test('periode semester: ubah periode menggeser valid_until event kuliah saja', (
     null,
     'aktivitas pribadi tidak boleh ikut diubah'
   );
+});
+
+test('periode semester: tanggal mulai menggeser jadwal mingguan', () => {
+  assert.equal(alignValidFrom('2026-12-23', '2026-09-01', 1, '2026-12-23'), '2026-09-01');
+  assert.equal(alignValidFrom('2026-12-23', '2027-02-01', 1, '2026-12-23'), '2027-02-01');
+});
+
+test('periode semester: tanggal mulai dikosongkan tidak menahan jadwal di masa depan', () => {
+  assert.equal(alignValidFrom('2027-02-01', undefined, 1, '2026-12-23'), '2026-12-23');
+  assert.equal(alignValidFrom('2026-09-01', undefined, 1, '2026-12-23'), '2026-09-01');
+});
+
+test('periode semester: jadwal dua mingguan tetap di minggu yang sama', () => {
+  assert.equal(alignValidFrom('2026-12-21', '2027-01-04', 2, '2026-12-23'), '2027-01-04');
+  assert.equal(alignValidFrom('2026-12-21', '2026-12-30', 2, '2026-12-23'), '2027-01-04');
 });

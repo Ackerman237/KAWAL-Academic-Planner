@@ -49,17 +49,10 @@ export interface SemesterPeriodValidationResult {
 }
 
 export function validateSemesterPeriod(
-  startDate: string,
-  endDate: string
+  startDate: string | undefined,
+  endDate: string | undefined
 ): SemesterPeriodValidationResult {
-  if (!startDate || !endDate) {
-    return {
-      isValid: false,
-      error: i18n.t('validation.datesRequired'),
-    };
-  }
-
-  if (endDate <= startDate) {
+  if (startDate && endDate && endDate <= startDate) {
     return {
       isValid: false,
       error: i18n.t('validation.endAfterStart'),
