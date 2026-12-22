@@ -265,3 +265,14 @@ Saat tautan ditempel, ikon dan nama sumbernya dipilih otomatis dari alamat (doma
 - Judul tautan bisa diisi atau diubah pengguna; ikon tetap mengikuti alamat.
 - Logo merek dipakai sebagai file SVG resmi di `design-refs/svg/` (AGENTS.md aturan 5), tidak digambar ulang atau diwarnai ulang. File-nya belum ada; ikon di Figma masih pengganti.
 - Belum diputuskan: sumber lain (mis. Google Classroom, Zoom, WhatsApp).
+
+### Form dan keadaan kosong (2026-12-23, frame `Pertemuan 6` sampai `Pertemuan 9`, x0-1290 y19300)
+
+- `Pertemuan 6`: form Tambah tautan (alamat, sumber terdeteksi otomatis, judul opsional, Simpan).
+- `Pertemuan 7`: form Tulis catatan.
+- `Pertemuan 8`: daftar pertemuan kosong.
+- `Pertemuan 9`: detail pertemuan kosong.
+
+Menunggu persetujuan pemilik. Tombol Reset di form mengikuti form lama.
+
+Belum digambar: keadaan galat (tautan kosong atau tidak valid), form tambah atau ubah pertemuan, hapus lampiran, versi Pelajaran (siswa), mode gelap.
