@@ -27,6 +27,8 @@ Figma baris y23600, urut kiri ke kanan.
 | Filter 3 Ada hasil | `44:1955` | titik pada ikon filter, chip filter aktif (ketuk x untuk melepas), jumlah hasil, daftar tersaring |
 | Filter 4 Tidak ada hasil | `44:2055` | chip filter aktif, kartu "Tidak ada tugas sesuai filter", tombol "Reset filter" |
 
+Isi tambahan untuk mengurangi ruang kosong (2026-12-23): Cari 1 memuat tenggat terdekat dan petak mata kuliah; Cari 2 memuat ujian, ringkasan angka, dan tombol "Tambah tugas" untuk matkul yang dicari; Cari 3 memuat petak mata kuliah; lembar filter memuat semua mata kuliah dan tombol Reset berbentuk pil putih; Filter 3 memuat tugas tersembunyi (diredupkan) dan "Tampilkan semua"; Filter 4 memuat kuis dan tenggat terdekat. Semua ini perilaku baru yang belum ada di kode.
+
 Belum diputuskan: angka pada "Terapkan (n)" berarti jumlah hasil (catatan di bawah) atau jumlah filter aktif (kode sekarang).
 
 ## Catatan perilaku
