@@ -246,3 +246,22 @@ Rencana penyimpanan (pemilik, sementara): file lampiran disimpan di penyimpanan 
 Belum diputuskan: apakah nomor pertemuan dibuat otomatis dari jadwal mingguan (usulan); apakah catatan dan tautan ikut cadangan (usulan: ikut).
 
 Belum digambar: keadaan kosong, form tautan/catatan/pertemuan, hapus lampiran, versi Pelajaran (siswa), mode gelap.
+
+### Ikon tautan menyesuaikan sumbernya (permintaan pemilik 2026-12-23)
+
+Bentuk layar `Pertemuan 1` sampai `Pertemuan 5` sudah disetujui pemilik (2026-12-23).
+
+Saat tautan ditempel, ikon dan nama sumbernya dipilih otomatis dari alamat (domain), tanpa internet:
+
+| Alamat | Ikon | Label |
+|---|---|---|
+| `youtube.com`, `youtu.be` | logo YouTube | YouTube |
+| `drive.google.com` | logo Google Drive | Google Drive |
+| `docs.google.com/document`, `/spreadsheets`, `/presentation`, `/forms` | logo Docs, Sheets, Slides, Forms (usulan) | Google Docs, dst. |
+| `google.com` dan layanan Google lain | logo Google | Google |
+| selain di atas | ikon tautan biasa | nama domain |
+
+- Cocokkan nama domain persis (atau subdomainnya), bukan sekadar teks yang terkandung, agar `youtube.com.situs-lain.com` tidak dianggap YouTube.
+- Judul tautan bisa diisi atau diubah pengguna; ikon tetap mengikuti alamat.
+- Logo merek dipakai sebagai file SVG resmi di `design-refs/svg/` (AGENTS.md aturan 5), tidak digambar ulang atau diwarnai ulang. File-nya belum ada; ikon di Figma masih pengganti.
+- Belum diputuskan: sumber lain (mis. Google Classroom, Zoom, WhatsApp).
