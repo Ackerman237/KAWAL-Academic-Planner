@@ -15,13 +15,17 @@ Catatan: data contoh saja. Tombol Ubah catatan membuka kolom isian di tempat (po
 
 ## Tambahan cari dan filter (2026-12-23, menunggu persetujuan pemilik)
 
-Figma baris y23600.
+Figma baris y23600, urut kiri ke kanan.
 
 | Layar | Id Figma | Isi |
 |---|---|---|
-| Pencarian 0 Baru dibuka | `44:1916` | kolom cari kosong, "Batal", keterangan "Coba cari lewat" (chip hanya petunjuk) |
-| Tugas 6 Hasil filter | `44:1955` | titik pada ikon filter, chip filter aktif (ketuk x untuk melepas), jumlah hasil, daftar tersaring |
-| Tugas 7 Filter kosong | `44:2055` | chip filter aktif, kartu "Tidak ada tugas sesuai filter", tombol "Reset filter" |
+| Cari 1 Baru dibuka | `44:1916` | kolom cari kosong, "Batal", keterangan "Coba cari lewat" (chip hanya petunjuk) |
+| Cari 2 Ada hasil | `44:2532` | salinan Pencarian 1 |
+| Cari 3 Tidak ditemukan | `44:2601` | salinan Pencarian 2 |
+| Filter 1 Lembar baru dibuka | `44:2228` | lembar dari bawah, pil pilihan awal (ada "Semua" di jenis dan prioritas), tombol "Terapkan" |
+| Filter 2 Lembar sudah dipilih | `44:2692` | "7 Hari ke depan" terpilih, "Terapkan (2)" |
+| Filter 3 Ada hasil | `44:1955` | titik pada ikon filter, chip filter aktif (ketuk x untuk melepas), jumlah hasil, daftar tersaring |
+| Filter 4 Tidak ada hasil | `44:2055` | chip filter aktif, kartu "Tidak ada tugas sesuai filter", tombol "Reset filter" |
 
 Belum diputuskan: angka pada "Terapkan (n)" berarti jumlah hasil (catatan di bawah) atau jumlah filter aktif (kode sekarang).
 
