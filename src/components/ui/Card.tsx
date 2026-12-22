@@ -20,11 +20,6 @@ export interface PressableCardProps extends CardProps {
   accessibilityLabel?: string;
 }
 
-/**
- * Card Neo-Brutalist Statis.
- * Master Plan §10.4: Menggunakan layer View Ink di belakang kartu untuk
- * memastikan hard shadow offset 3x3 konsisten di Android & iOS tanpa blur.
- */
 export const Card: React.FC<CardProps> = ({
   children,
   style,
@@ -39,7 +34,7 @@ export const Card: React.FC<CardProps> = ({
   const resolvedBackgroundColor = backgroundColor ?? THEME.colors.surface;
   return (
     <View style={styles.container}>
-      {/* Layer Bayangan Keras (Offset View) */}
+      
       <View
         style={[
           styles.shadowLayer,
@@ -51,7 +46,7 @@ export const Card: React.FC<CardProps> = ({
           },
         ]}
       />
-      {/* Layer Konten Kartu */}
+      
       <View
         style={[
           styles.cardContent,
@@ -69,10 +64,6 @@ export const Card: React.FC<CardProps> = ({
   );
 };
 
-/**
- * PressableCard Neo-Brutalist Interaktif.
- * Memberikan efek kompresi mekanis: bergeser ke posisi bayangan saat ditekan.
- */
 export const PressableCard: React.FC<PressableCardProps> = ({
   children,
   style,
@@ -93,7 +84,7 @@ export const PressableCard: React.FC<PressableCardProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* Layer Bayangan Keras */}
+      
       <View
         style={[
           styles.shadowLayer,
@@ -105,7 +96,7 @@ export const PressableCard: React.FC<PressableCardProps> = ({
           },
         ]}
       />
-      {/* Tombol Kartu dengan Offset Dinamis saat Ditekan */}
+      
       <Pressable
         onPress={onPress}
         disabled={disabled}

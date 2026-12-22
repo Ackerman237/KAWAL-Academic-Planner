@@ -73,7 +73,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontSize: 11,
     color: THEME.colors.ink,
   },
-  // Bauhaus Art Frame
   bauhausFrame: {
     width: '100%',
     height: 176,
@@ -132,7 +131,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     borderColor: THEME.colors.line,
     zIndex: 30,
   },
-  // Typography block
   headingBlock: {
     marginBottom: 20,
     gap: 6,
@@ -150,7 +148,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     lineHeight: 20,
     color: THEME.overlay.tint(0.8),
   },
-  // Feature Preview Cards
   featureCardsList: {
     gap: 12,
     marginBottom: 24,
@@ -230,7 +227,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     lineHeight: 16,
     color: THEME.overlay.tint(0.7),
   },
-  // Actions
   actionContainer: {
     gap: 10,
     width: '100%',

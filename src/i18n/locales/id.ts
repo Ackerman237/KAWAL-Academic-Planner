@@ -1,7 +1,3 @@
-/**
- * Kamus bahasa Indonesia (bahasa utama). Kunci harus sama persis dengan en.ts;
- * tests/i18n.test.ts memeriksa kesamaan kunci.
- */
 export const id = {
   splash: {
     skipHint: 'Ketuk di mana saja untuk lewati',

@@ -13,12 +13,6 @@ export interface CheckboxProps {
   accessibilityLabel?: string;
 }
 
-/**
- * Checkbox Neo-Brutalist 20x20px.
- * Master Plan §10.4 & design-refs/code/tugas.html:
- * Kotak persegi 20x20px dengan border 2px solid Ink, active translate-1px,
- * dan bertransisi ke warna Mint (#A9D9C3) dengan tanda centang tegas saat aktif.
- */
 export const Checkbox: React.FC<CheckboxProps> = ({
   checked,
   onToggle,
@@ -36,7 +30,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
       disabled={disabled}
       onPressIn={() => setIsPressed(isTactileEnabled())}
       onPressOut={() => setIsPressed(false)}
-      hitSlop={12} // Meningkatkan area sentuh agar nyaman di mobile
+      hitSlop={12}
       style={[
         styles.box,
         {
@@ -54,7 +48,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
     >
       {checked && (
         <View style={styles.checkMarkContainer}>
-          {/* Custom SVG-like checkmark using pure View vectors */}
+          
           <View style={styles.checkStemShort} />
           <View style={styles.checkStemLong} />
         </View>

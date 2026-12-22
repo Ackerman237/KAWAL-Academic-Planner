@@ -35,7 +35,6 @@ export default function AddActionSheetScreen() {
     }
   };
 
-  // 1. Jadwal Kuliah Mingguan
   if (type === 'schedule') {
     return (
       <ScheduleFormView
@@ -46,7 +45,6 @@ export default function AddActionSheetScreen() {
     );
   }
 
-  // 2. Ujian / Praktikum
   if (type === 'exam') {
     return (
       <ExamFormView
@@ -57,7 +55,6 @@ export default function AddActionSheetScreen() {
     );
   }
 
-  // 3. Aktivitas Pribadi
   if (type === 'personal') {
     return (
       <PersonalActivityFormView
@@ -67,7 +64,6 @@ export default function AddActionSheetScreen() {
     );
   }
 
-  // 4. Tugas Baru (Default)
   return (
     <TaskFormView
       availableCourses={availableCourses}

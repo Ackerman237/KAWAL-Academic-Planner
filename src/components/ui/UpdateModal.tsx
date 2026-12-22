@@ -18,19 +18,14 @@ export type UpdatePhase = 'available' | 'downloading' | 'error';
 
 export interface UpdateModalProps {
   visible: boolean;
-  /** Tag rilis, mis. "v1.1.0". */
   version: string;
-  /** Tanggal rilis ISO dari GitHub. */
   publishedAt: string;
   notes: ReleaseNote[];
-  /** Ukuran APK yang akan diunduh, mis. "3.5 MB"; kosong bila tidak diketahui. */
   sizeLabel: string;
   phase: UpdatePhase;
-  /** 0..1, dipakai saat phase 'downloading'. */
   progress: number;
   errorMessage?: string;
   ignoreChecked: boolean;
-  /** Tampilkan opsi "Jangan tampilkan lagi" (true untuk popup otomatis, false di Pengaturan). */
   showIgnoreOption?: boolean;
   onToggleIgnore: () => void;
   onInstall: () => void;
@@ -38,7 +33,6 @@ export interface UpdateModalProps {
   onOpenGithub: () => void;
 }
 
-/** Popup "Pembaruan Tersedia": versi, tanggal, daftar perubahan, tombol unduh & pasang. */
 export const UpdateModal: React.FC<UpdateModalProps> = ({
   visible,
   version,
@@ -83,10 +77,9 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
       onClose={onClose}
       dismissOnScrim={false}
     >
-      {/* Strip aksen Neo-Brutalist di atas */}
+      
       <View style={styles.accentStrip} />
 
-      {/* Header kustom dengan ikon & tombol tutup */}
       <View style={styles.headerRow}>
         <View style={styles.heroIconBox}>
           <ArrowUpCircle size={22} color={THEME.colors.onPrimary} strokeWidth={2.5} />
@@ -108,7 +101,6 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
         </Pressable>
       </View>
 
-      {/* Kartu versi & catatan rilis */}
       <View style={styles.releaseCard}>
         <View style={styles.releaseHeader}>
           <View style={styles.versionRow}>

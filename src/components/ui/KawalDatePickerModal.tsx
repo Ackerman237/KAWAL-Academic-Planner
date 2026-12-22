@@ -13,16 +13,11 @@ import { isoWeekday, localDateStr, formatDateIndoShort } from '../../domain/time
 
 export interface KawalDatePickerModalProps {
   visible: boolean;
-  /** Nilai terpilih 'YYYY-MM-DD'. */
   value: string;
   onChange: (dateStr: string) => void;
   onClose: () => void;
 }
 
-/**
- * Pemilih tanggal Neo-Brutalist (grid 7 hari Sen-Min).
- * Desain baru (tidak ada di design-refs) — disetujui pemilik.
- */
 export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
   visible,
   value,
@@ -33,9 +28,8 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [viewYear, setViewYear] = useState(0);
-  const [viewMonth, setViewMonth] = useState(0); // 0-11
+  const [viewMonth, setViewMonth] = useState(0);
 
-  // Sinkronkan bulan tampilan dengan nilai saat modal dibuka
   useEffect(() => {
     if (visible) {
       const parts = value.split('-').map(Number);
@@ -48,7 +42,6 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
 
   const today = localDateStr(Date.now());
 
-  // Grid hari: offset awal (Senin = kolom 0) + jumlah hari dalam bulan
   const firstDay = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-01`;
   const leadSpaces = isoWeekday(firstDay) - 1;
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
@@ -74,7 +67,7 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
       title={t('pickers.dateTitle')}
       closeLabel={t('pickers.dateCloseA11y')}
     >
-          {/* Ringkasan tanggal terpilih & pintasan Hari Ini */}
+          
           <View style={styles.selectedBanner}>
             <Text style={styles.selectedBannerText}>{formatDateIndoShort(value || today)}</Text>
             <Pressable
@@ -87,7 +80,6 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
             </Pressable>
           </View>
 
-          {/* Header bulan & navigasi */}
           <View style={styles.headerRow}>
             <Pressable
               style={({ pressed }) => [
@@ -116,7 +108,6 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
             </Pressable>
           </View>
 
-          {/* Header hari Sen-Min */}
           <View style={styles.weekHeaderRow}>
             {daysShort().map((w, idx) => (
               <Text key={w} style={[styles.weekHeaderText, idx === 6 && styles.sundayHeaderText]}>
@@ -125,7 +116,6 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
             ))}
           </View>
 
-          {/* Grid tanggal */}
           <View style={styles.grid}>
             {Array.from({ length: leadSpaces }).map((_, i) => (
               <View key={`lead-${i}`} style={styles.dayCell} />

@@ -23,7 +23,6 @@ import {
 export interface ReminderPickerProps {
   value: ReminderSpec[];
   onChange: (next: ReminderSpec[]) => void;
-  /** Tampilkan pilihan Notif/Alarm per pengingat. Bila false, semua Notifikasi. */
   allowAlarm?: boolean;
 }
 
@@ -48,10 +47,6 @@ const CHIP_LABEL_KEY: Record<ReminderUnit, string> = {
   WEEK: 'reminderPicker.chipWeek',
 };
 
-/**
- * Pemilih pengingat berlapis: pilih banyak waktu (preset atau kustom),
- * tiap pengingat punya kanal Notif/Alarm sendiri.
- */
 export const ReminderPicker: React.FC<ReminderPickerProps> = ({
   value,
   onChange,

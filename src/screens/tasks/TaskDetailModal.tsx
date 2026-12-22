@@ -46,7 +46,6 @@ export function TaskDetailModal({
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
 
-  // Local state agar modal reaktif secara instan terhadap perubahan tenggat & catatan
   const [currentTask, setCurrentTask] = useState<TaskDetailModalTask | null>(task);
   const [isEditingNotes, setIsEditingNotes] = useState(false);
   const [editedNotes, setEditedNotes] = useState('');
@@ -54,7 +53,6 @@ export function TaskDetailModal({
   const [modalFeedbackMessage, setModalFeedbackMessage] = useState<string | null>(null);
   const [nowTime, setNowTime] = useState<number>(() => Date.now());
 
-  // Sinkronisasi dengan task prop saat modal dibuka / berubah
   useEffect(() => {
     setCurrentTask(task);
     setIsEditingNotes(false);
@@ -62,7 +60,6 @@ export function TaskDetailModal({
     setModalFeedbackMessage(null);
   }, [task]);
 
-  // Timer pembaruan countdown real-time tiap detik
   useEffect(() => {
     if (!visible) return;
     const interval = setInterval(() => {
@@ -71,8 +68,6 @@ export function TaskDetailModal({
     return () => clearInterval(interval);
   }, [visible]);
 
-  // Derived render-pass: prop task sudah berubah, tapi state currentTask baru
-  // tersinkron setelah commit (useEffect) — tanpa ini modal telat satu render pass.
   const activeTask = task && currentTask?.id === task.id ? currentTask : task;
 
   if (!visible || !activeTask) {
@@ -82,7 +77,6 @@ export function TaskDetailModal({
   const isDone = activeTask.status === 'DONE';
   const countdown = calculateCountdown(activeTask.dueAt, nowTime);
 
-  // Stepper Penyesuaian Tenggat Fleksibel: +1 Hari atau -1 Hari
   const handleAdjustDue = (deltaDays: number) => {
     const newDue = activeTask.dueAt + deltaDays * 86_400_000;
     try {
@@ -126,7 +120,6 @@ export function TaskDetailModal({
     }, 2200);
   };
 
-  // Simpan Catatan Tugas
   const handleSaveNotes = () => {
     try {
       updateTaskNotesInDb(activeTask.id, editedNotes);
@@ -145,7 +138,6 @@ export function TaskDetailModal({
     }, 2200);
   };
 
-  // Toggle Selesai / Buka Kembali
   const handleToggle = () => {
     onToggleDone?.(activeTask);
     onClose();
@@ -183,7 +175,7 @@ export function TaskDetailModal({
       }
       footer={
               <View style={styles.modalFooterRow}>
-                {/* Pintasan ke Layar Tugas */}
+                
                 <Pressable
                   style={styles.modalSecondaryBtn}
                   onPress={() => {
@@ -199,7 +191,6 @@ export function TaskDetailModal({
                   </Text>
                 </Pressable>
 
-                {/* Tombol Utama: Tandai Selesai / Buka Kembali */}
                 <Pressable
                   style={[
                     styles.modalPrimaryBtn,
@@ -217,10 +208,9 @@ export function TaskDetailModal({
               </View>
       }
     >
-              {/* Judul Tugas */}
+              
               <Text style={styles.modalTitle}>{activeTask.title}</Text>
 
-              {/* Notifikasi Feedback Perubahan Tenggat/Catatan Langsung di Dalam Kartu */}
               {modalFeedbackMessage && (
                 <View style={styles.modalFeedbackPill}>
                   <Check size={12} color={THEME.colors.onMint} strokeWidth={3} />
@@ -228,7 +218,6 @@ export function TaskDetailModal({
                 </View>
               )}
 
-              {/* Bento Row Asimetris: Info Tenggat + Countdown */}
               <View style={styles.bentoRow}>
                 <View style={styles.bentoInfoCard}>
                   {activeTask.courseName && (
@@ -309,7 +298,6 @@ export function TaskDetailModal({
                 </View>
               </View>
 
-              {/* Catatan / Notes dengan Fitur Edit Langsung */}
               <Pressable
                 disabled={isEditingNotes}
                 onPress={() => {

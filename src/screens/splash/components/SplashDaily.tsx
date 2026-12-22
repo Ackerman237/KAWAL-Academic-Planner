@@ -29,26 +29,18 @@ import type { SplashVariantProps } from './types.ts';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-/** Lama tampilan akhir ditahan saat animasi mati. */
 const STATIC_HOLD_MS = 700;
-/** Batas tunggu ukuran teks sebelum memakai perkiraan. */
 const MEASURE_TIMEOUT_MS = 800;
-/** Perkiraan lebar huruf A, W, A, L dalam em, bila pengukuran terlambat. */
 const LETTER_EM_ESTIMATE = [0.74, 0.98, 0.74, 0.56] as const;
 
 interface WordMetrics {
-  /** Lebar tiap huruf A W A L. */
   lw: readonly number[];
-  /** Jumlah lebar huruf. */
   awalW: number;
   lineH: number;
-  /** Jarak garis dasar dari atas baris. */
   baseline: number;
-  /** Tinggi huruf kapital. */
   cap: number;
 }
 
-/** Tinggi baris, garis dasar, dan tinggi kapital dari metrik font (includeFontPadding: false). */
 function fontBox(fontSize: number): Pick<WordMetrics, 'lineH' | 'baseline' | 'cap'> {
   return {
     lineH: fontSize * (DAILY_LAYOUT.ascentRatio + DAILY_LAYOUT.descentRatio),
@@ -65,11 +57,6 @@ function estimate(fontSize: number): WordMetrics {
   return withWidths(LETTER_EM_ESTIMATE.map((e) => e * fontSize), fontSize);
 }
 
-/**
- * Splash buka harian (papan G): K dirakit besar di layar gelap, titik merah memantul lalu melahirkan
- * lingkaran krem, K mengecil dan bergeser, huruf AWAL muncul satu per satu dengan efek penyet,
- * lingkaran penutup menyingkap beranda.
- */
 export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }) => {
   const { width, height, onLayout } = useSplashSize();
   const hideNativeSplash = useHideNativeSplash();
@@ -85,9 +72,6 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const fontSize = DAILY_LAYOUT.fontSize * u;
 
   const [metrics, setMetrics] = useState<WordMetrics | null>(null);
-  // Lebar tiap huruf diukur dengan onLayout biasa. onTextLayout tidak dipakai: di RN 0.76 (arsitektur
-  // baru) ia bisa membuat app crash (cache LineMeasure), dan capHeight-nya di Android keliru.
-  // Tinggi kapital dan garis dasar diambil dari metrik font; K adalah gambar logo, tak perlu diukur.
   const widths = useRef<number[]>([]);
   const onLetterLayout = useCallback(
     (i: number) => (e: LayoutChangeEvent) => {
@@ -115,8 +99,6 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   });
 
   const m = metrics ?? estimate(fontSize);
-  // K penggaris setinggi huruf kapital, kaki batangnya tepat di garis dasar. Gambar digeser ke kiri
-  // supaya tepi batang K berada di x=0 kotaknya; kotak selebar badan K ditambah jarak ke huruf A.
   const svgH = ((m.cap * K_MARK.h) / K_MARK.stem) * K_ALIGN.scale * K_BIG;
   const svgW = (svgH * K_MARK.w) / K_MARK.h;
   const svgTop = m.baseline + fontSize * K_ALIGN.shiftEm - svgH;
@@ -131,21 +113,17 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const awalW = m.awalW;
   const em = fontSize;
   const stage = DAILY_LAYOUT.kStage;
-  // Poros skala titik merah sebagai jarak dari pusat lapisannya (pusat lingkaran).
   const dotDx = ((K_DOT.cx - K_MARK.x0) / K_MARK.w) * svgW - svgW / 2;
   const dotDy = ((K_DOT.cy - K_MARK.y0) / K_MARK.h) * svgH - svgH / 2;
   const dotR = K_DOT.r * unit;
   const dotBottomDy = dotDy + dotR;
-  // Sambungan lengan ke batang (tepi kiri lengan), sebagai jarak dari pusat lapisan.
   const armsDx = ((360 - K_MARK.x0) / K_MARK.w) * svgW - svgW / 2;
   const armsDy = ((505 - K_MARK.y0) / K_MARK.h) * svgH - svgH / 2;
-  // Titik merah di layar saat K masih besar dan sendirian di tengah: pusat lingkaran krem dan cincin kejut.
   const dotX = cx + stage * (svgLeft + svgW / 2 + dotDx - kBoxW / 2);
   const dotY = rowTop + m.lineH / 2 + stage * (svgTop + svgH / 2 + dotDy - m.lineH / 2);
   const dotRStage = dotR * stage;
   const rMaxDark = Math.hypot(Math.max(dotX, width - dotX), Math.max(dotY, height - dotY)) + 4;
   const darkEnd = DAILY.darkHole[DAILY.darkHole.length - 1]!.t;
-  // Huruf tumbuh dari garis dasar: poros skala di garis dasar, relatif pusat lapisan huruf.
   const letterPivotDy = m.baseline - m.lineH / 2;
 
   const inkFrame = (t: number): ViewStyle => {
@@ -175,7 +153,6 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       ] as ViewStyle['transform'],
     };
   };
-  // K bermula besar di tengah layar, lalu mengecil dan bergeser ke kiri (hanya transform, tanpa ubah tata letak).
   const kPlaceFrame = (t: number): ViewStyle => {
     'worklet';
     const v = sample(t, DAILY.kPlace);
@@ -196,18 +173,11 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       ] as ViewStyle['transform'],
     };
   };
-  // Latar gelap lenyap begitu cakram krem menutup layar, supaya penyingkap beranda tidak membuka ke gelap.
   const darkBgFrame = (t: number): ViewStyle => {
     'worklet';
     return { opacity: t >= darkEnd ? 0 : 1 };
   };
 
-  // Latar gelap statis; krem lahir dari titik merah sebagai cakram View yang membesar (skala).
-  // Begitu cakram menutup layar, tiga lapis penyingkap mengambil alih tanpa terlihat beda.
-  // Semua bentuk besar memakai View + transform skala (jalur paling ringan di Android); Svg hanya untuk
-  // lingkaran kecil. Tiap lapis penyingkap = cincin View bergaris sangat tebal yang diskalakan: tepi dalamnya
-  // adalah lubang yang membesar, tepi luarnya selalu di luar layar. Sebelum giliran lapisnya, ia diganti
-  // pelat polos penuh layar.
   const ringInner = rMax / REVEAL_RING.scalePerRadius;
   const ringOuter = rMax * REVEAL_RING.outerFrac;
   const discFrame = (t: number): ViewStyle => {
@@ -236,7 +206,6 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     borderWidth: ringOuter - ringInner,
     borderColor: color,
   });
-  // Lapisan dari belakang ke depan: biru muda, kuning, krem.
   const revealLayers = [
     { i: 2, color: C.periwinkle },
     { i: 1, color: C.primary },
@@ -261,9 +230,9 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
         backgroundColor={darkBar ? C.ink : C.paper}
         animated
       />
-      {/* Latar gelap awal, statis: langsung tergambar sejak frame pertama. */}
+      
       <SplashLayer time={time} frame={darkBgFrame} style={styles.dark} />
-      {/* Krem lahir dari titik merah dan membesar menggusur gelap. */}
+      
       <SplashLayer
         time={time}
         frame={discFrame}
@@ -277,14 +246,14 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
           backgroundColor: C.paper,
         }}
       />
-      {/* Tiga lapis penyingkap beranda: pelat polos dulu, lalu cincin yang lubangnya membesar. */}
+      
       {revealLayers.map(({ i, color }) => (
         <React.Fragment key={i}>
           <SplashLayer time={time} frame={slabFrame(i)} style={[styles.fill, { backgroundColor: color }]} />
           <SplashLayer time={time} frame={ringFrame(i)} style={ringStyle(color)} />
         </React.Fragment>
       ))}
-      {/* Pengukur lebar tiap huruf (tidak terlihat). */}
+      
       {DAILY_WORD.map((ch, i) => (
         <Text
           key={i}

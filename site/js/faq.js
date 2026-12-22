@@ -1,4 +1,3 @@
-// Tanya jawab: dirender dari window.KAWAL_FAQ ke elemen #faq (kalau ada di halaman).
 (function () {
   const wadah = document.getElementById('faq');
   if (!wadah || !window.KAWAL_FAQ) return;

@@ -1,4 +1,3 @@
-// Halaman selesai.html: ringkasan jawaban dan pengiriman ke Supabase (hanya setelah tombol ditekan).
 (function () {
   const FITUR = window.KAWAL_FITUR;
   const CONFIG = window.KAWAL_CONFIG;
@@ -35,7 +34,7 @@
   }
 
   tombol.addEventListener('click', function () {
-    if (perangkap && perangkap.value) return; // jebakan bot
+    if (perangkap && perangkap.value) return;
     if (!CONFIG.supabaseUrl || !CONFIG.supabaseAnonKey) {
       status.className = 'alert';
       status.textContent = 'Penyimpanan belum disambungkan, jadi masukan belum terkirim. Jawabanmu tetap aman di peramban ini.';
@@ -54,7 +53,6 @@
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        // Kunci sb_publishable_... bukan JWT: kirim hanya lewat header apikey.
         apikey: CONFIG.supabaseAnonKey,
         Prefer: 'return=minimal',
       },

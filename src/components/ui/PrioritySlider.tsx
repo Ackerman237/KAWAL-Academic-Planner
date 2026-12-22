@@ -17,11 +17,6 @@ const EDGE_INSET = 28;
 const LEVELS: TaskPriority[] = [0, 1, 2];
 const LABEL_KEYS = ['priority.low', 'priority.medium', 'priority.high'] as const;
 
-/**
- * Slider prioritas tiga posisi (kiri Rendah, tengah Sedang, kanan Tinggi).
- * Warna jempol dan isi trek berubah mulus hijau → kuning → merah saat digeser,
- * lalu jempol menempel ke posisi terdekat saat dilepas.
- */
 export const PrioritySlider: React.FC<PrioritySliderProps> = ({ value, onChange }) => {
   const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -31,7 +26,6 @@ export const PrioritySlider: React.FC<PrioritySliderProps> = ({ value, onChange 
   const [trackWidth, setTrackWidth] = useState(0);
   const [liveLevel, setLiveLevel] = useState<TaskPriority>(value);
 
-  // Nilai terbaru untuk PanResponder (dibuat sekali) tanpa menutup state basi.
   const widthRef = useRef(0);
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
@@ -57,7 +51,6 @@ export const PrioritySlider: React.FC<PrioritySliderProps> = ({ value, onChange 
     }).start();
   };
 
-  // Ikuti perubahan dari luar (mis. form di-reset) selama tidak sedang digeser.
   useEffect(() => {
     if (draggingRef.current) return;
     liveLevelRef.current = value;
@@ -99,7 +92,6 @@ export const PrioritySlider: React.FC<PrioritySliderProps> = ({ value, onChange 
         snapTo(valueRef.current);
       },
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [position]);
 
   const onLayout = (e: LayoutChangeEvent) => {
@@ -181,7 +173,6 @@ export const PrioritySlider: React.FC<PrioritySliderProps> = ({ value, onChange 
 
 const createStyles = (THEME: AppTheme) =>
   StyleSheet.create({
-    // Jarak dari tepi layar agar menggeser ke ujung tidak memicu gestur kembali Android.
     wrapper: {
       gap: 6,
       paddingHorizontal: EDGE_INSET,

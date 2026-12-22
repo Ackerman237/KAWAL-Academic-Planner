@@ -8,13 +8,11 @@ import { isTactileEnabled } from '../../features/device/motion.ts';
 
 export interface ModalHeaderProps {
   title?: string;
-  /** Pengganti judul teks (mis. badge peringatan). */
   left?: React.ReactNode;
   onClose: () => void;
   closeLabel: string;
 }
 
-/** Header bersama KawalSheet & KawalDialog: judul di kiri, tombol tutup 32px di kanan. */
 export const ModalHeader: React.FC<ModalHeaderProps> = ({ title, left, onClose, closeLabel }) => {
   const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);

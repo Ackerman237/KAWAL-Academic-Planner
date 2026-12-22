@@ -15,9 +15,9 @@ import type { Course, Event, Task } from '../src/domain/types.ts';
 
 test('buildHomeViewData: orchestrates home screen data without N+1 loops', () => {
   const semesterId = 'sem-5';
-  const todayStr = '2026-11-16'; // Senin
+  const todayStr = '2026-11-16';
   const nowTime = 1_700_000_000_000;
-  const currentMinutesInDay = 480; // 08:00 WIB
+  const currentMinutesInDay = 480;
 
   const courses: Course[] = [
     {
@@ -51,12 +51,12 @@ test('buildHomeViewData: orchestrates home screen data without N+1 loops', () =>
       title: 'Struktur Data & Algoritma',
       room: 'Gedung C 2.04',
       repeat: 'WEEKLY',
-      weekday: 1, // Senin
+      weekday: 1,
       intervalWeeks: 1,
       validFrom: '2026-11-02',
       validUntil: '2026-11-30',
-      startMin: 450, // 07:30
-      endMin: 550,   // 09:10 (sedang berlangsung saat jam 08:00 / 480 min)
+      startMin: 450,
+      endMin: 550,
       createdAt: 0,
       updatedAt: 0,
     },
@@ -72,8 +72,8 @@ test('buildHomeViewData: orchestrates home screen data without N+1 loops', () =>
       intervalWeeks: 1,
       validFrom: '2026-11-02',
       validUntil: '2026-11-30',
-      startMin: 600, // 10:00
-      endMin: 700,   // 11:40
+      startMin: 600,
+      endMin: 700,
       createdAt: 0,
       updatedAt: 0,
     },
@@ -86,7 +86,7 @@ test('buildHomeViewData: orchestrates home screen data without N+1 loops', () =>
       courseId: 'c-1',
       title: 'Tugas Terlambat 1',
       type: 'ASSIGNMENT',
-      dueAt: nowTime - 3_600_000, // terlambat 1 jam
+      dueAt: nowTime - 3_600_000,
       dueHasTime: true,
       priority: 2,
       status: 'TODO',
@@ -119,23 +119,19 @@ test('buildHomeViewData: orchestrates home screen data without N+1 loops', () =>
     currentMinutesInDay,
   });
 
-  // 1. Jadwal hari ini
   assert.equal(homeData.todayOccurrences.length, 2);
   assert.equal(homeData.todayOccurrences[0]?.courseName, 'Struktur Data & Algoritma');
   assert.equal(homeData.todayOccurrences[0]?.courseColorKey, 'periwinkle');
-  assert.equal(homeData.todayOccurrences[0]?.isOngoing, true); // 08:00 di antara 07:30 - 09:10
+  assert.equal(homeData.todayOccurrences[0]?.isOngoing, true);
   assert.equal(homeData.todayOccurrences[1]?.isOngoing, false);
 
-  // 2. Tugas terlambat
   assert.equal(homeData.overdueTasks.length, 1);
   assert.equal(homeData.overdueTasks[0]?.id, 't-overdue');
 
-  // 3. Tenggat terdekat (diurutkan berdasarkan urgensi)
   assert.equal(homeData.nearestTasks.length, 2);
-  assert.equal(homeData.nearestTasks[0]?.id, 't-overdue'); // skor > 10.000
+  assert.equal(homeData.nearestTasks[0]?.id, 't-overdue');
   assert.ok((homeData.nearestTasks[0]?.urgency ?? 0) > (homeData.nearestTasks[1]?.urgency ?? 0));
 
-  // 4. Dot kalender mingguan
   assert.equal(homeData.weekDots['2026-11-16'], 2);
 });
 
@@ -150,12 +146,11 @@ test('paginateCompletedTasks: correctly pages completed tasks with cursor', () =
     dueHasTime: true,
     priority: 1,
     status: 'DONE',
-    completedAt: 1000 + i * 100, // 1000, 1100, ..., 1900
+    completedAt: 1000 + i * 100,
     createdAt: 0,
     updatedAt: 0,
   }));
 
-  // Ambil halaman pertama dengan limit 3 (paling baru duluan: 1900, 1800, 1700)
   const page1 = paginateCompletedTasks(tasks, semesterId, undefined, 3);
   assert.equal(page1.items.length, 3);
   assert.equal(page1.items[0]?.completedAt, 1900);
@@ -163,7 +158,6 @@ test('paginateCompletedTasks: correctly pages completed tasks with cursor', () =
   assert.equal(page1.hasMore, true);
   assert.equal(page1.nextCursor, 1600);
 
-  // Ambil halaman kedua menggunakan nextCursor
   const page2 = paginateCompletedTasks(tasks, semesterId, page1.nextCursor, 3);
   assert.equal(page2.items.length, 3);
   assert.equal(page2.items[0]?.completedAt, 1500);
@@ -171,7 +165,7 @@ test('paginateCompletedTasks: correctly pages completed tasks with cursor', () =
 
 test('buildTasksViewData: groups tasks by time horizon and urgency', () => {
   const semesterId = 'sem-5';
-  const now = 1794877200000; // Senin 16 Nov 2026 08:00
+  const now = 1794877200000;
 
   const courses: Course[] = [
     {
@@ -187,7 +181,6 @@ test('buildTasksViewData: groups tasks by time horizon and urgency', () => {
   ];
 
   const tasks: Task[] = [
-    // Overdue (Minggu 15 Nov)
     {
       id: 't-1',
       semesterId,
@@ -201,7 +194,6 @@ test('buildTasksViewData: groups tasks by time horizon and urgency', () => {
       createdAt: 0,
       updatedAt: 0,
     },
-    // Overdue < 24 jam: teks harus dalam jam, bukan dipaksa 1 hari
     {
       id: 't-1b',
       semesterId,
@@ -215,7 +207,6 @@ test('buildTasksViewData: groups tasks by time horizon and urgency', () => {
       createdAt: 0,
       updatedAt: 0,
     },
-    // This week (Rabu 18 Nov)
     {
       id: 't-2',
       semesterId,
@@ -229,7 +220,6 @@ test('buildTasksViewData: groups tasks by time horizon and urgency', () => {
       createdAt: 0,
       updatedAt: 0,
     },
-    // Later (2 minggu lagi)
     {
       id: 't-3',
       semesterId,
@@ -243,7 +233,6 @@ test('buildTasksViewData: groups tasks by time horizon and urgency', () => {
       createdAt: 0,
       updatedAt: 0,
     },
-    // Completed
     {
       id: 't-done',
       semesterId,
@@ -315,10 +304,10 @@ test('buildCoursesViewData: aggregates credits, schedule summaries, and active t
       kind: 'LECTURE',
       title: 'Struktur Data',
       repeat: 'WEEKLY',
-      weekday: 1, // Senin
+      weekday: 1,
       intervalWeeks: 1,
-      startMin: 450, // 07:30
-      endMin: 550, // 09:10
+      startMin: 450,
+      endMin: 550,
       room: 'Gedung C 2.04',
       createdAt: 0,
       updatedAt: 0,
@@ -330,10 +319,10 @@ test('buildCoursesViewData: aggregates credits, schedule summaries, and active t
       kind: 'LECTURE',
       title: 'Struktur Data Praktikum',
       repeat: 'WEEKLY',
-      weekday: 4, // Kamis
+      weekday: 4,
       intervalWeeks: 1,
-      startMin: 600, // 10:00
-      endMin: 700, // 11:40
+      startMin: 600,
+      endMin: 700,
       room: 'Gedung C 2.04',
       createdAt: 0,
       updatedAt: 0,
@@ -415,7 +404,6 @@ test('tasksRepo: insertTaskSeriesToDb generates numbered tasks with consistent s
   assert.equal(series[2]?.title, 'Laporan Praktikum Modul 3');
   assert.equal(series[3]?.title, 'Laporan Praktikum Modul 4');
 
-  // Verify interval 7 hari (604,800,000 ms)
   assert.equal(series[1]!.dueAt - series[0]!.dueAt, 7 * 86_400_000);
 });
 

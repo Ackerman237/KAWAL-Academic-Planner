@@ -17,10 +17,6 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   accessibilityLabel?: string;
 }
 
-/**
- * Input Komponen Neo-Brutalist Reusable.
- * Border 2px solid Ink, radius 6px, font Inter, sentuhan responsif.
- */
 export const Input: React.FC<InputProps> = ({
   value,
   onChangeText,

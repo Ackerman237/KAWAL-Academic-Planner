@@ -40,11 +40,9 @@ interface SettingsMenuItem {
   subtitle: string;
   icon: React.ReactNode;
   route: string;
-  /** Aksi khusus; bila ada dipakai menggantikan perpindahan ke `route`. */
   onPress?: () => void;
 }
 
-/** Urutan kategori: yang paling sering dipakai di atas, bantuan/info di bawah. */
 const SECTION_ORDER = ['academic', 'reminders', 'display', 'info'] as const;
 
 export default function SettingsScreen() {
@@ -55,7 +53,6 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const hasUpdate = useAvailableUpdate() !== null;
   const { preference } = useDeviceTier();
-  // Paksa render ulang saat layar kembali fokus agar subjudul ikut berubah setelah pilihan diubah.
   const [, setTick] = React.useState(0);
   useFocusEffect(
     React.useCallback(() => {
@@ -151,7 +148,6 @@ export default function SettingsScreen() {
           icon: <Play {...ICON_PROPS} />,
           route: '/(tabs)',
           onPress: () => {
-            // Reset status; layout tab memulai tutorial saat Beranda tampil.
             tutorialRepo.resetTutorial();
             router.navigate('/(tabs)' as never);
           },
@@ -170,7 +166,7 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Header Pengaturan */}
+        
         <View style={styles.headerRow}>
           <View style={styles.backButtonContainer}>
             <View style={styles.backButtonShadow} />
@@ -185,7 +181,6 @@ export default function SettingsScreen() {
           <Text style={styles.headerTitle}>{t('settings.title').toUpperCase()}</Text>
         </View>
 
-        {/* Menu Items per Kategori */}
         <View style={styles.sectionsWrap}>
           {SECTION_ORDER.map((key) => sections.find((s) => s.key === key)!).map((sec) => (
             <View key={sec.key} style={styles.sectionBlock}>
@@ -221,7 +216,6 @@ export default function SettingsScreen() {
           ))}
         </View>
 
-        {/* Versi Aplikasi */}
         <View style={styles.versionContainer}>
           <Text style={styles.versionText}>{t('settings.version', { version: APP_VERSION })}</Text>
         </View>

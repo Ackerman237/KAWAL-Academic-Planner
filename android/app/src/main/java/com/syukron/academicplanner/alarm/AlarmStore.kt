@@ -3,7 +3,6 @@ package com.syukron.academicplanner.alarm
 import android.content.Context
 import org.json.JSONObject
 
-/** Data satu alarm yang terjadwal; disimpan agar bisa dijadwalkan ulang setelah HP restart. */
 data class AlarmData(
   val id: String,
   val fireAt: Long,
@@ -43,10 +42,6 @@ data class AlarmData(
   }
 }
 
-/**
- * Pilihan suara alarm, diset dari JS dan dibaca AlarmService saat alarm berbunyi
- * (alarm bisa berbunyi saat app tertutup, jadi pilihan harus ada di sisi native).
- */
 object AlarmSoundPrefs {
   private const val PREFS = "kawal_alarm_sound"
 
@@ -62,7 +57,6 @@ object AlarmSoundPrefs {
     ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("value", "") ?: ""
 }
 
-/** Penyimpanan alarm native (SharedPreferences). */
 object AlarmStore {
   private const val PREFS = "kawal_native_alarms"
 

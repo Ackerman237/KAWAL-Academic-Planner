@@ -1,17 +1,10 @@
 import type { ColorPalette } from './tokens.ts';
 
 export interface TagColors {
-  /** Latar tag/kotak hitung mundur. */
   bg: string;
-  /** Warna teks dan ikon di atas latar tersebut (selalu kontras di semua tema). */
   fg: string;
 }
 
-/**
- * Pasangan warna latar + teks untuk penanda hitung mundur.
- * Teks tidak boleh memakai `ink` di atas coral/primary/mint: di tema gelap `ink`
- * berwarna terang sehingga tidak terbaca di atas latar terang.
- */
 export function countdownTagColors(
   colors: ColorPalette,
   colorKey: 'coral' | 'yellow' | 'mint',

@@ -17,10 +17,6 @@ export interface KawalCourseDropdownModalProps {
   onClose: () => void;
 }
 
-/**
- * Bottom sheet Neo-Brutalist untuk memilih mata kuliah dengan pencarian cepat.
- * Item menampilkan strip warna matkul, badge kode, nama, serta dosen & kelas.
- */
 export const KawalCourseDropdownModal: React.FC<KawalCourseDropdownModalProps> = ({
   visible,
   courses,

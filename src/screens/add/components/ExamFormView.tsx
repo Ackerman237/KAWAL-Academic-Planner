@@ -60,12 +60,10 @@ export function ExamFormView({
   const dayLabels = daysShort();
   const { showAlert, alertElement } = useKawalAlert();
 
-  // Mode: Ujian (1x) vs Praktikum (bisa mingguan, 2 mingguan, atau tanggal tertentu)
   const [mode, setMode] = useState<ExamOrPracticumMode>('EXAM');
   const [practicumRepeat, setPracticumRepeat] = useState<PracticumRepeatMode>('WEEKLY_1');
   const [practicumWeekday, setPracticumWeekday] = useState<number>(1);
 
-  // Form State
   const [examCourseIndex, setExamCourseIndex] = useState(0);
   const [examTitle, setExamTitle] = useState(() => t('examForm.defaultTitle'));
   const [examDate, setExamDate] = useState(() => localTodayStr(Date.now() + 7 * 86_400_000));
@@ -73,7 +71,6 @@ export function ExamFormView({
   const [examEndTime, setExamEndTime] = useState('10:00');
   const [examRoom, setExamRoom] = useState('');
 
-  // Picker Modals
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
   const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
@@ -200,7 +197,7 @@ export function ExamFormView({
 
   return (
     <SafeAreaView style={styles.formContainer}>
-      {/* Form Sub-Header Bar */}
+      
       <View style={styles.formHeader}>
         <View style={styles.formHeaderLeft}>
           <Pressable
@@ -225,7 +222,7 @@ export function ExamFormView({
         contentContainerStyle={styles.formScroll}
         showsVerticalScrollIndicator={false}
       >
-        {/* Pemilih Jenis: Ujian vs Praktikum */}
+        
         <View style={styles.optionalToggleRow}>
           <Pressable
             style={[
@@ -254,7 +251,6 @@ export function ExamFormView({
           </Pressable>
         </View>
 
-        {/* Kartu Inti: Nama Agenda + Pemilih Mata Kuliah */}
         <View style={styles.taskHeroCard}>
           <View style={[styles.taskHeroStripe, { backgroundColor: activeCourseColor }]} />
           <View style={styles.taskHeroBody}>
@@ -299,7 +295,6 @@ export function ExamFormView({
           </View>
         </View>
 
-        {/* Khusus Praktikum: Pola Pengulangan */}
         {mode === 'PRACTICUM' && (
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>{t('examForm.practicumRepeat')}</Text>
@@ -331,7 +326,6 @@ export function ExamFormView({
           </View>
         )}
 
-        {/* Waktu Pelaksanaan */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
             {isRecurringPracticum ? t('scheduleForm.day') : t('examForm.date')} & {t('examForm.time')}{' '}
@@ -466,7 +460,6 @@ export function ExamFormView({
           )}
         </View>
 
-        {/* Ruangan */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{t('examForm.room')}</Text>
           <Input
@@ -479,7 +472,6 @@ export function ExamFormView({
           />
         </View>
 
-        {/* Save Button */}
         <Pressable
           style={styles.saveButton}
           onPress={handleSaveExam}
@@ -490,7 +482,6 @@ export function ExamFormView({
         </Pressable>
       </ScrollView>
 
-      {/* Modal Pilih Mata Kuliah */}
       <KawalCourseDropdownModal
         visible={isCourseModalOpen}
         courses={availableCourses}
@@ -503,7 +494,6 @@ export function ExamFormView({
         onClose={() => setIsCourseModalOpen(false)}
       />
 
-      {/* Modal Pemilih Tanggal */}
       <KawalDatePickerModal
         visible={isDatePickerOpen}
         value={examDate}
@@ -511,7 +501,6 @@ export function ExamFormView({
         onClose={() => setIsDatePickerOpen(false)}
       />
 
-      {/* Modal Pemilih Jam Mulai & Selesai */}
       <KawalTimePickerModal
         visible={isStartTimePickerOpen}
         value={parseTimeToMinutes(examStartTime)}
@@ -530,7 +519,6 @@ export function ExamFormView({
         onClose={() => setIsEndTimePickerOpen(false)}
       />
 
-      {/* Modal Peringatan: Belum Ada Mata Kuliah */}
       <KawalConfirmModal
         visible={isNoCourseModalOpen}
         title={t('form.courseNeeded')}

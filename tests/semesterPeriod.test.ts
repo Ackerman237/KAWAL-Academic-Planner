@@ -9,11 +9,6 @@ import {
 import { validateSemesterPeriod } from '../src/domain/validation.ts';
 import { formatDateIndoMedium } from '../src/domain/time.ts';
 
-/**
- * Periode semester membatasi jadwal kuliah mingguan (`valid_from`/`valid_until`),
- * jadi tanggalnya harus bisa diubah dan perubahannya ikut menggeser event kuliah.
- */
-
 test('periode semester: menolak tanggal kosong, sama, dan urutan terbalik', () => {
   assert.equal(validateSemesterPeriod('', '2027-01-31').isValid, false);
   assert.equal(validateSemesterPeriod('2026-09-01', '').isValid, false);
@@ -46,7 +41,6 @@ function seedSemesterWithEvents(db: DatabaseSync) {
      VALUES ('ev-kuliah', 'sem-5', 'c-1', 'LECTURE', 'Struktur Data', 'WEEKLY', 1, 1,
              '2026-09-01', '2027-01-31', 480, 630, 1000, 1000);`
   ).run();
-  // Aktivitas pribadi: bukan event kuliah, jadi batas akhirnya tidak boleh disentuh.
   db.prepare(
     `INSERT INTO events (id, semester_id, course_id, kind, category, title, repeat, date,
                          start_min, end_min, created_at, updated_at)

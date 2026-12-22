@@ -107,15 +107,12 @@ test('buka harian G: awal gelap, akhir KAWAL utuh tanpa titik merah, lingkaran s
   for (const l of DAILY.letters) assert.deepEqual(sample(s, l), [1, 0, 1, 1], 'huruf tegak tanpa penyet');
   assert.deepEqual(sample(s, DAILY.kOut), [1, 0], 'K belum keluar');
   for (const h of DAILY.holes) assert.equal(sample(s, h)[0], 0, 'penyingkap belum membuka');
-  // Titik merah sudah hilang sebelum huruf muncul, supaya tidak menimpa huruf A.
   const dotEnd = DAILY.dot[DAILY.dot.length - 1]!.t;
   assert.ok(dotEnd <= DAILY.letters[0]![0]!.t, 'titik hilang sebelum huruf muncul');
-  // Lima titik pertama tiap huruf adalah masuknya; sisanya keluar. Masuk selesai sebelum tampilan akhir.
   const lastLetter = DAILY.letters[DAILY.letters.length - 1]!;
   assert.ok(lastLetter[4]!.t <= DAILY.settled, 'semua huruf selesai masuk sebelum tampilan akhir');
   for (const l of DAILY.letters) assert.ok(l[5]!.t > DAILY.settled, 'huruf keluar sesudah tampilan akhir');
   assert.ok(DAILY.kOut[0]!.t > DAILY.settled, 'K keluar sesudah tampilan akhir');
-  // Penyingkap mulai bergiliran; yang terakhir selesai tepat di total dan beranda mulai terlihat saat ia membuka.
   const starts = DAILY.holes.map((h) => h[0]!.t);
   assert.ok(starts[0]! < starts[1]! && starts[1]! < starts[2]!, 'lapisan membuka bergiliran');
   const lastHole = DAILY.holes[DAILY.holes.length - 1]!;

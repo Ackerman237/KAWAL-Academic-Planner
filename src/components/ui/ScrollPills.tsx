@@ -19,7 +19,6 @@ export interface ScrollPillItem<K extends string> {
   key: K;
   label: string;
   a11yLabel?: string;
-  /** Lencana angka; hanya tampil bila > 0. */
   count?: number;
 }
 
@@ -27,23 +26,15 @@ export interface ScrollPillsProps<K extends string> {
   items: ScrollPillItem<K>[];
   value: K;
   onChange: (key: K) => void;
-  /** Jarak kiri-kanan isi deretan. Isi 0 bila induknya sudah punya padding sendiri. */
   inset?: number;
   style?: StyleProp<ViewStyle>;
-  /** Pil dibuat sama lebar dan memenuhi lebar (untuk sedikit pil). */
   equal?: boolean;
-  /** Pil melebar proporsional agar rata kiri-kanan memenuhi lebar tanpa memotong teks. */
   fill?: boolean;
 }
 
 const FADE_WIDTH = 28;
 const EDGE_EPS = 4;
 
-/**
- * Deretan pil terpisah yang bisa digeser kiri-kanan.
- * Di ujung yang masih punya isi tersembunyi, tepinya memudar (blur ringan)
- * sehingga pil yang terpotong terkesan melanjutkan, bukan terpotong kasar.
- */
 export function ScrollPills<K extends string>({
   items,
   value,

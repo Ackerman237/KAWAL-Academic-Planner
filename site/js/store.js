@@ -1,4 +1,3 @@
-// Penyimpanan jawaban sementara di peramban (localStorage). Tidak ada yang dikirim sebelum pengguna menekan "Kirim".
 (function () {
   const KEY = 'kawal-masukan-v1';
 

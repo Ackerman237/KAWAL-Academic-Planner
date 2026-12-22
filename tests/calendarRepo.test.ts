@@ -23,8 +23,8 @@ test('calendarRepo: detectDayConflicts finds overlapping schedule pairs', () => 
     id: 'occ1',
     eventId: 'e1',
     date: '2026-11-19',
-    startMin: 600, // 10:00
-    endMin: 700, // 11:40
+    startMin: 600,
+    endMin: 700,
     isCancelled: false,
     isMoved: false,
     title: 'Struktur Data & Algoritma',
@@ -35,8 +35,8 @@ test('calendarRepo: detectDayConflicts finds overlapping schedule pairs', () => 
     id: 'occ2',
     eventId: 'e2',
     date: '2026-11-19',
-    startMin: 660, // 11:00
-    endMin: 750, // 12:30
+    startMin: 660,
+    endMin: 750,
     isCancelled: false,
     isMoved: false,
     title: 'Kelas Tambahan Logika',
@@ -51,13 +51,12 @@ test('calendarRepo: detectDayConflicts finds overlapping schedule pairs', () => 
   assert.ok(summary?.includes('11:00 - 11:40'));
   assert.ok(summary?.includes('Tumpang tindih 40 menit'));
 
-  // Uji kasus jadwal bersambung tepat (back-to-back: tidak boleh dianggap bentrok)
   const occBackToBack = {
     id: 'occ3',
     eventId: 'e3',
     date: '2026-11-19',
-    startMin: 700, // 11:40 (tepat saat occ1 selesai)
-    endMin: 760, // 12:40
+    startMin: 700,
+    endMin: 760,
     isCancelled: false,
     isMoved: false,
     title: 'Kelas Berikutnya',
@@ -91,12 +90,12 @@ test('buildCalendarViewData: creates week strip, counts, and flags conflicts', (
       kind: 'LECTURE',
       title: 'Struktur Data & Algoritma',
       repeat: 'WEEKLY',
-      weekday: 4, // Kamis (19 Nov 2026)
+      weekday: 4,
       intervalWeeks: 1,
       validFrom: '2026-11-01',
       validUntil: '2026-11-30',
-      startMin: 600, // 10:00
-      endMin: 700, // 11:40
+      startMin: 600,
+      endMin: 700,
       room: 'Gedung C 2.04',
       createdAt: 0,
       updatedAt: 0,
@@ -107,9 +106,9 @@ test('buildCalendarViewData: creates week strip, counts, and flags conflicts', (
       kind: 'LECTURE',
       title: 'Kelas Tambahan Logika Komputasi',
       repeat: 'NONE',
-      date: '2026-11-19', // Kamis
-      startMin: 660, // 11:00
-      endMin: 750, // 12:30
+      date: '2026-11-19',
+      startMin: 660,
+      endMin: 750,
       room: 'Gedung B 1.12',
       intervalWeeks: 1,
       createdAt: 0,
@@ -123,12 +122,11 @@ test('buildCalendarViewData: creates week strip, counts, and flags conflicts', (
     allEvents: events,
     allExceptions: exceptions,
     allCourses: courses,
-    selectedDate: '2026-11-19', // Kamis
+    selectedDate: '2026-11-19',
   });
 
   assert.equal(viewData.monthTitle, 'November 2026');
   assert.equal(viewData.weekDays.length, 7);
-  // Kamis should have conflict
   const thursday = viewData.weekDays.find((d) => d.dayName === 'Kam');
   assert.ok(thursday);
   assert.equal(thursday?.hasConflict, true);
@@ -148,12 +146,12 @@ test('buildCalendarViewData: includes cancelled events with isCancelled flag', (
       kind: 'LECTURE',
       title: 'Kalkulus II',
       repeat: 'WEEKLY',
-      weekday: 3, // Rabu (18 Nov 2026)
+      weekday: 3,
       intervalWeeks: 1,
       validFrom: '2026-11-01',
       validUntil: '2026-11-30',
-      startMin: 480, // 08:00
-      endMin: 580, // 09:40
+      startMin: 480,
+      endMin: 580,
       room: 'Ruang 302',
       createdAt: 0,
       updatedAt: 0,

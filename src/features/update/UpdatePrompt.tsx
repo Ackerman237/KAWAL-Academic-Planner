@@ -4,11 +4,6 @@ import { cleanupDownloadedApk, isUpdateIgnored } from '../../services/appUpdateS
 import { useAppUpdate } from './useAppUpdate.ts';
 import { getAvailableUpdate } from './updateStore.ts';
 
-/**
- * Saat app dibuka: bila sudah diketahui ada versi baru (mis. dari pengecekan di layar Tentang),
- * popup langsung tampil tanpa menunggu internet; lalu cek rilis terbaru (maksimal sekali sehari).
- * Tanpa internet tidak ada pesan galat.
- */
 export const UpdatePrompt: React.FC<{ enabled: boolean }> = ({ enabled }) => {
   const { check, reopen, modalProps } = useAppUpdate();
 

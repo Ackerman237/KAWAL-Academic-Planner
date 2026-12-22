@@ -18,7 +18,6 @@ const LAST_CHECK_KEY = 'update.lastCheckAt';
 const IGNORED_TAG_KEY = 'update.ignoredTag';
 const CHECK_TIMEOUT_MS = 8000;
 const APK_MIME = 'application/vnd.android.package-archive';
-/** FLAG_GRANT_READ_URI_PERMISSION: pemasang sistem boleh membaca berkas lewat content://. */
 const GRANT_READ_URI = 1;
 
 export type CheckResult =
@@ -28,11 +27,6 @@ export type CheckResult =
   | { status: 'offline' }
   | { status: 'error' };
 
-/**
- * Cek rilis terbaru di GitHub. Tanpa internet (atau gagal), hasilnya diam-diam 'offline'/'error'
- * dan tidak melempar apa pun, jadi app tetap berjalan normal sebagai app offline.
- * `manual` (tombol "Periksa pembaruan") melewati jeda harian dan pilihan "Jangan tampilkan lagi".
- */
 export async function checkForUpdate(opts: { manual: boolean }): Promise<CheckResult> {
   if (Platform.OS !== 'android') return { status: 'skipped' };
 
@@ -70,7 +64,6 @@ export async function checkForUpdate(opts: { manual: boolean }): Promise<CheckRe
   }
   if (!info) return { status: 'error' };
 
-  // Hanya dicatat setelah GitHub benar-benar menjawab, supaya HP yang sedang offline mencoba lagi nanti.
   appStorage.setString(LAST_CHECK_KEY, String(now));
 
   if (!isNewerVersion(info.version, APP_VERSION)) return { status: 'upToDate' };
@@ -78,12 +71,10 @@ export async function checkForUpdate(opts: { manual: boolean }): Promise<CheckRe
   return { status: 'available', info };
 }
 
-/** Apakah pengguna sudah memilih "jangan tampilkan lagi" untuk tag ini. */
 export function isUpdateIgnored(tag: string): boolean {
   return appStorage.getString(IGNORED_TAG_KEY) === tag;
 }
 
-/** Ingat bahwa pengguna tidak mau diingatkan lagi tentang versi ini (versi berikutnya tetap muncul). */
 export function ignoreUpdate(tag: string): void {
   appStorage.setString(IGNORED_TAG_KEY, tag);
 }
@@ -104,16 +95,11 @@ function updateDir(): string {
   return `${FileSystem.cacheDirectory}update/`;
 }
 
-/** Hapus APK sisa unduhan sebelumnya (dipanggil saat app dibuka). */
 export async function cleanupDownloadedApk(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await FileSystem.deleteAsync(updateDir(), { idempotent: true }).catch(() => undefined);
 }
 
-/**
- * Mengunduh APK dari rilis GitHub ke cache lalu membuka pemasang bawaan Android.
- * Android sendiri menolak pemasangan bila tanda tangan APK berbeda dari app yang terpasang.
- */
 export function startApkDownload(info: UpdateInfo, onProgress: (fraction: number) => void): ApkDownload {
   let cancelled = false;
   let active: FileSystem.DownloadResumable | null = null;

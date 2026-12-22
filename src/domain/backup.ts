@@ -11,7 +11,7 @@ import i18n from '../i18n/index.ts';
 
 export const CURRENT_SCHEMA_VERSION = 1;
 export const CURRENT_BACKUP_FORMAT = 1;
-export const MAX_BACKUP_BYTES = 25 * 1024 * 1024; // 25 MB (Master Plan §9.1)
+export const MAX_BACKUP_BYTES = 25 * 1024 * 1024;
 
 export interface BackupData {
   semesters: Semester[];
@@ -47,12 +47,6 @@ export type ValidateBackupResult =
   | { isValid: true; envelope: BackupEnvelope; summary: BackupSummary }
   | { isValid: false; error: string };
 
-/**
- * Membuang baris yatim dari data cadangan agar restore tidak melanggar foreign key:
- * - pengecualian jadwal yang event induknya tidak ikut diekspor (mis. event soft-deleted)
- * - pengingat EVENT/TASK yang targetnya tidak ikut diekspor
- * Pengingat tanpa target (STANDALONE / diagnostik) tetap dipertahankan.
- */
 export function pruneOrphanBackupRows(data: BackupData): BackupData {
   const eventIds = new Set(data.events.map((e) => e.id));
   const taskIds = new Set(data.tasks.map((t) => t.id));
@@ -68,9 +62,6 @@ export function pruneOrphanBackupRows(data: BackupData): BackupData {
   };
 }
 
-/**
- * Membuat objek amplop (envelope) cadangan ber-versi murni.
- */
 export function createBackupEnvelope(
   data: BackupData,
   appVersion: string = '0.1.0',
@@ -87,14 +78,6 @@ export function createBackupEnvelope(
   };
 }
 
-/**
- * Validasi keabsahan data cadangan (Master Plan §9.3):
- * 1. Periksa batas ukuran maksimal (25 MB).
- * 2. Periksa validitas format JSON.
- * 3. Periksa header magic.
- * 4. Periksa schemaVersion (tolak bila schemaVersion berkas lebih baru dari aplikasi).
- * 5. Pastikan koleksi data esensial berupa array.
- */
 export function validateBackupEnvelope(rawContent: string): ValidateBackupResult {
   const sizeBytes = new TextEncoder().encode(rawContent).length;
 

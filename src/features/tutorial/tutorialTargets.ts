@@ -1,10 +1,8 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
-/** Ref apa pun yang menunjuk elemen terukur (React.RefObject<View> cocok). */
 type TargetRef = { readonly current: MeasurableTarget | null };
 import type { TutorialTargetId } from '../../domain/tutorial.ts';
 
-/** Apa saja yang bisa diukur posisinya di layar (View RN, atau tiruan di test). */
 export interface MeasurableTarget {
   measureInWindow(callback: (x: number, y: number, width: number, height: number) => void): void;
 }
@@ -18,7 +16,6 @@ export interface TargetRect {
 
 const targets = new Map<TutorialTargetId, TargetRef>();
 
-/** Daftarkan elemen asli sebagai sasaran tutorial. Mengembalikan fungsi pelepas. */
 export function registerTutorialTarget(
   id: TutorialTargetId,
   ref: TargetRef
@@ -29,7 +26,6 @@ export function registerTutorialTarget(
   };
 }
 
-/** Pasang di elemen asli: `const ref = useTutorialTarget('fab'); <View ref={ref} collapsable={false} />`. */
 export function useTutorialTarget<T extends MeasurableTarget>(id: TutorialTargetId): RefObject<T> {
   const ref = useRef<T>(null);
   useEffect(() => registerTutorialTarget(id, ref), [id]);
@@ -46,10 +42,6 @@ function measure(node: MeasurableTarget | null | undefined): Promise<TargetRect 
   });
 }
 
-/**
- * Posisi elemen asli terhadap pojok kiri-atas `origin` (mis. view induk overlay).
- * Diukur langsung dari layar sehingga tepat di semua ukuran HP, dpi, dan tinggi tab bar.
- */
 export async function measureTutorialTarget(
   id: TutorialTargetId,
   origin: MeasurableTarget | null
@@ -59,7 +51,6 @@ export async function measureTutorialTarget(
   return { x: rect.x - base.x, y: rect.y - base.y, width: rect.width, height: rect.height };
 }
 
-/** Lebarkan persegi ke segala sisi (ruang napas untuk cincin sorot). */
 export function inflateRect(rect: TargetRect, by: number): TargetRect {
   return { x: rect.x - by, y: rect.y - by, width: rect.width + by * 2, height: rect.height + by * 2 };
 }

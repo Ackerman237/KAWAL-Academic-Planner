@@ -9,18 +9,12 @@ import { ModalHeader } from './ModalHeader.tsx';
 export interface KawalDialogProps {
   visible: boolean;
   onClose: () => void;
-  /** Judul + tombol tutup. Hilangkan bila isi membawa header sendiri (mis. alert). */
   title?: string;
   closeLabel?: string;
-  /** Tutup saat scrim ditekan (default true). */
   dismissOnScrim?: boolean;
   children: React.ReactNode;
 }
 
-/**
- * Dialog tengah untuk isi singkat dan sekali pilih (konfirmasi, pilih tanggal, pilih waktu).
- * Lebar tunggal, tanpa drag handle. Untuk isi panjang pakai KawalSheet.
- */
 export const KawalDialog: React.FC<KawalDialogProps> = ({
   visible,
   onClose,

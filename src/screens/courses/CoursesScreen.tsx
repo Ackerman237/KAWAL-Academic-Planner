@@ -70,14 +70,12 @@ export default function CoursesScreen() {
     appStorage.setString('courses.viewMode', mode);
   };
 
-  // Focus effect untuk sinkronisasi SQLite
   useFocusEffect(
     useCallback(() => {
       setRefreshKey((k) => k + 1);
     }, [])
   );
 
-  // Semester terpilih & daftar semester dari SQLite
   const allSemesters = useMemo(() => getSemestersFromDb(), [refreshKey]);
   const activeSemester = useMemo(
     () => allSemesters.find((s) => s.isActive) ?? allSemesters[0],
@@ -97,7 +95,6 @@ export default function CoursesScreen() {
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  // Hitung view data secara reaktif
   const viewData = useMemo(() => {
     return buildCoursesViewData({
       allCourses: getCoursesFromDb(currentSemesterId),
@@ -109,7 +106,6 @@ export default function CoursesScreen() {
 
   const displayedCourses = viewData.courses;
 
-  // Ref scroll-to-top on tab re-tap
   const coursesScrollRef = useRef<ScrollView>(null);
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('scrollToTop_courses', () => {
@@ -118,14 +114,11 @@ export default function CoursesScreen() {
     return () => sub.remove();
   }, []);
 
-  // Modal Tambah MK State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  // Modal Peringatan & Konfirmasi Neo-Brutalist
   const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 
-  // Mode Seleksi Hapus Batch
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
   const selectionAnim = useRef(new Animated.Value(0)).current;
@@ -176,7 +169,6 @@ export default function CoursesScreen() {
     }
   };
 
-  // Back button handling untuk selection mode Android
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== 'android') return;
@@ -344,12 +336,11 @@ export default function CoursesScreen() {
               pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
             ]}
           >
-            {/* Pita Warna Vertikal Kiri */}
+            
             <View style={[styles.colorStrip, { backgroundColor: courseColor }]} />
 
-            {/* Konten Kartu */}
             <View style={styles.cardContent}>
-              {/* Baris Atas: Kode MK, Kelas & SKS, Tugas Aktif Pill */}
+              
               <View style={styles.cardTopRow}>
                 <View style={styles.badgeGroup}>
                   <View style={[styles.codeBadge, { backgroundColor: courseColor }]}>
@@ -375,13 +366,10 @@ export default function CoursesScreen() {
                 )}
               </View>
 
-              {/* Judul Mata Kuliah */}
               <Text style={styles.courseTitle}>{item.name}</Text>
 
-              {/* Divider Line */}
               <View style={styles.dividerLine} />
 
-              {/* Dosen & Jadwal Detail */}
               <View style={styles.detailsCol}>
                 {item.lecturer && (
                   <View style={styles.lecturerRow}>
@@ -415,7 +403,7 @@ export default function CoursesScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* 1. Header (Fixed Height 64px, Posisi Terkunci) */}
+      
       {isSelectionMode ? (
         <View style={styles.headerSelectionRow}>
           <Pressable
@@ -502,7 +490,6 @@ export default function CoursesScreen() {
         </View>
       )}
 
-      {/* Overlay Pencarian Akademik Global Universal */}
       <KawalSearchOverlay
         visible={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
@@ -514,9 +501,9 @@ export default function CoursesScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Top Controls: Semester Selector & Summary Bar */}
+        
         <View style={styles.topSection}>
-          {/* Semester Selector + View Mode Toggle (List / Grid) */}
+          
           <View style={styles.semesterButtonRow}>
             <Pressable
               style={({ pressed }) => [
@@ -572,7 +559,6 @@ export default function CoursesScreen() {
             )}
           </View>
 
-          {/* Summary Stat Bar */}
           <View style={styles.summaryBar}>
             <View style={styles.summaryLeft}>
               <Layers size={18} color={THEME.colors.ink} strokeWidth={2.5} />
@@ -605,7 +591,6 @@ export default function CoursesScreen() {
           </View>
         </View>
 
-        {/* Kartu Peringatan Bentrok Mata Kuliah */}
         {viewData.conflictCount > 0 && (
           <Pressable
             style={({ pressed }) => [
@@ -648,7 +633,6 @@ export default function CoursesScreen() {
           </Pressable>
         )}
 
-        {/* Course Cards Vertical Feed or Grid */}
         <View style={displayedCourses.length > 0 && viewMode === 'grid' ? styles.courseGrid : styles.courseList}>
           {displayedCourses.length === 0 ? (
             <View style={styles.emptyCard}>
@@ -686,7 +670,6 @@ export default function CoursesScreen() {
         </View>
       </ScrollView>
 
-      {/* Sheet Modal Tambah Mata Kuliah Baru */}
       {isAddModalOpen && activeSemester && (
         <AddCourseSheet
           semester={activeSemester}
@@ -697,9 +680,6 @@ export default function CoursesScreen() {
         />
       )}
 
-      {/* Modal Pengaturan Alarm & Notifikasi */}
-
-      {/* Modal Pemilih Semester */}
       <KawalSemesterModal
         visible={isSemesterModalOpen}
         selectedSemesterId={currentSemesterId}
@@ -710,7 +690,6 @@ export default function CoursesScreen() {
         onClose={() => setIsSemesterModalOpen(false)}
       />
 
-      {/* Modal Peringatan: Tidak Ada Mata Kuliah untuk Dihapus */}
       <KawalConfirmModal
         visible={isNoCourseModalOpen}
         title={t('courses.noDeleteTitle')}
@@ -725,7 +704,6 @@ export default function CoursesScreen() {
         onCancel={() => setIsNoCourseModalOpen(false)}
       />
 
-      {/* Modal Konfirmasi Hapus Mata Kuliah */}
       <KawalConfirmModal
         visible={isDeleteConfirmOpen}
         title={t('courses.deleteTitle')}

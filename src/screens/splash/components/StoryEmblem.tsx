@@ -12,19 +12,13 @@ export interface StoryEmblemProps {
   time: SharedValue<number>;
   left: number;
   top: number;
-  /** Sisi kotak emblem dalam piksel. */
   size: number;
 }
 
 const E = STORY_LAYOUT.emblem;
 
-/**
- * Emblem KAWAL (logo arah 1: K penggaris di kotak biru) yang dirakit di akhir cerita.
- * Tiap bagian satu lapisan sendiri supaya transformnya berjalan di UI thread.
- */
 export const StoryEmblem: React.FC<StoryEmblemProps> = ({ time, left, top, size }) => {
   const k = size / E.span;
-  // Jarak poros dari pusat kotak emblem, dalam piksel (pusat viewBox = origin + span/2).
   const mid = E.origin + E.span / 2;
   const off = (v: number) => (v - mid) * k;
   const baseX = off(496);

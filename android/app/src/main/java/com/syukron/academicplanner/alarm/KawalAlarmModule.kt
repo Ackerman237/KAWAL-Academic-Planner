@@ -15,7 +15,6 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 
-/** Jembatan JS untuk alarm sungguhan (AlarmManager.setAlarmClock + layar alarm penuh). */
 class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext), ActivityEventListener {
 
@@ -33,10 +32,6 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
 
   override fun getName(): String = "KawalAlarm"
 
-  /**
-   * Buka pemilih nada dering bawaan HP (daftar nada alarm).
-   * Hasil: { uri, title } bila dipilih, null bila dibatalkan.
-   */
   @ReactMethod
   fun pickSystemRingtone(currentUri: String, promise: Promise) {
     val activity = reactContext.currentActivity
@@ -62,10 +57,6 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
-  /**
-   * Pilih berkas audio dari penyimpanan, salin ke folder app, lalu validasi (ukuran, durasi, bisa diputar).
-   * Hasil: { status: ok | cancelled | too_large | too_long | unreadable, uri?, title? }.
-   */
   @ReactMethod
   fun pickCustomSound(maxBytes: Double, maxSeconds: Double, promise: Promise) {
     val activity = reactContext.currentActivity
@@ -97,7 +88,6 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     promise.resolve(map)
   }
 
-  /** Salin berkas pilihan ke filesDir/alarm_sounds dan periksa; berkas gagal dihapus lagi. */
   private fun importCustomSound(source: Uri, promise: Promise) {
     val resolver = reactContext.contentResolver
     var name = "audio"
@@ -112,7 +102,6 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
         }
       }
     } catch (e: Exception) {
-      // metadata tidak terbaca; ukuran dicek saat menyalin
     }
     if (size > customMaxBytes) {
       customResult(promise, "too_large")
@@ -174,7 +163,6 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
       customResult(promise, "too_long")
       return
     }
-    // Pastikan benar-benar bisa diputar (retriever kadang lolos untuk berkas setengah rusak).
     val playable = try {
       val mp = android.media.MediaPlayer()
       try {
@@ -195,7 +183,6 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     customResult(promise, "ok", Uri.fromFile(target).toString(), name.substringBeforeLast('.', name))
   }
 
-  /** Putar contoh suara singkat (tanpa layar) untuk pilihan tertentu; menggantikan contoh sebelumnya. */
   @ReactMethod
   fun previewSound(source: String, value: String, promise: Promise) {
     stopSample()
@@ -216,7 +203,6 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     samplePlayer = null
   }
 
-  /** Nama nada dering untuk ditampilkan; null bila URI tidak bisa dibaca. */
   @ReactMethod
   fun getRingtoneTitle(uri: String, promise: Promise) {
     promise.resolve(ringtoneTitle(uri))
@@ -266,7 +252,6 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   companion object {
     private const val REQUEST_RINGTONE = 7101
     private const val REQUEST_CUSTOM = 7102
-    /** Contoh suara di layar pengaturan berhenti sendiri setelah beberapa detik. */
     private const val SAMPLE_MS = 5_000L
   }
 
@@ -293,17 +278,12 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
-  /** Simpan pilihan suara alarm (source: system | kawal | ringtone | custom). */
   @ReactMethod
   fun setAlarmSound(source: String, value: String, promise: Promise) {
     AlarmSoundPrefs.set(reactContext, source, value)
     promise.resolve(true)
   }
 
-  /**
-   * Tampilkan contoh layar alarm penuh beserta suaranya (tanpa menjadwalkan alarm apa pun).
-   * source/value = pilihan suara yang sedang dipratinjau (belum tentu sudah disimpan).
-   */
   @ReactMethod
   fun previewAlarm(
     source: String,
@@ -350,7 +330,6 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     promise.resolve(arr)
   }
 
-  /** Android 14+: layar alarm penuh di atas layar kunci butuh izin khusus; di bawahnya selalu boleh. */
   @ReactMethod
   fun canUseFullScreenIntent(promise: Promise) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -370,7 +349,6 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     try {
       reactContext.startActivity(intent)
     } catch (e: Exception) {
-      // layar tidak tersedia di HP ini
     }
   }
 }

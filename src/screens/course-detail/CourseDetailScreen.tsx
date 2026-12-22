@@ -37,7 +37,6 @@ import { useTranslation } from 'react-i18next';
 import { daysFull } from '../../i18n/dateNames.ts';
 import { createStyles } from './courseDetail.styles.ts';
 
-// weekday 1=Senin..7=Minggu; daysFull() urut Minggu..Sabtu
 const weekdayName = (wd: number): string | undefined => daysFull()[wd % 7];
 
 export default function CourseDetailScreen() {
@@ -99,15 +98,13 @@ export default function CourseDetailScreen() {
     [tasks]
   );
 
-  // Status Jadwal Real-Time & Live Countdown
   const liveScheduleStatus = useMemo(() => {
     if (routineSchedules.length === 0) return null;
 
     const now = new Date();
-    const todayWeekday = ((now.getDay() + 6) % 7) + 1; // 1=Senin .. 7=Minggu
+    const todayWeekday = ((now.getDay() + 6) % 7) + 1;
     const currentMin = now.getHours() * 60 + now.getMinutes();
 
-    // 1. Cek apakah ada jadwal yang sedang berlangsung sekarang
     const ongoingEvent = routineSchedules.find(
       (ev) => ev.weekday === todayWeekday && currentMin >= ev.startMin && currentMin < ev.endMin
     );
@@ -123,7 +120,6 @@ export default function CourseDetailScreen() {
       };
     }
 
-    // 2. Cek apakah ada jadwal hari ini yang belum mulai
     const todayUpcoming = routineSchedules.find(
       (ev) => ev.weekday === todayWeekday && currentMin < ev.startMin
     );
@@ -143,7 +139,6 @@ export default function CourseDetailScreen() {
       };
     }
 
-    // 3. Cari jadwal terdekat di hari berikutnya
     let nextEvent = null;
     let minDaysDiff = 999;
     for (const ev of routineSchedules) {
@@ -171,7 +166,6 @@ export default function CourseDetailScreen() {
     return null;
   }, [routineSchedules, refreshKey, t]);
 
-  // Detail tugas memakai TaskDetailModal bersama (tenggat, catatan, tandai selesai)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
   const [isScheduleHistoryExpanded, setIsScheduleHistoryExpanded] = useState(false);
@@ -258,7 +252,7 @@ export default function CourseDetailScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. Header Row (Bersih tanpa tombol hapus) */}
+        
         <View style={styles.headerRow}>
           <View style={styles.headerLeft}>
             <View style={styles.backButtonContainer}>
@@ -278,7 +272,6 @@ export default function CourseDetailScreen() {
           </View>
         </View>
 
-        {/* 2. Hero Card */}
         <View style={styles.heroCard}>
           <View style={[styles.heroColorStrip, { backgroundColor: courseColor }]} />
 
@@ -312,7 +305,6 @@ export default function CourseDetailScreen() {
             )}
           </View>
 
-          {/* Banner Status Jadwal & Live Countdown (Opsi A) */}
           {liveScheduleStatus && (
             <View style={styles.heroStatusBanner}>
               <View style={styles.heroStatusTopRow}>
@@ -338,7 +330,6 @@ export default function CourseDetailScreen() {
           )}
         </View>
 
-        {/* 3. Schedules Section */}
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>{t('courses.scheduleSection')}</Text>
           <Pressable
@@ -403,7 +394,6 @@ export default function CourseDetailScreen() {
           </View>
         ) : null}
 
-        {/* 3b. Upcoming Exams Section */}
         {upcomingExams.length > 0 && (
           <>
             <View style={styles.sectionHeaderRow}>
@@ -448,7 +438,6 @@ export default function CourseDetailScreen() {
           </>
         )}
 
-        {/* 3c. Collapsible Exam & Schedule History */}
         {historyItems.length > 0 && (
           <View style={[styles.completedSection, { marginBottom: 20, marginTop: 0 }]}>
             <Pressable
@@ -511,7 +500,6 @@ export default function CourseDetailScreen() {
           </View>
         )}
 
-        {/* 4. Tasks Section */}
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>{t('courses.tasksSection')}</Text>
           <View style={styles.sectionBadge}>
@@ -521,7 +509,7 @@ export default function CourseDetailScreen() {
 
         {tasks.length > 0 ? (
           <View style={styles.tasksCardList}>
-            {/* Daftar Tugas Aktif (TODO) */}
+            
             {activeTaskList.map((tk) => (
               <Pressable
                 key={tk.id}
@@ -543,7 +531,6 @@ export default function CourseDetailScreen() {
               </Pressable>
             ))}
 
-            {/* Riwayat Tugas Selesai (DONE & Diarsipkan) - Dapat Dilipat */}
             {completedTaskList.length > 0 && (
               <View style={styles.completedSection}>
                 <Pressable
@@ -606,7 +593,6 @@ export default function CourseDetailScreen() {
         )}
       </ScrollView>
 
-      {/* 5. Detail Tugas: komponen yang sama dengan layar Tugas, Beranda, dan Agenda */}
       <TaskDetailModal
         task={selectedTask}
         visible={selectedTask !== null}
@@ -617,7 +603,6 @@ export default function CourseDetailScreen() {
         }
       />
 
-      {/* Undo Toast saat Tugas Dicentang Selesai */}
       <UndoSnackbar
         visible={undoTask !== null}
         message={undoTask ? t('courses.taskDoneToast', { title: undoTask.title }) : ''}

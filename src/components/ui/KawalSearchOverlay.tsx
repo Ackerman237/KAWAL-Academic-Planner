@@ -37,10 +37,6 @@ export interface KawalSearchOverlayProps {
   placeholder?: string;
 }
 
-/**
- * Overlay Pencarian Akademik Global Universal KAWAL.
- * Desain Neo-Brutalist mengambang konsisten di seluruh layar (Beranda, Agenda, Tugas, Mata Kuliah).
- */
 export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
   visible,
   onClose,
@@ -76,7 +72,6 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
     }
   }, [visible, mounted, searchAnim, motion]);
 
-  // Debounce input pencarian (250ms)
   useEffect(() => {
     const next = searchQuery.trim();
     if (!next) {
@@ -153,7 +148,7 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
 
   return (
     <>
-      {/* Dim Backdrop: Menutup seluruh layar di bawah header saat pencarian aktif */}
+      
       <TouchableWithoutFeedback onPress={handleDismiss}>
         <Animated.View
           style={[
@@ -165,7 +160,6 @@ export const KawalSearchOverlay: React.FC<KawalSearchOverlayProps> = ({
         />
       </TouchableWithoutFeedback>
 
-      {/* Floating Animated Search Bar & Results Dropdown */}
       <Animated.View
         style={[
           styles.searchWrapper,

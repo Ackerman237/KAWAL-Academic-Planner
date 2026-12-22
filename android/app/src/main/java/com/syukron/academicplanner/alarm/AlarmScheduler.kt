@@ -7,7 +7,6 @@ import android.content.Intent
 import android.net.Uri
 import com.syukron.academicplanner.MainActivity
 
-/** Menjadwalkan alarm lewat AlarmManager.setAlarmClock: tepat waktu, menembus Doze, dan tampil ikon alarm di status bar. */
 object AlarmScheduler {
   const val EXTRA_ID = "alarm_id"
 
@@ -41,7 +40,6 @@ object AlarmScheduler {
     AlarmStore.remove(ctx, id)
   }
 
-  /** Jadwalkan ulang semua alarm yang belum lewat (setelah HP restart atau app diperbarui). */
   fun rescheduleAll(ctx: Context) {
     val now = System.currentTimeMillis()
     for (data in AlarmStore.all(ctx)) {

@@ -14,16 +14,13 @@ import { SplashLayer } from './SplashLayer.tsx';
 import { StoryEmblem } from './StoryEmblem.tsx';
 import type { SplashVariantProps } from './types.ts';
 
-/** Lama tampilan akhir ditahan saat animasi mati. */
 const STATIC_HOLD_MS = 1200;
-/** Ketukan lewati baru diterima setelah detik ini (hindari ketukan tak sengaja saat app terbuka). */
 const SKIP_AFTER = 0.3;
 
 const CARD_COLORS = [C.coral, C.primary, C.periwinkle, C.paper] as const;
 const BLOCK_COLORS = [C.periwinkle, C.lilac] as const;
 const LETTERS = ['K', 'A', 'W', 'A', 'L'] as const;
 
-/** Cerita pertama kali buka (papan E): masalah mahasiswa, lalu KAWAL merapikannya. */
 export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }) => {
   const { t } = useTranslation();
   const { width, height, onLayout } = useSplashSize();
@@ -47,7 +44,6 @@ export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const shadow = 3 * u;
   const revealAt = STORY.reveal;
 
-  // --- Gaya per waktu (worklet) ---
   const contentFrame = (tt: number): ViewStyle => {
     'worklet';
     return { opacity: tt >= revealAt ? 0 : 1 };
@@ -143,7 +139,7 @@ export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
         animated
       />
       <SplashLayer time={time} frame={contentFrame} style={styles.paper}>
-        {/* Judul tiap adegan */}
+        
         {captions.map((text, i) => (
           <SplashLayer
             key={i}
@@ -163,7 +159,6 @@ export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
           </SplashLayer>
         ))}
 
-        {/* Penggaris: jatuh menjadi garis waktu, lalu menjadi batang K */}
         <SplashLayer
           time={time}
           frame={rulerFrame}
@@ -183,7 +178,6 @@ export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
           </SplashBox>
         </SplashLayer>
 
-        {/* Kartu tugas */}
         {cards.map((c, i) => (
           <SplashLayer
             key={i}
@@ -231,7 +225,6 @@ export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
           </SplashLayer>
         ))}
 
-        {/* Dua jadwal yang bertabrakan */}
         {blocks.map((title, i) => (
           <SplashLayer
             key={i}
@@ -289,7 +282,6 @@ export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
           </SplashBox>
         </SplashLayer>
 
-        {/* Emblem dirakit, KAWAL, tagline */}
         <StoryEmblem
           time={time}
           left={L.emblem.x * u}
@@ -325,10 +317,8 @@ export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
         </SplashLayer>
       </SplashLayer>
 
-      {/* Awal gelap (sama dengan splash bawaan Android) memudar ke krem */}
       <SplashLayer time={time} frame={opacityFrame(STORY.dark)} style={styles.dark} />
 
-      {/* Sapuan dua balok menutup cerita, lalu terangkat menyingkap onboarding */}
       {STORY.bands.map((keys, i) => (
         <SplashLayer
           key={i}

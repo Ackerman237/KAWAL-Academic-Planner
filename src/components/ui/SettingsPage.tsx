@@ -12,14 +12,9 @@ export interface SettingsPageProps {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
-  /** Elemen overlay (mis. modal/alert) yang dirender di luar ScrollView. */
   overlay?: React.ReactNode;
 }
 
-/**
- * Kerangka halaman penuh untuk sub-menu Pengaturan.
- * Header (tombol kembali + judul + subjudul) meniru halaman Backup & Penyimpanan.
- */
 export const SettingsPage: React.FC<SettingsPageProps> = ({
   title,
   subtitle,

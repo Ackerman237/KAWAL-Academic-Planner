@@ -18,11 +18,6 @@ export interface BadgeProps {
   size?: 'sm' | 'md';
 }
 
-/**
- * Badge & Tag Neo-Brutalist.
- * Master Plan §10.3 & §10.4: Label kategori mata kuliah dan status fungsional.
- * Border 2px solid Ink dengan bayangan mikro 1x1.
- */
 export const Badge: React.FC<BadgeProps> = ({
   label,
   variant = 'white',
@@ -43,7 +38,6 @@ export const Badge: React.FC<BadgeProps> = ({
       case 'white':
         return THEME.colors.surfacePure;
       default:
-        // Course color variants
         return THEME.colors.course[variant] ?? THEME.colors.surfacePure;
     }
   };
@@ -63,9 +57,9 @@ export const Badge: React.FC<BadgeProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* 1px Hard Shadow Layer */}
+      
       <View style={[styles.shadowLayer, { borderRadius: THEME.shapes.radius.badge }]} />
-      {/* Badge Surface */}
+      
       <View
         style={[
           styles.badgeSurface,

@@ -61,12 +61,11 @@ export function PersonalActivityFormView({
   const { t } = useTranslation();
   const navigation = useNavigation();
 
-  // Form State
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<EventCategory>('PERSONAL');
   const [selectedDate, setSelectedDate] = useState<string>(() => localDateStr(Date.now()));
-  const [startMin, setStartMin] = useState<number>(16 * 60); // 16:00
-  const [endMin, setEndMin] = useState<number>(18 * 60);     // 18:00
+  const [startMin, setStartMin] = useState<number>(16 * 60);
+  const [endMin, setEndMin] = useState<number>(18 * 60);
   const [room, setRoom] = useState('');
   const [notes, setNotes] = useState('');
   const [reminders, setReminders] = useState<ReminderSpec[]>(DEFAULT_PERSONAL_REMINDERS);
@@ -80,7 +79,6 @@ export function PersonalActivityFormView({
   const isSavingRef = useRef(false);
   const { showAlert, alertElement } = useKawalAlert();
 
-  // Modals
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isStartTimePickerOpen, setIsStartTimePickerOpen] = useState(false);
   const [isEndTimePickerOpen, setIsEndTimePickerOpen] = useState(false);
@@ -231,7 +229,6 @@ export function PersonalActivityFormView({
       reconcileAlarmQueue();
     }
 
-    // Tab form tetap ter-mount: kosongkan isian agar tidak tersimpan dobel.
     handleReset();
     isSavingRef.current = false;
     onSaved();
@@ -239,7 +236,7 @@ export function PersonalActivityFormView({
 
   return (
     <SafeAreaView style={styles.formContainer}>
-      {/* Form Sub-Header Bar */}
+      
       <View style={styles.formHeader}>
         <View style={styles.formHeaderLeft}>
           <Pressable
@@ -265,7 +262,7 @@ export function PersonalActivityFormView({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Kartu Inti: Nama Aktivitas + Kategori Fleksibel */}
+        
         <View style={styles.taskHeroCard}>
           <View style={[styles.taskHeroStripe, { backgroundColor: THEME.colors.mint }]} />
           <View style={styles.taskHeroBody}>
@@ -320,7 +317,6 @@ export function PersonalActivityFormView({
           </View>
         </View>
 
-        {/* Tanggal & Waktu: Quick Chips + Kartu Terpadu */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
             {t('personalForm.dateTime')} <Text style={styles.requiredStar}>*</Text>
@@ -401,7 +397,6 @@ export function PersonalActivityFormView({
           </View>
         </View>
 
-        {/* Opsi Tambahan Ringkas (Switch): Lokasi ↔ Catatan */}
         <View style={styles.fieldGroup}>
           <View style={styles.optionalToggleRow}>
             <Pressable
@@ -461,10 +456,8 @@ export function PersonalActivityFormView({
           )}
         </View>
 
-        {/* Pengingat berlapis (notifikasi) */}
         <ReminderPicker value={reminders} onChange={setReminders} allowAlarm={false} />
 
-        {/* Tombol Simpan */}
         <View style={{ marginTop: 12 }}>
           <Pressable
             style={styles.saveButton}
@@ -478,7 +471,6 @@ export function PersonalActivityFormView({
         </View>
       </ScrollView>
 
-      {/* Date Picker Modal */}
       <KawalDatePickerModal
         visible={isDatePickerOpen}
         value={selectedDate}
@@ -486,7 +478,6 @@ export function PersonalActivityFormView({
         onClose={() => setIsDatePickerOpen(false)}
       />
 
-      {/* Start Time Picker Modal */}
       <KawalTimePickerModal
         visible={isStartTimePickerOpen}
         value={startMin}
@@ -499,7 +490,6 @@ export function PersonalActivityFormView({
         onClose={() => setIsStartTimePickerOpen(false)}
       />
 
-      {/* End Time Picker Modal */}
       <KawalTimePickerModal
         visible={isEndTimePickerOpen}
         value={endMin}
@@ -507,7 +497,6 @@ export function PersonalActivityFormView({
         onClose={() => setIsEndTimePickerOpen(false)}
       />
 
-      {/* Exit Confirmation Modal */}
       <KawalConfirmModal
         visible={confirmExitVisible}
         title={t('personalForm.cancelTitle')}
@@ -519,7 +508,6 @@ export function PersonalActivityFormView({
         onCancel={() => setConfirmExitVisible(false)}
       />
 
-      {/* Title Empty Warning Modal */}
       <KawalConfirmModal
         visible={titleEmptyAlertVisible}
         title={t('personalForm.emptyTitle')}
@@ -529,7 +517,6 @@ export function PersonalActivityFormView({
         onCancel={() => setTitleEmptyAlertVisible(false)}
       />
 
-      {/* Jam Tidak Valid Warning Modal */}
       <KawalConfirmModal
         visible={timeInvalidAlertVisible}
         title={t('form.invalidTime')}

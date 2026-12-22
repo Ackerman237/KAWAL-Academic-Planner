@@ -120,7 +120,6 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                   {t('breakCfg.desc')}
                 </Text>
 
-                {/* Toggle Aktif */}
                 <Pressable
                   style={styles.toggleRow}
                   onPress={handleToggle}
@@ -143,7 +142,6 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                   </View>
                 </Pressable>
 
-                {/* Jam Istirahat Reguler */}
                 <Text style={styles.sectionHeader}>{t('breakCfg.regularHeader')}</Text>
                 <View style={[styles.timePairRow, !settings.enabled && styles.sectionDisabled]}>
                   <Pressable
@@ -179,7 +177,6 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                   </Pressable>
                 </View>
 
-                {/* Jadwal Khusus Hari Jumat */}
                 <Text style={styles.sectionHeader}>{t('breakCfg.fridayHeader')}</Text>
                 <View style={!settings.enabled && styles.sectionDisabled}>
                   <Pressable
@@ -242,7 +239,6 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                   )}
                 </View>
 
-                {/* Pilihan Label Universal */}
                 <Text style={styles.sectionHeader}>{t('breakCfg.labelHeader')}</Text>
                 <View style={styles.labelChoices}>
                   {BREAK_PRESETS.map(({ stored: lbl, key }) => {
@@ -261,7 +257,6 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({
                   })}
                 </View>
 
-                {/* Custom Label Input */}
                 <TextInput
                   style={styles.customInput}
                   placeholder={t('breakCfg.customPlaceholder')}

@@ -46,7 +46,6 @@ import { createStyles } from './backup.styles.ts';
 
 type BackupStatus = 'idle' | 'syncing' | 'success';
 
-/** Aksi yang sedang menunggu password dari sheet. */
 type PendingPasswordAction =
   | { kind: 'save'; target: 'file' | 'drive' }
   | { kind: 'restore'; bytes: Uint8Array };
@@ -63,17 +62,14 @@ export default function BackupScreen() {
   const [encryptionEnabled, setEncryptionEnabled] = useState<boolean>(true);
   const [lastBackupMeta, setLastBackupMeta] = useState(() => getLastBackupMetadata());
 
-  // Cadangan berkas lokal
   const [fileBusy, setFileBusy] = useState(false);
   const [pending, setPending] = useState<PendingPasswordAction | null>(null);
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
 
-  // Mode terakhir dipertahankan agar sheet tidak berganti isi saat animasi menutup.
   const lastModeRef = useRef<PasswordSheetMode>('create');
   if (pending) lastModeRef.current = pending.kind === 'restore' ? 'unlock' : 'create';
   const passwordMode = lastModeRef.current;
 
-  // Pulihkan sesi Google tanpa dialog agar status "Terhubung" sesuai kenyataan.
   useEffect(() => {
     let alive = true;
     void restoreDriveSession().then((acc) => {
@@ -196,8 +192,6 @@ export default function BackupScreen() {
   };
 
   const handleRestore = () => {
-    // Konfirmasi Dua Langkah (Master Plan §9.3)
-    // Langkah 1: Peringatan awal
     showAlert({
       title: t('backup.restoreTitle'),
       message: t('backup.restoreMsg'),
@@ -205,7 +199,6 @@ export default function BackupScreen() {
       cancelLabel: t('actions.cancel'),
       confirmLabel: t('backup.proceed'),
       onConfirm: () => {
-        // Langkah 2: Konfirmasi final penimpaan data lokal
         showAlert({
           title: t('backup.overwriteTitle'),
           message: t('backup.overwriteMsg'),
@@ -253,8 +246,6 @@ export default function BackupScreen() {
       },
     });
   };
-
-  // ---- Cadangan berkas lokal (.kbk) ----
 
   const saveToFile = async (password?: string) => {
     setFileBusy(true);
@@ -310,7 +301,6 @@ export default function BackupScreen() {
         setPending(null);
         showRestoreResult(result);
       } else if (password !== undefined) {
-        // Sheet password tetap terbuka agar bisa dicoba lagi (password salah).
         setPasswordError(result.message);
       } else {
         setPending(null);
@@ -365,7 +355,6 @@ export default function BackupScreen() {
 
   const handleRestoreFromFile = () => {
     if (fileBusy) return;
-    // Konfirmasi dua langkah yang sama dengan pemulihan dari Drive (Master Plan §9.3)
     showAlert({
       title: t('backup.restoreFileTitle'),
       message: t('backup.restoreFileMsg'),
@@ -405,7 +394,7 @@ export default function BackupScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
+        
         <View style={styles.headerRow}>
           <View style={styles.backButtonContainer}>
             <View style={styles.backButtonShadow} />
@@ -424,7 +413,7 @@ export default function BackupScreen() {
         </View>
 
         <View style={styles.cardsContainer}>
-          {/* Card 1: Cadangkan ke Google Drive */}
+          
           <Card backgroundColor={THEME.colors.surfacePure} style={styles.sectionCard}>
             <View style={styles.cardHeaderRow}>
               <View style={styles.cardIconBoxYellow}>
@@ -436,7 +425,6 @@ export default function BackupScreen() {
               </View>
             </View>
 
-            {/* Email Line */}
             <Pressable
               style={[
                 styles.emailBadge,
@@ -458,7 +446,6 @@ export default function BackupScreen() {
               </Text>
             </Pressable>
 
-            {/* Last Backup & Note */}
             <View style={styles.lastBackupBox}>
               <View style={styles.lastBackupTopRow}>
                 <Clock size={16} color={THEME.colors.ink} strokeWidth={2} />
@@ -478,9 +465,8 @@ export default function BackupScreen() {
               </Text>
             </View>
 
-            {/* Action Buttons */}
             <View style={styles.actionButtonsGroup}>
-              {/* Button Cadangkan Sekarang */}
+              
               <View style={styles.buttonShadowContainer}>
                 <View style={styles.buttonShadowLayer} />
                 <Pressable
@@ -508,7 +494,6 @@ export default function BackupScreen() {
                 </Pressable>
               </View>
 
-              {/* Button Pulihkan dari Drive */}
               <View style={styles.buttonShadowContainer}>
                 <View style={styles.buttonShadowLayer} />
                 <Pressable
@@ -523,7 +508,6 @@ export default function BackupScreen() {
             </View>
           </Card>
 
-          {/* Card 2: Cadangan ke berkas lokal (.kbk) */}
           <Card backgroundColor={THEME.colors.surfacePure} style={styles.sectionCard}>
             <View style={styles.cardHeaderRow}>
               <View style={styles.cardIconBoxYellow}>
@@ -568,7 +552,6 @@ export default function BackupScreen() {
             </View>
           </Card>
 
-          {/* Card 3: Enkripsi dengan Password */}
           <Card backgroundColor={THEME.colors.surfacePure} style={styles.sectionCard}>
             <View style={styles.encryptionHeaderRow}>
               <View style={styles.encryptionTitleLeft}>
@@ -577,7 +560,7 @@ export default function BackupScreen() {
                 </View>
                 <Text style={styles.cardTitle}>{t('backup.encryption')}</Text>
               </View>
-              {/* Neo-brutalist Switch */}
+              
               <Pressable
                 onPress={() => setEncryptionEnabled((prev) => !prev)}
                 style={[
@@ -597,7 +580,6 @@ export default function BackupScreen() {
               </Pressable>
             </View>
 
-            {/* Warning Box */}
             <View style={styles.warningBox}>
               <AlertTriangle size={18} color={THEME.colors.ink} strokeWidth={2.5} />
               <Text style={styles.warningText}>
@@ -606,7 +588,6 @@ export default function BackupScreen() {
             </View>
           </Card>
 
-          {/* Card 4: Info penyimpanan */}
           <StorageCard
             lastBackupText={
               lastBackupMeta.timestamp === 0
@@ -620,7 +601,6 @@ export default function BackupScreen() {
             showAlert={showAlert}
           />
 
-          {/* Storage Notice Line */}
           <View style={styles.storageNotice}>
             <Info size={16} color={THEME.colors.stoneDeep} strokeWidth={2} />
             <Text style={styles.storageNoticeText}>

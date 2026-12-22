@@ -69,28 +69,24 @@ export function TaskFormView({
   const navigation = useNavigation();
   const router = useRouter();
 
-  // Form State
   const [title, setTitle] = useState('');
   const [selectedCourseIndex, setSelectedCourseIndex] = useState(0);
   const [allDay, setAllDay] = useState(false);
-  const [priority, setPriority] = useState<TaskPriority>(1); // Sedang
+  const [priority, setPriority] = useState<TaskPriority>(1);
   const [notes, setNotes] = useState('');
   const [reminders, setReminders] = useState<ReminderSpec[]>(DEFAULT_TASK_REMINDERS);
   const [isSaved, setIsSaved] = useState(false);
   const isSavingRef = useRef(false);
   const { showAlert, alertElement } = useKawalAlert();
 
-  // Seri Pengulangan Tugas & Catatan Opsional
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurringInterval, setRecurringInterval] = useState<1 | 2>(1);
   const [recurringCount, setRecurringCount] = useState<number>(2);
   const [activeOptionalPanel, setActiveOptionalPanel] = useState<'NONE' | 'RECURRING' | 'NOTES'>('NONE');
 
-  // Tenggat riil (default: besok 23:59, sesuai referensi desain tugas-baru)
   const [dueDate, setDueDate] = useState<string>(() => localDateStr(Date.now() + 86_400_000));
   const [dueMinutes, setDueMinutes] = useState<number>(23 * 60 + 59);
 
-  // Modal picker & dialog keluar form
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
@@ -125,8 +121,6 @@ export function TaskFormView({
     allDay,
   });
 
-  // Minta keluar dari form: jika dirty, tampilkan dialog konfirmasi in-app
-  // (Alert.alert rawan gagal saat transisi navigasi: "not attached to an Activity").
   const requestExit = useCallback(
     (action?: Parameters<Parameters<typeof usePreventRemove>[1]>[0]['data']['action']) => {
       if (!isDirty) {
@@ -155,12 +149,10 @@ export function TaskFormView({
     }
   };
 
-  // Pencegahan navigasi rute keluar jika form dirty
   usePreventRemove(isDirty, ({ data }) => {
     requestExit(data.action);
   });
 
-  // Back button handler saat di dalam form tugas
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== 'android') return;
@@ -192,7 +184,6 @@ export function TaskFormView({
   };
 
   const handleSaveTask = () => {
-    // Cegah simpan ganda (tap cepat / tap lagi saat form belum bersih).
     if (isSavingRef.current) return;
     if (!selectedCourse) {
       setIsNoCourseModalOpen(true);
@@ -203,9 +194,6 @@ export function TaskFormView({
       return;
     }
 
-    // Gabungkan tanggal + jam terpilih menjadi timestamp lokal.
-    // "Sepanjang hari" menyembunyikan jam, jadi tenggatnya akhir hari (23:59),
-    // bukan jam yang mungkin sempat dipilih sebelum checkbox dicentang.
     const [y, mo, d] = dueDate.split('-').map(Number);
     const effectiveMinutes = allDay ? 23 * 60 + 59 : dueMinutes;
     const dueTimestamp = new Date(
@@ -235,8 +223,6 @@ export function TaskFormView({
 
     isSavingRef.current = true;
     try {
-      // Tugas + pengingatnya tersimpan bersama atau tidak sama sekali,
-      // agar simpan ulang setelah gagal tidak membuat tugas dobel.
       runInTransaction(() => {
         const saveReminders = (task: Task) => {
           for (const spec of reminders) {
@@ -279,8 +265,6 @@ export function TaskFormView({
       ? t('taskForm.savedSeries', { count: recurringCount, course: selectedCourse.name })
       : t('taskForm.savedOne', { title: title.trim(), course: selectedCourse.name });
 
-    // Tab form tetap ter-mount setelah simpan, jadi kosongkan seluruh isian
-    // agar pembukaan berikutnya tidak membawa data lama (dan tidak bisa tersimpan dobel).
     handleReset();
     isSavingRef.current = false;
 
@@ -294,7 +278,7 @@ export function TaskFormView({
 
   return (
     <SafeAreaView style={styles.formContainer}>
-      {/* Form Sub-Header Bar */}
+      
       <View style={styles.formHeader}>
         <View style={styles.formHeaderLeft}>
           <Pressable
@@ -319,7 +303,7 @@ export function TaskFormView({
         contentContainerStyle={styles.formScroll}
         showsVerticalScrollIndicator={false}
       >
-        {/* Kartu Inti: Judul Tugas + Pil Warna Mata Kuliah */}
+        
         <View style={styles.taskHeroCard}>
           <View style={[styles.taskHeroStripe, { backgroundColor: selectedCourseColor }]} />
           <View style={styles.taskHeroBody}>
@@ -371,7 +355,6 @@ export function TaskFormView({
           </View>
         </View>
 
-        {/* Field 3: Tenggat Waktu + Quick Chips */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
             {t('taskForm.due')} <Text style={styles.requiredStar}>*</Text>
@@ -442,13 +425,11 @@ export function TaskFormView({
           </View>
         </View>
 
-        {/* Field 4: Prioritas */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{t('taskForm.priority')}</Text>
           <PrioritySlider value={priority} onChange={setPriority} />
         </View>
 
-        {/* Opsi Tambahan Ringkas: Pengulangan & Catatan */}
         <View style={styles.fieldGroup}>
           <View style={styles.optionalToggleRow}>
             <Pressable
@@ -561,10 +542,8 @@ export function TaskFormView({
           )}
         </View>
 
-        {/* Section: Pengingat berlapis */}
         <ReminderPicker value={reminders} onChange={setReminders} />
 
-        {/* Save Button */}
         <Pressable
           style={styles.saveButton}
           onPress={handleSaveTask}
@@ -575,7 +554,6 @@ export function TaskFormView({
         </Pressable>
       </ScrollView>
 
-      {/* Modal pilih mata kuliah */}
       <KawalCourseDropdownModal
         visible={isCourseModalOpen}
         courses={availableCourses}
@@ -588,7 +566,6 @@ export function TaskFormView({
         onClose={() => setIsCourseModalOpen(false)}
       />
 
-      {/* Modal pilih tanggal & jam tenggat */}
       <KawalDatePickerModal
         visible={isDatePickerOpen}
         value={dueDate}
@@ -602,7 +579,6 @@ export function TaskFormView({
         onClose={() => setIsTimePickerOpen(false)}
       />
 
-      {/* Dialog konfirmasi keluar form (pengganti Alert.alert) */}
       <KawalConfirmModal
         visible={confirmExitVisible}
         title={t('taskForm.cancelTitle')}
@@ -614,7 +590,6 @@ export function TaskFormView({
         onConfirm={confirmExit}
       />
 
-      {/* Modal Peringatan: Tidak Ada Mata Kuliah */}
       <KawalConfirmModal
         visible={isNoCourseModalOpen}
         title={t('form.courseNeeded')}

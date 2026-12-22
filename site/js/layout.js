@@ -1,4 +1,3 @@
-// Header dan footer yang sama untuk semua halaman (ditulis sekali di sini).
 (function () {
   const header = document.getElementById('top');
   if (header) {

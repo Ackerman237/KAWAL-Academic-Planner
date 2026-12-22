@@ -11,7 +11,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     backgroundColor: THEME.overlay.ink(0.5),
   },
 
-  // 1. Action Sheet Container
   sheetContainer: {
     position: 'absolute',
     bottom: 0,
@@ -81,7 +80,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     boxShadow: THEME.shadows.sm.boxShadow,
   },
 
-  // Action Rows
   actionList: {
     padding: 16,
     gap: 12,
@@ -139,7 +137,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     marginTop: 2,
   },
 
-  // 2. Form View Styles
   formContainer: {
     flex: 1,
     backgroundColor: THEME.colors.paper,
@@ -210,7 +207,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     gap: 18,
   },
 
-  // Form Fields
   fieldGroup: {
     gap: 6,
   },
@@ -226,7 +222,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.coralInk,
   },
 
-  // Course Selector in Form
   courseSelector: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -265,7 +260,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     flex: 1,
   },
 
-  // Date and Time Pickers Row (asimetris 60/40)
   dateTimeRow: {
     flexDirection: 'row',
     gap: 10,
@@ -291,7 +285,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   pickerDateWide: {
     flex: 1.35,
   },
-  // Task Hero Card (Judul + Pil Warna Matkul)
   taskHeroCard: {
     backgroundColor: THEME.colors.surfacePure,
     borderWidth: 2,
@@ -530,7 +523,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
 
-  // All Day Toggle Row
   allDayRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -543,8 +535,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
 
-
-  // Recurring Task Box
   recurringBox: {
     padding: 12,
     backgroundColor: THEME.colors.surface,
@@ -715,7 +705,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontWeight: '800',
   },
 
-  // Save Button
   saveButton: {
     height: 48,
     backgroundColor: THEME.colors.primary,
@@ -743,7 +732,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     letterSpacing: 0.5,
   },
 
-  // Schedule & Exam Form Styles
   weekdayRow: {
     flexDirection: 'row',
     gap: 6,

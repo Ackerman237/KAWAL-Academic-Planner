@@ -87,14 +87,12 @@ test('backup: validateBackupEnvelope passes valid content and calculates summary
 });
 
 test('backup: validateBackupEnvelope rejects invalid magic, malformed JSON, and newer schemaVersion', () => {
-  // 1. Malformed JSON
   const invalidJson = validateBackupEnvelope('bukan json valid');
   assert.equal(invalidJson.isValid, false);
   if (!invalidJson.isValid) {
     assert.ok(invalidJson.error.includes('bukan JSON yang valid'));
   }
 
-  // 2. Magic salah
   const wrongMagic = validateBackupEnvelope(
     JSON.stringify({
       magic: 'WRONG_MAGIC',
@@ -107,7 +105,6 @@ test('backup: validateBackupEnvelope rejects invalid magic, malformed JSON, and 
     assert.ok(wrongMagic.error.includes('Header berkas tidak dikenali'));
   }
 
-  // 3. SchemaVersion lebih baru dari aplikasi (Master Plan §9.3)
   const newerSchema = validateBackupEnvelope(
     JSON.stringify({
       magic: BRAND.backupMagicHeader,
@@ -209,7 +206,6 @@ test('backupRepo: exportBackupToJson and restoreBackupFromJson round-trip safely
   assert.ok(meta.timestamp > 0);
   assert.ok(meta.formattedSize.length > 0);
 
-  // Restore dari JSON hasil ekspor
   const restoreRes = restoreBackupFromJson(rawJson);
   assert.equal(restoreRes.success, true);
   assert.ok(restoreRes.summary);

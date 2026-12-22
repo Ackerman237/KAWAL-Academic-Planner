@@ -20,10 +20,6 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 
-/**
- * Membunyikan alarm sungguhan: suara alarm berulang + getar sampai dimatikan atau ditunda,
- * dengan notifikasi layar penuh (muncul di atas layar kunci) dan tombol Matikan / Tunda.
- */
 class AlarmService : Service() {
   companion object {
     const val ACTION_START = "com.syukron.academicplanner.alarm.START"
@@ -90,7 +86,6 @@ class AlarmService : Service() {
     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     if (nm.getNotificationChannel(CHANNEL_ID) == null) {
       val channel = NotificationChannel(CHANNEL_ID, "Alarm", NotificationManager.IMPORTANCE_HIGH).apply {
-        // Suara dan getar ditangani langsung oleh service agar berulang sampai dimatikan.
         setSound(null, null)
         enableVibration(false)
         setBypassDnd(true)

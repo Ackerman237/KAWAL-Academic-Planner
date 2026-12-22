@@ -2,15 +2,11 @@ import type { Reminder } from '../../domain/types.ts';
 import { getDb } from '../db/client.ts';
 import { MOCK_REMINDERS } from '../mockData.ts';
 
-/**
- * Mengambil daftar seluruh pengingat aktif dari SQLite (atau mock fallback).
- */
 export function getRemindersFromDb(): Reminder[] {
   const db = getDb();
   if (!db) return MOCK_REMINDERS;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const rows = expoDb.getAllSync(
@@ -40,15 +36,11 @@ export function getRemindersFromDb(): Reminder[] {
   }
 }
 
-/**
- * Menyimpan atau memperbarui aturan pengingat (Reminder) ke SQLite.
- */
 export function insertReminderToDb(reminder: Reminder): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
 
@@ -79,15 +71,11 @@ export function insertReminderToDb(reminder: Reminder): void {
   }
 }
 
-/**
- * Menghapus (soft delete) pengingat dari SQLite.
- */
 export function deleteReminderFromDb(id: string): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
 
@@ -96,6 +84,5 @@ export function deleteReminderFromDb(id: string): void {
       [Date.now(), Date.now(), id]
     );
   } catch {
-    // Silent fallback
   }
 }

@@ -5,11 +5,6 @@ import { onboardingRepo } from '../data/repositories/onboardingRepo.ts';
 
 const START_DELAY_MS = 700;
 
-/**
- * Pengendali tutorial pertama kali. Mulai otomatis sekali, setelah onboarding selesai
- * dan layar utama tampil. Langkah bertipe `route`/`menuOpen` maju sendiri begitu
- * pengguna menekan elemen yang disorot.
- */
 export function useAppTutorial(pathname: string, menuOpen: boolean) {
   const [index, setIndex] = useState<number | null>(null);
   const step = index === null ? null : TUTORIAL_STEPS[index];
@@ -41,7 +36,6 @@ export function useAppTutorial(pathname: string, menuOpen: boolean) {
     if (i >= 0 && i < TUTORIAL_STEPS.length) setIndex(i);
   }, []);
 
-  // Maju otomatis saat pengguna melakukan aksi yang diminta.
   useEffect(() => {
     if (!step) return;
     const a = step.advance;

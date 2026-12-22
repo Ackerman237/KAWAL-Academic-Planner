@@ -1,15 +1,11 @@
 import { sqliteTable, text, integer, uniqueIndex, index } from 'drizzle-orm/sqlite-core';
 
-/**
- * 1. Semester
- * Pengelolaan semester aktif dan arsip.
- */
 export const semesters = sqliteTable('semesters', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
-  startDate: text('start_date'), // 'YYYY-MM-DD'
+  startDate: text('start_date'),
   endDate: text('end_date'),
-  isActive: integer('is_active').notNull().default(0), // 0 | 1
+  isActive: integer('is_active').notNull().default(0),
   archivedAt: integer('archived_at'),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
@@ -17,9 +13,6 @@ export const semesters = sqliteTable('semesters', {
   uxSemestersOneActive: uniqueIndex('ux_semesters_one_active').on(table.isActive),
 }));
 
-/**
- * 2. Mata Kuliah (Courses)
- */
 export const courses = sqliteTable('courses', {
   id: text('id').primaryKey(),
   semesterId: text('semester_id')
@@ -39,9 +32,6 @@ export const courses = sqliteTable('courses', {
   ixCoursesSem: index('ix_courses_sem').on(table.semesterId, table.sortOrder),
 }));
 
-/**
- * 3. Events (Jadwal mingguan / kejadian sekali)
- */
 export const events = sqliteTable('events', {
   id: text('id').primaryKey(),
   semesterId: text('semester_id')
@@ -49,19 +39,19 @@ export const events = sqliteTable('events', {
     .references(() => semesters.id, { onDelete: 'restrict' }),
   courseId: text('course_id')
     .references(() => courses.id, { onDelete: 'set null' }),
-  kind: text('kind').notNull(), // 'LECTURE' | 'PRACTICUM' | 'EXAM' | 'PERSONAL'
-  category: text('category'), // 'ORGANIZATION' | 'SELF_STUDY' | 'COMMITTEE' | 'PERSONAL'
+  kind: text('kind').notNull(),
+  category: text('category'),
   title: text('title').notNull(),
   room: text('room'),
   notes: text('notes'),
-  repeat: text('repeat').notNull().default('WEEKLY'), // 'NONE' | 'WEEKLY'
-  weekday: integer('weekday'), // 1 = Senin, ..., 7 = Minggu
+  repeat: text('repeat').notNull().default('WEEKLY'),
+  weekday: integer('weekday'),
   intervalWeeks: integer('interval_weeks').notNull().default(1),
-  date: text('date'), // 'YYYY-MM-DD' untuk repeat = 'NONE'
-  validFrom: text('valid_from'), // 'YYYY-MM-DD' untuk repeat = 'WEEKLY'
+  date: text('date'),
+  validFrom: text('valid_from'),
   validUntil: text('valid_until'),
-  startMin: integer('start_min').notNull(), // 0 - 1439
-  endMin: integer('end_min').notNull(),     // 1 - 1440
+  startMin: integer('start_min').notNull(),
+  endMin: integer('end_min').notNull(),
   deletedAt: integer('deleted_at'),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
@@ -71,16 +61,13 @@ export const events = sqliteTable('events', {
   ixEventsCourse: index('ix_events_course').on(table.courseId),
 }));
 
-/**
- * 4. Event Exceptions (Pengecualian jadwal mingguan: CANCELLED / MOVED)
- */
 export const eventExceptions = sqliteTable('event_exceptions', {
   id: text('id').primaryKey(),
   eventId: text('event_id')
     .notNull()
     .references(() => events.id, { onDelete: 'cascade' }),
-  date: text('date').notNull(), // tanggal kemunculan asli
-  type: text('type').notNull(), // 'CANCELLED' | 'MOVED'
+  date: text('date').notNull(),
+  type: text('type').notNull(),
   newDate: text('new_date'),
   newStartMin: integer('new_start_min'),
   newEndMin: integer('new_end_min'),
@@ -92,9 +79,6 @@ export const eventExceptions = sqliteTable('event_exceptions', {
   ixExcNewDate: index('ix_exc_new_date').on(table.newDate),
 }));
 
-/**
- * 5. Tasks (Tugas & Tenggat Waktu)
- */
 export const tasks = sqliteTable('tasks', {
   id: text('id').primaryKey(),
   semesterId: text('semester_id')
@@ -105,12 +89,12 @@ export const tasks = sqliteTable('tasks', {
   seriesId: text('series_id'),
   title: text('title').notNull(),
   notes: text('notes'),
-  type: text('type').notNull().default('ASSIGNMENT'), // 'ASSIGNMENT' | 'REPORT' | 'QUIZ' | 'PROJECT'
-  dueAt: integer('due_at').notNull(), // epoch ms
-  dueHasTime: integer('due_has_time').notNull().default(1), // 0 | 1
-  priority: integer('priority').notNull().default(1), // 0: Rendah, 1: Sedang, 2: Tinggi
-  status: text('status').notNull().default('TODO'), // 'TODO' | 'DOING' | 'DONE'
-  prevStatus: text('prev_status'), // Status non-DONE sebelum DONE (untuk un-toggle)
+  type: text('type').notNull().default('ASSIGNMENT'),
+  dueAt: integer('due_at').notNull(),
+  dueHasTime: integer('due_has_time').notNull().default(1),
+  priority: integer('priority').notNull().default(1),
+  status: text('status').notNull().default('TODO'),
+  prevStatus: text('prev_status'),
   completedAt: integer('completed_at'),
   deletedAt: integer('deleted_at'),
   createdAt: integer('created_at').notNull(),
@@ -121,19 +105,16 @@ export const tasks = sqliteTable('tasks', {
   ixTasksCourse: index('ix_tasks_course').on(table.courseId, table.dueAt),
 }));
 
-/**
- * 6. Reminders (Aturan Pengingat Pengguna)
- */
 export const reminders = sqliteTable('reminders', {
   id: text('id').primaryKey(),
-  targetType: text('target_type').notNull(), // 'EVENT' | 'TASK' | 'STANDALONE'
+  targetType: text('target_type').notNull(),
   eventId: text('event_id')
     .references(() => events.id, { onDelete: 'cascade' }),
   taskId: text('task_id')
     .references(() => tasks.id, { onDelete: 'cascade' }),
-  title: text('title'), // Khusus STANDALONE
-  channel: text('channel').notNull().default('NOTIFICATION'), // 'NOTIFICATION' | 'ALARM'
-  offsetMin: integer('offset_min').notNull().default(0), // Menit sebelum target
+  title: text('title'),
+  channel: text('channel').notNull().default('NOTIFICATION'),
+  offsetMin: integer('offset_min').notNull().default(0),
   startAt: integer('start_at'),
   repeatJson: text('repeat_json'),
   isEnabled: integer('is_enabled').notNull().default(1),
@@ -145,9 +126,6 @@ export const reminders = sqliteTable('reminders', {
   ixRemindersTask: index('ix_reminders_task').on(table.taskId),
 }));
 
-/**
- * 7. Alarm Queue (Antrean Alarm Rolling Window - Jembatan ke Modul Native OS)
- */
 export const alarmQueue = sqliteTable('alarm_queue', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   reminderId: text('reminder_id')
@@ -155,7 +133,7 @@ export const alarmQueue = sqliteTable('alarm_queue', {
     .references(() => reminders.id, { onDelete: 'cascade' }),
   occurrenceKey: text('occurrence_key').notNull(),
   fireAt: integer('fire_at').notNull(),
-  channel: text('channel').notNull(), // 'NOTIFICATION' | 'ALARM'
+  channel: text('channel').notNull(),
   title: text('title').notNull(),
   body: text('body'),
   deepLink: text('deep_link'),

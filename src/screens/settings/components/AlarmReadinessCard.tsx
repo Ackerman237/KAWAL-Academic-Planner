@@ -16,11 +16,6 @@ const FIX_ACTION: Record<ReadinessId, () => void> = {
   fullScreen: openFullScreenAlarmSettings,
 };
 
-/**
- * Isi kartu "Status Alarm": menunjukkan apakah izin yang dibutuhkan sudah aktif.
- * Pengguna tidak perlu menjadwalkan alarm uji; status dibaca ulang setiap app kembali dibuka.
- * Pembungkus kartu (Card / sectionCard) disediakan layar pemakai.
- */
 export function AlarmReadinessCard() {
   const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);

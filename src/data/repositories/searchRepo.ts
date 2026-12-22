@@ -9,11 +9,6 @@ export interface SearchResultItem {
   eventKind?: string;
 }
 
-/**
- * Q8. Pencarian Sederhana (Master Plan §6 - Catalog Query Q8):
- * Melakukan pencarian LIKE tanpa FTS melintasi entitas tasks, courses, dan events
- * dalam semester aktif, dibatasi hingga 50 hasil.
- */
 export function searchAcademicEntities(
   query: string,
   semesterId: string = 'sem-5',
@@ -25,10 +20,8 @@ export function searchAcademicEntities(
   const db = getDb();
   if (db) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
       const { openDatabaseSync } = require('expo-sqlite');
       const expoDb = openDatabaseSync('app.db');
-      // Escape wildcard LIKE agar query literal (mis. "100%") tidak match semua baris
       const likePattern = `%${cleanQuery.replace(/[\\%_]/g, '\\$&')}%`;
 
       const sql = `
@@ -60,7 +53,6 @@ export function searchAcademicEntities(
           eventKind: r.eventKind ?? undefined,
         }));
       }
-      // DB siap tapi tidak ada hasil: benar-benar kosong, jangan pakai mock
       return [];
     } catch (err) {
       console.error('Failed to search SQLite:', err);
@@ -68,11 +60,9 @@ export function searchAcademicEntities(
     }
   }
 
-  // In-Memory Fallback untuk unit testing / non-SQLite environment
   const lower = cleanQuery.toLowerCase();
   const results: SearchResultItem[] = [];
 
-  // 1. Search tasks
   for (const t of MOCK_TASKS) {
     if (results.length >= limit) break;
     if (t.semesterId === semesterId && !t.deletedAt) {
@@ -87,7 +77,6 @@ export function searchAcademicEntities(
     }
   }
 
-  // 2. Search courses
   for (const c of MOCK_COURSES) {
     if (results.length >= limit) break;
     if (c.semesterId === semesterId && !c.deletedAt) {
@@ -105,7 +94,6 @@ export function searchAcademicEntities(
     }
   }
 
-  // 3. Search events
   for (const e of MOCK_EVENTS) {
     if (results.length >= limit) break;
     if (e.semesterId === semesterId && !e.deletedAt) {

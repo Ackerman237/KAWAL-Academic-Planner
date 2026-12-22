@@ -22,12 +22,12 @@ const course: Course = {
 };
 
 const semester = { startDate: '2026-09-01', endDate: '2027-01-31' };
-const now = new Date(2026, 10, 19, 12).getTime(); // 19 Nov 2026, siang lokal
+const now = new Date(2026, 10, 19, 12).getTime();
 
 test('courseSchedule: durasi selesai = SKS x 50 menit', () => {
-  assert.equal(resolveCourseEndMin(480, 2), 580); // 08:00 -> 09:40
-  assert.equal(resolveCourseEndMin(480, 3), 630); // 08:00 -> 10:30
-  assert.equal(resolveCourseEndMin(1140, 6), 1440); // 19:00 -> 24:00, pas batas
+  assert.equal(resolveCourseEndMin(480, 2), 580);
+  assert.equal(resolveCourseEndMin(480, 3), 630);
+  assert.equal(resolveCourseEndMin(1140, 6), 1440);
 });
 
 test('courseSchedule: menolak jadwal yang melewati 24:00 atau input tidak valid', () => {
@@ -47,7 +47,7 @@ test('courseSchedule: event mingguan memakai weekday + validFrom yang benar', ()
   assert.equal(event.weekday, 4);
   assert.equal(event.repeat, 'WEEKLY');
   assert.equal(event.intervalWeeks, 1);
-  assert.equal(event.validFrom, '2026-11-19'); // hari ini, lebih baru dari awal semester
+  assert.equal(event.validFrom, '2026-11-19');
   assert.equal(event.validUntil, '2027-01-31');
   assert.equal(event.startMin, 480);
   assert.equal(event.endMin, 630);
@@ -149,7 +149,7 @@ test('partitionCourseEvents: memisahkan jadwal rutin, ujian mendatang, dan riway
       kind: 'PRACTICUM',
       title: 'Responsi Modul 1',
       repeat: 'NONE',
-      date: '2026-11-19', // hari ini, selesai 10:00 (now = 12:00)
+      date: '2026-11-19',
       intervalWeeks: 1,
       startMin: 540,
       endMin: 600,

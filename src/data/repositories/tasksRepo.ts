@@ -22,9 +22,6 @@ export interface CreateTaskInput {
   priority?: TaskPriority;
 }
 
-/**
- * Mengambil seluruh tugas dari SQLite lokal (atau fallback mock).
- */
 export function getTasksFromDb(semesterId?: string): Task[] {
   const targetSemesterId = semesterId ?? getActiveSemesterIdFromDb();
   const db = getDb();
@@ -33,7 +30,6 @@ export function getTasksFromDb(semesterId?: string): Task[] {
   }
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const rows = expoDb.getAllSync(
@@ -66,15 +62,11 @@ export function getTasksFromDb(semesterId?: string): Task[] {
   }
 }
 
-/**
- * Menyimpan tugas baru ke dalam database SQLite.
- */
 export function insertTaskToDb(task: Task): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
@@ -103,10 +95,6 @@ export function insertTaskToDb(task: Task): void {
   }
 }
 
-/**
- * Menyimpan serangkaian tugas mingguan berulang (misal Laporan Praktikum Modul 1..10)
- * dengan penomoran otomatis dan ID seri grup yang sama.
- */
 export function insertTaskSeriesToDb(
   baseTask: Task,
   count: number,
@@ -120,7 +108,6 @@ export function insertTaskSeriesToDb(
     const taskDueDate = baseTask.dueAt + i * intervalWeeks * 7 * 86_400_000;
     const taskId = `task-${Date.now().toString(36)}-${i}-${Math.random().toString(36).slice(2, 6)}`;
 
-    // Penomoran otomatis jika modul/laporan/pertemuan
     let taskTitle = baseTitle;
     if (count > 1) {
       const lower = baseTitle.toLowerCase();
@@ -147,7 +134,6 @@ export function insertTaskSeriesToDb(
     createdTasks.push(taskItem);
   }
 
-  // Satu transaksi: gagal di tengah seri tidak meninggalkan seri setengah jadi
   runInTransaction(() => {
     for (const t of createdTasks) insertTaskToDb(t);
   });
@@ -155,15 +141,11 @@ export function insertTaskSeriesToDb(
   return createdTasks;
 }
 
-/**
- * Memperbarui tenggat (due_at) sebuah tugas di SQLite.
- */
 export function updateTaskDueAtInDb(taskId: string, dueAt: number): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
@@ -176,15 +158,11 @@ export function updateTaskDueAtInDb(taskId: string, dueAt: number): void {
   }
 }
 
-/**
- * Memperbarui catatan (notes) sebuah tugas di SQLite.
- */
 export function updateTaskNotesInDb(taskId: string, notes: string): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
@@ -197,17 +175,11 @@ export function updateTaskNotesInDb(taskId: string, notes: string): void {
   }
 }
 
-/**
- * Mengubah status centang tugas (TODO <-> DONE) di SQLite.
- * Status non-DONE sebelumnya disimpan di kolom `prev_status` sehingga
- * un-toggle mengembalikan status asli (mis. DOING), bukan selalu TODO.
- */
 export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const now = Date.now();
@@ -226,7 +198,6 @@ export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
       'UPDATE tasks SET status = ?, prev_status = ?, completed_at = ?, updated_at = ? WHERE id = ?;',
       [status, prevStatus, completedAt, now, taskId]
     );
-    // Satu titik untuk semua layar: suara "selesai" hanya saat tugas ditandai selesai.
     if (isDone) {
       playSound('done');
     } else {
@@ -260,10 +231,6 @@ export interface TasksViewData {
   urgentTasks: EnrichedTaskItem[];
 }
 
-
-/**
- * Format timestamp milidetik ke string tampilan waktu yang rapi (UTC / Local)
- */
 export function formatTaskDueDate(epochMs: number, dueHasTime: boolean = true): string {
   const d = new Date(epochMs);
   const dayName = daysFull()[d.getDay()] ?? '';
@@ -283,28 +250,18 @@ export function formatTaskDueDate(epochMs: number, dueHasTime: boolean = true): 
   });
 }
 
-/**
- * Filter tugas aktif (belum selesai & belum dihapus).
- */
 export function filterActiveTasks(tasks: Task[], semesterId: string): Task[] {
   return tasks.filter(
     (t) => t.semesterId === semesterId && t.status !== 'DONE' && !t.deletedAt
   );
 }
 
-/**
- * Filter tugas terlambat (aktif dan dueAt < now).
- */
 export function filterOverdueTasks(tasks: Task[], semesterId: string, now: number): Task[] {
   return tasks
     .filter((t) => t.semesterId === semesterId && t.status !== 'DONE' && !t.deletedAt && t.dueAt < now)
     .sort((a, b) => a.dueAt - b.dueAt);
 }
 
-/**
- * Keyset pagination untuk riwayat tugas yang sudah selesai (DONE).
- * Menggunakan completedAt sebagai kursor berurut DESC.
- */
 export function paginateCompletedTasks(
   tasks: Task[],
   semesterId: string,
@@ -334,11 +291,6 @@ export function paginateCompletedTasks(
   };
 }
 
-/**
- * Bulk Orchestrator untuk Layar Daftar Tugas.
- * Mengelompokkan tugas berdasarkan horison waktu (Terlambat, Minggu Ini, Nanti, Selesai)
- * dan menghitung skor urgensi di memori.
- */
 export function buildTasksViewData(params: {
   allTasks: Task[];
   allCourses: Course[];
@@ -360,7 +312,6 @@ export function buildTasksViewData(params: {
       !isTaskArchivedByAge(t, archivePolicy, nowTime)
   );
 
-  // Batas akhir "Minggu ini" (7 hari dari nowTime)
   const endOfWeekHorizon = nowTime + 7 * 86_400_000;
 
   const enrich = (task: Task): EnrichedTaskItem => {
@@ -408,7 +359,6 @@ export function buildTasksViewData(params: {
     }
   }
 
-  // Urutkan tiap grup berdasarkan dueAt ASC
   overdueTasks.sort((a, b) => a.dueAt - b.dueAt);
   thisWeekTasks.sort((a, b) => a.dueAt - b.dueAt);
   laterTasks.sort((a, b) => a.dueAt - b.dueAt);
@@ -417,7 +367,6 @@ export function buildTasksViewData(params: {
     .map(enrich)
     .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0));
 
-  // Tugas mendesak: Seluruh overdue + tugas prioritas tinggi atau due dalam 48 jam
   const urgentTasks = activeTasks
     .map(enrich)
     .filter((t) => t.dueAt < nowTime || t.effectivePriority === 2 || t.urgency > 200)

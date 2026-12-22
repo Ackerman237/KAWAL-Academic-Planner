@@ -80,7 +80,6 @@ export default function CalendarScreen() {
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const { date: paramDate } = useLocalSearchParams<{ date?: string }>();
-  // Default tanggal: hari ini menurut perangkat
   const [selectedDate, setSelectedDate] = useState<string>(() => localTodayStr(Date.now()));
 
   useEffect(() => {
@@ -95,7 +94,6 @@ export default function CalendarScreen() {
   const [isBreakConfigModalOpen, setIsBreakConfigModalOpen] = useState<boolean>(false);
   const [breakSettings, setBreakSettingsState] = useState(() => getBreakSettings());
 
-  // Scroll animation untuk header compact & ref scroll-to-top
   const scrollY = useRef(new Animated.Value(0)).current;
   const scrollViewRef = useRef<any>(null);
 
@@ -106,19 +104,13 @@ export default function CalendarScreen() {
     return () => sub.remove();
   }, []);
 
-  // State Modal Notifikasi & Alarm
-
-  // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
 
-  // State Modal Peringatan Bentrok In-Screen
   const [conflictModalVisible, setConflictModalVisible] = useState(false);
   const [conflictModalData, setConflictModalData] = useState<ConflictModalData | null>(null);
 
-  // Accordion Expand kartu agenda non-matkul (acara pribadi & kegiatan non-course)
   const [expandedOccId, setExpandedOccId] = useState<string | null>(null);
 
-  // Timer real-time waktu sekarang: Minute-Edge Alignment (Hemat Baterai & CPU)
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
 
   useEffect(() => {
@@ -126,18 +118,14 @@ export default function CalendarScreen() {
     let intervalId: NodeJS.Timeout | null = null;
 
     const syncMinuteEdge = () => {
-      // 1. Perbarui waktu sekarang
       setCurrentTime(new Date());
 
-      // 2. Bersihkan timer sebelumnya
       if (timeoutId) clearTimeout(timeoutId);
       if (intervalId) clearInterval(intervalId);
 
-      // 3. Hitung milidetik menuju detik ke-00 menit berikutnya (+50ms padding rollover OS)
       const now = Date.now();
       const msToNextMinute = 60000 - (now % 60000) + 50;
 
-      // 4. Bangun tepat di pergantian menit, lalu pasang interval tiap 60 detik
       timeoutId = setTimeout(() => {
         setCurrentTime(new Date());
         intervalId = setInterval(() => {
@@ -148,7 +136,6 @@ export default function CalendarScreen() {
 
     syncMinuteEdge();
 
-    // Sinkronkan seketika saat aplikasi kembali aktif dari background / sleep
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (nextAppState === 'active') {
         syncMinuteEdge();
@@ -166,11 +153,8 @@ export default function CalendarScreen() {
   const currentMinute = currentTime.getMinutes();
   const isCurrentDay = selectedDate === localTodayStr(currentTime.getTime());
   const currentTimeString = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
-  // Grid hanya mencakup 07:00–24:00. Jika sekarang lebih awal, penanda "now"
-  // ditempel di baris pertama agar tetap terlihat (clamp seperti time-grid lain).
   const isBeforeTimeline = isCurrentDay && currentHour < TIMELINE_START_HOUR;
 
-  // Re-query database saat layar kalender difokuskan & sinkronkan jam seketika
   useFocusEffect(
     useCallback(() => {
       setCurrentTime(new Date());
@@ -179,21 +163,17 @@ export default function CalendarScreen() {
     }, [])
   );
 
-  // Ambil semester aktif dari database
   const activeSemester = useMemo(() => {
     const sems = getSemestersFromDb();
     return sems.find((s) => s.isActive) ?? sems[0];
   }, [refreshKey]);
 
-  // Map courses untuk badge mata kuliah pada tugas
   const courses = useMemo(() => getCoursesFromDb(activeSemester?.id), [refreshKey, activeSemester]);
   const courseMap = useMemo(() => createCourseMap(courses), [courses]);
 
-  // Modal Pengaturan Sesi Kelas / Pembatalan
   const [selectedSessionOcc, setSelectedSessionOcc] = useState<CalendarOccurrence | null>(null);
   const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
 
-  // Query events & view data (Kuliah menggabungkan LECTURE + PRACTICUM)
   const calendarFilterKind: EventKind | 'CLASS' | 'ALL' =
     filterKind === 'TASK' ? 'ALL' : filterKind === 'LECTURE' ? 'CLASS' : filterKind;
   const allSemesterEvents = useMemo(() => getEventsFromDb(activeSemester?.id), [activeSemester, refreshKey]);
@@ -207,7 +187,6 @@ export default function CalendarScreen() {
     });
   }, [courses, selectedDate, calendarFilterKind, refreshKey, activeSemester, allSemesterEvents]);
 
-  // Query tasks untuk hari yang dipilih
   const tasks = useMemo(() => getTasksFromDb(activeSemester?.id), [refreshKey, activeSemester]);
   const tasksByHour = useMemo(() => {
     const map = new Map<number, TaskDetailModalTask[]>();
@@ -243,7 +222,6 @@ export default function CalendarScreen() {
     return map;
   }, [tasks, selectedDate, filterKind, courseMap]);
 
-  // Hitung jumlah agenda & tugas per kategori untuk filter chip
   const filterCounts = useMemo(() => {
     const dayTasksCount = tasks.filter((t) => {
       if (!t.dueAt || t.deletedAt) return false;
@@ -275,7 +253,6 @@ export default function CalendarScreen() {
     setRefreshKey((k) => k + 1);
   };
 
-  // Handler buka modal bentrok (In-Screen Transparent Modal)
   const openConflictModal = (conflict: ConflictPair) => {
     setConflictModalData({
       courseName: conflict.occA.courseName ?? conflict.occA.title,
@@ -290,7 +267,6 @@ export default function CalendarScreen() {
     setConflictModalVisible(true);
   };
 
-  // Handler navigasi minggu
   const navigateWeek = (offsetDays: number) => {
     const current = new Date(selectedDate + 'T00:00:00Z');
     const target = new Date(current.getTime() + offsetDays * 86_400_000);
@@ -301,7 +277,6 @@ export default function CalendarScreen() {
     setSelectedDate(localTodayStr(Date.now()));
   };
 
-  // Group occurrences berdasarkan jam mulai
   const occurrencesByHour = useMemo(() => {
     const map = new Map<number, CalendarOccurrence[]>();
     for (const h of TIMELINE_HOURS) {
@@ -324,7 +299,6 @@ export default function CalendarScreen() {
     return map;
   }, [viewData.dayOccurrences, filterKind]);
 
-  // Jumlah item yang benar-benar tampil di timeline (agenda + tugas) setelah filter
   const visibleItemCount = useMemo(() => {
     let total = 0;
     occurrencesByHour.forEach((list) => {
@@ -338,7 +312,6 @@ export default function CalendarScreen() {
   const activeFilterKey = FILTER_ITEMS.find((f) => f.key === filterKind)?.labelKey;
   const activeFilterLabel = activeFilterKey ? t(activeFilterKey) : '';
 
-  // Interpolasi Header Compact saat Scroll
   const headerPaddingVertical = scrollY.interpolate({
     inputRange: [0, 35],
     outputRange: [14, 8],
@@ -353,7 +326,7 @@ export default function CalendarScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* 1. App Header Sticky & Compact on Scroll */}
+      
       <Animated.View
         style={[
           styles.header,
@@ -398,7 +371,6 @@ export default function CalendarScreen() {
         </View>
       </Animated.View>
 
-      {/* Overlay Pencarian Akademik Global Universal */}
       <KawalSearchOverlay
         visible={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
@@ -415,7 +387,7 @@ export default function CalendarScreen() {
           { useNativeDriver: false }
         )}
       >
-        {/* 2. Month Selector & Header Controls */}
+        
         <View style={styles.monthControlsRow}>
           <View style={styles.monthLeft}>
             <Pressable
@@ -484,7 +456,6 @@ export default function CalendarScreen() {
           </View>
         </View>
 
-        {/* 3. Kalender: Mode Expand Bulanan vs Strip 7-Hari */}
         {isCalendarExpanded ? (
           <View style={styles.monthExpandedCard}>
             <View style={styles.monthWeekdayRow}>
@@ -504,7 +475,6 @@ export default function CalendarScreen() {
               {viewData.monthMatrix.map((cell) => {
                 const isSelected = cell.date === selectedDate;
                 const isToday = cell.date === localTodayStr(Date.now());
-                // Minggu bulan ini = merah penuh; bila hari ini: latar putih, tanggal merah.
                 const isSunday = cell.isSunday && cell.isCurrentMonth;
                 const isSundayToday = isSunday && isToday;
 
@@ -543,7 +513,6 @@ export default function CalendarScreen() {
               })}
             </View>
 
-            {/* Context Summary Strip */}
             <View style={styles.monthSelectedSummary}>
               <View style={styles.monthSummaryLeft}>
                 <Text style={styles.monthSummaryDate}>{formatDateIndoShort(selectedDate)}</Text>
@@ -569,7 +538,6 @@ export default function CalendarScreen() {
               {viewData.weekDays.map((day) => {
                 const isSelected = day.isoDate === selectedDate;
                 const isSunday = isoWeekday(day.isoDate) === 7;
-                // Minggu = kartu merah penuh; bila Minggu adalah hari ini: latar putih, tanggal merah.
                 const isSundayToday = isSunday && day.isoDate === localTodayStr(Date.now());
 
                 const cellStyle = isSundayToday
@@ -624,7 +592,6 @@ export default function CalendarScreen() {
                     <Text style={nameStyle}>{day.dayName}</Text>
                     <Text style={numStyle}>{day.dayNumber}</Text>
 
-                    {/* Dot indicators */}
                     <View style={styles.dotRow}>
                       {day.dotCount > 0 ? (
                         Array.from({ length: Math.min(day.dotCount, 2) }).map((_, i) => (
@@ -655,7 +622,6 @@ export default function CalendarScreen() {
           </View>
         )}
 
-        {/* 4. Filter kategori: 5 pil universal rata kiri-kanan */}
         <ScrollPills
           fill
           items={FILTER_ITEMS.map((item) => {
@@ -669,7 +635,7 @@ export default function CalendarScreen() {
           value={filterKind}
           onChange={setFilterKind}
         />
-        {/* 5. Agenda Conflict Warning Card (Hanya muncul jika ada bentrok) */}
+        
         {viewData.conflicts.length > 0 && filterKind !== 'TASK' && (
           <Pressable
             style={({ pressed }) => [
@@ -700,7 +666,6 @@ export default function CalendarScreen() {
           </Pressable>
         )}
 
-        {/* 6. Hourly Timeline Grid (Selalu Tampil untuk Menampung Aktivitas Pribadi & Kuliah) */}
         <View style={styles.timelineSection}>
           {TIMELINE_HOURS.map((hour) => {
               const hourFormatted = `${hour.toString().padStart(2, '0')}:00`;
@@ -717,7 +682,6 @@ export default function CalendarScreen() {
                   : breakSettings.endMin;
               const isBreakHour = hour === Math.floor(effectiveBreakStart / 60);
 
-              // Indikator Garis Merah Real-Time
               const isThisHour = isBeforeTimeline
                 ? hour === TIMELINE_START_HOUR
                 : isCurrentDay && hour === currentHour;
@@ -728,16 +692,14 @@ export default function CalendarScreen() {
 
               return (
                 <View key={hour} style={styles.timelineRow}>
-                  {/* Kolom Jam */}
+                  
                   <View style={styles.hourLabelCol}>
                     <Text style={styles.hourText}>{hourFormatted}</Text>
                   </View>
 
-                  {/* Kolom Garis & Konten */}
                   <View style={styles.hourContentCol}>
                     <View style={styles.hourDividerLine} />
 
-                  {/* Indikator Waktu Sekarang Bergerak Sesuai Menit Real-Time */}
                   {isThisHour && (
                     <View style={[styles.nowIndicatorRow, { marginTop: nowTopOffset }]}>
                       <View style={styles.nowDot} />
@@ -748,7 +710,6 @@ export default function CalendarScreen() {
                     </View>
                   )}
 
-                  {/* Jeda Istirahat / Ishoma Dinamis */}
                   {isBreakHour && breakSettings.enabled && filterKind !== 'TASK' && (
                     <Pressable
                       style={styles.ishomaBanner}
@@ -763,7 +724,6 @@ export default function CalendarScreen() {
                     </Pressable>
                   )}
 
-                  {/* Tugas Bertenggat di Jam Ini */}
                   {tasksInHour.map((task) => {
                     const isDone = task.status === 'DONE';
                     const countdown = calculateCountdown(task.dueAt, currentTime.getTime());
@@ -831,12 +791,10 @@ export default function CalendarScreen() {
                     );
                   })}
 
-                  {/* Event Cards dalam jam ini */}
                   {occsInHour.map((occ) => {
                     return (
                       <View key={occ.id} style={styles.eventCardWrapper}>
                         {occ.isCancelled ? (
-                          // Card Dibatalkan (Strikethrough) - Tekan untuk membuka modal pulihkan jadwal
                           <Pressable
                             style={({ pressed }) => [
                               styles.cancelledCard,
@@ -890,7 +848,6 @@ export default function CalendarScreen() {
                             </View>
                           </Pressable>
                         ) : occ.isConflicted ? (
-                          // Card Bentrok (Coral Tinted) - Tekan untuk membuka modal bentrok
                           <Pressable
                             style={({ pressed }) => [
                               styles.conflictedCard,
@@ -955,7 +912,6 @@ export default function CalendarScreen() {
                             </View>
                           </Pressable>
                         ) : (
-                          // Normal Schedule Card / Personal Activity Card
                           <Pressable
                             style={({ pressed }) => [
                               styles.normalCard,
@@ -971,11 +927,9 @@ export default function CalendarScreen() {
                             ]}
                             onPress={() => {
                               if (occ.courseId) {
-                                // Kartu akademik: buka popup pengaturan sesi
                                 setSelectedSessionOcc(occ);
                                 setIsSessionModalOpen(true);
                               } else {
-                                // Kartu personal (tanpa courseId): accordion expand detail
                                 setExpandedOccId((prev) => (prev === occ.id ? null : occ.id));
                               }
                             }}
@@ -1040,7 +994,6 @@ export default function CalendarScreen() {
                               )}
                             </View>
 
-                            {/* Seksi Expand Accordion: Detail lengkap kartu non-matkul */}
                             {!occ.courseId && expandedOccId === occ.id && (
                               <View style={styles.occExpandSection}>
                                 {occ.category && (
@@ -1083,7 +1036,6 @@ export default function CalendarScreen() {
           })}
         </View>
 
-        {/* Empty state informatif di bagian bawah timeline bila hari ini bersih dari agenda */}
         {visibleItemCount === 0 && (
           <View style={styles.emptyContainer}>
             <Card style={styles.emptyCard}>
@@ -1102,9 +1054,6 @@ export default function CalendarScreen() {
         )}
       </Animated.ScrollView>
 
-      {/* Modal Pengaturan Alarm & Notifikasi */}
-
-      {/* Modal Detail Tugas */}
       <TaskDetailModal
         task={selectedTask}
         visible={selectedTask !== null}
@@ -1116,14 +1065,12 @@ export default function CalendarScreen() {
         onTaskUpdated={() => setRefreshKey((k) => k + 1)}
       />
 
-      {/* Modal Peringatan Bentrok In-Screen (Transparan di atas Kalender) */}
       <ConflictWarningModal
         visible={conflictModalVisible}
         data={conflictModalData}
         onClose={() => setConflictModalVisible(false)}
       />
 
-      {/* Modal Pengaturan Sesi Kelas / Pembatalan */}
       <ClassSessionActionModal
         visible={isSessionModalOpen}
         occurrence={selectedSessionOcc}
@@ -1132,7 +1079,6 @@ export default function CalendarScreen() {
           setSelectedSessionOcc(null);
         }}
         onRefresh={() => {
-          // Isi modal adalah salinan sesi lama; tutup agar tidak menampilkan status basi.
           setRefreshKey((k) => k + 1);
           setIsSessionModalOpen(false);
           setSelectedSessionOcc(null);
@@ -1144,7 +1090,7 @@ export default function CalendarScreen() {
           });
         }}
       />
-      {/* Modal Pengaturan Jeda Istirahat / Ishoma */}
+      
       <BreakConfigModal
         visible={isBreakConfigModalOpen}
         onClose={() => setIsBreakConfigModalOpen(false)}

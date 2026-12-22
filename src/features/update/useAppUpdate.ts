@@ -15,18 +15,14 @@ import {
 import * as Device from 'expo-device';
 
 export interface AppUpdateController {
-  /** Jalankan pengecekan; hasilnya dikembalikan supaya pemanggil manual bisa memberi tahu pengguna. */
   check: (manual: boolean, opts?: { silent?: boolean }) => Promise<CheckResult['status']>;
-  /** Tag versi baru yang sudah ditemukan (null bila belum ada), untuk penanda di layar Tentang. */
   availableTag: string | null;
-  /** Buka lagi popup pembaruan untuk versi yang sudah ditemukan. */
   reopen: () => void;
   modalProps: UpdateModalProps;
 }
 
 export function useAppUpdate(): AppUpdateController {
   const { t } = useTranslation();
-  // Info versi baru dipakai bersama semua layar (titik merah, Tentang, popup).
   const info = useAvailableUpdate();
   const [visible, setVisible] = useState(false);
   const [phase, setPhase] = useState<UpdatePhase>('available');
@@ -95,7 +91,6 @@ export function useAppUpdate(): AppUpdateController {
       setErrorCode(outcome.code);
       setPhase('error');
     } else {
-      // Pemasang Android sudah terbuka; kalau pengguna membatalkannya, popup tetap bisa dipakai lagi.
       setPhase('available');
     }
   }, [info, rememberIgnore]);

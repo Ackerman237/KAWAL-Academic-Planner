@@ -15,7 +15,6 @@ import {
 import { createDriveApi, DriveHttpError } from '../src/services/drive/driveApi.ts';
 import { bytesToBase64 } from '../src/domain/base64.ts';
 
-/** Drive tiruan di memori; createdTime bertambah tiap unggah agar urutannya pasti. */
 function memoryBackend(opts: { signInResult?: { email: string } | null; failWith?: Error } = {}) {
   const files = new Map<string, { item: DriveBackupFileItem; bytes: Uint8Array }>();
   let n = 0;
@@ -67,7 +66,6 @@ test('driveService: connect, restore session and disconnect lifecycle', async ()
   assert.equal(acc.isConnected, true);
   assert.equal(acc.email, 'test.user@kampus.id');
 
-  // Sesi dipulihkan tanpa dialog setelah akun dilupakan di memori
   setDriveBackend(backend);
   const restored = await restoreDriveSession();
   assert.equal(restored.isConnected, true);
@@ -138,8 +136,6 @@ test('driveService: HTTP errors map to Indonesian messages', async () => {
   await assert.rejects(listDriveBackups(), /koneksi internet/);
   setDriveBackend(null);
 });
-
-// ---- klien REST ----
 
 function fakeFetch(responses: { status: number; json?: unknown; bytes?: Uint8Array }[]) {
   const calls: { url: string; init: RequestInit }[] = [];

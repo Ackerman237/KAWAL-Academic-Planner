@@ -1,11 +1,3 @@
-/**
- * Sumber Kebenaran Desain Tunggal (Design Tokens SSOT)
- * Mengacu pada Restrained Neo-Brutalist Academic (design-refs/ dan Master Plan §10.3-§10.5).
- * Seluruh inkonsistensi Stitch telah distandardisasi di sini.
- *
- * Tema (terang/gelap) dipilih SEKALI saat aplikasi dibuka (lihat theme/scheme.ts).
- * Semua layar membaca `THEME.colors`, yang sudah berisi palet aktif.
- */
 import {
   normalizeHexColor,
   resolveLaunchScheme,
@@ -21,18 +13,14 @@ export interface ColorPalette {
   paper: string;
   surface: string;
   surfacePure: string;
-  /** Teks utama, icon, border, dan bayangan keras. Di mode gelap berwarna krem. */
   ink: string;
-  /** Warna border (garis tegas). Terang: hitam ink. Gelap: tulang redup agar tidak menyilaukan. */
   line: string;
-  /** Warna bayangan keras (offset tanpa blur). */
   shadow: string;
 
   primary: string;
   coral: string;
   mint: string;
   periwinkle: string;
-  /** Warna fungsional prioritas tugas (slider): rendah hijau, sedang kuning, tinggi merah. */
   priorityLow: string;
   priorityMid: string;
   priorityHigh: string;
@@ -68,42 +56,33 @@ export interface ColorPalette {
   tintPeriwinkle: string;
   tintYellow: string;
   coralInk: string;
-  /** Teks/ikon di atas latar primary penuh (tombol utama, FAB, badge aktif). */
   onPrimary: string;
-  /** Teks/ikon di atas latar coral penuh (mis. kartu hari Minggu, badge mendesak). */
   onCoral: string;
-  /** Teks/ikon di atas latar mint penuh (badge selesai, centang). */
   onMint: string;
 
-  /** Garis pemisah tegas (sumbu linimasa, batas kolom). */
   divider: string;
-  /** Latar trek/pil netral (mis. latar indikator tab). */
   trackSoft: string;
   trackSoftDeep: string;
 }
 
-/** Trio warna prioritas: sama di semua tema agar makna hijau-kuning-merah tetap terbaca. */
 const PRIORITY_COLORS = { low: '#A9D9C3', mid: '#FFD84D', high: '#FF705D' } as const;
 
-/** Palet terang (Kertas Gading). */
 export const LIGHT_COLORS: ColorPalette = {
-  paper: '#F5F0E6', // Latar belakang canvas layar
-  surface: '#FFFDF7', // Latar belakang kartu
-  surfacePure: '#FFFFFF', // Latar belakang elemen murni putih
+  paper: '#F5F0E6',
+  surface: '#FFFDF7',
+  surfacePure: '#FFFFFF',
   ink: '#171717',
   line: '#171717',
   shadow: '#171717',
 
-  // Status & Aksen Fungsional
-  primary: '#FFD84D', // Electric Yellow: Nav aktif, tombol utama, FAB
+  primary: '#FFD84D',
   priorityLow: PRIORITY_COLORS.low,
   priorityMid: PRIORITY_COLORS.mid,
   priorityHigh: PRIORITY_COLORS.high,
-  coral: '#FF705D', // Coral: HANYA untuk tugas terlambat, darurat, bentrok
-  mint: '#A9D9C3', // Mint: HANYA untuk status selesai / centang tugas
-  periwinkle: '#B8C9FF', // Aksen sekunder
+  coral: '#FF705D',
+  mint: '#A9D9C3',
+  periwinkle: '#B8C9FF',
 
-  // Warna Kategori Mata Kuliah (Tersendiri agar tidak bentrok dengan warna status)
   course: {
     periwinkle: '#B8C9FF',
     lilac: '#D8C4F5',
@@ -113,7 +92,6 @@ export const LIGHT_COLORS: ColorPalette = {
     stone: '#D9D4C7',
   },
 
-  // Netral teks sekunder & garis halus (dari layar Stitch)
   muted: '#666666',
   mutedStrong: '#555555',
   mutedFaint: '#707070',
@@ -121,8 +99,7 @@ export const LIGHT_COLORS: ColorPalette = {
   stoneDeep: '#57534E',
   stoneMid: '#78716C',
 
-  // Permukaan turunan (Stitch screens)
-  surfaceVariant: '#E5E2E1', // Kartu jadwal dibatalkan (Stitch kalender-rabu-dibatalkan)
+  surfaceVariant: '#E5E2E1',
   surfaceAlt: '#F6F3F2',
   surfaceSunken: '#F0EDED',
   surfaceWarm: '#F3EFE6',
@@ -130,7 +107,6 @@ export const LIGHT_COLORS: ColorPalette = {
   lineSand: '#EAE6DB',
   lineSandDeep: '#C5C1B8',
 
-  // Tint status & kategori (Stitch screens)
   tintCoralSoft: '#FFDAD5',
   tintCoralPale: '#FFE5E0',
   tintCoralWash: '#FFF2F0',
@@ -147,13 +123,6 @@ export const LIGHT_COLORS: ColorPalette = {
   trackSoftDeep: '#E2E2DF',
 };
 
-/**
- * 4 varian palet terang:
- * - IVORY (default): Kertas gading klasik KAWAL + kuning elektrik.
- * - SNOW: Putih bersih netral + kuning elektrik.
- * - SAGE: Kertas mint lembut yang tenang di mata.
- * - MONO_LIGHT: Hitam putih murni + status merah/hijau.
- */
 export const LIGHT_VARIANTS: Record<LightVariant, ColorPalette> = {
   IVORY: LIGHT_COLORS,
   SNOW: {
@@ -197,7 +166,6 @@ export const LIGHT_VARIANTS: Record<LightVariant, ColorPalette> = {
   },
   MONO_LIGHT: {
     ...LIGHT_COLORS,
-    // Bayangan abu agar elemen berlatar hitam (primary) tetap terlihat punya bayangan, tidak menyatu.
     shadow: '#A1A1AA',
     paper: '#F4F4F5',
     surface: '#FFFFFF',
@@ -232,13 +200,6 @@ export const LIGHT_VARIANTS: Record<LightVariant, ColorPalette> = {
   },
 };
 
-/**
- * 4 varian palet gelap hitam-putih murni (tanpa undertone cokelat/sepia):
- * - GEIST (default): Pure grayscale R=G=B (referensi Vercel Geist) + status merah/hijau.
- * - OLED: Hitam paling gelap (#121212, bukan hitam pekat) + status merah/hijau.
- * - ZINC: Abu gelap dingin (referensi Linear/Tailwind Zinc) + status merah/hijau.
- * - MONO: Hitam putih murni tanpa warna status.
- */
 export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
   GEIST: {
     paper: '#181818',
@@ -462,7 +423,6 @@ export const DARK_VARIANTS: Record<DarkVariant, ColorPalette> = {
   },
 };
 
-/** Palet gelap default (Geist B&W + Status). */
 export const DARK_COLORS: ColorPalette = DARK_VARIANTS.GEIST;
 export type CourseColorKey = keyof ColorPalette['course'];
 
@@ -491,7 +451,6 @@ export const TYPOGRAPHY = {
     body: 'Inter-Regular',
     bodyMedium: 'Inter-Medium',
     bodyBold: 'Inter-Bold',
-    /** Wordmark KAWAL dan judul di splash (Fredoka Bold: bulat, tebal, ramah). */
     display: 'Fredoka-Bold',
   },
   sizes: {
@@ -518,10 +477,6 @@ export const SPACING = {
   bottomNavClearance: 112,
 } as const;
 
-/**
- * Token Tombol Aksi Tambah Cepat (FAB) Neo-brutalist.
- * Dipusatkan di sini agar ukuran tombol dan bayangannya mudah disesuaikan sewaktu-waktu.
- */
 export const FAB = {
   containerSize: 56,
   buttonSize: 52,
@@ -529,77 +484,50 @@ export const FAB = {
   shadowOffset: 4,
 } as const;
 
-/**
- * Token gerak (motion). Karakter brutalist: tegas, pendek, tanpa membal.
- * Semua animasi layar memakai durasi dari sini agar terasa seragam.
- */
 export const MOTION = {
   duration: {
-    press: 90, // tekan / lepas tombol
-    fast: 150, // pindah tab, tutup menu
-    base: 200, // buka menu, modal
-    slow: 280, // transisi layar penuh
+    press: 90,
+    fast: 150,
+    base: 200,
+    slow: 280,
   },
-  stagger: 30, // jeda antar item daftar saat masuk (ms)
-  staggerMaxItems: 6, // item setelahnya muncul serentak
+  stagger: 30,
+  staggerMaxItems: 6,
 } as const;
 
-/**
- * Token popup (KawalSheet & KawalDialog). Nilai sheet mengikuti design-refs
- * (action-sheet-peringatan-bentrok): radius atas 10, padding 12/20/32, tombol tutup 32.
- */
 export const MODAL = {
-  /** Opasitas scrim tunggal untuk semua popup. */
   scrim: 0.5,
-  /** Radius sudut atas sheet bawah. */
   sheetRadius: 10,
-  /** Sisi tombol tutup (kotak berbingkai + bayangan keras). */
   closeSize: 32,
-  /** Lebar dialog tengah. */
   dialogWidth: 420,
-  /** Radius sudut dialog tengah (lebih lembut dari card biasa). */
   dialogRadius: 16,
-  /** Jarak dialog ke tepi layar (kecil agar dialog melebar ke samping). */
   dialogMargin: 14,
-  /** Ruang dalam dialog tengah. */
   dialogPadding: 24,
   dialogGap: 20,
   sheetPadding: { top: 12, horizontal: 20, bottom: 32 },
-  /** Batas tinggi sheet terhadap tinggi layar. */
   sheetMaxHeight: 0.85,
   handle: { width: 40, height: 4 },
 } as const;
 
-/**
- * Token tutorial penggunaan pertama kali (KawalCoachmark).
- * Latar sengaja sangat tipis agar layar di belakang tetap terbaca; kartu boleh mepet tepi layar.
- */
 export const COACHMARK = {
-  /** Opasitas latar redup. */
   scrim: 0.38,
-  /** Jarak kartu ke tepi layar (kecil agar kartu boleh mepet). */
   edgeMargin: 8,
-  /** Jarak kartu ke elemen yang ditunjuk. */
   gap: 18,
-  /** Lebar maksimum kartu. */
   maxWidth: 420,
-  /** Sisi segitiga panah. */
   arrow: 16,
 } as const;
 
-/** Pilihan warna aksen cepat untuk kustomisasi warna mandiri. */
 export const ACCENT_PRESETS: readonly string[] = [
-  '#F4C430', // Gold Elektrik
-  '#38BDF8', // Sky Cyan
-  '#4ADE80', // Mint Segar
-  '#FB7185', // Rose Coral
-  '#C084FC', // Lilac
-  '#FB923C', // Amber Peach
-  '#818CF8', // Indigo Periwinkle
-  '#171717', // Hitam Tegas
+  '#F4C430',
+  '#38BDF8',
+  '#4ADE80',
+  '#FB7185',
+  '#C084FC',
+  '#FB923C',
+  '#818CF8',
+  '#171717',
 ];
 
-/** Pilih warna teks kontras (#171717 atau #FFFFFF) di atas warna latar HEX. */
 export function computeContrastInk(hex: string): string {
   const clean = normalizeHexColor(hex);
   if (!clean) return '#171717';
@@ -645,7 +573,6 @@ export function buildTheme(
       color: colors.line,
     },
   };
-  // Hard Neo-Brutalist Shadows (offset tanpa blur); warna mengikuti ink aktif
   const shadows = {
     card: {
       width: 3,
@@ -671,7 +598,6 @@ export function buildTheme(
       color: colors.shadow,
       boxShadow: `1px 1px 0px ${colors.shadow}`,
     },
-    /** Bayangan sheet yang menempel di bawah layar (offset ke atas). */
     sheetTop: {
       boxShadow: `0px -3px 0px ${colors.line}`,
     },
@@ -704,13 +630,7 @@ const INITIAL_THEME = buildTheme(
 
 export const COLOR_SCHEME: ColorScheme = INITIAL_THEME.isDark ? 'dark' : 'light';
 export const IS_DARK: boolean = INITIAL_THEME.isDark;
-/** Palet aktif + alias `dark` untuk domain/theme.ts dan test. */
 export const COLORS = INITIAL_THEME.colors;
-/**
- * Warna overlay transparan (alpha) — dihitung dari warna dasar token.
- * - `ink`: scrim/penggelap latar modal (selalu gelap, hitam pekat di mode gelap).
- * - `tint`: garis halus, placeholder, dan teks redup; mengikuti warna `ink` aktif.
- */
 export const OVERLAY = INITIAL_THEME.overlay;
 export const SHAPES = INITIAL_THEME.shapes;
 export const SHADOWS = INITIAL_THEME.shadows;

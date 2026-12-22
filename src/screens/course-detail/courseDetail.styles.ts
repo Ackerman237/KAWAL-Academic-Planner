@@ -12,7 +12,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     paddingBottom: THEME.spacing.bottomNavClearance,
   },
 
-  // 1. Header Row
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -56,7 +55,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     letterSpacing: -0.25,
   },
 
-  // 2. Course Hero Card
   heroCard: {
     backgroundColor: THEME.colors.surfacePure,
     borderWidth: 2,
@@ -137,7 +135,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     flex: 1,
   },
 
-  // 3. Section Titles
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -168,7 +165,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
 
-  // 4. Schedules List
   scheduleCardList: {
     gap: 8,
     marginBottom: 20,
@@ -348,7 +344,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     opacity: 0.75,
   },
 
-  // 5. Tasks List
   tasksCardList: {
     gap: 8,
     marginBottom: 20,
@@ -417,7 +412,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.muted,
   },
 
-  // 6. Empty States
   emptyCard: {
     backgroundColor: THEME.colors.surfacePure,
     borderWidth: 2,
@@ -460,7 +454,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.onPrimary,
   },
 
-  // 7. Live Status Banner in Hero Card
   heroStatusBanner: {
     marginTop: 12,
     padding: 10,

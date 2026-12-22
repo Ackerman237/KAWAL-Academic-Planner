@@ -32,7 +32,6 @@ export const CustomToast: React.FC<CustomToastProps> = ({
       fadeAnim.setValue(0);
       slideAnim.setValue(30);
 
-      // Slide-up dari bawah bersamaan dengan fade-in
       Animated.parallel([
         Animated.timing(fadeAnim, {
           toValue: 1,
@@ -42,7 +41,6 @@ export const CustomToast: React.FC<CustomToastProps> = ({
         motion.spring(slideAnim, 0, { friction: 8 }),
       ]).start();
 
-      // Auto-dismiss setelah durationMs tanpa terganggu oleh re-render parent
       const timer = setTimeout(() => {
         Animated.parallel([
           Animated.timing(fadeAnim, {
@@ -96,7 +94,7 @@ export const CustomToast: React.FC<CustomToastProps> = ({
 const createStyles = (THEME: AppTheme) => StyleSheet.create({
   toastWrapper: {
     position: 'absolute',
-    bottom: 12, // Tepat di bagian bawah, pas di atas bilah menu navigasi
+    bottom: 12,
     left: 20,
     right: 20,
     alignItems: 'center',

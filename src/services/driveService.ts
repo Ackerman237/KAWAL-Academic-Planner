@@ -17,7 +17,6 @@ export interface DriveBackupFileItem {
   createdTime: string;
 }
 
-/** Sambungan ke Google Drive. Bisa diganti (mis. di tes) lewat setDriveBackend. */
 export interface DriveBackend {
   signIn(): Promise<{ email: string } | null>;
   signInSilently(): Promise<{ email: string } | null>;
@@ -52,7 +51,6 @@ function getBackend(): DriveBackend {
   return backend;
 }
 
-/** Mengganti sambungan Drive (untuk tes). Memberi null mengembalikan ke Google dan mengosongkan sesi. */
 export function setDriveBackend(next: DriveBackend | null): void {
   backend = next;
   account = { isConnected: false };
@@ -60,7 +58,6 @@ export function setDriveBackend(next: DriveBackend | null): void {
 
 let account: DriveAccountInfo = { isConnected: false };
 
-/** Mengubah galat jaringan/HTTP menjadi pesan yang bisa dibaca pengguna. */
 function toUserError(err: unknown): Error {
   if (err instanceof DriveHttpError) {
     if (err.status === 401) return new Error(i18n.t('driveMsg.sessionExpired'));
@@ -78,12 +75,10 @@ function requireConnected(): void {
   }
 }
 
-/** Status akun Google Drive yang terhubung. */
 export function getDriveAccountInfo(): DriveAccountInfo {
   return account;
 }
 
-/** Memulihkan sesi login sebelumnya tanpa dialog (dipanggil saat layar backup dibuka). */
 export async function restoreDriveSession(): Promise<DriveAccountInfo> {
   try {
     const user = await getBackend().signInSilently();
@@ -94,10 +89,6 @@ export async function restoreDriveSession(): Promise<DriveAccountInfo> {
   return account;
 }
 
-/**
- * Membuka dialog akun Google dan meminta izin folder aplikasi di Drive.
- * Bila pengguna membatalkan, akun tetap tidak terhubung (tanpa galat).
- */
 export async function connectGoogleDrive(): Promise<DriveAccountInfo> {
   try {
     const user = await getBackend().signIn();
@@ -106,7 +97,6 @@ export async function connectGoogleDrive(): Promise<DriveAccountInfo> {
   } catch (err) {
     if (googleAuth.isCancelError(err)) return account;
     if (err instanceof googleAuth.GoogleNotConfiguredError) throw new Error(i18n.t('driveMsg.notConfigured'));
-    // Kode galat Google ikut ditampilkan agar penyebab (mis. DEVELOPER_ERROR = 10) mudah ditelusuri.
     const code = (err as { code?: string | number } | null)?.code;
     throw new Error(code !== undefined ? `${i18n.t('driveMsg.connectFailed')} (${code})` : i18n.t('driveMsg.connectFailed'));
   }
@@ -120,7 +110,6 @@ export async function disconnectGoogleDrive(): Promise<void> {
   }
 }
 
-/** Daftar cadangan di folder aplikasi, terbaru dulu. */
 export async function listDriveBackups(): Promise<DriveBackupFileItem[]> {
   requireConnected();
   try {
@@ -131,7 +120,6 @@ export async function listDriveBackups(): Promise<DriveBackupFileItem[]> {
   }
 }
 
-/** Isi berkas cadangan (byte `.kbk`). */
 export async function getDriveBackupContent(fileId: string): Promise<Uint8Array | null> {
   requireConnected();
   try {
@@ -141,10 +129,6 @@ export async function getDriveBackupContent(fileId: string): Promise<Uint8Array 
   }
 }
 
-/**
- * Unggah byte cadangan (Master Plan §9.2) lalu pangkas versi di atas
- * DRIVE_CONFIG.maxVersions (versi terlama dihapus).
- */
 export async function uploadBackupToDrive(
   bytes: Uint8Array,
   filename?: string
@@ -158,7 +142,6 @@ export async function uploadBackupToDrive(
     const be = getBackend();
     const fileId = await be.upload(targetName, bytes);
 
-    // Pemangkasan gagal tidak membatalkan unggahan yang sudah berhasil.
     let total = 1;
     try {
       const files = [...(await be.list())].sort((a, b) => b.createdTime.localeCompare(a.createdTime));

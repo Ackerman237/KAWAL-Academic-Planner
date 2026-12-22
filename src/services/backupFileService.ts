@@ -12,11 +12,6 @@ function backupFileName(now: Date = new Date()): string {
   return `kawal-${stamp}.${BACKUP_FILE_EXTENSION}`;
 }
 
-/**
- * Menulis byte cadangan ke cache lalu membuka share sheet sistem
- * (pengguna memilih Simpan ke Berkas / Drive / WhatsApp, dll).
- * Mengembalikan false bila perangkat tidak mendukung berbagi berkas.
- */
 export async function shareBackupFile(bytes: Uint8Array): Promise<boolean> {
   if (!(await Sharing.isAvailableAsync())) return false;
   const uri = `${FileSystem.cacheDirectory}${backupFileName()}`;
@@ -29,7 +24,6 @@ export async function shareBackupFile(bytes: Uint8Array): Promise<boolean> {
       dialogTitle: backupFileName(),
     });
   } finally {
-    // Salinan sementara tidak dibiarkan menumpuk di cache.
     await FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
   }
   return true;
@@ -40,7 +34,6 @@ export type PickBackupResult =
   | { status: 'cancelled' }
   | { status: 'tooBig'; sizeBytes: number };
 
-/** Memilih berkas cadangan lewat pemilih dokumen sistem; ukuran dicek sebelum dibaca ke memori. */
 export async function pickBackupFile(): Promise<PickBackupResult> {
   const res = await DocumentPicker.getDocumentAsync({
     type: '*/*',

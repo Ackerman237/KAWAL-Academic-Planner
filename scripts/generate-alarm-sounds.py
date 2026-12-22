@@ -77,13 +77,11 @@ def save(name, buf, peak=0.85):
 
 BELL = [(1, 1.0), (2.76, 0.5), (5.4, 0.25), (8.93, 0.12)]
 
-# Bel Kampus: empat nada naik, volume membesar sedikit demi sedikit.
 b = blank(5.0)
 for i, f in enumerate([523.25, 659.25, 783.99, 1046.5]):
     mix(b, 0.15 + i * 0.7, tone(f, 2.2, BELL, decay=2.2), gain=0.6 + i * 0.13)
 save("alarm_bel_kampus", b)
 
-# Kentongan: pola tok - tok-tok - tok (kayu rongga).
 b = blank(3.2)
 for t, f, g in [(0.1, 210, 1.0), (0.7, 250, 0.9), (1.0, 250, 0.9), (1.7, 190, 1.0)]:
     mix(b, t, knock(f), gain=g)
@@ -91,14 +89,12 @@ for t, f, g in [(2.2, 210, 0.9), (2.5, 250, 0.8)]:
     mix(b, t, knock(f), gain=g)
 save("alarm_kentongan", b)
 
-# Marimba Pagi: arpeggio C mayor naik lalu turun, riang.
 b = blank(4.0)
 notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25]
 for i, f in enumerate(notes):
     mix(b, 0.1 + i * 0.32, tone(f, 0.9, [(1, 1.0), (4.0, 0.3), (9.2, 0.08)], decay=7))
 save("alarm_marimba_pagi", b)
 
-# Pulse 8-bit: tiga bip persegi tegas, jeda, ulang.
 b = blank(2.2)
 for i in range(3):
     mix(b, 0.05 + i * 0.22, square(880, 0.13, 0.25), gain=0.7)
@@ -106,13 +102,11 @@ for i in range(2):
     mix(b, 1.0 + i * 0.22, square(1174.66, 0.13, 0.25), gain=0.7)
 save("alarm_pulse_8bit", b)
 
-# Gong Tegas: satu gong rendah panjang.
 b = blank(6.0)
 GONG = [(1, 1.0), (1.51, 0.7), (2.0, 0.55), (2.63, 0.4), (3.47, 0.25), (4.2, 0.12)]
 mix(b, 0.05, tone(110, 5.8, GONG, decay=0.9, attack=0.02))
 save("alarm_gong_tegas", b)
 
-# Mekanik: jam weker klasik, dua nada logam bergetar cepat.
 b = blank(3.0)
 HIT = [(1, 1.0), (2.4, 0.6), (3.7, 0.4), (5.9, 0.2)]
 for i in range(int(1.9 / 0.045)):

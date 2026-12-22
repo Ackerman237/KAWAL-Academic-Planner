@@ -14,24 +14,14 @@ export interface KawalConfirmModalProps {
   visible: boolean;
   title: string;
   message: string;
-  /** Tipe visual & semantik: 'warning' (default kuning), 'danger' (merah), 'info' (biru), 'success' (hijau mint) */
   variant?: 'warning' | 'danger' | 'info' | 'success';
-  /** Tombol sekunder (misal 'Lanjut mengisi', 'Tutup', 'Batal'). Jika dihilangkan/undefined, modal berfungsi sebagai single-button alert. */
   cancelLabel?: string;
-  /** Tombol primer / aksi (misal 'Hapus', 'Batalkan', 'Mengerti', '+ Tambah Mata Kuliah'). */
   confirmLabel?: string;
-  /** Handler saat tombol sekunder atau backdrop ditekan. */
   onCancel: () => void;
-  /** Handler saat tombol primer ditekan. Jika kosong pada single-button alert, akan memanggil onCancel. */
   onConfirm?: () => void;
-  /** Ikon kustom opsional untuk menggantikan ikon default varian. */
   icon?: React.ReactNode;
 }
 
-/**
- * Dialog konfirmasi dan notifikasi Neo-Brutalist universal KAWAL.
- * Menghilangkan native Alert.alert dan mencegah transisi navigasi bermasalah di Android.
- */
 export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
   visible,
   title,
@@ -46,7 +36,6 @@ export const KawalConfirmModal: React.FC<KawalConfirmModalProps> = ({
   const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
-  // Suara peringatan saat dialog berisiko (hapus/peringatan) muncul.
   React.useEffect(() => {
     if (visible && (variant === 'danger' || variant === 'warning')) playSound('warn');
   }, [visible, variant]);

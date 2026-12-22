@@ -121,7 +121,7 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
         </ModalActions>
       }
     >
-      {/* 1. Urutkan Berdasarkan */}
+      
       <View style={styles.section}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionLabel}>{t('tasks.sortBy')}</Text>
@@ -157,7 +157,6 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
         </View>
       </View>
 
-      {/* 2. Jenis Tugas */}
       <View style={styles.section}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionLabel}>{t('tasks.typeHeader')}</Text>
@@ -189,7 +188,6 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
         </View>
       </View>
 
-      {/* 3. Rentang Waktu & Catatan */}
       <View style={styles.section}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionLabel}>{t('tasks.windowHeader')}</Text>
@@ -244,7 +242,6 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
         </View>
       </View>
 
-      {/* 4. Prioritas */}
       <View style={styles.section}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionLabel}>{t('tasks.priorityHeader')}</Text>
@@ -290,7 +287,6 @@ export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
         </View>
       </View>
 
-      {/* 5. Mata Kuliah (Dropdown agar scalable untuk banyak MK) */}
       <View style={styles.section}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionLabel}>{t('tasks.courseHeader')}</Text>

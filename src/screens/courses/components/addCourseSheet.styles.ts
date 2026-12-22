@@ -68,7 +68,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     transform: [{ scale: 1.15 }],
   },
 
-  // Jadwal kuliah
   scheduleHeader: {
     flexDirection: 'row',
     alignItems: 'center',

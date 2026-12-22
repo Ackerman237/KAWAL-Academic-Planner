@@ -9,12 +9,6 @@ export interface CountdownInfo {
   isOverdue: boolean;
 }
 
-/**
- * Menghitung selisih waktu real-time dengan status urgensi adaptif:
- * - Sisa <= 10 menit atau Terlambat: Warna Merah / Coral (Critical)
- * - Sisa <= 30 menit: Warna Kuning / Mustard (Warning)
- * - Sisa > 30 menit: Warna Mint / Netral (Normal)
- */
 export function calculateCountdown(targetEpochMs: number, nowTime: number): CountdownInfo {
   const diffMs = targetEpochMs - nowTime;
 

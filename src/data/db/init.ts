@@ -1,8 +1,3 @@
-/**
- * DDL Skema SQLite & Seeding Awal
- * Menjamin 7 tabel inti dan indeks performa terbuat saat boot awal.
- */
-
 export const CREATE_TABLES_SQL = `
 CREATE TABLE IF NOT EXISTS semesters (
   id TEXT PRIMARY KEY NOT NULL,

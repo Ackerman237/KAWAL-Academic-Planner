@@ -19,7 +19,6 @@ export function setTaskArchivePreference(policy: TaskArchivePolicy): void {
   try {
     appStorage.setString(TASK_ARCHIVE_PREF_KEY, policy);
   } catch {
-    // Abaikan kegagalan storage di lingkungan tanpa MMKV
   }
 }
 
@@ -40,7 +39,6 @@ export function archiveTasksManually(taskIds: string[]): void {
     const merged = Array.from(new Set([...getManuallyArchivedTaskIds(), ...taskIds]));
     appStorage.setString(MANUAL_ARCHIVED_TASK_IDS_KEY, JSON.stringify(merged));
   } catch {
-    // Abaikan kegagalan storage di lingkungan tanpa MMKV
   }
 }
 
@@ -49,6 +47,5 @@ export function unarchiveTaskManually(taskId: string): void {
     const next = getManuallyArchivedTaskIds().filter((id) => id !== taskId);
     appStorage.setString(MANUAL_ARCHIVED_TASK_IDS_KEY, JSON.stringify(next));
   } catch {
-    // Abaikan kegagalan storage di lingkungan tanpa MMKV
   }
 }

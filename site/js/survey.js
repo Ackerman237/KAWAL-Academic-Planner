@@ -1,4 +1,3 @@
-// Halaman masukan.html?f=<id fitur>. Satu halaman = satu fitur.
 (function () {
   const FITUR = window.KAWAL_FITUR;
   const SKALA = window.KAWAL_SKALA;
@@ -37,14 +36,12 @@
     return set;
   }
 
-  // Progres
   const progres = document.getElementById('progress');
   progres.appendChild(el('div', { class: 'label', text: 'FITUR ' + (idx + 1) + ' DARI ' + FITUR.length }));
   const bar = el('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(FITUR.length), 'aria-valuenow': String(idx + 1) });
   bar.appendChild(el('span', { style: 'width:' + Math.round(((idx + 1) / FITUR.length) * 100) + '%' }));
   progres.appendChild(bar);
 
-  // Daftar fitur di samping (tampil di layar lebar): tanda centang untuk yang sudah diisi
   const side = document.getElementById('side');
   side.appendChild(el('h2', { text: 'DAFTAR FITUR' }));
   const olSide = el('ol');
@@ -61,7 +58,6 @@
     olSide.appendChild(el('li', {}, [a]));
   });
   side.appendChild(olSide);
-  // Pindah lewat daftar samping juga menyimpan jawaban halaman ini
   olSide.addEventListener('click', function (e) {
     const link = e.target.closest('a');
     if (!link) return;
@@ -69,7 +65,6 @@
     pindah(link.getAttribute('href'));
   });
 
-  // Penjelasan fitur
   const info = document.getElementById('info');
   const teks = el('div', { class: 'stack' });
   teks.appendChild(el('span', { class: 'badge', text: 'FITUR' }));
@@ -88,7 +83,6 @@
     info.appendChild(teks);
   }
 
-  // Pertanyaan
   const form = document.getElementById('form');
   form.appendChild(el('div', { class: 'q' }, [skala('puas', fitur.tanya.puas, tersimpan.puas)]));
   form.appendChild(el('div', { class: 'q' }, [skala('nyaman', fitur.tanya.nyaman, tersimpan.nyaman)]));
@@ -116,7 +110,6 @@
     window.KawalStore.simpanJawaban(fitur.id, nilai);
   }
 
-  // Navigasi
   const nav = document.getElementById('nav');
   const sebelumnya = FITUR[idx - 1];
   const berikutnya = FITUR[idx + 1];

@@ -10,7 +10,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     paddingBottom: THEME.spacing.bottomNavClearance,
   },
 
-  // 1. App Header
   header: {
     height: 64,
     paddingTop: 12,
@@ -88,13 +87,12 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     borderColor: THEME.colors.line,
   },
 
-  // 2. Month Controls Row
   monthControlsRow: {
     paddingHorizontal: THEME.spacing.lg,
     paddingTop: 8,
     paddingBottom: 12,
     flexDirection: 'row',
-    flexWrap: 'wrap', // Layar sempit: grup kanan turun ke baris bawah, bukan terpotong
+    flexWrap: 'wrap',
     rowGap: 8,
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -190,7 +188,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     boxShadow: THEME.shadows.sm.boxShadow,
   },
 
-  // 3. Weekly 7-Day Strip
   dayStripContainer: {
     paddingHorizontal: THEME.spacing.lg,
     paddingBottom: 12,
@@ -227,7 +224,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     elevation: 3,
     boxShadow: THEME.shadows.card.boxShadow,
   },
-  // Minggu: kartu coral penuh dengan teks putih. Bila Minggu adalah hari ini: latar putih, tanggal merah.
   dayStripCellSunday: {
     backgroundColor: THEME.colors.coral,
     shadowColor: THEME.colors.shadow,
@@ -350,7 +346,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     opacity: 0,
   },
 
-  // 4. Segmented Control Filter (Pas, Tanpa Geser)
   segmentedContainer: {
     flexDirection: 'row',
     marginHorizontal: THEME.spacing.lg,
@@ -392,9 +387,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     fontWeight: '800',
   },
 
-  // 4. Segmented Control Filter Tabs (Identik dengan TasksScreen & Pas di Layar)
-
-  // 5. Conflict Alert Card
   alertContainer: {
     paddingHorizontal: THEME.spacing.lg,
     marginBottom: 16,
@@ -461,7 +453,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.coralInk,
   },
 
-  // 6. Timeline Section
   timelineSection: {
     paddingHorizontal: THEME.spacing.lg,
   },
@@ -492,7 +483,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     marginBottom: 8,
   },
 
-  // Current Time Line
   nowIndicatorRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -528,7 +518,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.surface,
   },
 
-  // Ishoma / Break Banner
   ishomaBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -555,7 +544,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     letterSpacing: 0.5,
   },
 
-  // Expandable Month Grid
   monthExpandedCard: {
     marginHorizontal: THEME.spacing.lg,
     backgroundColor: THEME.colors.surface,
@@ -605,7 +593,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
   },
   monthCellSelected: {},
   monthCellToday: {},
-  // Minggu pada kalender bulanan: sel polos, hanya angka tanggalnya yang merah.
   monthCellSunday: {},
   monthCellSundayToday: {},
   monthCellBarSelected: {
@@ -677,7 +664,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  // Tanggal di atas, jumlah agenda di bawah: teks tidak lagi menabrak/terpotong tombol "Tutup" di layar sempit.
   monthSummaryLeft: {
     flexDirection: 'column',
     alignItems: 'flex-start',
@@ -718,7 +704,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
 
-  // Zero Data State (Saat Semester Baru / 0 Mata Kuliah)
   zeroDataCard: {
     backgroundColor: THEME.colors.surface,
     borderWidth: THEME.shapes.border.width,
@@ -787,7 +772,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.onPrimary,
   },
 
-  // Event Cards
   eventCardWrapper: {
     marginVertical: 6,
   },
@@ -1010,7 +994,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     textDecorationLine: 'line-through',
   },
 
-  // Accordion Expand kartu agenda non-matkul
   occExpandSection: {
     paddingTop: 8,
     marginTop: 8,
@@ -1024,7 +1007,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
 
-  // Empty State
   emptyContainer: {
     paddingHorizontal: THEME.spacing.lg,
     marginTop: 20,
@@ -1049,7 +1031,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     lineHeight: 18,
   },
 
-  // Timeline Task Card Styles
   timelineTaskCard: {
     backgroundColor: THEME.colors.mint,
     borderWidth: 2,

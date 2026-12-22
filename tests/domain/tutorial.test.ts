@@ -33,7 +33,6 @@ function fakeNode(x: number, y: number, w: number, h: number): MeasurableTarget 
 }
 
 test('measureTutorialTarget: posisi dihitung dari ukuran asli, relatif terhadap induk overlay', async () => {
-  // Induk overlay di (0, 24) pada layar; elemen di (216, 2215) -> relatif (216, 2191).
   const unregister = registerTutorialTarget('tab-agenda', { current: fakeNode(216, 2215, 216, 125) });
   const rect = await measureTutorialTarget('tab-agenda', fakeNode(0, 24, 1080, 2300));
   assert.deepEqual(rect, { x: 216, y: 2191, width: 216, height: 125 });
@@ -51,7 +50,6 @@ test('getTargetGeometry: tombol + = lingkaran tepat di pusatnya', () => {
   const { hole, highlight: ring } = getTargetGeometry('fab', { x: 500, y: 2200, width: 100, height: 100 });
   assert.equal(ring.width, ring.height);
   assert.equal(ring.radius, ring.width / 2);
-  // pusat bergeser setengah bayangan keras (kanan-bawah) agar membungkus tombol + bayangannya
   assert.equal(ring.x + ring.width / 2, 550 + FAB.shadowOffset / 2);
   assert.equal(ring.y + ring.height / 2, 2250 + FAB.shadowOffset / 2);
   assert.deepEqual(hole, { x: ring.x, y: ring.y, width: ring.width, height: ring.height });

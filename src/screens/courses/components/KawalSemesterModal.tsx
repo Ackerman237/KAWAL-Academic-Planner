@@ -119,7 +119,7 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
           </View>
         }
       >
-              {/* Semester List */}
+              
                 <View style={styles.listContainer}>
                   {semesters.map((sem) => {
                     const isSelected = (selectedSemesterId ?? '') === sem.id;
@@ -199,7 +199,6 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
                   })}
                 </View>
 
-              {/* Add New Semester Section */}
               {isAddingNew ? (
                 <View style={styles.addNewBox}>
                   <Text style={styles.inputLabel}>{t('semesterModal.newHeading')}</Text>
@@ -252,7 +251,6 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
               )}
       </KawalSheet>
 
-    {/* Modal Konfirmasi Hapus Semester */}
     <KawalConfirmModal
       visible={deleteTarget !== null}
       title={deleteTarget ? t('semesterPage.deleteTitle', { name: deleteTarget.name }) : t('semesterPage.deleteTitleFallback')}
@@ -264,7 +262,6 @@ export const KawalSemesterModal: React.FC<KawalSemesterModalProps> = ({
       onCancel={() => setDeleteTarget(null)}
     />
 
-    {/* Modal Peringatan Validasi */}
     <KawalConfirmModal
       visible={warningMessage !== null}
       title={t('semesterPage.attention')}

@@ -12,7 +12,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     paddingBottom: THEME.spacing.bottomNavClearance,
   },
 
-  // 1. Header
   header: {
     height: 64,
     paddingTop: 12,
@@ -72,9 +71,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     marginBottom: 12,
   },
 
-  // 2. Segmented Control Tabs
-
-  // Section Headers
   section: {
     marginBottom: 24,
   },
@@ -235,7 +231,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     textDecorationLine: 'underline',
   },
 
-  // Task Cards
   taskCardList: {
     gap: 12,
   },
@@ -366,7 +361,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.coralInk,
   },
 
-  // Quick Action Buttons on Overdue Card
   quickActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -381,7 +375,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
-    // Tanpa bayangan: tombol ini berada di dalam kartu yang sudah berbayangan
     backgroundColor: THEME.colors.surface,
     borderWidth: 2,
     borderColor: THEME.colors.line,
@@ -407,7 +400,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.onMint,
   },
 
-  // Completed Pill
   donePill: {
     backgroundColor: THEME.colors.mint,
     borderWidth: 1.5,
@@ -423,7 +415,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.onMint,
   },
 
-  // Empty State
   emptyCard: {
     backgroundColor: THEME.colors.surface,
     borderWidth: 2,

@@ -23,7 +23,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Layar alarm penuh: muncul di atas layar kunci, menyalakan layar, dan punya tombol Matikan / Tunda. */
 class AlarmActivity : Activity() {
   private val closeReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -92,7 +91,6 @@ class AlarmActivity : Activity() {
       setPadding(dp(24), dp(72), dp(24), dp(40))
     }
     if (preview) {
-      // Penanda jelas bahwa ini hanya contoh tampilan, bukan alarm sungguhan.
       root.addView(TextView(this).apply {
         text = previewLabel
         textSize = 13f
@@ -141,7 +139,6 @@ class AlarmActivity : Activity() {
     root.addView(time)
     root.addView(card)
     root.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f))
-    // Mode preview: tombol hanya menutup layar; tidak menyentuh service alarm sungguhan.
     root.addView(button(stopLabel, PRIMARY) {
       if (preview) finish() else sendToService(AlarmService.ACTION_STOP)
     })
@@ -161,7 +158,6 @@ class AlarmActivity : Activity() {
     setContentView(root)
 
     if (preview) {
-      // Suara contoh: sesuai pilihan yang sedang dipratinjau, berhenti sendiri atau saat layar ditutup.
       previewPlayer = AlarmSound.start(
         this,
         intent.getStringExtra(EXTRA_PREVIEW_SOURCE) ?: "system",
@@ -190,7 +186,6 @@ class AlarmActivity : Activity() {
     try {
       unregisterReceiver(closeReceiver)
     } catch (e: Exception) {
-      // sudah dilepas
     }
     super.onDestroy()
   }
@@ -200,7 +195,6 @@ class AlarmActivity : Activity() {
     const val EXTRA_PREVIEW_LABEL = "previewLabel"
     const val EXTRA_PREVIEW_SOURCE = "previewSource"
     const val EXTRA_PREVIEW_VALUE = "previewValue"
-    /** Suara contoh berhenti sendiri setelah beberapa detik agar tidak mengganggu. */
     private const val PREVIEW_SOUND_MS = 8_000L
     private const val INK = 0xFF171717.toInt()
     private const val PAPER = 0xFFF5F0E6.toInt()

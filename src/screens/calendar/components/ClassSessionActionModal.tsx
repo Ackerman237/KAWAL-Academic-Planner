@@ -128,7 +128,7 @@ export function ClassSessionActionModal({
         </View>
       }
     >
-      {/* Hero Card Detail Sesi */}
+      
       <View style={styles.heroCard}>
         <View style={[styles.heroStripe, { backgroundColor: accentColor }]} />
         <View style={styles.heroBody}>
@@ -195,7 +195,6 @@ export function ClassSessionActionModal({
         </View>
       </View>
 
-      {/* Status Sesi & Aksi Pembatalan Fleksibel */}
       {isCancelled ? (
         <View style={styles.cancelledStatusBox}>
           <View style={styles.cancelledPill}>
@@ -304,7 +303,6 @@ export function ClassSessionActionModal({
         </View>
       )}
 
-      {/* Tombol Sekunder: Lihat Detail Mata Kuliah */}
       {occurrence.courseId ? (
         <Pressable
           style={({ pressed }) => [

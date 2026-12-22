@@ -20,11 +20,6 @@ export interface ButtonProps {
   rightIcon?: React.ReactNode;
 }
 
-/**
- * Tombol Neo-Brutalist Taktil.
- * Master Plan §10.4: Border 2px solid Ink, hard shadow offset,
- * target sentuh minimal 48dp pada varian default (md).
- */
 export const Button: React.FC<ButtonProps> = ({
   title,
   onPress,
@@ -70,7 +65,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <View style={[styles.container, { marginRight: shadowOffset.width, marginBottom: shadowOffset.height }]}>
-      {/* Hard Shadow Layer */}
+      
       <View
         style={[
           styles.shadowLayer,
@@ -82,7 +77,7 @@ export const Button: React.FC<ButtonProps> = ({
           },
         ]}
       />
-      {/* Interactive Surface */}
+      
       <Pressable
         onPress={onPress}
         disabled={disabled}
@@ -134,7 +129,7 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     alignItems: 'center',
   },
   sizeMd: {
-    minHeight: 48, // Target sentuh minimal 48dp (Master Plan §10.4)
+    minHeight: 48,
     paddingHorizontal: THEME.spacing.lg,
     paddingVertical: THEME.spacing.md,
   },

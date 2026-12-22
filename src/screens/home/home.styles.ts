@@ -57,7 +57,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     alignItems: 'center',
     marginRight: 3,
     marginBottom: 3,
-    // Native mechanical offset shadow
     shadowColor: THEME.colors.shadow,
     shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
@@ -316,7 +315,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     backgroundColor: THEME.colors.ink,
   },
 
-  // Search Section
   searchWrapper: {
     paddingHorizontal: THEME.spacing.lg,
     paddingTop: 8,
@@ -377,7 +375,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     paddingVertical: 14,
   },
 
-  // Header Dinamis (Hero at Top -> Compact Sticky on Scroll)
   headerBase: {
     minHeight: 64,
     flexDirection: 'row',
@@ -445,7 +442,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     boxShadow: THEME.shadows.sm.boxShadow,
   },
 
-  // Calendar Card Interactive & Expandable
   weekHeaderRight: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -473,8 +469,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     borderColor: THEME.colors.line,
     borderWidth: THEME.shapes.border.width,
   },
-  // paddingRight/Bottom: ruang untuk bayangan keras sel terpilih (2px) agar tidak terpotong
-  // oleh kontainer accordion yang overflow: hidden (kolom Minggu dan baris terakhir).
   monthGridContainer: {
     marginTop: THEME.spacing.sm,
     gap: 8,
@@ -613,7 +607,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.coralInk,
   },
 
-  // Countdown Timer & Badges
   taskCountdownTag: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -631,7 +624,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
 
-  // Empty States
   emptyStateBox: {
     padding: THEME.spacing.lg,
     backgroundColor: THEME.colors.surface,

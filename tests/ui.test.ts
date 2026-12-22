@@ -14,11 +14,11 @@ test('ui tokens: verify mechanical shadow offsets match neo-brutalist specs', ()
 });
 
 test('ui colors: verify functional status color mapping', () => {
-  assert.equal(THEME.colors.primary, '#FFD84D'); // Electric Yellow
-  assert.equal(THEME.colors.coral, '#FF705D');   // Coral (urgent/overdue)
-  assert.equal(THEME.colors.mint, '#A9D9C3');    // Mint (completed)
-  assert.equal(THEME.colors.paper, '#F5F0E6');   // Paper canvas
-  assert.equal(THEME.colors.ink, '#171717');     // Ink outline
+  assert.equal(THEME.colors.primary, '#FFD84D');
+  assert.equal(THEME.colors.coral, '#FF705D');
+  assert.equal(THEME.colors.mint, '#A9D9C3');
+  assert.equal(THEME.colors.paper, '#F5F0E6');
+  assert.equal(THEME.colors.ink, '#171717');
 });
 
 test('ui typography: verify typography scale matches specs', () => {

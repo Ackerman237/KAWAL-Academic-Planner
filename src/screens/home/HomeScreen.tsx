@@ -72,14 +72,11 @@ export default function HomeScreen() {
   const router = useRouter();
   const hasUpdate = useAvailableUpdate() !== null;
   const lastBackPressRef = useRef<number>(0);
-  // Tombol cari/lonceng/pengaturan: disorot oleh tutorial pertama kali.
   const headerActionsRef = useTutorialTarget<View>('home-actions');
 
-  // State Timer Hitungan Mundur Real-time (di-tick adaptif; jeda saat background)
   const [nowTime, setNowTime] = useState<number>(Date.now());
   const todayStr = localTodayStr(nowTime);
 
-  // Animasi Transisi Halus Header saat Scroll
   const scrollY = useRef(new Animated.Value(0)).current;
   const mainScrollRef = useRef<ScrollView>(null);
 
@@ -90,7 +87,6 @@ export default function HomeScreen() {
     return () => sub.remove();
   }, []);
 
-  // State Kalender & Seleksi Hari
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
   const calendarExpandAnim = useRef(new Animated.Value(0)).current;
@@ -101,7 +97,6 @@ export default function HomeScreen() {
 
   const toggleCalendarExpanded = useCallback(() => {
     const now = Date.now();
-    // Guard debounce untuk mencegah glitch saat user menekan cepat berulang kali
     if (now - lastCalendarToggleRef.current < 260) {
       return;
     }
@@ -118,12 +113,8 @@ export default function HomeScreen() {
     }).start();
   }, [isCalendarExpanded, calendarExpandAnim, motion]);
 
-  // Tinggi accordion kalender dinamis.
-  // Nilai batas minimum 66 untuk strip; monthHeight mengikuti ukuran aktual elemen agar tidak menyisakan void kosong.
   const animatedCalendarHeight = calendarExpandAnim.interpolate({
     inputRange: [0, 1],
-    // + spacing.sm: grid bulanan punya marginTop sebesar itu, tapi onLayout tidak menghitung margin,
-    // sehingga baris terakhir terpotong bila tinggi hanya monthHeight.
     outputRange: [Math.max(stripHeight, 66), monthHeight > 0 ? monthHeight + THEME.spacing.sm : 240],
   });
 
@@ -162,24 +153,18 @@ export default function HomeScreen() {
     outputRange: [1, 0, 0],
   });
 
-  // Tombol "Bulan / 7 Hari" meluncur ke tepi kanan menggantikan rentang tanggal yang memudar,
-  // lalu kembali ke kiri saat kalender diciutkan.
   const [weekRangeWidth, setWeekRangeWidth] = useState<number>(0);
   const expandBtnShift = calendarExpandAnim.interpolate({
     inputRange: [0, 1],
     outputRange: [0, weekRangeWidth > 0 ? weekRangeWidth + THEME.spacing.sm : 0],
   });
 
-  // State Task Detail Modal
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
 
-  // State Search Bar
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  // State Dialog Peringatan Mata Kuliah Diperlukan
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
 
-  // State Custom Toast Neo-Brutalist
   const [toastInfo, setToastInfo] = useState<{
     visible: boolean;
     message: string;
@@ -197,12 +182,10 @@ export default function HomeScreen() {
     setToastInfo({ visible: true, message, variant });
   };
 
-  // Daftar tugas yang baru dicentang untuk Undo cepat (langsung tersimpan ke DB)
   const [undoTasks, setUndoTasks] = useState<{ id: string; title: string }[]>([]);
 
   const [refreshKey, setRefreshKey] = useState<number>(0);
 
-  // Re-query database & penanganan double-tap back untuk keluar aplikasi
   useFocusEffect(
     useCallback(() => {
       setRefreshKey((k) => k + 1);
@@ -227,7 +210,6 @@ export default function HomeScreen() {
     }, [])
   );
 
-  // Semester aktif dari SQLite (dipakai pencarian & view data)
   const activeSemester = useMemo(
     () => getSemestersFromDb().find((s) => s.isActive),
     [refreshKey]
@@ -235,17 +217,14 @@ export default function HomeScreen() {
 
   const currentSemesterCourses = useMemo(
     () => getCoursesFromDb(activeSemester?.id),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [refreshKey, activeSemester]
   );
 
   const currentSemesterTasks = useMemo(
     () => getTasksFromDb(activeSemester?.id),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [refreshKey, activeSemester]
   );
 
-  // Data beranda reaktif dari repository
   const viewData = useMemo(() => {
     const now = Date.now();
     const nowDate = new Date(now);
@@ -261,7 +240,6 @@ export default function HomeScreen() {
       nowTime: now,
       currentMinutesInDay: nowDate.getHours() * 60 + nowDate.getMinutes(),
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshKey, selectedDate, todayStr, activeSemester, currentSemesterCourses, currentSemesterTasks]);
 
   const {
@@ -279,9 +257,6 @@ export default function HomeScreen() {
   const visibleOverdueTasks = overdueTasks;
   const visibleNearestTasks = nearestTasks;
 
-  // Tick per detik hanya saat ada tugas dengan sisa < 30 menit — satu-satunya
-  // tampilan countdown yang berbasis detik (calculateCountdown). Selebihnya
-  // granularitasnya menit, jadi tick per menit cukup. Hemat CPU & baterai.
   const hasUrgentCountdown = useMemo(
     () =>
       visibleNearestTasks.some((t) => {
@@ -291,9 +266,6 @@ export default function HomeScreen() {
     [visibleNearestTasks, nowTime]
   );
 
-  // Timer hitungan mundur adaptif: bangun tepat di pergantian menit (pola yang
-  // sama dengan CalendarScreen), tick per detik hanya saat countdown mendesak,
-  // dan berhenti total saat aplikasi di background agar tidak memboros CPU.
   useEffect(() => {
     let minuteTimeout: NodeJS.Timeout | null = null;
     let minuteInterval: NodeJS.Timeout | null = null;
@@ -319,7 +291,6 @@ export default function HomeScreen() {
       if (hasUrgentCountdown) {
         secondInterval = setInterval(() => setNowTime(Date.now()), 1000);
       } else {
-        // Hitung milidetik menuju detik ke-00 menit berikutnya (+50ms padding rollover OS)
         const msToNextMinute = 60_000 - (Date.now() % 60_000) + 50;
         minuteTimeout = setTimeout(() => {
           setNowTime(Date.now());
@@ -330,7 +301,6 @@ export default function HomeScreen() {
 
     startTimers();
 
-    // Sinkronkan seketika saat aplikasi kembali aktif; berhenti saat background
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (nextAppState === 'active') {
         setNowTime(Date.now());
@@ -346,7 +316,6 @@ export default function HomeScreen() {
     };
   }, [hasUrgentCountdown]);
 
-  // Tandai selesai langsung ke database, simpan ID untuk Undo cepat
   const handleTriggerTaskDone = (task: TaskDetailModalTask) => {
     if (selectedTask?.id === task.id) {
       setSelectedTask(null);
@@ -365,7 +334,6 @@ export default function HomeScreen() {
     );
   };
 
-  // Batalkan penyelesaian tugas yang baru dicentang tanpa toast susulan
   const handleUndoTask = () => {
     if (undoTasks.length === 0) return;
     try {
@@ -380,7 +348,6 @@ export default function HomeScreen() {
     setRefreshKey((k) => k + 1);
   };
 
-  // Label dinamis jadwal: "Hari ini" atau tanggal yang dipilih
   const isViewingToday = selectedDate === todayStr;
   const scheduleTitle = isViewingToday
     ? t('home.today')
@@ -389,7 +356,6 @@ export default function HomeScreen() {
         num: Number(selectedDate.slice(8, 10)),
       });
 
-  // Interpolasi Animasi Header Lembut (0 -> 35px)
   const headerBorderOpacity = scrollY.interpolate({
     inputRange: [0, 35],
     outputRange: [0, 1],
@@ -408,7 +374,6 @@ export default function HomeScreen() {
     extrapolate: 'clamp',
   });
 
-  // Pesan Undo Snackbar adaptif
   const undoMessage =
     undoTasks.length > 1
       ? t('home.undoMany', { count: undoTasks.length })
@@ -418,7 +383,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      {/* Custom Toast Notifikasi Neo-Brutalist */}
+      
       <CustomToast
         visible={toastInfo.visible}
         message={toastInfo.message}
@@ -426,7 +391,6 @@ export default function HomeScreen() {
         onDismiss={() => setToastInfo((prev) => ({ ...prev, visible: false }))}
       />
 
-      {/* 1. Header Dinamis Halus (Interpolasi Mulus Range 0-35px) */}
       <Animated.View
         style={[
           styles.headerBase,
@@ -482,14 +446,12 @@ export default function HomeScreen() {
         </View>
       </Animated.View>
 
-      {/* Overlay Pencarian Akademik Global Universal */}
       <KawalSearchOverlay
         visible={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         semesterId={activeSemester?.id}
       />
 
-      {/* Konten Scroll Beranda */}
       <ScrollView
         ref={mainScrollRef}
         contentContainerStyle={styles.scrollContent}
@@ -506,7 +468,7 @@ export default function HomeScreen() {
           Keyboard.dismiss();
         }}
       >
-        {/* 2. Overdue Banner (Tugas Terlambat) */}
+        
         {visibleOverdueTasks.length > 0 && (
           <View style={styles.overdueWrapper}>
             <Pressable
@@ -529,7 +491,6 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* 3. Section Kalender Interaktif (Mingguan & Bulanan Expand) */}
         <View style={styles.section}>
           <Card style={styles.weekCard}>
             <View style={styles.weekHeader}>
@@ -584,8 +545,7 @@ export default function HomeScreen() {
                     </Animated.View>
                   </Pressable>
                 </Animated.View>
-                {/* pointerEvents none: rentang yang memudar berada tepat di bawah tombol saat expand dan
-                    tidak boleh menelan sentuhan, kalau tidak tombol tidak bisa ditekan untuk menciutkan. */}
+                
                 <Animated.View
                   pointerEvents="none"
                   style={{ opacity: weekRangeOpacity }}
@@ -601,7 +561,6 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            {/* Kontainer Kalender Beranimasi Mulus (Accordion Expand, Fade & Unroll) */}
             <Animated.View
               style={{
                 height: animatedCalendarHeight,
@@ -609,7 +568,7 @@ export default function HomeScreen() {
                 position: 'relative',
               }}
             >
-              {/* Mode Strip 7 Hari */}
+              
               <Animated.View
                 pointerEvents={isCalendarExpanded ? 'none' : 'auto'}
                 style={[
@@ -676,7 +635,6 @@ export default function HomeScreen() {
                   })}
               </Animated.View>
 
-              {/* Mode Grid Bulanan */}
               <Animated.View
                 pointerEvents={isCalendarExpanded ? 'auto' : 'none'}
                 style={[
@@ -747,7 +705,6 @@ export default function HomeScreen() {
               </Animated.View>
             </Animated.View>
 
-            {/* Footer Kalender */}
             <View style={styles.calendarFooter}>
               {isCalendarExpanded ? (
                 <Text style={{ fontSize: 11, color: THEME.colors.ink, fontWeight: '700' }} numberOfLines={1}>
@@ -778,7 +735,6 @@ export default function HomeScreen() {
           </Card>
         </View>
 
-        {/* 4. Section: Jadwal Perkuliahan Hari Ini / Tanggal Terpilih */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{scheduleTitle}</Text>
@@ -875,8 +831,6 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* 5. Section: Tenggat Terdekat (Konsistensi Desain & Shortcut Semua Tugas).
-            Disembunyikan selama belum ada mata kuliah agar CTA "Tambah Mata Kuliah" tidak dobel. */}
         {currentSemesterCourses.length > 0 && (
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -953,7 +907,7 @@ export default function HomeScreen() {
                         onToggle={() => handleTriggerTaskDone(task)}
                       />
                       <View style={styles.taskDetails}>
-                        {/* PENANDA DI ATAS: Konsisten dengan Kartu Jadwal Kuliah! */}
+                        
                         <View style={styles.taskMetaRow}>
                           {task.courseName && (
                             <View style={{ flexShrink: 1 }}>
@@ -974,7 +928,7 @@ export default function HomeScreen() {
                             <Text style={[styles.taskCountdownTagText, { color: countdownTagColors(THEME.colors, countdown.colorKey).fg }]}>{countdown.text}</Text>
                           </View>
                         </View>
-                        {/* JUDUL TUGAS DI BAWAH PENANDA */}
+                        
                         <Text style={styles.taskTitle}>{task.title}</Text>
                       </View>
                     </View>
@@ -987,7 +941,6 @@ export default function HomeScreen() {
         )}
       </ScrollView>
 
-      {/* 6. Task Detail Modal (Popup Kartu Besar dengan Stepper +/-, Countdown, & Backdrop Dismiss) */}
       <TaskDetailModal
         task={selectedTask}
         visible={selectedTask !== null}
@@ -996,7 +949,6 @@ export default function HomeScreen() {
         onTaskUpdated={() => setRefreshKey((k) => k + 1)}
       />
 
-      {/* 7. UndoSnackbar Ramping Mengambang di Bawah Aplikasi */}
       <UndoSnackbar
         key={undoTasks[undoTasks.length - 1]?.id ?? 'none'}
         visible={undoTasks.length > 0}
@@ -1005,9 +957,7 @@ export default function HomeScreen() {
         onDismiss={() => setUndoTasks([])}
         durationMs={4000}
       />
-      {/* 8. Modal Pengaturan Alarm & Notifikasi */}
 
-      {/* 9. Modal Peringatan: Mata Kuliah Diperlukan */}
       <KawalConfirmModal
         visible={noCourseModalVisible}
         title={t('tabs.needCourseTitle')}

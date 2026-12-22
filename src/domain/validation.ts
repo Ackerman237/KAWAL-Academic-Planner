@@ -1,8 +1,3 @@
-/**
- * Fungsi validasi murni untuk form dan keamanan lokal.
- * Bebas efek samping sehingga dapat diuji secara terisolasi.
- */
-
 import { normalizeSemesterName } from './sanitizer.ts';
 import i18n from '../i18n/index.ts';
 
@@ -10,17 +5,10 @@ export const SEMESTER_NAME_MAX_LENGTH = 60;
 
 export interface SemesterNameValidationResult {
   isValid: boolean;
-  /** Nama yang sudah dinormalisasi, hanya terisi bila valid. */
   name?: string;
   error?: string;
 }
 
-/**
- * Validasi nama semester sebelum disimpan.
- * Menerima nama bebas seperti "Semester 5", "Semester Antara 2025/2026",
- * atau "Ganjil 2026/2027"; menolak input kosong, kepanjangan, "Semester"
- * tanpa kualifier, dan nama yang sudah terpakai (case-insensitive).
- */
 export function validateSemesterName(
   raw: string,
   existingNames: readonly string[]
@@ -60,11 +48,6 @@ export interface SemesterPeriodValidationResult {
   error?: string;
 }
 
-/**
- * Validasi periode semester ('YYYY-MM-DD'). Kedua tanggal wajib diisi dan
- * tanggal selesai harus setelah tanggal mulai — format ISO terurut secara
- * leksikografis, jadi cukup dibandingkan sebagai string.
- */
 export function validateSemesterPeriod(
   startDate: string,
   endDate: string
@@ -94,9 +77,6 @@ export interface TaskFormState {
   allDay?: boolean;
 }
 
-/**
- * Memeriksa apakah form tugas memiliki input yang belum disimpan (dirty state).
- */
 export function isTaskFormDirty(form: TaskFormState): boolean {
   if (form.title.trim().length > 0) return true;
   if (form.notes.trim().length > 0) return true;
@@ -113,9 +93,6 @@ export interface PersonalActivityFormState {
   category?: string;
 }
 
-/**
- * Memeriksa apakah form aktivitas pribadi memiliki input yang belum disimpan (dirty state).
- */
 export function isPersonalFormDirty(form: PersonalActivityFormState): boolean {
   if (form.title.trim().length > 0) return true;
   if (form.room && form.room.trim().length > 0) return true;
@@ -128,12 +105,6 @@ export interface PasswordValidationResult {
   error?: string;
 }
 
-/**
- * Validasi kata sandi enkripsi backup Google Drive.
- * Syarat:
- * 1. Minimal 8 karakter
- * 2. Konfirmasi sandi harus persis sama
- */
 export function validatePassword(
   password: string,
   confirmPassword: string

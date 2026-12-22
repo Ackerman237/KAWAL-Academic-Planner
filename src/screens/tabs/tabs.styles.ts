@@ -35,7 +35,7 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     justifyContent: 'center',
   },
   fabContainer: {
-    top: THEME.fab.offsetY, // Protrude above tab bar
+    top: THEME.fab.offsetY,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -67,7 +67,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     borderRadius: THEME.shapes.radius.pill,
   },
 
-  // Popover Action Menu (Mengambang di atas tombol + dengan panah v)
   popoverOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: THEME.overlay.ink(0.45),
@@ -107,7 +106,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     boxShadow: THEME.shadows.button.boxShadow,
     position: 'relative',
   },
-  // Panah segitiga ke bawah (-----v-----) yang menyatu dengan border kartu
   popoverArrow: {
     position: 'absolute',
     bottom: -9,

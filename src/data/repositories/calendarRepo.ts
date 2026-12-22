@@ -9,9 +9,6 @@ import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
 import { getDb } from '../db/client.ts';
 import { MOCK_EVENTS, MOCK_EXCEPTIONS } from '../mockData.ts';
 
-/**
- * Mengambil daftar events dari database SQLite (atau mock fallback).
- */
 export function getEventsFromDb(semesterId?: string): Event[] {
   const targetSemesterId = semesterId ?? getActiveSemesterIdFromDb();
   const db = getDb();
@@ -20,7 +17,6 @@ export function getEventsFromDb(semesterId?: string): Event[] {
   }
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const rows = expoDb.getAllSync(
@@ -57,15 +53,11 @@ export function getEventsFromDb(semesterId?: string): Event[] {
   }
 }
 
-/**
- * Mengambil seluruh event exceptions dari SQLite (atau mock fallback).
- */
 export function getExceptionsFromDb(): EventException[] {
   const db = getDb();
   if (!db) return MOCK_EXCEPTIONS;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const rows = expoDb.getAllSync(
@@ -117,8 +109,8 @@ export interface ConflictPair {
 
 export interface DayStripItem {
   isoDate: string;
-  dayName: string; // 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'
-  dayNumber: string; // '16', '17', dst.
+  dayName: string;
+  dayNumber: string;
   dotCount: number;
   hasConflict: boolean;
 }
@@ -132,7 +124,7 @@ export interface DayIndicators {
 
 export interface CalendarViewData {
   selectedDate: string;
-  monthTitle: string; // 'November 2026'
+  monthTitle: string;
   weekDays: DayStripItem[];
   dayOccurrences: CalendarOccurrence[];
   conflicts: ConflictPair[];
@@ -144,14 +136,8 @@ export interface CalendarViewData {
   monthIndicators: Record<string, DayIndicators>;
 }
 
-/**
- * Format menit ke string jam HH:MM (diexport ulang dari domain/time.ts)
- */
 export { formatMinutesToTime };
 
-/**
- * Parsing string jam HH:MM ke menit-dalam-hari (0 - 1439).
- */
 export function parseTimeToMinutes(timeStr: string): number {
   const parts = timeStr.split(':');
   const h = parseInt(parts[0] ?? '0', 10);
@@ -159,15 +145,11 @@ export function parseTimeToMinutes(timeStr: string): number {
   return (isNaN(h) ? 0 : h) * 60 + (isNaN(m) ? 0 : m);
 }
 
-/**
- * Menyimpan event/jadwal baru ke dalam database SQLite.
- */
 export function insertEventToDb(event: Event): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
@@ -200,15 +182,11 @@ export function insertEventToDb(event: Event): void {
   }
 }
 
-/**
- * Menyimpan pengecualian event (CANCELLED/MOVED) ke database SQLite.
- */
 export function insertEventExceptionToDb(exc: EventException): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
@@ -233,15 +211,11 @@ export function insertEventExceptionToDb(exc: EventException): void {
   }
 }
 
-/**
- * Menghapus pengecualian event (memulihkan jadwal normal) dari SQLite.
- */
 export function deleteEventExceptionToDb(id: string): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(`DELETE FROM event_exceptions WHERE id = ?;`, [id]);
@@ -251,15 +225,11 @@ export function deleteEventExceptionToDb(id: string): void {
   }
 }
 
-/**
- * Menghapus pengecualian event berdasarkan eventId dan date (memulihkan jadwal normal).
- */
 export function deleteEventExceptionByEventDateToDb(eventId: string, date: string): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(`DELETE FROM event_exceptions WHERE event_id = ? AND date = ?;`, [eventId, date]);
@@ -269,9 +239,6 @@ export function deleteEventExceptionByEventDateToDb(eventId: string, date: strin
   }
 }
 
-/**
- * Format string YYYY-MM-DD ke 'Bulan YYYY'
- */
 export function formatMonthYear(isoDate: string): string {
   const parts = isoDate.split('-');
   const year = parts[0];
@@ -280,9 +247,6 @@ export function formatMonthYear(isoDate: string): string {
   return `${monthName} ${year}`;
 }
 
-/**
- * Mendeteksi jadwal bentrok pada daftar occurrence harian.
- */
 export function detectDayConflicts(occurrences: CalendarOccurrence[]): {
   conflicts: ConflictPair[];
   conflictedIds: Set<string>;
@@ -329,10 +293,6 @@ export function detectDayConflicts(occurrences: CalendarOccurrence[]): {
   return { conflicts, conflictedIds, summary };
 }
 
-/**
- * Bulk Orchestrator untuk Layar Kalender.
- * Menghitung week strip, occurrence harian, filter kategori, dan status bentrok dalam memori.
- */
 export function buildCalendarViewData(params: {
   allEvents: Event[];
   allExceptions: EventException[];
@@ -354,18 +314,15 @@ export function buildCalendarViewData(params: {
     eventMap.set(e.id, e);
   }
 
-  // 1. Dapatkan 7 hari dalam minggu (Senin - Minggu)
   const mondayStr = mondayOf(selectedDate);
   const sundayDate = new Date(Date.parse(mondayStr + 'T00:00:00Z') + 6 * 86_400_000);
   const sundayStr = sundayDate.toISOString().split('T')[0]!;
   const weekIsoDates = eachDate(mondayStr, sundayStr);
 
-  // 2. Ekspansi seminggu untuk indikator titik & deteksi bentrok pada strip
   const weekRawOccs = expandOccurrences(allEvents, allExceptions, mondayStr, sundayStr, {
     includeCancelled: true,
   });
 
-  // Pengecualian map untuk catatan
   const exceptionMap = new Map<string, EventException>();
   for (const ex of allExceptions) {
     exceptionMap.set(`${ex.eventId}|${ex.date}`, ex);
@@ -402,14 +359,12 @@ export function buildCalendarViewData(params: {
     }
   }
 
-  // 3. Bangun day strip item
   const weekDays: DayStripItem[] = weekIsoDates.map((d) => {
     const dayOccs = occurrencesByDate.get(d) ?? [];
     const weekdayNum = isoWeekday(d);
     const dayNumber = d.split('-')[2] ?? '';
     const dayName = daysShort()[weekdayNum - 1] ?? '';
 
-    // Cek bentrok pada hari tersebut
     const { conflicts } = detectDayConflicts(dayOccs);
 
     return {
@@ -421,11 +376,9 @@ export function buildCalendarViewData(params: {
     };
   });
 
-  // 4. Occurrence hari yang dipilih (selectedDate)
   const selectedRawOccs = occurrencesByDate.get(selectedDate) ?? [];
   const { conflicts, conflictedIds, summary } = detectDayConflicts(selectedRawOccs);
 
-  // Hitung jumlah per kategori (untuk label chip filter)
   const kindCounts: Record<EventKind | 'ALL', number> = {
     ALL: selectedRawOccs.length,
     LECTURE: 0,
@@ -438,7 +391,6 @@ export function buildCalendarViewData(params: {
     kindCounts[o.kind] = (kindCounts[o.kind] ?? 0) + 1;
   }
 
-  // Beri flag isConflicted & conflictDetails
   const enrichedDayOccs: CalendarOccurrence[] = selectedRawOccs
     .map((o) => {
       const isConflicted = conflictedIds.has(o.id);
@@ -463,7 +415,6 @@ export function buildCalendarViewData(params: {
     })
     .sort((a, b) => a.startMin - b.startMin);
 
-  // Terapkan filterKind
   const dayOccurrences =
     filterKind === 'ALL'
       ? enrichedDayOccs
@@ -471,7 +422,6 @@ export function buildCalendarViewData(params: {
         ? enrichedDayOccs.filter((o) => o.kind === 'LECTURE' || o.kind === 'PRACTICUM')
         : enrichedDayOccs.filter((o) => o.kind === filterKind);
 
-  // 5. Ringkasan kalender bulanan (untuk mode expand grid)
   const dObj = new Date(`${selectedDate}T00:00:00Z`);
   const year = dObj.getUTCFullYear();
   const monthIdx = dObj.getUTCMonth();

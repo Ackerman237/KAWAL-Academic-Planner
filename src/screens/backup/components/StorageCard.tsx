@@ -12,7 +12,6 @@ import { createStyles as createScreenStyles } from '../backup.styles.ts';
 import { createStorageCardStyles } from './storageCard.styles.ts';
 
 interface StorageCardProps {
-  /** Teks "Cadangan terakhir" yang sudah diformat oleh layar. */
   lastBackupText: string;
   showAlert: (opts: {
     title: string;
@@ -24,7 +23,6 @@ interface StorageCardProps {
   }) => void;
 }
 
-/** Kartu info penyimpanan dengan bahasa awam, plus tombol bersihkan berkas sementara. */
 export const StorageCard: React.FC<StorageCardProps> = ({ lastBackupText, showAlert }) => {
   const { theme: THEME } = useTheme();
   const screenStyles = useThemedStyles(createScreenStyles);

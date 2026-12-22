@@ -22,15 +22,12 @@ import { splashVariantFor, type SplashVariant } from '../src/domain/splashTimeli
 
 let splashAlreadyShown = false;
 
-// Redirect dari expo-router mengalihkan ulang setiap kali dirender ulang. Dibungkus memo supaya
-// perubahan state splash di layout ini tidak memasang ulang layar onboarding (kedip + animasi ulang).
 const OnboardingRedirect = React.memo(function OnboardingRedirect() {
   return <Redirect href="/onboarding" />;
 });
 
 const PERMISSION_ASKED_KEY = 'permissions.notificationAsked';
 
-// Tahan splash screen sampai status onboarding selesai dibaca
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -47,24 +44,17 @@ function RootLayoutContent() {
   const { status } = useOnboardingStatus();
   const fontsReady = useAppFonts();
   const splashVariant = useRef<SplashVariant | null>(null);
-  // Splash hanya sekali per proses JS: bila layout ini terpasang ulang (reload, error boundary,
-  // pembuatan ulang navigasi), splash tidak diputar lagi.
   const [splashDone, setSplashDone] = useState(splashAlreadyShown);
   const [appRevealed, setAppRevealed] = useState(splashAlreadyShown);
 
-  // Saat aplikasi dibuka: pasang handler notifikasi foreground dan sinkronkan ulang
-  // alarm ke OS (jadwal bisa hilang setelah reboot atau data berubah).
   useEffect(() => {
     configureNotificationHandler();
     warmUpSounds();
     return registerNotificationActions((route) => router.push(route as never));
   }, [router]);
 
-  // Dialog izin sistem menutupi layar dan menjeda animasi, jadi baru dimunculkan setelah
-  // splash selesai (bukan di tengah animasi).
   useEffect(() => {
     if (!splashDone) return;
-    // Pembukaan pertama: minta izin notifikasi (satu-satunya izin yang dipakai app).
     if (!appStorage.getBoolean(PERMISSION_ASKED_KEY)) {
       appStorage.setBoolean(PERMISSION_ASKED_KEY, true);
       void ensureAlarmPermission();
@@ -72,9 +62,6 @@ function RootLayoutContent() {
     reconcileAlarmQueue();
   }, [splashDone]);
 
-  // Splash bawaan dilepas oleh splash animasi setelah tergambar (lihat useHideNativeSplash).
-  // Tanpa splash animasi (sudah pernah tayang), dilepas langsung; batas waktu menjaga bila
-  // splash animasi tak kunjung tergambar.
   useEffect(() => {
     if (status === 'loading' || !fontsReady) return;
     if (splashDone) {
@@ -85,25 +72,19 @@ function RootLayoutContent() {
     return () => clearTimeout(id);
   }, [status, fontsReady, splashDone]);
 
-  // Varian splash ditentukan sekali saat status pertama terbaca (onboarding yang selesai
-  // di tengah sesi tidak boleh mengganti splash yang sedang tayang).
   if (splashVariant.current === null && status !== 'loading') {
     splashVariant.current = splashVariantFor(status === 'pending');
   }
-  // Tandai sejak splash mulai tayang (bukan saat selesai), supaya pemasangan ulang di tengah
-  // animasi tidak memutarnya dari awal lagi.
   if (!splashDone && splashVariant.current !== null) splashAlreadyShown = true;
 
   if (status === 'loading' || !fontsReady || splashVariant.current === null) {
-    // ThemeProvider sudah menggambar latar tema (terang) sejak render pertama; selama menunggu
-    // font dan status onboarding, tutup dengan layar gelap supaya tidak ada kedipan terang.
     return splashDone ? null : <SplashCover />;
   }
 
   return (
     <SafeAreaProvider style={{ backgroundColor: theme.colors.paper }}>
       <SplashGateContext.Provider value={splashDone || appRevealed}>
-      {/* Selama splash belum menyingkap beranda, status bar gelap (sama dengan splash), bukan krem. */}
+      
       <StatusBar
         style={splashDone || appRevealed ? (theme.isDark ? 'light' : 'dark') : 'light'}
         backgroundColor={splashDone || appRevealed ? theme.colors.paper : SPLASH_COLORS.ink}
@@ -137,10 +118,9 @@ function RootLayoutContent() {
           }}
         />
       </Stack>
-      {/* Setelah onboarding selesai dan splash habis; hanya aktif bila ada internet. */}
+      
       <UpdatePrompt enabled={splashDone && status === 'done'} />
-      {/* Penutup gelap polos: layar Stack (latar tema) tidak boleh terlihat sebelum lapisan splash
-          animasi tergambar. Dilepas begitu splash mulai menyingkap beranda. */}
+      
       {!splashDone && !appRevealed && <SplashCover />}
       {!splashDone && (
         <AnimatedSplash

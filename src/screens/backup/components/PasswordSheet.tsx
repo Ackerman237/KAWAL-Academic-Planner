@@ -13,18 +13,12 @@ export type PasswordSheetMode = 'create' | 'unlock';
 interface PasswordSheetProps {
   visible: boolean;
   mode: PasswordSheetMode;
-  /** Pesan galat dari percobaan sebelumnya (mis. password salah). */
   errorMessage?: string;
   busy?: boolean;
   onSubmit: (password: string) => void;
   onClose: () => void;
 }
 
-/**
- * Sheet password cadangan, memakai KawalSheet.
- * create: password baru + konfirmasi (min. 8 karakter), untuk mengenkripsi cadangan.
- * unlock: satu field, untuk membuka cadangan terenkripsi saat pemulihan.
- */
 export const PasswordSheet: React.FC<PasswordSheetProps> = ({
   visible,
   mode,

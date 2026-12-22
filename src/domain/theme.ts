@@ -15,9 +15,6 @@ export interface ThemeColors {
   isDark: boolean;
 }
 
-/**
- * Menghitung palet warna aktif berdasarkan preferensi pengguna dan skema sistem (Master Plan §10.3).
- */
 export function resolveActiveTheme(
   preference: ThemePreference,
   systemColorScheme: 'light' | 'dark' | null | undefined

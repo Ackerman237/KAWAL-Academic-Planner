@@ -26,7 +26,6 @@ export default function SoundScreen() {
           onPress={() => {
             setSoundPackPreference(id);
             setPack(id);
-            // Contoh suara dari paket yang baru dipilih.
             playSoundFromPack(id, 'tap');
           }}
         />

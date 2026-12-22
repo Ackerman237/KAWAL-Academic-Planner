@@ -53,7 +53,6 @@ export default function ConflictWarningModal({
   const isScreenMode = visible === undefined;
   const isConfirmMode = (data?.mode ?? params.mode) === 'confirm';
 
-  // Fallback data
   const courseName = data?.courseName ?? params.courseName ?? 'Struktur Data & Algoritma';
   const existingTime = data?.existingTime ?? params.existingTime ?? '10:00–11:40';
   const existingRoom = data?.existingRoom ?? params.existingRoom ?? 'Gedung C 2.04';
@@ -62,7 +61,6 @@ export default function ConflictWarningModal({
   const incomingRoom = data?.incomingRoom ?? params.incomingRoom ?? 'Gedung B 1.12';
   const overlapMinutes = String(data?.overlapMinutes ?? params.overlapMinutes ?? '40');
 
-  // Penutupan: sheet dianimasikan keluar dulu, baru navigasi/callback dijalankan.
   const [closing, setClosing] = useState(false);
   const afterCloseRef = useRef<(() => void) | undefined>(undefined);
 
@@ -72,7 +70,6 @@ export default function ConflictWarningModal({
 
   const sheetVisible = (isScreenMode || !!visible) && !closing;
 
-  // Suara peringatan saat peringatan bentrok jadwal muncul.
   useEffect(() => {
     if (sheetVisible) playSound('warn');
   }, [sheetVisible]);
@@ -97,7 +94,6 @@ export default function ConflictWarningModal({
     animateDismiss();
   };
 
-  // Mode confirm: keputusan dikirim balik ke form pemanggil
   const handleDecision = (saveAnyway: boolean) => {
     if (onDecision) {
       animateDismiss(() => onDecision(saveAnyway));
@@ -146,14 +142,13 @@ export default function ConflictWarningModal({
         </ModalActions>
       }
     >
-      {/* Title */}
+      
       <Text style={styles.sheetTitle}>
         {t('conflictModal.title', { name: courseName })}
       </Text>
 
-      {/* Conflict Card */}
       <View style={styles.conflictCard}>
-        {/* Existing Schedule */}
+        
         <View style={styles.existingSection}>
           <View style={styles.courseHeaderRow}>
             <View style={styles.courseTitleLeft}>
@@ -179,7 +174,6 @@ export default function ConflictWarningModal({
           </View>
         </View>
 
-        {/* Incoming Schedule */}
         <View style={styles.incomingSection}>
           <Text style={styles.incomingTitle} numberOfLines={1}>
             <Text style={styles.incomingBold}>{t('conflictModal.incoming')}</Text>
@@ -202,7 +196,6 @@ export default function ConflictWarningModal({
         </View>
       </View>
 
-      {/* Explanatory note */}
       <Text style={styles.noteText}>{t('conflictModal.note')}</Text>
     </KawalSheet>
   );

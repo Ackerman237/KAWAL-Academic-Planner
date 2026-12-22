@@ -11,20 +11,17 @@ async function pathSize(uri: string): Promise<number> {
   return sizes.reduce((a, b) => a + b, 0);
 }
 
-/** Ukuran berkas database SQLite di perangkat (termasuk berkas -wal dan -shm). */
 export async function getDatabaseBytes(): Promise<number> {
   const base = `${FileSystem.documentDirectory}SQLite/${DB_NAME}`;
   const sizes = await Promise.all([base, `${base}-wal`, `${base}-shm`].map(pathSize));
   return sizes.reduce((a, b) => a + b, 0);
 }
 
-/** Ukuran folder cache aplikasi (berkas sementara). */
 export async function getCacheBytes(): Promise<number> {
   const dir = FileSystem.cacheDirectory;
   return dir ? pathSize(dir) : 0;
 }
 
-/** Menghapus isi folder cache saja; database dan data akademik tidak disentuh. Mengembalikan byte yang dibebaskan. */
 export async function clearCache(): Promise<number> {
   const dir = FileSystem.cacheDirectory;
   if (!dir) return 0;

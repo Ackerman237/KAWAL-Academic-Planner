@@ -41,13 +41,8 @@ interface KawalAlarmNative {
   openFullScreenIntentSettings(): void;
 }
 
-/**
- * react-native dimuat lazy agar test Node (tanpa runtime RN) tidak gagal saat
- * mengimpor file ini; di sana modul native dianggap tidak ada.
- */
 function getNative(): KawalAlarmNative | undefined {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { NativeModules, Platform } = require('react-native');
     if (Platform.OS !== 'android') return undefined;
     return NativeModules.KawalAlarm as KawalAlarmNative | undefined;
@@ -56,12 +51,10 @@ function getNative(): KawalAlarmNative | undefined {
   }
 }
 
-/** True bila build ini memuat modul alarm native (alarm sungguhan dengan layar penuh). */
 export function isNativeAlarmAvailable(): boolean {
   return getNative() !== undefined;
 }
 
-/** Jadwalkan alarm sungguhan; false bila modul tidak ada atau gagal. */
 export async function scheduleNativeAlarm(id: string, d: AlarmDraft): Promise<boolean> {
   const native = getNative();
   if (!native) return false;
@@ -81,7 +74,6 @@ export async function scheduleNativeAlarm(id: string, d: AlarmDraft): Promise<bo
   }
 }
 
-/** Kirim pilihan suara alarm ke sisi native (dibaca saat alarm berbunyi, juga saat app tertutup). */
 export async function syncNativeAlarmSound(choice: AlarmSoundChoice): Promise<boolean> {
   try {
     return (await getNative()?.setAlarmSound(choice.source, choice.value)) ?? false;
@@ -90,7 +82,6 @@ export async function syncNativeAlarmSound(choice: AlarmSoundChoice): Promise<bo
   }
 }
 
-/** Buka pemilih nada dering bawaan HP. null bila dibatalkan atau tidak tersedia. */
 export async function pickSystemRingtone(currentUri = ''): Promise<{ uri: string; title: string } | null> {
   try {
     return (await getNative()?.pickSystemRingtone(currentUri)) ?? null;
@@ -99,10 +90,6 @@ export async function pickSystemRingtone(currentUri = ''): Promise<{ uri: string
   }
 }
 
-/**
- * Pilih berkas suara sendiri. Native menyalin ke folder app dan memeriksa ukuran, durasi,
- * dan keterbacaan, jadi hasil 'ok' dijamin bisa diputar.
- */
 export async function pickCustomSound(): Promise<CustomSoundPick> {
   try {
     const native = getNative();
@@ -113,7 +100,6 @@ export async function pickCustomSound(): Promise<CustomSoundPick> {
   }
 }
 
-/** Putar contoh suara singkat untuk sebuah pilihan; berhenti sendiri (sekitar 5 detik). */
 export async function previewNativeSound(choice: AlarmSoundChoice): Promise<boolean> {
   try {
     return (await getNative()?.previewSound(choice.source, choice.value)) ?? false;
@@ -126,11 +112,9 @@ export async function stopNativeSoundPreview(): Promise<void> {
   try {
     await getNative()?.stopPreviewSound();
   } catch {
-    // tidak ada yang diputar
   }
 }
 
-/** Nama nada dering untuk ditampilkan (null bila tidak terbaca). */
 export async function getRingtoneTitle(uri: string): Promise<string | null> {
   try {
     return (await getNative()?.getRingtoneTitle(uri)) ?? null;
@@ -139,10 +123,6 @@ export async function getRingtoneTitle(uri: string): Promise<string | null> {
   }
 }
 
-/**
- * Tampilkan contoh layar alarm penuh dengan suara pilihan (tanpa menjadwalkan alarm).
- * `choice` boleh pilihan yang belum disimpan, supaya pengguna bisa mendengar sebelum memilih.
- */
 export async function previewNativeAlarm(choice: AlarmSoundChoice): Promise<boolean> {
   try {
     return (
@@ -165,7 +145,6 @@ export async function cancelNativeAlarm(id: string): Promise<void> {
   try {
     await getNative()?.cancel(id);
   } catch {
-    // sudah tidak ada
   }
 }
 
@@ -177,7 +156,6 @@ export async function listNativeAlarmIds(): Promise<string[]> {
   }
 }
 
-/** Android 14+: izin tampil layar penuh di atas layar kunci. Selalu true di versi lain. */
 export async function canShowFullScreenAlarm(): Promise<boolean> {
   try {
     return (await getNative()?.canUseFullScreenIntent()) ?? true;

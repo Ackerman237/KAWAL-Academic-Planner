@@ -35,7 +35,7 @@ export function AddActionMenu({
   const { t } = useTranslation();
   return (
     <View style={styles.safeArea}>
-      {/* Dim Overlay Backdrop dengan Transisi Opacity */}
+      
       <Animated.View style={[styles.backdropDim, { opacity: fadeAnim }]}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -44,19 +44,17 @@ export function AddActionMenu({
         />
       </Animated.View>
 
-      {/* Action Sheet Card dengan Transisi Slide-in */}
       <Animated.View
         style={[
           styles.sheetContainer,
           { transform: [{ translateY: slideAnim }] },
         ]}
       >
-        {/* Drag Handle */}
+        
         <View style={styles.dragHandleContainer}>
           <View style={styles.dragHandle} />
         </View>
 
-        {/* Sheet Header */}
         <View style={styles.sheetHeader}>
           <View>
             <Text style={styles.sheetTitle}>{t('addMenu.title')}</Text>
@@ -76,9 +74,8 @@ export function AddActionMenu({
           </Pressable>
         </View>
 
-        {/* Action Rows */}
         <View style={styles.actionList}>
-          {/* Row 1: Tugas baru (Primary Yellow Card) */}
+          
           <Pressable
             style={({ pressed }) => [
               styles.actionRow,
@@ -100,7 +97,6 @@ export function AddActionMenu({
             <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
 
-          {/* Row 2: Ujian / Praktikum */}
           <Pressable
             style={({ pressed }) => [
               styles.actionRow,
@@ -122,7 +118,6 @@ export function AddActionMenu({
             <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
           </Pressable>
 
-          {/* Row 4: Aktivitas pribadi */}
           <Pressable
             style={({ pressed }) => [
               styles.actionRow,

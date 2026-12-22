@@ -1,4 +1,3 @@
-// Daftar halaman masukan. Satu fitur = satu halaman. Teks fitur diambil dari README aplikasi.
 window.KAWAL_FITUR = [
   {
     id: 'beranda',
@@ -142,7 +141,6 @@ window.KAWAL_FITUR = [
   },
 ];
 
-// Tanya jawab umum (tampil di beranda dan halaman masukan).
 window.KAWAL_FAQ = [
   {
     t: 'Apa itu KAWAL?',
@@ -202,7 +200,6 @@ window.KAWAL_FAQ = [
   },
 ];
 
-// Label ujung skala 1 sampai 5.
 window.KAWAL_SKALA = {
   puas: ['Kecewa', 'Sangat puas'],
   nyaman: ['Membingungkan', 'Sangat nyaman'],

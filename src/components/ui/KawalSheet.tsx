@@ -11,21 +11,13 @@ export interface KawalSheetProps {
   visible: boolean;
   onClose: () => void;
   title?: string;
-  /** Pengganti judul teks di header (mis. badge peringatan). */
   headerLeft?: React.ReactNode;
   closeLabel: string;
-  /** Dipanggil setelah animasi keluar selesai dan sheet benar-benar hilang. */
   onClosed?: () => void;
-  /** Tombol aksi yang menempel di bawah, di luar area scroll. */
   footer?: React.ReactNode;
   children: React.ReactNode;
 }
 
-/**
- * Sheet bawah bentuk utama popup (mengikuti design-refs action-sheet-peringatan-bentrok):
- * latar paper, garis atas 2px, radius atas 10, handle pil, header dengan tombol tutup 32px.
- * Isi panjang di-scroll; `footer` tetap terlihat di bawah.
- */
 export const KawalSheet: React.FC<KawalSheetProps> = ({
   visible,
   onClose,
@@ -46,7 +38,6 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
   onClosedRef.current = onClosed;
 
   useEffect(() => {
-    // Durasi minimal 1: driver native Android bisa menahan transform di nilai awal saat 0.
     if (visible) {
       setMounted(true);
       Animated.timing(slide, {
@@ -68,9 +59,6 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
     }
   }, [visible, mounted, slide, capabilities.sheetDuration.in, capabilities.sheetDuration.out]);
 
-  // Manifest memakai adjustPan dan jendela Modal mewarisinya: sistem sendiri menggeser seluruh jendela
-  // setinggi keyboard. Jangan menaikkan sheet manual (terangkat dua kali, sheet melayang). Cukup batasi
-  // tinggi sheet agar setelah digeser sistem, header-nya tetap terlihat di bawah status bar.
   const [keyboardHeight, setKeyboardHeight] = React.useState(0);
   useEffect(() => {
     if (!visible) return;
@@ -83,8 +71,6 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
     };
   }, [visible]);
 
-  // Kolom yang fokus diselaraskan ke posisi nyaman dibaca (ada ruang di atasnya, label tetap terlihat),
-  // bukan sekadar "asal kelihatan" di tepi area scroll.
   const scrollRef = useRef<ScrollView>(null);
   const scrollYRef = useRef(0);
   const alignFocusedInput = React.useCallback(() => {
@@ -140,7 +126,6 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
             onScroll={(e) => {
               scrollYRef.current = e.nativeEvent.contentOffset.y;
             }}
-            // Pindah antar kolom saat keyboard sudah terbuka: selaraskan lagi setelah fokus berpindah.
             onTouchEnd={() => {
               if (keyboardHeight > 0) setTimeout(alignFocusedInput, 150);
             }}
@@ -155,7 +140,6 @@ export const KawalSheet: React.FC<KawalSheetProps> = ({
 };
 
 const PAD = THEME.modal.sheetPadding;
-// Jarak nyaman kolom fokus dari tepi atas / bawah area scroll (label di atas kolom ikut terlihat).
 const FOCUS_TOP_GAP = 48;
 const FOCUS_BOTTOM_GAP = 48;
 
@@ -196,7 +180,6 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
   scrollContent: {
     gap: 12,
   },
-  // Ruang ekstra di bawah agar kolom paling bawah pun bisa digulir ke posisi nyaman.
   scrollContentKeyboard: {
     paddingBottom: 120,
   },

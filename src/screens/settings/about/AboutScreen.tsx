@@ -31,7 +31,6 @@ export default function AboutScreen() {
   const [checkMessage, setCheckMessage] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
 
-  // Saat layar dibuka, cek diam-diam: bila ada versi baru, baris pembaruan diberi titik merah.
   const { check: checkUpdate } = update;
   useEffect(() => {
     void checkUpdate(true, { silent: true });
@@ -40,7 +39,6 @@ export default function AboutScreen() {
   const tapRef = useRef<VersionTapState>(INITIAL_VERSION_TAP);
   const [devMessage, setDevMessage] = useState<string | null>(null);
 
-  // Ketuk versi beberapa kali berturut-turut untuk membuka mode developer (tes alarm, dll).
   const handleVersionTap = () => {
     if (isDeveloperModeEnabled()) {
       setDevMessage(t('about.devAlready'));
@@ -79,7 +77,7 @@ export default function AboutScreen() {
 
   return (
     <SettingsPage title={t('settings.about')} subtitle={BRAND.appName}>
-      {/* Identitas & Logo Aplikasi */}
+      
       <Card backgroundColor={THEME.colors.surfacePure}>
         <View style={styles.titleRow}>
           <KawalLogo size={54} />
@@ -91,7 +89,6 @@ export default function AboutScreen() {
         <Text style={styles.description}>{t('about.description')}</Text>
       </Card>
 
-      {/* Filosofi Nama & Desain */}
       <Card backgroundColor={THEME.colors.surfacePure}>
         <Text style={styles.sectionBadge}>{t('about.philosophyTitle')}</Text>
         <View style={styles.philosophyBlock}>
@@ -105,7 +102,6 @@ export default function AboutScreen() {
         </View>
       </Card>
 
-      {/* Tautan Repositori (Format List) & Versi */}
       <View style={styles.linksSection}>
         <Text style={styles.sectionLabel}>{t('about.linksTitle')}</Text>
 

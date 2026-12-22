@@ -18,7 +18,6 @@ import { clampHour, clampMinute, formatMinutesToTime } from '../../domain/time.t
 
 export interface KawalTimePickerModalProps {
   visible: boolean;
-  /** Nilai terpilih dalam menit dari tengah malam (0-1439). */
   value: number;
   onChange: (minutes: number) => void;
   onClose: () => void;
@@ -36,10 +35,6 @@ const MINUTES = Array.from({ length: 60 }, (_, i) => i);
 const ITEM_HEIGHT = 44;
 const WHEEL_HEIGHT = ITEM_HEIGHT * 3;
 
-/**
- * Pemilih waktu Neo-Brutalist: scroll wheel 2 kolom (Jam & Menit),
- * ketuk angka terpilih untuk ketik langsung, dan preset cepat.
- */
 export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
   visible,
   value,
@@ -64,7 +59,6 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
     minuteRef.current?.scrollTo({ y: m * ITEM_HEIGHT, animated });
   };
 
-  // Sinkronkan nilai sementara & posisi wheel saat modal dibuka
   useEffect(() => {
     if (visible) {
       setTempMinutes(value);
@@ -185,13 +179,13 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
       title={t('pickers.timeTitle')}
       closeLabel={t('pickers.timeCloseA11y')}
     >
-      {/* Scroll Wheel 2 Kolom (Jam : Menit) */}
+      
       <View style={styles.wheelCard}>
-        {/* Pita sorotan tengah */}
+        
         <View pointerEvents="none" style={styles.centerHighlightBand} />
 
         <View style={styles.wheelColumns}>
-          {/* Kolom Jam */}
+          
           {editingField === 'hour' ? (
             <View style={styles.wheelEditWrap}>
               <TextInput
@@ -238,7 +232,6 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
 
           <Text style={styles.wheelColon}>:</Text>
 
-          {/* Kolom Menit */}
           {editingField === 'minute' ? (
             <View style={styles.wheelEditWrap}>
               <TextInput
@@ -285,7 +278,6 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
         </View>
       </View>
 
-      {/* Preset cepat */}
       <View style={styles.presetRow}>
         {PRESETS.map((p) => {
           const isActive = tempMinutes === p.minutes;
@@ -315,7 +307,6 @@ export const KawalTimePickerModal: React.FC<KawalTimePickerModalProps> = ({
         })}
       </View>
 
-      {/* Tombol terapkan */}
       <Pressable
         style={({ pressed }) => [
           styles.confirmButton,

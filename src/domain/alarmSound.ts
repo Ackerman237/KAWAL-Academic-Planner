@@ -1,4 +1,3 @@
-/** Sumber suara alarm: nada alarm bawaan HP, paket KAWAL, nada pilihan dari HP, atau berkas milik pengguna. */
 export type AlarmSoundSource = 'system' | 'kawal' | 'ringtone' | 'custom';
 
 export type KawalAlarmSoundId =
@@ -20,21 +19,12 @@ export const KAWAL_ALARM_SOUND_IDS: KawalAlarmSoundId[] = [
 
 export const DEFAULT_KAWAL_ALARM_SOUND: KawalAlarmSoundId = 'bel-kampus';
 
-/** Batas berkas suara milik pengguna. */
 export const CUSTOM_SOUND_MAX_BYTES = 2 * 1024 * 1024;
 export const CUSTOM_SOUND_MAX_SECONDS = 30;
 
-/**
- * Pilihan suara alarm.
- * - system: nada alarm bawaan HP (tanpa value)
- * - kawal: value = id paket KAWAL
- * - ringtone: value = URI nada dering yang dipilih dari picker sistem
- * - custom: value = URI berkas yang sudah disalin ke folder aplikasi
- */
 export interface AlarmSoundChoice {
   source: AlarmSoundSource;
   value: string;
-  /** Nama untuk ditampilkan (judul nada dering / nama berkas); hanya untuk ringtone dan custom. */
   label?: string;
 }
 
@@ -44,7 +34,6 @@ export function isKawalAlarmSoundId(value: unknown): value is KawalAlarmSoundId 
   return KAWAL_ALARM_SOUND_IDS.includes(value as KawalAlarmSoundId);
 }
 
-/** Memvalidasi data mentah; apa pun yang tidak valid jatuh ke nada alarm bawaan HP. */
 export function normalizeAlarmSound(raw: unknown): AlarmSoundChoice {
   if (typeof raw !== 'object' || raw === null) return DEFAULT_ALARM_SOUND;
   const { source, value, label } = raw as { source?: unknown; value?: unknown; label?: unknown };
@@ -59,12 +48,10 @@ export function normalizeAlarmSound(raw: unknown): AlarmSoundChoice {
   return DEFAULT_ALARM_SOUND;
 }
 
-/** Dua pilihan dianggap sama bila sumber dan nilainya sama (label hanya tampilan). */
 export function isSameAlarmSound(a: AlarmSoundChoice, b: AlarmSoundChoice): boolean {
   return a.source === b.source && a.value === b.value;
 }
 
-/** Hasil memilih berkas suara sendiri; semua selain 'ok' dan 'cancelled' adalah penolakan. */
 export type CustomSoundStatus = 'ok' | 'cancelled' | 'too_large' | 'too_long' | 'unreadable';
 
 export interface CustomSoundPick {
@@ -75,7 +62,6 @@ export interface CustomSoundPick {
 
 const CUSTOM_STATUSES: CustomSoundStatus[] = ['ok', 'cancelled', 'too_large', 'too_long', 'unreadable'];
 
-/** Memvalidasi hasil mentah dari native; apa pun yang aneh dianggap berkas tidak terbaca. */
 export function normalizeCustomSoundPick(raw: unknown): CustomSoundPick {
   if (typeof raw !== 'object' || raw === null) return { status: 'cancelled' };
   const { status, uri, title } = raw as { status?: unknown; uri?: unknown; title?: unknown };
@@ -87,7 +73,6 @@ export function normalizeCustomSoundPick(raw: unknown): CustomSoundPick {
   return { status: status as CustomSoundStatus };
 }
 
-/** Kunci teks galat untuk penolakan; null bila tidak perlu pesan (berhasil atau dibatalkan). */
 export function customSoundErrorKey(status: CustomSoundStatus): string | null {
   switch (status) {
     case 'too_large':
@@ -101,7 +86,6 @@ export function customSoundErrorKey(status: CustomSoundStatus): string | null {
   }
 }
 
-/** Berkas custom layak dipakai bila ukurannya dalam batas. Durasi dicek terpisah oleh pemutar. */
 export function isCustomSoundSizeOk(bytes: number): boolean {
   return Number.isFinite(bytes) && bytes > 0 && bytes <= CUSTOM_SOUND_MAX_BYTES;
 }

@@ -21,10 +21,6 @@ import { getSemestersFromDb, upsertSemesterToDb } from './semestersRepo.ts';
 
 let cachedLastBackupMeta: { timestamp: number; sizeBytes: number } | null = null;
 
-/**
- * Mengambil metadata tanggal dan ukuran berkas backup terakhir.
- * timestamp = 0 berarti belum pernah backup.
- */
 export function getLastBackupMetadata(): { timestamp: number; sizeBytes: number; formattedSize: string } {
   const meta = cachedLastBackupMeta ?? { timestamp: 0, sizeBytes: 0 };
 
@@ -34,13 +30,9 @@ export function getLastBackupMetadata(): { timestamp: number; sizeBytes: number;
   };
 }
 
-/** Mengumpulkan seluruh data akademik lokal (semua semester) untuk diekspor. */
 function collectBackupData(): BackupData {
   const semesters = getSemestersFromDb();
 
-  // Ekspor data SELURUH semester, bukan hanya semester aktif: restore
-  // mengosongkan semua tabel, sehingga semester yang tidak ikut diekspor
-  // akan hilang permanen. Tanpa semester (mode mock) pakai getter default.
   const semesterIds: (string | undefined)[] =
     semesters.length > 0 ? semesters.map((s) => s.id) : [undefined];
   const courses = semesterIds.flatMap((id) => getCoursesFromDb(id));
@@ -61,7 +53,6 @@ function collectBackupData(): BackupData {
   });
 }
 
-/** Jumlah data yang tersimpan di perangkat, untuk info penyimpanan. */
 export function getDataCounts(): DataCounts {
   const data = collectBackupData();
   return {
@@ -73,9 +64,6 @@ export function getDataCounts(): DataCounts {
   };
 }
 
-/**
- * Mengekspor seluruh data akademik lokal ke format JSON terstruktur (Master Plan §9.1).
- */
 export function exportBackupToJson(appVersion: string = '0.1.0'): {
   rawJson: string;
   summary: BackupSummary;
@@ -104,9 +92,6 @@ export function exportBackupToJson(appVersion: string = '0.1.0'): {
   return { rawJson, summary };
 }
 
-/**
- * Mengekspor cadangan sebagai byte berkas `.kbk`: terenkripsi bila `password` diisi, polos bila tidak.
- */
 export async function exportBackupToKbk(
   password?: string,
   appVersion: string = '0.1.0'
@@ -117,10 +102,6 @@ export async function exportBackupToKbk(
   return { ok: true, bytes: encoded.bytes, summary: { ...summary, sizeBytes: encoded.bytes.length } };
 }
 
-/**
- * Memulihkan dari byte berkas `.kbk`. Berkas ditolak (database tidak disentuh) bila korup,
- * password salah/kosong, atau skemanya lebih baru dari aplikasi.
- */
 export async function restoreBackupFromKbk(
   bytes: Uint8Array,
   password?: string
@@ -132,9 +113,6 @@ export async function restoreBackupFromKbk(
   return restoreBackupFromJson(decoded.json);
 }
 
-/**
- * Memulihkan data akademik dari berkas cadangan secara atomik (Master Plan §9.3).
- */
 export function restoreBackupFromJson(rawJson: string): {
   success: boolean;
   message: string;
@@ -154,15 +132,11 @@ export function restoreBackupFromJson(rawJson: string): {
   if (db) {
     let expoDb: any = null;
     try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
       const { openDatabaseSync } = require('expo-sqlite');
       expoDb = openDatabaseSync('app.db');
 
-      // FK per-koneksi (pragmas.ts hanya diterapkan pada koneksi getDb)
       expoDb.execSync('PRAGMA foreign_keys = ON;');
 
-      // Transaksi atomik SQLite: bersihkan lalu sisipkan ulang data baru.
-      // ROLLBACK di catch mencegah database kosong bila ada insert yang gagal.
       expoDb.execSync('BEGIN IMMEDIATE;');
 
       expoDb.execSync(`
@@ -199,7 +173,6 @@ export function restoreBackupFromJson(rawJson: string): {
       try {
         if (expoDb) expoDb.execSync('ROLLBACK;');
       } catch {
-        // Koneksi sudah tidak valid; database kembali ke state sebelum BEGIN
       }
       return {
         success: false,
@@ -208,7 +181,6 @@ export function restoreBackupFromJson(rawJson: string): {
     }
   }
 
-  // Bangun ulang antrean alarm setelah restore (Master Plan §9.3 langkah 6)
   reconcileAlarmQueue();
 
   return {

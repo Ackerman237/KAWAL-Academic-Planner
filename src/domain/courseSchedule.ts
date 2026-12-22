@@ -3,24 +3,12 @@ import { localTodayStr } from './time.ts';
 import i18n from '../i18n/index.ts';
 import { MINUTES_PER_DAY, MINUTES_PER_SKS } from './constants.ts';
 
-/**
- * Logika murni pembuatan jadwal mingguan dari form Tambah Mata Kuliah.
- * Dipisah dari repository agar bisa diuji tanpa SQLite.
- */
-
 export interface CourseScheduleInput {
-  /** ISO weekday: 1 = Senin, ..., 7 = Minggu. */
   weekday: number;
-  /** Menit dalam hari (0 - 1439). */
   startMin: number;
-  /** Menit selesai opsional jika dikustomisasi secara manual. */
   endMin?: number;
 }
 
-/**
- * Jam selesai = jam mulai + (SKS × 50 menit).
- * Melempar error alih-alih memotong diam-diam jika melewati 24:00.
- */
 export function resolveCourseEndMin(startMin: number, credits: number): number {
   if (!Number.isInteger(startMin) || startMin < 0 || startMin >= MINUTES_PER_DAY) {
     throw new Error(i18n.t('validation.startInvalid'));
@@ -36,10 +24,6 @@ export function resolveCourseEndMin(startMin: number, credits: number): number {
   return endMin;
 }
 
-/**
- * Membangun Event mingguan lengkap dari course + jadwal.
- * `validFrom` wajib ada — tanpa itu expandOccurrences mengabaikan event.
- */
 export function buildWeeklyCourseEvent(params: {
   course: Course;
   schedule: CourseScheduleInput;
@@ -112,12 +96,6 @@ function isPastOneTimeEvent(ev: Event, todayStr: string, nowMin: number): boolea
   return ev.date === todayStr && ev.endMin <= nowMin;
 }
 
-/**
- * Memisahkan event milik suatu mata kuliah menjadi:
- * 1) jadwal rutin aktif (kuliah & praktikum),
- * 2) ujian/evaluasi mendatang,
- * 3) riwayat ujian lewat, praktikum tunggal lewat, serta sesi dibatalkan/digeser.
- */
 export function partitionCourseEvents(
   events: Event[],
   exceptions: EventException[] = [],

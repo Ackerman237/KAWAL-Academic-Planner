@@ -38,10 +38,8 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
       progressAnim.setValue(1);
       slideAnim.setValue(50);
 
-      // Slide in dari bawah
       motion.spring(slideAnim, 0, { friction: 8, tension: 80 }).start();
 
-      // Drain progress bar linearly
       Animated.timing(progressAnim, {
         toValue: 0,
         duration: durationMs,
@@ -49,7 +47,6 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
         useNativeDriver: false,
       }).start();
 
-      // Trigger dismiss ketika timer 4s selesai tanpa di-reset oleh re-render parent
       const timer = setTimeout(() => {
         Animated.timing(slideAnim, {
           toValue: 50,
@@ -109,7 +106,6 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
           </Pressable>
         </View>
 
-        {/* Progress Bar Penyusutan Waktu (Ramping 3px) */}
         <View style={styles.progressTrack}>
           <Animated.View style={[styles.progressBar, { width: progressWidth }]} />
         </View>
@@ -121,7 +117,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
 const createStyles = (THEME: AppTheme) => StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 12, // Tepat di atas bilah menu navigasi di bawah (tidak menempel di card tugas)
+    bottom: 12,
     left: 16,
     right: 16,
     zIndex: 999,
@@ -146,7 +142,7 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 7, // Ukuran ramping & compact
+    paddingVertical: 7,
     paddingHorizontal: 12,
     gap: 8,
   },

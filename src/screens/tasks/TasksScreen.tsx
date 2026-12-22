@@ -90,7 +90,6 @@ export default function TasksScreen() {
   const [selectedArchiveIds, setSelectedArchiveIds] = useState<string[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Ambil semester aktif dari database
   const activeSemester = useMemo(() => {
     const sems = getSemestersFromDb();
     return sems.find((s) => s.isActive) ?? sems[0];
@@ -108,7 +107,6 @@ export default function TasksScreen() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [filterOptions, setFilterOptions] = useState<TaskFilterOptions>(DEFAULT_TASK_FILTERS);
 
-  // Reset filter mata kuliah jika courseId tidak ada di daftar mata kuliah semester ini
   useEffect(() => {
     if (filterOptions.courseId !== null && !allCourses.some((c) => c.id === filterOptions.courseId)) {
       setFilterOptions((prev) => ({ ...prev, courseId: null }));
@@ -131,7 +129,6 @@ export default function TasksScreen() {
     });
     return () => sub.remove();
   }, []);
-  // Sinkronisasi data tugas dari SQLite saat layar difokuskan
   useFocusEffect(
     useCallback(() => {
       const activeSem = getSemestersFromDb().find((s) => s.isActive) ?? getSemestersFromDb()[0];
@@ -144,8 +141,6 @@ export default function TasksScreen() {
     setTasks(getTasksFromDb(activeSemester?.id));
   }, [activeSemester?.id]);
 
-  // Toggle status selesai tugas: commit ke DB dulu, lalu baca ulang dari DB
-  // agar status asli (mis. DOING) ikut pulih saat dibuka kembali.
   const toggleTaskStatus = (taskId: string) => {
     const task = tasks.find((t) => t.id === taskId);
     if (!task) return;
@@ -159,7 +154,6 @@ export default function TasksScreen() {
     setTasks(getTasksFromDb(activeSemester?.id));
   };
 
-  // Hitung view data secara reaktif
   const viewData = useMemo(() => {
     return buildTasksViewData({
       allTasks: tasks,
@@ -227,7 +221,6 @@ export default function TasksScreen() {
     [applyFilterAndSort, viewData.urgentTasks]
   );
 
-  // Render kartu tugas aktif
   const renderTaskCard = (task: EnrichedTaskItem, isOverdue: boolean = false) => {
     const courseColor =
       THEME.colors.course[
@@ -247,7 +240,7 @@ export default function TasksScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('tasks.openDetailA11y', { title: task.title })}
           >
-            {/* Meta row: Course & Priority */}
+            
             <View style={styles.taskMetaRow}>
               <View
                 style={[
@@ -262,10 +255,8 @@ export default function TasksScreen() {
               <PriorityIndicator priority={task.effectivePriority} />
             </View>
 
-            {/* Title */}
             <Text style={styles.taskTitle}>{task.title}</Text>
 
-            {/* Due date row */}
             <View style={styles.dueRow}>
               {isOverdue ? (
                 <>
@@ -284,7 +275,6 @@ export default function TasksScreen() {
           </Pressable>
         </View>
 
-        {/* Quick action buttons untuk kartu Overdue */}
         {isOverdue && (
           <View style={styles.quickActionsRow}>
             <Pressable
@@ -380,7 +370,6 @@ export default function TasksScreen() {
     </View>
   );
 
-  // Render kartu tugas yang sudah selesai
   const renderCompletedCard = (task: EnrichedTaskItem) => {
     const courseColor =
       THEME.colors.course[
@@ -451,7 +440,7 @@ export default function TasksScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* 1. Header (Fixed Height 64px, Posisi Terkunci) */}
+      
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Text style={styles.headerTitle} numberOfLines={1}>{t('tasks.title')}</Text>
@@ -513,7 +502,6 @@ export default function TasksScreen() {
         </View>
       </View>
 
-      {/* Overlay Pencarian Akademik Global Universal */}
       <KawalSearchOverlay
         visible={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
@@ -526,7 +514,6 @@ export default function TasksScreen() {
         showsVerticalScrollIndicator={false}
       >
 
-        {/* 2. Tab: pil terpisah yang bisa digeser */}
         <ScrollPills
           inset={0}
           equal
@@ -539,10 +526,10 @@ export default function TasksScreen() {
           value={activeTab}
           onChange={setActiveTab}
         />
-        {/* 3. Tab: SEMUA */}
+        
         {activeTab === 'ALL' && (
           <>
-            {/* Section A: Terlambat */}
+            
             {displayedOverdueTasks.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeaderRow}>
@@ -561,7 +548,6 @@ export default function TasksScreen() {
               </View>
             )}
 
-            {/* Section B: Minggu Ini */}
             {displayedThisWeekTasks.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeaderRow}>
@@ -577,7 +563,6 @@ export default function TasksScreen() {
               </View>
             )}
 
-            {/* Section C: Nanti */}
             {displayedLaterTasks.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeaderRow}>
@@ -593,7 +578,6 @@ export default function TasksScreen() {
               </View>
             )}
 
-            {/* Section D: Telah Selesai */}
             {displayedDoneTasks.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.completedHeaderRow}>
@@ -637,7 +621,6 @@ export default function TasksScreen() {
               </View>
             )}
 
-            {/* Empty state jika semua kosong */}
             {displayedOverdueTasks.length === 0 &&
               displayedThisWeekTasks.length === 0 &&
               displayedLaterTasks.length === 0 &&
@@ -704,7 +687,6 @@ export default function TasksScreen() {
           </>
         )}
 
-        {/* 4. Tab: MENDESAK */}
         {activeTab === 'URGENT' && (
           <View style={styles.section}>
             {displayedUrgentTasks.length > 0 ? (
@@ -724,7 +706,6 @@ export default function TasksScreen() {
           </View>
         )}
 
-        {/* 5. Tab: SELESAI */}
         {activeTab === 'DONE' && (
           <View style={styles.section}>
             {displayedDoneTasks.length > 0 ? (
@@ -768,7 +749,6 @@ export default function TasksScreen() {
         )}
       </ScrollView>
 
-      {/* Detail tugas: tenggat, catatan, tandai selesai */}
       <TaskDetailModal
         task={selectedTask}
         visible={selectedTask !== null}
@@ -779,7 +759,6 @@ export default function TasksScreen() {
         }
       />
 
-      {/* Modal Filter Tugas */}
       <TaskFilterModal
         visible={isFilterModalOpen}
         courses={allCourses}
@@ -788,9 +767,6 @@ export default function TasksScreen() {
         onClose={() => setIsFilterModalOpen(false)}
       />
 
-      {/* Modal Pengaturan Alarm & Notifikasi */}
-
-      {/* Modal Peringatan: Tidak Ada Tugas untuk Difilter */}
       <KawalConfirmModal
         visible={isNoFilterModalOpen}
         title={t('tasks.noFilterTitle')}
@@ -809,7 +785,6 @@ export default function TasksScreen() {
         onCancel={() => setIsNoFilterModalOpen(false)}
       />
 
-      {/* Modal Peringatan: Tidak Ada Mata Kuliah untuk Tambah Tugas */}
       <KawalConfirmModal
         visible={isNoCourseModalOpen}
         title={t('tasks.needCourseTitle')}

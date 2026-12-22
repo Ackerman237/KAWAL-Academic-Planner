@@ -1,8 +1,3 @@
-/**
- * Konfigurasi identitas merek terpusat.
- * Seluruh identifier, nama tampilan aplikasi, skema URL, dan nama folder backup
- * merujuk ke token placeholder di sini sampai nama final ditentukan oleh pemilik proyek.
- */
 export const BRAND = {
   appName: 'KAWAL',
   appFullName: 'KAWAL: Academic Planner (Kalender & Jadwal Akademik)',

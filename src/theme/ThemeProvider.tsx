@@ -43,11 +43,6 @@ const ThemeContext = createContext<ThemeContextValue>({
   setCustomAccent: () => {},
 });
 
-/**
- * Penyedia tema reaktif aplikasi.
- * Mendukung Terang (4 varian), Gelap (4 varian), Ikuti Sistem (`useColorScheme`), serta aksen warna kustom.
- * Transisi ganti skema/varian memakai fade overlay singkat (native driver).
- */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() => getThemePreference());
   const [darkVariant, setDarkVariantState] = useState<DarkVariant>(() => getDarkVariantPreference());
@@ -171,7 +166,6 @@ export function useTheme(): ThemeContextValue {
   return useContext(ThemeContext);
 }
 
-/** Menghitung StyleSheet dari `theme` aktif dan hanya membuat ulang saat skema berganti. */
 export function useThemedStyles<T>(factory: (theme: AppTheme) => T): T {
   const { theme } = useTheme();
   return useMemo(() => factory(theme), [factory, theme]);

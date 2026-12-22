@@ -25,25 +25,16 @@ export interface KawalCoachmarkProps {
   total: number;
   title: string;
   body: string;
-  /** Label aksesibilitas tombol tutup (tombolnya hanya ikon). */
   skipLabel: string;
   prevLabel: string;
-  /** Ada langkah sebelumnya? Bila tidak (langkah pertama), panah kembali tidak ditampilkan. */
   canPrev: boolean;
   onPrev: () => void;
-  /** Kosong = langkah "tekan elemen": tombol Lanjut disembunyikan. */
   nextLabel?: string;
-  /** Kartu di atas elemen ('bottom') atau di bawahnya ('top'). */
   placement: 'top' | 'bottom';
-  /** Area elemen yang ditunjuk (koordinat relatif terhadap overlay); panah menunjuk pusatnya. */
   target?: CoachmarkRect;
-  /** Sorotan terisi yang mengikuti bentuk elemen (lingkaran, kapsul, atau persegi membulat). */
   highlight?: CoachmarkHighlight;
-  /** true = area target bisa ditekan langsung; false = hanya disorot. */
   interactive?: boolean;
-  /** false = tanpa latar redup, hanya penahan sentuhan (saat layar sudah punya latar sendiri). */
   dimmed?: boolean;
-  /** Tinggi area overlay (induk). */
   containerHeight: number;
   onNext?: () => void;
   onSkip: () => void;
@@ -52,13 +43,6 @@ export interface KawalCoachmarkProps {
 const { arrow: ARROW, maxWidth: CARD_MAX_WIDTH, edgeMargin: EDGE, gap: GAP } = THEME.coachmark;
 const FALLBACK_BOTTOM = THEME.spacing.bottomNavHeight + 16;
 
-/**
- * Kartu tutorial (coachmark) Neo-Brutalist: kartu putih berbingkai, penanda langkah,
- * titik progres, tombol Lewati/Lanjut, dan panah ke elemen yang dijelaskan.
- * Kartu bergeser mengikuti elemen (boleh mepet tepi layar), latar dibuat tipis.
- * Bila `interactive`, area target dibiarkan terbuka sehingga elemen aslinya bisa ditekan langsung.
- * Mengacu Stitch "Beranda (Mode Tutorial)".
- */
 export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   stepLabel,
   index,
@@ -84,7 +68,6 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
 
-  // Tombol Kembali = Lewati, agar tutorial tidak menahan pengguna.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       onSkip();
@@ -95,7 +78,6 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
 
   const cardWidth = Math.min(CARD_MAX_WIDTH, width - EDGE * 2);
   const pointerPx = target ? target.x + target.width / 2 : null;
-  // Kartu bergeser mengikuti elemen yang ditunjuk; boleh mepet tepi layar.
   const idealLeft = pointerPx === null ? (width - cardWidth) / 2 : pointerPx - cardWidth / 2;
   const cardLeft = Math.min(Math.max(idealLeft, EDGE), width - EDGE - cardWidth);
   const border = THEME.shapes.border.width;
@@ -111,7 +93,6 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
         { top: target.y + target.height, left: 0, right: 0, bottom: 0 },
         { top: target.y, left: 0, width: target.x, height: target.height },
         { top: target.y, left: target.x + target.width, right: 0, height: target.height },
-        // Sasaran yang hanya disorot (bukan untuk ditekan) tetap menelan sentuhan
         ...(interactive
           ? []
           : [{ top: target.y, left: target.x, width: target.width, height: target.height }]),
@@ -123,7 +104,7 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
 
   return (
     <>
-      {/* Penahan sentuhan: menelan tekanan di luar area target agar layar di bawah tidak ikut bergerak */}
+      
       {blockers.map((pos, i) => (
         <Pressable
           key={i}
@@ -133,7 +114,6 @@ export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
         />
       ))}
 
-      {/* Latar digelapkan kecuali sorotan yang membulat mengikuti elemen; elemennya tetap normal */}
       {dimmed && (
         <Svg
           pointerEvents="none"
@@ -203,7 +183,6 @@ interface IconButtonProps {
   children: React.ReactNode;
 }
 
-/** Tombol ikon tanpa tulisan (tutup / sebelumnya / lanjut) agar kartu tidak menumpuk. */
 const IconButton: React.FC<IconButtonProps> = ({ label, onPress, primary, children }) => {
   const styles = useThemedStyles(createStyles);
   return (
@@ -220,7 +199,6 @@ const IconButton: React.FC<IconButtonProps> = ({ label, onPress, primary, childr
   </Pressable>
   );
 };
-/** Jalur penuh layar dengan lubang membulat (evenodd) di sekeliling elemen. */
 function scrimPath(w: number, h: number, hl?: CoachmarkHighlight): string {
   const full = `M0 0H${w}V${h}H0Z`;
   if (!hl) return full;

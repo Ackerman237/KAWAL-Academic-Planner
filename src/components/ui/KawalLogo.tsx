@@ -5,9 +5,6 @@ export interface KawalLogoProps {
   size?: number;
 }
 
-/**
- * Logo resmi KAWAL dari design-refs/svg/kawal-icon.svg.
- */
 export const KawalLogo: React.FC<KawalLogoProps> = ({ size = 48 }) => (
   <Svg
     width={size}
@@ -16,9 +13,9 @@ export const KawalLogo: React.FC<KawalLogoProps> = ({ size = 48 }) => (
     accessibilityRole="image"
     accessibilityLabel="KAWAL App Logo"
   >
-    {/* Mechanical Hard Shadow */}
+    
     <Rect x={98} y={98} width={844} height={844} rx={182} fill="#171717" />
-    {/* Periwinkle Squircle Base */}
+    
     <Rect
       x={74}
       y={74}
@@ -29,7 +26,7 @@ export const KawalLogo: React.FC<KawalLogoProps> = ({ size = 48 }) => (
       stroke="#171717"
       strokeWidth={20}
     />
-    {/* Yellow Ruler Stem */}
+    
     <G>
       <Rect
         x={240}
@@ -48,7 +45,7 @@ export const KawalLogo: React.FC<KawalLogoProps> = ({ size = 48 }) => (
         <Line x1={274} y1={676} x2={346} y2={676} />
       </G>
     </G>
-    {/* White Chevron Arm */}
+    
     <Polygon
       points="440,497 554,322 704,322 590,497 778,786 628,786"
       fill="#FFFFFF"
@@ -56,7 +53,7 @@ export const KawalLogo: React.FC<KawalLogoProps> = ({ size = 48 }) => (
       strokeWidth={20}
       strokeLinejoin="round"
     />
-    {/* Coral Alert Dot */}
+    
     <Circle
       cx={662}
       cy={226}

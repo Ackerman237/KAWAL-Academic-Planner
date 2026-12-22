@@ -28,9 +28,6 @@ export default function OnboardingScreen() {
   const [step, setStep] = useState<number>(1);
   const [chosenSemester, setChosenSemester] = useState<number>(1);
 
-  // Penanganan tombol Back Android:
-  // - Pada langkah 1: keluar dari aplikasi
-  // - Pada langkah berikutnya: mundur satu langkah
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== 'android') return;
@@ -49,7 +46,6 @@ export default function OnboardingScreen() {
     }, [step])
   );
 
-  // Semua hook sudah dipanggil di atas; baru sesudahnya boleh keluar lebih awal.
   if (status === 'done') {
     return <Redirect href="/(tabs)" />;
   }
@@ -73,8 +69,6 @@ export default function OnboardingScreen() {
         true
       );
     } catch {
-      // Jangan tandai onboarding selesai bila semester gagal tersimpan:
-      // user harus tahu pilihannya belum masuk, dan boleh melanjutkan tanpa itu.
       showAlert({
         title: t('onboarding.saveFailedTitle'),
         message: t('onboarding.saveFailedMsg'),
@@ -106,7 +100,7 @@ export default function OnboardingScreen() {
         <Reveal index={0} style={styles.cardWrap}>
           <View style={styles.cardShadowLayer} />
           <View style={styles.mainCard}>
-            {/* Top Step Badge & Academic Year Meta */}
+            
             <Reveal index={1} style={styles.topMetaRow}>
               <View style={styles.stepBadge}>
                 <View style={styles.stepBadgeDot} />
@@ -119,7 +113,6 @@ export default function OnboardingScreen() {
               </View>
             </Reveal>
 
-            {/* Bauhaus Geometric Composition Focal Point */}
             <View style={styles.bauhausFrame}>
               <View style={styles.bauhausCanvas}>
                 <Reveal kind="pop" delay={150} style={styles.absFill}><View style={styles.shapeYellowCircle} /></Reveal>
@@ -128,7 +121,6 @@ export default function OnboardingScreen() {
               </View>
             </View>
 
-            {/* key = langkah: tiap pindah langkah, isinya masuk berurutan lagi */}
             <Reveal key={step} kind="none">
               {step === 1 && (
                 <>
@@ -137,7 +129,6 @@ export default function OnboardingScreen() {
                     <Text style={styles.headingSubtitle}>{t('onboarding.s1Sub')}</Text>
                   </Reveal>
 
-                  {/* Grid Pemilihan Semester 1-8 */}
                   <View style={styles.semesterGrid}>
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((sem, index) => {
                       const isSelected = chosenSemester === sem;
@@ -173,7 +164,6 @@ export default function OnboardingScreen() {
                   </View>
                   <Reveal index={2} delay={300}><Text style={styles.semesterHintText}>{t('onboarding.chosenHint', { n: chosenSemester })}</Text></Reveal>
 
-                  {/* Feature Quick-Preview Cards */}
                   <View style={styles.featureCardsList}>
                     <Reveal index={3} delay={300} style={styles.featureCard}>
                       <Reveal kind="pop" delay={600} style={styles.featureIconBoxBlue}>
@@ -271,7 +261,6 @@ export default function OnboardingScreen() {
               )}
             </Reveal>
 
-            {/* Action Buttons */}
             <Reveal index={5} delay={200} style={styles.actionContainer}>
               <View style={styles.cardWrap}>
                 <View style={styles.primaryButtonShadowLayer} />

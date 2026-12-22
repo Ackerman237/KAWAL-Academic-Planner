@@ -12,7 +12,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     paddingBottom: THEME.spacing.bottomNavClearance,
   },
 
-  // 1. Top Section & Header
   headerRow: {
     height: 64,
     paddingTop: 12,
@@ -141,7 +140,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     marginBottom: 8,
   },
 
-  // Semester Selector Button
   semesterButtonRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -202,7 +200,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
 
-  // Summary Stat Bar
   summaryBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -258,7 +255,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.onPrimary,
   },
 
-  // Course Cards Vertical Feed & Grid
   courseList: {
     gap: 14,
   },
@@ -456,7 +452,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
   },
 
-  // 4. Empty State
   emptyCard: {
     backgroundColor: THEME.colors.surface,
     borderWidth: 2,

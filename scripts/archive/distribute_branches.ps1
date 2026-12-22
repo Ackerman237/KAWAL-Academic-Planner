@@ -1,6 +1,3 @@
-# distribute_branches.ps1
-# Automates R6: Distribusi Git Branch Otomatis per AGENTS.md
-
 $ErrorActionPreference = "Stop"
 
 Write-Host "=== 1. Distributing to screen/courses ==="

@@ -1,14 +1,7 @@
-/** Urutan warna mata kuliah; sumber tunggal untuk pemilih warna dan pemilihan otomatis. */
 export const COURSE_COLOR_KEYS = ['periwinkle', 'lilac', 'pink', 'sky', 'peach', 'stone'] as const;
 
 export type CourseColorKey = (typeof COURSE_COLOR_KEYS)[number];
 
-/**
- * Warna otomatis untuk mata kuliah baru: warna yang paling jarang dipakai di semester ini.
- * Bila seri, ambil yang paling dekat setelah warna mata kuliah terakhir (urutan siklik),
- * sehingga mata kuliah berurutan selalu berganti warna.
- * `existingColorKeys` diurutkan dari yang terlama ke terbaru.
- */
 export function pickNextCourseColor(existingColorKeys: readonly (string | undefined | null)[]): CourseColorKey {
   const counts = new Map<CourseColorKey, number>(COURSE_COLOR_KEYS.map((k) => [k, 0]));
   for (const key of existingColorKeys) {

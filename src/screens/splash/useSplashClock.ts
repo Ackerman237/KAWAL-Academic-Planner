@@ -12,31 +12,22 @@ import {
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 
 export interface SplashClockOptions {
-  /** Detik animasi selesai (splash dilepas). */
   total: number;
-  /** Detik layar di bawah mulai tersingkap. */
   reveal: number;
-  /** Detik tampilan akhir, dipakai saat animasi mati. */
   settled: number;
-  /** Bilah status gelap sampai detik ini. */
   darkUntil: number;
-  /** Lama tampilan akhir ditahan saat animasi mati. */
   staticHoldMs: number;
-  /** false selama ukuran teks belum terbaca: jam belum berjalan. */
   ready: boolean;
   onReveal?: () => void;
   onFinish: () => void;
 }
 
 export interface SplashClock {
-  /** Waktu splash dalam detik, satu nilai bersama untuk semua lapisan. */
   time: SharedValue<number>;
-  /** Bilah status masih gelap (awal splash di atas latar tinta). */
   darkBar: boolean;
   finish: () => void;
 }
 
-/** Jam bersama splash: berjalan linear dari 0 ke total, memanggil reveal lalu finish satu kali. */
 export function useSplashClock(o: SplashClockOptions): SplashClock {
   const { capabilities } = useDeviceTier();
   const reduceMotion = useReducedMotion();
@@ -44,8 +35,6 @@ export function useSplashClock(o: SplashClockOptions): SplashClock {
   const time = useSharedValue(animate ? 0 : o.settled);
   const [darkBar, setDarkBar] = useState(animate);
 
-  // Callback induk disimpan di ref: induk membuat fungsi baru tiap render, dan bila efek di bawah
-  // ikut berganti, splash akan mulai lagi dari awal.
   const onRevealRef = useRef(o.onReveal);
   const onFinishRef = useRef(o.onFinish);
   onRevealRef.current = o.onReveal;

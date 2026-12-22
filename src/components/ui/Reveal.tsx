@@ -14,11 +14,8 @@ import { MOTION } from '../../theme/tokens.ts';
 export type RevealKind = 'rise' | 'pop' | 'none';
 
 export interface RevealProps {
-  /** rise = naik sambil memudar, pop = membesar dari tengah, none = tanpa animasi. */
   kind?: RevealKind;
-  /** Urutan di daftar; tiap urutan menambah jeda MOTION.stagger x 2. */
   index?: number;
-  /** Jeda tambahan dalam ms. */
   delay?: number;
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
@@ -27,11 +24,6 @@ export interface RevealProps {
 const RISE_DISTANCE = 16;
 const POP_FROM_SCALE = 0.6;
 
-/**
- * Animasi masuk satu elemen lewat shared value (bukan layout animation Reanimated,
- * yang pernah membuat aplikasi crash native di HP uji). Tegas dan pendek sesuai token
- * MOTION. Mati di HP ringan (mode performa) dan saat pengguna meminta kurangi gerak.
- */
 export const Reveal: React.FC<RevealProps> = ({
   kind = 'rise',
   index = 0,
@@ -57,8 +49,6 @@ export const Reveal: React.FC<RevealProps> = ({
         easing: Easing.out(Easing.cubic),
       })
     );
-    // Sekali saat dipasang; ganti `key` pada induk untuk memutar ulang.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const animatedStyle = useAnimatedStyle(() => {

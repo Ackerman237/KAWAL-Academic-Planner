@@ -1,11 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { LIGHT_COLORS, TYPOGRAPHY } from '../../theme/tokens.ts';
 
-/**
- * Splash selalu memakai palet terang resmi merek (tidak ikut mode gelap), sama seperti papan
- * desain di design-refs/splash/. Ukuran yang bergantung layar dihitung di komponen dari bingkai
- * 390x844; di sini hanya bagian yang tetap.
- */
 export const SPLASH_COLORS = {
   paper: LIGHT_COLORS.paper,
   ink: LIGHT_COLORS.ink,
@@ -37,7 +32,6 @@ export const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: SPLASH_COLORS.ink,
   },
-  // Di bawah lapisan splash (root, zIndex 1000), di atas layar aplikasi.
   cover: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: SPLASH_COLORS.ink,
@@ -58,7 +52,6 @@ export const styles = StyleSheet.create({
     fontFamily: SPLASH_FONTS.display,
     includeFontPadding: false,
   },
-  // --- Buka harian (G) ---
   dailyRow: {
     position: 'absolute',
     left: 0,
@@ -69,7 +62,6 @@ export const styles = StyleSheet.create({
   clip: {
     overflow: 'hidden',
   },
-  // --- Cerita (E) ---
   caption: {
     textAlign: 'center',
   },

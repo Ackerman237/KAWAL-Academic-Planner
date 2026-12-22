@@ -23,20 +23,16 @@ test('isTaskFormDirty: returns true when any field is modified', () => {
 });
 
 test('validatePassword: validates minimum length and match', () => {
-  // Empty inputs
   assert.deepEqual(validatePassword('', ''), { isValid: false });
 
-  // Short password (< 8 chars)
   const shortResult = validatePassword('1234567', '1234567');
   assert.equal(shortResult.isValid, false);
   assert.match(shortResult.error ?? '', /minimal 8 karakter/i);
 
-  // Mismatch
   const mismatchResult = validatePassword('password123', 'password456');
   assert.equal(mismatchResult.isValid, false);
   assert.match(mismatchResult.error ?? '', /tidak cocok/i);
 
-  // Valid password
   const validResult = validatePassword('password123', 'password123');
   assert.equal(validResult.isValid, true);
   assert.equal(validResult.error, undefined);

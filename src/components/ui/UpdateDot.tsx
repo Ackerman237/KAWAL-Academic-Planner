@@ -3,7 +3,6 @@ import { View, StyleSheet } from 'react-native';
 import type { AppTheme } from '../../theme/tokens.ts';
 import { useThemedStyles } from '../../theme/ThemeProvider.tsx';
 
-/** Titik merah penanda "ada pembaruan"; taruh di dalam induk bertipe relatif (pojok kanan atas). */
 export const UpdateDot: React.FC = () => {
   const styles = useThemedStyles(createStyles);
   return <View style={styles.dot} pointerEvents="none" accessibilityElementsHidden />;

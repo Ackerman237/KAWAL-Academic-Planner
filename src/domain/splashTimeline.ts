@@ -1,23 +1,10 @@
-/**
- * Mesin garis waktu splash KAWAL. Murni matematika (tanpa React), dipakai di UI thread
- * Reanimated lewat direktif 'worklet' dan bisa diuji di Node.
- *
- * Animasi splash ditulis seperti @keyframes CSS di papan desain splash (design-refs/splash/):
- * tiap keyframe punya persen, nilai, dan kurva menuju keyframe berikutnya. Keyframe tanpa
- * kurva memakai kurva bawaan CSS `ease`, sama seperti perilaku browser di papan desain.
- */
-
 export type Bezier = readonly [number, number, number, number];
-/** [mulai detik, durasi detik] */
 export type Seg = readonly [number, number];
 
 export const EASE_LINEAR: Bezier = [0, 0, 1, 1];
-/** Kurva bawaan CSS `ease`. */
 export const EASE_CSS: Bezier = [0.25, 0.1, 0.25, 1];
-/** CSS `ease-out`. */
 export const EASE_OUT_CSS: Bezier = [0, 0, 0.58, 1];
 
-/** Easing cubic-bezier seperti CSS. p dan hasil di rentang 0..1 (hasil boleh lewat 1 untuk kurva pantul). */
 export function bezierEase(p: number, x1: number, y1: number, x2: number, y2: number): number {
   'worklet';
   if (p <= 0) return 0;
@@ -50,7 +37,6 @@ export function bezierEase(p: number, x1: number, y1: number, x2: number, y2: nu
   return ((ay * t + by) * t + cy) * t;
 }
 
-/** Kemajuan 0..1 sebuah segmen pada waktu t (detik), sudah di-ease. */
 export function seg(t: number, s: Seg, e: Bezier = EASE_LINEAR): number {
   'worklet';
   const raw = (t - s[0]) / s[1];
@@ -59,36 +45,27 @@ export function seg(t: number, s: Seg, e: Bezier = EASE_LINEAR): number {
   return bezierEase(raw, e[0], e[1], e[2], e[3]);
 }
 
-/** Interpolasi linear. */
 export function mix(a: number, b: number, p: number): number {
   'worklet';
   return a + (b - a) * p;
 }
 
-/** Titik kunci absolut: waktu (detik), nilai, dan kurva menuju titik berikutnya. */
 export interface Key {
   t: number;
   v: readonly number[];
   e: Bezier;
 }
 
-/** Satu baris @keyframes: [persen 0..100, nilai, kurva opsional]. */
 export type Frame = readonly [number, readonly number[], Bezier?];
 
-/** Keyframe gaya CSS untuk animasi berdurasi `dur` detik yang mulai di detik `start`. */
 export function track(start: number, dur: number, frames: readonly Frame[], ease: Bezier = EASE_CSS): Key[] {
   return frames.map(([pct, v, e]) => ({ t: start + (dur * pct) / 100, v, e: e ?? ease }));
 }
 
-/** Titik kunci dengan waktu absolut: [detik, nilai, kurva opsional]. */
 export function points(frames: readonly Frame[], ease: Bezier = EASE_CSS): Key[] {
   return frames.map(([t, v, e]) => ({ t, v, e: e ?? ease }));
 }
 
-/**
- * Nilai track pada waktu t (detik). Sebelum titik pertama = nilai pertama, sesudah titik
- * terakhir = nilai terakhir (seperti animation-fill-mode: both).
- */
 export function sample(t: number, keys: readonly Key[]): number[] {
   'worklet';
   const first = keys[0]!;
@@ -107,12 +84,10 @@ export function sample(t: number, keys: readonly Key[]): number[] {
   return keys[keys.length - 1]!.v.slice();
 }
 
-/** Ukuran bingkai desain splash (papan 390x844). Layar diskalakan menurut lebarnya. */
 export const SPLASH_FRAME = { w: 390, h: 844 } as const;
 
 export type SplashVariant = 'first' | 'launch';
 
-/** 'first' = cerita pertama kali buka (papan E), 'launch' = buka harian (papan G). */
 export function splashVariantFor(onboardingPending: boolean): SplashVariant {
   return onboardingPending ? 'first' : 'launch';
 }

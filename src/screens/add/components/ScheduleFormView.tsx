@@ -53,21 +53,18 @@ export function ScheduleFormView({
   const router = useRouter();
   const forceSaveRef = useRef(false);
 
-  // Form State
   const [scheduleCourseIndex, setScheduleCourseIndex] = useState(0);
-  const [scheduleWeekday, setScheduleWeekday] = useState<number>(1); // 1 = Senin
+  const [scheduleWeekday, setScheduleWeekday] = useState<number>(1);
   const [scheduleStartTime, setScheduleStartTime] = useState('08:00');
   const [scheduleEndTime, setScheduleEndTime] = useState('09:40');
   const [scheduleRoom, setScheduleRoom] = useState('');
   const [scheduleInterval, setScheduleInterval] = useState<number>(1);
 
-  // Picker Modals
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
   const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
   const [isStartTimePickerOpen, setIsStartTimePickerOpen] = useState(false);
   const [isEndTimePickerOpen, setIsEndTimePickerOpen] = useState(false);
 
-  // In-Screen Modal Peringatan Bentrok
   const [conflictModalVisible, setConflictModalVisible] = useState(false);
   const [conflictModalData, setConflictModalData] = useState<ConflictModalData | null>(null);
 
@@ -85,7 +82,6 @@ export function ScheduleFormView({
     scheduleRoom.trim().length > 0 ||
     scheduleInterval !== 1;
 
-  // Keluar form: bila ada isian belum disimpan, minta konfirmasi dulu.
   const requestExit = () => {
     if (isDirty) {
       setConfirmExitVisible(true);
@@ -100,7 +96,6 @@ export function ScheduleFormView({
     }
   }, [availableCourses.length]);
 
-  // Back button handler untuk Android
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== 'android') return;
@@ -113,7 +108,6 @@ export function ScheduleFormView({
     }, [onBack, isDirty])
   );
 
-  // Realtime Conflict Detection
   const conflictSchedule = useMemo(() => {
     const sMin = parseTimeToMinutes(scheduleStartTime);
     const eMin = parseTimeToMinutes(scheduleEndTime);
@@ -156,7 +150,6 @@ export function ScheduleFormView({
       return;
     }
 
-    // Jadwal bentrok: minta konfirmasi eksplisit lewat modal in-screen sebelum menyimpan
     if (conflictSchedule && !forceSaveRef.current) {
       const overlapMinutes =
         Math.min(eMin, conflictSchedule.endMin) - Math.max(sMin, conflictSchedule.startMin);
@@ -215,7 +208,6 @@ export function ScheduleFormView({
       return;
     }
 
-    // Pengingat kuliah mingguan (30 menit sebelum mulai)
     const scheduleReminder: Reminder = {
       id: `rem-${newEvent.id}`,
       targetType: 'EVENT',
@@ -230,7 +222,6 @@ export function ScheduleFormView({
     insertReminderToDb(scheduleReminder);
     reconcileAlarmQueue();
 
-    // Tab form tetap ter-mount: kosongkan isian agar tidak tersimpan dobel.
     handleReset();
     isSavingRef.current = false;
 
@@ -244,7 +235,7 @@ export function ScheduleFormView({
 
   return (
     <SafeAreaView style={styles.formContainer}>
-      {/* Form Sub-Header Bar */}
+      
       <View style={styles.formHeader}>
         <View style={styles.formHeaderLeft}>
           <Pressable
@@ -269,7 +260,7 @@ export function ScheduleFormView({
         contentContainerStyle={styles.formScroll}
         showsVerticalScrollIndicator={false}
       >
-        {/* Field 1: Mata Kuliah */}
+        
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
             {t('form.course')} <Text style={styles.requiredStar}>*</Text>
@@ -305,7 +296,6 @@ export function ScheduleFormView({
           </Pressable>
         </View>
 
-        {/* Field 2: Hari */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
             {t('scheduleForm.day')} <Text style={styles.requiredStar}>*</Text>
@@ -333,7 +323,6 @@ export function ScheduleFormView({
           </View>
         </View>
 
-        {/* Field 3: Waktu Mulai & Waktu Selesai */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>
             {t('scheduleForm.time')} <Text style={styles.requiredStar}>*</Text>
@@ -364,7 +353,6 @@ export function ScheduleFormView({
           </View>
         </View>
 
-        {/* Realtime Conflict Warning Box */}
         {conflictSchedule && (
           <View style={styles.conflictWarningBox}>
             <AlertTriangle size={20} color={THEME.colors.coralInk} strokeWidth={2.5} />
@@ -381,7 +369,6 @@ export function ScheduleFormView({
           </View>
         )}
 
-        {/* Field 4: Ruangan */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{t('scheduleForm.room')}</Text>
           <Input
@@ -394,7 +381,6 @@ export function ScheduleFormView({
           />
         </View>
 
-        {/* Field 5: Frekuensi / Interval */}
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{t('scheduleForm.frequency')}</Text>
           <View style={styles.intervalSegment}>
@@ -433,7 +419,6 @@ export function ScheduleFormView({
           </View>
         </View>
 
-        {/* Save Button */}
         <Pressable
           style={styles.saveButton}
           onPress={handleSaveSchedule}
@@ -444,7 +429,6 @@ export function ScheduleFormView({
         </Pressable>
       </ScrollView>
 
-      {/* Modal Peringatan Bentrok In-Screen */}
       <ConflictWarningModal
         visible={conflictModalVisible}
         data={conflictModalData}
@@ -459,7 +443,6 @@ export function ScheduleFormView({
         }}
       />
 
-      {/* Dialog konfirmasi keluar form */}
       <KawalConfirmModal
         visible={confirmExitVisible}
         title={t('scheduleForm.cancelTitle')}
@@ -475,7 +458,6 @@ export function ScheduleFormView({
         }}
       />
 
-      {/* Modal Pilih Mata Kuliah */}
       <KawalCourseDropdownModal
         visible={isCourseModalOpen}
         courses={availableCourses}
@@ -493,7 +475,6 @@ export function ScheduleFormView({
         onClose={() => setIsCourseModalOpen(false)}
       />
 
-      {/* Modal Pemilih Waktu Mulai & Selesai */}
       <KawalTimePickerModal
         visible={isStartTimePickerOpen}
         value={parseTimeToMinutes(scheduleStartTime)}
@@ -515,7 +496,6 @@ export function ScheduleFormView({
         onClose={() => setIsEndTimePickerOpen(false)}
       />
 
-      {/* Modal Peringatan: Tidak Ada Mata Kuliah */}
       <KawalConfirmModal
         visible={isNoCourseModalOpen}
         title={t('form.courseNeeded')}

@@ -199,7 +199,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     backgroundColor: THEME.colors.shadow,
     borderRadius: THEME.shapes.radius.card,
   },
-  // Card 2: Enkripsi
   encryptionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -222,7 +221,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Custom Neo-Brutalist Switch
   switchContainer: {
     width: 48,
     height: 28,
@@ -269,7 +267,6 @@ export const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.ink,
     flex: 1,
   },
-  // Storage notice footer
   storageNotice: {
     padding: THEME.spacing.md,
     backgroundColor: THEME.colors.surfaceSunken,

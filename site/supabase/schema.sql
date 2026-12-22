@@ -1,7 +1,3 @@
--- Tabel masukan pengguna KAWAL. Jalankan di Supabase: SQL Editor -> New query -> Run.
--- Pengunjung (anon) HANYA boleh menambah baris. Tidak ada izin membaca, mengubah, atau menghapus.
--- Anda membaca hasilnya lewat dashboard Supabase (Table Editor) yang memakai akun pemilik proyek.
-
 create table if not exists public.masukan (
   id         bigint generated always as identity primary key,
   dibuat     timestamptz not null default now(),
@@ -21,6 +17,5 @@ create policy "anon boleh menambah"
   to anon
   with check (true);
 
--- Cabut hak lain dari anon, hanya sisakan insert.
 revoke all on public.masukan from anon;
 grant insert on public.masukan to anon;

@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 
-/** Diterima saat waktu alarm tiba: ambil datanya lalu nyalakan service yang membunyikan alarm. */
 class AlarmReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val id = intent.getStringExtra(AlarmScheduler.EXTRA_ID) ?: return

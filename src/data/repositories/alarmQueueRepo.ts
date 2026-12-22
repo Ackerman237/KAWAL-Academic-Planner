@@ -9,11 +9,6 @@ import { BRAND } from '../../config/brand.ts';
 import { syncAlarmsToOs, scheduleAlarmToOs } from '../../services/alarmScheduler.ts';
 import { TEST_OCCURRENCE_KEY } from '../../domain/alarmOsSync.ts';
 
-/**
- * Rekonsiliasi Antrean Alarm (Master Plan §8.1 & §8.2):
- * Idempoten: membaca seluruh data jadwal & tugas, menghitung ulang draft alarm,
- * dan menyinkronkannya ke tabel SQLite `alarm_queue`.
- */
 export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
   const reminders = getRemindersFromDb();
   const events = getEventsFromDb();
@@ -39,24 +34,16 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
 
   let expoDb: any = null;
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     expoDb = openDatabaseSync('app.db');
 
-    // Transaksi: DELETE + INSERT ulang harus atomik, agar crash di tengah
-    // rekonsiliasi tidak menghilangkan seluruh alarm terjadwal.
     expoDb.execSync('BEGIN IMMEDIATE;');
 
-    // 1. Bersihkan antrean yang belum fired dan fire_at > now agar idempoten
     expoDb.runSync(
-      // Alarm uji diagnostik (occurrence_key 'test') tidak punya target untuk
-      // direncanakan ulang, jadi jangan ikut dihapus sebelum sempat berbunyi.
       `DELETE FROM alarm_queue WHERE fire_at > ? AND fired_at IS NULL AND occurrence_key != 'test';`,
       [now]
     );
 
-    // 2. Masukkan ulang seluruh draft alarm aktif.
-    // OR IGNORE: baris lama yang sudah fired tidak di-replace (fired_at tidak hilang).
     for (const d of drafts) {
       expoDb.runSync(
         `INSERT OR IGNORE INTO alarm_queue (
@@ -76,12 +63,9 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
 
     expoDb.execSync('COMMIT;');
   } catch (err) {
-    // Koneksi SQLite dipakai bersama (cache expo-sqlite): transaksi yang
-    // dibiarkan terbuka akan mengunci seluruh penulisan berikutnya.
     try {
       expoDb?.execSync('ROLLBACK;');
     } catch {
-      // Tidak ada transaksi aktif (gagal sebelum BEGIN)
     }
     console.error('Failed to reconcile alarm queue:', err);
   }
@@ -90,15 +74,11 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
   return drafts;
 }
 
-/**
- * Mengambil daftar alarm aktif yang akan berbunyi di masa depan (belum fired).
- */
 export function getActiveAlarmQueue(limit: number = 60): AlarmQueueItem[] {
   const db = getDb();
   const now = Date.now();
 
   if (!db) {
-    // Fallback in-memory jika db belum siap
     const drafts = reconcileAlarmQueue(now);
     return drafts.slice(0, limit).map((d, idx) => ({
       id: idx + 1,
@@ -113,7 +93,6 @@ export function getActiveAlarmQueue(limit: number = 60): AlarmQueueItem[] {
   }
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
 
@@ -143,10 +122,6 @@ export function getActiveAlarmQueue(limit: number = 60): AlarmQueueItem[] {
   }
 }
 
-/**
- * Membuat alarm uji diagnostik (Master Plan §8.6).
- * Default berbunyi 1 menit (60_000 ms) ke depan.
- */
 export function createTestAlarm(
   fireAfterMs: number = 60_000,
   channel: 'NOTIFICATION' | 'ALARM' = 'ALARM'
@@ -167,7 +142,6 @@ export function createTestAlarm(
       updatedAt: now,
     });
   } catch {
-    // Alarm uji tetap masuk antrean meski reminder diagnostik gagal disimpan
   }
 
   const draft: AlarmDraft = {
@@ -183,7 +157,6 @@ export function createTestAlarm(
   const db = getDb();
   if (db) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
       const { openDatabaseSync } = require('expo-sqlite');
       const expoDb = openDatabaseSync('app.db');
 
@@ -202,17 +175,12 @@ export function createTestAlarm(
         ]
       );
     } catch {
-      // Fallback
     }
   }
 
   return draft;
 }
 
-/**
- * Buat alarm uji lalu daftarkan ke OS. `registered` false bila izin notifikasi
- * ditolak atau modul native tidak tersedia; alarm tetap ada di antrean SQLite.
- */
 export async function createAndRegisterTestAlarm(
   fireAfterMs: number = 60_000,
   channel: 'NOTIFICATION' | 'ALARM' = 'ALARM'

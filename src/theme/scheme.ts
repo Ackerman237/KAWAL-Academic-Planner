@@ -1,6 +1,5 @@
 import { appStorage } from '../data/storage/appStorage.ts';
 
-/** Kunci penyimpanan preferensi tema (dipakai juga oleh themeRepo). */
 export const THEME_PREF_KEY = 'app_theme_preference_v1';
 export const DARK_VARIANT_PREF_KEY = 'app_dark_variant_v1';
 export const LIGHT_VARIANT_PREF_KEY = 'app_light_variant_v1';
@@ -19,7 +18,6 @@ export const DEFAULT_LIGHT_VARIANT: LightVariant = 'IVORY';
 
 function readSystemScheme(): ColorScheme {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { Appearance } = require('react-native');
     return Appearance?.getColorScheme?.() === 'dark' ? 'dark' : 'light';
   } catch {
@@ -27,7 +25,6 @@ function readSystemScheme(): ColorScheme {
   }
 }
 
-/** Skema warna yang dihasilkan oleh sebuah preferensi tema. */
 export function schemeFor(pref: string | undefined, systemScheme?: ColorScheme): ColorScheme {
   if (pref === 'DARK') return 'dark';
   if (pref === 'SYSTEM') return systemScheme ?? readSystemScheme();
@@ -42,9 +39,6 @@ export function normalizeLightVariant(raw: string | undefined): LightVariant {
   return LIGHT_VARIANT_IDS.includes(raw as LightVariant) ? (raw as LightVariant) : DEFAULT_LIGHT_VARIANT;
 }
 
-/**
- * Menentukan skema warna saat aplikasi dibuka dari preferensi tersimpan.
- */
 export function resolveLaunchScheme(): ColorScheme {
   return schemeFor(appStorage.getString(THEME_PREF_KEY));
 }
@@ -57,7 +51,6 @@ export function resolveLaunchLightVariant(): LightVariant {
   return normalizeLightVariant(appStorage.getString(LIGHT_VARIANT_PREF_KEY));
 }
 
-/** Normalisasi kode warna HEX (#RGB atau #RRGGBB) ke #RRGGBB, null jika tidak valid. */
 export function normalizeHexColor(raw: string | undefined | null): string | null {
   if (!raw) return null;
   const trimmed = raw.trim().replace(/^#/, '');

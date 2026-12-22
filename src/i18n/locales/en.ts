@@ -6,9 +6,6 @@ type Widen<T> = T extends string
     ? string[]
     : { [K in keyof T]: Widen<T[K]> };
 
-/**
- * English dictionary. Typed against id.ts so a missing or extra key fails `tsc`.
- */
 export const en: Widen<typeof id> = {
   splash: {
     skipHint: 'Tap anywhere to skip',

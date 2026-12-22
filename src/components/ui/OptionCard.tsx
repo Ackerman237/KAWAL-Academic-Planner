@@ -12,7 +12,6 @@ export interface OptionCardProps {
   onPress: () => void;
 }
 
-/** Kartu pilihan bergaya radio untuk halaman pengaturan. */
 export const OptionCard: React.FC<OptionCardProps> = ({
   title,
   subtitle,

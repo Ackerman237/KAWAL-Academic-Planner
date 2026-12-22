@@ -7,15 +7,12 @@ import {
 import { deviceTierRepo } from '../src/data/repositories/deviceTierRepo.ts';
 
 test('detectHardwareTier: categorizes memory and core limits accurately', () => {
-  // Low-end: RAM < 3500MB
   assert.equal(detectHardwareTier({ totalMemoryMb: 2048 }), 'LOW_END');
   assert.equal(detectHardwareTier({ totalMemoryMb: 3072 }), 'LOW_END');
 
-  // Low-end: Cores <= 4
   assert.equal(detectHardwareTier({ processorCount: 4 }), 'LOW_END');
   assert.equal(detectHardwareTier({ processorCount: 2 }), 'LOW_END');
 
-  // Standard: RAM 4GB - 6GB & cores > 4
   assert.equal(
     detectHardwareTier({ totalMemoryMb: 4096, processorCount: 8 }),
     'STANDARD'
@@ -25,7 +22,6 @@ test('detectHardwareTier: categorizes memory and core limits accurately', () => 
     'STANDARD'
   );
 
-  // High-end: RAM > 6000MB & cores > 4
   assert.equal(
     detectHardwareTier({ totalMemoryMb: 8192, processorCount: 8 }),
     'HIGH_END'
@@ -35,12 +31,10 @@ test('detectHardwareTier: categorizes memory and core limits accurately', () => 
     'HIGH_END'
   );
 
-  // Fallback defaults to STANDARD
   assert.equal(detectHardwareTier({}), 'STANDARD');
 });
 
 test('resolveDeviceCapabilities: respects user overrides over hardware', () => {
-  // Hardware is high-end, but user chooses LOW_END for battery saving
   const batterySaving = resolveDeviceCapabilities(
     { totalMemoryMb: 8192, processorCount: 8 },
     'LOW_END'
@@ -52,7 +46,6 @@ test('resolveDeviceCapabilities: respects user overrides over hardware', () => {
   assert.equal(batterySaving.shadowComplexity, 'SIMPLE');
   assert.equal(batterySaving.maxCachedOccurrences, 14);
 
-  // Hardware is low-end, but user forces HIGH_END
   const forcedHigh = resolveDeviceCapabilities(
     { totalMemoryMb: 2048, processorCount: 4 },
     'HIGH_END'
@@ -64,7 +57,6 @@ test('resolveDeviceCapabilities: respects user overrides over hardware', () => {
   assert.equal(forcedHigh.shadowComplexity, 'FULL');
   assert.equal(forcedHigh.maxCachedOccurrences, 60);
 
-  // Auto mode on standard hardware
   const autoStandard = resolveDeviceCapabilities(
     { totalMemoryMb: 4096, processorCount: 8 },
     'AUTO'
@@ -78,7 +70,6 @@ test('resolveDeviceCapabilities: motionScale mengikuti tier (0 = tanpa animasi)'
   assert.equal(resolveDeviceCapabilities({}, 'LOW_END').motionScale, 0);
   assert.equal(resolveDeviceCapabilities({}, 'STANDARD').motionScale, 1);
   assert.equal(resolveDeviceCapabilities({}, 'HIGH_END').motionScale, 1.25);
-  // AUTO memakai RAM yang terbaca
   assert.equal(resolveDeviceCapabilities({ totalMemoryMb: 2048 }, 'AUTO').motionScale, 0);
   assert.equal(resolveDeviceCapabilities({ totalMemoryMb: 8192 }, 'AUTO').motionScale, 1.25);
 });

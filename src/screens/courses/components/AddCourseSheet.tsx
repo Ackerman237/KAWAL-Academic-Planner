@@ -44,7 +44,6 @@ function readEndMin(startMin: number, credits: number): { value: number | null; 
 export interface AddCourseSheetProps {
   semester: Semester | null;
   sortOrder: number;
-  /** Warna mata kuliah yang sudah ada (terlama ke terbaru), untuk memilih warna otomatis. */
   existingColorKeys: readonly (string | undefined)[];
   onClose: () => void;
   onSaved: () => void;
@@ -84,7 +83,6 @@ export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose
 
   const effectiveEndMin = customEndMin ?? (endMin.value ?? Math.min(startMin + selectedCredits * 50, 1439));
 
-  // Deteksi bentrok real-time dengan jadwal mingguan lain di semester ini
   const conflictSchedule = useMemo(() => {
     if (!isScheduleEnabled || !semester || effectiveEndMin <= startMin) return null;
     const allEvents = getEventsFromDb(semester.id);
@@ -101,7 +99,6 @@ export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose
     return null;
   }, [isScheduleEnabled, semester, selectedDay, startMin, effectiveEndMin]);
 
-  // Sheet tampil sampai `open` jadi false; onClose induk dipanggil setelah animasi keluar selesai.
   const [open, setOpen] = useState(true);
   const afterCloseRef = useRef<(() => void) | undefined>(undefined);
 
@@ -430,7 +427,6 @@ export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose
         value={startMin}
         onChange={(val) => {
           setStartMin(val);
-          // Jika custom belum di-set atau sekarang invalid, sinkronkan
           if (customEndMin === null || customEndMin <= val) {
             setCustomEndMin(null);
           }

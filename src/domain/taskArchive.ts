@@ -15,7 +15,6 @@ export function normalizeTaskArchivePolicy(raw: string | undefined | null): Task
   return DEFAULT_TASK_ARCHIVE_POLICY;
 }
 
-/** Mengembalikan true jika tugas DONE sudah melewati batas umur arsip di Daftar Tugas. */
 export function isTaskArchivedByAge(
   task: Pick<Task, 'status' | 'completedAt'>,
   policy: TaskArchivePolicy,

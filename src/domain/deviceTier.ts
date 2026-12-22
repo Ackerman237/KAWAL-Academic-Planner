@@ -14,18 +14,11 @@ export interface DeviceCapabilities {
     out: number;
   };
   tactilePressEnabled: boolean;
-  /** Pengali durasi animasi (0 = tanpa animasi). */
   motionScale: number;
   shadowComplexity: 'SIMPLE' | 'FULL';
   maxCachedOccurrences: number;
 }
 
-/**
- * Mendeteksi tier perangkat berdasarkan spesifikasi hardware.
- * - LOW_END: RAM < 3500MB (misal HP 2GB/3GB) atau CPU core <= 4.
- * - STANDARD: RAM 3500MB - 6000MB (HP 4GB/6GB kelas menengah).
- * - HIGH_END: RAM > 6000MB (HP 8GB+ flagship/mid-high).
- */
 export function detectHardwareTier(specs: DeviceHardwareSpecs = {}): DeviceTier {
   const mem = specs.totalMemoryMb;
   const cores = specs.processorCount;
@@ -42,9 +35,6 @@ export function detectHardwareTier(specs: DeviceHardwareSpecs = {}): DeviceTier 
   return 'STANDARD';
 }
 
-/**
- * Menyelesaikan kapabilitas perangkat berdasarkan spesifikasi hardware dan preferensi pengguna.
- */
 export function resolveDeviceCapabilities(
   specs: DeviceHardwareSpecs = {},
   userPreference: DeviceTierPreference = 'AUTO'

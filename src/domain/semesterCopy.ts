@@ -15,11 +15,6 @@ export interface ClonedSemesterData {
   courseIdMap: Record<string, string>;
 }
 
-/**
- * Salin Semester (Master Plan §1.12 & §11 M4):
- * Menyalin template mata kuliah dan jadwal mingguan dari semester sebelumnya
- * ke semester baru tanpa menyalin tugas lampau atau jadwal ujian sekali-pakai.
- */
 export function copySemesterPlan(params: CopySemesterParams): ClonedSemesterData {
   const {
     sourceCourses,
@@ -30,14 +25,11 @@ export function copySemesterPlan(params: CopySemesterParams): ClonedSemesterData
     now = Date.now(),
   } = params;
 
-  // Suffix unik per eksekusi copy: mencegah INSERT OR REPLACE menimpa hasil
-  // copy sebelumnya ke semester target yang sama (silent data loss).
   const runSuffix = now.toString(36);
 
   const courseIdMap: Record<string, string> = {};
   const clonedCourses: Course[] = [];
 
-  // 1. Kloning Mata Kuliah
   for (const src of sourceCourses) {
     if (src.deletedAt) continue;
 
@@ -57,11 +49,9 @@ export function copySemesterPlan(params: CopySemesterParams): ClonedSemesterData
     });
   }
 
-  // 2. Kloning Jadwal Berulang Mingguan (Template Kelas)
   const clonedEvents: Event[] = [];
   for (const ev of sourceEvents) {
     if (ev.deletedAt) continue;
-    // Hanya salin template jadwal mingguan rutin (abaikan ujian atau jadwal sekali-pakai)
     if (ev.repeat !== 'WEEKLY') continue;
 
     const mappedCourseId = ev.courseId ? courseIdMap[ev.courseId] : undefined;

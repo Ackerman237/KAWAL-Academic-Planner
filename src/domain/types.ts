@@ -1,8 +1,3 @@
-/**
- * Tipe Data Domain Murni (Pure Domain Models)
- * Bebas dari import pihak ketiga atau framework UI.
- */
-
 export type SemesterId = string;
 export type CourseId = string;
 export type EventId = string;
@@ -12,10 +7,10 @@ export type ReminderId = string;
 export interface Semester {
   id: SemesterId;
   name: string;
-  startDate?: string; // 'YYYY-MM-DD'
+  startDate?: string;
   endDate?: string;
   isActive: boolean;
-  archivedAt?: number; // epoch ms
+  archivedAt?: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -28,7 +23,7 @@ export interface Course {
   lecturer?: string;
   className?: string;
   credits: number;
-  colorKey: string; // token name (e.g. 'periwinkle', 'lilac')
+  colorKey: string;
   sortOrder: number;
   deletedAt?: number;
   createdAt: number;
@@ -57,13 +52,13 @@ export interface Event {
   room?: string;
   notes?: string;
   repeat: EventRepeat;
-  weekday?: number; // ISO weekday: 1 = Senin, 7 = Minggu
-  intervalWeeks: number; // default 1
-  date?: string; // 'YYYY-MM-DD' untuk repeat = 'NONE'
-  validFrom?: string; // 'YYYY-MM-DD' untuk repeat = 'WEEKLY'
+  weekday?: number;
+  intervalWeeks: number;
+  date?: string;
+  validFrom?: string;
   validUntil?: string;
-  startMin: number; // Menit dalam hari (0 - 1439)
-  endMin: number; // Menit dalam hari (1 - 1440)
+  startMin: number;
+  endMin: number;
   deletedAt?: number;
   createdAt: number;
   updatedAt: number;
@@ -74,7 +69,7 @@ export type ExceptionType = 'CANCELLED' | 'MOVED';
 export interface EventException {
   id: string;
   eventId: EventId;
-  date: string; // Tanggal kemunculan asli yang dikecualikan
+  date: string;
   type: ExceptionType;
   newDate?: string;
   newStartMin?: number;
@@ -85,7 +80,7 @@ export interface EventException {
 }
 
 export type TaskType = 'ASSIGNMENT' | 'REPORT' | 'QUIZ' | 'PROJECT';
-export type TaskPriority = 0 | 1 | 2; // 0: Rendah, 1: Sedang, 2: Tinggi
+export type TaskPriority = 0 | 1 | 2;
 export type TaskStatus = 'TODO' | 'DOING' | 'DONE';
 
 export interface Task {
@@ -96,8 +91,8 @@ export interface Task {
   title: string;
   notes?: string;
   type: TaskType;
-  dueAt: number; // epoch ms UTC
-  dueHasTime: boolean; // false jika hanya tanggal (dianggap 23:59)
+  dueAt: number;
+  dueHasTime: boolean;
   priority: TaskPriority;
   status: TaskStatus;
   completedAt?: number;
@@ -113,7 +108,7 @@ export interface TimeSpan {
 
 export interface Occurrence {
   eventId: EventId;
-  date: string; // 'YYYY-MM-DD'
+  date: string;
   startMin: number;
   endMin: number;
   room?: string;
@@ -131,7 +126,7 @@ export interface Reminder {
   taskId?: TaskId;
   title?: string;
   channel: ReminderChannel;
-  offsetMin: number; // Menit sebelum target (0 = tepat waktu)
+  offsetMin: number;
   startAt?: number;
   repeatJson?: string;
   isEnabled: boolean;
@@ -143,12 +138,11 @@ export interface Reminder {
 export interface AlarmDraft {
   reminderId: ReminderId;
   occurrenceKey: string;
-  fireAt: number; // epoch ms UTC
+  fireAt: number;
   channel: ReminderChannel;
   title: string;
   body?: string;
   deepLink?: string;
-  /** Jenis target; menentukan tombol aksi notifikasi (tugas tanpa tombol). */
   targetType?: 'EVENT' | 'TASK';
 }
 

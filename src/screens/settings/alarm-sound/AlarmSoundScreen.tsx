@@ -35,14 +35,11 @@ export default function AlarmSoundScreen() {
   const [choice, setChoice] = useState<AlarmSoundChoice>(() => getAlarmSoundPreference());
   const iconProps = { size: 20, color: THEME.colors.ink, strokeWidth: 2.5 } as const;
 
-  // Samakan sisi native dengan pilihan tersimpan (mis. setelah data dipulihkan dari backup),
-  // dan hentikan contoh suara saat layar ditinggalkan.
   useEffect(() => {
     void syncNativeAlarmSound(getAlarmSoundPreference());
     return () => void stopNativeSoundPreview();
   }, []);
 
-  /** Simpan pilihan (lokal + native, karena alarm bisa berbunyi saat app tertutup) lalu putar contohnya. */
   const apply = async (next: AlarmSoundChoice) => {
     setAlarmSoundPreference(next);
     setChoice(next);
@@ -80,7 +77,7 @@ export default function AlarmSoundScreen() {
 
   return (
     <SettingsPage title={t('settings.alarmSound')} subtitle={t('settings.alarmSoundSub')} overlay={alertElement}>
-      {/* Pratinjau: ketuk untuk melihat layar alarm penuh dengan suara yang sedang dipilih. */}
+      
       <PressableCard
         backgroundColor={THEME.colors.tintYellow}
         onPress={() => {

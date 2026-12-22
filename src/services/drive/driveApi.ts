@@ -11,7 +11,6 @@ export interface DriveRemoteFile {
   createdTime: string;
 }
 
-/** Galat HTTP dari Drive; `status` 401 berarti token kedaluwarsa. */
 export class DriveHttpError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -22,18 +21,12 @@ export class DriveHttpError extends Error {
 }
 
 export interface DriveApiDeps {
-  /** Token akses saat ini. */
   getToken: () => Promise<string>;
-  /** Dipanggil setelah 401 agar token cache dibuang sebelum satu kali coba ulang. */
   onUnauthorized?: (staleToken: string) => Promise<void>;
   fetchFn?: typeof fetch;
   timeoutMs?: number;
 }
 
-/**
- * Klien REST Google Drive v3 untuk folder tersembunyi aplikasi (scope drive.appdata).
- * Berkas hanya terlihat oleh aplikasi ini, tidak menyentuh Drive pribadi pengguna.
- */
 export function createDriveApi(deps: DriveApiDeps) {
   const fetchFn = deps.fetchFn ?? fetch;
   const timeoutMs = deps.timeoutMs ?? 30_000;
@@ -62,7 +55,6 @@ export function createDriveApi(deps: DriveApiDeps) {
     return res;
   }
 
-  /** Daftar cadangan, terbaru dulu. */
   async function list(): Promise<DriveRemoteFile[]> {
     const params = new URLSearchParams({
       spaces: APP_DATA_FOLDER,
@@ -82,7 +74,6 @@ export function createDriveApi(deps: DriveApiDeps) {
     }));
   }
 
-  /** Mengunggah byte berkas (multipart; isi dikirim base64 agar aman sebagai string). */
   async function upload(name: string, bytes: Uint8Array): Promise<string> {
     const boundary = `kawal${Date.now().toString(16)}`;
     const metadata = JSON.stringify({ name, parents: [APP_DATA_FOLDER] });
@@ -113,5 +104,4 @@ export function createDriveApi(deps: DriveApiDeps) {
 
 export type DriveApi = ReturnType<typeof createDriveApi>;
 
-// Diekspor agar tes bisa memeriksa kontrak base64 yang sama dengan yang dikirim.
 export { base64ToBytes };
