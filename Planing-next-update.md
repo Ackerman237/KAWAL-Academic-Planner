@@ -118,4 +118,4 @@ Figma `Pertemuan 12` sampai `Pertemuan 15` (x0-1290 y21300): menu titik tiga, ak
 - Batas minimal kehadiran opsional, default kosong.
 - Laporan CSV dengan tulisan "dicatat mandiri"; PDF menyusul bila perlu.
 - Sakit dan Izin dihitung hadir atau tidak diatur sendiri per mata kuliah (keputusan pemilik 2026-12-23), dua sakelar terpisah. Default mati, jadi hanya Hadir (12 dari 14 = 86%).
-- Tutorial (permintaan pemilik 2026-12-23): absensi mandiri punya tutorial sendiri, bukan bagian tutorial utama (onboarding) APK. Usulan, belum disetujui: muncul sekali saat pertama kali diaktifkan, bisa dilewati, dan bisa dibuka lagi dari lembar absensi. Desain: Figma `Tutorial absensi 1` sampai `3` (x0-860 y22300), menunggu persetujuan.
+- Tutorial (permintaan pemilik 2026-12-23): absensi mandiri punya tutorial sendiri, bukan bagian tutorial utama (onboarding) APK. Muncul sekali saat pertama kali diaktifkan, bisa dilewati, dan bisa dibuka lagi dari lembar absensi. Desain: Figma `Tutorial absensi 1` sampai `3` (x0-860 y22300), disetujui pemilik 2026-12-23.
