@@ -304,3 +304,4 @@ Menunggu persetujuan pemilik.
 - Tab terpilih sama di semua gaya navbar: pil `primary` berisi ikon dan nama; tab lain ikon saja (permintaan pemilik 2026-12-23).
 - Popup Tambah untuk tombol + di tengah (gaya Menyatu): `Navigasi 5 Tambah tombol tengah` (`44:4097`). Isi sama dengan `Kalender (tambah)`; panel di tengah, ekor menunjuk ke tombol x, navbar ikut diredupkan.
 - Popup Tambah untuk Melayang dengan + di kiri: `Navigasi 6 Tambah tombol kiri` (`44:4333`), cermin dari popup kanan.
+- Pratinjau di pemilih mengikuti pilihan: tombol di kiri saat Kiri dipilih (`Navigasi 1b`, `44:4497`); kartu Menyatu menggambar cekungan.
