@@ -473,15 +473,7 @@ export const SPACING = {
   lg: 16,
   xl: 24,
   xxl: 32,
-  bottomNavHeight: 64,
   bottomNavClearance: 112,
-} as const;
-
-export const FAB = {
-  containerSize: 56,
-  buttonSize: 52,
-  offsetY: -16,
-  shadowOffset: 4,
 } as const;
 
 export const MOTION = {
@@ -594,6 +586,20 @@ export const KAWAL_RADIUS = { sm: 12, tile: 14, field: 16, md: 20, card: 24, lg:
 
 export const KAWAL_BORDER = { thin: 1, strong: 1.5 } as const;
 
+// Navbar melayang, tombol tambah, dan panel "Tambah baru".
+export const KAWAL_NAV = {
+  barHeight: 62,
+  sideMargin: 20,
+  bottomMargin: 24,
+  minGap: 7,
+  fab: 64,
+  panelWidth: 300,
+  panelLift: 83,
+  tail: { width: 56, height: 46, right: 18, lift: 68 },
+  scrimOpacity: 0.8,
+  lockedOpacity: 0.55,
+} as const;
+
 // Tirai di belakang lembar dan dialog (warna teks terang, 35%).
 export const KAWAL_SCRIM = 'rgba(30, 42, 35, 0.35)';
 
@@ -639,11 +645,14 @@ export const KAWAL_TEXT = {
   inputMultiline: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 14 },
   formBarTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 17 },
   sheetTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 18 },
+  panelItem: { fontFamily: KAWAL_FONTS.title, fontSize: 15 },
+  panelHint: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 11 },
 } as const;
 
 // Bayangan lembut navbar dan tombol tambah.
 export const KAWAL_SHADOWS = {
   floating: { boxShadow: '0px 8px 24px rgba(31, 41, 36, 0.1)' },
+  panel: { boxShadow: '0px 12px 32px rgba(31, 41, 36, 0.1)' },
 } as const;
 
 export function buildKawalTheme(isDark: boolean) {
@@ -654,6 +663,7 @@ export function buildKawalTheme(isDark: boolean) {
     border: KAWAL_BORDER,
     scrim: KAWAL_SCRIM,
     size: KAWAL_SIZE,
+    nav: KAWAL_NAV,
     fonts: KAWAL_FONTS,
     text: KAWAL_TEXT,
     shadows: KAWAL_SHADOWS,
@@ -744,7 +754,6 @@ export function buildTheme(
     shadows,
     spacing: SPACING,
     overlay: createOverlay(isDark),
-    fab: FAB,
     motion: MOTION,
     isDark,
     kawal: buildKawalTheme(isDark),

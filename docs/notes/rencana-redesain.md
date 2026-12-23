@@ -28,7 +28,7 @@ Dibuat 2026-12-23. Sumber desain: Figma "New KAWAL" (dibaca lewat plugin FigCraf
 |---|---|
 | 1.1 | Beranda (kartu "Kelas berikutnya", tugas terdekat, kosong, tidak ada kelas, pengingat terlewat) |
 | 1.2 | Kalender: tampilan bulan, timeline, keadaan kosong |
-| 1.3 | Kalender: menyusut saat digulir, dini hari, detail jadwal, hapus, atur bentrok |
+| 1.3 | Kalender: menyusut saat digulir, navbar sembunyi saat diam (2,5 detik), dini hari, detail jadwal, hapus, atur bentrok |
 | 1.4 | Sesi: batalkan dan pindahkan pertemuan |
 | 1.5 | Tugas (Aktif, Mendesak, Selesai) |
 | 1.6 | Detail tugas, filter, pencarian, arsip |

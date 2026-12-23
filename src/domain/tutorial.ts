@@ -1,4 +1,3 @@
-import { FAB } from '../theme/tokens.ts';
 export type TutorialTargetId =
   | 'home-actions'
   | 'tab-home'
@@ -78,11 +77,10 @@ function capsule(r: TutorialRect): TutorialHighlight {
 export function getTargetGeometry(id: TutorialTargetId, raw: TutorialRect): TargetGeometry {
   switch (id) {
     case 'fab': {
-      const shadow = FAB.shadowOffset;
-      const size = Math.max(raw.width, raw.height) + shadow + 12;
+      const size = Math.max(raw.width, raw.height) + 12;
       const box = {
-        x: raw.x + raw.width / 2 + shadow / 2 - size / 2,
-        y: raw.y + raw.height / 2 + shadow / 2 - size / 2,
+        x: raw.x + raw.width / 2 - size / 2,
+        y: raw.y + raw.height / 2 - size / 2,
         width: size,
         height: size,
       };
@@ -97,6 +95,6 @@ export function getTargetGeometry(id: TutorialTargetId, raw: TutorialRect): Targ
       return { hole: box, highlight: { ...box, radius: 18 } };
     }
     default:
-      return { hole: raw, highlight: capsule(inflate(raw, -8, 2)) };
+      return { hole: raw, highlight: capsule(inflate(raw, 2)) };
   }
 }

@@ -1,0 +1,50 @@
+import { StyleSheet } from 'react-native';
+import type { AppTheme } from '../../../theme/tokens.ts';
+
+export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
+  layer: { ...StyleSheet.absoluteFillObject, zIndex: 51 },
+  card: {
+    position: 'absolute',
+    right: kawal.nav.sideMargin,
+    width: kawal.nav.panelWidth,
+    padding: kawal.space.s12,
+    gap: kawal.space.s4,
+    backgroundColor: kawal.colors.surface,
+    borderWidth: kawal.border.thin,
+    borderColor: kawal.colors.line,
+    borderRadius: kawal.radius.lg,
+    boxShadow: kawal.shadows.panel.boxShadow,
+  },
+  tail: { position: 'absolute', right: kawal.nav.tail.right },
+  header: { paddingHorizontal: 10, paddingTop: 6, paddingBottom: 10 },
+  title: { ...kawal.text.sheetTitle, color: kawal.colors.text },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: kawal.space.s12,
+    padding: 10,
+    borderRadius: kawal.radius.md,
+  },
+  rowLocked: { opacity: kawal.nav.lockedOpacity },
+  iconTile: {
+    width: kawal.size.touch,
+    height: kawal.size.touch,
+    borderRadius: kawal.radius.tile,
+    backgroundColor: kawal.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowText: { flex: 1, gap: 2 },
+  rowTitle: { ...kawal.text.panelItem, color: kawal.colors.text },
+  rowTitleLocked: { color: kawal.colors.textMuted },
+  rowSubtitle: { ...kawal.text.label, color: kawal.colors.textMuted },
+  hint: {
+    alignItems: 'center',
+    marginTop: kawal.space.s4,
+    paddingVertical: 9,
+    paddingHorizontal: kawal.space.s12,
+    borderRadius: kawal.radius.field,
+    backgroundColor: kawal.colors.primarySoft,
+  },
+  hintText: { ...kawal.text.panelHint, color: kawal.colors.primary },
+});

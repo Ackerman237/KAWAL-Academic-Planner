@@ -4,7 +4,7 @@ import { Pressable } from './KawalPressable.tsx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
-import { THEME, type AppTheme } from '../../theme/tokens.ts';
+import { KAWAL_NAV, THEME, type AppTheme } from '../../theme/tokens.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { Badge } from './Badge.tsx';
 
@@ -41,7 +41,7 @@ export interface KawalCoachmarkProps {
 }
 
 const { arrow: ARROW, maxWidth: CARD_MAX_WIDTH, edgeMargin: EDGE, gap: GAP } = THEME.coachmark;
-const FALLBACK_BOTTOM = THEME.spacing.bottomNavHeight + 16;
+const FALLBACK_BOTTOM = KAWAL_NAV.bottomMargin + KAWAL_NAV.fab + 16;
 
 export const KawalCoachmark: React.FC<KawalCoachmarkProps> = ({
   stepLabel,

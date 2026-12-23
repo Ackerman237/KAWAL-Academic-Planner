@@ -60,6 +60,7 @@ import { UpdateDot } from '../../components/ui/UpdateDot.tsx';
 import { countdownTagColors } from '../../theme/countdownColors.ts';
 import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { CustomToast } from './components/CustomToast.tsx';
+import { useNavBar } from '../../components/ui/useNavBar.ts';
 import { calculateCountdown } from './homeUtils.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 
@@ -70,6 +71,7 @@ export default function HomeScreen() {
   const weekdayNamesShort = daysShort();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
+  const { clearance: navClearance } = useNavBar();
   const hasUpdate = useAvailableUpdate() !== null;
   const lastBackPressRef = useRef<number>(0);
   const headerActionsRef = useTutorialTarget<View>('home-actions');
@@ -950,6 +952,7 @@ export default function HomeScreen() {
       />
 
       <UndoSnackbar
+        bottomOffset={navClearance}
         key={undoTasks[undoTasks.length - 1]?.id ?? 'none'}
         visible={undoTasks.length > 0}
         message={undoMessage}

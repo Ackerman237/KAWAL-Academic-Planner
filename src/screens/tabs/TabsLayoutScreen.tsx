@@ -1,118 +1,29 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { Tabs, useRouter, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { View, Text, Animated, TouchableWithoutFeedback, Easing, StyleSheet, DeviceEventEmitter, useWindowDimensions } from 'react-native';
-import { Pressable } from '../../components/ui/KawalPressable.tsx';
-import {
-  Home,
-  Calendar as CalendarIcon,
-  CheckSquare,
-  BookOpen,
-  Plus,
-  FlaskConical,
-  ChevronRight,
-  X,
-  User,
-  Lock,
-} from 'lucide-react-native';
+import { View, Animated, TouchableWithoutFeedback, Easing, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
 import { useAppTutorial } from '../../hooks/useAppTutorial.ts';
 import { TUTORIAL_STEPS, getTargetGeometry, isTapStep, type TutorialTargetId } from '../../domain/tutorial.ts';
-import {
-  measureTutorialTarget,
-  registerTutorialTarget,
-  useTutorialTarget,
-  type TargetRect,
-} from '../../features/tutorial/tutorialTargets.ts';
+import { measureTutorialTarget, type TargetRect } from '../../features/tutorial/tutorialTargets.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
+import { NavBar, type NavBarProps } from './components/NavBar.tsx';
+import { AddButton } from './components/AddButton.tsx';
+import { AddPanel, type AddAction } from './components/AddPanel.tsx';
 import { createStyles } from './tabs.styles.ts';
 
-function FabCenterButton({
-  menuAnim,
-  onPress,
-}: {
-  menuAnim: Animated.Value;
-  onPress: () => void;
-}) {
-  const { theme: THEME } = useTheme();
-  const styles = useThemedStyles(createStyles);
-  const { t } = useTranslation();
-  const fabRef = useTutorialTarget<View>('fab');
-  const spin = menuAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '45deg'],
-  });
-
-  const [pressed, setPressed] = useState(false);
-  const pressShift = pressed ? THEME.fab.shadowOffset : 0;
-
-  return (
-    <View style={styles.fabContainer}>
-      <View style={styles.fabShadow} />
-      <View
-        ref={fabRef}
-        collapsable={false}
-        style={[
-          styles.fabButton,
-          { transform: [{ translateX: pressShift }, { translateY: pressShift }] },
-        ]}
-      >
-        
-        <Animated.View
-          style={[
-            StyleSheet.absoluteFillObject,
-            styles.fabCoralLayer,
-            { opacity: menuAnim },
-          ]}
-        />
-        <Pressable
-          onPress={onPress}
-          onPressIn={() => setPressed(true)}
-          onPressOut={() => setPressed(false)}
-          style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
-          accessibilityRole="button"
-          accessibilityLabel={t('tabs.addMenuLabel')}
-        >
-          <Animated.View style={{ transform: [{ rotate: spin }] }}>
-            <Plus size={28} color={THEME.colors.onPrimary} strokeWidth={3} />
-          </Animated.View>
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
-const TAB_BUTTON_TARGETS: Record<string, TutorialTargetId> = {
-  'tutorial-tab-index': 'tab-home',
-  'tutorial-tab-calendar': 'tab-agenda',
-  'tutorial-tab-tasks': 'tab-tasks',
-  'tutorial-tab-courses': 'tab-courses',
-};
-
-function TabBarButton(props: any) {
-  const motion = useMotion();
-  const ref = useRef<View>(null);
-  const targetId = props.testID ? TAB_BUTTON_TARGETS[props.testID] : undefined;
-  React.useEffect(
-    () => (targetId ? registerTutorialTarget(targetId, ref) : undefined),
-    [targetId]
-  );
-  return (
-    <Pressable
-      {...props}
-      ref={ref}
-      collapsable={false}
-      style={({ pressed }) => [
-        props.style,
-        pressed && motion.tactile && { transform: [{ translateY: 2 }] },
-      ]}
-    />
-  );
-}
+const SCROLL_TOP_TABS = ['index', 'calendar', 'tasks', 'courses'] as const;
+const TAB_TITLE_KEYS = { index: 'home', calendar: 'agenda', tasks: 'tasks', courses: 'courses' } as const;
+const SCROLL_TOP_EVENTS = {
+  index: 'scrollToTop_home',
+  calendar: 'scrollToTop_calendar',
+  tasks: 'scrollToTop_tasks',
+  courses: 'scrollToTop_courses',
+} as const;
 
 export default function TabsLayoutScreen() {
   const { theme: THEME } = useTheme();
@@ -124,7 +35,7 @@ export default function TabsLayoutScreen() {
 
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
-  const [noCourseKind, setNoCourseKind] = useState<'task' | 'exam'>('task');
+  const [noCourseKind, setNoCourseKind] = useState<Exclude<AddAction, 'personal'>>('task');
   const isMenuOpenRef = useRef<boolean>(false);
   const tutorial = useAppTutorial(pathname, isMenuOpen);
   const stepScreen = tutorial.step?.screen;
@@ -134,7 +45,6 @@ export default function TabsLayoutScreen() {
   const [rootHeight, setRootHeight] = useState<number>(0);
   const { width: screenWidth } = useWindowDimensions();
   const rootRef = useRef<View>(null);
-  const menuCardRef = useTutorialTarget<View>('add-menu');
 
   const stepTarget = tutorial.step?.target;
   const [measured, setMeasured] = useState<{ id: TutorialTargetId; rect: TargetRect | null } | null>(null);
@@ -214,7 +124,7 @@ export default function TabsLayoutScreen() {
     }
   }, [openMenu, closeMenu]);
 
-  const handleSelectAction = (action: 'task' | 'exam' | 'personal') => {
+  const handleSelectAction = (action: AddAction) => {
     closeMenu(true);
     if (action !== 'personal') {
       const activeSem = getSemestersFromDb().find((s) => s.isActive);
@@ -228,25 +138,23 @@ export default function TabsLayoutScreen() {
     router.push({ pathname: '/(tabs)/add', params: { type: action } });
   };
 
-  const popoverScale = menuAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.94, 1],
-  });
-
-  const popoverTranslateY = menuAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [14, 0],
-  });
+  const scrollTopListeners = (name: (typeof SCROLL_TOP_TABS)[number]) =>
+    ({ navigation }: any) => ({
+      tabPress: () => {
+        if (navigation.isFocused()) DeviceEventEmitter.emit(SCROLL_TOP_EVENTS[name]);
+      },
+    });
 
   return (
     <View
       ref={rootRef}
       collapsable={false}
-      style={{ flex: 1 }}
+      style={styles.root}
       onLayout={(e) => setRootHeight(e.nativeEvent.layout.height)}
     >
       <Tabs
         backBehavior="firstRoute"
+        tabBar={(props: NavBarProps) => <NavBar {...props} />}
         screenOptions={{
           headerShown: false,
           animation: motion.enabled ? 'fade' : 'none',
@@ -254,284 +162,47 @@ export default function TabsLayoutScreen() {
             animation: 'timing',
             config: { duration: motion.ms(THEME.motion.duration.fast) },
           },
-          tabBarShowLabel: true,
-          tabBarHideOnKeyboard: true,
-          tabBarStyle: styles.tabBar,
-          tabBarActiveTintColor: THEME.colors.ink,
-          tabBarInactiveTintColor: THEME.colors.ink,
-          tabBarLabelStyle: styles.tabLabel,
-          tabBarButton: (props: any) => <TabBarButton {...props} />,
         }}
       >
-        <Tabs.Screen
-          name="index"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_home');
-              }
-            },
-          })}
-          options={{
-            title: t('tabs.home'),
-            tabBarButtonTestID: 'tutorial-tab-index',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <Home size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
-              </View>
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="calendar"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_calendar');
-              }
-            },
-          })}
-          options={{
-            title: t('tabs.agenda'),
-            tabBarButtonTestID: 'tutorial-tab-calendar',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <CalendarIcon size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
-              </View>
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="add"
-          options={{
-            title: '',
-            tabBarStyle: { display: 'none' },
-            tabBarButton: () => null,
-          }}
-        />
-        <Tabs.Screen
-          name="tasks"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_tasks');
-              }
-            },
-          })}
-          options={{
-            title: t('tabs.tasks'),
-            tabBarButtonTestID: 'tutorial-tab-tasks',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <CheckSquare size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
-              </View>
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="courses"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_courses');
-              }
-            },
-          })}
-          options={{
-            title: t('tabs.courses'),
-            tabBarButtonTestID: 'tutorial-tab-courses',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <BookOpen size={20} color={focused ? THEME.colors.onPrimary : color} strokeWidth={2.5} />
-              </View>
-            ),
-          }}
-        />
+        {SCROLL_TOP_TABS.slice(0, 2).map((name) => (
+          <Tabs.Screen
+            key={name}
+            name={name}
+            listeners={scrollTopListeners(name)}
+            options={{ title: t(`tabs.${TAB_TITLE_KEYS[name]}`) }}
+          />
+        ))}
+        <Tabs.Screen name="add" options={{ title: '' }} />
+        {SCROLL_TOP_TABS.slice(2).map((name) => (
+          <Tabs.Screen
+            key={name}
+            name={name}
+            listeners={scrollTopListeners(name)}
+            options={{ title: t(`tabs.${TAB_TITLE_KEYS[name]}`) }}
+          />
+        ))}
       </Tabs>
 
       {!isAddScreen && (
         <>
-          
           <Animated.View
-        pointerEvents={isMenuOpen ? 'auto' : 'none'}
-        style={[
-          styles.popoverOverlay,
-          { opacity: menuAnim },
-        ]}
-      >
-        <TouchableWithoutFeedback onPress={() => closeMenu()}>
-          <View style={StyleSheet.absoluteFillObject} />
-        </TouchableWithoutFeedback>
-      </Animated.View>
-
-      <Animated.View
-        pointerEvents={isMenuOpen ? 'box-none' : 'none'}
-        style={[
-          styles.popoverContainer,
-          {
-            opacity: menuAnim,
-            transform: [
-              { scale: popoverScale },
-              { translateY: popoverTranslateY },
-            ],
-          },
-        ]}
-      >
-            <View ref={menuCardRef} collapsable={false} style={styles.popoverCard}>
-              
-              <View style={styles.popoverHeader}>
-                <View>
-                  <Text style={styles.popoverTitle}>{t('tabs.addTitle')}</Text>
-                  <Text style={styles.popoverSubtitle}>{t('tabs.addSubtitle')}</Text>
-                </View>
-                <Pressable
-                  onPress={() => closeMenu()}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('tabs.closeAddMenu')}
-                >
-                  <X size={24} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
-              </View>
-
-              <View style={styles.popoverRows}>
-                {!hasCourses ? (
-                  <>
-                    
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemPrimary]}
-                      onPress={() => handleSelectAction('personal')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.personalLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={styles.popoverIconBox}>
-                          <User size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                        </View>
-                        <View>
-                          <Text style={[styles.popoverRowTitle, styles.popoverRowTextOnPrimary]}>{t('tabs.personal')}</Text>
-                          <Text style={[styles.popoverRowSubtitle, styles.popoverRowTextOnPrimary]}>{t('tabs.personalSub')}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={26} color={THEME.colors.onPrimary} strokeWidth={2.5} />
-                    </Pressable>
-
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
-                      onPress={() => handleSelectAction('task')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.taskLockedLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
-                          <CheckSquare size={26} color={THEME.colors.muted} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>{t('tabs.task')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
-                        </View>
-                      </View>
-                      <View style={styles.popoverLockBadge} accessibilityLabel={t('tabs.needCourseBadge')}>
-                        <Lock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                      </View>
-                    </Pressable>
-
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
-                      onPress={() => handleSelectAction('exam')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.examLockedLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
-                          <FlaskConical size={26} color={THEME.colors.muted} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>{t('tabs.exam')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
-                        </View>
-                      </View>
-                      <View style={styles.popoverLockBadge} accessibilityLabel={t('tabs.needCourseBadge')}>
-                        <Lock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                      </View>
-                    </Pressable>
-                  </>
-                ) : (
-                  <>
-                    
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemPrimary]}
-                      onPress={() => handleSelectAction('task')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.taskLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={styles.popoverIconBox}>
-                          <CheckSquare size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                        </View>
-                        <View>
-                          <Text style={[styles.popoverRowTitle, styles.popoverRowTextOnPrimary]}>{t('tabs.task')}</Text>
-                          <Text style={[styles.popoverRowSubtitle, styles.popoverRowTextOnPrimary]}>{t('tabs.taskSub')}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={26} color={THEME.colors.onPrimary} strokeWidth={2.5} />
-                    </Pressable>
-
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
-                      onPress={() => handleSelectAction('exam')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.examLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={styles.popoverIconBox}>
-                          <FlaskConical size={26} color={THEME.colors.ink} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={styles.popoverRowTitle}>{t('tabs.exam')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.examSub')}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
-                      onPress={() => handleSelectAction('personal')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.personalLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={styles.popoverIconBox}>
-                          <User size={26} color={THEME.colors.ink} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={styles.popoverRowTitle}>{t('tabs.personal')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.personalSub')}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-                  </>
-                )}
-              </View>
-
-              <View style={styles.popoverArrow} />
-            </View>
+            pointerEvents={isMenuOpen ? 'auto' : 'none'}
+            style={[styles.scrim, { opacity: menuAnim }]}
+          >
+            <TouchableWithoutFeedback onPress={() => closeMenu()}>
+              <View style={styles.scrimFill} />
+            </TouchableWithoutFeedback>
           </Animated.View>
-        </>
-      )}
 
-      {!isAddScreen && (
-        <View
-          style={styles.fabCenterFloating}
-          pointerEvents={tutorial.step && tutorial.step.target !== 'fab' ? 'none' : 'box-none'}
-        >
-          <FabCenterButton
-            menuAnim={menuAnim}
+          <AddPanel anim={menuAnim} open={isMenuOpen} hasCourses={hasCourses} onSelect={handleSelectAction} />
+
+          <AddButton
+            anim={menuAnim}
+            open={isMenuOpen}
+            disabled={!!tutorial.step && tutorial.step.target !== 'fab'}
             onPress={toggleMenu}
           />
-        </View>
+        </>
       )}
 
       {tutorial.step && tutorial.index !== null && rootHeight > 0 && targetReady && (

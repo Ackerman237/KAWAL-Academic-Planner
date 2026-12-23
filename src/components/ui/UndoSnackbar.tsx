@@ -13,6 +13,8 @@ export interface UndoSnackbarProps {
   onUndo: () => void;
   onDismiss: () => void;
   durationMs?: number;
+  /** Jarak dari bawah layar; dipakai di layar bertab agar tidak tertutup navbar. */
+  bottomOffset?: number;
 }
 
 export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
@@ -21,6 +23,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
   onUndo,
   onDismiss,
   durationMs = 4000,
+  bottomOffset,
 }) => {
   const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -75,6 +78,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({
       pointerEvents="box-none"
       style={[
         styles.container,
+        bottomOffset !== undefined && { bottom: bottomOffset },
         {
           transform: [{ translateY: slideAnim }],
         },
