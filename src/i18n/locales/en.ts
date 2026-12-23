@@ -686,6 +686,7 @@ export const en: Widen<typeof id> = {
     keepConflict: 'Leave it for now',
     move: 'Move',
     cancelToday: 'Cancel for this day',
+    cancelOrMove: 'Cancel or move',
     detailPlace: 'Place',
     detailLecturer: 'Lecturer',
     detailRepeat: 'Repeats',

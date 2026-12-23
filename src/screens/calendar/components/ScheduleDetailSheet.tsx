@@ -85,7 +85,7 @@ export function ScheduleDetailSheet({
           ))}
         </View>
         <View style={styles.actions}>
-          <AppButton title={t('calendar.cancelToday')} variant="secondary" onPress={() => onCancelSession(occ)} />
+          <AppButton title={t('calendar.cancelOrMove')} variant="secondary" onPress={() => onCancelSession(occ)} />
           <Pressable style={styles.linkButton} onPress={() => setConfirming(true)} accessibilityRole="button">
             <Text style={styles.link}>{t('calendar.deleteSchedule')}</Text>
           </Pressable>

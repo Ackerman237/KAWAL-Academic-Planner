@@ -18,7 +18,7 @@
 
 ## Belum ada di frame, disusun dari bagian yang ada (perlu disetujui pemilik)
 - Lembar untuk pertemuan yang DIBATALKAN: susunan Sesi 4 dengan penanda DIBATALKAN dan tombol "Kembalikan ke Jadwal Semula".
-- Masuk ke Sesi 1 tetap lewat tombol "Batalkan hari ini" di detail jadwal.
+- Masuk ke Sesi 1 lewat tombol di detail jadwal, berlabel "Batalkan atau pindahkan" (keputusan pemilik; frame 16:2204 masih "Batalkan hari ini").
 - Warna gelap untuk biru "online": memakai textMuted dan surfaceSunken.
 - Mode "Ruang" memakai label kolom "Ruang".
 - Tanggal baru yang sudah lewat ditolak, supaya pertemuan tidak terkunci.

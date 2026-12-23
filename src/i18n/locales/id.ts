@@ -681,6 +681,7 @@ export const id = {
     keepConflict: 'Biarkan dulu',
     move: 'Pindahkan',
     cancelToday: 'Batalkan hari ini',
+    cancelOrMove: 'Batalkan atau pindahkan',
     detailPlace: 'Tempat',
     detailLecturer: 'Dosen',
     detailRepeat: 'Pengulangan',
