@@ -880,6 +880,13 @@ export const KAWAL_FORM = {
   // Form jadwal dan ujian (16:1943, 16:2391).
   dayChip: { height: 40, gap: 6 },
   dateBox: 44,
+  // Form mata kuliah dan aktivitas pribadi (26:10939, 26:11109).
+  toggle: { width: 46, height: 28, knob: 22, pad: 3 },
+  toggleRow: { height: 56, radius: 18 },
+  timeCard: 60,
+  tallDateBox: 56,
+  categoryChip: 40,
+  deleteLink: { icon: 16, gap: 6 },
   notice: { icon: 20, gap: 10, padding: 14, textGap: 4 },
   wheel: { row: 44, selected: 52, width: 96, colon: 20, near: 22, far: 18, current: 30 },
   stepper: { button: 40, value: 56, icon: 18, number: 17 },

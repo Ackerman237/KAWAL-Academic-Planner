@@ -11,7 +11,6 @@ import {
   reminders,
   alarmQueue,
 } from '../src/data/db/schema.ts';
-import { isPersonalFormDirty } from '../src/domain/validation.ts';
 
 test('sqlite pragmas: contains required performance and integrity settings', () => {
   assert.ok(SQLITE_PRAGMAS.includes('PRAGMA journal_mode = WAL;'));
@@ -30,11 +29,4 @@ test('schema tables: verifies all 7 tables exist and are properly named', () => 
   assert.equal(SCHEMA_VERSION, 5, 'SCHEMA_VERSION must be 5 after semester period cleanup migration');
   assert.ok(events.category, 'events table must have category column');
   assert.ok(tasks.seriesId, 'tasks table must have seriesId column');
-});
-
-test('isPersonalFormDirty: correctly flags dirty input states', () => {
-  assert.equal(isPersonalFormDirty({ title: '' }), false);
-  assert.equal(isPersonalFormDirty({ title: 'Rapat BEM' }), true);
-  assert.equal(isPersonalFormDirty({ title: '', room: 'Gedung C' }), true);
-  assert.equal(isPersonalFormDirty({ title: '', notes: 'Catatan' }), true);
 });

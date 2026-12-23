@@ -72,19 +72,22 @@ export function insertReminderToDb(reminder: Reminder): void {
   }
 }
 
-/** Ganti seluruh pengingat satu tugas dengan pilihan di form. */
-export function saveTaskReminders(task: { id: string; title: string }, specs: ReminderSpec[]): void {
+function replaceReminders(
+  target: { targetType: 'TASK'; taskId: string } | { targetType: 'EVENT'; eventId: string },
+  title: string,
+  specs: ReminderSpec[]
+): void {
   const now = Date.now();
+  const targetId = target.targetType === 'TASK' ? target.taskId : target.eventId;
   for (const old of getRemindersFromDb()) {
-    if (old.taskId === task.id) deleteReminderFromDb(old.id);
+    if ((target.targetType === 'TASK' ? old.taskId : old.eventId) === targetId) deleteReminderFromDb(old.id);
   }
   // Id-nya sama untuk jarak waktu yang sama, jadi baris yang baru dihapus hidup lagi.
   for (const spec of specs) {
     insertReminderToDb({
-      id: buildReminderId(task.id, spec.offsetMin),
-      targetType: 'TASK',
-      taskId: task.id,
-      title: task.title,
+      ...target,
+      id: buildReminderId(targetId, spec.offsetMin),
+      title,
       channel: spec.channel,
       offsetMin: spec.offsetMin,
       isEnabled: true,
@@ -92,6 +95,16 @@ export function saveTaskReminders(task: { id: string; title: string }, specs: Re
       updatedAt: now,
     });
   }
+}
+
+/** Ganti seluruh pengingat satu tugas dengan pilihan di form. */
+export function saveTaskReminders(task: { id: string; title: string }, specs: ReminderSpec[]): void {
+  replaceReminders({ targetType: 'TASK', taskId: task.id }, task.title, specs);
+}
+
+/** Sama, untuk jadwal (dipakai form aktivitas pribadi). */
+export function saveEventReminders(event: { id: string; title: string }, specs: ReminderSpec[]): void {
+  replaceReminders({ targetType: 'EVENT', eventId: event.id }, event.title, specs);
 }
 
 export function deleteReminderFromDb(id: string): void {

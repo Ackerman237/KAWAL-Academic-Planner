@@ -18,7 +18,6 @@ import { getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { isoWeekday, localDateStr } from '../../domain/time.ts';
 import { addDays } from '../../domain/homeSummary.ts';
-import { AddCourseSheet } from './components/AddCourseSheet.tsx';
 import { CourseCard } from './components/CourseCard.tsx';
 import { KawalSemesterModal } from './components/KawalSemesterModal.tsx';
 import { createStyles } from './courses.styles.ts';
@@ -46,7 +45,6 @@ export default function CoursesScreen() {
   const [selectedSemesterId, setSelectedSemesterId] = useState<string | undefined>(undefined);
   const [isSemesterModalOpen, setIsSemesterModalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   const currentSemester = useMemo(() => {
     if (selectedSemesterId) {
@@ -79,7 +77,7 @@ export default function CoursesScreen() {
       showAlert({ title: t('courses.attention'), message: t('courses.noActiveSemester') });
       return;
     }
-    setIsAddModalOpen(true);
+    router.push('/course-form');
   };
 
   const openConflict = () => {
@@ -170,16 +168,6 @@ export default function CoursesScreen() {
       </ScrollView>
 
       <SearchModal visible={isSearchOpen} onClose={() => setIsSearchOpen(false)} semesterId={currentSemesterId} />
-
-      {isAddModalOpen && activeSemester && (
-        <AddCourseSheet
-          semester={activeSemester}
-          sortOrder={(viewData.courses.length + 1) * 10}
-          existingColorKeys={viewData.courses.map((c) => c.colorKey)}
-          onClose={() => setIsAddModalOpen(false)}
-          onSaved={() => setRefreshKey((k) => k + 1)}
-        />
-      )}
 
       <KawalSemesterModal
         visible={isSemesterModalOpen}

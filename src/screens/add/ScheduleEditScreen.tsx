@@ -6,8 +6,9 @@ import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { currentEvents, seriesRootId } from '../../domain/scheduleEdit.ts';
 import { ScheduleFormView } from './components/ScheduleFormView.tsx';
 import { ExamFormView } from './components/ExamFormView.tsx';
+import { PersonalActivityFormView } from './components/PersonalActivityFormView.tsx';
 
-/** "Ubah jadwal": form yang sama dengan "Jadwal baru" atau "Ujian baru", terisi data lama. */
+/** "Ubah jadwal": form yang sama dengan form tambahnya (kuliah, ujian, pribadi), terisi data lama. */
 export default function ScheduleEditScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,6 +28,10 @@ export default function ScheduleEditScreen() {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/calendar'));
 
   if (!data) return null;
+
+  if (data.event.kind === 'PERSONAL') {
+    return <PersonalActivityFormView event={data.event} onBack={goBack} onSaved={goBack} />;
+  }
 
   const Form = data.event.kind === 'LECTURE' ? ScheduleFormView : ExamFormView;
   return <Form availableCourses={data.courses} event={data.event} onBack={goBack} onSaved={goBack} />;

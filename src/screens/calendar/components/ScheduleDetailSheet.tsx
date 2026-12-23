@@ -86,8 +86,8 @@ export function ScheduleDetailSheet({
           ))}
         </View>
         <View style={styles.actions}>
-          {/* Kegiatan pribadi baru bisa diubah setelah formnya didesain ulang (tahap 2.3). */}
-          {(occ.kind === 'LECTURE' || occ.kind === 'PRACTICUM' || occ.kind === 'EXAM') && (
+          {/* Form aktivitas pribadi hanya mengenal satu tanggal, jadi yang berulang tidak bisa diubah. */}
+          {(occ.kind === 'LECTURE' || occ.kind === 'PRACTICUM' || occ.kind === 'EXAM' || (occ.kind === 'PERSONAL' && !weekly)) && (
             <AppButton title={t('calendar.editSchedule')} onPress={() => onEdit(occ)} />
           )}
           <AppButton title={t('calendar.cancelOrMove')} variant="secondary" onPress={() => onCancelSession(occ)} />

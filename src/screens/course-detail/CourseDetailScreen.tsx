@@ -3,16 +3,14 @@ import { View, Text, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronDown, ChevronRight, Trash2 } from 'lucide-react-native';
+import { ArrowLeft, ChevronDown, ChevronRight, Pencil } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
-import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { layoutAnimateNext } from '../../features/device/motion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import {
-  deleteCourseInDb,
   formatCourseInfo,
   getCourseByIdFromDb,
 } from '../../data/repositories/coursesRepo.ts';
@@ -52,7 +50,6 @@ export default function CourseDetailScreen() {
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [undoTask, setUndoTask] = useState<{ taskId: string; title: string } | null>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
   useFocusEffect(refresh);
@@ -135,18 +132,6 @@ export default function CourseDetailScreen() {
     if (setTaskDone(task.id, done) && done) setUndoTask({ taskId: task.id, title: task.title });
   };
 
-  const deleteCourse = () => {
-    setIsDeleteOpen(false);
-    try {
-      deleteCourseInDb(course.id);
-    } catch (err: any) {
-      showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '', variant: 'danger' });
-      return;
-    }
-    reconcileAlarmQueue();
-    goBack();
-  };
-
   const taskCard = (task: Task) => (
     <DetailTaskCard
       key={task.id}
@@ -172,11 +157,11 @@ export default function CourseDetailScreen() {
           <Text style={styles.barTitle}>{t('courses.detailTitle')}</Text>
           <Pressable
             style={[styles.barSlot, styles.barSlotRight]}
-            onPress={() => setIsDeleteOpen(true)}
+            onPress={() => router.push({ pathname: '/course-form', params: { id: course.id } })}
             accessibilityRole="button"
-            accessibilityLabel={t('courses.deleteOne')}
+            accessibilityLabel={t('addCourse.editTitle')}
           >
-            <Trash2 size={layout.actionIcon} strokeWidth={2} color={colors.text} />
+            <Pencil size={layout.actionIcon} strokeWidth={2} color={colors.text} />
           </Pressable>
         </View>
 
@@ -275,20 +260,6 @@ export default function CourseDetailScreen() {
           </View>
         )}
       </ScrollView>
-
-      <AppDialog
-        visible={isDeleteOpen}
-        onClose={() => setIsDeleteOpen(false)}
-        closeLabel={t('actions.cancel')}
-        title={t('courses.deleteOneTitle', { name: course.name })}
-        message={t('courses.deleteOneMsg', {
-          schedules: routineSchedules.length + upcomingExams.length,
-          tasks: tasks.length,
-        })}
-      >
-        <AppButton title={t('courses.deleteOne')} variant="danger" size="md" onPress={deleteCourse} />
-        <AppButton title={t('actions.cancel')} variant="secondary" size="md" onPress={() => setIsDeleteOpen(false)} />
-      </AppDialog>
 
       <TaskDetailModal
         task={selectedTask}

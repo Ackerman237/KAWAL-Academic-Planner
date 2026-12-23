@@ -5,7 +5,7 @@ import { formatMinutesToTime } from '../../domain/time.ts';
 import i18n from '../../i18n/index.ts';
 import { daysShort } from '../../i18n/dateNames.ts';
 import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
-import { getDb } from '../db/client.ts';
+import { getDb, runInTransaction } from '../db/client.ts';
 import { MOCK_COURSES } from '../mockData.ts';
 
 export interface EnrichedCourseItem extends Course {
@@ -122,7 +122,7 @@ export function insertCourseToDb(course: Course): void {
   }
 }
 
-export function insertCourseWithScheduleToDb(course: Course, event?: Event): void {
+export function insertCourseWithScheduleToDb(course: Course, events: Event[] = []): void {
   const db = getDb();
   if (!db) return;
 
@@ -133,9 +133,7 @@ export function insertCourseWithScheduleToDb(course: Course, event?: Event): voi
     expoDb.execSync('BEGIN IMMEDIATE;');
     try {
       insertCourseRow(expoDb, course);
-      if (event) {
-        insertEventRow(expoDb, event);
-      }
+      events.forEach((event) => insertEventRow(expoDb, event));
       expoDb.execSync('COMMIT;');
     } catch (err) {
       try {
@@ -148,6 +146,43 @@ export function insertCourseWithScheduleToDb(course: Course, event?: Event): voi
     console.error('Failed to insert course with schedule to SQLite:', err);
     throw err;
   }
+}
+
+/**
+ * Simpan "Ubah mata kuliah". Judul jadwal dan pengingat yang menyalin nama lama ikut diganti.
+ * `events` adalah jadwal mingguan tambahan dari sakelar di form.
+ */
+export function updateCourseInDb(course: Course, previousName: string, events: Event[] = []): void {
+  const db = getDb();
+  if (!db) return;
+
+  const { openDatabaseSync } = require('expo-sqlite');
+  const expoDb = openDatabaseSync('app.db');
+  runInTransaction(() => {
+    expoDb.runSync(
+      `UPDATE courses SET name = ?, code = ?, lecturer = ?, class_name = ?, credits = ?, updated_at = ? WHERE id = ?;`,
+      [
+        course.name,
+        course.code ?? null,
+        course.lecturer ?? null,
+        course.className ?? null,
+        course.credits,
+        course.updatedAt,
+        course.id,
+      ]
+    );
+    if (course.name !== previousName) {
+      expoDb.runSync(
+        `UPDATE reminders SET title = ?, updated_at = ? WHERE title = ? AND event_id IN (SELECT id FROM events WHERE course_id = ?);`,
+        [course.name, course.updatedAt, previousName, course.id]
+      );
+      expoDb.runSync(
+        `UPDATE events SET title = ?, updated_at = ? WHERE course_id = ? AND title = ?;`,
+        [course.name, course.updatedAt, course.id, previousName]
+      );
+    }
+    events.forEach((event) => insertEventRow(expoDb, event));
+  });
 }
 
 export function deleteCourseInDb(courseId: string): void {

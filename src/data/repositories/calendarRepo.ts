@@ -191,12 +191,14 @@ export function updateEventInDb(event: Event): void {
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
-      `UPDATE events SET course_id = ?, kind = ?, title = ?, room = ?, repeat = ?, weekday = ?, interval_weeks = ?, date = ?, valid_from = ?, valid_until = ?, start_min = ?, end_min = ?, updated_at = ? WHERE id = ?;`,
+      `UPDATE events SET course_id = ?, kind = ?, category = ?, title = ?, room = ?, notes = ?, repeat = ?, weekday = ?, interval_weeks = ?, date = ?, valid_from = ?, valid_until = ?, start_min = ?, end_min = ?, updated_at = ? WHERE id = ?;`,
       [
         event.courseId ?? null,
         event.kind,
+        event.category ?? null,
         event.title,
         event.room ?? null,
+        event.notes ?? null,
         event.repeat,
         event.weekday ?? null,
         event.intervalWeeks,

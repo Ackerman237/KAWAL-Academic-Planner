@@ -46,6 +46,8 @@ function useReminderLabels() {
 interface ReminderProps {
   value: ReminderSpec[];
   onChange: (next: ReminderSpec[]) => void;
+  /** Sembunyikan pilihan alarm (aktivitas pribadi hanya memakai notifikasi). */
+  notifyOnly?: boolean;
 }
 
 /** Tambah atau buang satu jarak waktu; `null` kalau sudah penuh. */
@@ -55,7 +57,7 @@ function toggleOffset(value: ReminderSpec[], offsetMin: number, channel: Reminde
 }
 
 /** Bidang "Pengingat" di form (16:1624). */
-export const AppReminderField: React.FC<ReminderProps> = ({ value, onChange }) => {
+export const AppReminderField: React.FC<ReminderProps> = ({ value, onChange, notifyOnly }) => {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { label, channel: channelLabel } = useReminderLabels();
@@ -71,7 +73,7 @@ export const AppReminderField: React.FC<ReminderProps> = ({ value, onChange }) =
     <View style={styles.field}>
       <View style={styles.fieldHeader}>
         <Text style={styles.fieldLabel}>{t('reminderPicker.title')}</Text>
-        <View style={styles.segment}>
+        {!notifyOnly && <View style={styles.segment}>
           {CHANNELS.map((option) => (
             <Pressable
               key={option}
@@ -86,7 +88,7 @@ export const AppReminderField: React.FC<ReminderProps> = ({ value, onChange }) =
               <Text style={[styles.segmentText, active === option && styles.onPrimary]}>{channelLabel(option)}</Text>
             </Pressable>
           ))}
-        </View>
+        </View>}
       </View>
 
       <View style={styles.wrap}>
@@ -106,7 +108,7 @@ export const AppReminderField: React.FC<ReminderProps> = ({ value, onChange }) =
         <AppChip label={t('reminderSheet.custom')} selected={false} onPress={() => setSheetOpen(true)} style={styles.half} />
       </View>
 
-      <AppReminderSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} value={value} onChange={onChange} />
+      <AppReminderSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} value={value} onChange={onChange} notifyOnly={notifyOnly} />
     </View>
   );
 };
@@ -117,6 +119,7 @@ const AppReminderSheet: React.FC<ReminderProps & { visible: boolean; onClose: ()
   onClose,
   value,
   onChange,
+  notifyOnly,
 }) => {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
@@ -220,7 +223,7 @@ const AppReminderSheet: React.FC<ReminderProps & { visible: boolean; onClose: ()
           {value.map((spec) => (
             <View key={spec.offsetMin} style={styles.row}>
               <Text style={styles.rowLabel} numberOfLines={1}>{label(spec.offsetMin, 'full')}</Text>
-              {CHANNELS.map((option) => (
+              {!notifyOnly && CHANNELS.map((option) => (
                 <Pressable
                   key={option}
                   onPress={() => onChange(setReminderSpecChannel(value, spec.offsetMin, option))}

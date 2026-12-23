@@ -62,19 +62,6 @@ export function validateSemesterPeriod(
   return { isValid: true };
 }
 
-export interface PersonalActivityFormState {
-  title: string;
-  room?: string;
-  notes?: string;
-  category?: string;
-}
-
-export function isPersonalFormDirty(form: PersonalActivityFormState): boolean {
-  if (form.title.trim().length > 0) return true;
-  if (form.room && form.room.trim().length > 0) return true;
-  if (form.notes && form.notes.trim().length > 0) return true;
-  return false;
-}
 
 export interface PasswordValidationResult {
   isValid: boolean;
