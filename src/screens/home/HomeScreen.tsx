@@ -1,87 +1,53 @@
-import { isTactileEnabled } from '../../features/device/motion.ts';
-import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import { View, Text, ScrollView, BackHandler, Platform, Modal, Keyboard, AppState, Animated, TouchableWithoutFeedback, TextInput, Easing, DeviceEventEmitter } from 'react-native';
-import { Pressable } from '../../components/ui/KawalPressable.tsx';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, ScrollView, BackHandler, Platform, Keyboard, AppState, DeviceEventEmitter } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import {
-  Search,
-  Settings,
-  AlertTriangle,
-  ChevronDown,
-  ChevronUp,
-  ChevronRight,
-  MapPin,
-  Calendar as CalendarIcon,
-  Check,
-  Clock,
-  BookOpen,
-  X,
-  Plus,
-  Minus,
-  Timer,
-} from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
-import { useMotion } from '../../features/device/useMotion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
-import { Card, PressableCard } from '../../components/ui/Card.tsx';
-import { Badge } from '../../components/ui/Badge.tsx';
-import { Checkbox } from '../../components/ui/Checkbox.tsx';
-import { Input } from '../../components/ui/Input.tsx';
 import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
-import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
-import {
-  toggleTaskDoneInDb,
-} from '../../data/repositories/tasksRepo.ts';
-import { searchAcademicEntities } from '../../data/repositories/searchRepo.ts';
-import {
-  buildHomeViewData,
-  formatHomeDateHeader,
-  formatWeekDayLabel,
-  formatWeekRange,
-  type HomeOccurrence,
-  type HomeTaskItem,
-} from '../../data/repositories/homeRepo.ts';
-import {
-  formatMinutesToTime,
-  getEventsFromDb,
-  getExceptionsFromDb,
-} from '../../data/repositories/calendarRepo.ts';
-import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
-import { getTasksFromDb, formatTaskDueDate } from '../../data/repositories/tasksRepo.ts';
-import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { localTodayStr, isoWeekday, formatDateIndoShort } from '../../domain/time.ts';
-import { daysShort } from '../../i18n/dateNames.ts';
-import { createStyles } from './home.styles.ts';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
-import { UpdateDot } from '../../components/ui/UpdateDot.tsx';
-import { countdownTagColors } from '../../theme/countdownColors.ts';
-import { useAvailableUpdate } from '../../features/update/updateStore.ts';
-import { CustomToast } from './components/CustomToast.tsx';
 import { useNavBar } from '../../components/ui/useNavBar.ts';
-import { calculateCountdown } from './homeUtils.ts';
+import { toggleTaskDoneInDb, getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
+import { buildHomeViewData, formatHomeDateHeader, type HomeTaskItem } from '../../data/repositories/homeRepo.ts';
+import { formatMinutesToTime, getEventsFromDb, getExceptionsFromDb } from '../../data/repositories/calendarRepo.ts';
+import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
+import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
+import { localTodayStr, isoWeekday } from '../../domain/time.ts';
+import { addDays, dayPart, findNextClass, splitSpan } from '../../domain/homeSummary.ts';
+import { daysFull } from '../../i18n/dateNames.ts';
+import type { EventKind, Occurrence } from '../../domain/types.ts';
+import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
+import { CustomToast } from './components/CustomToast.tsx';
+import { HomeHero } from './components/HomeHero.tsx';
+import { NextClassCard } from './components/NextClassCard.tsx';
+import { NearestTasks } from './components/NearestTasks.tsx';
+import { EmptySchedule } from './components/EmptySchedule.tsx';
+import { createStyles } from './home.styles.ts';
+
+const NEXT_LABEL_KEYS = {
+  LECTURE: 'home.nextClass',
+  PRACTICUM: 'home.nextPracticum',
+  EXAM: 'home.nextExam',
+  PERSONAL: 'home.nextActivity',
+} as const satisfies Record<EventKind, string>;
 
 export default function HomeScreen() {
-  const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const { space } = useTheme().theme.kawal;
   const { t } = useTranslation();
-  const weekdayNamesShort = daysShort();
-  const { showAlert, alertElement } = useKawalAlert();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { showAlert, alertElement } = useKawalAlert();
   const { clearance: navClearance } = useNavBar();
   const hasUpdate = useAvailableUpdate() !== null;
   const lastBackPressRef = useRef<number>(0);
-  const headerActionsRef = useTutorialTarget<View>('home-actions');
 
   const [nowTime, setNowTime] = useState<number>(Date.now());
   const todayStr = localTodayStr(nowTime);
 
-  const scrollY = useRef(new Animated.Value(0)).current;
   const mainScrollRef = useRef<ScrollView>(null);
-
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('scrollToTop_home', () => {
       mainScrollRef.current?.scrollTo({ y: 0, animated: true });
@@ -89,108 +55,16 @@ export default function HomeScreen() {
     return () => sub.remove();
   }, []);
 
-  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
-  const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
-  const calendarExpandAnim = useRef(new Animated.Value(0)).current;
-  const motion = useMotion();
-  const lastCalendarToggleRef = useRef<number>(0);
-  const [stripHeight, setStripHeight] = useState<number>(0);
-  const [monthHeight, setMonthHeight] = useState<number>(0);
-
-  const toggleCalendarExpanded = useCallback(() => {
-    const now = Date.now();
-    if (now - lastCalendarToggleRef.current < 260) {
-      return;
-    }
-    lastCalendarToggleRef.current = now;
-    calendarExpandAnim.stopAnimation();
-
-    const next = !isCalendarExpanded;
-    setIsCalendarExpanded(next);
-    Animated.timing(calendarExpandAnim, {
-      toValue: next ? 1 : 0,
-      duration: motion.ms(250),
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    }).start();
-  }, [isCalendarExpanded, calendarExpandAnim, motion]);
-
-  const animatedCalendarHeight = calendarExpandAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [Math.max(stripHeight, 66), monthHeight > 0 ? monthHeight + THEME.spacing.sm : 240],
-  });
-
-  const chevronRotate = calendarExpandAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '180deg'],
-  });
-
-  const stripOpacity = calendarExpandAnim.interpolate({
-    inputRange: [0, 0.35, 1],
-    outputRange: [1, 0, 0],
-  });
-
-  const stripTranslateY = calendarExpandAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, -8],
-  });
-
-  const monthOpacity = calendarExpandAnim.interpolate({
-    inputRange: [0, 0.45, 1],
-    outputRange: [0, 0, 1],
-  });
-
-  const monthTranslateY = calendarExpandAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [10, 0],
-  });
-
-  const monthScale = calendarExpandAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.97, 1],
-  });
-
-  const weekRangeOpacity = calendarExpandAnim.interpolate({
-    inputRange: [0, 0.5, 1],
-    outputRange: [1, 0, 0],
-  });
-
-  const [weekRangeWidth, setWeekRangeWidth] = useState<number>(0);
-  const expandBtnShift = calendarExpandAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, weekRangeWidth > 0 ? weekRangeWidth + THEME.spacing.sm : 0],
-  });
-
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
-
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-
-  const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
-
-  const [toastInfo, setToastInfo] = useState<{
-    visible: boolean;
-    message: string;
-    variant?: 'primary' | 'mint' | 'coral' | 'surface';
-  }>({
-    visible: false,
-    message: '',
-    variant: 'primary',
-  });
-
-  const showCustomToast = (
-    message: string,
-    variant: 'primary' | 'mint' | 'coral' | 'surface' = 'primary'
-  ) => {
-    setToastInfo({ visible: true, message, variant });
-  };
-
+  const [toast, setToast] = useState<string | null>(null);
   const [undoTasks, setUndoTasks] = useState<{ id: string; title: string }[]>([]);
-
   const [refreshKey, setRefreshKey] = useState<number>(0);
 
   useFocusEffect(
     useCallback(() => {
       setRefreshKey((k) => k + 1);
+      setNowTime(Date.now());
 
       if (Platform.OS !== 'android') return;
 
@@ -201,147 +75,129 @@ export default function HomeScreen() {
           return true;
         }
         lastBackPressRef.current = now;
-        showCustomToast(t('home.pressAgainExit'), 'surface');
+        setToast(t('home.pressAgainExit'));
         return true;
       };
 
       const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
-      return () => {
-        subscription.remove();
-      };
+      return () => subscription.remove();
     }, [])
   );
 
-  const activeSemester = useMemo(
-    () => getSemestersFromDb().find((s) => s.isActive),
-    [refreshKey]
-  );
-
-  const currentSemesterCourses = useMemo(
-    () => getCoursesFromDb(activeSemester?.id),
-    [refreshKey, activeSemester]
-  );
-
-  const currentSemesterTasks = useMemo(
-    () => getTasksFromDb(activeSemester?.id),
-    [refreshKey, activeSemester]
-  );
-
-  const viewData = useMemo(() => {
-    const now = Date.now();
-    const nowDate = new Date(now);
-    const semId = activeSemester?.id;
-    return buildHomeViewData({
-      allCourses: currentSemesterCourses,
-      allEvents: getEventsFromDb(semId),
-      allExceptions: getExceptionsFromDb(),
-      allTasks: currentSemesterTasks,
-      semesterId: semId ?? '',
-      todayStr,
-      selectedDateStr: selectedDate,
-      nowTime: now,
-      currentMinutesInDay: nowDate.getHours() * 60 + nowDate.getMinutes(),
-    });
-  }, [refreshKey, selectedDate, todayStr, activeSemester, currentSemesterCourses, currentSemesterTasks]);
-
-  const {
-    selectedDateOccurrences,
-    overdueTasks,
-    nearestTasks,
-    weekDots,
-    monthDots,
-    monthDays,
-    monthMatrix,
-    monthIndicators,
-    currentMonthName,
-  } = viewData;
-
-  const visibleOverdueTasks = overdueTasks;
-  const visibleNearestTasks = nearestTasks;
-
-  const hasUrgentCountdown = useMemo(
-    () =>
-      visibleNearestTasks.some((t) => {
-        const diff = t.dueAt - nowTime;
-        return diff > 0 && diff <= 30 * 60_000;
-      }),
-    [visibleNearestTasks, nowTime]
-  );
-
+  // Hitung mundur diperbarui tiap pergantian menit, dan saat app kembali aktif.
   useEffect(() => {
-    let minuteTimeout: NodeJS.Timeout | null = null;
-    let minuteInterval: NodeJS.Timeout | null = null;
-    let secondInterval: NodeJS.Timeout | null = null;
-
-    const clearTimers = () => {
-      if (minuteTimeout) {
-        clearTimeout(minuteTimeout);
-        minuteTimeout = null;
-      }
-      if (minuteInterval) {
-        clearInterval(minuteInterval);
-        minuteInterval = null;
-      }
-      if (secondInterval) {
-        clearInterval(secondInterval);
-        secondInterval = null;
-      }
-    };
-
-    const startTimers = () => {
-      clearTimers();
-      if (hasUrgentCountdown) {
-        secondInterval = setInterval(() => setNowTime(Date.now()), 1000);
-      } else {
-        const msToNextMinute = 60_000 - (Date.now() % 60_000) + 50;
-        minuteTimeout = setTimeout(() => {
-          setNowTime(Date.now());
-          minuteInterval = setInterval(() => setNowTime(Date.now()), 60_000);
-        }, msToNextMinute);
-      }
-    };
-
-    startTimers();
-
-    const subscription = AppState.addEventListener('change', (nextAppState) => {
-      if (nextAppState === 'active') {
+    let timeout: ReturnType<typeof setTimeout> | null = null;
+    const schedule = () => {
+      if (timeout) clearTimeout(timeout);
+      timeout = setTimeout(() => {
         setNowTime(Date.now());
-        startTimers();
-      } else {
-        clearTimers();
+        schedule();
+      }, 60_000 - (Date.now() % 60_000) + 50);
+    };
+    schedule();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        setNowTime(Date.now());
+        schedule();
+      } else if (timeout) {
+        clearTimeout(timeout);
       }
     });
-
     return () => {
-      clearTimers();
+      if (timeout) clearTimeout(timeout);
       subscription.remove();
     };
-  }, [hasUrgentCountdown]);
+  }, []);
 
-  const handleTriggerTaskDone = (task: TaskDetailModalTask) => {
-    if (selectedTask?.id === task.id) {
-      setSelectedTask(null);
+  const data = useMemo(() => {
+    const semester = getSemestersFromDb().find((s) => s.isActive);
+    const courses = getCoursesFromDb(semester?.id);
+    const events = getEventsFromDb(semester?.id);
+    const exceptions = getExceptionsFromDb();
+    return {
+      semesterId: semester?.id,
+      courses,
+      events: events.filter((e) => e.semesterId === (semester?.id ?? '') && !e.deletedAt),
+      exceptions,
+      allEvents: events,
+      tasks: getTasksFromDb(semester?.id),
+    };
+  }, [refreshKey]);
+
+  const now = new Date(nowTime);
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const { nearestTasks } = useMemo(
+    () =>
+      buildHomeViewData({
+        allCourses: data.courses,
+        allEvents: data.allEvents,
+        allExceptions: data.exceptions,
+        allTasks: data.tasks,
+        semesterId: data.semesterId ?? '',
+        todayStr,
+        nowTime,
+        currentMinutesInDay: nowMinutes,
+      }),
+    [data, nowTime]
+  );
+
+  const next = useMemo(
+    () => findNextClass(data.events, data.exceptions, todayStr, nowMinutes),
+    [data, todayStr, nowMinutes]
+  );
+
+  const spanText = (ms: number, short: boolean): string => {
+    const span = splitSpan(ms);
+    if (span.unit === 'days') return t('home.spanDays', { count: span.days });
+    if (span.unit === 'minutes') return t('home.spanMinutes', { count: span.minutes });
+    const hours = t('home.spanHours', { count: span.hours });
+    return short || span.minutes === 0 ? hours : `${hours} ${t('home.spanMinutes', { count: span.minutes })}`;
+  };
+
+  const eventOf = (occ: Occurrence) => data.events.find((e) => e.id === occ.eventId);
+  const current = next.current;
+  const currentEvent = current ? eventOf(current) : undefined;
+
+  const afterText = (occ: Occurrence | undefined): string | undefined => {
+    if (!occ) return undefined;
+    const params = { title: eventOf(occ)?.title ?? '', time: formatMinutesToTime(occ.startMin) };
+    if (occ.date === todayStr) return t('home.afterThis', params);
+    if (occ.date === addDays(todayStr, 1)) return t('home.tomorrowClass', params);
+    return t('home.dayClass', { ...params, day: daysFull()[isoWeekday(occ.date) % 7] });
+  };
+
+  const openSchedule = () => {
+    if (currentEvent?.courseId) {
+      router.push({ pathname: '/course/[id]', params: { id: currentEvent.courseId } });
+    } else {
+      router.push('/(tabs)/calendar');
     }
+  };
 
+  const dueText = (task: HomeTaskItem) => {
+    const diff = task.dueAt - nowTime;
+    const span = spanText(diff, true);
+    return t(diff < 0 ? 'home.lateBy' : 'home.inSpan', { span });
+  };
+
+  const handleTaskDone = (task: TaskDetailModalTask) => {
+    if (selectedTask?.id === task.id) setSelectedTask(null);
     try {
       toggleTaskDoneInDb(task.id, true);
     } catch (err: any) {
       showAlert({ title: t('home.updateFailed'), message: err?.message || t('home.markFailed'), variant: 'danger' });
       return;
     }
-
     setRefreshKey((k) => k + 1);
     setUndoTasks((prev) =>
       prev.some((item) => item.id === task.id) ? prev : [...prev, { id: task.id, title: task.title }]
     );
   };
 
-  const handleUndoTask = () => {
-    if (undoTasks.length === 0) return;
+  const handleUndo = () => {
     try {
-      for (const item of undoTasks) {
-        toggleTaskDoneInDb(item.id, false);
-      }
+      for (const item of undoTasks) toggleTaskDoneInDb(item.id, false);
     } catch (err: any) {
       showAlert({ title: t('home.updateFailed'), message: err?.message || t('home.markFailed'), variant: 'danger' });
       return;
@@ -350,32 +206,6 @@ export default function HomeScreen() {
     setRefreshKey((k) => k + 1);
   };
 
-  const isViewingToday = selectedDate === todayStr;
-  const scheduleTitle = isViewingToday
-    ? t('home.today')
-    : t('home.scheduleOf', {
-        day: formatWeekDayLabel(selectedDate),
-        num: Number(selectedDate.slice(8, 10)),
-      });
-
-  const headerBorderOpacity = scrollY.interpolate({
-    inputRange: [0, 35],
-    outputRange: [0, 1],
-    extrapolate: 'clamp',
-  });
-
-  const headerPaddingVertical = scrollY.interpolate({
-    inputRange: [0, 35],
-    outputRange: [14, 9],
-    extrapolate: 'clamp',
-  });
-
-  const headerDateScale = scrollY.interpolate({
-    inputRange: [0, 35],
-    outputRange: [1, 0.88],
-    extrapolate: 'clamp',
-  });
-
   const undoMessage =
     undoTasks.length > 1
       ? t('home.undoMany', { count: undoTasks.length })
@@ -383,571 +213,80 @@ export default function HomeScreen() {
         ? t('home.undoOne', { title: undoTasks[0].title })
         : t('home.undoFallback');
 
+  const hasCourses = data.courses.length > 0;
+
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      
-      <CustomToast
-        visible={toastInfo.visible}
-        message={toastInfo.message}
-        variant={toastInfo.variant}
-        onDismiss={() => setToastInfo((prev) => ({ ...prev, visible: false }))}
-      />
-
-      <Animated.View
-        style={[
-          styles.headerBase,
-          {
-            paddingVertical: headerPaddingVertical,
-            borderBottomWidth: THEME.shapes.border.width,
-            borderBottomColor: headerBorderOpacity.interpolate({
-              inputRange: [0, 1],
-              outputRange: ['transparent', THEME.colors.ink],
-            }),
-          },
-        ]}
-      >
-        <View style={styles.compactHeaderLeft}>
-          <Animated.Text
-            numberOfLines={1}
-            ellipsizeMode="tail"
-            style={[
-              styles.headerDateTop,
-              {
-                transform: [{ scale: headerDateScale }],
-                transformOrigin: 'left center',
-              },
-            ]}
-          >
-            {formatHomeDateHeader(Date.now())}
-          </Animated.Text>
-        </View>
-
-        <View ref={headerActionsRef} collapsable={false} style={styles.headerActionButtons}>
-          <Pressable
-            style={[
-              styles.compactIconButton,
-              isSearchOpen && { backgroundColor: THEME.colors.primary },
-            ]}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('home.searchLabel')}
-            onPress={() => setIsSearchOpen((prev) => !prev)}
-          >
-            <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-          <Pressable
-            style={styles.compactIconButton}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('home.settingsLabel')}
-            onPress={() => router.push('/settings')}
-          >
-            <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            {hasUpdate && <UpdateDot />}
-          </Pressable>
-        </View>
-      </Animated.View>
-
-      <KawalSearchOverlay
-        visible={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        semesterId={activeSemester?.id}
+    <View style={styles.screen}>
+      <HomeHero
+        greeting={t(`home.greeting.${dayPart(now.getHours())}`)}
+        date={formatHomeDateHeader(nowTime)}
+        hasUpdate={hasUpdate}
+        onSearch={() => setIsSearchOpen((open) => !open)}
+        onProfile={() => router.push('/settings')}
       />
 
       <ScrollView
         ref={mainScrollRef}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        scrollEventThrottle={16}
         overScrollMode="never"
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: false,
-        })}
         onScrollBeginDrag={() => {
-          if (isSearchOpen) {
-            setIsSearchOpen(false);
-          }
+          setIsSearchOpen(false);
           Keyboard.dismiss();
         }}
       >
-        
-        {visibleOverdueTasks.length > 0 && (
-          <View style={styles.overdueWrapper}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.overdueBanner,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={t('home.overdueA11y', { count: visibleOverdueTasks.length })}
-              onPress={() => router.push('/(tabs)/tasks')}
-            >
-              <View style={styles.overdueLeft}>
-                <AlertTriangle size={18} color={THEME.colors.onCoral} strokeWidth={2.5} />
-                <Text style={styles.overdueText}>
-                  {t('home.overdueText', { count: visibleOverdueTasks.length })}
-                </Text>
-              </View>
-              <ChevronRight size={18} color={THEME.colors.onCoral} strokeWidth={2.5} />
-            </Pressable>
-          </View>
+        {data.events.length === 0 ? (
+          <EmptySchedule onAddCourse={hasCourses ? undefined : () => router.push('/(tabs)/courses')} />
+        ) : (
+          <NextClassCard
+            label={
+              current
+                ? t(next.state === 'ongoing' ? 'home.ongoing' : NEXT_LABEL_KEYS[currentEvent?.kind ?? 'LECTURE'])
+                : t('home.today')
+            }
+            title={
+              current
+                ? (currentEvent?.title ?? '')
+                : t(next.state === 'done' ? 'home.classesDone' : 'home.noClass')
+            }
+            countdown={
+              current
+                ? next.state === 'ongoing'
+                  ? t('home.endsIn', { span: spanText((current.endMin - nowMinutes) * 60_000, false) })
+                  : t('home.inSpan', { span: spanText((current.startMin - nowMinutes) * 60_000, false) })
+                : undefined
+            }
+            time={current ? `${formatMinutesToTime(current.startMin)} – ${formatMinutesToTime(current.endMin)}` : undefined}
+            room={current?.room}
+            after={afterText(next.after)}
+            onPress={openSchedule}
+          />
         )}
 
-        <View style={styles.section}>
-          <Card style={styles.weekCard}>
-            <View style={styles.weekHeader}>
-              <View style={styles.weekHeaderLeft}>
-                <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                <View style={{ position: 'relative', justifyContent: 'center' }}>
-                  <Animated.Text
-                    style={[
-                      styles.weekTitle,
-                      {
-                        opacity: calendarExpandAnim.interpolate({
-                          inputRange: [0, 0.4, 1],
-                          outputRange: [1, 0, 0],
-                        }),
-                      },
-                    ]}
-                  >
-                    {t('home.thisWeek')}
-                  </Animated.Text>
-                  <Animated.Text
-                    numberOfLines={1}
-                    style={[
-                      styles.weekTitle,
-                      {
-                        position: 'absolute',
-                        left: 0,
-                        width: 160,
-                        opacity: calendarExpandAnim.interpolate({
-                          inputRange: [0, 0.6, 1],
-                          outputRange: [0, 0, 1],
-                        }),
-                      },
-                    ]}
-                  >
-                    {currentMonthName}
-                  </Animated.Text>
-                </View>
-              </View>
-              <View style={styles.weekHeaderRight}>
-                <Animated.View style={{ transform: [{ translateX: expandBtnShift }] }}>
-                  <Pressable
-                    style={styles.expandBtn}
-                    onPress={toggleCalendarExpanded}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('home.expandA11y')}
-                  >
-                    <Text style={styles.expandBtnText}>
-                      {isCalendarExpanded ? t('home.days7') : t('home.month')}
-                    </Text>
-                    <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
-                      <ChevronDown size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Animated.View>
-                  </Pressable>
-                </Animated.View>
-                
-                <Animated.View
-                  pointerEvents="none"
-                  style={{ opacity: weekRangeOpacity }}
-                  onLayout={(e) => setWeekRangeWidth(Math.ceil(e.nativeEvent.layout.width))}
-                >
-                  <Text style={styles.weekRange}>
-                    {formatWeekRange(
-                      Object.keys(weekDots)[0] ?? todayStr,
-                      Object.keys(weekDots).at(-1) ?? todayStr
-                    )}
-                  </Text>
-                </Animated.View>
-              </View>
-            </View>
-
-            <Animated.View
-              style={{
-                height: animatedCalendarHeight,
-                overflow: 'hidden',
-                position: 'relative',
-              }}
-            >
-              
-              <Animated.View
-                pointerEvents={isCalendarExpanded ? 'none' : 'auto'}
-                style={[
-                  styles.daysRow,
-                  {
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    opacity: stripOpacity,
-                    transform: [{ translateY: stripTranslateY }],
-                  },
-                ]}
-                onLayout={(e) => setStripHeight(Math.ceil(e.nativeEvent.layout.height))}
-              >
-                {Object.keys(weekDots)
-                  .sort()
-                  .map((date) => {
-                    const isSelected = date === selectedDate;
-                    const isToday = date === todayStr;
-                    const isSunday = isoWeekday(date) === 7;
-                    return (
-                      <Pressable
-                        key={date}
-                        onPress={() => setSelectedDate(date)}
-                        style={[
-                          styles.dayCol,
-                          isSelected && styles.dayColSelected,
-                          isToday && !isSelected && styles.dayColActive,
-                        ]}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('home.pickDate', { date })}
-                      >
-                        <Text
-                          style={[
-                            styles.dayLabel,
-                            isSelected && { color: THEME.colors.onPrimary },
-                            isSunday && !isSelected && styles.dayLabelSunday,
-                          ]}
-                          selectable={false}
-                        >
-                          {formatWeekDayLabel(date)}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.dayNum,
-                            isSelected && { color: THEME.colors.onPrimary },
-                            isSunday && !isSelected && styles.dayNumSunday,
-                          ]}
-                          selectable={false}
-                        >
-                          {Number(date.slice(8, 10))}
-                        </Text>
-                        <View style={styles.dotsContainer}>
-                          {Array.from({ length: Math.min(weekDots[date] ?? 0, 3) }).map((_, dIdx) => (
-                            <View
-                              key={dIdx}
-                              style={[styles.dot, isSelected && { backgroundColor: THEME.colors.onPrimary }]}
-                            />
-                          ))}
-                        </View>
-                      </Pressable>
-                    );
-                  })}
-              </Animated.View>
-
-              <Animated.View
-                pointerEvents={isCalendarExpanded ? 'auto' : 'none'}
-                style={[
-                  styles.monthGridContainer,
-                  {
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    opacity: monthOpacity,
-                    transform: [
-                      { translateY: monthTranslateY },
-                      { scale: monthScale },
-                    ],
-                  },
-                ]}
-                onLayout={(e) => setMonthHeight(Math.ceil(e.nativeEvent.layout.height))}
-              >
-                <View style={styles.monthWeekdayRow}>
-                  {weekdayNamesShort.map((wd, wdIdx) => (
-                    <Text
-                      key={wd}
-                      style={[
-                        styles.monthWeekdayHeader,
-                        wdIdx === 6 && { color: THEME.colors.coralInk },
-                      ]}
-                      selectable={false}
-                    >
-                      {wd}
-                    </Text>
-                  ))}
-                </View>
-                <View style={styles.monthDaysGrid}>
-                  {(monthMatrix ?? []).map((cell) => {
-                    const isSelected = cell.date === selectedDate;
-                    const isToday = cell.date === todayStr;
-                    const isSunday = cell.isSunday;
-
-                    return (
-                      <Pressable
-                        key={cell.date}
-                        onPress={() => setSelectedDate(cell.date)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('home.dateA11y', { day: cell.dayNumber })}
-                        style={[
-                          styles.monthCell,
-                          isSelected && styles.monthCellSelected,
-                          isToday && !isSelected && styles.monthCellToday,
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.monthCellText,
-                            !cell.isCurrentMonth && styles.monthCellTextInactive,
-                            isSelected && styles.monthCellTextSelected,
-                            cell.isCurrentMonth && isSunday && !isSelected && styles.monthCellTextSunday,
-                          ]}
-                          selectable={false}
-                        >
-                          {cell.dayNumber}
-                        </Text>
-                        {isToday && !isSelected && <View style={styles.monthCellBarToday} />}
-                        {isSelected && <View style={styles.monthCellBarSelected} />}
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </Animated.View>
-            </Animated.View>
-
-            <View style={styles.calendarFooter}>
-              {isCalendarExpanded ? (
-                <Text style={{ fontSize: 11, color: THEME.colors.ink, fontWeight: '700' }} numberOfLines={1}>
-                  {formatDateIndoShort(selectedDate)} • {selectedDateOccurrences.length > 0 ? t('home.activities', { count: selectedDateOccurrences.length }) : t('home.freeAgenda')}
-                </Text>
-              ) : !isViewingToday ? (
-                <Pressable
-                  style={styles.resetDateBtn}
-                  onPress={() => setSelectedDate(todayStr)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('home.backToTodayA11y')}
-                >
-                  <Text style={styles.resetDateText}>{t('home.backToToday')}</Text>
-                </Pressable>
-              ) : (
-                <Text style={{ fontSize: 11, color: THEME.colors.ink, opacity: 0.6 }}>
-                  {t('home.showingToday')}
-                </Text>
-              )}
-              <Pressable
-                onPress={() => router.push('/(tabs)/calendar')}
-                accessibilityRole="button"
-                accessibilityLabel={t('home.fullCalendarA11y')}
-              >
-                <Text style={styles.calendarFooterLink}>{t('home.fullCalendar')}</Text>
-              </Pressable>
-            </View>
-          </Card>
-        </View>
-
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{scheduleTitle}</Text>
-            {selectedDateOccurrences.length > 0 && (
-              <Badge
-                label={t('home.activities', { count: selectedDateOccurrences.length })}
-                variant="white"
-                size="sm"
-              />
-            )}
-          </View>
-
-          <View style={styles.timelineList}>
-            {currentSemesterCourses.length === 0 ? (
-              <View style={styles.emptyStateBox}>
-                <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.emptyStateTitle}>{t('home.noCourses')}</Text>
-                <Text style={styles.emptyStateSubtitle}>
-                  {t('home.noCoursesSub')}
-                </Text>
-                <Pressable
-                  style={styles.emptyCtaButton}
-                  onPress={() => router.push('/(tabs)/courses')}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('home.addCourse')}
-                >
-                  <Plus size={16} color={THEME.colors.onPrimary} strokeWidth={2.5} />
-                  <Text style={styles.emptyCtaButtonText}>{t('home.addCourse')}</Text>
-                </Pressable>
-              </View>
-            ) : selectedDateOccurrences.length === 0 ? (
-              <View style={styles.emptyStateBox}>
-                <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.emptyStateTitle}>{t('home.noAgenda')}</Text>
-                <Text style={styles.emptyStateSubtitle}>
-                  {isViewingToday
-                    ? t('home.noAgendaToday')
-                    : t('home.noAgendaDate')}
-                </Text>
-              </View>
-            ) : (
-              selectedDateOccurrences.map((occ: HomeOccurrence) => (
-                <View
-                  key={`${occ.eventId}-${occ.date}-${occ.startMin}`}
-                  style={styles.timelineRow}
-                >
-                  <View style={styles.timeColumn}>
-                    <Text style={styles.timeStart}>{formatMinutesToTime(occ.startMin)}</Text>
-                    <Text style={styles.timeEnd}>{formatMinutesToTime(occ.endMin)}</Text>
-                  </View>
-                  <View style={styles.cardColumn}>
-                    <PressableCard
-                      style={styles.classCard}
-                      onPress={() => {
-                        if (occ.courseId) {
-                          router.push({
-                            pathname: '/course/[id]',
-                            params: { id: occ.courseId },
-                          });
-                        }
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('home.classA11y', { title: occ.title })}
-                    >
-                      <View style={styles.chipsRow}>
-                        {occ.courseName && (
-                          <View style={{ flexShrink: 1, marginRight: 4 }}>
-                            <Badge
-                              label={occ.courseName}
-                              variant={(occ.courseColorKey ?? 'periwinkle') as 'periwinkle'}
-                              size="sm"
-                            />
-                          </View>
-                        )}
-                        {occ.isOngoing && (
-                          <View style={styles.liveBadge}>
-                            <View style={styles.liveDot} />
-                            <Text style={styles.liveBadgeText}>LIVE</Text>
-                          </View>
-                        )}
-                      </View>
-                      <Text style={styles.classTitle}>{occ.title}</Text>
-                      {occ.room && (
-                        <View style={styles.locationRow}>
-                          <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
-                          <Text style={styles.locationText}>{occ.room}</Text>
-                        </View>
-                      )}
-                    </PressableCard>
-                  </View>
-                </View>
-              ))
-            )}
-          </View>
-        </View>
-
-        {currentSemesterCourses.length > 0 && (
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View>
-              <Text style={styles.sectionTitle} selectable={false}>
-                {t('home.nearest')}
-              </Text>
-              <Text style={styles.sectionSubtitle} selectable={false}>
-                {t('home.nearestSub')}
-              </Text>
-            </View>
-            <Pressable
-              onPress={() => router.push('/(tabs)/tasks')}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={t('home.allTasksA11y')}
-            >
-              <Text style={styles.sectionLink}>{t('home.allTasks')}</Text>
-            </Pressable>
-          </View>
-
-          <View style={styles.tasksList}>
-            {currentSemesterTasks.length === 0 ? (
-              <View style={styles.emptyStateBox}>
-                <BookOpen size={24} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.emptyStateTitle}>
-                  {currentSemesterCourses.length === 0 ? t('home.noCourses') : t('home.noTasks')}
-                </Text>
-                <Text style={styles.emptyStateSubtitle}>
-                  {currentSemesterCourses.length === 0
-                    ? t('home.noTasksNeedCourse')
-                    : t('home.noTasksSub')}
-                </Text>
-                <Pressable
-                  style={styles.emptyCtaButton}
-                  onPress={() => {
-                    if (currentSemesterCourses.length === 0) {
-                      router.push('/(tabs)/courses');
-                      return;
-                    }
-                    router.push('/(tabs)/add?type=task');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={currentSemesterCourses.length === 0 ? t('home.addCourse') : t('home.addTask')}
-                >
-                  <Plus size={16} color={THEME.colors.onPrimary} strokeWidth={2.5} />
-                  <Text style={styles.emptyCtaButtonText}>
-                    {currentSemesterCourses.length === 0 ? t('home.addCourse') : t('home.addTask')}
-                  </Text>
-                </Pressable>
-              </View>
-            ) : visibleNearestTasks.length === 0 ? (
-              <View style={styles.emptyStateBox}>
-                <Check size={24} color={THEME.colors.ink} strokeWidth={2.5} />
-                <Text style={styles.emptyStateTitle}>{t('home.allDone')}</Text>
-                <Text style={styles.emptyStateSubtitle}>
-                  {t('home.allDoneSub')}
-                </Text>
-              </View>
-            ) : (
-              visibleNearestTasks.map((task: HomeTaskItem) => {
-                const countdown = calculateCountdown(task.dueAt, nowTime);
-                return (
-                  <PressableCard
-                    key={task.id}
-                    style={styles.taskCard}
-                    onPress={() => setSelectedTask(task)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('home.taskA11y', { title: task.title })}
-                  >
-                    <View style={styles.taskRow}>
-                      <Checkbox
-                        checked={task.status === 'DONE'}
-                        onToggle={() => handleTriggerTaskDone(task)}
-                      />
-                      <View style={styles.taskDetails}>
-                        
-                        <View style={styles.taskMetaRow}>
-                          {task.courseName && (
-                            <View style={{ flexShrink: 1 }}>
-                              <Badge
-                                label={task.courseName}
-                                variant={(task.courseColorKey ?? 'periwinkle') as 'periwinkle'}
-                                size="sm"
-                              />
-                            </View>
-                          )}
-                          <View
-                            style={[
-                              styles.taskCountdownTag,
-                              { backgroundColor: countdownTagColors(THEME.colors, countdown.colorKey).bg },
-                            ]}
-                          >
-                            <Timer size={11} color={countdownTagColors(THEME.colors, countdown.colorKey).fg} strokeWidth={2.5} />
-                            <Text style={[styles.taskCountdownTagText, { color: countdownTagColors(THEME.colors, countdown.colorKey).fg }]}>{countdown.text}</Text>
-                          </View>
-                        </View>
-                        
-                        <Text style={styles.taskTitle}>{task.title}</Text>
-                      </View>
-                    </View>
-                  </PressableCard>
-                );
-              })
-            )}
-          </View>
-        </View>
+        {hasCourses && (
+          <NearestTasks
+            tasks={nearestTasks}
+            emptyText={data.tasks.length === 0 ? t('home.noTasksSub') : t('home.allDoneSub')}
+            dueText={dueText}
+            onOpen={setSelectedTask}
+            onSeeAll={() => router.push('/(tabs)/tasks')}
+          />
         )}
       </ScrollView>
+
+      {isSearchOpen && (
+        <View style={[styles.searchLayer, { top: insets.top + space.s24 }]} pointerEvents="box-none">
+          <KawalSearchOverlay visible onClose={() => setIsSearchOpen(false)} semesterId={data.semesterId} />
+        </View>
+      )}
+
+      <CustomToast visible={toast !== null} message={toast ?? ''} onDismiss={() => setToast(null)} />
 
       <TaskDetailModal
         task={selectedTask}
         visible={selectedTask !== null}
         onClose={() => setSelectedTask(null)}
-        onToggleDone={(t) => handleTriggerTaskDone(t)}
+        onToggleDone={handleTaskDone}
         onTaskUpdated={() => setRefreshKey((k) => k + 1)}
       />
 
@@ -956,25 +295,11 @@ export default function HomeScreen() {
         key={undoTasks[undoTasks.length - 1]?.id ?? 'none'}
         visible={undoTasks.length > 0}
         message={undoMessage}
-        onUndo={handleUndoTask}
+        onUndo={handleUndo}
         onDismiss={() => setUndoTasks([])}
         durationMs={4000}
       />
-
-      <KawalConfirmModal
-        visible={noCourseModalVisible}
-        title={t('tabs.needCourseTitle')}
-        message={t('home.needCourseMsg')}
-        variant="warning"
-        confirmLabel={t('tabs.addCourse')}
-        cancelLabel={t('tabs.later')}
-        onConfirm={() => {
-          setNoCourseModalVisible(false);
-          router.push('/(tabs)/courses');
-        }}
-        onCancel={() => setNoCourseModalVisible(false)}
-      />
       {alertElement}
-    </SafeAreaView>
+    </View>
   );
 }

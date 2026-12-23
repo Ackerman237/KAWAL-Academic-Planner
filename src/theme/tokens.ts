@@ -647,6 +647,18 @@ export const KAWAL_TEXT = {
   sheetTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 18 },
   panelItem: { fontFamily: KAWAL_FONTS.title, fontSize: 15 },
   panelHint: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 11 },
+  emptyBody: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 13, lineHeight: 19 },
+} as const;
+
+export const KAWAL_HOME = {
+  heroTop: 64,
+  heroBottom: 28,
+  contentTop: 28,
+  contentBottom: 120,
+  sectionGap: 24,
+  taskCardGap: 20,
+  emptyIcon: 72,
+  updateDot: 14,
 } as const;
 
 // Bayangan lembut navbar dan tombol tambah.
@@ -664,6 +676,7 @@ export function buildKawalTheme(isDark: boolean) {
     scrim: KAWAL_SCRIM,
     size: KAWAL_SIZE,
     nav: KAWAL_NAV,
+    home: KAWAL_HOME,
     fonts: KAWAL_FONTS,
     text: KAWAL_TEXT,
     shadows: KAWAL_SHADOWS,

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Text, StyleSheet, Animated } from 'react-native';
 import type { AppTheme } from '../../../theme/tokens.ts';
-import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useMotion } from '../../../features/device/useMotion.ts';
 import { useNavBar } from '../../../components/ui/useNavBar.ts';
 
@@ -9,7 +9,6 @@ export interface CustomToastProps {
   visible: boolean;
   message: string;
   onDismiss: () => void;
-  variant?: 'primary' | 'mint' | 'coral' | 'surface';
   durationMs?: number;
 }
 
@@ -17,10 +16,8 @@ export const CustomToast: React.FC<CustomToastProps> = ({
   visible,
   message,
   onDismiss,
-  variant = 'primary',
   durationMs = 2000,
 }) => {
-  const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
   const motion = useMotion();
   const { clearance } = useNavBar();
@@ -66,60 +63,38 @@ export const CustomToast: React.FC<CustomToastProps> = ({
 
   if (!visible) return null;
 
-  const bg =
-    variant === 'mint'
-      ? THEME.colors.mint
-      : variant === 'coral'
-        ? THEME.colors.coral
-        : variant === 'surface'
-          ? THEME.colors.surface
-          : THEME.colors.primary;
-
   return (
     <Animated.View
       pointerEvents="none"
       style={[
-        styles.toastWrapper,
-        {
-          bottom: clearance,
-          opacity: fadeAnim,
-          transform: [{ translateY: slideAnim }],
-        },
+        styles.wrap,
+        { bottom: clearance, opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
       ]}
     >
-      <Animated.View style={[styles.toastPill, { backgroundColor: bg }]}>
-        <Text style={styles.toastText}>{message}</Text>
-      </Animated.View>
+      <Text style={styles.pill} accessibilityLiveRegion="polite">{message}</Text>
     </Animated.View>
   );
 };
 
-const createStyles = (THEME: AppTheme) => StyleSheet.create({
-  toastWrapper: {
+const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
+  wrap: {
     position: 'absolute',
-    left: 20,
-    right: 20,
+    left: kawal.space.s20,
+    right: kawal.space.s20,
     alignItems: 'center',
     zIndex: 1000,
   },
-  toastPill: {
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    borderRadius: THEME.shapes.radius.pill,
-    paddingVertical: 7,
-    paddingHorizontal: 16,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 6,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  toastText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.colors.ink,
+  pill: {
+    ...kawal.text.chip,
+    color: kawal.colors.text,
+    backgroundColor: kawal.colors.surface,
+    borderWidth: kawal.border.thin,
+    borderColor: kawal.colors.line,
+    borderRadius: kawal.radius.pill,
+    paddingVertical: kawal.space.s8,
+    paddingHorizontal: kawal.space.s16,
+    boxShadow: kawal.shadows.floating.boxShadow,
     textAlign: 'center',
+    overflow: 'hidden',
   },
 });
