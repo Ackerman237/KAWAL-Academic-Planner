@@ -1,4 +1,5 @@
 import type { Reminder } from '../../domain/types.ts';
+import { buildReminderId, type ReminderSpec } from '../../domain/reminderOffsets.ts';
 import { getDb } from '../db/client.ts';
 import { MOCK_REMINDERS } from '../mockData.ts';
 
@@ -68,6 +69,28 @@ export function insertReminderToDb(reminder: Reminder): void {
   } catch (err) {
     console.error('Failed to insert reminder to SQLite:', err);
     throw err;
+  }
+}
+
+/** Ganti seluruh pengingat satu tugas dengan pilihan di form. */
+export function saveTaskReminders(task: { id: string; title: string }, specs: ReminderSpec[]): void {
+  const now = Date.now();
+  for (const old of getRemindersFromDb()) {
+    if (old.taskId === task.id) deleteReminderFromDb(old.id);
+  }
+  // Id-nya sama untuk jarak waktu yang sama, jadi baris yang baru dihapus hidup lagi.
+  for (const spec of specs) {
+    insertReminderToDb({
+      id: buildReminderId(task.id, spec.offsetMin),
+      targetType: 'TASK',
+      taskId: task.id,
+      title: task.title,
+      channel: spec.channel,
+      offsetMin: spec.offsetMin,
+      isEnabled: true,
+      createdAt: now,
+      updatedAt: now,
+    });
   }
 }
 

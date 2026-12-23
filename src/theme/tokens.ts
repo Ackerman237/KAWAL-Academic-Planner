@@ -859,6 +859,27 @@ export const KAWAL_HOME = {
   updateDot: 14,
 } as const;
 
+// Form tugas (16:1581), pemilih tanggal (16:1653), jam (16:1725), dan lembar pengingat (26:11219).
+export const KAWAL_FORM = {
+  top: 24,
+  bottom: 40,
+  gap: 18,
+  icon: 18,
+  chevron: 16,
+  pickerPadding: 14,
+  check: { size: 20, radius: 6, icon: 14 },
+  segmentPad: 3,
+  segmentGap: 2,
+  chipGap: 8,
+  optionHeight: 48,
+  errorGap: 6,
+  day: 40,
+  dayIcon: 22,
+  wheel: { row: 44, selected: 52, width: 96, colon: 20, near: 22, far: 18, current: 30 },
+  stepper: { button: 40, value: 56, icon: 18, number: 17 },
+  reminder: { presetHeight: 44, unitHeight: 30, rowHeight: 46, pill: 60, pillHeight: 30, remove: 16, doneHeight: 54 },
+} as const;
+
 // Bayangan lembut navbar dan tombol tambah.
 export const KAWAL_SHADOWS = {
   floating: { boxShadow: '0px 8px 24px rgba(31, 41, 36, 0.1)' },
@@ -883,6 +904,7 @@ export function buildKawalTheme(isDark: boolean) {
     archive: KAWAL_ARCHIVE,
     courses: KAWAL_COURSES,
     courseDetail: KAWAL_COURSE_DETAIL,
+    form: KAWAL_FORM,
     calendar: KAWAL_CALENDAR,
     session: KAWAL_SESSION,
     fonts: KAWAL_FONTS,

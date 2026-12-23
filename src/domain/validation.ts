@@ -62,23 +62,6 @@ export function validateSemesterPeriod(
   return { isValid: true };
 }
 
-export interface TaskFormState {
-  title: string;
-  notes: string;
-  selectedCourseIndex?: number;
-  priority?: number;
-  allDay?: boolean;
-}
-
-export function isTaskFormDirty(form: TaskFormState): boolean {
-  if (form.title.trim().length > 0) return true;
-  if (form.notes.trim().length > 0) return true;
-  if (form.selectedCourseIndex !== undefined && form.selectedCourseIndex !== 0) return true;
-  if (form.priority !== undefined && form.priority !== 1) return true;
-  if (form.allDay) return true;
-  return false;
-}
-
 export interface PersonalActivityFormState {
   title: string;
   room?: string;

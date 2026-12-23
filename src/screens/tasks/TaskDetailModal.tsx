@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, ChevronRight, X } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
@@ -8,7 +8,7 @@ import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { AppSheet } from '../../components/ui/kawal/AppSheet.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
 import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
-import { KawalDatePickerModal } from '../../components/ui/KawalDatePickerModal.tsx';
+import { AppDateSheet } from '../../components/ui/kawal/AppDateSheet.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import type { Task } from '../../domain/types.ts';
 import { localDateStr } from '../../domain/time.ts';
@@ -150,6 +150,13 @@ export function TaskDetailModal({
     onClose();
     onNavigate?.();
     router.push({ pathname: '/course/[id]', params: { id: activeTask.courseId } });
+  };
+
+  const openEdit = () => {
+    onClose();
+    onNavigate?.();
+    // Cast: daftar rute bertipe di .expo/ baru diperbarui saat dev server jalan.
+    router.push({ pathname: '/task/[id]', params: { id: activeTask.id } } as unknown as Href);
   };
 
   const dueButtons = [
@@ -302,13 +309,18 @@ export function TaskDetailModal({
         </Pressable>
       )}
 
-      <AppButton
-        title={t('tasks.deleteTask')}
-        variant="dangerOutline"
-        size="md"
-        onPress={() => setIsDeleteOpen(true)}
-        style={styles.deleteButton}
-      />
+      <View style={styles.manageRow}>
+        {!isDone && (
+          <AppButton title={t('tasks.editTask')} variant="outline" size="md" onPress={openEdit} style={styles.manageButton} />
+        )}
+        <AppButton
+          title={t('tasks.deleteTask')}
+          variant="dangerOutline"
+          size="md"
+          onPress={() => setIsDeleteOpen(true)}
+          style={styles.manageButton}
+        />
+      </View>
 
       <AppDialog
         visible={isDeleteOpen}
@@ -321,7 +333,7 @@ export function TaskDetailModal({
         <AppButton title={t('actions.cancel')} variant="secondary" size="md" onPress={() => setIsDeleteOpen(false)} />
       </AppDialog>
 
-      <KawalDatePickerModal
+      <AppDateSheet
         visible={isDatePickerOpen}
         value={localDateStr(activeTask.dueAt)}
         onChange={(dateStr) => {

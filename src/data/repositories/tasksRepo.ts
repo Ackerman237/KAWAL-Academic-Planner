@@ -141,6 +141,34 @@ export function insertTaskSeriesToDb(
   return createdTasks;
 }
 
+/** Simpan hasil form "Ubah tugas". Status dan seri tidak ikut berubah. */
+export function updateTaskInDb(task: Task): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(
+      `UPDATE tasks SET semester_id = ?, course_id = ?, title = ?, notes = ?, due_at = ?, due_has_time = ?, priority = ?, updated_at = ? WHERE id = ?;`,
+      [
+        task.semesterId,
+        task.courseId ?? null,
+        task.title,
+        task.notes ?? null,
+        task.dueAt,
+        task.dueHasTime ? 1 : 0,
+        task.priority,
+        task.updatedAt,
+        task.id,
+      ]
+    );
+  } catch (err) {
+    console.error('Failed to update task in SQLite:', err);
+    throw err;
+  }
+}
+
 export function updateTaskDueAtInDb(taskId: string, dueAt: number): void {
   const db = getDb();
   if (!db) return;

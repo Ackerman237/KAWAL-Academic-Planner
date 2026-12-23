@@ -5,7 +5,6 @@ export * from './Badge.tsx';
 export * from './Checkbox.tsx';
 export * from './Input.tsx';
 export * from './ReminderPicker.tsx';
-export * from './PrioritySlider.tsx';
 export * from './ModalHeader.tsx';
 export * from './ModalActions.tsx';
 export * from './KawalSheet.tsx';

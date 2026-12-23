@@ -72,6 +72,7 @@ export default function AddActionSheetScreen() {
 
   return (
     <TaskFormView
+      key={courseId ?? 'new'}
       availableCourses={taskCourses}
       onBack={handleBack}
       onSaved={() => router.replace('/(tabs)/tasks')}

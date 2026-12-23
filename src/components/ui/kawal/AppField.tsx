@@ -17,9 +17,11 @@ export const AppFieldGroup: React.FC<{ label: string; children: React.ReactNode 
 
 export interface AppFieldProps extends TextInputProps {
   label: string;
+  /** Pesan galat di bawah kolom; bingkai kolom ikut merah (26:10991). */
+  error?: string;
 }
 
-export const AppField: React.FC<AppFieldProps> = ({ label, multiline, style, ...input }) => {
+export const AppField: React.FC<AppFieldProps> = ({ label, error, multiline, style, ...input }) => {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   return (
@@ -28,9 +30,10 @@ export const AppField: React.FC<AppFieldProps> = ({ label, multiline, style, ...
         accessibilityLabel={label}
         placeholderTextColor={theme.kawal.colors.textMuted}
         multiline={multiline}
-        style={[styles.box, styles.input, multiline && styles.multiline, style]}
+        style={[styles.box, styles.input, multiline && styles.multiline, error !== undefined && styles.invalid, style]}
         {...input}
       />
+      {error !== undefined && <Text style={styles.error}>{error}</Text>}
     </AppFieldGroup>
   );
 };
@@ -71,6 +74,8 @@ const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     paddingVertical: 14,
   },
   input: { ...kawal.text.input, color: kawal.colors.text },
+  invalid: { borderColor: kawal.colors.danger },
+  error: { ...kawal.text.label, color: kawal.colors.danger },
   multiline: {
     ...kawal.text.inputMultiline,
     paddingBottom: kawal.size.noteBottom,

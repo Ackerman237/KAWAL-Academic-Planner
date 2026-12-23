@@ -37,7 +37,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
       style={[styles.base, styles[size], styles[variant], disabled && styles.disabled, style]}
     >
       {icon}
-      <Text style={[size === 'sm' ? styles.labelSmall : styles.label, filled ? styles.onFill : styles.onSurface, variant === 'dangerOutline' && styles.onDangerOutline]}>
+      <Text style={[size === 'sm' ? styles.labelSmall : styles.label, filled ? styles.onFill : styles.onSurface, variant === 'outline' && styles.onOutline, variant === 'dangerOutline' && styles.onDangerOutline]}>
         {title}
       </Text>
     </Pressable>
@@ -73,6 +73,7 @@ const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     borderColor: kawal.colors.danger,
   },
   onDangerOutline: { color: kawal.colors.danger },
+  onOutline: { color: kawal.colors.primary },
   // Keadaan nonaktif belum ada di desain; opasitas sama dengan kartu "Telah selesai".
   disabled: { opacity: 0.65 },
   label: kawal.text.button,

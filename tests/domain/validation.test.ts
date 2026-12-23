@@ -1,26 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isTaskFormDirty, validatePassword } from '../../src/domain/validation.ts';
-
-test('isTaskFormDirty: returns false for empty default form', () => {
-  const emptyForm = {
-    title: '',
-    notes: '',
-    selectedCourseIndex: 0,
-    priority: 1,
-    allDay: false,
-  };
-  assert.equal(isTaskFormDirty(emptyForm), false);
-  assert.equal(isTaskFormDirty({ title: '   ', notes: '' }), false);
-});
-
-test('isTaskFormDirty: returns true when any field is modified', () => {
-  assert.equal(isTaskFormDirty({ title: 'Belajar', notes: '' }), true);
-  assert.equal(isTaskFormDirty({ title: '', notes: 'Catatan bab 1' }), true);
-  assert.equal(isTaskFormDirty({ title: '', notes: '', selectedCourseIndex: 2 }), true);
-  assert.equal(isTaskFormDirty({ title: '', notes: '', priority: 2 }), true);
-  assert.equal(isTaskFormDirty({ title: '', notes: '', allDay: true }), true);
-});
+import { validatePassword } from '../../src/domain/validation.ts';
 
 test('validatePassword: validates minimum length and match', () => {
   assert.deepEqual(validatePassword('', ''), { isValid: false });

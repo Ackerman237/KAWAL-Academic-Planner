@@ -13,6 +13,8 @@ export interface AppSheetProps {
   title?: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** Isi kanan judul selain tautan teks (mis. tombol tutup atau zona waktu). */
+  headerRight?: React.ReactNode;
   /** Deretan tombol di dasar lembar; tiap tombol diberi lebar sama lewat `style={{ flex: 1 }}`. */
   footer?: React.ReactNode;
   children: React.ReactNode;
@@ -26,6 +28,7 @@ export const AppSheet: React.FC<AppSheetProps> = ({
   title,
   actionLabel,
   onAction,
+  headerRight,
   footer,
   children,
 }) => {
@@ -49,6 +52,7 @@ export const AppSheet: React.FC<AppSheetProps> = ({
                   <Text style={styles.action}>{actionLabel}</Text>
                 </Pressable>
               )}
+              {headerRight}
             </View>
           )}
           <ScrollView

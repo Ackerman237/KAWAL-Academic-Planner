@@ -109,6 +109,7 @@ function RootLayoutContent() {
         <Stack.Screen name="settings/semester" options={{ headerShown: false }} />
         <Stack.Screen name="settings/about" options={{ headerShown: false }} />
         <Stack.Screen name="course/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="task/[id]" options={{ headerShown: false }} />
         <Stack.Screen
           name="modals/conflict-warning"
           options={{
