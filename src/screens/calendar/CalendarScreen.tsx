@@ -500,6 +500,10 @@ export default function CalendarScreen() {
         occurrence={detailOcc}
         event={data.events.find((e) => e.id === detailOcc?.eventId)}
         onClose={() => setDetailOcc(null)}
+        onEdit={(occ) => {
+          setDetailOcc(null);
+          router.push({ pathname: '/schedule/[id]', params: { id: occ.eventId } });
+        }}
         onCancelSession={openSession}
         onDeleteOne={(occ) =>
           applyChange(() =>

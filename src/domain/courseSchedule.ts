@@ -1,5 +1,6 @@
 import type { Course, Event, EventException, EventKind, Semester } from './types.ts';
 import { localTodayStr } from './time.ts';
+import { currentEvents } from './scheduleEdit.ts';
 import i18n from '../i18n/index.ts';
 import { MINUTES_PER_DAY, MINUTES_PER_SKS } from './constants.ts';
 
@@ -110,10 +111,12 @@ export function partitionCourseEvents(
   const historyItems: CourseEventHistoryItem[] = [];
   const eventById = new Map<string, Event>();
 
+  // Versi lama jadwal yang sudah diubah tetap dipakai untuk riwayat pengecualian saja.
   for (const ev of events) {
-    if (ev.deletedAt) continue;
-    eventById.set(ev.id, ev);
+    if (!ev.deletedAt) eventById.set(ev.id, ev);
+  }
 
+  for (const ev of currentEvents(events)) {
     if (ev.kind === 'EXAM') {
       if (ev.repeat === 'NONE' && isPastOneTimeEvent(ev, todayStr, nowMin)) {
         historyItems.push({

@@ -1,4 +1,5 @@
 import type { Course, Event, Task } from './types.ts';
+import { currentEvents } from './scheduleEdit.ts';
 
 export interface SearchSource {
   courses: Course[];
@@ -26,8 +27,8 @@ export function searchAcademic(query: string, source: SearchSource): SearchResul
   const courseName = new Map(source.courses.map((course) => [course.id, course.name]));
   const nameOf = (id?: string) => (id ? courseName.get(id) : undefined);
 
-  const events = source.events.filter(
-    (event) => !event.deletedAt && has(event.title, event.room, nameOf(event.courseId))
+  const events = currentEvents(source.events).filter((event) =>
+    has(event.title, event.room, nameOf(event.courseId))
   );
   return {
     tasks: source.tasks

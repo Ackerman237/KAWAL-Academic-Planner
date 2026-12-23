@@ -25,11 +25,20 @@ export const SEMESTER_ACTIVATE_SQL =
 export const SEMESTER_PERIOD_UPDATE_SQL =
   'UPDATE semesters SET start_date = ?, end_date = ?, updated_at = ? WHERE id = ?;';
 
+// Jadwal lama yang sudah diganti lewat "Ubah jadwal" (id penggantinya `<akar>@<tanggal>`)
+// tidak boleh ikut digeser, supaya tidak hidup lagi.
+const NOT_REPLACED_SQL = `NOT EXISTS (SELECT 1 FROM events AS newer WHERE newer.deleted_at IS NULL
+  AND instr(newer.id, '@') > 0
+  AND substr(newer.id, 1, instr(newer.id, '@') - 1) =
+    CASE WHEN instr(events.id, '@') > 0 THEN substr(events.id, 1, instr(events.id, '@') - 1) ELSE events.id END
+  AND substr(newer.id, instr(newer.id, '@') + 1) >
+    CASE WHEN instr(events.id, '@') > 0 THEN substr(events.id, instr(events.id, '@') + 1) ELSE '' END)`;
+
 export const SEMESTER_EVENT_PERIOD_SYNC_SQL =
-  'UPDATE events SET valid_until = ?, updated_at = ? WHERE semester_id = ? AND course_id IS NOT NULL;';
+  `UPDATE events SET valid_until = ?, updated_at = ? WHERE semester_id = ? AND course_id IS NOT NULL AND ${NOT_REPLACED_SQL};`;
 
 export const SEMESTER_WEEKLY_EVENTS_SQL =
-  "SELECT id, valid_from, interval_weeks FROM events WHERE semester_id = ? AND course_id IS NOT NULL AND repeat = 'WEEKLY' AND valid_from IS NOT NULL;";
+  `SELECT id, valid_from, interval_weeks FROM events WHERE semester_id = ? AND course_id IS NOT NULL AND repeat = 'WEEKLY' AND valid_from IS NOT NULL AND ${NOT_REPLACED_SQL};`;
 
 export const EVENT_VALID_FROM_UPDATE_SQL =
   'UPDATE events SET valid_from = ?, updated_at = ? WHERE id = ?;';

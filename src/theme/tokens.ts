@@ -642,6 +642,7 @@ export const KAWAL_TEXT = {
   dayNumber: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 15 },
   sectionTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 20, letterSpacing: -0.2 },
   itemTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 16 },
+  noticeTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 14 },
   agendaTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 17 },
   timelineHour: { fontFamily: KAWAL_FONTS.title, fontSize: 14 },
   bodyStrong: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 15, lineHeight: 20 },
@@ -875,6 +876,10 @@ export const KAWAL_FORM = {
   errorGap: 6,
   day: 40,
   dayIcon: 22,
+  // Form jadwal dan ujian (16:1943, 16:2391).
+  dayChip: { height: 40, gap: 6 },
+  dateBox: 44,
+  notice: { icon: 20, gap: 10, padding: 14, textGap: 4 },
   wheel: { row: 44, selected: 52, width: 96, colon: 20, near: 22, far: 18, current: 30 },
   stepper: { button: 40, value: 56, icon: 18, number: 17 },
   reminder: { presetHeight: 44, unitHeight: 30, rowHeight: 46, pill: 60, pillHeight: 30, remove: 16, doneHeight: 54 },

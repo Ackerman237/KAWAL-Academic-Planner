@@ -1,4 +1,5 @@
 import type { Course, Event } from './types.ts';
+import { currentEvents } from './scheduleEdit.ts';
 
 export interface CopySemesterParams {
   sourceCourses: Course[];
@@ -50,12 +51,12 @@ export function copySemesterPlan(params: CopySemesterParams): ClonedSemesterData
   }
 
   const clonedEvents: Event[] = [];
-  for (const ev of sourceEvents) {
-    if (ev.deletedAt) continue;
+  for (const ev of currentEvents(sourceEvents)) {
     if (ev.repeat !== 'WEEKLY') continue;
 
     const mappedCourseId = ev.courseId ? courseIdMap[ev.courseId] : undefined;
-    const newEventId = `ev-${targetSemesterId}-${ev.id.replace(/^ev-/, '')}-${runSuffix}`;
+    // Salinan adalah jadwal baru, jadi penanda versi "@" tidak ikut.
+    const newEventId = `ev-${targetSemesterId}-${ev.id.replace(/^ev-/, '').replace('@', '-')}-${runSuffix}`;
 
     clonedEvents.push({
       ...ev,

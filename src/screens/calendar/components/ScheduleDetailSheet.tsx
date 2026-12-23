@@ -27,6 +27,7 @@ interface ScheduleDetailSheetProps {
   occurrence: CalendarOccurrence | null;
   event: Event | undefined;
   onClose: () => void;
+  onEdit: (occurrence: CalendarOccurrence) => void;
   onCancelSession: (occurrence: CalendarOccurrence) => void;
   onDeleteOne: (occurrence: CalendarOccurrence) => void;
   onDeleteAll: (occurrence: CalendarOccurrence) => void;
@@ -34,7 +35,7 @@ interface ScheduleDetailSheetProps {
 
 /** Rincian jadwal yang diketuk, dengan konfirmasi hapus di atasnya. */
 export function ScheduleDetailSheet({
-  occurrence, event, onClose, onCancelSession, onDeleteOne, onDeleteAll,
+  occurrence, event, onClose, onEdit, onCancelSession, onDeleteOne, onDeleteAll,
 }: ScheduleDetailSheetProps) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
@@ -85,6 +86,10 @@ export function ScheduleDetailSheet({
           ))}
         </View>
         <View style={styles.actions}>
+          {/* Kegiatan pribadi baru bisa diubah setelah formnya didesain ulang (tahap 2.3). */}
+          {(occ.kind === 'LECTURE' || occ.kind === 'PRACTICUM' || occ.kind === 'EXAM') && (
+            <AppButton title={t('calendar.editSchedule')} onPress={() => onEdit(occ)} />
+          )}
           <AppButton title={t('calendar.cancelOrMove')} variant="secondary" onPress={() => onCancelSession(occ)} />
           <Pressable style={styles.linkButton} onPress={() => setConfirming(true)} accessibilityRole="button">
             <Text style={styles.link}>{t('calendar.deleteSchedule')}</Text>

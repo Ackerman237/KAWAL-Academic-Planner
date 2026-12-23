@@ -1,5 +1,6 @@
 import type { Course, Event, Task } from '../../domain/types.ts';
 import { overlaps } from '../../domain/conflicts.ts';
+import { currentEvents } from '../../domain/scheduleEdit.ts';
 import { formatMinutesToTime } from '../../domain/time.ts';
 import i18n from '../../i18n/index.ts';
 import { daysShort } from '../../i18n/dateNames.ts';
@@ -220,8 +221,9 @@ export function buildCoursesViewData(params: {
   const activeCourses = filterActiveCourses(allCourses, semesterId);
 
   const eventsByCourse = new Map<string, Event[]>();
-  for (const e of allEvents) {
-    if (!e.courseId || e.deletedAt) continue;
+  const events = currentEvents(allEvents);
+  for (const e of events) {
+    if (!e.courseId) continue;
     const list = eventsByCourse.get(e.courseId);
     if (list) {
       list.push(e);
@@ -240,13 +242,8 @@ export function buildCoursesViewData(params: {
   }
 
   const activeCourseIds = new Set(activeCourses.map((c) => c.id));
-  const weeklyEvents = allEvents.filter(
-    (e) =>
-      e.courseId &&
-      activeCourseIds.has(e.courseId) &&
-      e.repeat === 'WEEKLY' &&
-      e.weekday &&
-      !e.deletedAt
+  const weeklyEvents = events.filter(
+    (e) => e.courseId && activeCourseIds.has(e.courseId) && e.repeat === 'WEEKLY' && e.weekday
   );
   const conflictedCourseIds = new Set<string>();
   const summaryParts: string[] = [];

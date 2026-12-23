@@ -3,6 +3,7 @@ import { daysShort, monthsFull } from '../../i18n/dateNames.ts';
 import type { Course, Event, EventCategory, EventException, EventKind, Occurrence } from '../../domain/types.ts';
 import { expandOccurrences } from '../../domain/occurrences.ts';
 import { overlaps } from '../../domain/conflicts.ts';
+import { seriesRootId } from '../../domain/scheduleEdit.ts';
 import { eachDate, isoWeekday, mondayOf, formatMinutesToTime, buildMonthGridMatrix, getLocalTimezoneLabel, type MonthGridCell } from '../../domain/time.ts';
 import { createCourseMap } from './coursesRepo.ts';
 import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
@@ -182,7 +183,39 @@ export function insertEventToDb(event: Event): void {
   }
 }
 
-/** Hapus seluruh jadwal (semua pertemuan). */
+export function updateEventInDb(event: Event): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(
+      `UPDATE events SET course_id = ?, kind = ?, title = ?, room = ?, repeat = ?, weekday = ?, interval_weeks = ?, date = ?, valid_from = ?, valid_until = ?, start_min = ?, end_min = ?, updated_at = ? WHERE id = ?;`,
+      [
+        event.courseId ?? null,
+        event.kind,
+        event.title,
+        event.room ?? null,
+        event.repeat,
+        event.weekday ?? null,
+        event.intervalWeeks,
+        event.date ?? null,
+        event.validFrom ?? null,
+        event.validUntil ?? null,
+        event.startMin,
+        event.endMin,
+        event.updatedAt,
+        event.id,
+      ]
+    );
+  } catch (err) {
+    console.error('Failed to update event in SQLite:', err);
+    throw err;
+  }
+}
+
+/** Hapus seluruh jadwal (semua pertemuan), termasuk versi sebelum diubah. */
 export function deleteEventInDb(id: string, now: number = Date.now()): void {
   const db = getDb();
   if (!db) return;
@@ -190,7 +223,11 @@ export function deleteEventInDb(id: string, now: number = Date.now()): void {
   try {
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
-    expoDb.runSync(`UPDATE events SET deleted_at = ?, updated_at = ? WHERE id = ?;`, [now, now, id]);
+    const root = seriesRootId(id);
+    expoDb.runSync(
+      `UPDATE events SET deleted_at = ?, updated_at = ? WHERE id = ? OR substr(id, 1, ?) = ?;`,
+      [now, now, root, root.length + 1, `${root}@`]
+    );
   } catch (err) {
     console.error('Failed to delete event from SQLite:', err);
     throw err;

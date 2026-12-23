@@ -1,16 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Platform, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useNavigation, usePreventRemove } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 import { Calendar as CalendarIcon, Clock } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import {
   AppButton,
   AppChip,
   AppDateSheet,
-  AppDialog,
   AppField,
   AppFieldGroup,
   AppReminderField,
@@ -30,10 +28,10 @@ import { insertTaskSeriesToDb, insertTaskToDb, updateTaskInDb } from '../../../d
 import { saveTaskReminders } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { runInTransaction } from '../../../data/db/client.ts';
+import { useExitGuard } from '../useExitGuard.ts';
 import { CourseSheet } from './CourseSheet.tsx';
+import { ExitDialog, MessageDialog, NeedCourseDialog } from './FormDialogs.tsx';
 import { createStyles } from '../taskForm.styles.ts';
-
-type ExitAction = Parameters<Parameters<typeof usePreventRemove>[1]>[0]['data']['action'];
 
 const PRIORITIES: { value: TaskPriority; key: string }[] = [
   { value: 0, key: 'priority.low' },
@@ -58,7 +56,6 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
   const { colors, form } = theme.kawal;
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
-  const navigation = useNavigation();
   const router = useRouter();
 
   const [initial, setInitial] = useState<TaskDraft>(() => initialDraft ?? newTaskDraft(Date.now()));
@@ -70,9 +67,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
   const [titleError, setTitleError] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
-  const [exitOpen, setExitOpen] = useState(false);
   const [needCourseOpen, setNeedCourseOpen] = useState(false);
-  const exitActionRef = useRef<ExitAction | null>(null);
   const savingRef = useRef(false);
 
   const course = availableCourses.find((c) => c.id === draft.courseId) ?? availableCourses[0];
@@ -96,43 +91,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
     savingRef.current = false;
   }, [initialDraft]);
 
-  const requestExit = useCallback(
-    (action?: ExitAction) => {
-      if (isDirty) {
-        exitActionRef.current = action ?? null;
-        setExitOpen(true);
-        return;
-      }
-      if (action) navigation.dispatch(action);
-      else {
-        reset();
-        onBack();
-      }
-    },
-    [isDirty, navigation, onBack, reset]
-  );
-
-  const confirmExit = () => {
-    setExitOpen(false);
-    const action = exitActionRef.current;
-    exitActionRef.current = null;
-    reset();
-    // Tombol kembali: tunggu `reset` terpasang supaya penjaga keluar tidak menahan lagi.
-    setTimeout(() => (action ? navigation.dispatch(action) : onBack()), 0);
-  };
-
-  usePreventRemove(isDirty, ({ data }) => requestExit(data.action));
-
-  useFocusEffect(
-    useCallback(() => {
-      if (Platform.OS !== 'android') return;
-      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-        requestExit();
-        return true;
-      });
-      return () => subscription.remove();
-    }, [requestExit])
-  );
+  const exit = useExitGuard(isDirty, onBack, reset);
 
   const save = () => {
     if (savingRef.current) return;
@@ -197,7 +156,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
         <AppTopBar
           variant="form"
           title={t(task ? 'taskForm.editTitle' : 'taskForm.title')}
-          onBack={() => requestExit()}
+          onBack={exit.requestExit}
           backLabel={t('actions.back')}
           actionLabel={t('actions.reset')}
           onAction={reset}
@@ -331,73 +290,29 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
       <AppDateSheet visible={picker === 'date'} value={draft.dueDate} onChange={(dueDate) => set({ dueDate })} onClose={() => setPicker(null)} />
       <AppTimeSheet visible={picker === 'time'} value={draft.dueMinutes} onChange={(dueMinutes) => set({ dueMinutes })} onClose={() => setPicker(null)} />
 
-      <AppDialog
-        visible={exitOpen}
-        onClose={() => setExitOpen(false)}
-        closeLabel={t('form.continueFilling')}
-        title={t('taskForm.cancelTitle')}
-        message={t('form.unsaved')}
-      >
-        <AppButton title={t('form.cancelExit')} variant="danger" size="md" onPress={confirmExit} />
-        <AppButton title={t('form.continueFilling')} variant="secondary" size="md" onPress={() => setExitOpen(false)} />
-      </AppDialog>
-
-      <AppDialog
+      <ExitDialog title={t('taskForm.cancelTitle')} {...exit.dialog} />
+      <NeedCourseDialog
         visible={needCourseOpen}
+        message={t('taskForm.needCourseMsg')}
+        onCreate={() => {
+          setNeedCourseOpen(false);
+          router.replace('/(tabs)/courses');
+        }}
         onClose={() => {
           setNeedCourseOpen(false);
           onBack();
         }}
-        closeLabel={t('actions.back')}
-        title={t('form.courseNeeded')}
-        message={t('taskForm.needCourseMsg')}
-      >
-        <AppButton
-          title={t('form.createCourse')}
-          size="md"
-          onPress={() => {
-            setNeedCourseOpen(false);
-            router.replace('/(tabs)/courses');
-          }}
-        />
-        <AppButton
-          title={t('actions.back')}
-          variant="secondary"
-          size="md"
-          onPress={() => {
-            setNeedCourseOpen(false);
-            onBack();
-          }}
-        />
-      </AppDialog>
-
-      <AppDialog
-        visible={saveError !== null}
-        onClose={() => setSaveError(null)}
-        closeLabel={t('actions.understood')}
-        title={t('tasks.saveFailed')}
-        message={saveError ?? undefined}
-      >
-        <AppButton title={t('actions.understood')} size="md" onPress={() => setSaveError(null)} />
-      </AppDialog>
-
-      <AppDialog
-        visible={!task && savedMessage !== null}
-        onClose={() => {}}
-        closeLabel={t('actions.understood')}
+      />
+      <MessageDialog title={t('tasks.saveFailed')} message={saveError} onDone={() => setSaveError(null)} />
+      <MessageDialog
         title={t('form.saved')}
-        message={savedMessage ?? undefined}
+        message={task ? null : savedMessage}
         dismissOnScrim={false}
-      >
-        <AppButton
-          title={t('actions.understood')}
-          size="md"
-          onPress={() => {
-            reset();
-            onSaved();
-          }}
-        />
-      </AppDialog>
+        onDone={() => {
+          reset();
+          onSaved();
+        }}
+      />
     </SafeAreaView>
   );
 }

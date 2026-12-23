@@ -25,7 +25,8 @@ import {
 import { toAcademicTitleCase, sanitizeLecturerName } from '../../../domain/sanitizer.ts';
 import { insertCourseWithScheduleToDb } from '../../../data/repositories/coursesRepo.ts';
 import { getEventsFromDb } from '../../../data/repositories/calendarRepo.ts';
-import { overlaps } from '../../../domain/conflicts.ts';
+import { findWeeklyConflict } from '../../../domain/scheduleEdit.ts';
+import { localTodayStr } from '../../../domain/time.ts';
 import ConflictWarningModal, { type ConflictModalData } from '../../modals/ConflictWarningModal.tsx';
 import { createStyles } from './addCourseSheet.styles.ts';
 
@@ -85,18 +86,11 @@ export function AddCourseSheet({ semester, sortOrder, existingColorKeys, onClose
 
   const conflictSchedule = useMemo(() => {
     if (!isScheduleEnabled || !semester || effectiveEndMin <= startMin) return null;
-    const allEvents = getEventsFromDb(semester.id);
-    for (const ev of allEvents) {
-      if (
-        ev.repeat === 'WEEKLY' &&
-        ev.weekday === selectedDay &&
-        !ev.deletedAt &&
-        overlaps({ startMin, endMin: effectiveEndMin }, { startMin: ev.startMin, endMin: ev.endMin })
-      ) {
-        return ev;
-      }
-    }
-    return null;
+    return findWeeklyConflict(
+      getEventsFromDb(semester.id),
+      { weekday: selectedDay, startMin, endMin: effectiveEndMin },
+      localTodayStr(Date.now())
+    );
   }, [isScheduleEnabled, semester, selectedDay, startMin, effectiveEndMin]);
 
   const [open, setOpen] = useState(true);
