@@ -20,7 +20,7 @@
 - Ikon di detail mata kuliah jadi pensil; hapus mata kuliah ada di dalam form ubah.
 - "Ubah jadwal" kini ada untuk aktivitas pribadi yang tidak berulang.
 
-## Disusun tanpa frame, menunggu persetujuan
+## Disusun tanpa frame, disetujui pemilik (2026-12-24)
 1. Bidang "Pengingat" (hanya notifikasi) tetap ada di form aktivitas pribadi, di bawah Catatan. Di frame tidak digambar.
 2. Judul "Ubah aktivitas", tombol "Simpan perubahan".
 3. Judul dialog keluar "Batalkan pengisian mata kuliah?".
