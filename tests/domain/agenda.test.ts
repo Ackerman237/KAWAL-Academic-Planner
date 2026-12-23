@@ -1,7 +1,44 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { breakFor, buildAgenda, monthWeeks, shiftMonth } from '../../src/domain/agenda.ts';
+import { breakFor, buildAgenda, groupConflicts, monthWeeks, shiftMonth, splitEarly } from '../../src/domain/agenda.ts';
 import { buildMonthGridMatrix } from '../../src/domain/time.ts';
+import { expandOccurrences } from '../../src/domain/occurrences.ts';
+import type { Event } from '../../src/domain/types.ts';
+
+const occ = (startMin: number, endMin: number, isConflicted = false) => ({
+  startMin,
+  endMin,
+  isConflicted,
+  isCancelled: false,
+});
+
+test('groupConflicts: jadwal bentrok jadi satu kelompok, yang sendirian tetap baris biasa', () => {
+  const items = groupConflicts(buildAgenda([occ(600, 700, true), occ(660, 760, true), occ(900, 960)], [], null));
+  assert.deepEqual(items.map((i) => i.type), ['conflict', 'event']);
+  assert.ok(items[0]!.type === 'conflict' && items[0]!.endMin === 760 && items[0]!.occurrences.length === 2);
+  assert.deepEqual(groupConflicts(buildAgenda([occ(600, 700, true)], [], null)).map((i) => i.type), ['event']);
+});
+
+test('splitEarly: sebelum 07:00 dilipat, jeda tidak', () => {
+  const slot = { startMin: 0, endMin: 60, label: 'Istirahat' };
+  const { early, rest } = splitEarly(buildAgenda([occ(60, 120), occ(420, 480)], [], slot));
+  assert.deepEqual(early.map((i) => i.startMin), [60]);
+  assert.deepEqual(rest.map((i) => i.type), ['break', 'event']);
+});
+
+test('expandOccurrences: pertemuan DELETED hilang walau yang batal diminta', () => {
+  const event = {
+    id: 'e1', repeat: 'WEEKLY', weekday: 7, validFrom: '2026-12-01', intervalWeeks: 1, startMin: 480, endMin: 540,
+  } as Event;
+  const out = expandOccurrences(
+    [event],
+    [{ id: 'x', eventId: 'e1', date: '2026-12-20', type: 'DELETED', createdAt: 0 }],
+    '2026-12-20',
+    '2026-12-27',
+    { includeCancelled: true },
+  );
+  assert.deepEqual(out.map((o) => o.date), ['2026-12-27']);
+});
 
 const config = {
   enabled: true,

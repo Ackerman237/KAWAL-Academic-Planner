@@ -3,11 +3,56 @@ import type { AppTheme } from '../../theme/tokens.ts';
 
 export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: kawal.colors.bg },
+  // Kepala dan kartu kalender diam di atas; hanya agenda yang digulir.
+  top: { paddingHorizontal: kawal.space.s20, paddingBottom: kawal.calendar.gap, gap: kawal.calendar.gap },
   content: {
     paddingHorizontal: kawal.space.s20,
     paddingBottom: kawal.calendar.bottom,
-    gap: kawal.calendar.gap,
   },
+
+  expandHandle: { height: kawal.calendar.handleHeight, alignItems: 'center', justifyContent: 'center' },
+  earlyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: kawal.space.s8,
+    height: kawal.calendar.earlyRowHeight,
+    paddingHorizontal: kawal.space.s16,
+    borderRadius: kawal.radius.pill,
+    borderWidth: kawal.border.thin,
+    borderColor: kawal.colors.line,
+    backgroundColor: kawal.colors.surface,
+  },
+  earlyText: { ...kawal.text.bodyMedium, color: kawal.colors.text },
+
+  spineDotConflict: { borderWidth: 4 },
+  group: {
+    flex: 1,
+    padding: kawal.calendar.groupPadding,
+    gap: kawal.space.s8,
+    borderRadius: kawal.radius.card,
+    backgroundColor: kawal.colors.dangerSoft,
+  },
+  groupHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 6 },
+  groupTitle: { ...kawal.text.conflictHead, color: kawal.colors.text, flexShrink: 1 },
+  resolveButton: {
+    width: kawal.calendar.atur.width,
+    height: kawal.calendar.atur.height,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: kawal.radius.pill,
+    backgroundColor: kawal.colors.primary,
+  },
+  resolveText: { ...kawal.text.bodySmall, color: kawal.colors.onPrimary },
+  groupCard: {
+    gap: kawal.space.s4,
+    paddingHorizontal: 14,
+    paddingVertical: kawal.space.s12,
+    borderRadius: kawal.radius.field,
+    backgroundColor: kawal.colors.surface,
+  },
+  groupCardTitle: { ...kawal.text.panelItem, color: kawal.colors.text },
+  groupCardText: { ...kawal.text.label, color: kawal.colors.textMuted },
 
   header: { flexDirection: 'row', alignItems: 'center', gap: kawal.space.s8 },
   headerTitle: { flex: 1, gap: 2 },

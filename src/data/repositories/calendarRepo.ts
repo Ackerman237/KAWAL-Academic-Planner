@@ -182,6 +182,21 @@ export function insertEventToDb(event: Event): void {
   }
 }
 
+/** Hapus seluruh jadwal (semua pertemuan). */
+export function deleteEventInDb(id: string, now: number = Date.now()): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(`UPDATE events SET deleted_at = ?, updated_at = ? WHERE id = ?;`, [now, now, id]);
+  } catch (err) {
+    console.error('Failed to delete event from SQLite:', err);
+    throw err;
+  }
+}
+
 export function insertEventExceptionToDb(exc: EventException): void {
   const db = getDb();
   if (!db) return;

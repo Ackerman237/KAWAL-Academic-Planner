@@ -3,6 +3,7 @@ import { Tabs, useRouter, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View, Animated, TouchableWithoutFeedback, Easing, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
+import { NAV_HIDDEN_EVENT } from '../../features/device/navEvents.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
@@ -38,6 +39,13 @@ export default function TabsLayoutScreen() {
   const [noCourseKind, setNoCourseKind] = useState<Exclude<AddAction, 'personal'>>('task');
   const isMenuOpenRef = useRef<boolean>(false);
   const tutorial = useAppTutorial(pathname, isMenuOpen);
+  const [navIdle, setNavIdle] = useState(false);
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener(NAV_HIDDEN_EVENT, setNavIdle);
+    return () => sub.remove();
+  }, []);
+  // Hanya Kalender; saat tutorial atau menu Tambah terbuka navbar tetap ada.
+  const navHidden = navIdle && pathname === '/calendar' && !tutorial.step && !isMenuOpen;
   const stepScreen = tutorial.step?.screen;
   useEffect(() => {
     if (stepScreen) router.navigate(stepScreen as never);
@@ -154,7 +162,7 @@ export default function TabsLayoutScreen() {
     >
       <Tabs
         backBehavior="firstRoute"
-        tabBar={(props: NavBarProps) => <NavBar {...props} />}
+        tabBar={(props: NavBarProps) => <NavBar {...props} hidden={navHidden} />}
         screenOptions={{
           headerShown: false,
           animation: motion.enabled ? 'fade' : 'none',

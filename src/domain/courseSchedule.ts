@@ -150,7 +150,7 @@ export function partitionCourseEvents(
 
   for (const exc of exceptions) {
     const ev = eventById.get(exc.eventId);
-    if (!ev) continue;
+    if (!ev || exc.type === 'DELETED') continue;
     historyItems.push({
       id: exc.id,
       kind: ev.kind,

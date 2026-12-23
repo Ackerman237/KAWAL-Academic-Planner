@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { PanResponder, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { ChevronDown } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { monthWeeks } from '../../../domain/agenda.ts';
@@ -12,19 +13,22 @@ interface MonthCardProps {
   cells: MonthGridCell[];
   selected: string;
   today: string;
+  /** Hanya minggu dari tanggal terpilih, dengan pegangan untuk membuka. */
+  collapsed: boolean;
   hasItems: (date: string) => boolean;
   onSelect: (date: string) => void;
-  onShiftMonth: (offset: number) => void;
+  /** Geser kiri/kanan: pindah bulan, atau pindah minggu saat menyusut. */
+  onShift: (offset: number) => void;
+  onExpand: () => void;
 }
 
-/** Kalender bulan. Geser kiri/kanan untuk pindah bulan. */
-export function MonthCard({ cells, selected, today, hasItems, onSelect, onShiftMonth }: MonthCardProps) {
+export function MonthCard({ cells, selected, today, collapsed, hasItems, onSelect, onShift, onExpand }: MonthCardProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const { t } = useTranslation();
-  const { swipeDistance } = theme.kawal.calendar;
-  const shiftRef = useRef(onShiftMonth);
-  shiftRef.current = onShiftMonth;
+  const { swipeDistance, handleIcon } = theme.kawal.calendar;
+  const shiftRef = useRef(onShift);
+  shiftRef.current = onShift;
 
   const pan = useRef(
     PanResponder.create({
@@ -36,22 +40,25 @@ export function MonthCard({ cells, selected, today, hasItems, onSelect, onShiftM
     })
   ).current;
 
+  const allWeeks = monthWeeks(cells);
+  const weeks = collapsed ? allWeeks.filter((week) => week.some((c) => c.date === selected)) : allWeeks;
+
   return (
     <View
       {...pan.panHandlers}
       style={styles.monthCard}
       accessibilityActions={[
-        { name: 'next', label: t('calendar.nextMonth') },
-        { name: 'previous', label: t('calendar.prevMonth') },
+        { name: 'next', label: t(collapsed ? 'calendar.nextWeek' : 'calendar.nextMonth') },
+        { name: 'previous', label: t(collapsed ? 'calendar.prevWeek' : 'calendar.prevMonth') },
       ]}
-      onAccessibilityAction={(e) => onShiftMonth(e.nativeEvent.actionName === 'next' ? 1 : -1)}
+      onAccessibilityAction={(e) => onShift(e.nativeEvent.actionName === 'next' ? 1 : -1)}
     >
       <View style={styles.week}>
         {daysShort().map((name) => (
           <Text key={name} style={styles.weekday}>{name}</Text>
         ))}
       </View>
-      {monthWeeks(cells).map((week) => (
+      {weeks.map((week) => (
         <View key={week[0]!.date} style={styles.week}>
           {week.map((cell) => {
             const isSelected = cell.date === selected;
@@ -80,6 +87,17 @@ export function MonthCard({ cells, selected, today, hasItems, onSelect, onShiftM
           })}
         </View>
       ))}
+      {collapsed && (
+        <Pressable
+          style={styles.expandHandle}
+          onPress={onExpand}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={t('calendar.expandCalendar')}
+        >
+          <ChevronDown size={handleIcon} strokeWidth={2} color={theme.kawal.colors.textMuted} />
+        </Pressable>
+      )}
     </View>
   );
 }

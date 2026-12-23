@@ -3,23 +3,28 @@ import { View, Text, ScrollView, DeviceEventEmitter } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { MoreHorizontal } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppChip } from '../../components/ui/kawal/AppChip.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { useMinuteClock } from '../../features/device/useMinuteClock.ts';
+import { layoutAnimateNext } from '../../features/device/motion.ts';
+import { addDays } from '../../domain/homeSummary.ts';
 import { localTodayStr } from '../../domain/time.ts';
-import { breakFor, buildAgenda, shiftMonth } from '../../domain/agenda.ts';
+import { EARLY_END_HOUR, breakFor, buildAgenda, groupConflicts, shiftMonth, splitEarly } from '../../domain/agenda.ts';
 import { displayBreakLabel } from '../../domain/breakLabels.ts';
 import type { EventKind, Task } from '../../domain/types.ts';
 import {
   buildCalendarViewData,
+  deleteEventInDb,
   formatMinutesToTime,
   getEventsFromDb,
   getExceptionsFromDb,
+  insertEventExceptionToDb,
   type CalendarOccurrence,
 } from '../../data/repositories/calendarRepo.ts';
+import { reconcileAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { formatHomeDateHeader } from '../../data/repositories/homeRepo.ts';
 import { getCoursesFromDb, createCourseMap } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
@@ -27,12 +32,15 @@ import { getTasksFromDb, toggleTaskDoneInDb } from '../../data/repositories/task
 import { getBreakSettings } from '../../data/repositories/breakSettingsRepo.ts';
 import { monthsFull } from '../../i18n/dateNames.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
-import ConflictWarningModal, { type ConflictModalData } from '../modals/ConflictWarningModal.tsx';
 import { ClassSessionActionModal } from './components/ClassSessionActionModal.tsx';
 import { BreakConfigModal } from './components/BreakConfigModal.tsx';
 import { MonthCard } from './components/MonthCard.tsx';
 import { AgendaRow } from './components/AgendaRow.tsx';
 import { EmptyAgenda } from './components/EmptyAgenda.tsx';
+import { ConflictGroup } from './components/ConflictGroup.tsx';
+import { ConflictSheet } from './components/ConflictSheet.tsx';
+import { ScheduleDetailSheet } from './components/ScheduleDetailSheet.tsx';
+import { useCalendarGestures } from './useCalendarGestures.ts';
 import { createStyles } from './calendar.styles.ts';
 
 type FilterKey = EventKind | 'ALL' | 'TASK';
@@ -46,15 +54,11 @@ const FILTERS: { key: FilterKey; labelKey: string }[] = [
   { key: 'PERSONAL', labelKey: 'calendar.filterPersonal' },
 ];
 
-const CATEGORY_KEYS: Record<string, string> = {
-  ORGANIZATION: 'calendar.catOrg',
-  SELF_STUDY: 'calendar.catSelf',
-  COMMITTEE: 'calendar.catCommittee',
-  HEALTH: 'calendar.catHealth',
-  WORK: 'calendar.catWork',
-  OTHER: 'calendar.catOther',
-  PERSONAL: 'calendar.catPersonal',
-};
+interface ConflictSelection {
+  startMin: number;
+  endMin: number;
+  occurrences: CalendarOccurrence[];
+}
 
 export default function CalendarScreen() {
   const styles = useThemedStyles(createStyles);
@@ -77,9 +81,12 @@ export default function CalendarScreen() {
   const [isBreakOpen, setIsBreakOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
   const [sessionOcc, setSessionOcc] = useState<CalendarOccurrence | null>(null);
-  const [conflictData, setConflictData] = useState<ConflictModalData | null>(null);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [detailOcc, setDetailOcc] = useState<CalendarOccurrence | null>(null);
+  const [conflict, setConflict] = useState<ConflictSelection | null>(null);
+  const [conflictOpen, setConflictOpen] = useState(false);
+  const [earlyOpen, setEarlyOpen] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
+  const { collapsed, setCollapsed, rootHandlers, scrollHandlers } = useCalendarGestures();
 
   const refresh = () => setRefreshKey((k) => k + 1);
 
@@ -93,6 +100,8 @@ export default function CalendarScreen() {
     });
     return () => sub.remove();
   }, []);
+
+  useEffect(() => setEarlyOpen(false), [selectedDate]);
 
   useFocusEffect(
     useCallback(() => {
@@ -146,12 +155,18 @@ export default function CalendarScreen() {
         ? view.dayOccurrences
         : view.dayOccurrences.filter((o) => o.kind === filter);
     const slot = filter === 'ALL' ? breakFor(selectedDate, breakSettings) : null;
-    return buildAgenda(
-      occurrences,
-      filter === 'ALL' || filter === 'TASK' ? dayTasks : [],
-      slot && { ...slot, label: displayBreakLabel(breakSettings.label) }
+    return groupConflicts(
+      buildAgenda(
+        occurrences,
+        filter === 'ALL' || filter === 'TASK' ? dayTasks : [],
+        slot && { ...slot, label: displayBreakLabel(breakSettings.label) }
+      )
     );
   }, [view, dayTasks, filter, selectedDate, breakSettings]);
+
+  const { early, rest } = splitEarly(items);
+  const visibleItems = earlyOpen ? [...early, ...rest] : rest;
+  const earlyCount = early.reduce((sum, item) => sum + (item.type === 'conflict' ? item.occurrences.length : 1), 0);
 
   // Jadwal yang sedang berlangsung atau berikutnya, hanya pada hari ini.
   const activeId =
@@ -169,43 +184,125 @@ export default function CalendarScreen() {
     refresh();
   };
 
-  const openConflict = (occ: CalendarOccurrence) => {
-    const pair = view.conflicts.find((c) => c.occA.id === occ.id || c.occB.id === occ.id);
-    if (!pair) return;
-    const range = (o: CalendarOccurrence) => `${formatMinutesToTime(o.startMin)}–${formatMinutesToTime(o.endMin)}`;
-    setConflictData({
-      courseName: pair.occA.courseName ?? pair.occA.title,
-      existingTime: range(pair.occA),
-      existingRoom: pair.occA.room ?? t('calendar.roomUnset'),
-      incomingName: pair.occB.courseName ?? pair.occB.title,
-      incomingTime: range(pair.occB),
-      incomingRoom: pair.occB.room ?? t('calendar.roomUnset'),
-      overlapMinutes: String(pair.overlapMinutes),
-      mode: 'info',
-    });
+  // Yang dibatalkan atau dipindah tetap memakai lembar sesi lama (pulihkan, catatan pindah).
+  const openSchedule = (occ: CalendarOccurrence) => {
+    if (occ.isCancelled || occ.isMoved) setSessionOcc(occ);
+    else setDetailOcc(occ);
   };
 
-  const personalNote = (occ: CalendarOccurrence) =>
-    [
-      occ.category && t('calendar.category', { name: t(CATEGORY_KEYS[occ.category] ?? 'calendar.catPersonal') }),
-      occ.notes || t('calendar.noNotes'),
-    ]
-      .filter(Boolean)
-      .join('\n');
+  // Alasan dan catatan pembatalan masih diisi di lembar sesi lama.
+  const cancelSession = (occ: CalendarOccurrence) => {
+    setDetailOcc(null);
+    setConflictOpen(false);
+    setSessionOcc(occ);
+  };
+
+  const removeSchedule = (remove: () => void) => {
+    try {
+      remove();
+      reconcileAlarmQueue();
+    } catch (err: any) {
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t('calendar.deleteFailed'), variant: 'danger' });
+      return;
+    }
+    setDetailOcc(null);
+    refresh();
+  };
 
   const [year, monthNumber] = selectedDate.split('-');
   const isOtherMonth = selectedDate.slice(0, 7) !== today.slice(0, 7);
   const isBlank = data.events.length === 0 && data.tasks.length === 0;
   const filterLabel = t(FILTERS.find((f) => f.key === filter)!.labelKey);
+  const dateHeader = formatHomeDateHeader(Date.parse(`${selectedDate}T12:00:00`));
+  const EarlyIcon = earlyOpen ? ChevronUp : ChevronDown;
+
+  const renderItem = (item: (typeof items)[number], index: number) => {
+    const last = index === visibleItems.length - 1;
+    const start = formatMinutesToTime(item.startMin);
+
+    if (item.type === 'break') {
+      return (
+        <AgendaRow
+          key="break"
+          start={start}
+          end={formatMinutesToTime(item.endMin)}
+          title={item.label}
+          tone="muted"
+          last={last}
+          onPress={() => setIsBreakOpen(true)}
+          accessibilityLabel={t('calendar.breakA11y', { label: item.label })}
+        />
+      );
+    }
+
+    if (item.type === 'task') {
+      const { task } = item;
+      return (
+        <AgendaRow
+          key={`task-${task.id}`}
+          start={start}
+          title={task.title}
+          note={[t('calendar.filterTask'), task.courseName].filter(Boolean).join(' · ')}
+          tone="muted"
+          struck={task.status === 'DONE'}
+          last={last}
+          onPress={() => setSelectedTask(task)}
+          accessibilityLabel={t('home.taskA11y', { title: task.title })}
+        />
+      );
+    }
+
+    if (item.type === 'conflict') {
+      return (
+        <ConflictGroup
+          key={`conflict-${item.occurrences[0]!.id}`}
+          startMin={item.startMin}
+          endMin={item.endMin}
+          occurrences={item.occurrences}
+          last={last}
+          onResolve={() => {
+            setConflict(item);
+            setConflictOpen(true);
+          }}
+          onPressItem={openSchedule}
+        />
+      );
+    }
+
+    const occ = item.occurrence;
+    const note = occ.isCancelled
+      ? [t('calendar.cancelledBadge'), occ.exceptionNote].filter(Boolean).join(' · ')
+      : occ.isConflicted
+        ? occ.conflictDetails
+        : undefined;
+    return (
+      <AgendaRow
+        key={occ.id}
+        start={start}
+        end={formatMinutesToTime(occ.endMin)}
+        title={occ.title}
+        room={occ.room}
+        note={note}
+        tone={occ.isCancelled ? 'muted' : occ.isConflicted ? 'conflict' : occ.id === activeId ? 'active' : 'normal'}
+        struck={occ.isCancelled}
+        last={last}
+        onPress={() => openSchedule(occ)}
+        accessibilityLabel={
+          occ.isCancelled
+            ? t('calendar.cancelledA11y', { title: occ.title })
+            : occ.isConflicted
+              ? t('calendar.conflictCardA11y', { title: occ.title })
+              : occ.courseId
+                ? t('calendar.sessionA11y', { title: occ.title })
+                : t('calendar.personalA11y', { title: occ.title })
+        }
+      />
+    );
+  };
 
   return (
-    <View style={styles.screen}>
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={[styles.content, { paddingTop: Math.max(calendar.top, insets.top + space.s16) }]}
-        showsVerticalScrollIndicator={false}
-        overScrollMode="never"
-      >
+    <View style={styles.screen} {...rootHandlers}>
+      <View style={[styles.top, { paddingTop: Math.max(calendar.top, insets.top + space.s16) }]}>
         <View style={styles.header}>
           <View style={styles.headerTitle}>
             <Text style={styles.year}>{year}</Text>
@@ -236,14 +333,26 @@ export default function CalendarScreen() {
           cells={view.monthMatrix}
           selected={selectedDate}
           today={today}
+          collapsed={collapsed}
           hasItems={(date) => (view.monthIndicators[date]?.count ?? 0) > 0}
           onSelect={setSelectedDate}
-          onShiftMonth={(offset) => setSelectedDate((date) => shiftMonth(date, offset))}
+          onShift={(offset) =>
+            setSelectedDate((date) => (collapsed ? addDays(date, offset * 7) : shiftMonth(date, offset)))
+          }
+          onExpand={() => setCollapsed(false)}
         />
+      </View>
 
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        overScrollMode="never"
+        {...scrollHandlers}
+      >
         <View style={styles.agenda}>
           <View style={styles.agendaHeader}>
-            <Text style={styles.agendaDate}>{formatHomeDateHeader(Date.parse(`${selectedDate}T12:00:00`))}</Text>
+            <Text style={styles.agendaDate}>{dateHeader}</Text>
             <Text style={styles.agendaCount}>{t('calendar.agendaCount', { count: counts.ALL })}</Text>
           </View>
 
@@ -289,80 +398,24 @@ export default function CalendarScreen() {
             )
           ) : (
             <View style={styles.timeline}>
-              {items.map((item, index) => {
-                const last = index === items.length - 1;
-                const start = formatMinutesToTime(item.startMin);
-
-                if (item.type === 'break') {
-                  return (
-                    <AgendaRow
-                      key="break"
-                      start={start}
-                      end={formatMinutesToTime(item.endMin)}
-                      title={item.label}
-                      tone="muted"
-                      last={last}
-                      onPress={() => setIsBreakOpen(true)}
-                      accessibilityLabel={t('calendar.breakA11y', { label: item.label })}
-                    />
-                  );
-                }
-
-                if (item.type === 'task') {
-                  const { task } = item;
-                  return (
-                    <AgendaRow
-                      key={`task-${task.id}`}
-                      start={start}
-                      title={task.title}
-                      note={[t('calendar.filterTask'), task.courseName].filter(Boolean).join(' · ')}
-                      tone="muted"
-                      struck={task.status === 'DONE'}
-                      last={last}
-                      onPress={() => setSelectedTask(task)}
-                      accessibilityLabel={t('home.taskA11y', { title: task.title })}
-                    />
-                  );
-                }
-
-                const occ = item.occurrence;
-                const status = occ.isCancelled
-                  ? [t('calendar.cancelledBadge'), occ.exceptionNote].filter(Boolean).join(' · ')
-                  : occ.isConflicted
-                    ? occ.conflictDetails
-                    : !occ.courseId && expandedId === occ.id
-                      ? personalNote(occ)
-                      : undefined;
-                return (
-                  <AgendaRow
-                    key={occ.id}
-                    start={start}
-                    end={formatMinutesToTime(occ.endMin)}
-                    title={occ.title}
-                    room={occ.room}
-                    note={status}
-                    tone={
-                      occ.isCancelled ? 'muted' : occ.isConflicted ? 'conflict' : occ.id === activeId ? 'active' : 'normal'
-                    }
-                    struck={occ.isCancelled}
-                    last={last}
-                    onPress={() => {
-                      if (occ.isConflicted && !occ.isCancelled) openConflict(occ);
-                      else if (occ.courseId || occ.isCancelled) setSessionOcc(occ);
-                      else setExpandedId((id) => (id === occ.id ? null : occ.id));
-                    }}
-                    accessibilityLabel={
-                      occ.isCancelled
-                        ? t('calendar.cancelledA11y', { title: occ.title })
-                        : occ.isConflicted
-                          ? t('calendar.conflictCardA11y', { title: occ.title })
-                          : occ.courseId
-                            ? t('calendar.sessionA11y', { title: occ.title })
-                            : t('calendar.personalA11y', { title: occ.title })
-                    }
-                  />
-                );
-              })}
+              {early.length > 0 && (
+                <Pressable
+                  style={styles.earlyRow}
+                  onPress={() => {
+                    layoutAnimateNext();
+                    setEarlyOpen((open) => !open);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: earlyOpen }}
+                  accessibilityLabel={t(earlyOpen ? 'calendar.earlyHideA11y' : 'calendar.earlyShowA11y', {
+                    range: `00:00–${formatMinutesToTime(EARLY_END_HOUR * 60)}`,
+                  })}
+                >
+                  <Text style={styles.earlyText}>{t('calendar.earlyRow', { count: earlyCount })}</Text>
+                  <EarlyIcon size={18} strokeWidth={2} color={colors.text} />
+                </Pressable>
+              )}
+              {visibleItems.map(renderItem)}
             </View>
           )}
         </View>
@@ -379,10 +432,33 @@ export default function CalendarScreen() {
         onTaskUpdated={refresh}
       />
 
-      <ConflictWarningModal
-        visible={conflictData !== null}
-        data={conflictData}
-        onClose={() => setConflictData(null)}
+      <ScheduleDetailSheet
+        occurrence={detailOcc}
+        event={data.events.find((e) => e.id === detailOcc?.eventId)}
+        onClose={() => setDetailOcc(null)}
+        onCancelSession={cancelSession}
+        onDeleteOne={(occ) =>
+          removeSchedule(() =>
+            insertEventExceptionToDb({
+              id: `exc-${occ.eventId}-${occ.date}`,
+              eventId: occ.eventId,
+              date: occ.date,
+              type: 'DELETED',
+              createdAt: Date.now(),
+            })
+          )
+        }
+        onDeleteAll={(occ) => removeSchedule(() => deleteEventInDb(occ.eventId))}
+      />
+
+      <ConflictSheet
+        visible={conflictOpen}
+        dateLabel={dateHeader}
+        startMin={conflict?.startMin ?? 0}
+        endMin={conflict?.endMin ?? 0}
+        occurrences={conflict?.occurrences ?? []}
+        onClose={() => setConflictOpen(false)}
+        onCancelSession={cancelSession}
       />
 
       <ClassSessionActionModal
@@ -390,6 +466,7 @@ export default function CalendarScreen() {
         occurrence={sessionOcc}
         onClose={() => setSessionOcc(null)}
         onRefresh={() => {
+          reconcileAlarmQueue();
           refresh();
           setSessionOcc(null);
         }}

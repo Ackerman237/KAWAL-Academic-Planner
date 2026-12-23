@@ -64,7 +64,8 @@ export interface Event {
   updatedAt: number;
 }
 
-export type ExceptionType = 'CANCELLED' | 'MOVED';
+/** `DELETED` = satu pertemuan dihapus pengguna: tidak tampil sama sekali, beda dengan dibatalkan. */
+export type ExceptionType = 'CANCELLED' | 'MOVED' | 'DELETED';
 
 export interface EventException {
   id: string;

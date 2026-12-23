@@ -651,6 +651,8 @@ export const KAWAL_TEXT = {
   panelItem: { fontFamily: KAWAL_FONTS.title, fontSize: 15 },
   panelHint: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 11 },
   emptyBody: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 13, lineHeight: 19 },
+  detailTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 22 },
+  conflictHead: { fontFamily: KAWAL_FONTS.bodyBold, fontSize: 13 },
 } as const;
 
 export const KAWAL_CALENDAR = {
@@ -666,6 +668,17 @@ export const KAWAL_CALENDAR = {
   rowGap: 16,
   emptyIcon: 64,
   swipeDistance: 48,
+  handleHeight: 16,
+  handleIcon: 16,
+  earlyRowHeight: 44,
+  detailLabelWidth: 90,
+  actionHeight: 40,
+  atur: { width: 64, height: 32 },
+  groupPadding: 10,
+  // Gulir: ambang menyusut, dan jarak tarik di posisi paling atas untuk membuka lagi.
+  collapseAt: 8,
+  pullDistance: 48,
+  navIdleMs: 2500,
 } as const;
 
 export const KAWAL_HOME = {

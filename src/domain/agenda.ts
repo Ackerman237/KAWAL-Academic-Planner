@@ -9,6 +9,13 @@ export type AgendaItem<O extends AgendaSlot, T> =
   | { type: 'task'; startMin: number; task: T }
   | { type: 'break'; startMin: number; endMin: number; label: string };
 
+export type TimelineItem<O extends AgendaSlot, T> =
+  | AgendaItem<O, T>
+  | { type: 'conflict'; startMin: number; endMin: number; occurrences: O[] };
+
+/** Jadwal dan tugas yang mulai sebelum jam ini dilipat ke baris "Dini hari". */
+export const EARLY_END_HOUR = 7;
+
 export interface BreakConfig {
   enabled: boolean;
   startMin: number;
@@ -44,6 +51,46 @@ export function buildAgenda<O extends AgendaSlot, T extends { dueAt: number }>(
   ];
   if (breakSlot && occurrences.length > 0) items.push({ type: 'break', ...breakSlot });
   return items.sort((a, b) => a.startMin - b.startMin);
+}
+
+/**
+ * Kumpulkan jadwal bentrok yang jamnya saling tumpang tindih ke satu kelompok, di posisi
+ * anggota pertamanya. Jadwal bentrok yang sendirian (pasangannya tersaring) tetap baris biasa.
+ */
+export function groupConflicts<
+  O extends AgendaSlot & { endMin: number; isConflicted?: boolean; isCancelled?: boolean },
+  T,
+>(items: AgendaItem<O, T>[]): TimelineItem<O, T>[] {
+  type Group = { type: 'conflict'; startMin: number; endMin: number; occurrences: O[] };
+  const out: (AgendaItem<O, T> | Group)[] = [];
+  let group: Group | null = null;
+
+  for (const item of items) {
+    if (item.type !== 'event' || !item.occurrence.isConflicted || item.occurrence.isCancelled) {
+      out.push(item);
+      continue;
+    }
+    const occ = item.occurrence;
+    if (group && occ.startMin < group.endMin) {
+      group.occurrences.push(occ);
+      group.endMin = Math.max(group.endMin, occ.endMin);
+    } else {
+      group = { type: 'conflict', startMin: occ.startMin, endMin: occ.endMin, occurrences: [occ] };
+      out.push(group);
+    }
+  }
+
+  return out.map((item) =>
+    item.type === 'conflict' && item.occurrences.length === 1
+      ? { type: 'event', startMin: item.startMin, occurrence: item.occurrences[0]! }
+      : item,
+  );
+}
+
+/** Pisahkan isi dini hari. Jeda istirahat tidak pernah dilipat. */
+export function splitEarly<I extends { type: string; startMin: number }>(items: I[]): { early: I[]; rest: I[] } {
+  const isEarly = (item: I) => item.type !== 'break' && item.startMin < EARLY_END_HOUR * 60;
+  return { early: items.filter(isEarly), rest: items.filter((item) => !isEarly(item)) };
 }
 
 /** Pindah bulan dengan tanggal yang sama; dibatasi hari terakhir bulan tujuan. */

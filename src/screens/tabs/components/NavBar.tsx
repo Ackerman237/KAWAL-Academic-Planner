@@ -70,7 +70,7 @@ export interface NavBarProps {
   };
 }
 
-export function NavBar({ state, descriptors, navigation }: NavBarProps) {
+export function NavBar({ state, descriptors, navigation, hidden }: NavBarProps & { hidden?: boolean }) {
   const styles = useThemedStyles(createStyles);
   const { bottom } = useNavBar();
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -85,7 +85,7 @@ export function NavBar({ state, descriptors, navigation }: NavBarProps) {
   }, []);
 
   const current = state.routes[state.index]?.name;
-  if (keyboardOpen || !current || !TABS[current]) return null;
+  if (hidden || keyboardOpen || !current || !TABS[current]) return null;
 
   return (
     <View style={[styles.wrap, { bottom }]} pointerEvents="box-none">
