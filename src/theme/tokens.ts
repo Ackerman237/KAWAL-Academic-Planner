@@ -534,6 +534,7 @@ export interface KawalColors {
   primarySoft: string;
   onPrimary: string;
   onPrimaryFaint: string;
+  onPrimaryTile: string;
   text: string;
   textMuted: string;
   line: string;
@@ -554,6 +555,7 @@ export const KAWAL_LIGHT: KawalColors = {
   primarySoft: '#D8DEC9',
   onPrimary: '#F7F4EA',
   onPrimaryFaint: '#F7F4EA24',
+  onPrimaryTile: '#F7F4EA29',
   text: '#1E2A23',
   textMuted: '#6F776B',
   line: '#E2DDCD',
@@ -574,6 +576,7 @@ export const KAWAL_DARK: KawalColors = {
   primarySoft: '#2A3A31',
   onPrimary: '#14201A',
   onPrimaryFaint: '#14201A24',
+  onPrimaryTile: '#14201A29',
   text: '#EDEBE0',
   textMuted: '#9AA597',
   line: '#2C3A33',
@@ -668,6 +671,34 @@ export const KAWAL_TEXT = {
   reasonChip: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 12 },
   timeLabel: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 11 },
   timeValue: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 16 },
+  sectionLabel: { fontFamily: KAWAL_FONTS.bodyBold, fontSize: 12 },
+  meta: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 12 },
+  barAction: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 16 },
+} as const;
+
+export const KAWAL_TASKS = {
+  top: 24,
+  bottom: 120,
+  gap: 16,
+  listGap: 10,
+  headerHeight: 60,
+  headerIcon: 20,
+  filterDot: { size: 8, top: 8, left: 30 },
+  cardPadding: 16,
+  cardGap: 10,
+  check: 22,
+  checkBorder: 2,
+  checkIcon: 14,
+  dueIcon: 14,
+  dueGap: 6,
+  buttonPadding: 10,
+  emptyTile: 72,
+  emptyIcon: 32,
+  emptyPadding: 28,
+  // Mode pilih: bingkai dan tanda kartu terpilih, lalu bilah "Arsipkan".
+  selectBorder: 2,
+  selectMark: { size: 28, inset: 14, offsetRight: 16, icon: 16 },
+  archiveBar: { height: 64, tile: 36, icon: 18, padding: 14 },
 } as const;
 
 // Lembar sesi dan layar "Pindahkan Pertemuan".
@@ -732,6 +763,7 @@ export const KAWAL_HOME = {
 export const KAWAL_SHADOWS = {
   floating: { boxShadow: '0px 8px 24px rgba(31, 41, 36, 0.1)' },
   panel: { boxShadow: '0px 12px 32px rgba(31, 41, 36, 0.1)' },
+  actionBar: { boxShadow: '0px 10px 26px rgba(0, 0, 0, 0.25)' },
 } as const;
 
 export function buildKawalTheme(isDark: boolean) {
@@ -744,6 +776,7 @@ export function buildKawalTheme(isDark: boolean) {
     size: KAWAL_SIZE,
     nav: KAWAL_NAV,
     home: KAWAL_HOME,
+    tasks: KAWAL_TASKS,
     calendar: KAWAL_CALENDAR,
     session: KAWAL_SESSION,
     fonts: KAWAL_FONTS,

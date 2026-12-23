@@ -250,6 +250,34 @@ export function formatTaskDueDate(epochMs: number, dueHasTime: boolean = true): 
   });
 }
 
+/** Baris tenggat di kartu: tugas terlambat diberi keterangan lama terlambatnya. */
+export function formatTaskDueLine(task: {
+  dueAt: number;
+  dueHasTime?: boolean;
+  formattedDue: string;
+  overdueText?: string;
+}): string {
+  if (!task.overdueText) return task.formattedDue;
+  const d = new Date(task.dueAt);
+  const due = i18n.t(task.dueHasTime === false ? 'tasks.overdueDate' : 'tasks.overdueDateTime', {
+    day: daysFull()[d.getDay()] ?? '',
+    date: d.getDate(),
+    month: monthsAbbr()[d.getMonth()] ?? '',
+    time: `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`,
+  });
+  return `${due} · ${task.overdueText.toLowerCase()}`;
+}
+
+export function formatTaskDoneOn(completedAt: number | null | undefined): string | null {
+  if (!completedAt) return null;
+  const d = new Date(completedAt);
+  return i18n.t('tasks.doneOn', {
+    day: daysFull()[d.getDay()] ?? '',
+    date: d.getDate(),
+    month: monthsAbbr()[d.getMonth()] ?? '',
+  });
+}
+
 export function filterActiveTasks(tasks: Task[], semesterId: string): Task[] {
   return tasks.filter(
     (t) => t.semesterId === semesterId && t.status !== 'DONE' && !t.deletedAt

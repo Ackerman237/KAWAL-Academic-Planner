@@ -1,31 +1,19 @@
-import { ScrollPills } from '../../components/ui/ScrollPills.tsx';
-import { isTactileEnabled } from '../../features/device/motion.ts';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { View, Text, ScrollView, DeviceEventEmitter } from 'react-native';
-import { Pressable } from '../../components/ui/KawalPressable.tsx';
+import { View, Text, ScrollView, DeviceEventEmitter, BackHandler } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import {
-  Search,
-  SlidersHorizontal,
-  AlertTriangle,
-  Clock,
-  Calendar as CalendarIcon,
-  CheckCircle,
-  Settings,
-  Plus,
-  Archive,
-} from 'lucide-react-native';
+import { Archive, Search, SlidersHorizontal } from 'lucide-react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
+import { AppChip } from '../../components/ui/kawal/AppChip.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
-import { Checkbox } from '../../components/ui/Checkbox.tsx';
-import type { Task, TaskPriority } from '../../domain/types.ts';
+import { useNavBar } from '../../components/ui/useNavBar.ts';
+import type { Task } from '../../domain/types.ts';
 import {
   buildTasksViewData,
   getTasksFromDb,
   toggleTaskDoneInDb,
-  updateTaskDueAtInDb,
   type EnrichedTaskItem,
   type TasksTab,
 } from '../../data/repositories/tasksRepo.ts';
@@ -37,7 +25,7 @@ import {
   archiveTasksManually,
 } from '../../data/repositories/taskArchiveRepo.ts';
 import { layoutAnimateNext } from '../../features/device/motion.ts';
-import { Input } from '../../components/ui/Input.tsx';
+import { NAV_COVERED_EVENT } from '../../features/device/navEvents.ts';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
 import { TaskDetailModal, type TaskDetailModalTask } from './TaskDetailModal.tsx';
@@ -46,48 +34,22 @@ import {
   TaskFilterModal,
   type TaskFilterOptions,
 } from './components/TaskFilterModal.tsx';
+import { DoneTaskCard, TaskCard } from './components/TaskCard.tsx';
+import { TasksEmpty } from './components/TasksEmpty.tsx';
 import { localDateStr, localTodayStr } from '../../domain/time.ts';
 import { createStyles } from './tasks.styles.ts';
 
-function PriorityIndicator({ priority }: { priority: TaskPriority }) {
-  const styles = useThemedStyles(createStyles);
-  const { t } = useTranslation();
-  const label =
-    priority === 2 ? t('priority.high') : priority === 1 ? t('priority.medium') : t('priority.low');
-  return (
-    <View style={styles.priorityBadge}>
-      <Text style={styles.priorityText}>{label}</Text>
-      <View style={styles.priorityBarsContainer}>
-        <View style={[styles.bar, { height: 5 }, styles.barFilled]} />
-        <View
-          style={[
-            styles.bar,
-            { height: 8 },
-            priority >= 1 ? styles.barFilled : styles.barEmpty,
-          ]}
-        />
-        <View
-          style={[
-            styles.bar,
-            { height: 11 },
-            priority === 2 ? styles.barFilled : styles.barEmpty,
-          ]}
-        />
-      </View>
-    </View>
-  );
-}
-
 export default function TasksScreen() {
-  const { theme: THEME } = useTheme();
+  const { theme } = useTheme();
+  const { colors, tasks: layout } = theme.kawal;
   const styles = useThemedStyles(createStyles);
+  const { bottom: navBottom } = useNavBar();
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TasksTab>('ALL');
-  const [hideCompleted, setHideCompleted] = useState<boolean>(false);
-  const [isArchiveSelectMode, setIsArchiveSelectMode] = useState<boolean>(false);
-  const [selectedArchiveIds, setSelectedArchiveIds] = useState<string[]>([]);
+  const [isSelecting, setIsSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const activeSemester = useMemo(() => {
@@ -103,7 +65,6 @@ export default function TasksScreen() {
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [isNoFilterModalOpen, setIsNoFilterModalOpen] = useState(false);
-  const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [filterOptions, setFilterOptions] = useState<TaskFilterOptions>(DEFAULT_TASK_FILTERS);
 
@@ -129,24 +90,41 @@ export default function TasksScreen() {
     });
     return () => sub.remove();
   }, []);
+
+  const stopSelecting = useCallback(() => {
+    setIsSelecting(false);
+    setSelectedIds([]);
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       const activeSem = getSemestersFromDb().find((s) => s.isActive) ?? getSemestersFromDb()[0];
       setTasks(getTasksFromDb(activeSem?.id));
       setRefreshKey((k) => k + 1);
-    }, [])
+      return stopSelecting;
+    }, [stopSelecting])
   );
 
   useEffect(() => {
     setTasks(getTasksFromDb(activeSemester?.id));
   }, [activeSemester?.id]);
 
+  // Mode pilih menutup navbar, dan tombol kembali keluar dari mode itu dulu.
+  useEffect(() => {
+    DeviceEventEmitter.emit(NAV_COVERED_EVENT, isSelecting);
+    if (!isSelecting) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      stopSelecting();
+      return true;
+    });
+    return () => sub.remove();
+  }, [isSelecting, stopSelecting]);
+
   const toggleTaskStatus = (taskId: string) => {
-    const task = tasks.find((t) => t.id === taskId);
+    const task = tasks.find((item) => item.id === taskId);
     if (!task) return;
-    const isNowDone = task.status !== 'DONE';
     try {
-      toggleTaskDoneInDb(taskId, isNowDone);
+      toggleTaskDoneInDb(taskId, task.status !== 'DONE');
     } catch (err: any) {
       showAlert({ title: t('home.updateFailed'), message: err?.message || t('tasks.updateFailed'), variant: 'danger' });
       return;
@@ -200,305 +178,180 @@ export default function TasksScreen() {
     [filterOptions]
   );
 
-  const displayedOverdueTasks = useMemo(
-    () => applyFilterAndSort(viewData.overdueTasks),
-    [applyFilterAndSort, viewData.overdueTasks]
-  );
-  const displayedThisWeekTasks = useMemo(
-    () => applyFilterAndSort(viewData.thisWeekTasks),
-    [applyFilterAndSort, viewData.thisWeekTasks]
-  );
-  const displayedLaterTasks = useMemo(
-    () => applyFilterAndSort(viewData.laterTasks),
-    [applyFilterAndSort, viewData.laterTasks]
-  );
-  const displayedDoneTasks = useMemo(
-    () => applyFilterAndSort(viewData.doneTasks),
-    [applyFilterAndSort, viewData.doneTasks]
-  );
-  const displayedUrgentTasks = useMemo(
-    () => applyFilterAndSort(viewData.urgentTasks),
-    [applyFilterAndSort, viewData.urgentTasks]
-  );
+  const overdueTasks = applyFilterAndSort(viewData.overdueTasks);
+  const thisWeekTasks = applyFilterAndSort(viewData.thisWeekTasks);
+  const laterTasks = applyFilterAndSort(viewData.laterTasks);
+  const doneTasks = applyFilterAndSort(viewData.doneTasks);
+  const urgentTasks = applyFilterAndSort(viewData.urgentTasks);
 
-  const renderTaskCard = (task: EnrichedTaskItem, isOverdue: boolean = false) => {
-    const courseColor =
-      THEME.colors.course[
-        (task.courseColorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
-      ] ?? THEME.colors.periwinkle;
-
-    return (
-      <View key={task.id} style={styles.taskCard}>
-        <View style={styles.taskCardTopRow}>
-          <Checkbox
-            checked={false}
-            onToggle={() => toggleTaskStatus(task.id)}
-          />
-          <Pressable
-            style={styles.taskMainCol}
-            onPress={() => setSelectedTask(task)}
-            accessibilityRole="button"
-            accessibilityLabel={t('tasks.openDetailA11y', { title: task.title })}
-          >
-            
-            <View style={styles.taskMetaRow}>
-              <View
-                style={[
-                  styles.courseBadge,
-                  { backgroundColor: courseColor },
-                ]}
-              >
-                <Text numberOfLines={1} style={styles.courseBadgeText}>
-                  {task.courseName ?? t('tasks.general')}
-                </Text>
-              </View>
-              <PriorityIndicator priority={task.effectivePriority} />
-            </View>
-
-            <Text style={styles.taskTitle}>{task.title}</Text>
-
-            <View style={styles.dueRow}>
-              {isOverdue ? (
-                <>
-                  <Clock size={14} color={THEME.colors.coralInk} strokeWidth={2.5} />
-                  <Text style={styles.dueTextOverdue}>
-                    {task.formattedDue} ({task.overdueText})
-                  </Text>
-                </>
-              ) : (
-                <>
-                  <Clock size={14} color={THEME.colors.muted} strokeWidth={2} />
-                  <Text style={styles.dueTextNormal}>{task.formattedDue}</Text>
-                </>
-              )}
-            </View>
-          </Pressable>
-        </View>
-
-        {isOverdue && (
-          <View style={styles.quickActionsRow}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.rescheduleButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
-              ]}
-              onPress={() => {
-                const found = tasks.find((t) => t.id === task.id);
-                if (found) {
-                  setSelectedTask({
-                    ...found,
-                    courseName: task.courseName,
-                    courseColorKey: task.courseColorKey,
-                  });
-                }
-              }}
-              accessibilityLabel={t('tasks.rescheduleA11y')}
-            >
-              <Text style={styles.rescheduleButtonText}>{t('tasks.reschedule')}</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.completeQuickButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
-              ]}
-              onPress={() => toggleTaskStatus(task.id)}
-              accessibilityLabel={t('tasks.completeA11y')}
-            >
-              <Text style={styles.completeQuickButtonText}>{t('tasks.complete')}</Text>
-            </Pressable>
-          </View>
-        )}
-      </View>
-    );
-  };
-
-  const toggleArchiveSelection = (taskId: string) => {
-    setSelectedArchiveIds((prev) =>
+  const toggleSelection = (taskId: string) => {
+    setSelectedIds((prev) =>
       prev.includes(taskId) ? prev.filter((id) => id !== taskId) : [...prev, taskId]
     );
   };
 
-  const handleConfirmManualArchive = () => {
-    if (selectedArchiveIds.length === 0) return;
+  const startSelecting = (taskId: string) => {
+    setIsSelecting(true);
+    setSelectedIds([taskId]);
+  };
+
+  const handleArchive = () => {
+    if (selectedIds.length === 0) return;
     layoutAnimateNext();
-    archiveTasksManually(selectedArchiveIds);
-    setSelectedArchiveIds([]);
-    setIsArchiveSelectMode(false);
+    archiveTasksManually(selectedIds);
+    stopSelecting();
     setRefreshKey((k) => k + 1);
   };
 
-  const renderArchiveActionBar = () => (
-    <View style={styles.archiveActionBar}>
-      <View style={styles.archiveBarLeft}>
-        <Text style={styles.archiveSmallBtnText}>
-          {t('tasks.selectedArchiveCount', { count: selectedArchiveIds.length })}
-        </Text>
-        <Pressable
-          style={styles.archiveSmallBtn}
-          onPress={() => setSelectedArchiveIds(displayedDoneTasks.map((item) => item.id))}
-          accessibilityRole="button"
-        >
-          <Text style={styles.archiveSmallBtnText}>{t('tasks.selectAll')}</Text>
-        </Pressable>
-      </View>
-      <View style={styles.archiveBarRight}>
-        <Pressable
-          style={styles.archiveSmallBtn}
-          onPress={() => {
-            setIsArchiveSelectMode(false);
-            setSelectedArchiveIds([]);
-          }}
-          accessibilityRole="button"
-        >
-          <Text style={styles.archiveSmallBtnText}>{t('tasks.cancelSelect')}</Text>
-        </Pressable>
-        <Pressable
-          style={[
-            styles.archiveConfirmBtn,
-            selectedArchiveIds.length === 0 && styles.archiveConfirmBtnDisabled,
-          ]}
-          disabled={selectedArchiveIds.length === 0}
-          onPress={handleConfirmManualArchive}
-          accessibilityRole="button"
-        >
-          <Archive size={13} color={THEME.colors.onPrimary} strokeWidth={2.5} />
-          <Text style={styles.archiveConfirmBtnText}>
-            {t('tasks.archiveSelected', { count: selectedArchiveIds.length })}
-          </Text>
-        </Pressable>
-      </View>
-    </View>
+  const handleFilterPress = () => {
+    if (viewData.totalActiveCount + viewData.doneTasks.length === 0) {
+      setIsNoFilterModalOpen(true);
+      return;
+    }
+    setIsFilterModalOpen(true);
+  };
+
+  const renderTaskCard = (task: EnrichedTaskItem) => (
+    <TaskCard
+      key={task.id}
+      task={task}
+      onOpen={() => setSelectedTask(task)}
+      onToggle={() => toggleTaskStatus(task.id)}
+      onReschedule={task.overdueText ? () => setSelectedTask(task) : undefined}
+    />
   );
 
-  const renderCompletedCard = (task: EnrichedTaskItem) => {
-    const courseColor =
-      THEME.colors.course[
-        (task.courseColorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
-      ] ?? THEME.colors.periwinkle;
-    const isSelectedForArchive = selectedArchiveIds.includes(task.id);
+  const renderSection = (items: EnrichedTaskItem[], labelKey: string, danger = false) =>
+    items.length > 0 && (
+      <>
+        <Text style={[styles.sectionLabel, danger && styles.sectionLabelDanger]} accessibilityRole="header">
+          {t(labelKey, { count: items.length })}
+        </Text>
+        {items.map(renderTaskCard)}
+      </>
+    );
 
-    return (
-      <View
-        key={task.id}
-        style={[
-          styles.taskCardCompleted,
-          isArchiveSelectMode && isSelectedForArchive && { borderColor: THEME.colors.primary },
-        ]}
-      >
-        <View style={styles.taskCardTopRow}>
-          <Checkbox
-            checked={isArchiveSelectMode ? isSelectedForArchive : true}
-            onToggle={() => {
-              if (isArchiveSelectMode) {
-                toggleArchiveSelection(task.id);
-              } else {
-                toggleTaskStatus(task.id);
-              }
-            }}
-          />
-          <Pressable
-            style={styles.taskMainCol}
-            onPress={() => {
-              if (isArchiveSelectMode) {
-                toggleArchiveSelection(task.id);
-              } else {
-                setSelectedTask(task);
-              }
-            }}
-            onLongPress={() => {
-              if (!isArchiveSelectMode) {
-                setHideCompleted(false);
-                setIsArchiveSelectMode(true);
-                setSelectedArchiveIds([task.id]);
-              }
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={t('tasks.openDetailA11y', { title: task.title })}
-          >
-            <View style={styles.taskMetaRow}>
-              <View
-                style={[
-                  styles.courseBadge,
-                  { backgroundColor: courseColor, opacity: 0.75 },
-                ]}
-              >
-                <Text numberOfLines={1} style={styles.courseBadgeText}>
-                  {task.courseName ?? t('tasks.general')}
-                </Text>
-              </View>
-              <View style={styles.donePill}>
-                <Text style={styles.donePillText}>{t('tasks.donePill')}</Text>
-              </View>
-            </View>
-
-            <Text style={styles.taskTitleDone}>{task.title}</Text>
-          </Pressable>
-        </View>
-      </View>
+  const renderActiveEmpty = () => {
+    if (isFilterActive) {
+      return <TasksEmpty title={t('tasks.emptyFiltered')} body={t('tasks.emptyFilteredSub')} />;
+    }
+    if (tasks.length > 0) {
+      return <TasksEmpty title={t('tasks.emptyAllDone')} body={t('tasks.emptyAllDoneSub')} />;
+    }
+    return allCourses.length === 0 ? (
+      <TasksEmpty title={t('tasks.emptyNoCourse')} body={t('tasks.emptyNoCourseSub')} />
+    ) : (
+      <TasksEmpty title={t('tasks.emptyNoTask')} body={t('tasks.emptyNoTaskSub')} />
     );
   };
 
+  const renderList = () => {
+    if (activeTab === 'ALL') {
+      if (overdueTasks.length + thisWeekTasks.length + laterTasks.length === 0) return renderActiveEmpty();
+      return (
+        <>
+          {renderSection(overdueTasks, 'tasks.sectionOverdue', true)}
+          {renderSection(thisWeekTasks, 'tasks.sectionThisWeek')}
+          {renderSection(laterTasks, 'tasks.sectionLater')}
+        </>
+      );
+    }
+    if (activeTab === 'URGENT') {
+      return urgentTasks.length > 0 ? (
+        urgentTasks.map(renderTaskCard)
+      ) : (
+        <TasksEmpty title={t('tasks.urgentEmptyTitle')} body={t('tasks.urgentEmptySub')} />
+      );
+    }
+    if (doneTasks.length === 0) {
+      return <TasksEmpty title={t('tasks.doneEmptyTitle')} body={t('tasks.doneEmptySub')} />;
+    }
+    return (
+      <>
+        <Text style={styles.sectionLabel} accessibilityRole="header">
+          {t('tasks.sectionDone', { count: doneTasks.length })}
+        </Text>
+        {doneTasks.map((task) => (
+          <DoneTaskCard
+            key={task.id}
+            task={task}
+            selecting={isSelecting}
+            selected={selectedIds.includes(task.id)}
+            onPress={() => (isSelecting ? toggleSelection(task.id) : setSelectedTask(task))}
+            onLongPress={() => (isSelecting ? toggleSelection(task.id) : startSelecting(task.id))}
+            onToggle={() => (isSelecting ? toggleSelection(task.id) : toggleTaskStatus(task.id))}
+          />
+        ))}
+      </>
+    );
+  };
+
+  const chips: { key: TasksTab; label: string; a11y: string; count?: number }[] = [
+    { key: 'ALL', label: t('tasks.tabAll'), a11y: t('tasks.tabAllA11y', { count: viewData.totalActiveCount }) },
+    { key: 'URGENT', label: t('tasks.tabUrgent'), a11y: t('tasks.tabUrgentA11y', { count: viewData.urgentCount }), count: viewData.urgentCount },
+    { key: 'DONE', label: t('tasks.tabDone'), a11y: t('tasks.tabDoneA11y', { count: viewData.doneCount }) },
+  ];
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.headerTitle} numberOfLines={1}>{t('tasks.title')}</Text>
-        </View>
-        <View style={styles.headerActions}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.iconButton,
-              isFilterActive && { backgroundColor: THEME.colors.primary },
-              (viewData.totalActiveCount + viewData.doneTasks.length === 0) && styles.iconButtonDisabled,
-              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('tasks.filterA11y')}
-            onPress={() => {
-              if (viewData.totalActiveCount + viewData.doneTasks.length === 0) {
-                setIsNoFilterModalOpen(true);
-                return;
-              }
-              setIsFilterModalOpen(true);
-            }}
-          >
-            <SlidersHorizontal
-              size={18}
-              color={
-                viewData.totalActiveCount + viewData.doneTasks.length === 0
-                  ? THEME.colors.muted
-                  : THEME.colors.ink
-              }
-              strokeWidth={2.5}
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <View style={styles.top}>
+        {isSelecting ? (
+          <View style={styles.header}>
+            <Pressable style={styles.barSide} onPress={stopSelecting} accessibilityRole="button">
+              <Text style={styles.barCancel}>{t('tasks.cancelSelect')}</Text>
+            </Pressable>
+            <Text style={styles.barTitle}>{t('tasks.selectedArchiveCount', { count: selectedIds.length })}</Text>
+            <Pressable
+              style={[styles.barSide, styles.barSideRight]}
+              onPress={() => setSelectedIds(doneTasks.map((item) => item.id))}
+              accessibilityRole="button"
+            >
+              <Text style={styles.barSelectAll}>{t('tasks.selectAll')}</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.header}>
+            <View style={styles.headerText}>
+              <Text style={styles.title} numberOfLines={1} accessibilityRole="header">{t('tasks.title')}</Text>
+              <Text style={styles.subtitle} numberOfLines={1}>
+                {t('tasks.summary', { active: viewData.totalActiveCount, urgent: viewData.urgentCount })}
+              </Text>
+            </View>
+            <View style={styles.headerActions}>
+              <Pressable
+                style={styles.headerSlot}
+                onPress={() => setIsSearchOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t('tasks.searchA11y')}
+              >
+                <Search size={layout.headerIcon} color={colors.text} strokeWidth={2} />
+              </Pressable>
+              <Pressable
+                style={styles.headerSlot}
+                onPress={handleFilterPress}
+                accessibilityRole="button"
+                accessibilityLabel={t('tasks.filterA11y')}
+              >
+                <SlidersHorizontal size={layout.headerIcon} color={colors.text} strokeWidth={2} />
+                {isFilterActive && <View style={styles.filterDot} />}
+              </Pressable>
+            </View>
+          </View>
+        )}
+
+        <View style={styles.chips}>
+          {chips.map((chip) => (
+            <AppChip
+              key={chip.key}
+              label={chip.label}
+              count={chip.count}
+              selected={activeTab === chip.key}
+              onPress={() => {
+                stopSelecting();
+                setActiveTab(chip.key);
+              }}
             />
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [
-              styles.iconButton,
-              isSearchOpen && { backgroundColor: THEME.colors.primary },
-              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('tasks.searchA11y')}
-            onPress={() => setIsSearchOpen((prev) => !prev)}
-          >
-            <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [
-              styles.iconButton,
-              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('home.settingsLabel')}
-            onPress={() => router.push('/settings')}
-          >
-            <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
+          ))}
         </View>
       </View>
 
@@ -510,252 +363,34 @@ export default function TasksScreen() {
 
       <ScrollView
         ref={scrollViewRef}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
       >
-
-        <ScrollPills
-          inset={0}
-          equal
-          style={{ marginBottom: 16 }}
-          items={[
-            { key: 'ALL' as TasksTab, label: t('tasks.tabAll'), count: viewData.totalActiveCount, a11yLabel: t('tasks.tabAllA11y', { count: viewData.totalActiveCount }) },
-            { key: 'URGENT' as TasksTab, label: t('tasks.tabUrgent'), count: viewData.urgentCount, a11yLabel: t('tasks.tabUrgentA11y', { count: viewData.urgentCount }) },
-            { key: 'DONE' as TasksTab, label: t('tasks.tabDone'), a11yLabel: t('tasks.tabDoneA11y', { count: viewData.doneCount }) },
-          ]}
-          value={activeTab}
-          onChange={setActiveTab}
-        />
-        
-        {activeTab === 'ALL' && (
-          <>
-            
-            {displayedOverdueTasks.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.sectionHeaderRow}>
-                  <View style={styles.overdueHeaderBadge}>
-                    <AlertTriangle size={14} color={THEME.colors.onCoral} strokeWidth={2.5} />
-                    <Text style={styles.overdueHeaderText}>
-                      {t('tasks.sectionOverdue', { count: displayedOverdueTasks.length })}
-                    </Text>
-                  </View>
-                  <View style={styles.sectionDividerLine} />
-                </View>
-
-                <View style={styles.taskCardList}>
-                  {displayedOverdueTasks.map((t) => renderTaskCard(t, true))}
-                </View>
-              </View>
-            )}
-
-            {displayedThisWeekTasks.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.sectionHeaderRow}>
-                  <Text style={styles.sectionHeaderTitle}>
-                    {t('tasks.sectionThisWeek', { count: displayedThisWeekTasks.length })}
-                  </Text>
-                  <View style={styles.sectionDividerLine} />
-                </View>
-
-                <View style={styles.taskCardList}>
-                  {displayedThisWeekTasks.map((t) => renderTaskCard(t, false))}
-                </View>
-              </View>
-            )}
-
-            {displayedLaterTasks.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.sectionHeaderRow}>
-                  <Text style={styles.sectionHeaderTitle}>
-                    {t('tasks.sectionLater', { count: displayedLaterTasks.length })}
-                  </Text>
-                  <View style={styles.sectionDividerLine} />
-                </View>
-
-                <View style={styles.taskCardList}>
-                  {displayedLaterTasks.map((t) => renderTaskCard(t, false))}
-                </View>
-              </View>
-            )}
-
-            {displayedDoneTasks.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.completedHeaderRow}>
-                  <View style={styles.completedTitleGroup}>
-                    <Text style={styles.completedHeaderText}>
-                      {t('tasks.sectionDone', { count: displayedDoneTasks.length })}
-                    </Text>
-                    <CheckCircle size={16} color={THEME.colors.muted} strokeWidth={2.5} />
-                  </View>
-                  <View style={styles.completedHeaderActions}>
-                    {!isArchiveSelectMode && (
-                      <Pressable
-                        style={styles.selectModeBtn}
-                        onPress={() => {
-                          setHideCompleted(false);
-                          setIsArchiveSelectMode(true);
-                          setSelectedArchiveIds([]);
-                        }}
-                        accessibilityRole="button"
-                      >
-                        <Archive size={12} color={THEME.colors.ink} strokeWidth={2.5} />
-                        <Text style={styles.selectModeBtnText}>{t('tasks.selectArchive')}</Text>
-                      </Pressable>
-                    )}
-                    <Pressable onPress={() => setHideCompleted((prev) => !prev)}>
-                      <Text style={styles.toggleHideText}>
-                        {hideCompleted ? t('tasks.show') : t('tasks.hide')}
-                      </Text>
-                    </Pressable>
-                  </View>
-                </View>
-
-                {!hideCompleted && (
-                  <>
-                    {isArchiveSelectMode && renderArchiveActionBar()}
-                    <View style={styles.taskCardList}>
-                      {displayedDoneTasks.map((t) => renderCompletedCard(t))}
-                    </View>
-                  </>
-                )}
-              </View>
-            )}
-
-            {displayedOverdueTasks.length === 0 &&
-              displayedThisWeekTasks.length === 0 &&
-              displayedLaterTasks.length === 0 &&
-              displayedDoneTasks.length === 0 && (
-              <View style={styles.emptyCard}>
-                <Text style={styles.emptyTitle}>
-                  {isFilterActive
-                    ? t('tasks.emptyFiltered')
-                    : tasks.length === 0
-                    ? allCourses.length === 0
-                      ? t('tasks.emptyNoCourse')
-                      : t('tasks.emptyNoTask')
-                    : t('tasks.emptyAllDone')}
-                </Text>
-                <Text style={styles.emptySubtitle}>
-                  {isFilterActive
-                    ? t('tasks.emptyFilteredSub')
-                    : tasks.length === 0
-                    ? allCourses.length === 0
-                      ? t('tasks.emptyNoCourseSub')
-                      : t('tasks.emptyNoTaskSub')
-                    : t('tasks.emptyAllDoneSub')}
-                </Text>
-                {tasks.length === 0 && !isFilterActive && (
-                  <Pressable
-                    onPress={() => {
-                      if (allCourses.length === 0) {
-                        router.push('/(tabs)/courses');
-                        return;
-                      }
-                      router.push('/(tabs)/add?type=task');
-                    }}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 6,
-                      backgroundColor: THEME.colors.primary,
-                      borderWidth: THEME.shapes.border.width,
-                      borderColor: THEME.colors.line,
-                      borderRadius: THEME.shapes.radius.input,
-                      paddingVertical: 8,
-                      paddingHorizontal: 14,
-                      marginTop: 12,
-                      alignSelf: 'center',
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={allCourses.length === 0 ? t('tasks.addCourseA11y') : t('tasks.addTaskA11y')}
-                  >
-                    <Plus size={15} color={THEME.colors.onPrimary} strokeWidth={2.5} />
-                    <Text
-                      style={{
-                        fontFamily: THEME.typography.fonts.headline,
-                        fontSize: 12,
-                        fontWeight: '600',
-                        color: THEME.colors.ink,
-                      }}
-                    >
-                      {allCourses.length === 0 ? t('tasks.addCourse') : t('tasks.addTask')}
-                    </Text>
-                  </Pressable>
-                )}
-              </View>
-            )}
-          </>
-        )}
-
-        {activeTab === 'URGENT' && (
-          <View style={styles.section}>
-            {displayedUrgentTasks.length > 0 ? (
-              <View style={styles.taskCardList}>
-                {displayedUrgentTasks.map((t) =>
-                  renderTaskCard(t, Boolean(t.overdueText))
-                )}
-              </View>
-            ) : (
-              <View style={styles.emptyCard}>
-                <Text style={styles.emptyTitle}>{t('tasks.urgentEmptyTitle')}</Text>
-                <Text style={styles.emptySubtitle}>
-                  {t('tasks.urgentEmptySub')}
-                </Text>
-              </View>
-            )}
-          </View>
-        )}
-
-        {activeTab === 'DONE' && (
-          <View style={styles.section}>
-            {displayedDoneTasks.length > 0 ? (
-              <>
-                {!isArchiveSelectMode ? (
-                  <View style={styles.completedHeaderRow}>
-                    <View style={styles.completedTitleGroup}>
-                      <Text style={styles.completedHeaderText}>
-                        {t('tasks.sectionDone', { count: displayedDoneTasks.length })}
-                      </Text>
-                      <CheckCircle size={16} color={THEME.colors.muted} strokeWidth={2.5} />
-                    </View>
-                    <Pressable
-                      style={styles.selectModeBtn}
-                      onPress={() => {
-                        setIsArchiveSelectMode(true);
-                        setSelectedArchiveIds([]);
-                      }}
-                      accessibilityRole="button"
-                    >
-                      <Archive size={12} color={THEME.colors.ink} strokeWidth={2.5} />
-                      <Text style={styles.selectModeBtnText}>{t('tasks.selectArchive')}</Text>
-                    </Pressable>
-                  </View>
-                ) : (
-                  renderArchiveActionBar()
-                )}
-                <View style={styles.taskCardList}>
-                  {displayedDoneTasks.map((t) => renderCompletedCard(t))}
-                </View>
-              </>
-            ) : (
-              <View style={styles.emptyCard}>
-                <Text style={styles.emptyTitle}>{t('tasks.doneEmptyTitle')}</Text>
-                <Text style={styles.emptySubtitle}>
-                  {t('tasks.doneEmptySub')}
-                </Text>
-              </View>
-            )}
-          </View>
-        )}
+        {renderList()}
       </ScrollView>
+
+      {isSelecting && (
+        <Pressable
+          style={[styles.archiveBar, { bottom: navBottom }, selectedIds.length === 0 && styles.archiveBarDisabled]}
+          disabled={selectedIds.length === 0}
+          onPress={handleArchive}
+          accessibilityRole="button"
+          accessibilityLabel={t('tasks.archiveSelected', { count: selectedIds.length })}
+        >
+          <View style={styles.archiveTile}>
+            <Archive size={layout.archiveBar.icon} color={colors.onPrimary} strokeWidth={2} />
+          </View>
+          <Text style={styles.archiveText}>{t('tasks.archiveSelected', { count: selectedIds.length })}</Text>
+        </Pressable>
+      )}
 
       <TaskDetailModal
         task={selectedTask}
         visible={selectedTask !== null}
         onClose={() => setSelectedTask(null)}
-        onToggleDone={(t) => toggleTaskStatus(t.id)}
+        onToggleDone={(task) => toggleTaskStatus(task.id)}
         onTaskUpdated={(updated) =>
-          setTasks((prev) => prev.map((t) => (t.id === updated.id ? { ...t, ...updated } : t)))
+          setTasks((prev) => prev.map((item) => (item.id === updated.id ? { ...item, ...updated } : item)))
         }
       />
 
@@ -783,20 +418,6 @@ export default function TasksScreen() {
           router.push('/(tabs)/add?type=task');
         }}
         onCancel={() => setIsNoFilterModalOpen(false)}
-      />
-
-      <KawalConfirmModal
-        visible={isNoCourseModalOpen}
-        title={t('tasks.needCourseTitle')}
-        message={t('tasks.needCourseMsg')}
-        variant="warning"
-        confirmLabel={t('tasks.plusAddCourse')}
-        cancelLabel={t('tasks.later')}
-        onConfirm={() => {
-          setIsNoCourseModalOpen(false);
-          router.push('/(tabs)/courses');
-        }}
-        onCancel={() => setIsNoCourseModalOpen(false)}
       />
       {alertElement}
     </SafeAreaView>
