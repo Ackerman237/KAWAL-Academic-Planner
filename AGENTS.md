@@ -12,7 +12,10 @@ Tugasmu meniru desain itu semirip mungkin. Kamu BUKAN desainer di proyek ini.
 Jika sumber bertentangan, ikuti urutan di atas.
 
 ## Redesain besar (berlaku sejak 2026-12-20)
-App sedang didesain ulang secara besar-besaran. Referensi desain BARU ditaruh di `/design-refs/` dan menjadi satu-satunya sumber kebenaran; desainnya dibuat/disimpan di Figma lalu diekspor ke folder itu.
+App sedang didesain ulang secara besar-besaran. Untuk layar baru, sumber kebenaran adalah file Figma "New KAWAL", dibaca langsung lewat plugin FigCraft (angka pasti, bukan perkiraan gambar). Acuan yang dipakai tiap layar disimpan di `/design-refs/`. Perilaku yang tidak terlihat di gambar ada di `docs/notes/`, urutan kerja di `docs/notes/rencana-redesain.md`.
+- Untuk layar baru, "export Stitch" di aturan nomor 1 dibaca sebagai "frame Figma".
+- Token redesain: `theme.kawal` di `src/theme/tokens.ts`. Token lama hanya untuk layar legacy. Komponen baru di `src/components/ui/` dibuat berdampingan, jangan ubah komponen lama yang masih dipakai layar legacy.
+- Branch kerja redesain: `redesign/hijau`. Tidak merge ke `dev` dan tidak rilis sampai diminta.
 - Isi `/design-refs/` yang lama (export Stitch Neo-Brutalism: `code/`, `screens/`, `raw-stitch/`, `DESIGN-stitch.md`) berstatus LEGACY. Pakai hanya untuk layar yang belum punya referensi baru. Jika bertentangan dengan referensi baru, referensi baru menang.
 - Aturan keras nomor 9 (Neo-Brutalism) hanya berlaku untuk layar legacy. Untuk layar yang sudah punya referensi baru, ikuti gaya di referensi baru, bukan nomor 9.
 - Aturan lain (nomor 1-8: tanpa menebak, token di `src/theme/tokens.ts`, komponen `ui/` dipakai ulang, SVG asli, pemisahan style dan skrip, tanpa duplikasi) tetap berlaku penuh.

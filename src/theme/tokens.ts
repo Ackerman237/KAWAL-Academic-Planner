@@ -528,6 +528,114 @@ export const ACCENT_PRESETS: readonly string[] = [
   '#171717',
 ];
 
+// ---------------------------------------------------------------------------
+// Token redesain (Figma "New KAWAL"). Layar yang sudah pindah memakai `theme.kawal`;
+// token di atas hanya untuk layar legacy dan dihapus setelah layar terakhir pindah.
+// Palet "Hutan" saja; varian dan aksen kustom lama tidak berlaku di sini.
+// ---------------------------------------------------------------------------
+
+export interface KawalColors {
+  bg: string;
+  surface: string;
+  surfaceSunken: string;
+  primary: string;
+  primarySoft: string;
+  onPrimary: string;
+  onPrimaryFaint: string;
+  text: string;
+  textMuted: string;
+  line: string;
+  accent: string;
+  danger: string;
+  dangerSoft: string;
+  warning: string;
+  warningSoft: string;
+}
+
+export const KAWAL_LIGHT: KawalColors = {
+  bg: '#F3EFE4',
+  surface: '#FBF9F3',
+  surfaceSunken: '#ECE7D9',
+  primary: '#264236',
+  primarySoft: '#D8DEC9',
+  onPrimary: '#F7F4EA',
+  onPrimaryFaint: '#F7F4EA24',
+  text: '#1E2A23',
+  textMuted: '#6F776B',
+  line: '#E2DDCD',
+  accent: '#C98A4B',
+  danger: '#B5473A',
+  dangerSoft: '#F2D9D2',
+  warning: '#8A6414',
+  warningSoft: '#F3E3B5',
+};
+
+export const KAWAL_DARK: KawalColors = {
+  bg: '#141C18',
+  surface: '#1D2823',
+  surfaceSunken: '#222F29',
+  primary: '#A9C4A0',
+  primarySoft: '#2A3A31',
+  onPrimary: '#14201A',
+  onPrimaryFaint: '#14201A24',
+  text: '#EDEBE0',
+  textMuted: '#9AA597',
+  line: '#2C3A33',
+  accent: '#D9A066',
+  danger: '#E0867A',
+  dangerSoft: '#3A2420',
+  warning: '#E0B45A',
+  warningSoft: '#3A3018',
+};
+
+export const KAWAL_SPACE = { s4: 4, s8: 8, s12: 12, s16: 16, s20: 20, s24: 24 } as const;
+
+export const KAWAL_RADIUS = { sm: 12, md: 20, lg: 28, pill: 999 } as const;
+
+export const KAWAL_FONTS = {
+  title: 'Poppins-SemiBold',
+  body: 'DMSans-Regular',
+  bodyMedium: 'DMSans-Medium',
+  bodySemiBold: 'DMSans-SemiBold',
+  bodyBold: 'DMSans-Bold',
+} as const;
+
+// Tanpa lineHeight berarti "Auto" di Figma.
+export const KAWAL_TEXT = {
+  greeting: { fontFamily: KAWAL_FONTS.title, fontSize: 26, lineHeight: 36, letterSpacing: -0.5 },
+  screenTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 26 },
+  barTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 24 },
+  cardTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 24 },
+  monthTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 30 },
+  sectionTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 20, letterSpacing: -0.2 },
+  itemTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 16 },
+  agendaTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 17 },
+  timelineHour: { fontFamily: KAWAL_FONTS.title, fontSize: 14 },
+  bodyStrong: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 15, lineHeight: 20 },
+  bodyMedium: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 14 },
+  bodySmall: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 13 },
+  subtitle: { fontFamily: KAWAL_FONTS.body, fontSize: 14 },
+  label: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 12 },
+  badge: { fontFamily: KAWAL_FONTS.bodyBold, fontSize: 11 },
+  button: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 15 },
+} as const;
+
+// Bayangan lembut navbar dan tombol tambah.
+export const KAWAL_SHADOWS = {
+  floating: { boxShadow: '0px 8px 24px rgba(31, 41, 36, 0.1)' },
+} as const;
+
+export function buildKawalTheme(isDark: boolean) {
+  return {
+    colors: isDark ? KAWAL_DARK : KAWAL_LIGHT,
+    space: KAWAL_SPACE,
+    radius: KAWAL_RADIUS,
+    fonts: KAWAL_FONTS,
+    text: KAWAL_TEXT,
+    shadows: KAWAL_SHADOWS,
+  };
+}
+
 export function computeContrastInk(hex: string): string {
   const clean = normalizeHexColor(hex);
   if (!clean) return '#171717';
@@ -615,6 +723,7 @@ export function buildTheme(
     fab: FAB,
     motion: MOTION,
     isDark,
+    kawal: buildKawalTheme(isDark),
   };
 }
 
