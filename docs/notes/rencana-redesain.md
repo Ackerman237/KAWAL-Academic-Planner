@@ -38,7 +38,7 @@ Dibuat 2026-12-23. Sumber desain: Figma "New KAWAL" (dibaca lewat plugin FigCraf
 | # | Layar |
 |---|---|
 | 2.1 | Tambah tugas, pemilih tanggal dan jam, pengingat |
-| 2.2 | Tambah jadwal (+bentrok), tambah ujian dan praktikum |
+| 2.2 | Tambah jadwal (+bentrok), tambah ujian dan praktikum, "Ubah jadwal" dari detail jadwal (ditunda dari 1.3) |
 | 2.3 | Tambah mata kuliah, kegiatan pribadi |
 
 ### 3. Pengaturan
