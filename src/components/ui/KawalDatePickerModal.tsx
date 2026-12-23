@@ -49,6 +49,14 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
   const monthDateStr = (day: number) =>
     `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
+  // Satu baris per minggu: lebar persen dengan flexWrap bisa membulat melebihi 100% dan menyisakan 6 kolom.
+  const cells: (number | null)[] = [
+    ...Array.from({ length: leadSpaces }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+
   const moveMonth = (delta: number) => {
     const next = new Date(viewYear, viewMonth + delta, 1);
     setViewYear(next.getFullYear());
@@ -117,45 +125,46 @@ export const KawalDatePickerModal: React.FC<KawalDatePickerModalProps> = ({
           </View>
 
           <View style={styles.grid}>
-            {Array.from({ length: leadSpaces }).map((_, i) => (
-              <View key={`lead-${i}`} style={styles.dayCell} />
-            ))}
-            {Array.from({ length: daysInMonth }).map((_, i) => {
-              const day = i + 1;
-              const dateStr = monthDateStr(day);
-              const isSelected = dateStr === value;
-              const isToday = dateStr === today;
-              const isSunday = (leadSpaces + i) % 7 === 6;
-              return (
-                <Pressable
-                  key={dateStr}
-                  style={styles.dayCell}
-                  onPress={() => pick(dateStr)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Pilih tanggal ${dateStr}`}
-                >
-                  <View
-                    style={[
-                      styles.dayCellBox,
-                      isToday && !isSelected && styles.dayCellToday,
-                      isSelected && styles.dayCellSelected,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.dayText,
-                        isSunday && !isSelected && styles.dayTextSunday,
-                        isToday && !isSelected && styles.dayTextToday,
-                        isSelected && styles.dayTextSelected,
-                      ]}
+            {weeks.map((week, weekIndex) => (
+              <View key={weekIndex} style={styles.weekRow}>
+                {week.map((day, column) => {
+                  if (day === null) return <View key={`blank-${column}`} style={styles.dayCell} />;
+                  const dateStr = monthDateStr(day);
+                  const isSelected = dateStr === value;
+                  const isToday = dateStr === today;
+                  const isSunday = column === 6;
+                  return (
+                    <Pressable
+                      key={dateStr}
+                      style={styles.dayCell}
+                      onPress={() => pick(dateStr)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Pilih tanggal ${dateStr}`}
                     >
-                      {day}
-                    </Text>
-                    {isToday && !isSelected && <View style={styles.todayIndicatorDot} />}
-                  </View>
-                </Pressable>
-              );
-            })}
+                      <View
+                        style={[
+                          styles.dayCellBox,
+                          isToday && !isSelected && styles.dayCellToday,
+                          isSelected && styles.dayCellSelected,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.dayText,
+                            isSunday && !isSelected && styles.dayTextSunday,
+                            isToday && !isSelected && styles.dayTextToday,
+                            isSelected && styles.dayTextSelected,
+                          ]}
+                        >
+                          {day}
+                        </Text>
+                        {isToday && !isSelected && <View style={styles.todayIndicatorDot} />}
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ))}
           </View>
     </KawalDialog>
   );
@@ -232,7 +241,7 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     paddingBottom: 8,
   },
   weekHeaderText: {
-    width: `${100 / 7}%`,
+    flex: 1,
     textAlign: 'center',
     fontFamily: THEME.typography.fonts.headline,
     ...SIZES.labelMd,
@@ -244,12 +253,13 @@ const createStyles = (THEME: AppTheme) => StyleSheet.create({
     color: THEME.colors.coralInk,
   },
   grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
     rowGap: 6,
   },
+  weekRow: {
+    flexDirection: 'row',
+  },
   dayCell: {
-    width: `${100 / 7}%`,
+    flex: 1,
     aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
