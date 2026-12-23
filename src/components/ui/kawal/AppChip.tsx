@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Pressable } from '../KawalPressable.tsx';
 import type { AppTheme } from '../../../theme/tokens.ts';
 import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
@@ -15,6 +15,7 @@ export interface AppChipProps {
   /** Lencana angka merah (mis. jumlah mendesak). */
   count?: number;
   style?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
 }
 
 export const AppChip: React.FC<AppChipProps> = ({
@@ -25,6 +26,7 @@ export const AppChip: React.FC<AppChipProps> = ({
   fill = false,
   count,
   style,
+  labelStyle,
 }) => {
   const styles = useThemedStyles(createStyles);
   const showCount = count !== undefined && count > 0;
@@ -42,7 +44,7 @@ export const AppChip: React.FC<AppChipProps> = ({
         style,
       ]}
     >
-      <Text style={[size === 'md' ? styles.labelMd : styles.labelSm, selected ? styles.onSelected : styles.onIdle]}>
+      <Text style={[size === 'md' ? styles.labelMd : styles.labelSm, selected ? styles.onSelected : styles.onIdle, labelStyle]}>
         {label}
       </Text>
       {showCount && (

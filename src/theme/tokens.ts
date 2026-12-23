@@ -626,7 +626,10 @@ export const KAWAL_TEXT = {
   screenTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 26 },
   barTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 24 },
   cardTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 24 },
-  monthTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 30 },
+  monthTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
+  eyebrow: { fontFamily: KAWAL_FONTS.body, fontSize: 13 },
+  weekday: { fontFamily: KAWAL_FONTS.body, fontSize: 12 },
+  dayNumber: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 15 },
   sectionTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 20, letterSpacing: -0.2 },
   itemTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 16 },
   agendaTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 17 },
@@ -648,6 +651,21 @@ export const KAWAL_TEXT = {
   panelItem: { fontFamily: KAWAL_FONTS.title, fontSize: 15 },
   panelHint: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 11 },
   emptyBody: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 13, lineHeight: 19 },
+} as const;
+
+export const KAWAL_CALENDAR = {
+  top: 64,
+  bottom: 120,
+  gap: 20,
+  dayWidth: 40,
+  dayHeight: 44,
+  dayDot: 4,
+  timeWidth: 40,
+  spineWidth: 16,
+  spineDot: 14,
+  rowGap: 16,
+  emptyIcon: 64,
+  swipeDistance: 48,
 } as const;
 
 export const KAWAL_HOME = {
@@ -677,6 +695,7 @@ export function buildKawalTheme(isDark: boolean) {
     size: KAWAL_SIZE,
     nav: KAWAL_NAV,
     home: KAWAL_HOME,
+    calendar: KAWAL_CALENDAR,
     fonts: KAWAL_FONTS,
     text: KAWAL_TEXT,
     shadows: KAWAL_SHADOWS,

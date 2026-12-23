@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import { View, ScrollView, BackHandler, Platform, Keyboard, AppState, DeviceEventEmitter } from 'react-native';
+import { View, ScrollView, BackHandler, Platform, Keyboard, DeviceEventEmitter } from 'react-native';
+import { useMinuteClock } from '../../features/device/useMinuteClock.ts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -44,7 +45,7 @@ export default function HomeScreen() {
   const hasUpdate = useAvailableUpdate() !== null;
   const lastBackPressRef = useRef<number>(0);
 
-  const [nowTime, setNowTime] = useState<number>(Date.now());
+  const [nowTime, refreshNow] = useMinuteClock();
   const todayStr = localTodayStr(nowTime);
 
   const mainScrollRef = useRef<ScrollView>(null);
@@ -64,7 +65,7 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       setRefreshKey((k) => k + 1);
-      setNowTime(Date.now());
+      refreshNow();
 
       if (Platform.OS !== 'android') return;
 
@@ -83,31 +84,6 @@ export default function HomeScreen() {
       return () => subscription.remove();
     }, [])
   );
-
-  // Hitung mundur diperbarui tiap pergantian menit, dan saat app kembali aktif.
-  useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout> | null = null;
-    const schedule = () => {
-      if (timeout) clearTimeout(timeout);
-      timeout = setTimeout(() => {
-        setNowTime(Date.now());
-        schedule();
-      }, 60_000 - (Date.now() % 60_000) + 50);
-    };
-    schedule();
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        setNowTime(Date.now());
-        schedule();
-      } else if (timeout) {
-        clearTimeout(timeout);
-      }
-    });
-    return () => {
-      if (timeout) clearTimeout(timeout);
-      subscription.remove();
-    };
-  }, []);
 
   const data = useMemo(() => {
     const semester = getSemestersFromDb().find((s) => s.isActive);
