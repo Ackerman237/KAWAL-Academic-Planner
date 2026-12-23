@@ -101,7 +101,7 @@ export function ScheduleDetailSheet({
       <AppDialog
         visible={confirming && occurrence !== null}
         onClose={() => setConfirming(false)}
-        closeLabel={t('common.cancel')}
+        closeLabel={t('actions.cancel')}
         title={t('calendar.deleteTitle')}
         message={
           weekly
@@ -130,7 +130,7 @@ export function ScheduleDetailSheet({
           }}
         />
         <Pressable style={styles.linkButton} onPress={() => setConfirming(false)} accessibilityRole="button">
-          <Text style={styles.link}>{t('common.cancel')}</Text>
+          <Text style={styles.link}>{t('actions.cancel')}</Text>
         </Pressable>
       </AppDialog>
     </>
