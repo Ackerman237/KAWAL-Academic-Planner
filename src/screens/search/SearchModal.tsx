@@ -294,6 +294,7 @@ function SearchContent({ onClose, semesterId }: SearchModalProps) {
           setRevision((value) => value + 1);
         }}
         onTaskUpdated={() => setRevision((value) => value + 1)}
+        onDeleted={() => setRevision((value) => value + 1)}
       />
     </Modal>
   );

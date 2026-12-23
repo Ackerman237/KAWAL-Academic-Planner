@@ -88,5 +88,6 @@ export const createStyles = ({ kawal }: AppTheme) => {
     mainButton: { minHeight: detail.buttonHeight, marginTop: space.s12 },
     link: { alignSelf: 'center', paddingVertical: space.s8 },
     linkText: { ...text.bodyMedium, color: colors.textMuted },
+    deleteButton: { marginTop: space.s12 },
   });
 };

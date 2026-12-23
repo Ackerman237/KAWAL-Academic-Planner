@@ -262,6 +262,7 @@ export default function HomeScreen() {
         onClose={() => setSelectedTask(null)}
         onToggleDone={handleTaskDone}
         onTaskUpdated={() => setRefreshKey((k) => k + 1)}
+        onDeleted={() => setRefreshKey((k) => k + 1)}
       />
 
       <UndoSnackbar

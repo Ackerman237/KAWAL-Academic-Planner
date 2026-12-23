@@ -7,11 +7,13 @@ import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { AppSheet } from '../../components/ui/kawal/AppSheet.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
+import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
 import { KawalDatePickerModal } from '../../components/ui/KawalDatePickerModal.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import type { Task } from '../../domain/types.ts';
 import { localDateStr } from '../../domain/time.ts';
 import {
+  deleteTaskInDb,
   formatOverdueText,
   formatTaskDueDate,
   updateTaskDueAtInDb,
@@ -31,6 +33,8 @@ export interface TaskDetailModalProps {
   onClose: () => void;
   onToggleDone?: (task: TaskDetailModalTask) => void;
   onTaskUpdated?: (updatedTask: TaskDetailModalTask) => void;
+  /** Setelah tugas dihapus, supaya layar pemanggil memuat ulang daftarnya. */
+  onDeleted?: (task: TaskDetailModalTask) => void;
   /** Dibuka dari layar Tugas: tautan "Buka Layar Tugas" disembunyikan. */
   fromTasks?: boolean;
   /** Sebelum pindah layar, untuk menutup lapisan yang menaunginya (pencarian). */
@@ -43,6 +47,7 @@ export function TaskDetailModal({
   onClose,
   onToggleDone,
   onTaskUpdated,
+  onDeleted,
   fromTasks = false,
   onNavigate,
 }: TaskDetailModalProps) {
@@ -58,11 +63,13 @@ export function TaskDetailModal({
   const [editedNotes, setEditedNotes] = useState('');
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [nowTime, setNowTime] = useState<number>(() => Date.now());
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   useEffect(() => {
     setCurrentTask(task);
     setIsEditingNotes(false);
     setEditedNotes(task?.notes ?? '');
+    setIsDeleteOpen(false);
   }, [task]);
 
   useEffect(() => {
@@ -123,6 +130,19 @@ export function TaskDetailModal({
     onToggleDone?.(activeTask);
     reconcileAlarmQueue();
     onClose();
+  };
+
+  const handleDelete = () => {
+    setIsDeleteOpen(false);
+    try {
+      deleteTaskInDb(activeTask.id);
+    } catch (err: any) {
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.deleteTaskFailed'), variant: 'danger' });
+      return;
+    }
+    reconcileAlarmQueue();
+    onClose();
+    onDeleted?.(activeTask);
   };
 
   const openCourse = () => {
@@ -281,6 +301,25 @@ export function TaskDetailModal({
           <Text style={styles.linkText}>{t('tasks.openTasks')}</Text>
         </Pressable>
       )}
+
+      <AppButton
+        title={t('tasks.deleteTask')}
+        variant="dangerOutline"
+        size="md"
+        onPress={() => setIsDeleteOpen(true)}
+        style={styles.deleteButton}
+      />
+
+      <AppDialog
+        visible={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        closeLabel={t('actions.cancel')}
+        title={t('tasks.deleteTaskTitle')}
+        message={t('tasks.deleteTaskMsg', { title: activeTask.title })}
+      >
+        <AppButton title={t('tasks.deleteTask')} variant="danger" size="md" onPress={handleDelete} />
+        <AppButton title={t('actions.cancel')} variant="secondary" size="md" onPress={() => setIsDeleteOpen(false)} />
+      </AppDialog>
 
       <KawalDatePickerModal
         visible={isDatePickerOpen}

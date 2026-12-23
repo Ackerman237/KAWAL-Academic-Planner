@@ -60,6 +60,12 @@ export function formatDateIndoShort(dateStr: string): string {
   return `${daysFull()[d.getDay()]}, ${d.getDate()} ${monthShort}`;
 }
 
+/** "Rabu, 7 Januari". */
+export function formatDateIndoDay(dateStr: string): string {
+  const d = parseDateUtc(dateStr);
+  return `${daysFull()[d.getUTCDay()]}, ${d.getUTCDate()} ${monthsFull()[d.getUTCMonth()]}`;
+}
+
 export function formatDateIndoMedium(dateStr: string): string {
   const d = parseDateUtc(dateStr);
   const monthShort = (monthsFull()[d.getUTCMonth()] ?? '').slice(0, 3);

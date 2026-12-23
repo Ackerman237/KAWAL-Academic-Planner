@@ -752,6 +752,37 @@ export const KAWAL_SEARCH = {
   emptyIcon: 32,
 } as const;
 
+// Daftar mata kuliah (15:1168) dan keadaan kosongnya (23:9259).
+export const KAWAL_COURSES = {
+  top: 24,
+  gap: 16,
+  listGap: 12,
+  bottom: 120,
+  cardGap: 8,
+  metaGap: 6,
+  metaIcon: 14,
+  pillPaddingY: 9,
+  pillPaddingX: 14,
+  emptyHeight: 320,
+  emptyTile: 72,
+  emptyIcon: 32,
+} as const;
+
+// Detail mata kuliah (16:1477).
+export const KAWAL_COURSE_DETAIL = {
+  top: 24,
+  gap: 20,
+  bottom: 40,
+  headGap: 6,
+  sectionGap: 10,
+  rowRadius: 16,
+  rowPaddingY: 14,
+  rowTextGap: 2,
+  backIcon: 22,
+  actionIcon: 20,
+  chevron: 16,
+} as const;
+
 // Pengaturan "Arsip Tugas Selesai" (26:10555).
 export const KAWAL_ARCHIVE = {
   optionHeight: 80,
@@ -850,6 +881,8 @@ export function buildKawalTheme(isDark: boolean) {
     filter: KAWAL_FILTER,
     search: KAWAL_SEARCH,
     archive: KAWAL_ARCHIVE,
+    courses: KAWAL_COURSES,
+    courseDetail: KAWAL_COURSE_DETAIL,
     calendar: KAWAL_CALENDAR,
     session: KAWAL_SESSION,
     fonts: KAWAL_FONTS,

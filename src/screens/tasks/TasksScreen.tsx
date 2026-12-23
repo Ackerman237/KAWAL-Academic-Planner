@@ -424,6 +424,7 @@ export default function TasksScreen() {
         visible={selectedTask !== null}
         onClose={() => setSelectedTask(null)}
         onToggleDone={(task) => toggleTaskStatus(task.id)}
+        onDeleted={(task) => setTasks((prev) => prev.filter((item) => item.id !== task.id))}
         onTaskUpdated={(updated) =>
           setTasks((prev) => prev.map((item) => (item.id === updated.id ? { ...item, ...updated } : item)))
         }

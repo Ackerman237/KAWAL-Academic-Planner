@@ -493,6 +493,7 @@ export default function CalendarScreen() {
           setSelectedTask(null);
         }}
         onTaskUpdated={refresh}
+        onDeleted={refresh}
       />
 
       <ScheduleDetailSheet

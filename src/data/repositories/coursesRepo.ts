@@ -175,6 +175,26 @@ export function deleteCourseInDb(courseId: string): void {
   }
 }
 
+/** Baris keterangan "IF2101 · Kelas A · 3 SKS" di kartu dan detail mata kuliah. */
+export function formatCourseInfo(course: Pick<Course, 'code' | 'className' | 'credits'>): string {
+  return [course.code, course.className, i18n.t('courses.sks', { count: course.credits })]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** Mata kuliah dari periode mana pun (detail juga dibuka dari periode lama). */
+export function getCourseByIdFromDb(courseId: string): Course | undefined {
+  const db = getDb();
+  if (!db) return MOCK_COURSES.find((c) => c.id === courseId);
+
+  const { openDatabaseSync } = require('expo-sqlite');
+  const row = openDatabaseSync('app.db').getFirstSync(
+    'SELECT semester_id FROM courses WHERE id = ? AND deleted_at IS NULL;',
+    [courseId]
+  ) as { semester_id: string } | null;
+  return row ? getCoursesFromDb(row.semester_id).find((c) => c.id === courseId) : undefined;
+}
+
 export function filterActiveCourses(courses: Course[], semesterId: string): Course[] {
   return courses
     .filter((c) => c.semesterId === semesterId && !c.deletedAt)
@@ -269,7 +289,7 @@ export function buildCoursesViewData(params: {
     for (const ev of courseEvents) {
       if (ev.weekday) {
         const dayName = daysShort()[ev.weekday - 1] ?? '';
-        const timeRange = `${formatMinutesToTime(ev.startMin)} - ${formatMinutesToTime(ev.endMin)}`;
+        const timeRange = `${formatMinutesToTime(ev.startMin)} – ${formatMinutesToTime(ev.endMin)}`;
         scheduleParts.push(`${dayName} ${timeRange}`);
       }
       if (ev.room && !primaryRoom && ev.room !== c.className) {

@@ -1,612 +1,310 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { View, Text, ScrollView } from 'react-native';
-import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
-import {
-  ArrowLeft,
-  User,
-  MapPin,
-  Clock,
-  Plus,
-  Calendar,
-  ChevronDown,
-  ChevronUp,
-} from 'lucide-react-native';
-import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
-import { layoutAnimateNext, isTactileEnabled } from '../../features/device/motion.ts';
-import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
-import { Checkbox } from '../../components/ui/Checkbox.tsx';
-import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
-import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
-import {
-  getEventsFromDb,
-  getExceptionsFromDb,
-  formatMinutesToTime,
-} from '../../data/repositories/calendarRepo.ts';
-import { partitionCourseEvents } from '../../domain/courseSchedule.ts';
-import { formatDateIndoShort } from '../../domain/time.ts';
-import {
-  getTasksFromDb,
-  toggleTaskDoneInDb,
-  formatTaskDueDate,
-} from '../../data/repositories/tasksRepo.ts';
-import { TaskDetailModal } from '../tasks/TaskDetailModal.tsx';
-import type { Task } from '../../domain/types.ts';
 import { useTranslation } from 'react-i18next';
+import { ArrowLeft, ChevronDown, ChevronRight, Trash2 } from 'lucide-react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
+import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
+import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
+import { layoutAnimateNext } from '../../features/device/motion.ts';
+import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
+import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
+import {
+  deleteCourseInDb,
+  formatCourseInfo,
+  getCourseByIdFromDb,
+} from '../../data/repositories/coursesRepo.ts';
+import { getEventsFromDb, getExceptionsFromDb } from '../../data/repositories/calendarRepo.ts';
+import { getTasksFromDb, toggleTaskDoneInDb } from '../../data/repositories/tasksRepo.ts';
+import { reconcileAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
+import { partitionCourseEvents, type CourseEventHistoryItem } from '../../domain/courseSchedule.ts';
+import { addDays, findNextClass } from '../../domain/homeSummary.ts';
+import {
+  formatDateIndoDay,
+  formatDateIndoShort,
+  formatMinutesToTime,
+  localDateStr,
+} from '../../domain/time.ts';
+import type { Event, Task } from '../../domain/types.ts';
 import { daysFull } from '../../i18n/dateNames.ts';
+import { TaskDetailModal } from '../tasks/TaskDetailModal.tsx';
+import { DetailRow } from './components/DetailRow.tsx';
+import { DetailTaskCard } from './components/DetailTaskCard.tsx';
 import { createStyles } from './courseDetail.styles.ts';
 
-const weekdayName = (wd: number): string | undefined => daysFull()[wd % 7];
+const timeRange = (startMin: number, endMin: number) =>
+  `${formatMinutesToTime(startMin)} – ${formatMinutesToTime(endMin)}`;
+
+const joinParts = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' · ');
 
 export default function CourseDetailScreen() {
-  const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const { theme } = useTheme();
+  const { colors, courseDetail: layout } = theme.kawal;
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const [refreshKey, setRefreshKey] = useState(0);
-
-  useFocusEffect(
-    useCallback(() => {
-      setRefreshKey((k) => k + 1);
-    }, [])
-  );
-
-  const course = useMemo(() => {
-    const all = getCoursesFromDb();
-    return all.find((c) => c.id === id);
-  }, [id, refreshKey]);
-
-  const courseEvents = useMemo(() => {
-    if (!id) return [];
-    return getEventsFromDb()
-      .filter((e) => e.courseId === id && !e.deletedAt);
-  }, [id, refreshKey]);
-
-  const { routineSchedules, upcomingExams, historyItems } = useMemo(() => {
-    if (!id || courseEvents.length === 0) {
-      return { routineSchedules: [], upcomingExams: [], historyItems: [] };
-    }
-    const eventIds = new Set(courseEvents.map((e) => e.id));
-    const exceptions = getExceptionsFromDb().filter((ex) => eventIds.has(ex.eventId));
-    return partitionCourseEvents(courseEvents, exceptions);
-  }, [id, courseEvents]);
-
-  const [tasks, setTasks] = useState<Task[]>(() => {
-    if (!id) return [];
-    return getTasksFromDb().filter((t) => t.courseId === id && !t.deletedAt);
-  });
-  const [undoTask, setUndoTask] = useState<{ taskId: string; title: string } | null>(null);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (id) {
-        setTasks(getTasksFromDb().filter((t) => t.courseId === id && !t.deletedAt));
-      }
-    }, [id])
-  );
-
-  const activeTaskList = useMemo(
-    () => tasks.filter((t) => t.status !== 'DONE'),
-    [tasks]
-  );
-  const completedTaskList = useMemo(
-    () => tasks.filter((t) => t.status === 'DONE'),
-    [tasks]
-  );
-
-  const liveScheduleStatus = useMemo(() => {
-    if (routineSchedules.length === 0) return null;
-
-    const now = new Date();
-    const todayWeekday = ((now.getDay() + 6) % 7) + 1;
-    const currentMin = now.getHours() * 60 + now.getMinutes();
-
-    const ongoingEvent = routineSchedules.find(
-      (ev) => ev.weekday === todayWeekday && currentMin >= ev.startMin && currentMin < ev.endMin
-    );
-    if (ongoingEvent) {
-      const remainingMin = ongoingEvent.endMin - currentMin;
-      return {
-        type: 'LIVE' as const,
-        eventId: ongoingEvent.id,
-        badgeLabel: t('courses.liveBadge'),
-        dotColor: THEME.colors.mint,
-        title: t('courses.remaining', { count: remainingMin }),
-        subtitle: `${t('courses.endsAt', { time: formatMinutesToTime(ongoingEvent.endMin) })}${ongoingEvent.room ? ` • ${ongoingEvent.room}` : ''}`,
-      };
-    }
-
-    const todayUpcoming = routineSchedules.find(
-      (ev) => ev.weekday === todayWeekday && currentMin < ev.startMin
-    );
-    if (todayUpcoming) {
-      const diffMin = todayUpcoming.startMin - currentMin;
-      const hours = Math.floor(diffMin / 60);
-      const mins = diffMin % 60;
-      const countdownStr =
-        hours > 0 ? t('courses.hoursMinLeft', { hours, minutes: mins }) : t('courses.minLeft', { minutes: mins });
-      return {
-        type: 'TODAY' as const,
-        eventId: todayUpcoming.id,
-        badgeLabel: t('courses.todayBadge'),
-        dotColor: THEME.colors.primary,
-        title: t('courses.startsIn', { when: countdownStr }),
-        subtitle: `${t('courses.atTime', { start: formatMinutesToTime(todayUpcoming.startMin), end: formatMinutesToTime(todayUpcoming.endMin) })}${todayUpcoming.room ? ` • ${todayUpcoming.room}` : ''}`,
-      };
-    }
-
-    let nextEvent = null;
-    let minDaysDiff = 999;
-    for (const ev of routineSchedules) {
-      if (!ev.weekday) continue;
-      const daysDiff = ((ev.weekday - todayWeekday + 7) % 7) || 7;
-      if (daysDiff < minDaysDiff) {
-        minDaysDiff = daysDiff;
-        nextEvent = ev;
-      }
-    }
-
-    if (nextEvent && nextEvent.weekday) {
-      const dayName = weekdayName(nextEvent.weekday) ?? t('courses.otherDay');
-      const daysText = minDaysDiff === 1 ? t('courses.tomorrow') : t('courses.daysLater', { count: minDaysDiff });
-      return {
-        type: 'UPCOMING' as const,
-        eventId: nextEvent.id,
-        badgeLabel: t('courses.nextBadge'),
-        dotColor: THEME.colors.periwinkle,
-        title: `${dayName} (${daysText})`,
-        subtitle: `${t('courses.atTime', { start: formatMinutesToTime(nextEvent.startMin), end: formatMinutesToTime(nextEvent.endMin) })}${nextEvent.room ? ` • ${nextEvent.room}` : ''}`,
-      };
-    }
-
-    return null;
-  }, [routineSchedules, refreshKey, t]);
-
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
-  const [isScheduleHistoryExpanded, setIsScheduleHistoryExpanded] = useState(false);
+  const [undoTask, setUndoTask] = useState<{ taskId: string; title: string } | null>(null);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  const openTaskModal = (task: Task) => {
-    setSelectedTask(task);
-  };
+  const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
+  useFocusEffect(refresh);
 
-  const toggleTask = (taskId: string) => {
-    const task = tasks.find((t) => t.id === taskId);
-    if (!task) return;
-    const isNowDone = task.status !== 'DONE';
-    try {
-      toggleTaskDoneInDb(taskId, isNowDone);
-    } catch (err: any) {
-      showAlert({ title: 'Gagal Memperbarui', message: err?.message || 'Tidak dapat mengubah status tugas.', variant: 'danger' });
-      return;
-    }
-    layoutAnimateNext();
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === taskId
-          ? {
-              ...t,
-              status: isNowDone ? 'DONE' : 'TODO',
-              completedAt: isNowDone ? Date.now() : undefined,
-            }
-          : t
-      )
-    );
-    if (isNowDone) {
-      setUndoTask({ taskId, title: task.title });
-    }
-  };
+  const data = useMemo(() => {
+    const course = id ? getCourseByIdFromDb(id) : undefined;
+    if (!course) return null;
+    const now = Date.now();
+    const today = localDateStr(now);
+    const clock = new Date(now);
+    const events = getEventsFromDb(course.semesterId).filter((e) => e.courseId === course.id && !e.deletedAt);
+    const eventIds = new Set(events.map((e) => e.id));
+    const exceptions = getExceptionsFromDb().filter((ex) => eventIds.has(ex.eventId));
+    const classes = events.filter((e) => e.kind !== 'EXAM');
+    const next = findNextClass(classes, exceptions, today, clock.getHours() * 60 + clock.getMinutes());
+    return {
+      course,
+      now,
+      today,
+      ...partitionCourseEvents(events, exceptions, now),
+      nextClass: next.current ?? next.after,
+      isOngoing: next.state === 'ongoing',
+      tasks: getTasksFromDb(course.semesterId)
+        .filter((task) => task.courseId === course.id && !task.deletedAt)
+        .sort((a, b) => a.dueAt - b.dueAt),
+    };
+  }, [id, refreshKey]);
 
-  const handleUndoTaskDone = () => {
-    if (!undoTask) return;
-    try {
-      toggleTaskDoneInDb(undoTask.taskId, false);
-    } catch {
-      return;
-    }
-    layoutAnimateNext();
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === undoTask.taskId
-          ? {
-              ...t,
-              status: 'TODO',
-              completedAt: undefined,
-            }
-          : t
-      )
-    );
-    setUndoTask(null);
-  };
+  const goBack = () => router.back();
 
-  if (!course) {
+  if (!data) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <View style={{ padding: 20 }}>
-          <Text style={styles.headerTitle}>{t('courses.notFound')}</Text>
-          <Pressable
-            onPress={() => router.back()}
-            style={[styles.addTaskButton, { marginTop: 16 }]}
-          >
-            <Text style={styles.addTaskButtonText}>{t('actions.back')}</Text>
-          </Pressable>
+        <View style={styles.notFound}>
+          <Text style={styles.name}>{t('courses.notFound')}</Text>
+          <AppButton title={t('actions.back')} onPress={goBack} />
         </View>
       </SafeAreaView>
     );
   }
 
-  const courseColor =
-    THEME.colors.course[
-    (course.colorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
-    ] ?? THEME.colors.periwinkle;
+  const { course, now, today, routineSchedules, upcomingExams, historyItems, tasks, nextClass, isOngoing } = data;
+  const activeTasks = tasks.filter((task) => task.status !== 'DONE');
+  const doneTasks = tasks.filter((task) => task.status === 'DONE').reverse();
 
-  const activeTasks = tasks.filter((t) => t.status !== 'DONE');
+  const scheduleDay = (event: Event) =>
+    event.weekday ? (daysFull()[event.weekday % 7] ?? '') : formatDateIndoDay(event.date ?? today);
+
+  const nextDay = (date: string) =>
+    date === today
+      ? t('courses.today')
+      : date === addDays(today, 1)
+        ? t('courses.tomorrow')
+        : formatDateIndoShort(date);
+
+  const historyStatus = (item: CourseEventHistoryItem) =>
+    t(
+      item.status === 'CANCELLED'
+        ? 'courses.statusCancelled'
+        : item.status === 'MOVED'
+          ? 'courses.statusMoved'
+          : 'courses.statusCompleted',
+    );
+
+  const setTaskDone = (taskId: string, done: boolean): boolean => {
+    try {
+      toggleTaskDoneInDb(taskId, done);
+    } catch (err: any) {
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '', variant: 'danger' });
+      return false;
+    }
+    reconcileAlarmQueue();
+    layoutAnimateNext();
+    refresh();
+    return true;
+  };
+
+  const toggleTask = (task: Task) => {
+    const done = task.status !== 'DONE';
+    if (setTaskDone(task.id, done) && done) setUndoTask({ taskId: task.id, title: task.title });
+  };
+
+  const deleteCourse = () => {
+    setIsDeleteOpen(false);
+    try {
+      deleteCourseInDb(course.id);
+    } catch (err: any) {
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '', variant: 'danger' });
+      return;
+    }
+    reconcileAlarmQueue();
+    goBack();
+  };
+
+  const taskCard = (task: Task) => (
+    <DetailTaskCard
+      key={task.id}
+      task={task}
+      now={now}
+      onOpen={() => setSelectedTask(task)}
+      onToggle={() => toggleTask(task)}
+    />
+  );
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        
-        <View style={styles.headerRow}>
-          <View style={styles.headerLeft}>
-            <View style={styles.backButtonContainer}>
-              <View style={styles.backButtonShadow} />
-              <Pressable
-                onPress={() => router.back()}
-                style={({ pressed }) => [
-                  styles.backButton,
-                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                ]}
-                accessibilityLabel={t('actions.back')}
-              >
-                <ArrowLeft size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-              </Pressable>
-            </View>
-            <Text style={styles.headerTitle}>{t('courses.detailTitle')}</Text>
-          </View>
-        </View>
-
-        <View style={styles.heroCard}>
-          <View style={[styles.heroColorStrip, { backgroundColor: courseColor }]} />
-
-          <View style={styles.heroTopRow}>
-            <View style={styles.badgeGroup}>
-              {course.code && (
-                <View style={[styles.codeBadge, { backgroundColor: courseColor }]}>
-                  <Text style={styles.codeBadgeText}>{course.code}</Text>
-                </View>
-              )}
-              <Text style={styles.classSksText}>
-                {course.className ? `${course.className} • ` : ''}{t('courses.sks', { count: course.credits })}
-              </Text>
-            </View>
-          </View>
-
-          <Text style={styles.heroTitle}>{course.name}</Text>
-
-          <View style={styles.heroMetaCol}>
-            {course.lecturer && (
-              <View style={styles.metaRow}>
-                <User size={15} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.metaText}>{course.lecturer}</Text>
-              </View>
-            )}
-            {course.className && (
-              <View style={styles.metaRow}>
-                <MapPin size={15} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.metaText}>{course.className}</Text>
-              </View>
-            )}
-          </View>
-
-          {liveScheduleStatus && (
-            <View style={styles.heroStatusBanner}>
-              <View style={styles.heroStatusTopRow}>
-                <View style={styles.heroStatusBadge}>
-                  <View
-                    style={[
-                      styles.heroStatusDot,
-                      { backgroundColor: liveScheduleStatus.dotColor },
-                    ]}
-                  />
-                  <Text style={styles.heroStatusBadgeText}>
-                    {liveScheduleStatus.badgeLabel}
-                  </Text>
-                </View>
-                <Text style={styles.heroStatusCountdown}>
-                  {liveScheduleStatus.title}
-                </Text>
-              </View>
-              <Text style={{ fontSize: 11, color: THEME.colors.ink, opacity: 0.7 }}>
-                {liveScheduleStatus.subtitle}
-              </Text>
-            </View>
-          )}
-        </View>
-
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>{t('courses.scheduleSection')}</Text>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.bar}>
           <Pressable
-            style={styles.sectionBadge}
-            onPress={() => router.push('/(tabs)/add?type=schedule')}
+            style={styles.barSlot}
+            onPress={goBack}
             accessibilityRole="button"
+            accessibilityLabel={t('actions.back')}
           >
-            <Text style={styles.sectionBadgeText}>+ {t('courses.scheduleCount', { count: routineSchedules.length })}</Text>
+            <ArrowLeft size={layout.backIcon} strokeWidth={2} color={colors.text} />
+          </Pressable>
+          <Text style={styles.barTitle}>{t('courses.detailTitle')}</Text>
+          <Pressable
+            style={[styles.barSlot, styles.barSlotRight]}
+            onPress={() => setIsDeleteOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('courses.deleteOne')}
+          >
+            <Trash2 size={layout.actionIcon} strokeWidth={2} color={colors.text} />
           </Pressable>
         </View>
 
-        {routineSchedules.length > 0 ? (
-          <View style={styles.scheduleCardList}>
-            {routineSchedules.map((ev) => {
-              const isEventLive = liveScheduleStatus?.eventId === ev.id && liveScheduleStatus.type === 'LIVE';
-              const isEventTodayUpcoming = liveScheduleStatus?.eventId === ev.id && liveScheduleStatus.type === 'TODAY';
-              const dayLabel = ev.weekday
-                ? (weekdayName(ev.weekday) ?? t('courses.day'))
-                : ev.date
-                  ? formatDateIndoShort(ev.date)
-                  : t('courses.special');
-              return (
-                <View key={ev.id} style={styles.scheduleCard}>
-                  <View style={styles.scheduleLeft}>
-                    <View style={styles.dayBadge}>
-                      <Text style={styles.dayBadgeText}>{dayLabel}</Text>
-                    </View>
-                    {ev.kind === 'PRACTICUM' && (
-                      <View style={styles.practicumBadge}>
-                        <Text style={styles.practicumBadgeText}>{t('courses.practicumBadge')}</Text>
-                      </View>
-                    )}
-                    <Text style={styles.scheduleTimeText}>
-                      {formatMinutesToTime(ev.startMin)} - {formatMinutesToTime(ev.endMin)}
-                    </Text>
-                    {isEventLive && (
-                      <View style={styles.scheduleLiveBadge}>
-                        <View style={styles.heroStatusDot} />
-                        <Text style={styles.scheduleLiveText}>{t('courses.liveBadge')}</Text>
-                      </View>
-                    )}
-                    {isEventTodayUpcoming && (
-                      <View style={[styles.scheduleLiveBadge, { backgroundColor: THEME.colors.mint }]}>
-                        <Text style={styles.scheduleLiveText}>{t('courses.todayBadge')}</Text>
-                      </View>
-                    )}
-                  </View>
-
-                  {ev.room && (
-                    <View style={styles.scheduleRoomRow}>
-                      <MapPin size={13} color={THEME.colors.ink} strokeWidth={2} />
-                      <Text style={styles.scheduleRoomText}>{ev.room}</Text>
-                    </View>
-                  )}
-                </View>
-              );
-            })}
-          </View>
-        ) : upcomingExams.length === 0 && historyItems.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>{t('courses.noSchedule')}</Text>
-          </View>
-        ) : null}
-
-        {upcomingExams.length > 0 && (
-          <>
-            <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>{t('courses.examsSection')}</Text>
-              <Pressable
-                style={styles.sectionBadge}
-                onPress={() => router.push('/(tabs)/add?type=exam')}
-                accessibilityRole="button"
-              >
-                <Text style={styles.sectionBadgeText}>+ {t('courses.examCount', { count: upcomingExams.length })}</Text>
-              </Pressable>
-            </View>
-            <View style={styles.scheduleCardList}>
-              {upcomingExams.map((ev) => (
-                <View key={ev.id} style={styles.examCard}>
-                  <View style={styles.examTopRow}>
-                    <View style={styles.examBadge}>
-                      <Text style={styles.examBadgeText}>{t('courses.examBadge')}</Text>
-                    </View>
-                    <Text style={styles.examDateText}>
-                      {ev.date ? formatDateIndoShort(ev.date) : t('courses.special')}
-                    </Text>
-                  </View>
-                  <Text style={styles.examTitleText}>{ev.title}</Text>
-                  <View style={styles.examMetaRow}>
-                    <View style={styles.scheduleRoomRow}>
-                      <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
-                      <Text style={styles.taskDueText}>
-                        {formatMinutesToTime(ev.startMin)} - {formatMinutesToTime(ev.endMin)}
-                      </Text>
-                    </View>
-                    {ev.room && (
-                      <View style={styles.scheduleRoomRow}>
-                        <MapPin size={12} color={THEME.colors.muted} strokeWidth={2} />
-                        <Text style={styles.taskDueText}>{ev.room}</Text>
-                      </View>
-                    )}
-                  </View>
-                </View>
-              ))}
-            </View>
-          </>
-        )}
-
-        {historyItems.length > 0 && (
-          <View style={[styles.completedSection, { marginBottom: 20, marginTop: 0 }]}>
-            <Pressable
-              style={styles.completedHeaderRow}
-              onPress={() => {
-                layoutAnimateNext();
-                setIsScheduleHistoryExpanded((prev) => !prev);
-              }}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: isScheduleHistoryExpanded }}
-            >
-              <Text style={styles.completedHeaderTitle}>
-                {t('courses.scheduleHistorySection', { count: historyItems.length })}
-              </Text>
-              {isScheduleHistoryExpanded ? (
-                <ChevronUp size={16} color={THEME.colors.muted} strokeWidth={2.5} />
-              ) : (
-                <ChevronDown size={16} color={THEME.colors.muted} strokeWidth={2.5} />
-              )}
-            </Pressable>
-            {isScheduleHistoryExpanded &&
-              historyItems.map((item) => {
-                const statusLabel =
-                  item.status === 'CANCELLED'
-                    ? t('courses.historyCancelled')
-                    : item.status === 'MOVED'
-                      ? t('courses.historyMoved')
-                      : t('courses.historyCompleted');
-                const statusBg =
-                  item.status === 'CANCELLED'
-                    ? THEME.colors.coral
-                    : item.status === 'MOVED'
-                      ? THEME.colors.primary
-                      : THEME.colors.mint;
-                const kindLabel =
-                  item.kind === 'EXAM'
-                    ? t('courses.examLabel')
-                    : item.kind === 'PRACTICUM'
-                      ? t('courses.practicumLabel')
-                      : t('courses.lectureLabel');
-                return (
-                  <View key={item.id} style={styles.historyCard}>
-                    <View style={styles.historyTopRow}>
-                      <View style={[styles.historyStatusBadge, { backgroundColor: statusBg }]}>
-                        <Text style={styles.historyStatusText}>{statusLabel}</Text>
-                      </View>
-                      <Text style={styles.historyKindText}>{kindLabel}</Text>
-                    </View>
-                    <Text style={styles.historyTitleText}>{item.title}</Text>
-                    <Text style={styles.historyMetaText}>
-                      {formatDateIndoShort(item.date)} • {formatMinutesToTime(item.startMin)} - {formatMinutesToTime(item.endMin)}
-                      {item.room ? ` • ${item.room}` : ''}
-                    </Text>
-                    {item.note ? (
-                      <Text style={styles.historyNoteText}>{item.note}</Text>
-                    ) : null}
-                  </View>
-                );
-              })}
-          </View>
-        )}
-
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>{t('courses.tasksSection')}</Text>
-          <View style={styles.sectionBadge}>
-            <Text style={styles.sectionBadgeText}>{t('courses.taskActive', { count: activeTaskList.length })}</Text>
-          </View>
+        <View style={styles.head}>
+          <Text style={styles.info}>{formatCourseInfo(course)}</Text>
+          <Text style={styles.name} accessibilityRole="header">{course.name}</Text>
+          {!!course.lecturer && <Text style={styles.lecturer}>{course.lecturer}</Text>}
         </View>
 
-        {tasks.length > 0 ? (
-          <View style={styles.tasksCardList}>
-            
-            {activeTaskList.map((tk) => (
-              <Pressable
-                key={tk.id}
-                style={styles.taskItemCard}
-                onPress={() => openTaskModal(tk)}
-                accessibilityRole="button"
-                accessibilityLabel={t('courses.taskA11y', { title: tk.title })}
-              >
-                <Checkbox checked={false} onToggle={() => toggleTask(tk.id)} />
-                <View style={styles.taskItemContent}>
-                  <Text style={styles.taskItemTitle}>{tk.title}</Text>
-                  <View style={styles.taskDueRow}>
-                    <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
-                    <Text style={styles.taskDueText}>
-                      {formatTaskDueDate(tk.dueAt, tk.dueHasTime)}
-                    </Text>
-                  </View>
-                </View>
-              </Pressable>
-            ))}
-
-            {completedTaskList.length > 0 && (
-              <View style={styles.completedSection}>
-                <Pressable
-                  style={styles.completedHeaderRow}
-                  onPress={() => {
-                    layoutAnimateNext();
-                    setIsHistoryExpanded((prev) => !prev);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: isHistoryExpanded }}
-                >
-                  <Text style={styles.completedHeaderTitle}>
-                    {t('courses.taskHistorySection', { count: completedTaskList.length })}
-                  </Text>
-                  {isHistoryExpanded ? (
-                    <ChevronUp size={16} color={THEME.colors.muted} strokeWidth={2.5} />
-                  ) : (
-                    <ChevronDown size={16} color={THEME.colors.muted} strokeWidth={2.5} />
-                  )}
-                </Pressable>
-                {isHistoryExpanded &&
-                  completedTaskList.map((tk) => (
-                    <Pressable
-                      key={tk.id}
-                      style={styles.taskItemCard}
-                      onPress={() => openTaskModal(tk)}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('courses.taskDoneA11y', { title: tk.title })}
-                    >
-                      <Checkbox checked={true} onToggle={() => toggleTask(tk.id)} />
-                      <View style={styles.taskItemContent}>
-                        <Text style={styles.taskItemTitleDone}>{tk.title}</Text>
-                        <View style={styles.taskDueRow}>
-                          <Clock size={12} color={THEME.colors.muted} strokeWidth={2} />
-                          <Text style={styles.taskDueText}>
-                            {formatTaskDueDate(tk.dueAt, tk.dueHasTime)}
-                          </Text>
-                        </View>
-                      </View>
-                    </Pressable>
-                  ))}
-              </View>
-            )}
+        {nextClass && (
+          <View style={styles.next}>
+            <Text style={styles.nextLabel}>{t(isOngoing ? 'courses.ongoing' : 'courses.next')}</Text>
+            <Text style={styles.nextTime}>
+              {joinParts(nextDay(nextClass.date), timeRange(nextClass.startMin, nextClass.endMin))}
+            </Text>
+            {!!nextClass.room && <Text style={styles.nextRoom}>{nextClass.room}</Text>}
           </View>
-        ) : (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>{t('courses.noTasks')}</Text>
+        )}
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>
+            {t('courses.scheduleHeading', { count: routineSchedules.length })}
+          </Text>
+          {routineSchedules.length === 0 && <Text style={styles.sectionEmpty}>{t('courses.noSchedule')}</Text>}
+          {routineSchedules.map((event) => (
+            <DetailRow
+              key={event.id}
+              title={scheduleDay(event)}
+              subtitle={joinParts(
+                event.kind === 'PRACTICUM' ? t('courses.practicumLabel') : undefined,
+                event.room,
+              )}
+              right={timeRange(event.startMin, event.endMin)}
+            />
+          ))}
+        </View>
+
+        {upcomingExams.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('courses.examHeading', { count: upcomingExams.length })}</Text>
+            {upcomingExams.map((event) => (
+              <DetailRow
+                key={event.id}
+                title={event.title}
+                subtitle={joinParts(event.date ? formatDateIndoDay(event.date) : undefined, event.room)}
+                right={formatMinutesToTime(event.startMin)}
+              />
+            ))}
+          </View>
+        )}
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{t('courses.taskHeading', { count: activeTasks.length })}</Text>
+          {activeTasks.length === 0 && <Text style={styles.sectionEmpty}>{t('courses.noActiveTasks')}</Text>}
+          {activeTasks.map(taskCard)}
+        </View>
+
+        <AppButton
+          title={t('courses.addTask')}
+          size="md"
+          onPress={() => router.push(`/(tabs)/add?type=task&courseId=${course.id}`)}
+        />
+
+        {(historyItems.length > 0 || doneTasks.length > 0) && (
+          <View style={styles.section}>
             <Pressable
-              style={({ pressed }) => [
-                styles.addTaskButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={() => router.push('/(tabs)/add')}
-              accessibilityLabel={t('courses.addTaskA11y')}
+              style={styles.history}
+              onPress={() => {
+                layoutAnimateNext();
+                setIsHistoryOpen((open) => !open);
+              }}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: isHistoryOpen }}
             >
-              <Plus size={14} color={THEME.colors.onPrimary} strokeWidth={3} />
-              <Text style={styles.addTaskButtonText}>{t('courses.createTask')}</Text>
+              <Text style={styles.historyText}>{t('courses.history')}</Text>
+              {isHistoryOpen ? (
+                <ChevronDown size={layout.chevron} strokeWidth={2} color={colors.textMuted} />
+              ) : (
+                <ChevronRight size={layout.chevron} strokeWidth={2} color={colors.textMuted} />
+              )}
             </Pressable>
+            {isHistoryOpen && (
+              <>
+                {historyItems.map((item) => (
+                  <DetailRow
+                    key={item.id}
+                    title={item.title}
+                    subtitle={joinParts(historyStatus(item), formatDateIndoShort(item.date), item.room)}
+                    note={item.note}
+                    right={formatMinutesToTime(item.startMin)}
+                  />
+                ))}
+                {doneTasks.map(taskCard)}
+              </>
+            )}
           </View>
         )}
       </ScrollView>
+
+      <AppDialog
+        visible={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        closeLabel={t('actions.cancel')}
+        title={t('courses.deleteOneTitle', { name: course.name })}
+        message={t('courses.deleteOneMsg', {
+          schedules: routineSchedules.length + upcomingExams.length,
+          tasks: tasks.length,
+        })}
+      >
+        <AppButton title={t('courses.deleteOne')} variant="danger" size="md" onPress={deleteCourse} />
+        <AppButton title={t('actions.cancel')} variant="secondary" size="md" onPress={() => setIsDeleteOpen(false)} />
+      </AppDialog>
 
       <TaskDetailModal
         task={selectedTask}
         visible={selectedTask !== null}
         onClose={() => setSelectedTask(null)}
-        onToggleDone={(tk) => toggleTask(tk.id)}
-        onTaskUpdated={(updated) =>
-          setTasks((prev) => prev.map((tk) => (tk.id === updated.id ? { ...tk, ...updated } : tk)))
-        }
+        onToggleDone={toggleTask}
+        onTaskUpdated={refresh}
+        onDeleted={refresh}
       />
 
       <UndoSnackbar
         visible={undoTask !== null}
         message={undoTask ? t('courses.taskDoneToast', { title: undoTask.title }) : ''}
-        onUndo={handleUndoTaskDone}
+        onUndo={() => {
+          if (undoTask && setTaskDone(undoTask.taskId, false)) setUndoTask(null);
+        }}
         onDismiss={() => setUndoTask(null)}
       />
       {alertElement}

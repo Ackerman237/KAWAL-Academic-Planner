@@ -209,6 +209,22 @@ export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
   }
 }
 
+/** Hapus tugas (soft delete, sama seperti hapus mata kuliah). */
+export function deleteTaskInDb(taskId: string): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    const now = Date.now();
+    expoDb.runSync('UPDATE tasks SET deleted_at = ?, updated_at = ? WHERE id = ?;', [now, now, taskId]);
+  } catch (err) {
+    console.error('Failed to delete task in SQLite:', err);
+    throw err;
+  }
+}
+
 export interface EnrichedTaskItem extends Task {
   courseName?: string;
   courseColorKey?: string;

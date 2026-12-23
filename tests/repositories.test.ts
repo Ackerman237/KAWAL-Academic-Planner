@@ -356,7 +356,7 @@ test('buildCoursesViewData: aggregates credits, schedule summaries, and active t
   assert.equal(result.totalCredits, 7);
   assert.equal(result.courses.length, 2);
   assert.equal(result.courses[0]?.activeTaskCount, 1);
-  assert.equal(result.courses[0]?.scheduleSummary, 'Sen 07:30 - 09:10 · Kam 10:00 - 11:40');
+  assert.equal(result.courses[0]?.scheduleSummary, 'Sen 07:30 – 09:10 · Kam 10:00 – 11:40');
   assert.equal(result.courses[1]?.activeTaskCount, 0);
   assert.equal(result.courses[1]?.scheduleSummary, 'Jadwal belum diatur');
 });
