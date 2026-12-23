@@ -1,7 +1,11 @@
 ﻿import { useFonts } from 'expo-font';
-import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
-import { Inter_400Regular, Inter_500Medium, Inter_700Bold } from '@expo-google-fonts/inter';
-import { Fredoka_700Bold } from '@expo-google-fonts/fredoka';
+// Impor per bobot: impor dari akar paket ikut membundel semua file font ke APK.
+import { SpaceGrotesk_500Medium } from '@expo-google-fonts/space-grotesk/500Medium';
+import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { Fredoka_700Bold } from '@expo-google-fonts/fredoka/700Bold';
 import { TYPOGRAPHY } from '../theme/tokens.ts';
 
 export function useAppFonts(): boolean {

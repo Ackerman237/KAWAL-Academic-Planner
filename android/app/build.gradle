@@ -120,6 +120,15 @@ android {
     }
 }
 
+// Pangkas ukuran APK rilis: x86 hanya untuk emulator (pustaka bawaan React Native
+// tetap ikut ke APK universal), dan libcrsqlite hanya dimuat bila enableCRSQLite dipakai.
+// Debug dibiarkan utuh agar emulator x86 tetap jalan.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.jniLibs.excludes.addAll("**/x86/**", "**/x86_64/**","**/libcrsqlite.so")
+    }
+}
+
 dependencies {
     implementation("com.facebook.react:react-android")
 
