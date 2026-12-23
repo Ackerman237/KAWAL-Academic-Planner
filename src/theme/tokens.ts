@@ -542,6 +542,8 @@ export interface KawalColors {
   dangerSoft: string;
   warning: string;
   warningSoft: string;
+  info: string;
+  infoSoft: string;
 }
 
 export const KAWAL_LIGHT: KawalColors = {
@@ -560,6 +562,8 @@ export const KAWAL_LIGHT: KawalColors = {
   dangerSoft: '#F2D9D2',
   warning: '#8A6414',
   warningSoft: '#F3E3B5',
+  info: '#2F5D6B',
+  infoSoft: '#CFE0EA',
 };
 
 export const KAWAL_DARK: KawalColors = {
@@ -578,6 +582,9 @@ export const KAWAL_DARK: KawalColors = {
   dangerSoft: '#3A2420',
   warning: '#E0B45A',
   warningSoft: '#3A3018',
+  // Belum ada warna gelap untuk "info" di Figma: sementara memakai textMuted dan surfaceSunken gelap.
+  info: '#9AA597',
+  infoSoft: '#222F29',
 };
 
 export const KAWAL_SPACE = { s4: 4, s8: 8, s12: 12, s16: 16, s20: 20, s24: 24 } as const;
@@ -653,6 +660,35 @@ export const KAWAL_TEXT = {
   emptyBody: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 13, lineHeight: 19 },
   detailTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 22 },
   conflictHead: { fontFamily: KAWAL_FONTS.bodyBold, fontSize: 13 },
+  sessionTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 20 },
+  sessionSection: { fontFamily: KAWAL_FONTS.title, fontSize: 15 },
+  sessionEyebrow: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 10 },
+  sessionBody: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 12, lineHeight: 17 },
+  sessionHint: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 11.5, lineHeight: 15 },
+  reasonChip: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 12 },
+  timeLabel: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 11 },
+  timeValue: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 16 },
+} as const;
+
+// Lembar sesi dan layar "Pindahkan Pertemuan".
+export const KAWAL_SESSION = {
+  screenTop: 48,
+  closeButton: 32,
+  closeIcon: 16,
+  iconTile: 42,
+  moveIcon: 20,
+  chevron: 18,
+  infoIcon: 18,
+  chipHeight: 24,
+  noteRadius: 15,
+  noteIcon: 14,
+  fieldHeight: 52,
+  timeHeight: 60,
+  modeHeight: 44,
+  modeIcon: 16,
+  reasonHeight: 38,
+  noteHeight: 92,
+  buttonHeight: 54,
 } as const;
 
 export const KAWAL_CALENDAR = {
@@ -709,6 +745,7 @@ export function buildKawalTheme(isDark: boolean) {
     nav: KAWAL_NAV,
     home: KAWAL_HOME,
     calendar: KAWAL_CALENDAR,
+    session: KAWAL_SESSION,
     fonts: KAWAL_FONTS,
     text: KAWAL_TEXT,
     shadows: KAWAL_SHADOWS,

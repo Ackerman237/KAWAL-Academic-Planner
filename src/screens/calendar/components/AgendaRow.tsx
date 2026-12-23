@@ -1,11 +1,12 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { MapPin } from 'lucide-react-native';
+import { Info, MapPin, Video } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
+import { AppBadge, type AppBadgeTone } from '../../../components/ui/kawal/AppBadge.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { createStyles } from '../calendar.styles.ts';
 
-export type AgendaTone = 'active' | 'normal' | 'muted' | 'conflict';
+export type AgendaTone = 'active' | 'normal' | 'muted' | 'conflict' | 'outlined' | 'online';
 
 interface AgendaRowProps {
   start: string;
@@ -16,6 +17,15 @@ interface AgendaRowProps {
   note?: string;
   tone: AgendaTone;
   struck?: boolean;
+  badges?: { label: string; tone: AppBadgeTone }[];
+  /** Ruang berupa kelas online: ikonnya video. */
+  online?: boolean;
+  /** Jadwal asal pertemuan yang dipindah. */
+  formerly?: string;
+  /** Alasan batal. */
+  reason?: string;
+  /** Catatan di kotak kecil dalam kartu. */
+  notice?: string;
   last: boolean;
   onPress?: () => void;
   accessibilityLabel: string;
@@ -23,11 +33,12 @@ interface AgendaRowProps {
 
 /** Satu baris linimasa: jam, titik dan garis, lalu kartu. */
 export function AgendaRow({
-  start, end, title, room, note, tone, struck, last, onPress, accessibilityLabel,
+  start, end, title, room, note, tone, struck, badges, online, formerly, reason, notice, last, onPress, accessibilityLabel,
 }: AgendaRowProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const active = tone === 'active';
+  const RoomIcon = online ? Video : MapPin;
 
   return (
     <View style={styles.row}>
@@ -46,14 +57,27 @@ export function AgendaRow({
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={accessibilityLabel}
       >
+        {badges?.length ? (
+          <View style={styles.badges}>
+            {badges.map((badge) => <AppBadge key={badge.label} label={badge.label} tone={badge.tone} />)}
+          </View>
+        ) : null}
         <Text style={[styles.cardTitle, active && styles.onActive, struck && styles.struck]}>{title}</Text>
         {room ? (
           <View style={styles.roomRow}>
-            <MapPin size={16} strokeWidth={2.1} color={active ? theme.kawal.colors.onPrimary : theme.kawal.colors.text} />
+            <RoomIcon size={16} strokeWidth={2.1} color={active ? theme.kawal.colors.onPrimary : theme.kawal.colors.text} />
             <Text style={[styles.cardText, active && styles.onActive]} numberOfLines={1}>{room}</Text>
           </View>
         ) : null}
+        {formerly ? <Text style={[styles.cardMuted, active && styles.onActive]}>{formerly}</Text> : null}
+        {reason ? <Text style={[styles.cardReason, active && styles.onActive]}>{reason}</Text> : null}
         {note ? <Text style={[styles.cardText, active && styles.onActive]}>{note}</Text> : null}
+        {notice ? (
+          <View style={styles.notice}>
+            <Info size={theme.kawal.session.noteIcon} strokeWidth={2.2} color={theme.kawal.colors.info} />
+            <Text style={styles.noticeText}>{notice}</Text>
+          </View>
+        ) : null}
       </Pressable>
     </View>
   );

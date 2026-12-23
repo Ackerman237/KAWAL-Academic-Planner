@@ -6,6 +6,7 @@ import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppChip } from '../../components/ui/kawal/AppChip.tsx';
+import { BADGE_KEYS } from '../../components/ui/kawal/AppBadge.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { useMinuteClock } from '../../features/device/useMinuteClock.ts';
@@ -14,9 +15,22 @@ import { addDays } from '../../domain/homeSummary.ts';
 import { localTodayStr } from '../../domain/time.ts';
 import { EARLY_END_HOUR, breakFor, buildAgenda, groupConflicts, shiftMonth, splitEarly } from '../../domain/agenda.ts';
 import { displayBreakLabel } from '../../domain/breakLabels.ts';
+import {
+  buildMoveException,
+  findMoveClashes,
+  isOnlineRoom,
+  isPastSession,
+  onlinePlatform,
+  sessionBadges,
+  sessionDate,
+  sessionExceptionId,
+  splitCancelNote,
+  type MoveTarget,
+} from '../../domain/session.ts';
 import type { EventKind, Task } from '../../domain/types.ts';
 import {
   buildCalendarViewData,
+  deleteEventExceptionByEventDateToDb,
   deleteEventInDb,
   formatMinutesToTime,
   getEventsFromDb,
@@ -32,7 +46,8 @@ import { getTasksFromDb, toggleTaskDoneInDb } from '../../data/repositories/task
 import { getBreakSettings } from '../../data/repositories/breakSettingsRepo.ts';
 import { monthsFull } from '../../i18n/dateNames.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
-import { ClassSessionActionModal } from './components/ClassSessionActionModal.tsx';
+import { SessionSheet } from './components/SessionSheet.tsx';
+import { MoveSessionScreen } from './components/MoveSessionScreen.tsx';
 import { BreakConfigModal } from './components/BreakConfigModal.tsx';
 import { MonthCard } from './components/MonthCard.tsx';
 import { AgendaRow } from './components/AgendaRow.tsx';
@@ -82,6 +97,7 @@ export default function CalendarScreen() {
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
   const [sessionOcc, setSessionOcc] = useState<CalendarOccurrence | null>(null);
   const [detailOcc, setDetailOcc] = useState<CalendarOccurrence | null>(null);
+  const [moveOcc, setMoveOcc] = useState<CalendarOccurrence | null>(null);
   const [conflict, setConflict] = useState<ConflictSelection | null>(null);
   const [conflictOpen, setConflictOpen] = useState(false);
   const [earlyOpen, setEarlyOpen] = useState(false);
@@ -184,29 +200,58 @@ export default function CalendarScreen() {
     refresh();
   };
 
-  // Yang dibatalkan atau dipindah tetap memakai lembar sesi lama (pulihkan, catatan pindah).
+  // Yang dibatalkan atau dipindah langsung ke lembar sesi (ubah atau kembalikan).
   const openSchedule = (occ: CalendarOccurrence) => {
     if (occ.isCancelled || occ.isMoved) setSessionOcc(occ);
     else setDetailOcc(occ);
   };
 
-  // Alasan dan catatan pembatalan masih diisi di lembar sesi lama.
-  const cancelSession = (occ: CalendarOccurrence) => {
+  const openSession = (occ: CalendarOccurrence) => {
     setDetailOcc(null);
     setConflictOpen(false);
     setSessionOcc(occ);
   };
 
-  const removeSchedule = (remove: () => void) => {
+  // Sesi yang sudah lewat tidak bisa dipindah; lembar sesi menjelaskan alasannya.
+  const openMove = (occ: CalendarOccurrence) => {
+    if (isPastSession(occ.date, today)) return openSession(occ);
+    setDetailOcc(null);
+    setConflictOpen(false);
+    setSessionOcc(null);
+    setMoveOcc(occ);
+  };
+
+  const applyChange = (change: () => void, failedKey: string) => {
     try {
-      remove();
+      change();
       reconcileAlarmQueue();
     } catch (err: any) {
-      showAlert({ title: t('home.updateFailed'), message: err?.message || t('calendar.deleteFailed'), variant: 'danger' });
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t(failedKey), variant: 'danger' });
       return;
     }
     setDetailOcc(null);
+    setSessionOcc(null);
+    setMoveOcc(null);
     refresh();
+  };
+
+  const restoreSession = (occ: CalendarOccurrence) =>
+    applyChange(() => deleteEventExceptionByEventDateToDb(occ.eventId, sessionDate(occ)), 'session.saveFailed');
+
+  const findClash = (occ: CalendarOccurrence, target: MoveTarget) => {
+    const clash = findMoveClashes(data.events, data.exceptions, occ, target)[0];
+    if (!clash) return null;
+    const span = (from: number, to: number) => `${formatMinutesToTime(from)}–${formatMinutesToTime(to)}`;
+    return {
+      mode: 'confirm',
+      courseName: data.events.find((e) => e.id === clash.eventId)?.title,
+      existingTime: span(clash.startMin, clash.endMin),
+      existingRoom: clash.room ?? t('calendar.roomUnset'),
+      incomingName: occ.title,
+      incomingTime: span(target.startMin, target.endMin),
+      incomingRoom: target.room?.trim() || t('calendar.roomUnset'),
+      overlapMinutes: Math.min(target.endMin, clash.endMin) - Math.max(target.startMin, clash.startMin),
+    };
   };
 
   const [year, monthNumber] = selectedDate.split('-');
@@ -270,20 +315,38 @@ export default function CalendarScreen() {
     }
 
     const occ = item.occurrence;
-    const note = occ.isCancelled
-      ? [t('calendar.cancelledBadge'), occ.exceptionNote].filter(Boolean).join(' · ')
+    const cancelNote = splitCancelNote(occ.exceptionNote);
+    const online = isOnlineRoom(occ.room);
+    const badges = sessionBadges(occ).map((tone) => ({ tone, label: t(BADGE_KEYS[tone]) }));
+    const formerlyInfo = [formatMinutesToTime(occ.originalStartMin ?? occ.startMin), occ.originalRoom]
+      .filter(Boolean)
+      .join(' · ');
+    const tone = occ.isCancelled
+      ? 'outlined'
       : occ.isConflicted
-        ? occ.conflictDetails
-        : undefined;
+        ? 'conflict'
+        : occ.id === activeId
+          ? 'active'
+          : online
+            ? 'online'
+            : occ.isMoved
+              ? 'outlined'
+              : 'normal';
+    const cancelExtra = cancelNote.extra ? t('session.noteLine', { note: cancelNote.extra }) : undefined;
     return (
       <AgendaRow
         key={occ.id}
         start={start}
         end={formatMinutesToTime(occ.endMin)}
         title={occ.title}
-        room={occ.room}
-        note={note}
-        tone={occ.isCancelled ? 'muted' : occ.isConflicted ? 'conflict' : occ.id === activeId ? 'active' : 'normal'}
+        room={online ? onlinePlatform(occ.room) || occ.room : occ.room}
+        online={online}
+        badges={badges}
+        formerly={occ.isMoved ? t('session.formerly', { info: formerlyInfo }) : undefined}
+        reason={occ.isCancelled ? cancelNote.reason || undefined : undefined}
+        note={occ.isCancelled ? cancelExtra : occ.isConflicted ? occ.conflictDetails : undefined}
+        notice={occ.isMoved ? occ.exceptionNote : undefined}
+        tone={tone}
         struck={occ.isCancelled}
         last={last}
         onPress={() => openSchedule(occ)}
@@ -436,19 +499,19 @@ export default function CalendarScreen() {
         occurrence={detailOcc}
         event={data.events.find((e) => e.id === detailOcc?.eventId)}
         onClose={() => setDetailOcc(null)}
-        onCancelSession={cancelSession}
+        onCancelSession={openSession}
         onDeleteOne={(occ) =>
-          removeSchedule(() =>
+          applyChange(() =>
             insertEventExceptionToDb({
               id: `exc-${occ.eventId}-${occ.date}`,
               eventId: occ.eventId,
               date: occ.date,
               type: 'DELETED',
               createdAt: Date.now(),
-            })
+            }), 'calendar.deleteFailed'
           )
         }
-        onDeleteAll={(occ) => removeSchedule(() => deleteEventInDb(occ.eventId))}
+        onDeleteAll={(occ) => applyChange(() => deleteEventInDb(occ.eventId), 'calendar.deleteFailed')}
       />
 
       <ConflictSheet
@@ -458,19 +521,45 @@ export default function CalendarScreen() {
         endMin={conflict?.endMin ?? 0}
         occurrences={conflict?.occurrences ?? []}
         onClose={() => setConflictOpen(false)}
-        onCancelSession={cancelSession}
+        onCancelSession={openSession}
+        onMove={openMove}
       />
 
-      <ClassSessionActionModal
-        visible={sessionOcc !== null}
+      <SessionSheet
         occurrence={sessionOcc}
+        today={today}
         onClose={() => setSessionOcc(null)}
-        onRefresh={() => {
-          reconcileAlarmQueue();
-          refresh();
+        onMove={openMove}
+        onCancelSession={(occ, note) =>
+          applyChange(
+            () =>
+              insertEventExceptionToDb({
+                id: sessionExceptionId(occ.eventId, sessionDate(occ)),
+                eventId: occ.eventId,
+                date: sessionDate(occ),
+                type: 'CANCELLED',
+                note,
+                createdAt: Date.now(),
+              }),
+            'session.saveFailed'
+          )
+        }
+        onRestore={restoreSession}
+        onViewCourse={(courseId) => {
           setSessionOcc(null);
+          router.push({ pathname: '/course/[id]', params: { id: courseId } });
         }}
-        onNavigateToCourse={(courseId) => router.push({ pathname: '/course/[id]', params: { id: courseId } })}
+      />
+
+      <MoveSessionScreen
+        occurrence={moveOcc}
+        today={today}
+        onClose={() => setMoveOcc(null)}
+        findClash={findClash}
+        onSave={(occ, target) =>
+          applyChange(() => insertEventExceptionToDb(buildMoveException(occ, target, Date.now())), 'session.saveFailed')
+        }
+        onRestore={restoreSession}
       />
 
       <BreakConfigModal

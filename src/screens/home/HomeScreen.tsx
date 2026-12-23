@@ -23,6 +23,8 @@ import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailMo
 import { CustomToast } from './components/CustomToast.tsx';
 import { HomeHero } from './components/HomeHero.tsx';
 import { NextClassCard } from './components/NextClassCard.tsx';
+import { BADGE_KEYS } from '../../components/ui/kawal/AppBadge.tsx';
+import { isOnlineRoom, onlinePlatform, sessionBadges } from '../../domain/session.ts';
 import { NearestTasks } from './components/NearestTasks.tsx';
 import { EmptySchedule } from './components/EmptySchedule.tsx';
 import { createStyles } from './home.styles.ts';
@@ -225,7 +227,8 @@ export default function HomeScreen() {
                 : undefined
             }
             time={current ? `${formatMinutesToTime(current.startMin)} – ${formatMinutesToTime(current.endMin)}` : undefined}
-            room={current?.room}
+            room={current && isOnlineRoom(current.room) ? onlinePlatform(current.room) || current.room : current?.room}
+            badges={current && sessionBadges(current).map((tone) => ({ tone, label: t(BADGE_KEYS[tone]) }))}
             after={afterText(next.after)}
             onPress={() => router.push('/(tabs)/calendar')}
           />

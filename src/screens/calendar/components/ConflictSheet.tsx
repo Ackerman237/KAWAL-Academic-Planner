@@ -15,11 +15,12 @@ interface ConflictSheetProps {
   occurrences: CalendarOccurrence[];
   onClose: () => void;
   onCancelSession: (occurrence: CalendarOccurrence) => void;
+  onMove: (occurrence: CalendarOccurrence) => void;
 }
 
-/** Lembar "Atur jadwal bentrok". Tombol "Pindahkan" menyusul bersama fitur pindah pertemuan. */
+/** Lembar "Atur jadwal bentrok". */
 export function ConflictSheet({
-  visible, dateLabel, startMin, endMin, occurrences, onClose, onCancelSession,
+  visible, dateLabel, startMin, endMin, occurrences, onClose, onCancelSession, onMove,
 }: ConflictSheetProps) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
@@ -33,14 +34,24 @@ export function ConflictSheet({
         <View key={occ.id} style={styles.classCard}>
           <Text style={styles.classTitle}>{occ.title}</Text>
           {occ.room ? <Text style={styles.subtitle}>{occ.room}</Text> : null}
-          <Pressable
-            style={styles.dangerOutline}
-            onPress={() => onCancelSession(occ)}
-            accessibilityRole="button"
-            accessibilityLabel={`${t('calendar.cancelToday')}: ${occ.title}`}
-          >
-            <Text style={styles.dangerOutlineText}>{t('calendar.cancelToday')}</Text>
-          </Pressable>
+          <View style={styles.classActions}>
+            <Pressable
+              style={styles.moveButton}
+              onPress={() => onMove(occ)}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('calendar.move')}: ${occ.title}`}
+            >
+              <Text style={styles.moveButtonText}>{t('calendar.move')}</Text>
+            </Pressable>
+            <Pressable
+              style={styles.dangerOutline}
+              onPress={() => onCancelSession(occ)}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('calendar.cancelToday')}: ${occ.title}`}
+            >
+              <Text style={styles.dangerOutlineText}>{t('calendar.cancelToday')}</Text>
+            </Pressable>
+          </View>
         </View>
       ))}
       <Pressable style={styles.linkButton} onPress={onClose} accessibilityRole="button">

@@ -14,6 +14,8 @@ export interface AppChipProps {
   fill?: boolean;
   /** Lencana angka merah (mis. jumlah mendesak). */
   count?: number;
+  /** Ikon di kiri label. */
+  icon?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
 }
@@ -25,6 +27,7 @@ export const AppChip: React.FC<AppChipProps> = ({
   size = 'sm',
   fill = false,
   count,
+  icon,
   style,
   labelStyle,
 }) => {
@@ -44,6 +47,7 @@ export const AppChip: React.FC<AppChipProps> = ({
         style,
       ]}
     >
+      {icon}
       <Text style={[size === 'md' ? styles.labelMd : styles.labelSm, selected ? styles.onSelected : styles.onIdle, labelStyle]}>
         {label}
       </Text>

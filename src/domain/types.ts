@@ -115,6 +115,11 @@ export interface Occurrence {
   room?: string;
   isMoved?: boolean;
   isCancelled?: boolean;
+  /** Hanya pada pertemuan yang dipindah: jadwal asalnya. */
+  originalDate?: string;
+  originalStartMin?: number;
+  originalEndMin?: number;
+  originalRoom?: string;
 }
 
 export type ReminderTargetType = 'EVENT' | 'TASK' | 'STANDALONE';

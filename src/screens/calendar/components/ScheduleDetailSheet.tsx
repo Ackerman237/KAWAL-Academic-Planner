@@ -11,13 +11,7 @@ import { formatHomeDateHeader } from '../../../data/repositories/homeRepo.ts';
 import { daysFull } from '../../../i18n/dateNames.ts';
 import type { Event } from '../../../domain/types.ts';
 import { createStyles } from './scheduleSheets.styles.ts';
-
-const KIND_KEYS = {
-  LECTURE: 'calendar.filterLecture',
-  PRACTICUM: 'calendar.filterPracticum',
-  EXAM: 'calendar.filterExam',
-  PERSONAL: 'calendar.filterPersonal',
-} as const;
+import { KIND_KEYS } from './kindKeys.ts';
 
 const CATEGORY_KEYS: Record<string, string> = {
   ORGANIZATION: 'calendar.catOrg',

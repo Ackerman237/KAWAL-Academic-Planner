@@ -4,7 +4,7 @@ import { Pressable } from '../KawalPressable.tsx';
 import type { AppTheme } from '../../../theme/tokens.ts';
 import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 
-export type AppButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
+export type AppButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'dangerOutline';
 export type AppButtonSize = 'lg' | 'md' | 'sm';
 
 export interface AppButtonProps {
@@ -37,7 +37,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
       style={[styles.base, styles[size], styles[variant], disabled && styles.disabled, style]}
     >
       {icon}
-      <Text style={[size === 'sm' ? styles.labelSmall : styles.label, filled ? styles.onFill : styles.onSurface]}>
+      <Text style={[size === 'sm' ? styles.labelSmall : styles.label, filled ? styles.onFill : styles.onSurface, variant === 'dangerOutline' && styles.onDangerOutline]}>
         {title}
       </Text>
     </Pressable>
@@ -68,6 +68,11 @@ const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     borderWidth: kawal.border.strong,
     borderColor: kawal.colors.primary,
   },
+  dangerOutline: {
+    borderWidth: kawal.border.strong,
+    borderColor: kawal.colors.danger,
+  },
+  onDangerOutline: { color: kawal.colors.danger },
   // Keadaan nonaktif belum ada di desain; opasitas sama dengan kartu "Telah selesai".
   disabled: { opacity: 0.65 },
   label: kawal.text.button,

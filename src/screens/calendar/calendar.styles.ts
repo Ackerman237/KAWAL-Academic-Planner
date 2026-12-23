@@ -139,7 +139,27 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   cardTitle: { ...kawal.text.agendaTitle, color: kawal.colors.text },
   cardText: { ...kawal.text.bodySmall, color: kawal.colors.text, flexShrink: 1 },
   onActive: { color: kawal.colors.onPrimary },
-  struck: { textDecorationLine: 'line-through' },
+  struck: { textDecorationLine: 'line-through', color: kawal.colors.textMuted },
+  card_outlined: {
+    backgroundColor: kawal.colors.surface,
+    borderWidth: kawal.border.strong,
+    borderColor: kawal.colors.line,
+  },
+  card_online: { backgroundColor: kawal.colors.infoSoft },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
+  cardMuted: { ...kawal.text.sessionBody, color: kawal.colors.textMuted },
+  cardReason: { ...kawal.text.sessionBody, color: kawal.colors.danger },
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: kawal.session.noteRadius,
+    // Permukaan 60%: biru kartu online tetap tembus.
+    backgroundColor: `${kawal.colors.surface}99`,
+  },
+  noticeText: { ...kawal.text.sessionHint, color: kawal.colors.text, flexShrink: 1 },
   roomRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 
   emptyCard: {

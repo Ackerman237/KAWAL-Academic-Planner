@@ -25,7 +25,18 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     backgroundColor: kawal.colors.surface,
   },
   classTitle: { ...kawal.text.agendaTitle, color: kawal.colors.text },
+  classActions: { flexDirection: 'row', gap: kawal.space.s8 },
+  moveButton: {
+    flex: 1,
+    height: kawal.calendar.actionHeight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: kawal.radius.pill,
+    backgroundColor: kawal.colors.primary,
+  },
+  moveButtonText: { ...kawal.text.chip, color: kawal.colors.onPrimary },
   dangerOutline: {
+    flex: 1,
     height: kawal.calendar.actionHeight,
     alignItems: 'center',
     justifyContent: 'center',

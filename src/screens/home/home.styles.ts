@@ -67,6 +67,7 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   },
   countdownText: { ...kawal.text.label, color: kawal.colors.onPrimary },
   nextTitle: { ...kawal.text.cardTitle, color: kawal.colors.onPrimary },
+  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   infoText: { ...kawal.text.bodyMedium, color: kawal.colors.onPrimary },
   infoRoom: { flexShrink: 1 },

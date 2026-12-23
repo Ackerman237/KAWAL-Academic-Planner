@@ -351,11 +351,12 @@ export function buildCalendarViewData(params: {
   for (const occ of weekRawOccs) {
     const parent = eventMap.get(occ.eventId);
     const course = parent?.courseId ? courseMap.get(parent.courseId) : undefined;
-    const ex = exceptionMap.get(`${occ.eventId}|${occ.date}`);
+    // Pertemuan yang dipindah membawa catatan dari tanggal asalnya.
+    const ex = exceptionMap.get(`${occ.eventId}|${occ.originalDate ?? occ.date}`);
 
     const item: CalendarOccurrence = {
       ...occ,
-      id: `${occ.eventId}_${occ.date}_${occ.startMin}`,
+      id: `${occ.eventId}_${occ.originalDate ?? occ.date}_${occ.startMin}`,
       title: parent?.title ?? '',
       kind: parent?.kind ?? 'LECTURE',
       category: parent?.category,

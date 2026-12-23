@@ -101,6 +101,10 @@ export function expandOccurrences(
       endMin: x.newEndMin ?? parentEvent.endMin,
       room: x.newRoom ?? parentEvent.room,
       isMoved: true,
+      originalDate: x.date,
+      originalStartMin: parentEvent.startMin,
+      originalEndMin: parentEvent.endMin,
+      originalRoom: parentEvent.room,
     });
   }
 
