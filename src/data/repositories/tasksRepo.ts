@@ -268,6 +268,18 @@ export function formatTaskDueLine(task: {
   return `${due} · ${task.overdueText.toLowerCase()}`;
 }
 
+/** Keterangan lama terlambat: hari, lalu jam, lalu menit. */
+export function formatOverdueText(dueAt: number, now: number): string {
+  const diffMs = now - dueAt;
+  const days = Math.floor(diffMs / 86_400_000);
+  const hours = Math.floor((diffMs % 86_400_000) / 3_600_000);
+  const minutes = Math.floor((diffMs % 3_600_000) / 60_000);
+  if (days > 0) return i18n.t('tasks.overdueDays', { count: days });
+  return hours > 0
+    ? i18n.t('tasks.overdueHours', { hours, minutes })
+    : i18n.t('tasks.overdueMin', { minutes });
+}
+
 export function formatTaskDoneOn(completedAt: number | null | undefined): string | null {
   if (!completedAt) return null;
   const d = new Date(completedAt);
@@ -345,21 +357,7 @@ export function buildTasksViewData(params: {
   const enrich = (task: Task): EnrichedTaskItem => {
     const course = task.courseId ? courseMap.get(task.courseId) : undefined;
     const isOverdue = task.status !== 'DONE' && task.dueAt < nowTime;
-    let overdueText: string | undefined;
-
-    if (isOverdue) {
-      const diffMs = nowTime - task.dueAt;
-      const days = Math.floor(diffMs / 86_400_000);
-      const hours = Math.floor((diffMs % 86_400_000) / 3_600_000);
-      const minutes = Math.floor((diffMs % 3_600_000) / 60_000);
-
-      overdueText =
-        days > 0
-          ? i18n.t('tasks.overdueDays', { count: days })
-          : hours > 0
-            ? i18n.t('tasks.overdueHours', { hours, minutes })
-            : i18n.t('tasks.overdueMin', { minutes });
-    }
+    const overdueText = isOverdue ? formatOverdueText(task.dueAt, nowTime) : undefined;
 
     return {
       ...task,

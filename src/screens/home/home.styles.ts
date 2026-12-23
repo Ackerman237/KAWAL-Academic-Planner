@@ -9,7 +9,6 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     paddingBottom: kawal.home.contentBottom,
     gap: kawal.home.sectionGap,
   },
-  searchLayer: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 60 },
 
   hero: {
     flexDirection: 'row',

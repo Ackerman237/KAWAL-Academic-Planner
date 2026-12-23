@@ -124,6 +124,24 @@ export const createStyles = ({ kawal }: AppTheme) => {
     emptyTitle: { ...text.sheetTitle, color: colors.text, textAlign: 'center' },
     emptyBody: { ...text.emptyBody, color: colors.textMuted, textAlign: 'center' },
 
+    activeFilters: { flexDirection: 'row', alignItems: 'center', gap: space.s8 },
+    activeChips: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: space.s8 },
+    activeChip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.s8,
+      height: kawal.filter.chipHeight,
+      paddingLeft: 14,
+      paddingRight: space.s12,
+      borderRadius: radius.pill,
+      backgroundColor: colors.primarySoft,
+    },
+    activeChipText: { ...text.meta, color: colors.primary },
+    resultCount: { ...text.label, color: colors.textMuted },
+    hiddenHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    showAll: { ...text.meta, color: colors.primary },
+    hidden: { opacity: kawal.nav.lockedOpacity, gap: tasks.listGap },
+
     archiveBar: {
       position: 'absolute',
       left: space.s20,

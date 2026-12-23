@@ -9,7 +9,7 @@ import { PersonalActivityFormView } from './components/PersonalActivityFormView.
 
 export default function AddActionSheetScreen() {
   const router = useRouter();
-  const { type } = useLocalSearchParams<{ type?: string }>();
+  const { type, courseId } = useLocalSearchParams<{ type?: string; courseId?: string }>();
   const [refreshKey, setRefreshKey] = useState(0);
 
   useFocusEffect(
@@ -25,6 +25,12 @@ export default function AddActionSheetScreen() {
   const availableCourses = useMemo(
     () => getCoursesFromDb(activeSemester?.id),
     [activeSemester, refreshKey]
+  );
+
+  // Mata kuliah yang diminta (mis. dari pencarian) ditaruh di depan supaya terpilih sejak awal.
+  const taskCourses = useMemo(
+    () => [...availableCourses].sort((a, b) => Number(b.id === courseId) - Number(a.id === courseId)),
+    [availableCourses, courseId]
   );
 
   const handleBack = () => {
@@ -66,7 +72,7 @@ export default function AddActionSheetScreen() {
 
   return (
     <TaskFormView
-      availableCourses={availableCourses}
+      availableCourses={taskCourses}
       onBack={handleBack}
       onSaved={() => router.replace('/(tabs)/tasks')}
     />

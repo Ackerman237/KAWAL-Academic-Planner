@@ -6,7 +6,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
-import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
+import { SearchModal } from '../search/SearchModal.tsx';
 import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { useNavBar } from '../../components/ui/useNavBar.ts';
 import { toggleTaskDoneInDb, getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
@@ -245,11 +245,14 @@ export default function HomeScreen() {
         )}
       </ScrollView>
 
-      {isSearchOpen && (
-        <View style={[styles.searchLayer, { top: insets.top + space.s24 }]} pointerEvents="box-none">
-          <KawalSearchOverlay visible onClose={() => setIsSearchOpen(false)} semesterId={data.semesterId} />
-        </View>
-      )}
+      <SearchModal
+        visible={isSearchOpen}
+        onClose={() => {
+          setIsSearchOpen(false);
+          setRefreshKey((k) => k + 1);
+        }}
+        semesterId={data.semesterId}
+      />
 
       <CustomToast visible={toast !== null} message={toast ?? ''} onDismiss={() => setToast(null)} />
 

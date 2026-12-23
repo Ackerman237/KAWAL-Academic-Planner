@@ -14,7 +14,6 @@ export * from './KawalConfirmModal.tsx';
 export * from './KawalCourseDropdownModal.tsx';
 export * from './KawalDatePickerModal.tsx';
 export * from './KawalTimePickerModal.tsx';
-export * from './KawalSearchOverlay.tsx';
 export * from './UndoSnackbar.tsx';
 export * from './KawalCoachmark.tsx';
 export * from './UpdateModal.tsx';

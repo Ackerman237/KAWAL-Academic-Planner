@@ -28,7 +28,7 @@ import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
-import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
+import { SearchModal } from '../search/SearchModal.tsx';
 import {
   buildCoursesViewData,
   getCoursesFromDb,
@@ -490,7 +490,7 @@ export default function CoursesScreen() {
         </View>
       )}
 
-      <KawalSearchOverlay
+      <SearchModal
         visible={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         semesterId={currentSemesterId}

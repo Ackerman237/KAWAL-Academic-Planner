@@ -27,23 +27,28 @@ import {
 import { layoutAnimateNext } from '../../features/device/motion.ts';
 import { NAV_COVERED_EVENT } from '../../features/device/navEvents.ts';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
-import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
+import { SearchModal } from '../search/SearchModal.tsx';
+import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
+import { reconcileAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from './TaskDetailModal.tsx';
+import { TaskFilterModal } from './components/TaskFilterModal.tsx';
+import { FilterChips } from './components/FilterChips.tsx';
 import {
   DEFAULT_TASK_FILTERS,
-  TaskFilterModal,
+  filterAndSortTasks,
+  isTaskFilterActive,
+  nearestTaskOfType,
   type TaskFilterOptions,
-} from './components/TaskFilterModal.tsx';
+} from '../../domain/taskFilter.ts';
 import { DoneTaskCard, TaskCard } from './components/TaskCard.tsx';
 import { TasksEmpty } from './components/TasksEmpty.tsx';
-import { localDateStr, localTodayStr } from '../../domain/time.ts';
 import { createStyles } from './tasks.styles.ts';
 
 export default function TasksScreen() {
   const { theme } = useTheme();
   const { colors, tasks: layout } = theme.kawal;
   const styles = useThemedStyles(createStyles);
-  const { bottom: navBottom } = useNavBar();
+  const { bottom: navBottom, clearance: navClearance } = useNavBar();
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
@@ -51,6 +56,7 @@ export default function TasksScreen() {
   const [isSelecting, setIsSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [undoTask, setUndoTask] = useState<{ id: string; title: string } | null>(null);
 
   const activeSemester = useMemo(() => {
     const sems = getSemestersFromDb();
@@ -74,13 +80,7 @@ export default function TasksScreen() {
     }
   }, [allCourses, filterOptions.courseId]);
 
-  const isFilterActive =
-    filterOptions.courseId !== null ||
-    filterOptions.priority !== null ||
-    filterOptions.taskType !== null ||
-    filterOptions.dueWindow !== 'ALL' ||
-    filterOptions.hasNotesOnly ||
-    filterOptions.sortBy !== 'deadline';
+  const isFilterActive = isTaskFilterActive(filterOptions);
 
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -130,6 +130,8 @@ export default function TasksScreen() {
       return;
     }
     setTasks(getTasksFromDb(activeSemester?.id));
+    setUndoTask(task.status !== 'DONE' ? { id: task.id, title: task.title } : null);
+    reconcileAlarmQueue();
   };
 
   const viewData = useMemo(() => {
@@ -143,46 +145,26 @@ export default function TasksScreen() {
     });
   }, [tasks, allCourses, activeSemester, refreshKey]);
 
-  const applyFilterAndSort = useCallback(
-    (items: EnrichedTaskItem[]) => {
-      let result = items;
-      if (filterOptions.courseId !== null) {
-        result = result.filter((t) => t.courseId === filterOptions.courseId);
-      }
-      if (filterOptions.priority !== null) {
-        result = result.filter((t) => t.effectivePriority === filterOptions.priority);
-      }
-      if (filterOptions.taskType !== null) {
-        result = result.filter((t) => t.type === filterOptions.taskType);
-      }
-      if (filterOptions.hasNotesOnly) {
-        result = result.filter((t) => Boolean(t.notes && t.notes.trim().length > 0));
-      }
-      if (filterOptions.dueWindow === 'TODAY') {
-        const today = localTodayStr(Date.now());
-        result = result.filter((t) => localDateStr(t.dueAt) === today);
-      } else if (filterOptions.dueWindow === 'WEEK') {
-        const now = Date.now();
-        const horizon = now + 7 * 86_400_000;
-        result = result.filter((t) => t.dueAt >= now && t.dueAt <= horizon);
-      }
-      if (filterOptions.sortBy === 'priority') {
-        result = [...result].sort((a, b) => b.effectivePriority - a.effectivePriority);
-      } else if (filterOptions.sortBy === 'course') {
-        result = [...result].sort((a, b) => (a.courseName || '').localeCompare(b.courseName || ''));
-      } else if (filterOptions.sortBy === 'newest') {
-        result = [...result].sort((a, b) => b.createdAt - a.createdAt);
-      }
-      return result;
-    },
-    [filterOptions]
-  );
+  const applyFilters = (items: EnrichedTaskItem[], filters: TaskFilterOptions = filterOptions) =>
+    filterAndSortTasks(items, filters, Date.now());
 
-  const overdueTasks = applyFilterAndSort(viewData.overdueTasks);
-  const thisWeekTasks = applyFilterAndSort(viewData.thisWeekTasks);
-  const laterTasks = applyFilterAndSort(viewData.laterTasks);
-  const doneTasks = applyFilterAndSort(viewData.doneTasks);
-  const urgentTasks = applyFilterAndSort(viewData.urgentTasks);
+  const overdueTasks = applyFilters(viewData.overdueTasks);
+  const thisWeekTasks = applyFilters(viewData.thisWeekTasks);
+  const laterTasks = applyFilters(viewData.laterTasks);
+  const doneTasks = applyFilters(viewData.doneTasks);
+  const urgentTasks = applyFilters(viewData.urgentTasks);
+
+  // Semua tugas tab ini sebelum disaring, untuk hitungan hasil dan daftar "tersembunyi".
+  const tabTasks =
+    activeTab === 'DONE'
+      ? viewData.doneTasks
+      : activeTab === 'URGENT'
+        ? viewData.urgentTasks
+        : [...viewData.overdueTasks, ...viewData.thisWeekTasks, ...viewData.laterTasks];
+  const shownTasks = applyFilters(tabTasks);
+  const shownIds = new Set(shownTasks.map((item) => item.id));
+  const hiddenTasks = activeTab === 'DONE' ? [] : tabTasks.filter((item) => !shownIds.has(item.id));
+  const resetFilters = () => setFilterOptions(DEFAULT_TASK_FILTERS);
 
   const toggleSelection = (taskId: string) => {
     setSelectedIds((prev) =>
@@ -231,10 +213,50 @@ export default function TasksScreen() {
       </>
     );
 
+  const renderFilteredEmpty = () => {
+    const type = filterOptions.taskType;
+    const nearest = type ? nearestTaskOfType(tabTasks, type, Date.now()) : undefined;
+    const others = viewData.thisWeekTasks.filter((item) => item.id !== nearest?.id);
+    return (
+      <>
+        <TasksEmpty
+          title={t('tasks.emptyFiltered')}
+          body={t('tasks.emptyFilteredSub')}
+          onReset={{ label: t('tasks.resetFilter'), onPress: resetFilters }}
+        />
+        {activeTab !== 'DONE' && nearest && type && (
+          <>
+            <Text style={styles.sectionLabel} accessibilityRole="header">
+              {t('tasks.nearestOfType', { type: t(`tasks.kind${type}`) })}
+            </Text>
+            {renderTaskCard(nearest)}
+          </>
+        )}
+        {activeTab !== 'DONE' && others.length > 0 && (
+          <>
+            <Text style={styles.sectionLabel} accessibilityRole="header">{t('tasks.otherThisWeek')}</Text>
+            {others.map(renderTaskCard)}
+          </>
+        )}
+      </>
+    );
+  };
+
+  const renderHidden = () =>
+    isFilterActive &&
+    hiddenTasks.length > 0 && (
+      <>
+        <View style={styles.hiddenHeader}>
+          <Text style={styles.sectionLabel}>{t('tasks.hiddenTasks', { count: hiddenTasks.length })}</Text>
+          <Pressable onPress={resetFilters} hitSlop={12} accessibilityRole="button">
+            <Text style={styles.showAll}>{t('tasks.showAll')}</Text>
+          </Pressable>
+        </View>
+        <View style={styles.hidden}>{hiddenTasks.map(renderTaskCard)}</View>
+      </>
+    );
+
   const renderActiveEmpty = () => {
-    if (isFilterActive) {
-      return <TasksEmpty title={t('tasks.emptyFiltered')} body={t('tasks.emptyFilteredSub')} />;
-    }
     if (tasks.length > 0) {
       return <TasksEmpty title={t('tasks.emptyAllDone')} body={t('tasks.emptyAllDoneSub')} />;
     }
@@ -244,8 +266,9 @@ export default function TasksScreen() {
       <TasksEmpty title={t('tasks.emptyNoTask')} body={t('tasks.emptyNoTaskSub')} />
     );
   };
-
   const renderList = () => {
+    // Ada tugas di tab ini tetapi semuanya tersaring.
+    if (isFilterActive && shownTasks.length === 0 && tabTasks.length > 0) return renderFilteredEmpty();
     if (activeTab === 'ALL') {
       if (overdueTasks.length + thisWeekTasks.length + laterTasks.length === 0) return renderActiveEmpty();
       return (
@@ -355,9 +378,13 @@ export default function TasksScreen() {
         </View>
       </View>
 
-      <KawalSearchOverlay
+      <SearchModal
         visible={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
+        onClose={() => {
+          setIsSearchOpen(false);
+          setTasks(getTasksFromDb(activeSemester?.id));
+          setRefreshKey((k) => k + 1);
+        }}
         semesterId={activeSemester?.id}
       />
 
@@ -366,7 +393,14 @@ export default function TasksScreen() {
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
       >
+        <FilterChips
+          filters={filterOptions}
+          courses={allCourses}
+          resultCount={shownTasks.length}
+          onChange={setFilterOptions}
+        />
         {renderList()}
+        {shownTasks.length > 0 && renderHidden()}
       </ScrollView>
 
       {isSelecting && (
@@ -385,6 +419,7 @@ export default function TasksScreen() {
       )}
 
       <TaskDetailModal
+        fromTasks
         task={selectedTask}
         visible={selectedTask !== null}
         onClose={() => setSelectedTask(null)}
@@ -398,6 +433,7 @@ export default function TasksScreen() {
         visible={isFilterModalOpen}
         courses={allCourses}
         filters={filterOptions}
+        countResults={(filters) => applyFilters(tabTasks, filters).length}
         onApply={setFilterOptions}
         onClose={() => setIsFilterModalOpen(false)}
       />
@@ -418,6 +454,17 @@ export default function TasksScreen() {
           router.push('/(tabs)/add?type=task');
         }}
         onCancel={() => setIsNoFilterModalOpen(false)}
+      />
+      <UndoSnackbar
+        key={undoTask?.id ?? 'none'}
+        bottomOffset={navClearance}
+        visible={undoTask !== null}
+        message={undoTask ? t('home.undoOne', { title: undoTask.title }) : ''}
+        onUndo={() => {
+          if (undoTask) toggleTaskStatus(undoTask.id);
+        }}
+        onDismiss={() => setUndoTask(null)}
+        durationMs={4000}
       />
       {alertElement}
     </SafeAreaView>

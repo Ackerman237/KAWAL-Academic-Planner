@@ -701,6 +701,75 @@ export const KAWAL_TASKS = {
   archiveBar: { height: 64, tile: 36, icon: 18, padding: 14 },
 } as const;
 
+// Lembar detail tugas (26:9992, 26:10154).
+export const KAWAL_DETAIL = {
+  closeButton: 32,
+  closeIcon: 16,
+  pillHeight: 24,
+  pillPadding: 10,
+  courseHeight: 52,
+  courseRadius: 18,
+  courseTile: 36,
+  icon: 18,
+  dueRadius: 22,
+  duePadding: 18,
+  dueButtonHeight: 28,
+  notesMinHeight: 92,
+  buttonHeight: 56,
+} as const;
+
+// Lembar filter dan chip filter aktif (44:2228, 44:1955).
+export const KAWAL_FILTER = {
+  closeButton: 32,
+  closeIcon: 16,
+  buttonHeight: 50,
+  resetWidth: 110,
+  chipHeight: 32,
+  chipIcon: 14,
+  pillPadding: 10,
+} as const;
+
+// Layar pencarian (44:1916, 44:2532, 44:2601).
+export const KAWAL_SEARCH = {
+  top: 52,
+  inputHeight: 48,
+  inputIcon: 18,
+  clear: 20,
+  clearIcon: 12,
+  sectionGap: 22,
+  groupRadius: 22,
+  rowHeight: 60,
+  rowTile: 40,
+  rowIcon: 20,
+  chevron: 16,
+  dividerInset: 60,
+  hintHeight: 38,
+  hintIcon: 14,
+  tileHeight: 84,
+  tileHeightBare: 76,
+  buttonHeight: 50,
+  emptyTile: 72,
+  emptyIcon: 32,
+} as const;
+
+// Pengaturan "Arsip Tugas Selesai" (26:10555).
+export const KAWAL_ARCHIVE = {
+  optionHeight: 80,
+  optionPadding: 18,
+  radio: 24,
+  radioIcon: 14,
+  noteIcon: 18,
+  noteLine: 18,
+  noteTop: 26,
+  howTop: 30,
+  howPadding: 20,
+  stepTop: 27,
+  stepGap: 12,
+  stepDot: 26,
+  stepInset: 14,
+  captionLine: 15,
+} as const;
+
 // Lembar sesi dan layar "Pindahkan Pertemuan".
 export const KAWAL_SESSION = {
   screenTop: 48,
@@ -777,6 +846,10 @@ export function buildKawalTheme(isDark: boolean) {
     nav: KAWAL_NAV,
     home: KAWAL_HOME,
     tasks: KAWAL_TASKS,
+    detail: KAWAL_DETAIL,
+    filter: KAWAL_FILTER,
+    search: KAWAL_SEARCH,
+    archive: KAWAL_ARCHIVE,
     calendar: KAWAL_CALENDAR,
     session: KAWAL_SESSION,
     fonts: KAWAL_FONTS,
