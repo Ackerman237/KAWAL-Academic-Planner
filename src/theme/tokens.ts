@@ -830,7 +830,8 @@ export const KAWAL_CALENDAR = {
   dayWidth: 40,
   dayHeight: 44,
   dayDot: 4,
-  timeWidth: 40,
+  // Figma 40; di HP "08:00" terpotong dua baris, jadi dilebarkan.
+  timeWidth: 44,
   spineWidth: 16,
   spineDot: 14,
   rowGap: 16,
