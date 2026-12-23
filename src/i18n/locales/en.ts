@@ -71,6 +71,13 @@ export const en: Widen<typeof id> = {
     appearanceSub: 'Light, dark, or follow the system',
     semesterSub: 'Manage semesters and their periods',
   },
+  language: {
+    instant: 'Changes apply right away, no restart needed.',
+    options: {
+      id: { title: 'Indonesia', subtitle: 'Bahasa Indonesia' },
+      en: { title: 'English', subtitle: 'English' },
+    },
+  },
   sound: {
     mechanical: 'Mechanical',
     mechanicalSub: 'Firm clicks and a stamp, matching the app style',

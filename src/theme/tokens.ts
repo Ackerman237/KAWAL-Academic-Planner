@@ -545,6 +545,7 @@ export interface KawalColors {
   warningSoft: string;
   info: string;
   infoSoft: string;
+  noteBg: string;
 }
 
 export const KAWAL_LIGHT: KawalColors = {
@@ -566,6 +567,7 @@ export const KAWAL_LIGHT: KawalColors = {
   warningSoft: '#F3E3B5',
   info: '#2F5D6B',
   infoSoft: '#CFE0EA',
+  noteBg: '#E9E5D8',
 };
 
 export const KAWAL_DARK: KawalColors = {
@@ -588,6 +590,7 @@ export const KAWAL_DARK: KawalColors = {
   // Belum ada warna gelap untuk "info" di Figma: sementara memakai textMuted dan surfaceSunken gelap.
   info: '#9AA597',
   infoSoft: '#222F29',
+  noteBg: '#1E2A23',
 };
 
 export const KAWAL_SPACE = { s4: 4, s8: 8, s12: 12, s16: 16, s20: 20, s24: 24 } as const;
@@ -802,6 +805,19 @@ export const KAWAL_ARCHIVE = {
   captionLine: 15,
 } as const;
 
+// Pengaturan (31:1345), Bahasa (16:2689): baris menu, kartu pilihan, dan catatan.
+export const KAWAL_SETTINGS = {
+  rowPadding: 14,
+  rowGap: 14,
+  textGap: 2,
+  radio: 24,
+  radioIcon: 14,
+  radioBorder: 2,
+  noteIcon: 18,
+  noteGap: 10,
+  notePadding: 14,
+} as const;
+
 // Lembar sesi dan layar "Pindahkan Pertemuan".
 export const KAWAL_SESSION = {
   screenTop: 48,
@@ -915,6 +931,7 @@ export function buildKawalTheme(isDark: boolean) {
     filter: KAWAL_FILTER,
     search: KAWAL_SEARCH,
     archive: KAWAL_ARCHIVE,
+    settings: KAWAL_SETTINGS,
     courses: KAWAL_COURSES,
     courseDetail: KAWAL_COURSE_DETAIL,
     form: KAWAL_FORM,

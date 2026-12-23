@@ -63,6 +63,13 @@ export const id = {
     appearanceSub: 'Terang, gelap, atau ikuti sistem',
     semesterSub: 'Kelola semester dan periodenya',
   },
+  language: {
+    instant: 'Perubahan langsung aktif tanpa mulai ulang.',
+    options: {
+      id: { title: 'Indonesia', subtitle: 'Bahasa Indonesia' },
+      en: { title: 'English', subtitle: 'English' },
+    },
+  },
   sound: {
     mechanical: 'Mekanis',
     mechanicalSub: 'Klik tegas dan stempel, sesuai gaya aplikasi',

@@ -1,10 +1,15 @@
 import { StyleSheet } from 'react-native';
 import type { AppTheme } from '../../../theme/tokens.ts';
 
-export const createStyles = (THEME: AppTheme) => StyleSheet.create({
-  codeText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
-    color: THEME.colors.ink,
-  },
-});
+export const createStyles = ({ kawal }: AppTheme) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: kawal.colors.bg },
+    content: {
+      paddingHorizontal: kawal.space.s20,
+      paddingTop: kawal.space.s12,
+      paddingBottom: kawal.space.s24,
+      gap: kawal.space.s12,
+    },
+    label: { ...kawal.text.fieldLabel, color: kawal.colors.textMuted },
+    options: { gap: kawal.space.s12 },
+  });
