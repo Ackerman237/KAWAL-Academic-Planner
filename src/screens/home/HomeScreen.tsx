@@ -167,14 +167,6 @@ export default function HomeScreen() {
     return t('home.dayClass', { ...params, day: daysFull()[isoWeekday(occ.date) % 7] });
   };
 
-  const openSchedule = () => {
-    if (currentEvent?.courseId) {
-      router.push({ pathname: '/course/[id]', params: { id: currentEvent.courseId } });
-    } else {
-      router.push('/(tabs)/calendar');
-    }
-  };
-
   const dueText = (task: HomeTaskItem) => {
     const diff = task.dueAt - nowTime;
     const span = spanText(diff, true);
@@ -259,7 +251,7 @@ export default function HomeScreen() {
             time={current ? `${formatMinutesToTime(current.startMin)} – ${formatMinutesToTime(current.endMin)}` : undefined}
             room={current?.room}
             after={afterText(next.after)}
-            onPress={openSchedule}
+            onPress={() => router.push('/(tabs)/calendar')}
           />
         )}
 
