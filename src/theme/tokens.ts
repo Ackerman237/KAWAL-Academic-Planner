@@ -590,7 +590,21 @@ export const KAWAL_DARK: KawalColors = {
 
 export const KAWAL_SPACE = { s4: 4, s8: 8, s12: 12, s16: 16, s20: 20, s24: 24 } as const;
 
-export const KAWAL_RADIUS = { sm: 12, md: 20, lg: 28, pill: 999 } as const;
+export const KAWAL_RADIUS = { sm: 12, tile: 14, field: 16, md: 20, card: 24, lg: 28, pill: 999 } as const;
+
+export const KAWAL_BORDER = { thin: 1, strong: 1.5 } as const;
+
+// Tirai di belakang lembar dan dialog (warna teks terang, 35%).
+export const KAWAL_SCRIM = 'rgba(30, 42, 35, 0.35)';
+
+export const KAWAL_SIZE = {
+  touch: 44,
+  handle: { width: 40, height: 4 },
+  badge: 18,
+  noteBottom: 40,
+  dialogMargin: 36,
+  dialogMaxWidth: 420,
+} as const;
 
 export const KAWAL_FONTS = {
   title: 'Poppins-SemiBold',
@@ -618,6 +632,13 @@ export const KAWAL_TEXT = {
   label: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 12 },
   badge: { fontFamily: KAWAL_FONTS.bodyBold, fontSize: 11 },
   button: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 15 },
+  buttonSmall: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 14 },
+  chip: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 13 },
+  fieldLabel: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 13 },
+  input: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 15 },
+  inputMultiline: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 14 },
+  formBarTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 17 },
+  sheetTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 18 },
 } as const;
 
 // Bayangan lembut navbar dan tombol tambah.
@@ -630,6 +651,9 @@ export function buildKawalTheme(isDark: boolean) {
     colors: isDark ? KAWAL_DARK : KAWAL_LIGHT,
     space: KAWAL_SPACE,
     radius: KAWAL_RADIUS,
+    border: KAWAL_BORDER,
+    scrim: KAWAL_SCRIM,
+    size: KAWAL_SIZE,
     fonts: KAWAL_FONTS,
     text: KAWAL_TEXT,
     shadows: KAWAL_SHADOWS,
