@@ -51,9 +51,11 @@ export default function AddActionSheetScreen() {
     );
   }
 
-  if (type === 'exam') {
+  if (type === 'exam' || type === 'practicum') {
     return (
       <ExamFormView
+        key={type}
+        kind={type === 'practicum' ? 'PRACTICUM' : 'EXAM'}
         availableCourses={availableCourses}
         onBack={handleBack}
         onSaved={() => router.replace('/(tabs)/calendar')}

@@ -43,6 +43,8 @@ import { Notice, TimeRangeField, WeekdayField } from './ScheduleFields.tsx';
 
 interface ExamFormViewProps {
   availableCourses: Course[];
+  /** Jenis agenda baru; agenda lama memakai jenisnya sendiri. */
+  kind?: ExamKind;
   /** Ujian atau praktikum yang sedang diubah; kosong berarti agenda baru. */
   event?: Event;
   onBack: () => void;
@@ -54,14 +56,14 @@ const DEFAULT_TITLE_KEYS: Record<ExamKind, string> = {
   PRACTICUM: 'examForm.defaultPracticumTitle',
 };
 
-export function ExamFormView({ availableCourses, event, onBack, onSaved }: ExamFormViewProps) {
+export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, onSaved }: ExamFormViewProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const { colors, form } = theme.kawal;
   const { t } = useTranslation();
 
   const freshDraft = () =>
-    event ? examToDraft(event, Date.now()) : newExamDraft(Date.now(), t(DEFAULT_TITLE_KEYS.EXAM));
+    event ? examToDraft(event, Date.now()) : { ...newExamDraft(Date.now(), t(DEFAULT_TITLE_KEYS[kind])), kind };
   const [initial, setInitial] = useState<ExamDraft>(freshDraft);
   const [draft, setDraft] = useState(initial);
   const [picker, setPicker] = useState<'course' | 'date' | null>(null);
@@ -93,14 +95,6 @@ export function ExamFormView({ availableCourses, event, onBack, onSaved }: ExamF
   }, [event]);
 
   const exit = useExitGuard(isDirty, onBack, reset);
-
-  const switchKind = (kind: ExamKind) => {
-    if (kind === draft.kind) return;
-    layoutAnimateNext();
-    const title = draft.title.trim();
-    const untouched = !title || title === t(DEFAULT_TITLE_KEYS[draft.kind]);
-    set({ kind, ...(untouched && { title: t(DEFAULT_TITLE_KEYS[kind]) }) });
-  };
 
   const save = () => {
     if (savingRef.current) return;
@@ -181,13 +175,6 @@ export function ExamFormView({ availableCourses, event, onBack, onSaved }: ExamF
           actionLabel={t('actions.reset')}
           onAction={reset}
         />
-
-        {!event && (
-          <View style={styles.chips}>
-            <AppChip size="md" fill label={t('examForm.modeExam')} selected={!practicum} onPress={() => switchKind('EXAM')} />
-            <AppChip size="md" fill label={t('examForm.modePracticum')} selected={practicum} onPress={() => switchKind('PRACTICUM')} />
-          </View>
-        )}
 
         {availableCourses.length === 0 && <Notice tone="warning" body={t('examForm.noCourseMsg')} />}
 

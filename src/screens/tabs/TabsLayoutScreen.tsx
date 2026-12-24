@@ -263,7 +263,7 @@ export default function TabsLayoutScreen() {
       <KawalConfirmModal
         visible={noCourseModalVisible}
         title={t('tabs.needCourseTitle')}
-        message={t(noCourseKind === 'task' ? 'tabs.needCourseTask' : noCourseKind === 'exam' ? 'tabs.needCourseExam' : 'tabs.needCourseSchedule')}
+        message={t(noCourseKind === 'task' ? 'tabs.needCourseTask' : noCourseKind === 'exam' ? 'tabs.needCourseExam' : 'tabs.needCoursePracticum')}
         variant="warning"
         confirmLabel={t('tabs.addCourse')}
         cancelLabel={t('tabs.later')}

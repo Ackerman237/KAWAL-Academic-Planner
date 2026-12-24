@@ -3,9 +3,9 @@ import { Animated, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path } from 'react-native-svg';
 import {
-  CalendarClock,
   ChevronRight,
   FilePen,
+  FlaskConical,
   Lock,
   SquareCheck,
   User,
@@ -17,11 +17,11 @@ import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts';
 import { createStyles } from './addPanel.styles.ts';
 
-export type AddAction = 'task' | 'schedule' | 'exam' | 'personal';
+export type AddAction = 'task' | 'practicum' | 'exam' | 'personal';
 
 const ROWS: { action: AddAction; icon: LucideIcon; needsCourse: boolean }[] = [
   { action: 'task', icon: SquareCheck, needsCourse: true },
-  { action: 'schedule', icon: CalendarClock, needsCourse: true },
+  { action: 'practicum', icon: FlaskConical, needsCourse: true },
   { action: 'exam', icon: FilePen, needsCourse: true },
   { action: 'personal', icon: User, needsCourse: false },
 ];
