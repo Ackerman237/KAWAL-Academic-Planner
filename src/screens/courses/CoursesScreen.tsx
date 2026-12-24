@@ -23,6 +23,7 @@ import { SemesterPickerSheet } from './components/SemesterPickerSheet.tsx';
 import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import { useHeaderTop } from '../../components/ui/kawal/useHeaderTop.ts';
 import { createStyles } from './courses.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 export default function CoursesScreen() {
   const styles = useThemedStyles(createStyles);
@@ -101,7 +102,7 @@ export default function CoursesScreen() {
 
   return (
     <View style={[styles.safeArea, { paddingTop: insets.top }]}>
-      <ScrollView ref={scrollRef} contentContainerStyle={[styles.content, { paddingTop: headerTop }]} showsVerticalScrollIndicator={false}>
+      <FadeScrollView ref={scrollRef} contentContainerStyle={[styles.content, { paddingTop: headerTop }]} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text style={styles.title} accessibilityRole="header">{t('courses.title')}</Text>
@@ -175,7 +176,7 @@ export default function CoursesScreen() {
             ))}
           </View>
         )}
-      </ScrollView>
+      </FadeScrollView>
 
       <SearchModal visible={isSearchOpen} onClose={() => setIsSearchOpen(false)} semesterId={currentSemesterId} />
 

@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Check, Download, TriangleAlert } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
@@ -13,6 +13,7 @@ import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import type { AppUpdateController, UpdateView } from './useAppUpdate.ts';
 import { UpdateNotes } from './UpdateNotes.tsx';
 import { createStyles } from './update.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 type SheetView = Exclude<UpdateView, 'popup' | null>;
 
@@ -94,9 +95,9 @@ export const UpdateSheet: React.FC<{ update: AppUpdateController }> = ({ update 
       {shown === 'offer' && (
         <>
           <Text style={styles.section}>{t('update.whatsNew')}</Text>
-          <ScrollView style={styles.sheetNotes} contentContainerStyle={styles.notesList} nestedScrollEnabled>
+          <FadeScrollView fadeColor={colors.surface} fadeEnd style={styles.sheetNotes} contentContainerStyle={styles.notesList} nestedScrollEnabled>
             <UpdateNotes notes={info?.notes ?? []} textStyle={styles.sheetNote} />
-          </ScrollView>
+          </FadeScrollView>
           {pair(
             t('update.notNow'),
             sizeLabel ? t('update.downloadSize', { size: sizeLabel }) : t('update.download'),

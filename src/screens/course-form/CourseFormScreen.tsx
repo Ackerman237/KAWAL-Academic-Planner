@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -54,6 +54,7 @@ import { useExitGuard } from '../add/useExitGuard.ts';
 import { ExitDialog, MessageDialog } from '../add/components/FormDialogs.tsx';
 import { Notice } from '../add/components/ScheduleFields.tsx';
 import { createStyles } from './courseForm.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 /** "Tambah Mata Kuliah" (26:10939) dan "Ubah Mata Kuliah" (26:11052). */
 export default function CourseFormScreen() {
@@ -201,7 +202,7 @@ export default function CourseFormScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <AppTopBar
           title={t(course ? 'addCourse.editTitle' : 'addCourse.title')}
           onBack={exit.requestExit}
@@ -328,7 +329,7 @@ export default function CourseFormScreen() {
             </Pressable>
           )}
         </View>
-      </ScrollView>
+      </FadeScrollView>
 
       <ExitDialog title={t('addCourse.cancelTitle')} {...exit.dialog} />
 

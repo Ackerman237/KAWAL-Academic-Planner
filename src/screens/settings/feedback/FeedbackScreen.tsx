@@ -40,6 +40,7 @@ import { FEEDBACK_ICONS } from '../../../features/tutorial/tipIcons.ts';
 import { APP_LINE, sendToGithub, sendToOtherApp, sendToServer } from '../../../services/feedbackService.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { createStyles } from './feedback.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 const AREA_ICONS: Record<FeedbackArea, LucideIcon> = {
   home: House,
@@ -181,7 +182,7 @@ export default function FeedbackScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.safe} behavior="padding">
-        <ScrollView
+        <FadeScrollView
           ref={scrollRef}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
@@ -257,7 +258,7 @@ export default function FeedbackScreen() {
               />
             </View>
           </View>
-        </ScrollView>
+        </FadeScrollView>
 
         {!typing && (
           <View style={styles.footer}>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { CirclePlay, Link as LinkIcon } from 'lucide-react-native';
@@ -11,6 +11,7 @@ import { uniqueId } from '../../features/meetings/files.ts';
 import { MeetingFormFrame } from './components/MeetingFormFrame.tsx';
 import { useMeeting } from './useMeeting.ts';
 import { createStyles } from './meetings.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Tambah atau ubah tautan (41:1573). */
 export function MeetingLinkScreen() {
@@ -50,7 +51,7 @@ export function MeetingLinkScreen() {
         return true;
       }}
     >
-      <ScrollView contentContainerStyle={styles.formContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.formContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <AppField
           label={t('meetings.linkField')}
           value={url}
@@ -84,7 +85,7 @@ export function MeetingLinkScreen() {
           placeholder={t('meetings.linkTitlePh')}
           importantForAutofill="no"
         />
-      </ScrollView>
+      </FadeScrollView>
     </MeetingFormFrame>
   );
 }

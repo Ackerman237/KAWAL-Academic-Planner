@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -34,6 +34,7 @@ import { PasswordSheet } from './components/PasswordSheet.tsx';
 import { useBackupDialog } from './components/useBackupDialog.tsx';
 import { ScreenTips } from '../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from './backup.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Layar Cadangan & Penyimpanan (26:12062, 26:12154, 26:12236) dan dialognya (26:12329). */
 export default function BackupScreen() {
@@ -270,7 +271,7 @@ export default function BackupScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Pressable
             onPress={() => router.back()}
@@ -331,7 +332,7 @@ export default function BackupScreen() {
         <StorageCard lastBackupText={lastDate ?? t('backup.storageLastNone')} showDialog={show} />
 
         <Text style={styles.note}>{t('backup.sizeNote')}</Text>
-      </ScrollView>
+      </FadeScrollView>
 
       <PasswordSheet
         visible={locked !== null}

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
@@ -38,6 +38,7 @@ import { showToast } from '../../../features/feedback/toast.ts';
 import { ExitDialog, MessageDialog, NeedCourseDialog } from './FormDialogs.tsx';
 import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from '../taskForm.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 const PRIORITIES: { value: TaskPriority; key: string }[] = [
   { value: 0, key: 'priority.low' },
@@ -167,7 +168,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <AppTopBar
           variant="form"
           title={t(task ? 'taskForm.editTitle' : 'taskForm.title')}
@@ -301,7 +302,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
         <AppReminderField value={draft.reminders} onChange={(reminders) => set({ reminders })} />
 
         <AppButton title={t(task ? 'taskForm.saveEdit' : 'taskForm.save')} onPress={save} />
-      </ScrollView>
+      </FadeScrollView>
 
       <CourseSheet
         visible={picker === 'course'}

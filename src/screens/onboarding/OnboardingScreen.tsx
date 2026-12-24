@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { BackHandler, ScrollView, Text, View } from 'react-native';
+import { BackHandler, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +28,7 @@ import { GradeStep, KindStep } from './components/LevelSteps.tsx';
 import { NameStep, PhotoStep, SchoolStep } from './components/ProfileSteps.tsx';
 import { PeriodStep, ReminderStep, SummaryStep } from './components/FinishSteps.tsx';
 import { createStyles } from './onboarding.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 const SKIPPABLE = [4, 5, 6, 7];
 
@@ -226,7 +227,7 @@ export default function OnboardingScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
-      <ScrollView
+      <FadeScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -282,7 +283,7 @@ export default function OnboardingScreen() {
             <Text style={styles.linkText}>{t('onboarding.later')}</Text>
           </Pressable>
         )}
-      </ScrollView>
+      </FadeScrollView>
 
       <AppDateSheet
         visible={picking !== null}

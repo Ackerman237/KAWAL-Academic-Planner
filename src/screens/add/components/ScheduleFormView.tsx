@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
@@ -38,6 +38,7 @@ import { CourseSheet } from './CourseSheet.tsx';
 import { showToast } from '../../../features/feedback/toast.ts';
 import { ExitDialog, MessageDialog, NeedCourseDialog } from './FormDialogs.tsx';
 import { Notice, TimeRangeField, WeekdayField } from './ScheduleFields.tsx';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 interface ScheduleFormViewProps {
   availableCourses: Course[];
@@ -160,7 +161,7 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <AppTopBar
           variant="form"
           title={t(event ? 'scheduleForm.editTitle' : 'scheduleForm.newSchedule')}
@@ -207,7 +208,7 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
         </AppFieldGroup>
 
         <AppButton title={t(event ? 'taskForm.saveEdit' : 'scheduleForm.save')} onPress={() => save()} />
-      </ScrollView>
+      </FadeScrollView>
 
       <CourseSheet
         visible={courseOpen}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { AppOptionRow } from './AppOptionRow.tsx';
 import { AppTopBar } from './AppTopBar.tsx';
 import type { AppTheme } from '../../../theme/tokens.ts';
 import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { FadeScrollView } from './FadeScrollView.tsx';
 
 export interface AppOptionPageProps<T extends string> {
   title: string;
@@ -32,7 +33,7 @@ export function AppOptionPage<T extends string>({
   const { t } = useTranslation();
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppTopBar title={title} onBack={() => router.back()} backLabel={t('settings.back')} />
         <Text style={styles.intro}>{intro}</Text>
         <View style={styles.options} accessibilityRole="radiogroup">
@@ -47,7 +48,7 @@ export function AppOptionPage<T extends string>({
           ))}
         </View>
         {children}
-      </ScrollView>
+      </FadeScrollView>
     </SafeAreaView>
   );
 }

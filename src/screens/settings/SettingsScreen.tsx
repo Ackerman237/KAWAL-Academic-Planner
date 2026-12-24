@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -29,6 +29,7 @@ import { getLastBackupMetadata } from '../../data/repositories/backupRepo.ts';
 import { getDeviceTierLabel } from '../../domain/settingsLabels.ts';
 import { getLocaleTag } from '../../i18n/index.ts';
 import { createStyles } from './settings.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 interface SettingsRow {
   id: string;
@@ -162,7 +163,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppTopBar title={t('settings.title')} onBack={() => router.back()} backLabel={t('settings.back')} />
         {groups.map((group) => (
           <View key={group.id} style={styles.group}>
@@ -181,7 +182,7 @@ export default function SettingsScreen() {
         <View style={styles.version}>
           <Text style={styles.versionText}>{t('settings.version', { version: APP_VERSION })}</Text>
         </View>
-      </ScrollView>
+      </FadeScrollView>
     </SafeAreaView>
   );
 }

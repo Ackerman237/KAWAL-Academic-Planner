@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Calendar, Info, MapPin, Video } from 'lucide-react-native';
@@ -20,6 +20,7 @@ import { moveStart } from '../../../domain/scheduleForm.ts';
 import { isOnlineRoom, isSameSession, onlinePlatform, onlineRoom, sessionDate, type MoveTarget } from '../../../domain/session.ts';
 import { playSound } from '../../../features/sound/soundEngine.ts';
 import { createStyles } from './session.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 export interface SessionClash {
   courseName?: string;
@@ -112,7 +113,7 @@ function MoveForm({
       <View style={[styles.form, styles.intro, { paddingTop: Math.max(session.screenTop, insets.top) }]}>
         <AppTopBar title={t('session.moveScreenTitle')} onBack={onClose} backLabel={t('actions.cancel')} />
       </View>
-      <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.intro}>
           <View style={styles.infoBox}>
             <Info size={session.infoIcon} strokeWidth={2.1} color={colors.textMuted} />
@@ -191,7 +192,7 @@ function MoveForm({
             style={styles.note}
           />
         </AppFieldGroup>
-      </ScrollView>
+      </FadeScrollView>
 
       <View style={styles.footer}>
         <AppButton title={t('session.saveMove')} style={styles.tallButton} onPress={submit} />

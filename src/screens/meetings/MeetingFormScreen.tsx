@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppButton, AppDateSheet, AppDialog, AppField, AppFieldGroup, AppSelect } from '../../components/ui/kawal/index.ts';
@@ -12,6 +12,7 @@ import { showToast } from '../../features/feedback/toast.ts';
 import { MeetingFormFrame } from './components/MeetingFormFrame.tsx';
 import { useMeeting } from './useMeeting.ts';
 import { createStyles } from './meetings.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Tambah atau ubah pertemuan: judul dan tanggal. Belum digambar; memakai gaya form yang ada. */
 export function MeetingFormScreen() {
@@ -74,7 +75,7 @@ export function MeetingFormScreen() {
       isDirty={!deleted && (title.trim() !== initial.title || date !== initial.date)}
       onSave={save}
     >
-      <ScrollView contentContainerStyle={styles.formContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.formContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <AppField
           label={t('meetings.titleField')}
           value={title}
@@ -95,7 +96,7 @@ export function MeetingFormScreen() {
         {item && isExtra && (
           <AppButton title={t('meetings.delete')} variant="dangerOutline" onPress={() => setConfirming(true)} />
         )}
-      </ScrollView>
+      </FadeScrollView>
 
       <AppDateSheet visible={picking} value={date} onChange={setDate} onClose={() => setPicking(false)} />
       <AppDialog

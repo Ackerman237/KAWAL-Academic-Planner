@@ -24,6 +24,7 @@
 - **Jadwal di Detail mata kuliah**: Jenis jadwal (kuliah atau praktikum) kini jadi label kecil di atas hari, dengan jam dan ruang di bawahnya.
 - **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru, dengan enam set suara dan lima nada alarm baru (kini bawaan alarm, menggantikan nada HP).
 - **Pop up pembaruan**: Lebih besar dan menjelaskan apa saja yang baru.
+- **Tepi layar saat digeser**: Isi yang lewat di tepi kini memudar halus, tidak lagi terpotong tegas. Terasa di Kalender (agenda dan deretan filter) dan di layar lain yang bisa digeser.
 
 ## Yang diperbaiki
 - **Jadwal dini hari**: Kelas dan kegiatan pukul 00.00 sampai 07.00 sekarang terlihat di Kalender.

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, ScrollView, Text, View } from 'react-native';
+import { Modal, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
@@ -14,11 +14,12 @@ import { modalAnimation } from '../device/motion.ts';
 import type { AppUpdateController } from './useAppUpdate.ts';
 import { UpdateNotes } from './UpdateNotes.tsx';
 import { createStyles } from './update.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Popup besar saat buka app (isi dari 20:2935, bentuk diminta pemilik 2026-12-24). */
 export const UpdateDialog: React.FC<{ update: AppUpdateController }> = ({ update }) => {
   const styles = useThemedStyles(createStyles);
-  const { hero, update: size } = useTheme().theme.kawal;
+  const { colors, hero, update: size } = useTheme().theme.kawal;
   const { t } = useTranslation();
   const { info } = update;
   const released = info ? Date.parse(info.publishedAt) : NaN;
@@ -55,9 +56,9 @@ export const UpdateDialog: React.FC<{ update: AppUpdateController }> = ({ update
                   <Text style={styles.date}>{formatDateIndoMedium(localTodayStr(released))}</Text>
                 )}
               </View>
-              <ScrollView style={styles.notesScroll} contentContainerStyle={styles.notesList} nestedScrollEnabled>
+              <FadeScrollView fadeColor={colors.bg} fadeEnd style={styles.notesScroll} contentContainerStyle={styles.notesList} nestedScrollEnabled>
                 <UpdateNotes notes={info?.notes ?? []} textStyle={styles.dialogNote} />
-              </ScrollView>
+              </FadeScrollView>
             </View>
 
             <AppButton

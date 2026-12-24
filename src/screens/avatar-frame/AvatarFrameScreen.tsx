@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,7 @@ import {
 import { FRAME_IDS, FRAME_RULES, RING_IDS, frameProgress } from '../../domain/avatarFrame.ts';
 import { localTodayStr } from '../../domain/time.ts';
 import { createStyles } from './avatarFrame.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Pilih warna cincin dan bentuk bingkai foto; bentuk terbuka lewat pencapaian. */
 export default function AvatarFrameScreen() {
@@ -42,7 +43,7 @@ export default function AvatarFrameScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppTopBar title={t('frames.title')} onBack={() => router.back()} backLabel={t('settings.back')} />
 
         <View style={styles.hero}>
@@ -104,7 +105,7 @@ export default function AvatarFrameScreen() {
             );
           })}
         </View>
-      </ScrollView>
+      </FadeScrollView>
     </SafeAreaView>
   );
 }

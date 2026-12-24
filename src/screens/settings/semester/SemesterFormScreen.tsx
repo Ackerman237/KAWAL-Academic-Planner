@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +24,7 @@ import {
 import { formatDateIndoMedium, localTodayStr } from '../../../domain/time.ts';
 import { showToast } from '../../../features/feedback/toast.ts';
 import { createStyles } from './semesterForm.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Form "Semester baru" (20:2848). Dengan parameter `id`: hanya mengubah periode semester itu. */
 export default function SemesterFormScreen() {
@@ -105,7 +106,7 @@ export default function SemesterFormScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView
+      <FadeScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -152,7 +153,7 @@ export default function SemesterFormScreen() {
           onPress={handleSave}
           style={styles.save}
         />
-      </ScrollView>
+      </FadeScrollView>
       <AppDateSheet
         visible={picking !== null}
         value={(picking === 'end' ? endDate : startDate) ?? localTodayStr(Date.now())}

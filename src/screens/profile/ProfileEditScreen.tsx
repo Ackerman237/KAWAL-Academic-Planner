@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import {
 import { gradesFor } from '../../domain/onboarding.ts';
 import { saluteKey } from '../../domain/homeGreeting.ts';
 import { createStyles } from './profile.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 const isEditable = (field: string): field is EditableField =>
   field !== 'photo' && (PROFILE_FIELDS as readonly string[]).includes(field);
@@ -51,7 +52,7 @@ function EditForm({ field }: { field: EditableField }) {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.avoider} behavior="padding">
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Pressable
           onPress={() => router.back()}
           style={styles.back}
@@ -95,7 +96,7 @@ function EditForm({ field }: { field: EditableField }) {
 
         <View style={styles.spacer} />
         <AppButton title={t('profile.save')} onPress={save} disabled={!valid} />
-      </ScrollView>
+      </FadeScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,6 +30,7 @@ import {
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 import { CourseTiles, ResultGroup, SearchHints } from './components/SearchParts.tsx';
 import { createStyles } from './search.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 export interface SearchModalProps {
   visible: boolean;
@@ -299,14 +300,14 @@ function SearchContent({ onClose, semesterId }: SearchModalProps) {
           </Pressable>
         </View>
 
-        <ScrollView
+        <FadeScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
           {query.length === 0 ? renderStart() : hasSearchResults(results) ? renderResults() : renderNotFound()}
-        </ScrollView>
+        </FadeScrollView>
       </View>
 
       <TaskDetailModal

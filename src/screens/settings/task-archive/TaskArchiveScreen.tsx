@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +13,7 @@ import {
 } from '../../../data/repositories/taskArchiveRepo.ts';
 import type { TaskArchivePolicy } from '../../../domain/taskArchive.ts';
 import { createStyles } from './taskArchive.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 const ARCHIVE_OPTIONS: TaskArchivePolicy[] = ['7D', '30D', 'NEVER'];
 
@@ -38,7 +39,7 @@ export default function TaskArchiveScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppTopBar title={t('settings.taskArchive')} onBack={() => router.back()} backLabel={t('settings.back')} />
         <Text style={styles.intro}>{t('taskArchive.intro')}</Text>
 
@@ -88,7 +89,7 @@ export default function TaskArchiveScreen() {
             <Text style={styles.footnote}>{t('taskArchive.footnote')}</Text>
           </View>
         )}
-      </ScrollView>
+      </FadeScrollView>
     </SafeAreaView>
   );
 }

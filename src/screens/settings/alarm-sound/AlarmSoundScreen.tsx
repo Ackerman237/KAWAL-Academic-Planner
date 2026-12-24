@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +28,7 @@ import {
 } from '../../../services/nativeAlarm.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { createStyles } from './alarmSound.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Layar Nada & Layar Alarm (24:9742). */
 export default function AlarmSoundScreen() {
@@ -97,7 +98,7 @@ export default function AlarmSoundScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppTopBar title={t('settings.alarmSound')} onBack={() => router.back()} backLabel={t('settings.back')} />
 
         <Pressable
@@ -205,7 +206,7 @@ export default function AlarmSoundScreen() {
             </View>
           ))}
         </View>
-      </ScrollView>
+      </FadeScrollView>
 
       <AppDialog
         visible={soundError !== null}

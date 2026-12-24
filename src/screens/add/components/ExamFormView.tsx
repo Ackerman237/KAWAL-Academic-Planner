@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Calendar as CalendarIcon } from 'lucide-react-native';
@@ -41,6 +41,7 @@ import { CourseSheet } from './CourseSheet.tsx';
 import { showToast } from '../../../features/feedback/toast.ts';
 import { ExitDialog, MessageDialog } from './FormDialogs.tsx';
 import { Notice, TimeRangeField, WeekdayField } from './ScheduleFields.tsx';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 interface ExamFormViewProps {
   availableCourses: Course[];
@@ -172,7 +173,7 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <AppTopBar
           variant="form"
           title={t(heading)}
@@ -282,7 +283,7 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
         />
 
         <AppButton title={t(saveLabel)} onPress={save} />
-      </ScrollView>
+      </FadeScrollView>
 
       <CourseSheet
         visible={picker === 'course'}

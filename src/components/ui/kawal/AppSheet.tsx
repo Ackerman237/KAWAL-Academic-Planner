@@ -1,9 +1,10 @@
 import React from 'react';
-import { Animated, Modal, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Animated, Modal, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Pressable } from '../KawalPressable.tsx';
 import { useSheetBehavior } from '../useSheetBehavior.ts';
 import type { AppTheme } from '../../../theme/tokens.ts';
-import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { FadeScrollView } from './FadeScrollView.tsx';
 
 export interface AppSheetProps {
   visible: boolean;
@@ -38,6 +39,7 @@ export const AppSheet: React.FC<AppSheetProps> = ({
   children,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme().theme.kawal;
   const { mounted, slide, translateY, maxHeight, keyboardHeight, scrollRef, scrollYRef, alignFocusedInput } =
     useSheetBehavior(visible, onClosed);
 
@@ -60,9 +62,11 @@ export const AppSheet: React.FC<AppSheetProps> = ({
               {headerRight}
             </View>
           )}
-          <ScrollView
+          <FadeScrollView
             ref={scrollRef}
             style={[styles.scroll, bodyStyle]}
+            fadeColor={colors.surface}
+            fadeEnd
             contentContainerStyle={[styles.content, keyboardHeight > 0 && styles.contentKeyboard]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -75,7 +79,7 @@ export const AppSheet: React.FC<AppSheetProps> = ({
             }}
           >
             {children}
-          </ScrollView>
+          </FadeScrollView>
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </Animated.View>
       </View>

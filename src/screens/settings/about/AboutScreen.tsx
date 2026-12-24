@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Linking, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ import { useAppUpdate } from '../../../features/update/useAppUpdate.ts';
 import { UpdateSheet } from '../../../features/update/UpdateSheet.tsx';
 import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { createStyles } from './about.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Layar Tentang (20:3152). */
 export default function AboutScreen() {
@@ -78,7 +79,7 @@ export default function AboutScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppTopBar title={t('settings.about')} onBack={() => router.back()} backLabel={t('settings.back')} />
 
         <View style={styles.identity}>
@@ -115,7 +116,7 @@ export default function AboutScreen() {
           <Text style={styles.versionValue}>{APP_VERSION}</Text>
         </Pressable>
         {devMessage && <Text style={styles.devMessage}>{devMessage}</Text>}
-      </ScrollView>
+      </FadeScrollView>
 
       <UpdateSheet update={update} />
     </SafeAreaView>

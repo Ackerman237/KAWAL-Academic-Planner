@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Linking, ScrollView, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +35,7 @@ import { ItemRow } from './components/ItemRow.tsx';
 import { linkTexts, meetingName, savedFiles, shortDate } from './meetingText.ts';
 import { useGoBack, useMeeting } from './useMeeting.ts';
 import { createStyles } from './meetings.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 type Attachment = { type: 'link'; link: MeetingLink } | { type: 'file'; file: MeetingFile };
 
@@ -155,7 +156,7 @@ export function MeetingDetailScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.detail} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.detail} showsVerticalScrollIndicator={false}>
         <AppDetailBar
           title={t('meetings.detailTitle')}
           onBack={goBack}
@@ -263,7 +264,7 @@ export function MeetingDetailScreen() {
           icon={<Plus size={layout.plus} strokeWidth={2} color={colors.onPrimary} />}
           onPress={() => setAdding(true)}
         />
-      </ScrollView>
+      </FadeScrollView>
 
       <AddSheet visible={adding} onClose={() => setAdding(false)} onChoose={choose} />
 

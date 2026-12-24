@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppState, ScrollView, Text, View } from 'react-native';
+import { AppState, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +26,7 @@ import { BatteryCard } from './components/BatteryCard.tsx';
 import { ReadinessCard } from './components/ReadinessCard.tsx';
 import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from './notifications.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 type DialogKind = 'permission' | 'fullScreen' | null;
 
@@ -91,7 +92,7 @@ export default function NotificationsScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppTopBar title={t('settings.notifications')} onBack={() => router.back()} backLabel={t('settings.back')} />
 
         <ReadinessCard items={items} onFix={fix} />
@@ -129,7 +130,7 @@ export default function NotificationsScreen() {
         </View>
 
         <BatteryCard />
-      </ScrollView>
+      </FadeScrollView>
 
       <AppDialog
         visible={dialog !== null}

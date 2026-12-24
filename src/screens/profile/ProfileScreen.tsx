@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +25,7 @@ import { PROFILE_FIELDS, filledCount, isFilled, type ProfileField } from '../../
 import { PhotoSheet } from './components/PhotoSheet.tsx';
 import { ProfileRow } from './components/ProfileRow.tsx';
 import { createStyles } from './profile.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 const ICONS: Record<ProfileField, LucideIcon> = {
   nickname: User,
@@ -100,7 +101,7 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Pressable
           onPress={() => router.back()}
           style={styles.back}
@@ -138,7 +139,7 @@ export default function ProfileScreen() {
           />
         ))}
         {complete && <Text style={styles.hint}>{t('profile.tapToEdit')}</Text>}
-      </ScrollView>
+      </FadeScrollView>
 
       <PhotoSheet
         visible={photoOpen}

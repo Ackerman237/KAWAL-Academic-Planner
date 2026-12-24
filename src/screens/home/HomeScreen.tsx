@@ -41,6 +41,7 @@ import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import { ADD_ACTION_EVENT } from '../../features/device/navEvents.ts';
 import { spanText } from './spanText.ts';
 import { createStyles } from './home.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 export default function HomeScreen() {
   const styles = useThemedStyles(createStyles);
@@ -256,7 +257,7 @@ export default function HomeScreen() {
         }}
       />
 
-      <ScrollView
+      <FadeScrollView
         ref={mainScrollRef}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -306,7 +307,7 @@ export default function HomeScreen() {
             onSeeAll={() => router.push('/(tabs)/tasks')}
           />
         )}
-      </ScrollView>
+      </FadeScrollView>
 
       <SearchModal
         visible={isSearchOpen}

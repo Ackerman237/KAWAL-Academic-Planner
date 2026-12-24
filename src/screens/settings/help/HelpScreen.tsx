@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import { FEEDBACK_ICONS, TIP_ICONS, TOPIC_ICONS } from '../../../features/tutori
 import { resetTipSession } from '../../../features/tutorial/tipSession.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { createStyles } from './help.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Pusat bantuan (23:8868): ulangi tur dan baca lagi semua tips. */
 export default function HelpScreen() {
@@ -112,7 +113,7 @@ export default function HelpScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView
+      <FadeScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -168,7 +169,7 @@ export default function HelpScreen() {
         <Pressable style={styles.reset} onPress={resetTips} accessibilityRole="button">
           <Text style={styles.resetText}>{t('help.reset')}</Text>
         </Pressable>
-      </ScrollView>
+      </FadeScrollView>
 
       <AppSheet
         visible={open}

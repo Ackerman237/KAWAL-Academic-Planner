@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Calendar as CalendarIcon, MapPin } from 'lucide-react-native';
@@ -33,6 +33,7 @@ import { createStyles as createFormStyles } from '../scheduleForm.styles.ts';
 import { createStyles } from '../personalForm.styles.ts';
 import { showToast } from '../../../features/feedback/toast.ts';
 import { ExitDialog, MessageDialog } from './FormDialogs.tsx';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 interface PersonalActivityFormViewProps {
   /** Aktivitas yang sedang diubah; kosong berarti aktivitas baru. */
@@ -126,7 +127,7 @@ export function PersonalActivityFormView({ event, onBack, onSaved }: PersonalAct
 
   return (
     <SafeAreaView style={formStyles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={formStyles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={formStyles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <AppTopBar
           title={t(event ? 'personalForm.editTitle' : 'personalForm.title')}
           onBack={exit.requestExit}
@@ -213,7 +214,7 @@ export function PersonalActivityFormView({ event, onBack, onSaved }: PersonalAct
         <AppReminderField value={draft.reminders} onChange={(reminders) => set({ reminders })} notifyOnly />
 
         <AppButton title={t(event ? 'taskForm.saveEdit' : 'personalForm.save')} onPress={save} />
-      </ScrollView>
+      </FadeScrollView>
 
       <AppDateSheet visible={dateOpen} value={draft.date} onChange={(date) => set({ date })} onClose={() => setDateOpen(false)} />
       <ExitDialog title={t('personalForm.cancelTitle')} {...exit.dialog} />

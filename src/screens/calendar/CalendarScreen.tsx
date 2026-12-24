@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
-import { Animated, View, Text, ScrollView, DeviceEventEmitter } from 'react-native';
+import { Animated, View, Text, DeviceEventEmitter } from 'react-native';
 import { useHeaderTop } from '../../components/ui/kawal/useHeaderTop.ts';
 import { useTranslation } from 'react-i18next';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -66,6 +66,8 @@ import { ScreenTips } from '../../features/tutorial/ScreenTips.tsx';
 import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import { useNavBar } from '../../components/ui/useNavBar.ts';
 import { createStyles } from './calendar.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
+import { EdgeFade } from '../../components/ui/kawal/EdgeFade.tsx';
 
 type FilterKey = EventKind | 'ALL' | 'TASK';
 
@@ -86,7 +88,7 @@ interface ConflictSelection {
 
 export default function CalendarScreen() {
   const styles = useThemedStyles(createStyles);
-  const { colors, calendar, space } = useTheme().theme.kawal;
+  const { colors, calendar, space, fade } = useTheme().theme.kawal;
   const { t } = useTranslation();
   const headerTop = useHeaderTop();
   const router = useRouter();
@@ -459,6 +461,7 @@ export default function CalendarScreen() {
         />
       </View>
 
+      <View style={styles.agendaArea}>
       <Animated.ScrollView
         {...scrollProps}
         contentContainerStyle={[styles.content, scrollProps.contentContainerStyle]}
@@ -471,7 +474,7 @@ export default function CalendarScreen() {
             <Text style={styles.agendaCount}>{t('calendar.agendaCount', { count: counts.ALL })}</Text>
           </View>
 
-          <ScrollView
+          <FadeScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.chipScroll}
@@ -490,7 +493,7 @@ export default function CalendarScreen() {
                 />
               );
             })}
-          </ScrollView>
+          </FadeScrollView>
 
           {items.length === 0 ? (
             isBlank ? (
@@ -545,6 +548,23 @@ export default function CalendarScreen() {
           )}
         </View>
       </Animated.ScrollView>
+      {/* Muncul begitu agenda mulai lewat di bawah kalender yang sudah menyusut. */}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.agendaFade,
+          {
+            opacity: monthProps.scrollY.interpolate({
+              inputRange: [monthProps.fold.range, monthProps.fold.range + fade.size],
+              outputRange: [0, 1],
+              extrapolate: 'clamp',
+            }),
+          },
+        ]}
+      >
+        <EdgeFade edge="top" />
+      </Animated.View>
+      </View>
 
       <TaskDetailModal
         task={selectedTask}

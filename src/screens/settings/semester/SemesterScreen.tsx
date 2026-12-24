@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import { academicTerm } from '../../../domain/semesterPeriod.ts';
 import { formatDateIndoMedium, formatDateRangeMedium } from '../../../domain/time.ts';
 import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from './semester.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Layar Semester (16:2784) dan dialog hapusnya (20:2874). */
 export default function SemesterScreen() {
@@ -154,7 +155,7 @@ export default function SemesterScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppTopBar title={t('settings.semester')} onBack={() => router.back()} backLabel={t('settings.back')} />
         {semesters.length === 0 && <Text style={styles.empty}>{t('semesterPage.empty')}</Text>}
         {semesters.map((sem) => (sem.isActive ? activeCard(sem) : otherCard(sem)))}
@@ -172,7 +173,7 @@ export default function SemesterScreen() {
             <Text style={styles.hintText}>{t('semesterPage.deleteHint')}</Text>
           </View>
         )}
-      </ScrollView>
+      </FadeScrollView>
 
       <AppDialog
         visible={deleteTarget !== null}

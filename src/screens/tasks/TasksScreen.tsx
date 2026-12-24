@@ -46,6 +46,7 @@ import { TasksEmpty } from './components/TasksEmpty.tsx';
 import { ScreenTips } from '../../features/tutorial/ScreenTips.tsx';
 import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import { createStyles } from './tasks.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 export default function TasksScreen() {
   const { theme } = useTheme();
@@ -404,7 +405,7 @@ export default function TasksScreen() {
         semesterId={activeSemester?.id}
       />
 
-      <ScrollView
+      <FadeScrollView
         ref={scrollViewRef}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
@@ -417,7 +418,7 @@ export default function TasksScreen() {
         />
         {renderList()}
         {shownTasks.length > 0 && renderHidden()}
-      </ScrollView>
+      </FadeScrollView>
 
       {isSelecting && (
         <Pressable

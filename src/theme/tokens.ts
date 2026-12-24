@@ -1103,6 +1103,8 @@ export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL
     meeting: KAWAL_MEETING,
     form: KAWAL_FORM,
     calendar: KAWAL_CALENDAR,
+    // Panjang tepi memudar pada area geser.
+    fade: { size: 28 },
     session: KAWAL_SESSION,
     fonts: KAWAL_FONT_SETS[look.font],
     text: kawalTextFor(look.font),

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -38,6 +38,7 @@ import { DetailRow } from './components/DetailRow.tsx';
 import { DetailTaskCard } from './components/DetailTaskCard.tsx';
 import { ScreenTips } from '../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from './courseDetail.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 const timeRange = (startMin: number, endMin: number) =>
   `${formatMinutesToTime(startMin)} – ${formatMinutesToTime(endMin)}`;
@@ -196,7 +197,7 @@ export default function CourseDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppDetailBar
           title={t('courses.detailTitle')}
           onBack={goBack}
@@ -308,7 +309,7 @@ export default function CourseDetailScreen() {
             )}
           </View>
         )}
-      </ScrollView>
+      </FadeScrollView>
 
       <TaskDetailModal
         task={selectedTask}
