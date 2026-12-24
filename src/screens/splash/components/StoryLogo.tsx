@@ -1,16 +1,13 @@
 import React from 'react';
 import { View, type ViewStyle } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
-import { LogoCard, LogoLetter, LogoRings } from '../../../components/ui/kawal/AppLogo.tsx';
-import { kFlight, letterPivot, logoWordLayout } from '../../../domain/logoWord.ts';
+import { logoWordLayout } from '../../../domain/logoWord.ts';
 import { DAILY } from '../../../domain/splashDaily.ts';
-import { CHECK_TO_LETTER, LOGO_IN, RINGS_IN, STORY_LAYOUT, wordTime } from '../../../domain/splashStory.ts';
+import { CARD_POP, LOGO_IN, STORY_LAYOUT, STORY_LOGO, storyK, wordTime } from '../../../domain/splashStory.ts';
 import { sample } from '../../../domain/splashTimeline.ts';
-import { KAWAL_STORY as S } from '../../../theme/tokens.ts';
 import { storyStyles as styles } from '../story.styles.ts';
-import { SplashLayer, pivot } from './SplashLayer.tsx';
-import { StoryCheck } from './StoryCheck.tsx';
-import { WordGlyph } from './WordGlyph.tsx';
+import { LogoCardGroup, WordGroup } from './LogoToWord.tsx';
+import { SplashLayer } from './SplashLayer.tsx';
 
 export interface StoryLogoProps {
   time: SharedValue<number>;
@@ -18,88 +15,31 @@ export interface StoryLogoProps {
   height: number;
 }
 
-/** Kartu kalender jadi logo (centang jadi huruf K), lalu jadi kata KAWAL. */
+/** Kartu kalender dengan centang yang jadi huruf K, lalu jadi kata KAWAL. */
 export const StoryLogo: React.FC<StoryLogoProps> = ({ time, width, height }) => {
-  const layout = logoWordLayout(width, height, STORY_LAYOUT.wordCenterY);
-  const { u, logoBox, logoW, cardCenterDy, k, wordSize, wordBox } = layout;
-
-  const cardFrame = (t: number): ViewStyle => {
+  const layout = logoWordLayout(width, height, STORY_LAYOUT.wordCenterY, STORY_LOGO);
+  const card = (t: number) => {
     'worklet';
     const enter = sample(t, LOGO_IN);
-    const out = sample(wordTime(t), DAILY.cardOut);
     return {
-      opacity: enter[1]! * out[1]!,
-      transform: pivot(0, cardCenterDy, [{ scale: enter[0]! * out[0]! }]),
-    };
-  };
-  const ringsFrame = (t: number): ViewStyle => {
-    'worklet';
-    const enter = sample(t, RINGS_IN);
-    const v = sample(wordTime(t), DAILY.rings);
-    return { opacity: enter[1]! * v[1]!, transform: [{ translateY: (enter[0]! + v[0]!) * u }] };
-  };
-  const inkFrame = (t: number): ViewStyle => {
-    'worklet';
-    const letter = sample(t, CHECK_TO_LETTER);
-    return {
-      opacity: letter[1]! * (1 - sample(wordTime(t), DAILY.yellow)[0]!),
-      transform: pivot(0, cardCenterDy, [{ scale: letter[2]! * sample(wordTime(t), DAILY.stamp)[0]! }]),
+      scale: enter[0]! * sample(t, CARD_POP)[0]! * sample(wordTime(t), DAILY.swallow)[0]!,
+      opacity: enter[1]!,
+      rings: 0,
+      letter: 1,
     };
   };
   const wordFrame = (t: number): ViewStyle => {
     'worklet';
     return { transform: [{ scale: sample(wordTime(t), DAILY.grow)[0]! }] };
   };
-  const kFrame = (t: number): ViewStyle => {
-    'worklet';
-    const f = kFlight(sample(wordTime(t), DAILY.place)[0]!, k);
-    return {
-      opacity: sample(wordTime(t), DAILY.yellow)[0]!,
-      transform: [
-        { translateX: f.x },
-        { translateY: f.y },
-        ...pivot(k.dx, k.dy, [{ scale: f.scale }]),
-      ] as ViewStyle['transform'],
-    };
-  };
-  const letterFrame = (i: number) => {
-    const at = letterPivot(i + 1, layout);
-    return (t: number): ViewStyle => {
-      'worklet';
-      const v = sample(wordTime(t), DAILY.letters[i]!);
-      return {
-        opacity: v[0]!,
-        transform: [
-          { translateY: v[1]! * wordSize },
-          ...pivot(at.dx, at.dy, [{ scaleX: v[2]! }, { scaleY: v[3]! }]),
-        ] as ViewStyle['transform'],
-      };
-    };
-  };
-
-  const layer = (frame: (t: number) => ViewStyle, child: React.ReactNode) => (
-    <SplashLayer time={time} frame={frame} style={styles.fill}>
-      {child}
-    </SplashLayer>
-  );
-  const glyph = (index: number) => (
-    <WordGlyph index={index} width={wordBox.width} height={wordBox.height} color={S.line} />
-  );
-
   return (
     <>
-      <View pointerEvents="none" style={[styles.absolute, logoBox]}>
-        {layer(cardFrame, <LogoCard width={logoW} />)}
-        {layer(ringsFrame, <LogoRings width={logoW} />)}
-        <StoryCheck time={time} width={logoW} />
-        {layer(inkFrame, <LogoLetter width={logoW} tone="ink" />)}
-      </View>
-      <SplashLayer time={time} frame={wordFrame} style={[styles.absolute, wordBox]}>
-        {layer(kFrame, glyph(0))}
-        {[0, 1, 2, 3].map((i) => (
-          <React.Fragment key={i}>{layer(letterFrame(i), glyph(i + 1))}</React.Fragment>
-        ))}
+      <SplashLayer time={time} frame={wordFrame} style={[styles.absolute, layout.wordBox]}>
+        <WordGroup time={time} layout={layout} shape={storyK} clock={wordTime} />
       </SplashLayer>
+      <View pointerEvents="none" style={[styles.absolute, layout.logoBox]}>
+        <LogoCardGroup time={time} layout={layout} shape={storyK} card={card} />
+      </View>
     </>
   );
 };

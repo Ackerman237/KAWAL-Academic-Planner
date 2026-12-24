@@ -11,19 +11,20 @@ export const LOGO = {
 /**
  * Kata KAWAL dalam satuan font; y 0 = puncak huruf kapital, `capHeight` = garis dasar.
  * Tegak dari Poppins SemiBold: tinggi huruf rata dan ujung lurus; `soften` melembutkan sudut.
+ * Jarak antar huruf disetel untuk mata: kaki K-A dan A-L renggang, sisi miring A-W saling masuk.
  */
 export const WORD = {
   unitsPerEm: 1000,
   capHeight: 720,
-  width: 3560,
+  width: 3469,
   soften: 22,
   /** Kotak glif K di dalam kata, untuk menyamakannya dengan K pada logo. */
-  kInk: { x: 11, y: 0.0, w: 589.1, h: 720.1 },
+  kInk: { x: 11, y: 0.0, w: 589.3, h: 720.3 },
   letters: [
-    { char: 'K', x: 11, advance: 589, path: 'M406.5 720.1 144.4 399.2V720.1H0V0H144.4V322.9L406.5 0H580.8L283.7 356.9L589.1 720.1Z' },
-    { char: 'A', x: 660, advance: 686, path: 'M485.9 582.9H199.1L151.7 720.1H0L258.9 -1H427.1L686 720.1H533.4ZM446.7 467.3 342.5 166.1 238.3 467.3Z' },
-    { char: 'W', x: 1378, advance: 1011, path: 'M1011 0 809.8 720.1H639.6L504.5 207.4L363.1 720.1L193.9 721.1L0 0H154.7L281.6 559.1L428.1 0H589.1L727.3 556.1L855.2 0Z' },
-    { char: 'A', x: 2422, advance: 686, path: 'M485.9 582.9H199.1L151.7 720.1H0L258.9 -1H427.1L686 720.1H533.4ZM446.7 467.3 342.5 166.1 238.3 467.3Z' },
-    { char: 'L', x: 3167, advance: 382, path: 'M144.4 605.6H381.7V720.1H0V0H144.4Z' },
+    { char: 'K', x: 11, advance: 589, path: 'M406.6 720.3 144.5 399.4V720.3H0V0H144.5V323L406.6 0H581L283.8 357.1L589.3 720.3Z' },
+    { char: 'A', x: 678, advance: 686, path: 'M486.1 583.1H199.2L151.7 720.3H0L259 -1H427.2L686.3 720.3H533.5ZM446.9 467.5 342.6 166.2 238.4 467.5Z' },
+    { char: 'W', x: 1329, advance: 1011, path: 'M1011.4 0 810.1 720.3H639.8L504.6 207.4L363.3 720.3L194 721.4L0 0H154.8L281.7 559.3L428.3 0H589.3L727.6 556.2L855.5 0Z' },
+    { char: 'A', x: 2304, advance: 686, path: 'M486.1 583.1H199.2L151.7 720.3H0L259 -1H427.2L686.3 720.3H533.5ZM446.9 467.5 342.6 166.2 238.4 467.5Z' },
+    { char: 'L', x: 3076, advance: 382, path: 'M144.5 605.8H381.8V720.3H0V0H144.5Z' },
   ],
 } as const;

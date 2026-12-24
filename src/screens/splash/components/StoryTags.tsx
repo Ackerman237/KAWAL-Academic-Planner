@@ -86,7 +86,7 @@ const SHAPES: Record<TagKind, (u: number) => object> = {
 };
 
 /** Yang bertali panjang digambar dulu, supaya talinya lewat di belakang kartu lain. */
-const DRAW_ORDER = [1, 3, 5, 7, 9, 0, 2, 4, 6, 8];
+const DRAW_ORDER = [4, 5, 6, 0, 1, 2, 3];
 
 export interface StoryTagsProps {
   poses: SharedValue<TagPose[]>;

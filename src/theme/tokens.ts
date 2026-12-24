@@ -1216,8 +1216,8 @@ export const KAWAL_STORY = {
   hourOpacity: 0.9,
   taglineSize: 21,
   taglineOpacity: 0.85,
-  buttonSize: 30,
-  linkSize: 22,
+  buttonSize: 20,
+  linkSize: 17,
   skipOpacity: 0.7,
   skipHeight: 44,
 } as const;

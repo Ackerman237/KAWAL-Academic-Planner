@@ -6,14 +6,19 @@ import { SPLASH_FRAME, mix } from './splashTimeline.ts';
 export const GLYPH_PAD = 60;
 
 /** Ukuran logo K kalender dan kata KAWAL di layar, dipakai kedua splash. */
-export function logoWordLayout(width: number, height: number, wordCenterY: number) {
+export function logoWordLayout(
+  width: number,
+  height: number,
+  wordCenterY: number,
+  logo: { width: number; left: number; top: number } = { width: L.logoWidth, left: L.logoLeft, top: L.logoTop }
+) {
   const u = width / SPLASH_FRAME.w;
   const frameTop = (height - SPLASH_FRAME.h * u) / 2;
-  const logoW = L.logoWidth * u;
+  const logoW = logo.width * u;
   const unit = logoW / LOGO.width;
   const logoH = LOGO.height * unit;
-  const logoLeft = L.logoLeft * u;
-  const logoTop = frameTop + L.logoTop * u;
+  const logoLeft = logo.left * u;
+  const logoTop = frameTop + logo.top * u;
   const cardCenterDy = (LOGO.card.y + LOGO.card.h / 2) * unit - logoH / 2;
 
   // Satuan font ke piksel.

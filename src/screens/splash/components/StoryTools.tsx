@@ -1,9 +1,8 @@
 import React from 'react';
-import { View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue, type DerivedValue, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
-import { RULER, RULER_SLIDE, penPose, scissorsPose } from '../../../domain/splashTools.ts';
-import { sample } from '../../../domain/splashTimeline.ts';
+import { RULER, SCISSORS_SIZE, penPose, rulerPose, scissorsPose, type ToolPose } from '../../../domain/splashTools.ts';
 import { KAWAL_STORY as S } from '../../../theme/tokens.ts';
 import { storyStyles as styles } from '../story.styles.ts';
 
@@ -13,17 +12,24 @@ export interface StoryToolProps {
   frameTop: number;
 }
 
-/** Penggaris di bawah garis; digambar di belakang barang jadwal. */
+/** Alat yang tak terlihat dibiarkan diam agar tidak ikut diperbarui tiap bingkai. */
+function place(p: ToolPose, u: number, frameTop: number): ViewStyle {
+  'worklet';
+  if (p.opacity <= 0) return { opacity: 0 };
+  return {
+    opacity: p.opacity,
+    transform: [{ translateX: p.x * u }, { translateY: frameTop + p.y * u }, { rotate: `${p.angle}rad` }],
+  };
+}
+
+/** Penggaris; digambar di belakang barang jadwal. */
 export const StoryRuler: React.FC<StoryToolProps> = ({ time, u, frameTop }) => {
-  const style = useAnimatedStyle(() => {
-    const v = sample(time.value, RULER_SLIDE);
-    return { opacity: v[1]!, transform: [{ translateX: v[0]! * u }] };
-  });
+  const style = useAnimatedStyle(() => place(rulerPose(time.value), u, frameTop));
   const ticks = Array.from({ length: Math.floor((RULER.width - 16) / 10) + 1 }, (_, i) => 8 + i * 10);
   return (
-    <Animated.View pointerEvents="none" style={[styles.anchor, { top: frameTop + RULER.top * u }, style]}>
+    <Animated.View pointerEvents="none" style={[styles.anchor, style]}>
       <Svg
-        style={styles.absolute}
+        style={[styles.absolute, { left: (-RULER.width / 2) * u, top: (-RULER.height / 2) * u }]}
         width={RULER.width * u}
         height={RULER.height * u}
         viewBox={`0 0 ${RULER.width} ${RULER.height}`}
@@ -39,13 +45,7 @@ export const StoryRuler: React.FC<StoryToolProps> = ({ time, u, frameTop }) => {
 };
 
 const Pen: React.FC<StoryToolProps> = ({ time, u, frameTop }) => {
-  const style = useAnimatedStyle(() => {
-    const p = penPose(time.value);
-    return {
-      opacity: p.opacity,
-      transform: [{ translateX: p.x * u }, { translateY: frameTop + p.y * u }, { rotate: `${p.angle}rad` }],
-    };
-  });
+  const style = useAnimatedStyle(() => place(penPose(time.value), u, frameTop));
   return (
     <Animated.View style={[styles.anchor, style]}>
       {/* Ujung pena tepat di titik jangkar. */}
@@ -76,18 +76,13 @@ const Blade: React.FC<{ u: number; pose: DerivedValue<ReturnType<typeof scissors
   );
 };
 
-const SCISSORS_SIZE = 1.35;
-
 const Scissors: React.FC<StoryToolProps> = ({ time, u, frameTop }) => {
   const pose = useDerivedValue(() => scissorsPose(time.value));
-  const style = useAnimatedStyle(() => ({
-    opacity: pose.value.opacity,
-    transform: [
-      { translateX: pose.value.x * u },
-      { translateY: frameTop + pose.value.y * u },
-      { rotate: `${pose.value.angle}rad` },
-    ],
-  }));
+  const style = useAnimatedStyle(() => {
+    const placed = place(pose.value, u, frameTop);
+    if (pose.value.opacity <= 0) return placed;
+    return { ...placed, transform: [...(placed.transform as object[]), { scaleX: pose.value.face }] as ViewStyle['transform'] };
+  });
   return (
     <Animated.View style={[styles.anchor, style]}>
       <Blade u={u * SCISSORS_SIZE} pose={pose} side={1} />

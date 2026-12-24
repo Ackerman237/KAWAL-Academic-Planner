@@ -24,7 +24,7 @@ export const DAILY_LAYOUT = {
   ghostLag: 0.06,
 } as const;
 
-export const DAILY_WORD_START = 1.55;
+export const DAILY_WORD_START = 1.64;
 const EXIT_AT = 2.35;
 
 function letter(start: number): Key[] {
@@ -86,17 +86,15 @@ export const DAILY = {
     [0.44, [0.5, 4]],
     [0.66, [0, 22]],
   ]),
-  /** [geser Y satuan bingkai, opacity] cincin: melentur, klik, lalu terlepas naik. */
+  /** [geser Y satuan bingkai] cincin melentur lalu klik saat kartu mendarat. */
   rings: points([
-    [0.42, [0, 1]],
-    [0.47, [10, 1]],
-    [0.56, [-4, 1]],
-    [0.64, [0, 1]],
-    [0.8, [0, 1]],
-    [0.84, [7, 1]],
-    [0.92, [0, 1]],
-    [1.15, [0, 1], EASE_SHRINK],
-    [1.45, [-42, 0]],
+    [0.42, [0]],
+    [0.47, [10]],
+    [0.56, [-4]],
+    [0.64, [0]],
+    [0.8, [0]],
+    [0.84, [7]],
+    [0.92, [0]],
   ]),
   /** [skala] huruf K distempel. */
   stamp: points([
@@ -104,20 +102,16 @@ export const DAILY = {
     [0.86, [1.12], EASE_SETTLE],
     [1.0, [1]],
   ]),
-  /** [skala, opacity] kartu memudar saat hanya huruf K yang tersisa. */
-  cardOut: points([
-    [1.15, [1, 1], EASE_SHRINK],
-    [1.45, [0.8, 0]],
-  ]),
-  /** [opacity] huruf K kuning menggantikan K hijau. */
-  yellow: points([
-    [1.15, [0]],
-    [1.4, [1]],
+  /** [skala] kartu beserta gantungannya mengecil ke balik huruf K, yang tersingkap jadi kuning. */
+  swallow: points([
+    [1.12, [1]],
+    [1.2, [1.05], EASE_SHRINK],
+    [1.46, [0]],
   ]),
   /** [0 = di tengah kartu, 1 = di tempatnya dalam kata] */
   place: points([
-    [1.45, [0], EASE_PLACE],
-    [1.85, [1]],
+    [1.42, [0], EASE_PLACE],
+    [1.78, [1]],
   ]),
   letters: [0, 1, 2, 3].map((i) => letter(DAILY_WORD_START + 0.06 * i)),
   /** [skala] seluruh kata membesar lalu mengendap. */

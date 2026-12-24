@@ -2,17 +2,17 @@ import React, { useCallback } from 'react';
 import { View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import Animated, { FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
-import { LogoCard, LogoLetter, LogoRings } from '../../../components/ui/kawal/AppLogo.tsx';
-import { LOGO } from '../../../domain/logoMark.ts';
-import { kFlight, letterPivot, logoWordLayout } from '../../../domain/logoWord.ts';
+import { LogoCard } from '../../../components/ui/kawal/AppLogo.tsx';
+import type { KShape } from '../../../domain/kMorph.ts';
+import { logoWordLayout } from '../../../domain/logoWord.ts';
 import { DAILY, DAILY_LAYOUT as L } from '../../../domain/splashDaily.ts';
 import { SPLASH_FRAME, sample } from '../../../domain/splashTimeline.ts';
 import { DAILY_COLORS, dailyStyles as styles } from '../dailySplash.styles.ts';
 import { useHideNativeSplash } from '../useHideNativeSplash.ts';
 import { useSplashClock } from '../useSplashClock.ts';
 import { useSplashSize } from '../useSplashSize.ts';
+import { LogoCardGroup, WordGroup } from './LogoToWord.tsx';
 import { SplashLayer, pivot } from './SplashLayer.tsx';
-import { WordGlyph } from './WordGlyph.tsx';
 import type { SplashVariantProps } from './types.ts';
 
 const STATIC_HOLD_MS = 700;
@@ -44,7 +44,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   });
 
   const layout = logoWordLayout(width, height, L.wordCenterY);
-  const { u, frameTop, logoBox, logoW, cardCenterDy, k, wordSize } = layout;
+  const { u, frameTop, logoBox, logoW } = layout;
   const logoH = logoBox.height;
   const { width: wordW, height: wordH, left: wordLeft, top: wordTop } = layout.wordBox;
   const x = (v: number) => v * u;
@@ -70,48 +70,22 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     'worklet';
     return { ...ghostMove(t), opacity: sample(t, DAILY.ghost)[0]! };
   };
-  const cardFrame = (t: number): ViewStyle => {
-    'worklet';
-    const v = sample(t, DAILY.cardOut);
-    return { opacity: v[1]!, transform: pivot(0, cardCenterDy, [{ scale: v[0]! }]) };
-  };
-  const ringsFrame = (t: number): ViewStyle => {
-    'worklet';
-    const v = sample(t, DAILY.rings);
-    return { opacity: v[1]!, transform: [{ translateY: v[0]! * u }] };
-  };
-  const inkFrame = (t: number): ViewStyle => {
+  const card = (t: number) => {
     'worklet';
     return {
-      opacity: 1 - sample(t, DAILY.yellow)[0]!,
-      transform: pivot(0, cardCenterDy, [{ scale: sample(t, DAILY.stamp)[0]! }]),
+      scale: sample(t, DAILY.swallow)[0]!,
+      opacity: 1,
+      rings: sample(t, DAILY.rings)[0]!,
+      letter: sample(t, DAILY.stamp)[0]!,
     };
   };
-  const kFrame = (t: number): ViewStyle => {
+  const shape = (t: number): KShape => {
     'worklet';
-    const f = kFlight(sample(t, DAILY.place)[0]!, k);
-    return {
-      opacity: sample(t, DAILY.yellow)[0]!,
-      transform: [
-        { translateX: f.x },
-        { translateY: f.y },
-        ...pivot(k.dx, k.dy, [{ scale: f.scale }]),
-      ] as ViewStyle['transform'],
-    };
+    return { short: 1, long: 1, logo: 1, word: sample(t, DAILY.place)[0]! };
   };
-  const letterFrame = (i: number) => {
-    const at = letterPivot(i + 1, layout);
-    return (t: number): ViewStyle => {
-      'worklet';
-      const v = sample(t, DAILY.letters[i]!);
-      return {
-        opacity: v[0]!,
-        transform: [
-          { translateY: v[1]! * wordSize },
-          ...pivot(at.dx, at.dy, [{ scaleX: v[2]! }, { scaleY: v[3]! }]),
-        ] as ViewStyle['transform'],
-      };
-    };
+  const clock = (t: number): number => {
+    'worklet';
+    return t;
   };
   const wordFrame = (t: number): ViewStyle => {
     'worklet';
@@ -145,14 +119,6 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     return { opacity: t < DAILY.reveal ? 0 : sample(t, DAILY.veil)[0]! };
   };
 
-  const layer = (frame: (t: number) => ViewStyle, child: React.ReactNode) => (
-    <SplashLayer time={time} frame={frame} style={styles.fill}>
-      {child}
-    </SplashLayer>
-  );
-  const glyph = (index: number) => (
-    <WordGlyph index={index} width={wordW} height={wordH} color={DAILY_COLORS.accent} />
-  );
   return (
     <Animated.View
       style={styles.root}
@@ -226,21 +192,15 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
         </View>
       </SplashLayer>
 
-      <SplashLayer time={time} frame={moveFrame(0)} style={[styles.absolute, logoBox]}>
-        {layer(cardFrame, <LogoCard width={logoW} />)}
-        {layer(ringsFrame, <LogoRings width={logoW} />)}
-        {layer(inkFrame, <LogoLetter width={logoW} tone="ink" />)}
-      </SplashLayer>
-
       <SplashLayer
         time={time}
         frame={wordFrame}
         style={[styles.absolute, { left: wordLeft, top: wordTop, width: wordW, height: wordH }]}
       >
-        {layer(kFrame, glyph(0))}
-        {[0, 1, 2, 3].map((i) => (
-          <React.Fragment key={i}>{layer(letterFrame(i), glyph(i + 1))}</React.Fragment>
-        ))}
+        <WordGroup time={time} layout={layout} shape={shape} clock={clock} />
+      </SplashLayer>
+      <SplashLayer time={time} frame={moveFrame(0)} style={[styles.absolute, logoBox]}>
+        <LogoCardGroup time={time} layout={layout} shape={shape} card={card} />
       </SplashLayer>
     </Animated.View>
   );

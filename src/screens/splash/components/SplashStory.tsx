@@ -15,14 +15,13 @@ import {
   CAPTIONS,
   CAPTION_SCENES,
   HOURS,
-  HOURS_FADE,
-  HOURS_X,
+  HOURS_IN,
   HOURS_Y,
   STORY_LAYOUT as L,
   TAGLINE_IN,
   TAG_KINDS,
+  TAG_X,
   ropeAt,
-  sagRope,
   tagPose,
 } from '../../../domain/splashStory.ts';
 import { SPLASH_FRAME, sample, type Key } from '../../../domain/splashTimeline.ts';
@@ -60,13 +59,18 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
   const fy = (v: number) => frameTop + v * u;
 
   // Benang dihitung sekali per bingkai, dipakai semua ruas dan barang.
-  const line = useDerivedValue(() => sagRope(time.value, ropeAt(time.value, [])));
-  const poses = useDerivedValue(() => TAG_KINDS.map((_, i) => tagPose(i, time.value, line.value)));
+  const line = useDerivedValue(() => ropeAt(time.value));
+  const poses = useDerivedValue(() => TAG_KINDS.map((_, i) => tagPose(i, time.value)));
 
   const rise = (keys: readonly Key[]) => (tt: number): ViewStyle => {
     'worklet';
     const v = sample(tt, keys);
     return { opacity: v[0]!, transform: [{ translateY: v[1]! * u }] };
+  };
+  const pop = (keys: readonly Key[]) => (tt: number): ViewStyle => {
+    'worklet';
+    const v = sample(tt, keys);
+    return { opacity: v[0]!, transform: [{ scale: v[1]! }] };
   };
   const buttonStyle = useAnimatedStyle(() => {
     const v = sample(time.value, BUTTON_IN);
@@ -104,7 +108,6 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
         <StoryRope time={time} line={line} poses={poses} u={u} frameTop={frameTop} />
         <StoryRuler time={time} u={u} frameTop={frameTop} />
         <StoryTags poses={poses} u={u} frameTop={frameTop} />
-        <StoryTools time={time} u={u} frameTop={frameTop} />
 
         {CAPTION_SCENES.map((scene, i) => (
           <SplashLayer key={scene} time={time} frame={rise(CAPTIONS[i]!)} style={[styles.centered, { top: fy(L.captionTop) }]}>
@@ -114,19 +117,21 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
           </SplashLayer>
         ))}
 
-        <SplashLayer time={time} frame={rise(HOURS_FADE)} style={styles.fill}>
-          {HOURS.map((hour, i) => (
-            <Text
-              key={hour}
-              style={[styles.hour, { left: (HOURS_X[i]! - 30) * u, width: 60 * u, top: fy(HOURS_Y), fontSize: S.hourSize * u }]}
-              {...text}
-            >
+        {HOURS.map((hour, i) => (
+          <SplashLayer
+            key={hour}
+            time={time}
+            frame={pop(HOURS_IN[i]!)}
+            style={[styles.hourBox, { left: (TAG_X[i]! - 40) * u, width: 80 * u, top: fy(HOURS_Y) }]}
+          >
+            <Text style={[styles.hour, { fontSize: S.hourSize * u }]} {...text}>
               {hour}
             </Text>
-          ))}
-        </SplashLayer>
+          </SplashLayer>
+        ))}
 
         <StoryLogo time={time} width={width} height={height} />
+        <StoryTools time={time} u={u} frameTop={frameTop} />
 
         <SplashLayer time={time} frame={rise(TAGLINE_IN)} style={[styles.centered, { top: fy(L.taglineTop) }]}>
           <Text style={[styles.tagline, { fontSize: S.taglineSize * u }]} {...text}>

@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedProps, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { ROPE_BAND, ROPE_DRAW, ROPE_POINTS, ROPE_WIDTH, type TagPose } from '../../../domain/splashStory.ts';
+import { CUTS, CUT_DROP, ROPE_BAND, ROPE_DRAW, ROPE_POINTS, ROPE_WIDTH, TAG_X, alongOf, flecksPath, ropePoint, stubLength, type TagPose } from '../../../domain/splashStory.ts';
 import { sample } from '../../../domain/splashTimeline.ts';
 import { KAWAL_STORY as S } from '../../../theme/tokens.ts';
 import { storyStyles as styles } from '../story.styles.ts';
@@ -30,8 +30,29 @@ export const StoryRope: React.FC<StoryRopeProps> = ({ time, line, poses, u, fram
       if (p.opacity < 0.3 || p.thread * u <= 1) continue;
       const x = p.x - Math.sin(p.angle) * p.thread;
       const y = p.y + Math.cos(p.angle) * p.thread;
+      if (p.wave) {
+        // Potongan tali yang ikut jatuh meliuk seperti huruf S.
+        const nx = Math.cos(p.angle) * p.wave;
+        const ny = Math.sin(p.angle) * p.wave;
+        const dx = (x - p.x) / 3;
+        const dy = (y - p.y) / 3;
+        d += `M${p.x.toFixed(1)} ${p.y.toFixed(1)}C${(p.x + dx + nx).toFixed(1)} ${(p.y + dy + ny).toFixed(1)} ${(x - dx - nx).toFixed(1)} ${(y - dy - ny).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+        continue;
+      }
       d += `M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`;
     }
+    for (let i = 0; i < CUTS.length; i++) {
+      const length = stubLength(i, time.value);
+      if (length <= 0) continue;
+      const at = ropePoint(time.value, alongOf(TAG_X[CUTS[i]!.tag]));
+      // Makin pendek makin keriting.
+      const curl = 16 * (1 - length / CUT_DROP);
+      const step = (length / 4).toFixed(1);
+      const half = (length / 8).toFixed(1);
+      d += `M${at[0].toFixed(1)} ${at[1].toFixed(1)}`;
+      for (let j = 0; j < 4; j++) d += `q${(j % 2 === 0 ? curl : -curl).toFixed(1)} ${half} 0 ${step}`;
+    }
+    d += flecksPath(time.value);
     return { d: d || 'M0 0' };
   });
   const props = useAnimatedProps(() => {

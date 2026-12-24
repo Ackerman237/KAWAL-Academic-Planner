@@ -12,6 +12,9 @@ import {
 } from '../src/domain/splashTimeline.ts';
 import { DAILY } from '../src/domain/splashDaily.ts';
 import * as STORY from '../src/domain/splashStory.ts';
+import { scissorsPose } from '../src/domain/splashTools.ts';
+import { K_DONE, kPath } from '../src/domain/kMorph.ts';
+import { WORD } from '../src/domain/logoMark.ts';
 import { polylinePath, samplePath } from '../src/domain/pathMorph.ts';
 
 const near = (a: number, b: number, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -97,9 +100,7 @@ test('buka harian: kartu mulai di luar layar, mengendap utuh, lalu berakhir seba
   assert.deepEqual(sample(1.1, DAILY.card), [0, 1, 1, 0], 'kartu diam, tegak, di lantai');
   assert.deepEqual(sample(1.1, DAILY.place), [0], 'K masih di tengah kartu');
   const s = DAILY.settled;
-  assert.equal(sample(s, DAILY.cardOut)[1], 0, 'kartu sudah pudar');
-  assert.equal(sample(s, DAILY.rings)[1], 0, 'cincin sudah terlepas');
-  assert.deepEqual(sample(s, DAILY.yellow), [1]);
+  assert.deepEqual(sample(s, DAILY.swallow), [0], 'kartu dan gantungannya habis bersama');
   assert.deepEqual(sample(s, DAILY.place), [1], 'K di tempatnya dalam kata');
   for (const l of DAILY.letters) assert.deepEqual(sample(s, l), [1, 0, 1, 1], 'huruf tegak tanpa penyet');
   assert.deepEqual(sample(s, DAILY.lift), [0], 'halaman belum terangkat');
@@ -122,35 +123,46 @@ test('cerita pertama: benang lurus di "atur rencana", barang tergantung, berakhi
   assert.equal(STORY.sceneAt(STORY.SCENE_STARTS[3]), 3);
   assert.equal(STORY.sceneAt(STORY.STORY_END), STORY.SCENE_STARTS.length - 1);
 
-  const plan = STORY.ropeAt(STORY.SCENE_STARTS[6] - 0.01, []);
-  assert.ok(plan.filter((_, i) => i % 2 === 1).every((y) => Math.abs(y - 340) < 2), 'benang lurus');
+  const plan = STORY.ropeAt(STORY.SCENE_STARTS[6] - 0.01);
+  assert.ok(plan.filter((_, i) => i % 2 === 1).every((y) => Math.abs(y - STORY.LINE_Y) < 3), 'benang lurus');
 
-  // Barang mendarat tepat di benang, lalu yang talinya putus jatuh.
-  const busy = STORY.SCENE_STARTS[2] - 0.01;
-  const line = STORY.sagRope(busy, STORY.ropeAt(busy, []));
-  const hung = STORY.tagPose(STORY.SNAPPED_TAG, busy, line);
-  assert.ok(hung.thread > 0 && hung.opacity === 1);
-  const later = STORY.SCENE_STARTS[2] + 1.6;
-  assert.ok(STORY.tagPose(STORY.SNAPPED_TAG, later, STORY.ropeAt(later, [])).y > hung.y + 100);
+  // Tiap tali yang putus dipotong gunting: barangnya utuh sebelum, jatuh sesudah.
+  for (const cut of STORY.CUTS) {
+    const before = STORY.tagPose(cut.tag, cut.at - 0.01);
+    assert.equal(before.opacity, 1);
+    assert.ok(STORY.tagPose(cut.tag, cut.at + 1.1).y > before.y + 250);
+    assert.equal(STORY.tagPose(cut.tag, cut.at + 2.6).opacity, 0, 'sudah keluar layar');
+    const blade = scissorsPose(cut.at);
+    assert.equal(blade.opacity, 1);
+    assert.ok(blade.open < 0.05, 'gunting mengatup tepat saat memotong');
+    const reach = Math.abs(blade.x - STORY.TAG_X[cut.tag]);
+    assert.ok(reach > 40 && reach < 72, 'tali ada di antara bilah');
+  }
 
+  // Benang tidak naik ke teks waktu jadi kusut.
+  for (let at = STORY.SCENE_STARTS[1]; at < STORY.SCENE_STARTS[6]; at += 0.2) {
+    const ys = STORY.ropeAt(at).filter((_, i) => i % 2 === 1);
+    assert.ok(Math.min(...ys) > STORY.ROPE_BAND.top && Math.max(...ys) < STORY.ROPE_BAND.top + STORY.ROPE_BAND.height);
+  }
   const end = STORY.STORY_END;
-  for (let i = 0; i < STORY.TAG_KINDS.length; i++) assert.equal(STORY.tagPose(i, end, STORY.ropeAt(end, [])).opacity, 0);
+  for (let i = 0; i < STORY.TAG_KINDS.length; i++) assert.equal(STORY.tagPose(i, end).opacity, 0);
   assert.equal(sample(end, STORY.ROPE_DRAW)[1], 0, 'benang sudah jadi logo');
   for (const c of STORY.CAPTIONS) assert.equal(sample(end, c)[0], 0);
   const daily = STORY.wordTime(end);
-  assert.deepEqual(sample(daily, DAILY.yellow), [1]);
+  assert.deepEqual(sample(daily, DAILY.swallow), [0]);
   for (const l of DAILY.letters) assert.deepEqual(sample(daily, l), [1, 0, 1, 1]);
   assert.deepEqual(sample(end, STORY.BUTTON_IN), [1, 0]);
 });
 
 test('cerita pertama: bingkai benang pas dengan kartu logo, centang jadi K', () => {
-  const ring = STORY.ropeAt(STORY.SCENE_STARTS[7], []);
+  const ring = STORY.ropeAt(STORY.SCENE_STARTS[7]);
   const xs = ring.filter((_, i) => i % 2 === 0);
   const ys = ring.filter((_, i) => i % 2 === 1);
-  assert.ok(Math.abs(Math.min(...xs) - 89) < 2 && Math.abs(Math.max(...xs) - 301) < 2);
-  assert.ok(Math.abs(Math.min(...ys) - 339) < 2 && Math.abs(Math.max(...ys) - 551) < 2);
+  assert.ok(Math.abs(Math.min(...xs) - 125) < 2 && Math.abs(Math.max(...xs) - 265) < 2);
+  assert.ok(Math.abs(Math.min(...ys) - 310) < 2 && Math.abs(Math.max(...ys) - 450) < 2);
   assert.deepEqual(sample(STORY.SCENE_STARTS[8] - 0.1, STORY.CHECK_DRAW), [1, 1]);
-  assert.equal(sample(STORY.STORY_END, STORY.CHECK_TO_LETTER)[0], 0);
+  assert.equal(STORY.storyK(STORY.SCENE_STARTS[8]).logo, 0);
+  assert.deepEqual(STORY.storyK(STORY.STORY_END), K_DONE);
 });
 
 test('hentakan benang: mulai 0, sempat lewat, lalu tepat 1', () => {
@@ -161,4 +173,20 @@ test('hentakan benang: mulai 0, sempat lewat, lalu tepat 1', () => {
 test('varian: onboarding belum selesai memakai cerita pertama kali', () => {
   assert.equal(splashVariantFor(true), 'first');
   assert.equal(splashVariantFor(false), 'launch');
+});
+
+test('huruf K: berubah bentuk tanpa putus, berakhir di kotak huruf K kata', () => {
+  const numbers = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  const xs = numbers(kPath(K_DONE).d).filter((_, i) => i % 2 === 0);
+  const ys = numbers(kPath(K_DONE).d).filter((_, i) => i % 2 === 1);
+  assert.ok(Math.min(...xs) === 0 && near(Math.max(...xs), WORD.kInk.w, 1));
+  assert.ok(Math.min(...ys) === 0 && near(Math.max(...ys), WORD.kInk.h, 1));
+  assert.equal(kPath({ short: 0, long: 0, logo: 0, word: 0 }).d, 'M0 0');
+  let prev = numbers(kPath({ short: 1, long: 1, logo: 0.01, word: 0 }).d);
+  for (let i = 2; i <= 100; i++) {
+    const now = numbers(kPath({ short: 1, long: 1, logo: i / 100, word: 0 }).d);
+    assert.equal(now.length, prev.length);
+    assert.ok(now.every((v, j) => Math.abs(v - prev[j]!) < 12), 'tidak ada titik yang meloncat');
+    prev = now;
+  }
 });

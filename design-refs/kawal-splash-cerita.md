@@ -37,3 +37,13 @@ Konsep dan garis waktu: `docs/notes/splash-harian-animasi-baru.md`.
 ## Masukan ketiga (2026-12-24): jangan hanya benang
 - Pulpen menggambar benang di awal, gunting memotong tali barang yang tertunda, penggaris meluruskan di adegan "atur rencana".
 - Kelancaran: benang dan tali digambar dalam satu kanvas SVG (bukan puluhan View). Di aplikasi debug, median bingkai turun dari 117 ms ke sekitar 30 ms.
+
+## Masukan keempat (2026-12-24)
+Menggantikan bagian di atas bila berbeda. Sekitar 37 detik.
+- Benang tetap di ketinggian yang sama; kusut bergulung di tempat, tidak bergerak ke atas.
+- Barang tidak lagi jatuh lalu nyangkut: empat ditarik masuk dari samping seperti jemuran, tiga talinya digambar pulpen lalu barangnya mekar di ujung.
+- Semua tali yang putus dipotong gunting (tiga kali): ancang-ancang membuka lebar, mengatup cepat, tali tertarik kencang, serpihan terlempar, benang membal, gunting terpental sedikit. Tiap barang jatuh dengan cara berbeda.
+- Putaran penuh hanya sekali di seluruh cerita (pulpen sesudah mencentang).
+- Penggaris berdiri menyapu benang kusut sampai lurus, lalu rebah jadi alas; pulpen mengetuk empat jam dan mencentang kartu.
+- Centang, K logo, dan K kata adalah satu bentuk yang ditekuk (`src/domain/kMorph.ts`), tanpa pudar. Kartu dan gantungannya mengecil sebagai satu benda.
+- Jarak huruf KAWAL disetel untuk mata; kartu logo cerita 140, tombol 176 x 50.
