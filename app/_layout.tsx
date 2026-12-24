@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Stack, Redirect, SplashScreen, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -24,6 +24,7 @@ import { SplashScreen as AnimatedSplash, SplashCover } from '../src/screens/spla
 import { KAWAL_ALARM } from '../src/theme/tokens.ts';
 import { useBlurOnKeyboardHide } from '../src/features/keyboard/useBlurOnKeyboardHide.ts';
 import { splashVariantFor, type SplashVariant } from '../src/domain/splashTimeline.ts';
+import { finishFirstStory, isFirstStoryDue, subscribeFirstStory } from '../src/features/splash/firstStory.ts';
 
 let splashAlreadyShown = false;
 
@@ -51,6 +52,9 @@ function RootLayoutContent() {
   const splashVariant = useRef<SplashVariant | null>(null);
   const [splashDone, setSplashDone] = useState(splashAlreadyShown);
   const [appRevealed, setAppRevealed] = useState(splashAlreadyShown);
+  // Cerita pembuka sesudah onboarding, digambar di atas Beranda.
+  const storyDue = useSyncExternalStore(subscribeFirstStory, isFirstStoryDue);
+  const [storyRevealed, setStoryRevealed] = useState(false);
 
   useEffect(() => {
     configureNotificationHandler();
@@ -79,7 +83,7 @@ function RootLayoutContent() {
   }, [status, fontsReady, splashDone]);
 
   if (splashVariant.current === null && status !== 'loading') {
-    splashVariant.current = splashVariantFor(status === 'pending' && !onboardingRepo.hasSeenStory());
+    splashVariant.current = splashVariantFor(status === 'done' && isFirstStoryDue());
   }
   if (!splashDone && splashVariant.current !== null) splashAlreadyShown = true;
 
@@ -89,7 +93,7 @@ function RootLayoutContent() {
 
   return (
     <SafeAreaProvider style={{ backgroundColor: theme.kawal.colors.bg }}>
-      <SplashGateContext.Provider value={splashDone || appRevealed}>
+      <SplashGateContext.Provider value={(splashDone || appRevealed) && (!storyDue || storyRevealed)}>
       
       <StatusBar
         style={splashDone || appRevealed ? (theme.isDark ? 'light' : 'dark') : 'light'}
@@ -149,8 +153,18 @@ function RootLayoutContent() {
           variant={splashVariant.current}
           onReveal={() => setAppRevealed(true)}
           onFinish={() => {
-            if (splashVariant.current === 'first') onboardingRepo.markStorySeen();
+            if (splashVariant.current === 'first') finishFirstStory();
             setSplashDone(true);
+          }}
+        />
+      )}
+      {splashDone && storyDue && (
+        <AnimatedSplash
+          variant="first"
+          onReveal={() => setStoryRevealed(true)}
+          onFinish={() => {
+            finishFirstStory();
+            setStoryRevealed(false);
           }}
         />
       )}

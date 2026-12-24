@@ -42,6 +42,8 @@ export interface TicketCardProps {
   side: [string | undefined, string, string | undefined];
   /** Jadwal hari lain: sisi kiri hijau muda, bukan kuning. */
   later?: boolean;
+  /** Tugas terlambat: sisi kiri merah muda. */
+  late?: boolean;
   room?: string;
   pill?: string;
   after?: string;
@@ -49,18 +51,18 @@ export interface TicketCardProps {
   onPress: () => void;
 }
 
-export function TicketCard({ label, title, side, later, room, pill, after, badges, onPress }: TicketCardProps) {
+export function TicketCard({ label, title, side, later, late, room, pill, after, badges, onPress }: TicketCardProps) {
   const styles = useThemedStyles(createStyles);
   const { colors } = useTheme().theme.kawal;
   const [top, big, bottom] = side;
-  const tone = later ? styles.sideTextLater : undefined;
+  const tone = late ? styles.sideTextLate : later ? styles.sideTextLater : undefined;
   return (
     <Card
       ticket
       onPress={onPress}
       label={[label, title, ...side, room, pill, after, ...(badges ?? []).map((b) => b.label)].filter(Boolean).join(', ')}
     >
-      <View style={[styles.side, later && styles.sideLater]}>
+      <View style={[styles.side, later && styles.sideLater, late && styles.sideLate]}>
         {top !== undefined && <Text style={[styles.sideSmall, tone]}>{top}</Text>}
         <Text style={[styles.sideBig, tone]}>{big}</Text>
         {bottom !== undefined && <Text style={[styles.sideSmall, tone]}>{bottom}</Text>}

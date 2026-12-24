@@ -88,6 +88,6 @@ export const SPLASH_FRAME = { w: 390, h: 844 } as const;
 
 export type SplashVariant = 'first' | 'launch';
 
-export function splashVariantFor(onboardingPending: boolean): SplashVariant {
-  return onboardingPending ? 'first' : 'launch';
+export function splashVariantFor(storyDue: boolean): SplashVariant {
+  return storyDue ? 'first' : 'launch';
 }

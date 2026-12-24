@@ -38,6 +38,7 @@ export const AppToastHost: React.FC = () => {
       accessibilityLiveRegion="polite"
       style={[
         styles.toast,
+        toast.tone === 'alert' && styles.alert,
         {
           bottom: clearance,
           opacity: shown,
@@ -68,5 +69,7 @@ const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     backgroundColor: kawal.colors.primary,
     ...kawal.shadows.floating,
   },
+  // Gagal: merah, supaya tidak terbaca berhasil.
+  alert: { backgroundColor: kawal.colors.danger },
   text: { ...kawal.text.buttonSmall, color: kawal.colors.onPrimary, flexShrink: 1 },
 });

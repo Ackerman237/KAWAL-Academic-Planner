@@ -50,9 +50,11 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     backgroundColor: kawal.alarm.screen.accent,
   },
   sideLater: { backgroundColor: kawal.colors.primarySoft },
+  sideLate: { backgroundColor: kawal.colors.dangerSoft },
   sideBig: { ...kawal.text.sectionTitle, color: kawal.alarm.screen.bg },
   sideSmall: { ...kawal.text.label, color: kawal.alarm.screen.bg },
   sideTextLater: { color: kawal.colors.text },
+  sideTextLate: { color: kawal.colors.danger },
 
   ringRow: { flexDirection: 'row', alignItems: 'center', gap: kawal.space.s16, padding: kawal.space.s16, flex: 1 },
   ringCenter: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },

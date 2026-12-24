@@ -4,6 +4,7 @@ import { parseDraft, type OnboardingDraft } from '../../domain/onboarding.ts';
 const ONBOARDING_COMPLETED_KEY = 'app_has_completed_onboarding_v1';
 const DRAFT_KEY = 'onboarding_draft';
 const STORY_SEEN_KEY = 'splash_story_seen';
+const STORY_DUE_KEY = 'splash_story_due';
 
 export const onboardingRepo = {
   hasCompletedOnboarding(): boolean {
@@ -18,6 +19,16 @@ export const onboardingRepo = {
     appStorage.delete(ONBOARDING_COMPLETED_KEY);
     appStorage.delete(DRAFT_KEY);
     appStorage.delete(STORY_SEEN_KEY);
+    appStorage.delete(STORY_DUE_KEY);
+  },
+
+  /** Onboarding sudah selesai tetapi ceritanya belum tuntas. */
+  isStoryDue(): boolean {
+    return appStorage.getBoolean(STORY_DUE_KEY) ?? false;
+  },
+
+  setStoryDue(due: boolean): void {
+    appStorage.setBoolean(STORY_DUE_KEY, due);
   },
 
   /** Cerita pembuka tampil sekali; bisa diputar ulang dari Tentang. */

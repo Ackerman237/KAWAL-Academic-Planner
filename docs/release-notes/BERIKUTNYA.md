@@ -39,5 +39,7 @@
 - **Catatan tugas**: Catatan yang sedang diketik ikut tersimpan saat tugas ditandai selesai.
 - **Mode performa rendah**: Pindah layar, pencarian, dan kartu Beranda sekarang benar-benar tanpa animasi.
 - **Ubah data diri**: Tombol Simpan tidak lagi tertutup keyboard.
-- **Pemberitahuan gagal**: Kini berikon peringatan, bukan centang.
+- **Pemberitahuan gagal**: Kini merah dengan ikon peringatan.
+- **Buka pertama kali**: Isi data diri dulu, baru cerita pembuka.
+- **Kartu tugas terlambat**: Lama terlambat dan judul tugasnya lebih mudah dibaca.
 - **Ukuran aplikasi**: Berkas unduhan lebih kecil.

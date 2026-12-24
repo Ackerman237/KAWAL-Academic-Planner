@@ -152,16 +152,22 @@ export function HomeCards({ events, exceptions, courses, tasks, semester, now, t
         />
       );
     },
-    overdue: () => (
-      <TextCard
-        danger
-        label={t('home.cards.overdue')}
-        title={t('home.cards.taskCount', { count: overdue.length })}
-        meta={overdue[0]!.title}
-        pill={t('home.lateBy', { span: spanText(t, now - overdue[0]!.dueAt, true) })}
-        onPress={openTasks}
-      />
-    ),
+    overdue: () => {
+      const task = overdue[0]!;
+      // "3 hari" dipecah jadi angka besar dan satuannya di sisi kiri.
+      const [count = '', ...unit] = spanText(t, now - task.dueAt, true).split(' ');
+      return (
+        <TicketCard
+          late
+          label={t('home.cards.overdue')}
+          title={task.title}
+          side={[t('home.cards.lateShort'), count, unit.join(' ')]}
+          after={courses.find((c) => c.id === task.courseId)?.name}
+          pill={overdue.length > 1 ? t('home.cards.moreTasks', { count: overdue.length - 1 }) : undefined}
+          onPress={openTasks}
+        />
+      );
+    },
     tomorrow: () => (
       <TextCard
         label={t('home.cards.tomorrow')}

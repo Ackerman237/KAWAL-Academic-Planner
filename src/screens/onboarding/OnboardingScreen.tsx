@@ -16,6 +16,7 @@ import { choosePhoto, removePhoto, type PhotoSource } from '../../features/profi
 import { activateReminders, markRemindersAsked } from '../../features/onboarding/reminders.ts';
 import { isNotificationPermissionGranted } from '../../services/alarmScheduler.ts';
 import { showToast } from '../../features/feedback/toast.ts';
+import { requestFirstStory } from '../../features/splash/firstStory.ts';
 import { TOTAL_STEPS, draftStage, suggestPeriod, type OnboardingDraft } from '../../domain/onboarding.ts';
 import { profileInitial, type Profile } from '../../domain/profile.ts';
 import { validateSemesterPeriod } from '../../domain/validation.ts';
@@ -92,6 +93,8 @@ export default function OnboardingScreen() {
       return;
     }
     onboardingRepo.clearDraft();
+    // Cerita pembuka naik dulu, baru Beranda dipasang di belakangnya.
+    requestFirstStory();
     completeOnboarding();
     router.replace('/(tabs)');
   };
@@ -217,7 +220,7 @@ export default function OnboardingScreen() {
 
   const [titleKey, subtitleKey] = heading[step] as [string, string];
   const primaryLabel =
-    step === 5 ? 'usePeriod' : step === 7 ? 'activate' : step === TOTAL_STEPS ? 'start' : 'next';
+    step === 5 ? 'usePeriod' : step === 7 ? 'activate' : 'next';
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
