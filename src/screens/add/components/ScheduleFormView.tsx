@@ -34,6 +34,7 @@ import { daysShort } from '../../../i18n/dateNames.ts';
 import { useExitGuard } from '../useExitGuard.ts';
 import { createStyles } from '../scheduleForm.styles.ts';
 import { CourseSheet } from './CourseSheet.tsx';
+import { showToast } from '../../../features/feedback/toast.ts';
 import { ExitDialog, MessageDialog, NeedCourseDialog } from './FormDialogs.tsx';
 import { Notice, TimeRangeField, WeekdayField } from './ScheduleFields.tsx';
 
@@ -56,7 +57,7 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
   const [needCourseOpen, setNeedCourseOpen] = useState(false);
   const [confirmClash, setConfirmClash] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
   const savingRef = useRef(false);
 
   const course = availableCourses.find((c) => c.id === draft.courseId) ?? (event ? undefined : availableCourses[0]);
@@ -66,7 +67,7 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
 
   const clash = useMemo(
     () => findWeeklyConflict(getEventsFromDb(event?.semesterId), draft, today, event?.id),
-    [draft.weekday, draft.startMin, draft.endMin, event, today, savedMessage]
+    [draft.weekday, draft.startMin, draft.endMin, event, today, done]
   );
   const clashText = clash
     ? `${t('scheduleForm.conflictDesc')} ${clash.title} (${daysShort()[(clash.weekday ?? 1) - 1]}, ${formatMinutesToTime(clash.startMin)}–${formatMinutesToTime(clash.endMin)})${clash.room ? t('scheduleForm.inRoom', { room: clash.room }) : ''}.`
@@ -76,13 +77,13 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
     if (!event && availableCourses.length === 0) setNeedCourseOpen(true);
   }, [event, availableCourses.length]);
 
-  const isDirty = savedMessage === null && JSON.stringify(initial) !== JSON.stringify(draft);
+  const isDirty = !done && JSON.stringify(initial) !== JSON.stringify(draft);
 
   const reset = useCallback(() => {
     const next = event ? scheduleToDraft(event) : newScheduleDraft();
     setInitial(next);
     setDraft(next);
-    setSavedMessage(null);
+    setDone(false);
     savingRef.current = false;
   }, [event]);
 
@@ -147,12 +148,13 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
       return;
     }
 
-    if (event) {
-      setSavedMessage('');
-      setTimeout(onSaved, 0);
-      return;
-    }
-    setSavedMessage(t('scheduleForm.saved', { title: next.title }));
+    // Kosongkan penjaga keluar dulu, baru tutup form; notifikasinya tampil di layar tujuan.
+    setDone(true);
+    setTimeout(() => {
+      if (!event) reset();
+      onSaved();
+      showToast(t(event ? 'toast.changes' : 'toast.schedule'));
+    }, 0);
   };
 
   return (
@@ -248,15 +250,6 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
       />
 
       <MessageDialog title={t('tasks.saveFailed')} message={saveError} onDone={() => setSaveError(null)} />
-      <MessageDialog
-        title={t('form.saved')}
-        message={event ? null : savedMessage}
-        dismissOnScrim={false}
-        onDone={() => {
-          reset();
-          onSaved();
-        }}
-      />
     </SafeAreaView>
   );
 }

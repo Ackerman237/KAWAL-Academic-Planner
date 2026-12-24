@@ -15,6 +15,7 @@ import { reconcileAlarmQueue } from '../src/data/repositories/alarmQueueRepo.ts'
 import { appStorage } from '../src/data/storage/appStorage.ts';
 import { warmUpSounds } from '../src/features/sound/soundEngine.ts';
 import { UpdatePrompt } from '../src/features/update/index.ts';
+import { AppToastHost } from '../src/components/ui/kawal/AppToast.tsx';
 import { SplashGateContext } from '../src/features/splash/SplashGate.tsx';
 import { SplashScreen as AnimatedSplash, SplashCover } from '../src/screens/splash/index.ts';
 import { SPLASH_COLORS } from '../src/screens/splash/splash.styles.ts';
@@ -123,6 +124,7 @@ function RootLayoutContent() {
         />
       </Stack>
       
+      <AppToastHost />
       <UpdatePrompt enabled={splashDone && status === 'done'} />
       
       {!splashDone && !appRevealed && <SplashCover />}

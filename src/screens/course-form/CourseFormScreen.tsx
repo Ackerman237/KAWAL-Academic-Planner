@@ -48,6 +48,7 @@ import {
   MAX_COURSE_NAME_LENGTH,
   MAX_LECTURER_NAME_LENGTH,
 } from '../../domain/constants.ts';
+import { showToast } from '../../features/feedback/toast.ts';
 import { useExitGuard } from '../add/useExitGuard.ts';
 import { ExitDialog, MessageDialog } from '../add/components/FormDialogs.tsx';
 import { Notice } from '../add/components/ScheduleFields.tsx';
@@ -154,7 +155,10 @@ export default function CourseFormScreen() {
       setSaveError(err?.message || t('addCourse.saveFailed'));
       return;
     }
-    leave(goBack);
+    leave(() => {
+      goBack();
+      showToast(t(course ? 'toast.changes' : 'toast.course'));
+    });
   };
 
   const askDelete = () => {

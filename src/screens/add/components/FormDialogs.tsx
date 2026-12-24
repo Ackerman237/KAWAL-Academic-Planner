@@ -22,28 +22,25 @@ export function ExitDialog({
   );
 }
 
-/** Pemberitahuan satu tombol: "tersimpan" dan "gagal menyimpan". */
+/** Pemberitahuan satu tombol untuk "gagal menyimpan". */
 export function MessageDialog({
   title,
   message,
   onDone,
-  dismissOnScrim = true,
 }: {
   title: string;
   /** `null` berarti dialog tertutup. */
   message: string | null;
   onDone: () => void;
-  dismissOnScrim?: boolean;
 }) {
   const { t } = useTranslation();
   return (
     <AppDialog
       visible={message !== null}
-      onClose={dismissOnScrim ? onDone : () => {}}
+      onClose={onDone}
       closeLabel={t('actions.understood')}
       title={title}
       message={message ?? undefined}
-      dismissOnScrim={dismissOnScrim}
     >
       <AppButton title={t('actions.understood')} size="md" onPress={onDone} />
     </AppDialog>

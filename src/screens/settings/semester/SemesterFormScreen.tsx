@@ -22,6 +22,7 @@ import {
   updateSemesterPeriodInDb,
 } from '../../../data/repositories/semestersRepo.ts';
 import { formatDateIndoMedium, localTodayStr } from '../../../domain/time.ts';
+import { showToast } from '../../../features/feedback/toast.ts';
 import { createStyles } from './semesterForm.styles.ts';
 
 /** Form "Semester baru" (20:2848). Dengan parameter `id`: hanya mengubah periode semester itu. */
@@ -73,6 +74,7 @@ export default function SemesterFormScreen() {
         );
       }
       router.back();
+      showToast(t(editing ? 'toast.changes' : 'toast.semester'));
     } catch {
       setPeriodError(t(editing ? 'semesterPage.savePeriodFailed' : 'semesterPage.saveFailed'));
     }

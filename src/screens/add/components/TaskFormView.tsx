@@ -30,6 +30,7 @@ import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.t
 import { runInTransaction } from '../../../data/db/client.ts';
 import { useExitGuard } from '../useExitGuard.ts';
 import { CourseSheet } from './CourseSheet.tsx';
+import { showToast } from '../../../features/feedback/toast.ts';
 import { ExitDialog, MessageDialog, NeedCourseDialog } from './FormDialogs.tsx';
 import { createStyles } from '../taskForm.styles.ts';
 
@@ -66,7 +67,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
   const [picker, setPicker] = useState<'course' | 'date' | 'time' | null>(null);
   const [titleError, setTitleError] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
   const [needCourseOpen, setNeedCourseOpen] = useState(false);
   const savingRef = useRef(false);
 
@@ -77,7 +78,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
     if (availableCourses.length === 0) setNeedCourseOpen(true);
   }, [availableCourses.length]);
 
-  const isDirty = savedMessage === null && (isDraftChanged(initial, draft) || repeat);
+  const isDirty = !done && (isDraftChanged(initial, draft) || repeat);
 
   const reset = useCallback(() => {
     const next = initialDraft ?? newTaskDraft(Date.now());
@@ -87,7 +88,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
     setRepeatWeeks(1);
     setRepeatCount(2);
     setTitleError(false);
-    setSavedMessage(null);
+    setDone(false);
     savingRef.current = false;
   }, [initialDraft]);
 
@@ -137,17 +138,13 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
       return;
     }
 
-    if (task) {
-      // Langsung kembali ke layar asal; perubahan terlihat di sana.
-      setSavedMessage('');
-      setTimeout(onSaved, 0);
-      return;
-    }
-    setSavedMessage(
-      repeat
-        ? t('taskForm.savedSeries', { count: repeatCount, course: course.name })
-        : t('taskForm.savedOne', { title: next.title, course: course.name })
-    );
+    // Kosongkan penjaga keluar dulu, baru tutup form; notifikasinya tampil di layar tujuan.
+    setDone(true);
+    setTimeout(() => {
+      if (!task) reset();
+      onSaved();
+      showToast(task ? t('toast.changes') : repeat ? t('toast.taskSeries', { count: repeatCount }) : t('toast.task'));
+    }, 0);
   };
 
   return (
@@ -304,15 +301,6 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
         }}
       />
       <MessageDialog title={t('tasks.saveFailed')} message={saveError} onDone={() => setSaveError(null)} />
-      <MessageDialog
-        title={t('form.saved')}
-        message={task ? null : savedMessage}
-        dismissOnScrim={false}
-        onDone={() => {
-          reset();
-          onSaved();
-        }}
-      />
     </SafeAreaView>
   );
 }

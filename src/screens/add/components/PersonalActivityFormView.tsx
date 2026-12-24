@@ -31,6 +31,7 @@ import { getActiveSemesterIdFromDb } from '../../../data/repositories/semestersR
 import { useExitGuard } from '../useExitGuard.ts';
 import { createStyles as createFormStyles } from '../scheduleForm.styles.ts';
 import { createStyles } from '../personalForm.styles.ts';
+import { showToast } from '../../../features/feedback/toast.ts';
 import { ExitDialog, MessageDialog } from './FormDialogs.tsx';
 
 interface PersonalActivityFormViewProps {
@@ -117,6 +118,7 @@ export function PersonalActivityFormView({ event, onBack, onSaved }: PersonalAct
     setTimeout(() => {
       reset();
       onSaved();
+      showToast(t(event ? 'toast.changes' : 'toast.activity'));
     }, 0);
   };
 

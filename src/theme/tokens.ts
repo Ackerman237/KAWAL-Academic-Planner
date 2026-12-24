@@ -980,6 +980,9 @@ export const KAWAL_BREAK = {
   buttonPadding: 18,
 } as const;
 
+// Notifikasi kecil "tersimpan" (tidak ada di Figma; disetujui pemilik 2026-12-24).
+export const KAWAL_TOAST = { durationMs: 3000, fadeMs: 180, rise: 16, icon: 18 } as const;
+
 // Bayangan lembut navbar dan tombol tambah.
 export const KAWAL_SHADOWS = {
   floating: { boxShadow: '0px 8px 24px rgba(31, 41, 36, 0.1)' },
@@ -1005,6 +1008,7 @@ export function buildKawalTheme(isDark: boolean) {
     archive: KAWAL_ARCHIVE,
     semester: KAWAL_SEMESTER,
     breakSheet: KAWAL_BREAK,
+    toast: KAWAL_TOAST,
     settings: KAWAL_SETTINGS,
     profile: KAWAL_PROFILE,
     courses: KAWAL_COURSES,

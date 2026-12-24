@@ -37,6 +37,7 @@ import { getActiveSemesterIdFromDb, getSemestersFromDb } from '../../../data/rep
 import { useExitGuard } from '../useExitGuard.ts';
 import { createStyles } from '../scheduleForm.styles.ts';
 import { CourseSheet } from './CourseSheet.tsx';
+import { showToast } from '../../../features/feedback/toast.ts';
 import { ExitDialog, MessageDialog } from './FormDialogs.tsx';
 import { Notice, TimeRangeField, WeekdayField } from './ScheduleFields.tsx';
 
@@ -66,7 +67,7 @@ export function ExamFormView({ availableCourses, event, onBack, onSaved }: ExamF
   const [picker, setPicker] = useState<'course' | 'date' | null>(null);
   const [titleError, setTitleError] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
   const savingRef = useRef(false);
 
   const course = availableCourses.find((c) => c.id === draft.courseId) ?? (event ? undefined : availableCourses[0]);
@@ -80,14 +81,14 @@ export function ExamFormView({ availableCourses, event, onBack, onSaved }: ExamF
     { label: t('examForm.quickNextWeek'), value: localTodayStr(Date.now() + 7 * 86_400_000) },
   ];
 
-  const isDirty = savedMessage === null && JSON.stringify(initial) !== JSON.stringify(draft);
+  const isDirty = !done && JSON.stringify(initial) !== JSON.stringify(draft);
 
   const reset = useCallback(() => {
     const next = freshDraft();
     setInitial(next);
     setDraft(next);
     setTitleError(false);
-    setSavedMessage(null);
+    setDone(false);
     savingRef.current = false;
   }, [event]);
 
@@ -155,12 +156,13 @@ export function ExamFormView({ availableCourses, event, onBack, onSaved }: ExamF
       return;
     }
 
-    if (event) {
-      setSavedMessage('');
-      setTimeout(onSaved, 0);
-      return;
-    }
-    setSavedMessage(t('examForm.saved', { title: next.title }));
+    // Kosongkan penjaga keluar dulu, baru tutup form; notifikasinya tampil di layar tujuan.
+    setDone(true);
+    setTimeout(() => {
+      if (!event) reset();
+      onSaved();
+      showToast(t(event ? 'toast.changes' : practicum ? 'toast.practicum' : 'toast.exam'));
+    }, 0);
   };
 
   const heading = event
@@ -299,15 +301,6 @@ export function ExamFormView({ availableCourses, event, onBack, onSaved }: ExamF
 
       <ExitDialog title={t('examForm.cancelTitle')} {...exit.dialog} />
       <MessageDialog title={t('tasks.saveFailed')} message={saveError} onDone={() => setSaveError(null)} />
-      <MessageDialog
-        title={t('form.saved')}
-        message={event ? null : savedMessage}
-        dismissOnScrim={false}
-        onDone={() => {
-          reset();
-          onSaved();
-        }}
-      />
     </SafeAreaView>
   );
 }
