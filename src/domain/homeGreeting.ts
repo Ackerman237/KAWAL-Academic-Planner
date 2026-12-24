@@ -1,3 +1,5 @@
+import { dayPart, type DayPart } from './homeSummary.ts';
+
 /** Keadaan Beranda yang menentukan kalimat sambutan. Urutannya = prioritas. */
 export type GreetingState = 'noCourse' | 'overdue' | 'dueToday' | 'pending' | 'classesLeft' | 'clear';
 
@@ -10,15 +12,47 @@ export interface GreetingCounts {
   classesLeft: number;
 }
 
-/** Banyaknya kalimat bergantian per keadaan; harus sama dengan isi `home.hello` di kamus. */
-export const GREETING_VARIANTS: Record<GreetingState, number> = {
-  noCourse: 2,
-  overdue: 3,
-  dueToday: 2,
-  pending: 3,
-  classesLeft: 2,
-  clear: 3,
+/**
+ * Kalimat sambutan = keterangan (a) + ajakan (b), supaya kombinasinya banyak.
+ * Angkanya harus sama dengan isi `home.hello` di kamus.
+ */
+export const GREETING_PARTS: Record<GreetingState, { a: number; b: number }> = {
+  noCourse: { a: 3, b: 3 },
+  overdue: { a: 4, b: 4 },
+  dueToday: { a: 3, b: 3 },
+  pending: { a: 4, b: 4 },
+  classesLeft: { a: 3, b: 3 },
+  clear: { a: 4, b: 4 },
 };
+
+/** Lama satu kalimat bertahan sebelum diganti. */
+export const GREETING_ROTATE_MS = 3 * 60_000;
+
+export interface GreetingPick {
+  a: number;
+  b: number;
+  /** Kapan kalimat ini dipilih. */
+  at: number;
+}
+
+/** Pakai kalimat yang ada selama belum basi; setelah itu kedua potongannya diganti. */
+export function pickGreeting(
+  state: GreetingState,
+  last: GreetingPick | undefined,
+  now: number,
+  random: () => number
+): GreetingPick {
+  if (last && now >= last.at && now - last.at < GREETING_ROTATE_MS) return last;
+  const total = GREETING_PARTS[state];
+  return { a: nextVariant(total.a, last?.a, random()), b: nextVariant(total.b, last?.b, random()), at: now };
+}
+
+export type SaluteKey = DayPart | 'late';
+
+/** Sapaan di atas Beranda; lewat tengah malam sampai sebelum subuh punya sapaan sendiri. */
+export function saluteKey(hour: number): SaluteKey {
+  return hour < 4 ? 'late' : dayPart(hour);
+}
 
 export function greetingState(c: GreetingCounts): GreetingState {
   if (!c.hasCourses) return 'noCourse';

@@ -17,12 +17,12 @@ import { expandOccurrences } from '../../domain/occurrences.ts';
 import { getEventsFromDb, getExceptionsFromDb } from '../../data/repositories/calendarRepo.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { filterActiveTasks, filterOverdueTasks } from '../../data/repositories/tasksRepo.ts';
-import { greetingVariant } from '../../data/repositories/greetingRepo.ts';
-import { greetingCount, greetingState } from '../../domain/homeGreeting.ts';
+import { greetingPick } from '../../data/repositories/greetingRepo.ts';
+import { greetingCount, greetingState, saluteKey } from '../../domain/homeGreeting.ts';
 import { getProfile } from '../../data/repositories/profileRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { localDateStr, localTodayStr } from '../../domain/time.ts';
-import { addDays, dayPart } from '../../domain/homeSummary.ts';
+import { addDays } from '../../domain/homeSummary.ts';
 import type { Occurrence } from '../../domain/types.ts';
 import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
@@ -209,10 +209,11 @@ export default function HomeScreen() {
     classesLeft,
   };
   const state = greetingState(counts);
-  const greeting = t(`home.hello.${state}.v${greetingVariant(state)}`, {
-    count: greetingCount(state, counts),
-    time: t(`home.greeting.${dayPart(now.getHours())}`),
-  });
+  const pick = greetingPick(state, nowTime);
+  const count = greetingCount(state, counts);
+  const greeting = `${t(`home.hello.${state}.a${pick.a}`, { count })} ${t(`home.hello.${state}.b${pick.b}`, { count })}`;
+  const salute = saluteKey(now.getHours());
+  const { nickname } = data.profile;
   const dueTomorrow = overdue === 0 && openTasks.some((task) => localDateStr(task.dueAt) === tomorrowStr);
   const chips = !hasCourses
     ? [t('home.chipNoCourse')]
@@ -227,11 +228,8 @@ export default function HomeScreen() {
       <HomeHero
         greeting={greeting}
         chips={chips}
-        date={
-          data.profile.nickname
-            ? t('profile.greetName', { name: data.profile.nickname, date: formatHomeDateHeader(nowTime) })
-            : formatHomeDateHeader(nowTime)
-        }
+        salute={nickname ? t(`home.saluteName.${salute}`, { name: nickname }) : t(`home.salute.${salute}`)}
+        date={formatHomeDateHeader(nowTime)}
         profile={data.profile}
         hasUpdate={hasUpdate}
         onSearch={() => setIsSearchOpen((open) => !open)}

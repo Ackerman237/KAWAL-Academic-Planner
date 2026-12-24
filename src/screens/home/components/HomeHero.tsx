@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
@@ -8,6 +9,7 @@ import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts
 import { heroHeight } from '../../../features/splash/heroDrop.ts';
 import { splitHighlight } from '../../../domain/homeGreeting.ts';
 import { AppAvatar } from '../../../components/ui/kawal/AppAvatar.tsx';
+import { useMotion } from '../../../features/device/useMotion.ts';
 import { useHeaderTop } from '../../../components/ui/kawal/useHeaderTop.ts';
 import type { Profile } from '../../../domain/profile.ts';
 import { createStyles } from '../home.styles.ts';
@@ -16,6 +18,8 @@ import { HeroRow } from './HeroRow.tsx';
 interface HomeHeroProps {
   /** Kalimat sambutan; bagian di antara *bintang* diwarnai sorot. */
   greeting: string;
+  /** Sapaan menurut jam, misalnya "Selamat malam, Abdul". */
+  salute: string;
   date: string;
   chips: string[];
   profile: Profile;
@@ -24,11 +28,12 @@ interface HomeHeroProps {
   onProfile: () => void;
 }
 
-export function HomeHero({ greeting, date, chips, profile, hasUpdate, onSearch, onProfile }: HomeHeroProps) {
+export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, onSearch, onProfile }: HomeHeroProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const { t } = useTranslation();
   const headerTop = useHeaderTop();
+  const motion = useMotion();
   const avatarRef = useTutorialTarget<View>('home-avatar');
   const { alarm, size } = theme.kawal;
 
@@ -40,7 +45,10 @@ export function HomeHero({ greeting, date, chips, profile, hasUpdate, onSearch, 
       }}
     >
       <HeroRow order={2} style={styles.heroTopRow}>
-        <Text style={styles.date} numberOfLines={1}>{date}</Text>
+        <View style={styles.heroIntro}>
+          <Text style={styles.salute} numberOfLines={1}>{salute}</Text>
+          <Text style={styles.date} numberOfLines={1}>{date}</Text>
+        </View>
         <View style={styles.heroActions}>
           <Pressable
             onPress={onSearch}
@@ -64,11 +72,14 @@ export function HomeHero({ greeting, date, chips, profile, hasUpdate, onSearch, 
         </View>
       </HeroRow>
       <HeroRow order={1}>
-        <Text style={styles.greeting} numberOfLines={3} accessibilityRole="header">
-          {splitHighlight(greeting).map((part, i) => (
-            <Text key={i} style={part.highlight ? styles.greetingHighlight : undefined}>{part.text}</Text>
-          ))}
-        </Text>
+        {/* Kunci baru = kalimat baru, jadi muncul dengan pudar halus. */}
+        <Animated.View key={greeting} entering={motion.enabled ? FadeIn : undefined}>
+          <Text style={styles.greeting} numberOfLines={3} accessibilityRole="header">
+            {splitHighlight(greeting).map((part, i) => (
+              <Text key={i} style={part.highlight ? styles.greetingHighlight : undefined}>{part.text}</Text>
+            ))}
+          </Text>
+        </Animated.View>
       </HeroRow>
       <HeroRow order={0} style={styles.heroChips}>
         {chips.map((chip) => (

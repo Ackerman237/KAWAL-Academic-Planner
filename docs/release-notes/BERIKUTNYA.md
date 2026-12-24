@@ -12,7 +12,7 @@
 
 ## Yang diubah
 - **Desain baru**: Semua layar utama didesain ulang supaya lebih tenang dan mudah dibaca, terang maupun gelap.
-- **Beranda**: Kartu geser menampilkan kelas berikutnya dan tugas terdekat, dan berputar terus ke arah yang sama. Kalimat sambutannya juga ditulis ulang.
+- **Beranda**: Kartu geser menampilkan kelas berikutnya dan tugas terdekat, dan berputar terus ke arah yang sama. Sapaannya mengikuti jam, dan kalimatnya berganti tiap beberapa menit.
 - **Centang tugas**: Di layar Tugas, tugas yang dicentang langsung pindah ke Selesai tanpa notifikasi. Salah centang bisa dikembalikan dari sana.
 - **Kalender**: Tampilan bulan mengikuti jari, hari Minggu berwarna merah, garis jam sekarang tersambung ke jadwal di bawahnya, dan pengaturan jeda istirahat lebih rapi.
 - **Ikon atas dan navbar**: Ikon di atas layar kini sejajar, dan navbar melayang turun halus setelah 30 detik tidak disentuh dan sorotannya bergeser saat pindah tab.

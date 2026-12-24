@@ -18,7 +18,7 @@ import {
   type EditableField,
 } from '../../domain/profile.ts';
 import { gradesFor } from '../../domain/onboarding.ts';
-import { dayPart } from '../../domain/homeSummary.ts';
+import { saluteKey } from '../../domain/homeGreeting.ts';
 import { createStyles } from './profile.styles.ts';
 
 const isEditable = (field: string): field is EditableField =>
@@ -88,7 +88,7 @@ function EditForm({ field }: { field: EditableField }) {
           <View style={styles.preview}>
             <Text style={styles.previewLabel}>{t('profile.previewLabel')}</Text>
             <Text style={styles.previewText}>
-              {t('profile.preview', { time: t(`home.greeting.${dayPart(new Date().getHours())}`), name: text.trim() })}
+              {t(`home.saluteName.${saluteKey(new Date().getHours())}`, { name: text.trim() })}
             </Text>
           </View>
         )}

@@ -1,16 +1,21 @@
-import { GREETING_VARIANTS, nextVariant, type GreetingState } from '../../domain/homeGreeting.ts';
+import { pickGreeting, type GreetingPick, type GreetingState } from '../../domain/homeGreeting.ts';
 import { appStorage } from '../storage/appStorage.ts';
 
-const picked = new Map<GreetingState, number>();
+const picked = new Map<GreetingState, GreetingPick>();
 
-/** Kalimat sambutan berganti tiap aplikasi dibuka, dan tetap selama aplikasi hidup. */
-export function greetingVariant(state: GreetingState): number {
-  const current = picked.get(state);
-  if (current !== undefined) return current;
-  const key = `home.greeting.${state}`;
-  const stored = appStorage.getString(key);
-  const index = nextVariant(GREETING_VARIANTS[state], stored ? Number(stored) : undefined, Math.random());
-  appStorage.setString(key, String(index));
-  picked.set(state, index);
-  return index;
+/** Potongan kalimat yang sedang dipakai; yang terakhir disimpan supaya tidak terulang saat aplikasi dibuka lagi. */
+export function greetingPick(state: GreetingState, now: number): GreetingPick {
+  const key = `home.greetingPick.${state}`;
+  let last = picked.get(state);
+  if (!last) {
+    const [a, b] = (appStorage.getString(key) ?? '').split(',').map((v) => (v ? Number(v) : NaN));
+    // at = 0: dianggap basi, jadi aplikasi yang baru dibuka langsung berganti kalimat.
+    if (a !== undefined && b !== undefined) last = { a, b, at: 0 };
+  }
+  const next = pickGreeting(state, last, now, Math.random);
+  if (next !== last) {
+    picked.set(state, next);
+    appStorage.setString(key, `${next.a},${next.b}`);
+  }
+  return next;
 }

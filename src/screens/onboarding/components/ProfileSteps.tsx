@@ -8,7 +8,7 @@ import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
 import { AppField } from '../../../components/ui/kawal/AppField.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { FIELD_MAX_LENGTH, type Profile } from '../../../domain/profile.ts';
-import { dayPart } from '../../../domain/homeSummary.ts';
+import { saluteKey } from '../../../domain/homeGreeting.ts';
 import { createStyles } from '../onboarding.styles.ts';
 
 interface FieldsProps {
@@ -36,7 +36,7 @@ export function NameStep({ profile, onChange }: FieldsProps) {
       <View style={styles.preview}>
         <Text style={styles.previewLabel}>{t('profile.previewLabel')}</Text>
         <Text style={styles.previewText}>
-          {t('profile.preview', { time: t(`home.greeting.${dayPart(new Date().getHours())}`), name: name || '…' })}
+          {t(`home.saluteName.${saluteKey(new Date().getHours())}`, { name: name || '…' })}
         </Text>
       </View>
       <Text style={[styles.note, styles.noteClose]}>{t('onboarding.nameNote')}</Text>
