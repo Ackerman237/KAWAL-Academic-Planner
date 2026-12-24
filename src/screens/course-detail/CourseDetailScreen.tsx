@@ -36,6 +36,7 @@ import { EMPTY_CONTENT, getCourseMeetings } from '../../data/repositories/meetin
 import { MeetingRow } from '../meetings/components/MeetingRow.tsx';
 import { DetailRow } from './components/DetailRow.tsx';
 import { DetailTaskCard } from './components/DetailTaskCard.tsx';
+import { ScreenTips } from '../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from './courseDetail.styles.ts';
 
 const timeRange = (startMin: number, endMin: number) =>
@@ -327,6 +328,7 @@ export default function CourseDetailScreen() {
         }}
         onDismiss={() => setUndoTask(null)}
       />
+      <ScreenTips screen="course-detail" paused={selectedTask !== null || undoTask !== null} />
       {alertElement}
     </SafeAreaView>
   );

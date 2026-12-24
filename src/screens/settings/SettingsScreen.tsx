@@ -19,7 +19,6 @@ import {
 } from 'lucide-react-native';
 import { AppMenuRow } from '../../components/ui/kawal/AppMenuRow.tsx';
 import { AppTopBar } from '../../components/ui/kawal/AppTopBar.tsx';
-import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
 import { useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { BRAND } from '../../config/brand.ts';
@@ -137,15 +136,11 @@ export default function SettingsScreen() {
       onPress: open('/settings/task-archive'),
     },
     {
-      // Sementara memutar ulang tur; Pusat bantuan menyusul di tahap 4.4.
       id: 'help',
       icon: CircleHelp,
       title: t('settings.help'),
       subtitle: t('settings.helpSub'),
-      onPress: () => {
-        tutorialRepo.resetTutorial();
-        router.navigate('/(tabs)' as never);
-      },
+      onPress: open('/settings/help'),
     },
     {
       id: 'about',

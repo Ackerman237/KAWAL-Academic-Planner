@@ -114,6 +114,7 @@ function RootLayoutContent() {
         <Stack.Screen name="settings/alarm-sound" options={{ headerShown: false }} />
         <Stack.Screen name="settings/semester" options={{ headerShown: false }} />
         <Stack.Screen name="settings/semester-form" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/help" options={{ headerShown: false }} />
         <Stack.Screen name="settings/about" options={{ headerShown: false }} />
         <Stack.Screen name="settings/story" options={{
             headerShown: false,

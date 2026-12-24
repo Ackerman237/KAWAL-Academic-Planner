@@ -35,6 +35,7 @@ import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts'
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
 import { getActiveSemesterIdFromDb, getSemestersFromDb } from '../../../data/repositories/semestersRepo.ts';
 import { useExitGuard } from '../useExitGuard.ts';
+import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from '../scheduleForm.styles.ts';
 import { CourseSheet } from './CourseSheet.tsx';
 import { showToast } from '../../../features/feedback/toast.ts';
@@ -296,6 +297,7 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
       <AppDateSheet visible={picker === 'date'} value={draft.date} onChange={(date) => set({ date })} onClose={() => setPicker(null)} />
 
       <ExitDialog title={t('examForm.cancelTitle')} {...exit.dialog} />
+      <ScreenTips screen="exam-form" paused={picker !== null} />
       <MessageDialog title={t('tasks.saveFailed')} message={saveError} onDone={() => setSaveError(null)} />
     </SafeAreaView>
   );

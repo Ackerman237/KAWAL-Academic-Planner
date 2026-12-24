@@ -36,6 +36,7 @@ import { CourseSheet } from './CourseSheet.tsx';
 import { MeetingSheet } from './MeetingSheet.tsx';
 import { showToast } from '../../../features/feedback/toast.ts';
 import { ExitDialog, MessageDialog, NeedCourseDialog } from './FormDialogs.tsx';
+import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from '../taskForm.styles.ts';
 
 const PRIORITIES: { value: TaskPriority; key: string }[] = [
@@ -332,6 +333,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
           onBack();
         }}
       />
+      <ScreenTips screen="task-form" paused={picker !== null || needCourseOpen} />
       <MessageDialog title={t('tasks.saveFailed')} message={saveError} onDone={() => setSaveError(null)} />
     </SafeAreaView>
   );

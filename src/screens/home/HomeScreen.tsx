@@ -32,6 +32,11 @@ import { ProfileCard } from './components/ProfileCard.tsx';
 import { HomeCards } from './components/HomeCards.tsx';
 import { NearestTasks } from './components/NearestTasks.tsx';
 import { EmptySchedule } from './components/EmptySchedule.tsx';
+import { MissionCard } from './components/MissionCard.tsx';
+import { buildMission, type MissionStepId } from '../../domain/mission.ts';
+import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
+import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
+import { ADD_ACTION_EVENT } from '../../features/device/navEvents.ts';
 import { spanText } from './spanText.ts';
 import { createStyles } from './home.styles.ts';
 
@@ -105,6 +110,27 @@ export default function HomeScreen() {
       tasks: getTasksFromDb(semester?.id),
     };
   }, [refreshKey]);
+
+  // Dihitung dari semua semester, supaya semester baru tidak memunculkannya lagi.
+  const mission = useMemo(() => {
+    if (tutorialRepo.isMissionClosed()) return null;
+    return buildMission({
+      course: getCoursesFromDb().length > 0,
+      schedule: getEventsFromDb().some((e) => !e.deletedAt && (e.kind === 'LECTURE' || e.kind === 'PRACTICUM')),
+      task: getTasksFromDb().some((task) => !task.deletedAt),
+    });
+  }, [refreshKey]);
+  const missionOpen = mission !== null && mission.done < mission.total;
+  useEffect(() => {
+    if (mission && !missionOpen) tutorialRepo.closeMission();
+  }, [mission, missionOpen]);
+  const startMission = (step: MissionStepId) => {
+    if (step === 'course') router.push('/course-form');
+    else DeviceEventEmitter.emit(ADD_ACTION_EVENT, step);
+  };
+  const missionRef = useTutorialTarget<View>('home-mission');
+  const cardsRef = useTutorialTarget<View>('home-cards');
+  const emptyRef = useTutorialTarget<View>('home-empty');
 
   const now = new Date(nowTime);
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
@@ -234,17 +260,34 @@ export default function HomeScreen() {
           Keyboard.dismiss();
         }}
       >
+        {mission && missionOpen && (
+          <View ref={missionRef} collapsable={false}>
+            <MissionCard
+              mission={mission}
+              onStart={startMission}
+              onClose={() => {
+                tutorialRepo.closeMission();
+                setRefreshKey((k) => k + 1);
+              }}
+            />
+          </View>
+        )}
+
         {data.events.length === 0 && data.tasks.length === 0 ? (
-          <EmptySchedule onAddCourse={hasCourses ? undefined : () => router.push('/course-form')} />
+          <View ref={emptyRef} collapsable={false}>
+            <EmptySchedule onAddCourse={hasCourses || missionOpen ? undefined : () => router.push('/course-form')} />
+          </View>
         ) : (
-          <HomeCards
-            events={data.events}
-            exceptions={data.exceptions}
-            tasks={data.tasks}
-            semester={data.semester}
-            now={nowTime}
-            todayStr={todayStr}
-          />
+          <View ref={cardsRef} collapsable={false}>
+            <HomeCards
+              events={data.events}
+              exceptions={data.exceptions}
+              tasks={data.tasks}
+              semester={data.semester}
+              now={nowTime}
+              todayStr={todayStr}
+            />
+          </View>
         )}
 
         {hasCourses && (

@@ -11,6 +11,7 @@ import type { ThemePreference } from '../../../domain/theme.ts';
 import { FontPicker } from './components/FontPicker.tsx';
 import { NavPicker } from './components/NavPicker.tsx';
 import { PalettePicker } from './components/PalettePicker.tsx';
+import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from './appearance.styles.ts';
 
 const MODES: ThemePreference[] = ['LIGHT', 'DARK', 'SYSTEM'];
@@ -45,6 +46,7 @@ export default function AppearanceScreen() {
         <FontPicker />
         <NavPicker />
       </ScrollView>
+      <ScreenTips screen="appearance" />
     </SafeAreaView>
   );
 }

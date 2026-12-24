@@ -404,39 +404,163 @@ export const id = {
     },
   },
   tutorial: {
-    step: 'Langkah {{current}} dari {{total}}',
     skip: 'Lewati',
+    skipTour: 'Lewati tur',
     prev: 'Sebelumnya',
     next: 'Lanjut',
-    home: {
-      title: 'Beranda',
-      body: 'Kuliah hari ini dan tenggat terdekat.',
+    finish: 'Selesai',
+    tapHint: 'Ketuk yang menyala',
+    step: 'Langkah {{current}} dari {{total}}',
+    steps: {
+      'home-mission': {
+        title: 'Mulai dari misi pertama',
+        body: 'Tiga langkah kecil supaya KAWAL siap dipakai. Bisa kamu selesaikan kapan saja.',
+      },
+      'home-cards': {
+        title: 'Hari ini sekilas',
+        body: 'Kelas berikutnya, tugas, dan ujian terdekat ada di sini. Geser untuk melihat kartu lain.',
+      },
+      'home-empty': {
+        title: 'Hari ini sekilas',
+        body: 'Begitu ada jadwal, kelas berikutnya tampil di sini lengkap dengan hitung mundur.',
+      },
+      'tab-courses': {
+        title: 'Mulai dari mata kuliah',
+        body: 'Tambahkan mata kuliahmu dulu. Jadwal dan tugas akan terhubung ke sini.',
+      },
+      'courses-add': {
+        title: 'Mata kuliah pertama',
+        body: 'Ketuk tombol yang menyala. Setelah itu menu tambah jadwal dan tugas terbuka.',
+      },
+      fab: {
+        title: 'Tambah dengan cepat',
+        body: 'Ketuk + untuk menambah tugas, praktikum, atau ujian. Coba tekan sekarang.',
+      },
+      'add-menu': {
+        title: 'Menu tambah',
+        body: 'Tugas, praktikum, dan ujian terbuka setelah ada mata kuliah. Kegiatan pribadi bisa langsung dipakai.',
+      },
+      'add-menu-open': {
+        title: 'Menu tambah',
+        body: 'Pilih yang mau kamu catat. Semuanya masuk ke Kalender atau daftar Tugas.',
+      },
+      'calendar-month': {
+        title: 'Jadwal per tanggal',
+        body: 'Titik di bawah tanggal berarti ada kegiatan. Ketuk tanggalnya untuk melihat jadwal hari itu.',
+      },
+      'tasks-list': {
+        title: 'Tugasmu muncul di sini',
+        body: 'Centang yang sudah selesai. Tugas terlambat dan mendesak diberi tanda supaya tidak terlewat.',
+      },
+      'home-avatar': {
+        title: 'Profil dan pengaturan',
+        body: 'Ketuk fotomu untuk melengkapi data diri, mengatur tampilan, dan membuka Bantuan.',
+      },
     },
-    header: {
-      title: 'Cari, Alarm, Pengaturan',
-      body: 'Cari jadwal, atur alarm, buka pengaturan.',
+  },
+  tips: {
+    'calendar-fold': {
+      title: 'Geser kartu ke atas',
+      body: 'Kartu bulan jadi ringkas seminggu, dan bisa dibuka lagi jadi bulan penuh.',
     },
-    agenda: {
-      title: 'Agenda',
-      body: 'Jadwal dan ujian per tanggal.',
+    'calendar-schedule': {
+      title: 'Ketuk jadwalnya',
+      body: 'Kamu bisa mengubah jadwal, membatalkan satu pertemuan, atau menghapusnya.',
     },
-    add: {
-      title: 'Tambah Cepat',
-      body: 'Catat tugas, jadwal, atau ujian. Tekan +.',
+    'calendar-today': {
+      title: 'Kembali ke hari ini',
+      body: 'Sedang melihat bulan lain? Ketuk "Hari ini" untuk langsung kembali.',
     },
-    menu: {
-      title: 'Pilih Jenis',
-      body: 'Tugas, jadwal, ujian, atau kegiatan pribadi.',
-      bodyLocked: 'Yang bergembok terbuka setelah ada mata kuliah.',
+    'calendar-conflict': {
+      title: 'Ada jadwal bentrok',
+      body: 'Ketuk "Atur" untuk memindahkan atau membatalkan salah satunya.',
     },
-    tasks: {
-      title: 'Tugas',
-      body: 'Centang yang selesai.',
+    'tasks-tabs': {
+      title: 'Tiga kelompok tugas',
+      body: 'Mendesak berisi tugas terlambat, prioritas tinggi, dan yang tenggatnya sudah dekat.',
     },
-    courses: {
-      title: 'Mata Kuliah',
-      body: 'Mulai dari sini.',
-    },  },
+    'tasks-undo': {
+      title: 'Salah centang?',
+      body: 'Buka Selesai, lalu ketuk centangnya. Tugasnya kembali ke Aktif.',
+    },
+    'schedule-form': {
+      title: 'Berulang tiap minggu',
+      body: 'Cukup diisi sekali untuk satu semester. Kalau bentrok, kamu diberi tahu sebelum menyimpan.',
+    },
+    'exam-form': {
+      title: 'Ujian atau praktikum',
+      body: 'Ujian untuk satu tanggal. Praktikum bisa sekali atau berulang tiap minggu.',
+    },
+    'task-form': {
+      title: 'Biar tidak lupa',
+      body: 'Atur prioritas dan pengingat. HP-mu berbunyi sebelum tenggatnya tiba.',
+    },
+    'course-detail': {
+      title: 'Semua tentang satu mata kuliah',
+      body: 'Jadwal, pertemuan, dan tugasnya terkumpul di sini.',
+    },
+    reminders: {
+      title: 'Supaya alarm selalu bunyi',
+      body: 'Pastikan semua izin di layar ini aktif. Yang belum bisa diperbaiki dari sini.',
+    },
+    backup: {
+      title: 'Amankan datamu',
+      body: 'Cadangkan ke Google Drive atau ke berkas, supaya aman saat ganti HP.',
+    },
+    semester: {
+      title: 'Ganti semester',
+      body: 'Jadikan aktif untuk berpindah. Tekan lama sebuah kartu untuk menghapusnya.',
+    },
+    appearance: {
+      title: 'Sesuaikan tampilannya',
+      body: 'Pilih mode, warna, font, dan bentuk navigasi. Semuanya langsung terlihat.',
+    },
+  },
+  mission: {
+    title: 'Misi pertama',
+    subtitle: 'Tiga langkah supaya KAWAL siap dipakai',
+    close: 'Tutup misi pertama',
+    start: 'Mulai',
+    done: 'Selesai',
+    'progressA11y': '{{done}} dari {{total}} langkah selesai',
+    course: {
+      title: 'Tambah mata kuliah',
+      sub: 'Mulai dari sini',
+    },
+    schedule: {
+      title: 'Tambah jadwal pertama',
+      sub: 'Buat jadwal kuliah mingguan',
+    },
+    task: {
+      title: 'Tambah tugas pertama',
+      sub: 'Catat tugas dan tenggatnya',
+    },
+  },
+  help: {
+    title: 'Bantuan',
+    search: 'Cari topik bantuan',
+    tourTitle: 'Ulangi tur awal',
+    tourBody: 'Lihat lagi fitur utama (sekitar 70 detik).',
+    tourStart: 'Mulai tur',
+    new: 'Baru',
+    read: 'Sudah dibaca',
+    reset: 'Atur ulang semua tips',
+    resetDone: 'Semua tips akan muncul lagi',
+    notFound: 'Topik tidak ditemukan. Coba kata lain.',
+    sections: {
+      schedule: 'Jadwal',
+      tasks: 'Tugas dan pengingat',
+      data: 'Data',
+    },
+    topics: {
+      calendar: 'Kalender: minggu dan bulan',
+      conflict: 'Jadwal berulang dan bentrok',
+      exam: 'Ujian dan praktikum',
+      tasks: 'Tugas: Aktif, Mendesak, Selesai',
+      reminders: 'Pengingat dan alarm',
+      backup: 'Cadangan data',
+    },
+  },
   profile: {
     title: "Data diri",
     completeTitle: "Lengkapi data diri",

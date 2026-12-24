@@ -24,6 +24,7 @@ import { openAppSettings } from '../../../services/phoneSettings.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { BatteryCard } from './components/BatteryCard.tsx';
 import { ReadinessCard } from './components/ReadinessCard.tsx';
+import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from './notifications.styles.ts';
 
 type DialogKind = 'permission' | 'fullScreen' | null;
@@ -148,6 +149,7 @@ export default function NotificationsScreen() {
           <Text style={styles.laterText}>{t('notif.later')}</Text>
         </Pressable>
       </AppDialog>
+      <ScreenTips screen="notifications" paused={dialog !== null} />
     </SafeAreaView>
   );
 }

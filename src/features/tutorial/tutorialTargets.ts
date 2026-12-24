@@ -50,7 +50,3 @@ export async function measureTutorialTarget(
   if (!rect || !base) return null;
   return { x: rect.x - base.x, y: rect.y - base.y, width: rect.width, height: rect.height };
 }
-
-export function inflateRect(rect: TargetRect, by: number): TargetRect {
-  return { x: rect.x - by, y: rect.y - by, width: rect.width + by * 2, height: rect.height + by * 2 };
-}

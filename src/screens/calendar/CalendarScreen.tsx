@@ -61,6 +61,9 @@ import { ConflictGroup } from './components/ConflictGroup.tsx';
 import { ConflictSheet } from './components/ConflictSheet.tsx';
 import { ScheduleDetailSheet } from './components/ScheduleDetailSheet.tsx';
 import { useCalendarGestures } from './useCalendarGestures.ts';
+import { ScreenTips } from '../../features/tutorial/ScreenTips.tsx';
+import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
+import { useNavBar } from '../../components/ui/useNavBar.ts';
 import { createStyles } from './calendar.styles.ts';
 
 type FilterKey = EventKind | 'ALL' | 'TASK';
@@ -108,6 +111,10 @@ export default function CalendarScreen() {
   const [earlyOpen, setEarlyOpen] = useState(false);
 
   const refresh = () => setRefreshKey((k) => k + 1);
+  const { clearance: navClearance } = useNavBar();
+  const monthRef = useTutorialTarget<View>('calendar-month');
+  const todayRef = useTutorialTarget<View>('calendar-today');
+  const agendaRef = useTutorialTarget<View>('calendar-agenda');
 
   useEffect(() => {
     if (paramDate && /^\d{4}-\d{2}-\d{2}$/.test(paramDate)) setSelectedDate(paramDate);
@@ -213,6 +220,11 @@ export default function CalendarScreen() {
     selectedDate === today
       ? view.dayOccurrences.find((o) => !o.isCancelled && o.endMin > nowMinutes)?.id
       : undefined;
+
+  // Baris yang ditunjuk tips: bentrok kalau ada, kalau tidak jadwal pertama.
+  const conflictIndex = visibleItems.findIndex((item) => item.type === 'conflict');
+  const scheduleIndex = visibleItems.findIndex((item) => item.type === 'event');
+  const tipIndex = conflictIndex >= 0 ? conflictIndex : scheduleIndex;
 
   const nowIndex = selectedDate === today ? nowLineIndex(visibleItems, nowMinutes) : -1;
   const isDone = (occ: CalendarOccurrence) => selectedDate === today && !occ.isCancelled && occ.endMin <= nowMinutes;
@@ -404,6 +416,8 @@ export default function CalendarScreen() {
           </View>
           {isOtherMonth && (
             <Pressable
+              ref={todayRef}
+              collapsable={false}
               style={styles.todayPill}
               onPress={() => setSelectedDate(today)}
               hitSlop={8}
@@ -425,6 +439,7 @@ export default function CalendarScreen() {
 
         <MonthCard
           {...monthProps}
+          targetRef={monthRef}
           weeks={weeks}
           selected={selectedDate}
           today={today}
@@ -512,7 +527,11 @@ export default function CalendarScreen() {
               {visibleItems.map((item, index) => (
                 <React.Fragment key={index}>
                   {index === nowIndex && <NowLine time={formatMinutesToTime(nowMinutes)} />}
-                  {renderItem(item, index)}
+                  {index === tipIndex ? (
+                    <View ref={agendaRef} collapsable={false}>{renderItem(item, index)}</View>
+                  ) : (
+                    renderItem(item, index)
+                  )}
                 </React.Fragment>
               ))}
               {nowIndex === visibleItems.length && <NowLine time={formatMinutesToTime(nowMinutes)} />}
@@ -611,6 +630,19 @@ export default function CalendarScreen() {
           setBreakSettings(getBreakSettings());
           refresh();
         }}
+      />
+      <ScreenTips
+        screen="calendar"
+        conditions={{
+          'calendar-fold': !collapsed,
+          'calendar-conflict': conflictIndex >= 0,
+          'calendar-today': isOtherMonth,
+          'calendar-schedule': conflictIndex < 0 && scheduleIndex >= 0,
+        }}
+        paused={
+          isBreakOpen || conflictOpen || selectedTask !== null || sessionOcc !== null || detailOcc !== null || moveOcc !== null
+        }
+        bottomClearance={navClearance}
       />
       {alertElement}
     </View>

@@ -20,6 +20,7 @@ import { isoWeekday, localDateStr } from '../../domain/time.ts';
 import { addDays } from '../../domain/homeSummary.ts';
 import { CourseCard } from './components/CourseCard.tsx';
 import { KawalSemesterModal } from './components/KawalSemesterModal.tsx';
+import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import { createStyles } from './courses.styles.ts';
 
 export default function CoursesScreen() {
@@ -66,6 +67,7 @@ export default function CoursesScreen() {
   }, [refreshKey, currentSemesterId, currentSemester?.endDate]);
 
   const scrollRef = useRef<ScrollView>(null);
+  const addRef = useTutorialTarget<View>('courses-add');
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('scrollToTop_courses', () => {
       scrollRef.current?.scrollTo({ y: 0, animated: true });
@@ -157,7 +159,9 @@ export default function CoursesScreen() {
             </View>
             <Text style={styles.emptyTitle}>{t('courses.emptyTitle')}</Text>
             <Text style={styles.emptyBody}>{t('courses.emptySub')}</Text>
-            <AppButton title={t('courses.addCourse')} size="md" onPress={openAddCourse} style={styles.emptyButton} />
+            <View ref={addRef} collapsable={false} style={styles.emptyAction}>
+              <AppButton title={t('courses.addCourse')} size="md" onPress={openAddCourse} style={styles.emptyButton} />
+            </View>
           </View>
         ) : (
           <View style={styles.list}>

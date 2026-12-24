@@ -31,6 +31,7 @@ import { DriveCard } from './components/DriveCard.tsx';
 import { StorageCard } from './components/StorageCard.tsx';
 import { PasswordSheet } from './components/PasswordSheet.tsx';
 import { useBackupDialog } from './components/useBackupDialog.tsx';
+import { ScreenTips } from '../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from './backup.styles.ts';
 
 /** Layar Cadangan & Penyimpanan (26:12062, 26:12154, 26:12236) dan dialognya (26:12329). */
@@ -335,6 +336,7 @@ export default function BackupScreen() {
         }}
         onClose={() => setLocked(null)}
       />
+      <ScreenTips screen="backup" paused={locked !== null || busy} />
       {dialog}
     </SafeAreaView>
   );

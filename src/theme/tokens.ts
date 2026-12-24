@@ -502,14 +502,6 @@ export const MODAL = {
   handle: { width: 40, height: 4 },
 } as const;
 
-export const COACHMARK = {
-  scrim: 0.38,
-  edgeMargin: 8,
-  gap: 18,
-  maxWidth: 420,
-  arrow: 16,
-} as const;
-
 export const ACCENT_PRESETS: readonly string[] = [
   '#F4C430',
   '#38BDF8',
@@ -795,6 +787,10 @@ export const KAWAL_TEXT = {
   formBarTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 17 },
   sheetTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 18 },
   panelItem: { fontFamily: KAWAL_FONTS.title, fontSize: 15 },
+  tourTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 19 },
+  tourBody: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 14, lineHeight: 21 },
+  tipTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 17 },
+  helpTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 28 },
   panelHint: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 11 },
   emptyBody: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 13, lineHeight: 19 },
   detailTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 22 },
@@ -1416,7 +1412,113 @@ export const KAWAL_STORY = {
   skipHeight: 44,
 } as const;
 
+// Tur awal (23:8169 sampai 23:8405, 23:8998 sampai 23:9434) dan gelembung tips (23:8589).
+export const KAWAL_TOUR = {
+  scrim: '#14201A',
+  scrimOpacity: 0.7,
+  // Lubang sorotan: jarak dari tepi elemen.
+  pad: 6,
+  fabPad: 8,
+  tab: 64,
+  ring: 2.4,
+  pulse: 1.2,
+  pulseInset: 5,
+  pulseColor: '#FFD84D59',
+  pulseMs: 1200,
+  enterMs: 220,
+  rise: 8,
+  cardWidth: 330,
+  cardHeight: 226,
+  cardRadius: 28,
+  margin: 16,
+  gap: 26,
+  tail: 18,
+  tailRadius: 4,
+  tile: 44,
+  tileRadius: 15,
+  tileIcon: 22,
+  dot: 6,
+  dotActive: 18,
+  dotGap: 5,
+  titleTop: 14,
+  bodyTop: 1,
+  line: 1.2,
+  backIcon: 20,
+  nextGap: 6,
+  nextPadding: 22,
+  nextIcon: 16,
+  tapIcon: 18,
+  tapPadding: 14,
+  tip: {
+    width: 310,
+    height: 168,
+    radius: 26,
+    padding: 18,
+    tile: 40,
+    icon: 20,
+    button: 40,
+    buttonPadding: 25,
+    gap: 27,
+    tailOut: 12,
+    handle: { width: 48, height: 6, pulseWidth: 72, pulseHeight: 22, pulseColor: '#FFD84D80', bottom: 23 },
+  },
+} as const;
+
+// Kartu "Misi pertama" di Beranda (23:8831).
+export const KAWAL_MISSION = {
+  padding: 12,
+  rowGap: 6,
+  headTop: 6,
+  headSide: 8,
+  headBottom: 4,
+  ring: 52,
+  ringStroke: 5,
+  close: 28,
+  closeIcon: 14,
+  row: 52,
+  rowRadius: 18,
+  rowBorder: 1.2,
+  mark: 24,
+  markBorder: 1.6,
+  checkIcon: 14,
+  textGap: 2,
+  start: 30,
+  chevron: 18,
+} as const;
+
+// Pusat bantuan (23:8868).
+export const KAWAL_HELP = {
+  backPull: 10,
+  backIcon: 24,
+  search: 48,
+  searchTop: 6,
+  searchGap: 10,
+  icon: 18,
+  check: 16,
+  tourPadding: 18,
+  tourGap: 14,
+  tourTile: 48,
+  tourIcon: 24,
+  tourButton: 22,
+  tourButtonTop: 11,
+  tourButtonPadding: 18,
+  sectionTop: 22,
+  labelGap: 6,
+  groupRadius: 22,
+  row: 56,
+  rowPadding: 14,
+  tile: 36,
+  badge: 24,
+  badgePadding: 9,
+  dividerInset: 46,
+  tipGap: 2,
+} as const;
+
 export const KAWAL_SHADOWS = {
+  spotlight: { boxShadow: '0px 0px 16px rgba(255, 216, 77, 0.55)' },
+  tour: { boxShadow: '0px 14px 34px rgba(0, 0, 0, 0.22)' },
+  tipHandle: { boxShadow: '0px 0px 12px rgba(255, 216, 77, 0.7)' },
+  mission: { boxShadow: '0px 6px 20px rgba(0, 0, 0, 0.06)' },
   dialog: { boxShadow: '0px 10px 26px rgba(0, 0, 0, 0.18)' },
   floating: { boxShadow: '0px 8px 24px rgba(31, 41, 36, 0.1)' },
   // Digambar mengikuti cekungan, bukan sebagai boxShadow.
@@ -1450,6 +1552,9 @@ export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL
     toast: KAWAL_TOAST,
     notif: KAWAL_NOTIF,
     alarm: KAWAL_ALARM,
+    tour: KAWAL_TOUR,
+    mission: KAWAL_MISSION,
+    help: KAWAL_HELP,
     about: KAWAL_ABOUT,
     update: KAWAL_UPDATE,
     backup: KAWAL_BACKUP,
@@ -1547,7 +1652,6 @@ export function buildTheme(
 
   return {
     modal: MODAL,
-    coachmark: COACHMARK,
     colors,
     typography: TYPOGRAPHY,
     shapes,

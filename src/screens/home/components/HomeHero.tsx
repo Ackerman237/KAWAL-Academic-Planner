@@ -29,7 +29,7 @@ export function HomeHero({ greeting, date, chips, profile, hasUpdate, onSearch, 
   const { theme } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const actionsRef = useTutorialTarget<View>('home-actions');
+  const avatarRef = useTutorialTarget<View>('home-avatar');
   const { alarm, home, size, space } = theme.kawal;
 
   return (
@@ -41,7 +41,7 @@ export function HomeHero({ greeting, date, chips, profile, hasUpdate, onSearch, 
     >
       <HeroRow order={2} style={styles.heroTopRow}>
         <Text style={styles.date} numberOfLines={1}>{date}</Text>
-        <View ref={actionsRef} collapsable={false} style={styles.heroActions}>
+        <View style={styles.heroActions}>
           <Pressable
             onPress={onSearch}
             style={styles.iconButton}
@@ -51,6 +51,8 @@ export function HomeHero({ greeting, date, chips, profile, hasUpdate, onSearch, 
             <Search size={20} strokeWidth={2.1} color={alarm.screen.text} />
           </Pressable>
           <Pressable
+            ref={avatarRef}
+            collapsable={false}
             onPress={onProfile}
             style={styles.avatar}
             accessibilityRole="button"

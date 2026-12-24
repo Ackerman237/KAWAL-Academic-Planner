@@ -42,6 +42,8 @@ import {
 } from '../../domain/taskFilter.ts';
 import { DoneTaskCard, TaskCard } from './components/TaskCard.tsx';
 import { TasksEmpty } from './components/TasksEmpty.tsx';
+import { ScreenTips } from '../../features/tutorial/ScreenTips.tsx';
+import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import { createStyles } from './tasks.styles.ts';
 
 export default function TasksScreen() {
@@ -83,6 +85,8 @@ export default function TasksScreen() {
   const isFilterActive = isTaskFilterActive(filterOptions);
 
   const scrollViewRef = useRef<ScrollView>(null);
+  const listRef = useTutorialTarget<View>('tasks-list');
+  const tabsRef = useTutorialTarget<View>('tasks-tabs');
 
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('scrollToTop_tasks', () => {
@@ -193,14 +197,18 @@ export default function TasksScreen() {
     setIsFilterModalOpen(true);
   };
 
+  // Kartu paling atas adalah yang disorot tur awal.
+  const firstTaskId = (activeTab === 'URGENT' ? urgentTasks : [...overdueTasks, ...thisWeekTasks, ...laterTasks])[0]?.id;
+
   const renderTaskCard = (task: EnrichedTaskItem) => (
-    <TaskCard
-      key={task.id}
-      task={task}
-      onOpen={() => setSelectedTask(task)}
-      onToggle={() => toggleTaskStatus(task.id)}
-      onReschedule={task.overdueText ? () => setSelectedTask(task) : undefined}
-    />
+    <View key={task.id} ref={task.id === firstTaskId ? listRef : undefined} collapsable={false}>
+      <TaskCard
+        task={task}
+        onOpen={() => setSelectedTask(task)}
+        onToggle={() => toggleTaskStatus(task.id)}
+        onReschedule={task.overdueText ? () => setSelectedTask(task) : undefined}
+      />
+    </View>
   );
 
   const renderSection = (items: EnrichedTaskItem[], labelKey: string, danger = false) =>
@@ -270,7 +278,13 @@ export default function TasksScreen() {
     // Ada tugas di tab ini tetapi semuanya tersaring.
     if (isFilterActive && shownTasks.length === 0 && tabTasks.length > 0) return renderFilteredEmpty();
     if (activeTab === 'ALL') {
-      if (overdueTasks.length + thisWeekTasks.length + laterTasks.length === 0) return renderActiveEmpty();
+      if (overdueTasks.length + thisWeekTasks.length + laterTasks.length === 0) {
+        return (
+          <View ref={listRef} collapsable={false}>
+            {renderActiveEmpty()}
+          </View>
+        );
+      }
       return (
         <>
           {renderSection(overdueTasks, 'tasks.sectionOverdue', true)}
@@ -362,7 +376,7 @@ export default function TasksScreen() {
           </View>
         )}
 
-        <View style={styles.chips}>
+        <View ref={tabsRef} collapsable={false} style={styles.chips}>
           {chips.map((chip) => (
             <AppChip
               key={chip.key}
@@ -466,6 +480,14 @@ export default function TasksScreen() {
         }}
         onDismiss={() => setUndoTask(null)}
         durationMs={4000}
+      />
+      <ScreenTips
+        screen="tasks"
+        conditions={{ 'tasks-tabs': viewData.totalActiveCount > 0, 'tasks-undo': viewData.doneCount > 0 }}
+        paused={
+          isSelecting || isSearchOpen || isFilterModalOpen || isNoFilterModalOpen || selectedTask !== null || undoTask !== null
+        }
+        bottomClearance={navClearance}
       />
       {alertElement}
     </SafeAreaView>

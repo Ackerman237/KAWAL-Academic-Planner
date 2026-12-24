@@ -1,4 +1,6 @@
-# Rencana tutorial KAWAL (usulan, belum disetujui)
+# Rencana tutorial KAWAL
+
+**Sudah dibuat 2026-12-24 (tahap 4.4).** Yang jadi dan yang belum: `design-refs/kawal-tutorial-4.4.md`.
 
 Dibuat 2026-12-20. Diagram: frame Figma `Peta tutorial (rencana)` `23:7461` (x20400 y7000).
 

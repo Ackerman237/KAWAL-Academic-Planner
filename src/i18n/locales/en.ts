@@ -412,39 +412,163 @@ export const en: Widen<typeof id> = {
     },
   },
   tutorial: {
-    step: 'Step {{current}} of {{total}}',
     skip: 'Skip',
+    skipTour: 'Skip tour',
     prev: 'Previous',
     next: 'Next',
-    home: {
-      title: 'Home',
-      body: "Today's classes and nearest deadlines.",
+    finish: 'Done',
+    tapHint: 'Tap the lit button',
+    step: 'Step {{current}} of {{total}}',
+    steps: {
+      'home-mission': {
+        title: 'Start with your first mission',
+        body: 'Three small steps to get KAWAL ready. Finish them whenever you like.',
+      },
+      'home-cards': {
+        title: 'Today at a glance',
+        body: 'Your next class, tasks, and exams are here. Swipe to see the other cards.',
+      },
+      'home-empty': {
+        title: 'Today at a glance',
+        body: 'Once you have a schedule, your next class shows here with a countdown.',
+      },
+      'tab-courses': {
+        title: 'Start with courses',
+        body: 'Add your courses first. Schedules and tasks connect to them.',
+      },
+      'courses-add': {
+        title: 'Your first course',
+        body: 'Tap the lit button. After that you can add schedules and tasks.',
+      },
+      fab: {
+        title: 'Add things fast',
+        body: 'Tap + to add a task, practicum, or exam. Try it now.',
+      },
+      'add-menu': {
+        title: 'Add menu',
+        body: 'Tasks, practicums, and exams unlock once you have a course. Personal activities work right away.',
+      },
+      'add-menu-open': {
+        title: 'Add menu',
+        body: 'Pick what you want to note down. Everything goes to the Calendar or your Tasks.',
+      },
+      'calendar-month': {
+        title: 'Schedule by date',
+        body: 'A dot under a date means something is on. Tap the date to see that day.',
+      },
+      'tasks-list': {
+        title: 'Your tasks show up here',
+        body: 'Tick off what is done. Late and urgent tasks are marked so you do not miss them.',
+      },
+      'home-avatar': {
+        title: 'Profile and settings',
+        body: 'Tap your photo to complete your details, change the look, and open Help.',
+      },
     },
-    header: {
-      title: 'Search, Alarm, Settings',
-      body: 'Search schedules, set alarms, open settings.',
+  },
+  tips: {
+    'calendar-fold': {
+      title: 'Swipe the card up',
+      body: 'The month shrinks to one week, and opens back up to the full month.',
     },
-    agenda: {
-      title: 'Agenda',
-      body: 'Classes and exams by date.',
+    'calendar-schedule': {
+      title: 'Tap a schedule',
+      body: 'You can edit it, cancel a single session, or delete it.',
     },
-    add: {
-      title: 'Quick Add',
-      body: 'Log a task, class, or exam. Tap +.',
+    'calendar-today': {
+      title: 'Back to today',
+      body: 'Looking at another month? Tap "Today" to jump straight back.',
     },
-    menu: {
-      title: 'Pick a Type',
-      body: 'Task, class, exam, or personal activity.',
-      bodyLocked: 'Locked items open once you add a course.',
+    'calendar-conflict': {
+      title: 'Schedules overlap',
+      body: 'Tap "Resolve" to move or cancel one of them.',
     },
-    tasks: {
-      title: 'Tasks',
-      body: 'Tick off what is done.',
+    'tasks-tabs': {
+      title: 'Three groups of tasks',
+      body: 'Urgent holds late tasks, high priority ones, and those due soon.',
     },
-    courses: {
-      title: 'Courses',
-      body: 'Start here.',
-    },  },
+    'tasks-undo': {
+      title: 'Ticked by mistake?',
+      body: 'Open Done and tap the tick. The task goes back to Active.',
+    },
+    'schedule-form': {
+      title: 'Repeats every week',
+      body: 'Fill it in once for the whole semester. You are warned about overlaps before saving.',
+    },
+    'exam-form': {
+      title: 'Exam or practicum',
+      body: 'Exams are for one date. A practicum can happen once or repeat weekly.',
+    },
+    'task-form': {
+      title: 'So you never forget',
+      body: 'Set a priority and reminders. Your phone rings before the deadline.',
+    },
+    'course-detail': {
+      title: 'Everything about one course',
+      body: 'Its schedule, meetings, and tasks are gathered here.',
+    },
+    reminders: {
+      title: 'So alarms always ring',
+      body: 'Make sure every permission here is on. Anything missing can be fixed from here.',
+    },
+    backup: {
+      title: 'Keep your data safe',
+      body: 'Back up to Google Drive or a file, so it is safe when you change phones.',
+    },
+    semester: {
+      title: 'Switch semesters',
+      body: 'Set one active to switch. Long-press a card to delete it.',
+    },
+    appearance: {
+      title: 'Make it yours',
+      body: 'Pick the mode, colors, font, and navigation shape. Changes show right away.',
+    },
+  },
+  mission: {
+    title: 'First mission',
+    subtitle: 'Three steps to get KAWAL ready',
+    close: 'Close first mission',
+    start: 'Start',
+    done: 'Done',
+    'progressA11y': '{{done}} of {{total}} steps done',
+    course: {
+      title: 'Add a course',
+      sub: 'Start here',
+    },
+    schedule: {
+      title: 'Add your first schedule',
+      sub: 'Create a weekly class',
+    },
+    task: {
+      title: 'Add your first task',
+      sub: 'Note the task and its deadline',
+    },
+  },
+  help: {
+    title: 'Help',
+    search: 'Search help topics',
+    tourTitle: 'Replay the tour',
+    tourBody: 'See the main features again (about 70 seconds).',
+    tourStart: 'Start tour',
+    new: 'New',
+    read: 'Read',
+    reset: 'Reset all tips',
+    resetDone: 'All tips will show again',
+    notFound: 'No topic found. Try another word.',
+    sections: {
+      schedule: 'Schedule',
+      tasks: 'Tasks and reminders',
+      data: 'Data',
+    },
+    topics: {
+      calendar: 'Calendar: week and month',
+      conflict: 'Repeating and overlapping schedules',
+      exam: 'Exams and practicums',
+      tasks: 'Tasks: Active, Urgent, Done',
+      reminders: 'Reminders and alarms',
+      backup: 'Data backup',
+    },
+  },
   profile: {
     title: "My details",
     completeTitle: "Complete your details",

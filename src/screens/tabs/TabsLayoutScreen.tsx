@@ -1,18 +1,19 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { Tabs, useRouter, usePathname } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
-import { View, Animated, TouchableWithoutFeedback, Easing, DeviceEventEmitter, useWindowDimensions } from 'react-native';
+import { View, Animated, StatusBar, TouchableWithoutFeedback, Easing, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
-import { NAV_COVERED_EVENT, NAV_HIDDEN_EVENT, OPEN_ADD_MENU_EVENT } from '../../features/device/navEvents.ts';
+import { ADD_ACTION_EVENT, NAV_COVERED_EVENT, NAV_HIDDEN_EVENT, OPEN_ADD_MENU_EVENT } from '../../features/device/navEvents.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
-import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
+import { AppSpotlight } from '../../components/ui/kawal/AppSpotlight.tsx';
 import { useAppTutorial } from '../../hooks/useAppTutorial.ts';
-import { TUTORIAL_STEPS, getTargetGeometry, isTapStep, type TutorialTargetId } from '../../domain/tutorial.ts';
-import { measureTutorialTarget, type TargetRect } from '../../features/tutorial/tutorialTargets.ts';
+import { spotlightHole, tourTextKey } from '../../domain/tutorial.ts';
+import { TOUR_ICONS } from '../../features/tutorial/tipIcons.ts';
+import { useMeasuredTarget } from '../../features/tutorial/useMeasuredTarget.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
+import { House } from 'lucide-react-native';
 import { blendHex } from '../../theme/scheme.ts';
 import { NavBar, type NavBarProps } from './components/NavBar.tsx';
 import { AddButton } from './components/AddButton.tsx';
@@ -28,6 +29,16 @@ const SCROLL_TOP_EVENTS = {
   courses: 'scrollToTop_courses',
 } as const;
 
+const TAB_PATHS = ['/', '/calendar', '/tasks', '/courses'];
+const NO_TARGETS = [] as const;
+
+const NEED_COURSE_KEYS = {
+  task: 'tabs.needCourseTask',
+  schedule: 'scheduleForm.needCourseMsg',
+  practicum: 'tabs.needCoursePracticum',
+  exam: 'tabs.needCourseExam',
+} as const;
+
 export default function TabsLayoutScreen() {
   const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -40,7 +51,14 @@ export default function TabsLayoutScreen() {
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
   const [noCourseKind, setNoCourseKind] = useState<Exclude<AddAction, 'personal'>>('task');
   const isMenuOpenRef = useRef<boolean>(false);
-  const tutorial = useAppTutorial(pathname, isMenuOpen);
+
+  const hasCourses = useMemo(() => {
+    const activeSem = getSemestersFromDb().find((s) => s.isActive);
+    return getCoursesFromDb(activeSem?.id).length > 0;
+  }, [isMenuOpen, pathname]);
+
+  const tutorial = useAppTutorial(pathname, isMenuOpen, hasCourses);
+  const { view: tour, id: tourId, index: tourIndex } = tutorial;
   const [navIdle, setNavIdle] = useState(false);
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener(NAV_HIDDEN_EVENT, setNavIdle);
@@ -52,46 +70,27 @@ export default function TabsLayoutScreen() {
     return () => sub.remove();
   }, []);
   // Hanya Kalender dan gaya melayang; saat tutorial atau menu Tambah terbuka navbar tetap ada.
-  const navHidden = navIdle && THEME.kawal.look.navStyle === 'FLOATING' && pathname === '/calendar' && !tutorial.step && !isMenuOpen;
-  const stepScreen = tutorial.step?.screen;
+  const navHidden = navIdle && THEME.kawal.look.navStyle === 'FLOATING' && pathname === '/calendar' && !tour && !isMenuOpen;
+  const tourRoute = tour?.route;
   useEffect(() => {
-    if (stepScreen) router.navigate(stepScreen as never);
-  }, [tutorial.index]);
+    if (tourRoute) router.navigate(tourRoute as never);
+  }, [tourIndex, tourRoute]);
   const [rootHeight, setRootHeight] = useState<number>(0);
   const { width: screenWidth } = useWindowDimensions();
   const rootRef = useRef<View>(null);
 
-  const stepTarget = tutorial.step?.target;
-  const [measured, setMeasured] = useState<{ id: TutorialTargetId; rect: TargetRect | null } | null>(null);
-  React.useEffect(() => {
-    if (!stepTarget) return;
-    let cancelled = false;
-    const run = async () => {
-      const rect = await measureTutorialTarget(stepTarget, rootRef.current);
-      if (cancelled) return;
-      setMeasured({
-        id: stepTarget,
-        rect,
-      });
-    };
-    void run();
-    const timer = setTimeout(run, 400);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [stepTarget, screenWidth, rootHeight]);
-  const targetReady = !stepTarget || measured?.id === stepTarget;
-  const geometry =
-    stepTarget && measured?.id === stepTarget && measured.rect
-      ? getTargetGeometry(stepTarget, measured.rect)
-      : null;
-
-  const hasCourses = useMemo(() => {
-    const activeSem = getSemestersFromDb().find((s) => s.isActive);
-    const courses = getCoursesFromDb(activeSem?.id);
-    return courses.length > 0;
-  }, [isMenuOpen]);
+  const tourReady = tour !== null && pathname === tour.path && rootHeight > 0 && (!tour.opensMenu || isMenuOpen);
+  const target = useMeasuredTarget(
+    tourReady ? `${tourId}:${tour.targets.join()}:${screenWidth}:${rootHeight}` : null,
+    tour?.targets ?? NO_TARGETS,
+    rootRef
+  );
+  const { tour: tourSizes } = THEME.kawal;
+  const spot = tourReady && target?.found ? target.found : null;
+  const tourMissing = target !== null && target.found === null;
+  useEffect(() => {
+    if (tourMissing && tourIndex !== null) tutorial.goTo(tourIndex + 1);
+  }, [tourMissing, tourIndex]);
 
   const menuAnim = useRef(new Animated.Value(0)).current;
   const motion = useMotion();
@@ -136,6 +135,18 @@ export default function TabsLayoutScreen() {
     [menuAnim, motion]
   );
 
+  // Langkah menu tambah: dibuka oleh tur, dan ditutup lagi begitu pindah langkah.
+  const tourOpensMenu = tour?.opensMenu === true && pathname === tour.path;
+  useEffect(() => {
+    if (tourOpensMenu && !isMenuOpenRef.current) openMenu();
+  }, [tourOpensMenu, openMenu]);
+  useEffect(() => {
+    if (tourId !== 'add') return;
+    return () => {
+      if (isMenuOpenRef.current) closeMenu();
+    };
+  }, [tourId, closeMenu]);
+
   const toggleMenu = useCallback(() => {
     if (isMenuOpenRef.current) {
       closeMenu();
@@ -157,6 +168,32 @@ export default function TabsLayoutScreen() {
     }
     router.push({ pathname: '/(tabs)/add', params: { type: action } });
   };
+
+  const selectAction = useRef(handleSelectAction);
+  selectAction.current = handleSelectAction;
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener(ADD_ACTION_EVENT, (action: AddAction) => selectAction.current(action));
+    return () => sub.remove();
+  }, []);
+
+  // Bilah jam di luar jangkauan tirai, jadi warnanya disamakan dengan bagian atas layar yang meredup.
+  const tourVisible = tour !== null && TAB_PATHS.includes(pathname) && rootHeight > 0;
+  const barDimmed = (isMenuOpen && pathname === '/') || tourVisible;
+  const barColor = [
+    isMenuOpen && ([THEME.kawal.colors.bg, THEME.kawal.nav.scrimOpacity] as const),
+    tourVisible && ([tourSizes.scrim, tourSizes.scrimOpacity] as const),
+  ].reduce<string>(
+    (color, over) => (over ? blendHex(color, over[0], over[1]) : color),
+    pathname === '/' ? THEME.kawal.hero.bg : THEME.kawal.colors.bg
+  );
+
+  const barStyle = THEME.isDark || tourVisible ? 'light-content' : 'dark-content';
+  // Didorong ulang tiap sasaran siap, supaya menang atas bilah jam milik layar yang baru dibuka.
+  useEffect(() => {
+    if (!barDimmed) return;
+    const entry = StatusBar.pushStackEntry({ backgroundColor: barColor, barStyle, animated: true });
+    return () => StatusBar.popStackEntry(entry);
+  }, [barDimmed, barColor, barStyle, spot?.id]);
 
   const scrollTopListeners = (name: (typeof SCROLL_TOP_TABS)[number]) =>
     ({ navigation }: any) => ({
@@ -203,15 +240,6 @@ export default function TabsLayoutScreen() {
         ))}
       </Tabs>
 
-      {/* Bilah jam di luar jangkauan tirai: di Beranda warnanya disamakan dengan kepala yang meredup. */}
-      {isMenuOpen && pathname === '/' && (
-        <StatusBar
-          animated
-          style={THEME.isDark ? 'light' : 'dark'}
-          backgroundColor={blendHex(THEME.kawal.hero.bg, THEME.kawal.colors.bg, THEME.kawal.nav.scrimOpacity)}
-        />
-      )}
-
       {!isAddScreen && !navCovered && (
         <>
           <Animated.View
@@ -228,58 +256,40 @@ export default function TabsLayoutScreen() {
           <AddButton
             anim={menuAnim}
             open={isMenuOpen}
-            disabled={!!tutorial.step && tutorial.step.target !== 'fab'}
+            disabled={tour !== null && !tour.touchable}
             onPress={toggleMenu}
           />
         </>
       )}
 
-      {tutorial.step && tutorial.index !== null && rootHeight > 0 && targetReady && (
-        <KawalCoachmark
-          stepLabel={t('tutorial.step', { current: tutorial.index + 1, total: tutorial.total })}
-          index={tutorial.index}
+      {tourVisible && tourIndex !== null && (
+        <AppSpotlight
+          key={spot ? `${tourId}:${spot.id}` : 'waiting'}
+          screen={{ width: screenWidth, height: rootHeight }}
+          hole={spot && spotlightHole(spot.id, spot.rect, tourSizes)}
+          icon={(spot && TOUR_ICONS[spot.id]) ?? House}
+          title={spot ? t(`tutorial.steps.${tourTextKey(spot.id, hasCourses)}.title`) : ''}
+          body={spot ? t(`tutorial.steps.${tourTextKey(spot.id, hasCourses)}.body`) : ''}
+          index={tourIndex}
           total={tutorial.total}
-          title={t(`tutorial.${tutorial.step.id}.title`)}
-          body={t(
-            tutorial.step.id === 'menu' && !hasCourses
-              ? 'tutorial.menu.bodyLocked'
-              : `tutorial.${tutorial.step.id}.body`
-          )}
-          skipLabel={t('tutorial.skip')}
-          prevLabel={t('tutorial.prev')}
-          canPrev={tutorial.index > 0}
-          onPrev={() => {
-            const i = tutorial.index ?? 0;
-            if (isMenuOpenRef.current) closeMenu(true);
-            const prevId = TUTORIAL_STEPS[i - 1]?.id;
-            tutorial.goTo(prevId === 'menu' ? i - 2 : i - 1);
-          }}
-          nextLabel={t('tutorial.next')}
-          placement={tutorial.step.placement}
-          target={geometry?.hole}
-          highlight={geometry?.highlight}
-          interactive={isTapStep(tutorial.step)}
-          dimmed={tutorial.step.id !== 'menu'}
-          containerHeight={rootHeight}
-          onNext={() => {
-            if (tutorial.step?.advance.type === 'menuOpen') {
-              openMenu();
-              return;
-            }
-            if (tutorial.step?.id === 'menu') closeMenu();
-            tutorial.next();
-          }}
-          onSkip={() => {
-            if (isMenuOpenRef.current) closeMenu();
-            tutorial.skip();
-          }}
+          stepLabel={t('tutorial.step', { current: tourIndex + 1, total: tutorial.total })}
+          skipLabel={t(tourIndex === 0 ? 'tutorial.skipTour' : 'tutorial.skip')}
+          backLabel={t('tutorial.prev')}
+          nextLabel={t(tourIndex === tutorial.total - 1 ? 'tutorial.finish' : 'tutorial.next')}
+          tapLabel={t('tutorial.tapHint')}
+          tap={tour?.tap}
+          touchable={tour?.touchable}
+          onBack={tourIndex > 0 ? () => tutorial.goTo(tourIndex - 1) : undefined}
+          onNext={() => tutorial.goTo(tourIndex + 1)}
+          // Langkah ketuk tanpa Lanjut: yang dilewati hanya langkah itu, sisa tur tetap jalan.
+          onSkip={tour?.tap ? () => tutorial.goTo(tourIndex + 1) : tutorial.finish}
         />
       )}
 
       <KawalConfirmModal
         visible={noCourseModalVisible}
         title={t('tabs.needCourseTitle')}
-        message={t(noCourseKind === 'task' ? 'tabs.needCourseTask' : noCourseKind === 'exam' ? 'tabs.needCourseExam' : 'tabs.needCoursePracticum')}
+        message={t(NEED_COURSE_KEYS[noCourseKind])}
         variant="warning"
         confirmLabel={t('tabs.addCourse')}
         cancelLabel={t('tabs.later')}

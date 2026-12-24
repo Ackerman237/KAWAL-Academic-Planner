@@ -56,7 +56,7 @@ Dibuat 2026-12-23. Sumber desain: Figma "New KAWAL" (dibaca lewat plugin FigCraf
 | 4.1 | Logo, ikon peluncur, splash (splash cerita dan harian disetujui pemilik 2026-12-24) |
 | 4.2 | Jenjang (SD sampai kuliah), istilah Pelajaran/Mata kuliah, data diri, foto |
 | 4.3 | Onboarding baru |
-| 4.4 | Tutorial dan Pusat bantuan |
+| 4.4 | Tutorial dan Pusat bantuan: **dibuat 2026-12-24**, acuan `design-refs/kawal-tutorial-4.4.md` |
 | 4.5 | Pertemuan per mata kuliah (catatan, tautan, file): **dibuat 2026-12-24**, acuan `design-refs/kawal-pertemuan-4.5.md` |
 | 4.6 | Pilihan 8 palet, 6 font, gaya navbar Menyatu: **dibuat 2026-12-24**, acuan `design-refs/kawal-tampilan-4.6.md` |
 | 4.7 | Masukan (saran dan laporan masalah) |
@@ -73,4 +73,4 @@ Hapus token dan komponen lama, uji di HP (terang dan gelap), naikkan versi, baru
 | Sebelum 0.3 | Gaya navbar bawaan; sembunyi saat diam berlaku di layar mana, 2 atau 3 detik | Melayang; hanya Kalender; 2,5 detik |
 | Sebelum 1.3 | Kalender membesar lagi lewat tarik ke bawah di posisi paling atas? | Ya |
 | Sebelum 4.5 | Setujui frame `Pertemuan 6` sampai `11` | |
-| Sebelum 4.4 | Setujui tutorial versi final | |
+| Sebelum 4.4 | Setujui tutorial versi final | Pemilik meminta langsung dikerjakan 2026-12-24 |

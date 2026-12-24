@@ -97,6 +97,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
     },
     emptyTitle: { ...text.sheetTitle, color: colors.text, textAlign: 'center' },
     emptyBody: { ...text.emptyBody, color: colors.textMuted, textAlign: 'center' },
-    emptyButton: { marginTop: 'auto', paddingHorizontal: space.s24 },
+    emptyAction: { marginTop: 'auto' },
+    emptyButton: { paddingHorizontal: space.s24 },
   });
 };

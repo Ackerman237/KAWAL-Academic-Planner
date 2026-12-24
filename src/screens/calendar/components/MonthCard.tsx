@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, type RefObject } from 'react';
 import { Animated, PanResponder, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react-native';
@@ -10,6 +10,8 @@ import { daysShort } from '../../../i18n/dateNames.ts';
 import { createStyles } from '../calendar.styles.ts';
 
 interface MonthCardProps {
+  /** Untuk sorotan tur dan tips. */
+  targetRef: RefObject<View>;
   weeks: MonthGridCell[][];
   selected: string;
   today: string;
@@ -28,7 +30,7 @@ interface MonthCardProps {
 }
 
 export function MonthCard({
-  weeks, selected, today, collapsed, fold, scrollY, onPull, hasItems, onSelect, onShift, onExpand,
+  targetRef, weeks, selected, today, collapsed, fold, scrollY, onPull, hasItems, onSelect, onShift, onExpand,
 }: MonthCardProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
@@ -78,6 +80,8 @@ export function MonthCard({
 
   return (
     <View
+      ref={targetRef}
+      collapsable={false}
       {...pan.panHandlers}
       pointerEvents="box-none"
       style={[styles.monthFrame, { marginBottom: -range }]}

@@ -18,6 +18,7 @@ import {
 } from '../../../data/repositories/semestersRepo.ts';
 import { academicTerm } from '../../../domain/semesterPeriod.ts';
 import { formatDateIndoMedium, formatDateRangeMedium } from '../../../domain/time.ts';
+import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from './semester.styles.ts';
 
 /** Layar Semester (16:2784) dan dialog hapusnya (20:2874). */
@@ -192,6 +193,7 @@ export default function SemesterScreen() {
       >
         <AppButton title={t('actions.understood')} size="md" onPress={() => setWarning(null)} />
       </AppDialog>
+      <ScreenTips screen="semester" paused={deleteTarget !== null || warning !== null} />
     </SafeAreaView>
   );
 }

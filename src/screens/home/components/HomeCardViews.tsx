@@ -130,7 +130,7 @@ export function RingCard({ label, done, total, meta, onPress }: {
     <Card onPress={onPress} label={`${label}, ${done}/${total}, ${meta}`}>
       <View style={styles.ringRow}>
         <View>
-          <Svg width={size} height={size}>
+          <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
             <Circle cx={size / 2} cy={size / 2} r={radius} stroke={colors.primarySoft} strokeWidth={stroke} fill="none" />
             {done > 0 && (
               <Circle

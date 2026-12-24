@@ -32,6 +32,7 @@ import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.t
 import { getSemestersFromDb } from '../../../data/repositories/semestersRepo.ts';
 import { daysShort } from '../../../i18n/dateNames.ts';
 import { useExitGuard } from '../useExitGuard.ts';
+import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from '../scheduleForm.styles.ts';
 import { CourseSheet } from './CourseSheet.tsx';
 import { showToast } from '../../../features/feedback/toast.ts';
@@ -249,6 +250,7 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
         }}
       />
 
+      <ScreenTips screen="schedule-form" paused={courseOpen || needCourseOpen || confirmClash} />
       <MessageDialog title={t('tasks.saveFailed')} message={saveError} onDone={() => setSaveError(null)} />
     </SafeAreaView>
   );
