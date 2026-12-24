@@ -144,6 +144,7 @@ export function SessionSheet({
           placeholderTextColor={colors.textMuted}
           accessibilityLabel={t('session.notePlaceholder')}
           maxLength={120}
+          numberOfLines={1}
           style={styles.extraNote}
         />
         <AppButton

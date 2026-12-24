@@ -18,6 +18,7 @@ import { EARLY_END_HOUR, breakFor, buildAgenda, groupConflicts, monthWeeks, nowL
 import { displayBreakLabel } from '../../domain/breakLabels.ts';
 import {
   buildMoveException,
+  examCourseName,
   findMoveClashes,
   isOnlineRoom,
   isPastSession,
@@ -179,6 +180,11 @@ export default function CalendarScreen() {
     }
     return lines;
   }, [view, data, selectedDate, t]);
+
+  const taskDates = useMemo(
+    () => new Set(data.tasks.filter((task) => task.dueAt && !task.deletedAt).map((task) => localTodayStr(task.dueAt))),
+    [data]
+  );
 
   const dayTasks = useMemo(() => {
     const courseMap = createCourseMap(data.courses);
@@ -378,7 +384,7 @@ export default function CalendarScreen() {
         end={formatMinutesToTime(occ.endMin)}
         title={occ.title}
         room={online ? onlinePlatform(occ.room) || occ.room : occ.room}
-        meeting={meetingLines.get(occ.id)}
+        meeting={meetingLines.get(occ.id) ?? examCourseName(occ.kind, occ.title, occ.courseName)}
         online={online}
         badges={badges}
         formerly={occ.isMoved ? t('session.formerly', { info: formerlyInfo }) : undefined}
@@ -442,7 +448,7 @@ export default function CalendarScreen() {
           selected={selectedDate}
           today={today}
           collapsed={collapsed}
-          hasItems={(date) => (view.monthIndicators[date]?.count ?? 0) > 0}
+          hasItems={(date) => (view.monthIndicators[date]?.count ?? 0) > 0 || taskDates.has(date)}
           onSelect={setSelectedDate}
           onShift={(offset) =>
             setSelectedDate((date) => (collapsed ? addDays(date, offset * 7) : shiftMonth(date, offset)))

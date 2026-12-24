@@ -12,8 +12,9 @@
 ## Yang diubah
 - **Desain baru**: Semua layar utama didesain ulang supaya lebih tenang dan mudah dibaca, terang maupun gelap.
 - **Beranda**: Kartu geser menampilkan kelas berikutnya dan tugas terdekat.
+- **Centang tugas**: Di layar Tugas, tugas yang dicentang langsung pindah ke Selesai tanpa notifikasi. Salah centang bisa dikembalikan dari sana.
 - **Kalender**: Tampilan bulan mengikuti jari dan linimasanya lebih jelas.
-- **Tugas**: Dibagi jadi Aktif, Mendesak, dan Selesai. Mendesak berarti tenggatnya dalam 48 jam.
+- **Tugas**: Dibagi jadi Aktif, Mendesak, dan Selesai. Mendesak berisi tugas terlambat, prioritas tinggi, dan yang tenggatnya sudah dekat.
 - **Animasi pembuka dan ikon**: Logo K baru, cerita pembuka baru, dan animasi harian yang menyambung ke Beranda.
 - **Cadangan**: Cadangan baru tidak lagi meminta kata sandi. Cadangan lama yang terkunci tetap bisa dipulihkan.
 - **Tentang KAWAL**: Sekarang dibuka dari foto profil di Beranda, lengkap dengan penanda bila ada versi baru.
@@ -25,4 +26,11 @@
 ## Yang diperbaiki
 - **Jadwal dini hari**: Kelas dan kegiatan pukul 00.00 sampai 07.00 sekarang terlihat di Kalender.
 - **Keyboard**: Tidak lagi muncul sendiri setelah ditutup.
+- **Jam di semua form**: Mengubah jam mulai tidak lagi membuat durasinya melar.
+- **Nama mata kuliah**: Singkatan dan gelar seperti PHP atau M.Kom. tidak lagi diubah huruf besarnya.
+- **Ujian di Kalender dan Beranda**: Nama mata kuliahnya ikut tampil.
+- **Tanggal bertitik**: Hari yang hanya berisi tugas sekarang diberi titik di Kalender.
+- **Tugas terlambat**: Jumlah harinya dihitung sesuai tanggal di kalender.
+- **Catatan tugas**: Catatan yang sedang diketik ikut tersimpan saat tugas ditandai selesai.
+- **Mode performa rendah**: Pindah layar, pencarian, dan kartu Beranda sekarang benar-benar tanpa animasi.
 - **Ukuran aplikasi**: Berkas unduhan lebih kecil.

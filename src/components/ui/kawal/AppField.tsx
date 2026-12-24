@@ -42,6 +42,8 @@ export const AppField: React.FC<AppFieldProps> = ({ label, error, optional, icon
       accessibilityLabel={label}
       placeholderTextColor={theme.kawal.colors.textMuted}
       multiline={multiline}
+      // Tanpa ini kolom satu baris ikut meninggi saat teksnya lebih panjang dari kolom.
+      numberOfLines={multiline ? undefined : 1}
       style={[
         icon ? styles.iconInput : styles.box,
         styles.input,

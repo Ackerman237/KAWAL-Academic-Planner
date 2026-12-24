@@ -3,6 +3,7 @@ import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } f
 import { useFocusEffect } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { useMotion } from '../../../features/device/useMotion.ts';
 import { createStyles } from '../homeCards.styles.ts';
 
 interface CardCarouselProps {
@@ -16,6 +17,7 @@ export function CardCarousel({ cards, hold }: CardCarouselProps) {
   const styles = useThemedStyles(createStyles);
   const { home } = useTheme().theme.kawal;
   const reduceMotion = useReducedMotion();
+  const motion = useMotion();
   const ref = useRef<ScrollView>(null);
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
@@ -38,10 +40,10 @@ export function CardCarousel({ cards, hold }: CardCarouselProps) {
     const id = setTimeout(() => {
       const next = (page + 1) % cards.length;
       setPage(next);
-      ref.current?.scrollTo({ x: next * width, animated: true });
+      ref.current?.scrollTo({ x: next * width, animated: motion.enabled });
     }, home.cardAutoMs);
     return () => clearTimeout(id);
-  }, [auto, page, width, cards.length, home.cardAutoMs]);
+  }, [auto, page, width, cards.length, home.cardAutoMs, motion.enabled]);
 
   const settle = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (width > 0) setPage(Math.round(e.nativeEvent.contentOffset.x / width));

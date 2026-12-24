@@ -280,6 +280,7 @@ export default function HomeScreen() {
         ) : (
           <View ref={cardsRef} collapsable={false}>
             <HomeCards
+              courses={data.courses}
               events={data.events}
               exceptions={data.exceptions}
               tasks={data.tasks}

@@ -19,8 +19,6 @@ const KNOWN_UPPERCASE_ACRONYMS = new Set([
   'DL',
   'NLP',
   'OOP',
-  'WEB',
-  'MOBILE',
   'OS',
   'JARKOM',
   'SDA',
@@ -80,6 +78,9 @@ export function cleanWhitespace(str: string): string {
   return str.trim().replace(/\s+/g, ' ');
 }
 
+/** Huruf besar di tengah kata yang diketik sendiri (PHP, McDonald) dibiarkan, kecuali semuanya diketik kapital. */
+const hasOwnCasing = (word: string, whole: string): boolean => /.\p{Lu}/u.test(word) && /\p{Ll}/u.test(whole);
+
 export function toAcademicTitleCase(str: string): string {
   const cleaned = cleanWhitespace(str);
   if (!cleaned) return '';
@@ -111,6 +112,8 @@ export function toAcademicTitleCase(str: string): string {
       if (index > 0 && index < totalWords - 1 && LOWERCASE_PARTICLES.has(lowerCore)) {
         return `${prefix}${lowerCore}${suffix}`;
       }
+
+      if (hasOwnCasing(core, cleaned)) return word;
 
       const capitalized = core.charAt(0).toUpperCase() + core.slice(1).toLowerCase();
       return `${prefix}${capitalized}${suffix}`;
@@ -163,6 +166,7 @@ export function sanitizeLecturerName(name: string): string {
       if (TITLE_REPLACEMENTS[lower]) {
         return TITLE_REPLACEMENTS[lower];
       }
+      if (hasOwnCasing(word, cleaned)) return word;
       return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
     })
     .join(' ');
@@ -176,7 +180,7 @@ export function sanitizeLecturerName(name: string): string {
     return degWords
       .map((dw) => {
         const lower = dw.toLowerCase();
-        return TITLE_REPLACEMENTS[lower] ?? dw.toUpperCase();
+        return TITLE_REPLACEMENTS[lower] ?? (hasOwnCasing(dw, dw) ? dw : dw.toUpperCase());
       })
       .join(' ');
   });

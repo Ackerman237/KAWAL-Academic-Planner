@@ -79,13 +79,14 @@ export function isRecurringExam(draft: ExamDraft): boolean {
   return draft.kind === 'PRACTICUM' && draft.repeat !== 'ONCE';
 }
 
-/** Jam selesai ikut maju kalau jam mulai melewatinya. */
+/** Jam selesai ikut bergeser supaya durasinya tetap; durationMin dipakai kalau rentangnya belum sah. */
 export function moveStart(
   draft: { startMin: number; endMin: number },
   startMin: number,
   durationMin: number
 ): { startMin: number; endMin: number } {
-  const endMin = draft.endMin > startMin ? draft.endMin : Math.min(LAST_MIN, startMin + durationMin);
+  const length = draft.endMin > draft.startMin ? draft.endMin - draft.startMin : durationMin;
+  const endMin = Math.min(LAST_MIN, startMin + length);
   return { startMin, endMin };
 }
 

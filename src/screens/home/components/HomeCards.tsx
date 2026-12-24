@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { BADGE_KEYS } from '../../../components/ui/kawal/AppBadge.tsx';
-import { isOnlineRoom, onlinePlatform, sessionBadges } from '../../../domain/session.ts';
+import { examCourseName, isOnlineRoom, onlinePlatform, sessionBadges } from '../../../domain/session.ts';
 import {
   EXAM_WINDOW_DAYS,
   HOLD_CLASS_MINUTES,
@@ -17,7 +17,7 @@ import {
 import { addDays, findNextClass } from '../../../domain/homeSummary.ts';
 import { expandOccurrences } from '../../../domain/occurrences.ts';
 import { formatMinutesToTime, isoWeekday, mondayOf } from '../../../domain/time.ts';
-import type { Event, EventException, EventKind, Occurrence, Semester, Task } from '../../../domain/types.ts';
+import type { Course, Event, EventException, EventKind, Occurrence, Semester, Task } from '../../../domain/types.ts';
 import { daysFull, daysShort } from '../../../i18n/dateNames.ts';
 import { spanText } from '../spanText.ts';
 import { CardCarousel } from './CardCarousel.tsx';
@@ -33,6 +33,7 @@ const NEXT_LABEL_KEYS = {
 interface HomeCardsProps {
   events: Event[];
   exceptions: EventException[];
+  courses: Course[];
   /** Semua tugas semester aktif, termasuk yang selesai. */
   tasks: Task[];
   semester: Semester | undefined;
@@ -40,7 +41,7 @@ interface HomeCardsProps {
   todayStr: string;
 }
 
-export function HomeCards({ events, exceptions, tasks, semester, now, todayStr }: HomeCardsProps) {
+export function HomeCards({ events, exceptions, courses, tasks, semester, now, todayStr }: HomeCardsProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const date = new Date(now);
@@ -48,6 +49,11 @@ export function HomeCards({ events, exceptions, tasks, semester, now, todayStr }
   const eventOf = (occ: Occurrence) => events.find((e) => e.id === occ.eventId);
   const titleOf = (occ: Occurrence) => eventOf(occ)?.title ?? '';
   const roomOf = (room?: string) => (room && isOnlineRoom(room) ? onlinePlatform(room) || room : room);
+  const placeOf = (occ: Occurrence) => {
+    const event = eventOf(occ);
+    const course = courses.find((c) => c.id === event?.courseId)?.name;
+    return [examCourseName(event?.kind, titleOf(occ), course), roomOf(occ.room)].filter(Boolean).join(' · ') || undefined;
+  };
   const dayName = (day: string) => daysFull()[isoWeekday(day) % 7] ?? '';
 
   const inDays = (count: number) => t('home.inSpan', { span: t('home.spanDays', { count }) });
@@ -96,7 +102,7 @@ export function HomeCards({ events, exceptions, tasks, semester, now, todayStr }
           label={t(ongoing ? 'home.ongoing' : NEXT_LABEL_KEYS[eventOf(current)?.kind ?? 'LECTURE'])}
           title={titleOf(current)}
           side={[undefined, formatMinutesToTime(current.startMin), formatMinutesToTime(current.endMin)]}
-          room={roomOf(current.room)}
+          room={placeOf(current)}
           badges={badges(current)}
           pill={
             ongoing
@@ -123,7 +129,7 @@ export function HomeCards({ events, exceptions, tasks, semester, now, todayStr }
         label={t(next.state === 'done' ? 'home.cards.doneToday' : 'home.cards.upcoming')}
         title={titleOf(later)}
         side={[dayName(later.date).slice(0, 3), String(Number(later.date.slice(8))), formatMinutesToTime(later.startMin)]}
-        room={roomOf(later.room)}
+        room={placeOf(later)}
         badges={badges(later)}
         pill={inDays(daysBetween(todayStr, later.date))}
         onPress={openCalendar}
@@ -140,7 +146,7 @@ export function HomeCards({ events, exceptions, tasks, semester, now, todayStr }
         <TextCard
           label={t('home.cards.exam')}
           title={titleOf(exam!)}
-          meta={[dayName(exam!.date), formatMinutesToTime(exam!.startMin), roomOf(exam!.room)].filter(Boolean).join(' · ')}
+          meta={[dayName(exam!.date), formatMinutesToTime(exam!.startMin), placeOf(exam!)].filter(Boolean).join(' · ')}
           pill={days === 0 ? t('home.today') : inDays(days)}
           onPress={openCalendar}
         />

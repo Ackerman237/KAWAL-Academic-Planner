@@ -27,6 +27,8 @@ export function useSheetBehavior(visible: boolean, onClosed?: () => void) {
         useNativeDriver: true,
       }).start();
     } else if (mounted) {
+      // Tanpa ini kabar 'keyboard tertutup' tidak terkirim saat lembar ditutup selagi mengetik.
+      Keyboard.dismiss();
       Animated.timing(slide, {
         toValue: 0,
         duration: Math.max(1, capabilities.sheetDuration.out),

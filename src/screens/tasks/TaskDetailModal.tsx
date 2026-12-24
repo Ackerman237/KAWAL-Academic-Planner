@@ -127,6 +127,8 @@ export function TaskDetailModal({
   };
 
   const handleToggle = () => {
+    // Catatan yang masih diketik ikut tersimpan, bukan hilang bersama lembarnya.
+    if (isEditingNotes) handleSaveNotes();
     onToggleDone?.(activeTask);
     reconcileAlarmQueue();
     onClose();

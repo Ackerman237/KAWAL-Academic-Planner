@@ -6,6 +6,12 @@ import type { Event, EventException, Occurrence } from './types.ts';
 const ONLINE = 'Online';
 const ONLINE_PREFIX = `${ONLINE} · `;
 
+/** Nama mata kuliah untuk ujian yang judulnya belum menyebutnya, supaya dua "UTS" bisa dibedakan. */
+export function examCourseName(kind: string | undefined, title: string, courseName?: string): string | undefined {
+  if (kind !== 'EXAM' || !courseName) return undefined;
+  return title.toLowerCase().includes(courseName.toLowerCase()) ? undefined : courseName;
+}
+
 export function isOnlineRoom(room?: string): boolean {
   return room === ONLINE || !!room?.startsWith(ONLINE_PREFIX);
 }
@@ -56,6 +62,18 @@ export interface MoveTarget {
   endMin: number;
   room?: string;
   note?: string;
+}
+
+/** Isian layar pindah masih sama dengan pertemuannya sekarang. */
+export function isSameSession(occurrence: Occurrence & { exceptionNote?: string }, target: MoveTarget): boolean {
+  const text = (value?: string) => value?.trim() ?? '';
+  return (
+    target.date === occurrence.date &&
+    target.startMin === occurrence.startMin &&
+    target.endMin === occurrence.endMin &&
+    text(target.room) === text(occurrence.room) &&
+    text(target.note) === text(occurrence.isMoved ? occurrence.exceptionNote : undefined)
+  );
 }
 
 export function buildMoveException(occurrence: Occurrence, target: MoveTarget, now: number): EventException {

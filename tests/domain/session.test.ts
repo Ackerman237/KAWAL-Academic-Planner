@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { expandOccurrences } from '../../src/domain/occurrences.ts';
 import {
   buildMoveException,
+  examCourseName,
+  isSameSession,
   findMoveClashes,
   isOnlineRoom,
   joinCancelNote,
@@ -63,4 +65,14 @@ test('bentrok dicek di tanggal tujuan tanpa menghitung diri sendiri', () => {
   const target = (startMin: number) => ({ date: '2026-12-21', startMin, endMin: startMin + 100 });
   assert.deepEqual(findMoveClashes(events, [], first, target(500)), []);
   assert.deepEqual(findMoveClashes(events, [], first, target(800)).map((o) => o.eventId), ['b']);
+});
+
+test('pindah tanpa perubahan dikenali, dan nama matkul ujian hanya muncul bila perlu', () => {
+  const occ = { eventId: 'e', date: '2026-12-25', startMin: 480, endMin: 580, room: 'Lab' } as never;
+  assert.equal(isSameSession(occ, { date: '2026-12-25', startMin: 480, endMin: 580, room: 'Lab ', note: '' }), true);
+  assert.equal(isSameSession(occ, { date: '2026-12-25', startMin: 480, endMin: 580, room: 'Lab', note: 'bawa laptop' }), false);
+  assert.equal(isSameSession(occ, { date: '2026-12-26', startMin: 480, endMin: 580, room: 'Lab' }), false);
+  assert.equal(examCourseName('EXAM', 'UTS', 'Basis Data'), 'Basis Data');
+  assert.equal(examCourseName('EXAM', 'UTS basis data', 'Basis Data'), undefined);
+  assert.equal(examCourseName('LECTURE', 'UTS', 'Basis Data'), undefined);
 });

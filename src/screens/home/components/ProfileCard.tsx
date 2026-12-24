@@ -6,6 +6,7 @@ import { Bell, Camera, ChevronRight, CloudUpload, Info, Settings, User } from 'l
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { BRAND } from '../../../config/brand.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { modalAnimation } from '../../../features/device/motion.ts';
 import { AppAvatar } from '../../../components/ui/kawal/AppAvatar.tsx';
 import { PROFILE_FIELDS, filledCount, type Profile } from '../../../domain/profile.ts';
 import { createStyles } from './profileCard.styles.ts';
@@ -45,7 +46,7 @@ export function ProfileCard({ visible, semesterName, profile: person, hasUpdate,
   const top = Math.max(home.heroTop, insets.top + space.s16) + profile.offsetTop;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType={modalAnimation('fade')} statusBarTranslucent onRequestClose={onClose}>
       <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={t('profileCard.close')} />
       <View style={[styles.card, { top }]}>
         <View style={styles.identity}>

@@ -29,7 +29,6 @@ import { NAV_COVERED_EVENT } from '../../features/device/navEvents.ts';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
 import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
 import { SearchModal } from '../search/SearchModal.tsx';
-import { AppUndoToast } from '../../components/ui/kawal/AppUndoToast.tsx';
 import { reconcileAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from './TaskDetailModal.tsx';
 import { TaskFilterModal } from './components/TaskFilterModal.tsx';
@@ -59,7 +58,6 @@ export default function TasksScreen() {
   const [isSelecting, setIsSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [undoTask, setUndoTask] = useState<{ id: string; title: string } | null>(null);
 
   const activeSemester = useMemo(() => {
     const sems = getSemestersFromDb();
@@ -135,7 +133,6 @@ export default function TasksScreen() {
       return;
     }
     setTasks(getTasksFromDb(activeSemester?.id));
-    setUndoTask(task.status !== 'DONE' ? { id: task.id, title: task.title } : null);
     reconcileAlarmQueue();
   };
 
@@ -471,21 +468,11 @@ export default function TasksScreen() {
         />
         <AppButton title={t('tasks.close')} variant="secondary" size="md" onPress={() => setIsNoFilterModalOpen(false)} />
       </AppDialog>
-      <AppUndoToast
-        key={undoTask?.id ?? 'none'}
-        bottomOffset={navClearance}
-        visible={undoTask !== null}
-        message={undoTask ? t('home.undoOne', { title: undoTask.title }) : ''}
-        onUndo={() => {
-          if (undoTask) toggleTaskStatus(undoTask.id);
-        }}
-        onDismiss={() => setUndoTask(null)}
-      />
       <ScreenTips
         screen="tasks"
         conditions={{ 'tasks-tabs': viewData.totalActiveCount > 0, 'tasks-undo': viewData.doneCount > 0 }}
         paused={
-          isSelecting || isSearchOpen || isFilterModalOpen || isNoFilterModalOpen || selectedTask !== null || undoTask !== null
+          isSelecting || isSearchOpen || isFilterModalOpen || isNoFilterModalOpen || selectedTask !== null
         }
         bottomClearance={navClearance}
       />

@@ -315,13 +315,15 @@ export function formatTaskDueLine(task: {
   return `${due} · ${task.overdueText.toLowerCase()}`;
 }
 
-/** Keterangan lama terlambat: hari, lalu jam, lalu menit. */
+/** Keterangan lama terlambat: menit, lalu jam, lalu selisih hari di kalender setelah 24 jam. */
 export function formatOverdueText(dueAt: number, now: number): string {
   const diffMs = now - dueAt;
-  const days = Math.floor(diffMs / 86_400_000);
   const hours = Math.floor((diffMs % 86_400_000) / 3_600_000);
   const minutes = Math.floor((diffMs % 3_600_000) / 60_000);
-  if (days > 0) return i18n.t('tasks.overdueDays', { count: days });
+  if (diffMs >= 86_400_000) {
+    const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(dueAt).setHours(0, 0, 0, 0)) / 86_400_000);
+    return i18n.t('tasks.overdueDays', { count: days });
+  }
   return hours > 0
     ? i18n.t('tasks.overdueHours', { hours, minutes })
     : i18n.t('tasks.overdueMin', { minutes });

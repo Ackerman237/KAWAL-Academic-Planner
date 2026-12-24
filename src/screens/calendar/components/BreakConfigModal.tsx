@@ -186,6 +186,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({ visible, onC
               placeholderTextColor={colors.textMuted}
               accessibilityLabel={t('breakCfg.customPlaceholder')}
               value={customLabel}
+              numberOfLines={1}
               onChangeText={(value) => {
                 setCustomLabel(value);
                 if (value) update({ label: value });

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { formatMinutesToTime, type CalendarOccurrence } from '../../../data/repositories/calendarRepo.ts';
+import { examCourseName } from '../../../domain/session.ts';
 import { DoneTag } from './DoneTag.tsx';
 import { createStyles } from '../calendar.styles.ts';
 
@@ -58,7 +59,11 @@ export function ConflictGroup({ startMin, endMin, occurrences, last, isDone, onR
               {isDone(occ) && <DoneTag />}
             </View>
             <Text style={styles.groupCardText}>
-              {[`${formatMinutesToTime(occ.startMin)} – ${formatMinutesToTime(occ.endMin)}`, occ.room]
+              {[
+                `${formatMinutesToTime(occ.startMin)} – ${formatMinutesToTime(occ.endMin)}`,
+                examCourseName(occ.kind, occ.title, occ.courseName),
+                occ.room,
+              ]
                 .filter(Boolean)
                 .join(' · ')}
             </Text>

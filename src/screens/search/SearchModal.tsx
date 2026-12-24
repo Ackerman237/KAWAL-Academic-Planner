@@ -7,6 +7,7 @@ import { BookOpen, Calendar, Clock, ListChecks, MapPin, Search, X } from 'lucide
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
+import { modalAnimation } from '../../features/device/motion.ts';
 import { daysFull, monthsAbbr } from '../../i18n/dateNames.ts';
 import {
   activeTasksOfCourse,
@@ -237,7 +238,7 @@ function SearchContent({ onClose, semesterId }: SearchModalProps) {
     <Modal
       visible
       transparent={false}
-      animationType="fade"
+      animationType={modalAnimation('fade')}
       onRequestClose={onClose}
       // `autoFocus` di dalam Modal Android tidak memunculkan keyboard.
       onShow={() => setTimeout(() => inputRef.current?.focus(), 100)}
@@ -254,6 +255,7 @@ function SearchContent({ onClose, semesterId }: SearchModalProps) {
               placeholder={t('search.placeholder')}
               placeholderTextColor={colors.textMuted}
               ref={inputRef}
+              numberOfLines={1}
               autoCorrect={false}
               spellCheck={false}
               autoComplete="off"

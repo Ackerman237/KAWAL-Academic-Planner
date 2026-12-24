@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, ScrollView, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Calendar, Info, MapPin, Video } from 'lucide-react-native';
@@ -13,9 +13,11 @@ import { AppDialog } from '../../../components/ui/kawal/AppDialog.tsx';
 import { AppTimeSheet } from '../../../components/ui/kawal/AppTimeSheet.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { modalAnimation } from '../../../features/device/motion.ts';
 import { formatMinutesToTime, type CalendarOccurrence } from '../../../data/repositories/calendarRepo.ts';
 import { formatDateIndoShort } from '../../../domain/time.ts';
-import { isOnlineRoom, onlinePlatform, onlineRoom, sessionDate, type MoveTarget } from '../../../domain/session.ts';
+import { moveStart } from '../../../domain/scheduleForm.ts';
+import { isOnlineRoom, isSameSession, onlinePlatform, onlineRoom, sessionDate, type MoveTarget } from '../../../domain/session.ts';
 import { playSound } from '../../../features/sound/soundEngine.ts';
 import { createStyles } from './session.styles.ts';
 
@@ -40,7 +42,7 @@ interface MoveSessionScreenProps {
 
 export function MoveSessionScreen({ occurrence, onClose, ...rest }: MoveSessionScreenProps) {
   return (
-    <Modal visible={occurrence !== null} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={occurrence !== null} animationType={modalAnimation('slide')} onRequestClose={onClose} statusBarTranslucent>
       {occurrence && <MoveForm key={occurrence.id} occurrence={occurrence} onClose={onClose} {...rest} />}
     </Modal>
   );
@@ -71,6 +73,7 @@ function MoveForm({
   const target: MoveTarget = { date, startMin, endMin, room: online ? onlineRoom(platform) : room, note };
 
   const submit = () => {
+    if (isSameSession(occ, target)) return onClose();
     const problem = endMin <= startMin ? 'session.timeInvalid' : date < today ? 'session.dateInvalid' : null;
     if (problem) {
       showAlert({ title: t('session.saveFailed'), message: t(problem) });
@@ -85,6 +88,12 @@ function MoveForm({
     setClash(found);
   };
 
+  const changeStart = (value: number) => {
+    const next = moveStart({ startMin, endMin }, value, 60);
+    setStartMin(next.startMin);
+    setEndMin(next.endMin);
+  };
+
   const modeChip = (value: boolean, label: string, Icon: typeof MapPin) => (
     <AppChip
       label={label}
@@ -96,8 +105,10 @@ function MoveForm({
     />
   );
 
+  // Jendela Modal sudah menyusut sendiri saat keyboard muncul; KeyboardAvoidingView di sini
+  // membuat kolom yang baru diketuk langsung kehilangan fokus.
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior="padding">
+    <View style={styles.screen}>
       <View style={[styles.form, styles.intro, { paddingTop: Math.max(session.screenTop, insets.top) }]}>
         <AppTopBar title={t('session.moveScreenTitle')} onBack={onClose} backLabel={t('actions.cancel')} />
       </View>
@@ -164,6 +175,7 @@ function MoveForm({
               placeholderTextColor={colors.textMuted}
               accessibilityLabel={t(online ? 'session.platform' : 'session.modeRoom')}
               maxLength={80}
+              numberOfLines={1}
               style={styles.fieldInput}
             />
           </View>
@@ -194,7 +206,7 @@ function MoveForm({
       <AppTimeSheet
         visible={picker === 'start' || picker === 'end'}
         value={picker === 'end' ? endMin : startMin}
-        onChange={picker === 'end' ? setEndMin : setStartMin}
+        onChange={picker === 'end' ? setEndMin : changeStart}
         onClose={() => setPicker(null)}
       />
       <AppDialog
@@ -224,6 +236,6 @@ function MoveForm({
         />
       </AppDialog>
       {alertElement}
-    </KeyboardAvoidingView>
+    </View>
   );
 }

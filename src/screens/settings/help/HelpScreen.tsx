@@ -131,6 +131,7 @@ export default function HelpScreen() {
             placeholder={t('help.search')}
             placeholderTextColor={colors.textMuted}
             returnKeyType="search"
+            numberOfLines={1}
             accessibilityLabel={t('help.search')}
           />
         </View>

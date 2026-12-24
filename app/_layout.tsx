@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../src/i18n/index.ts';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider.tsx';
 import { useOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
+import { useMotion } from '../src/features/device/useMotion.ts';
 import { useAppFonts } from '../src/hooks/useAppFonts.ts';
 import {
   configureNotificationHandler,
@@ -43,6 +44,7 @@ export default function RootLayout() {
 function RootLayoutContent() {
   const { theme } = useTheme();
   const router = useRouter();
+  const motion = useMotion();
   useBlurOnKeyboardHide();
   const { status } = useOnboardingStatus();
   const fontsReady = useAppFonts();
@@ -98,6 +100,8 @@ function RootLayoutContent() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: theme.kawal.colors.bg },
+          // Mode performa rendah: layar langsung berganti tanpa geser.
+          animation: motion.enabled ? 'default' : 'none',
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
