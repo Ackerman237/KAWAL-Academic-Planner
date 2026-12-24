@@ -19,3 +19,6 @@ Bentuk tiket seperti kartu kelas: kiri merah muda berisi lama terlambat, kanan j
 Splash harian menyatu ke Beranda, sedangkan buka pertama punya penutup sendiri: tirai hijau terangkat, kata KAWAL naik dan mengecil jadi judul di atas garis langkah (tampil di semua langkah onboarding), lalu garis, judul, isi, dan tombol muncul berurutan. Tidak ada frame Figma; bentuknya pilihan pemilik lewat beberapa percobaan.
 
 Catatan cara kerja pemilik: contoh yang ia sebut (zoom, logo di pojok) hanya contoh, tawarkan ide sendiri.
+
+## Cerita pembuka memakai data diri
+Judul pertama menjadi "Jadwal padat, {nama}?". Di akhir buka pertama, slogan diganti "Siap, {nama}. Ayo mulai." (saat diputar ulang tetap slogan). Pelajar melihat label PR, Ulangan, Ekskul; mahasiswa tetap Tugas, Ujian, Rapat. Nama kosong: teks lama.

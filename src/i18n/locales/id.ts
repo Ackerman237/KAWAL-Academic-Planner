@@ -6,6 +6,8 @@ export const id = {
     close: 'Tutup',
     again: 'Putar lagi',
     capBusy: 'Jadwal padat?',
+    capBusyNamed: 'Jadwal padat, {{name}}?',
+    ready: 'Siap, {{name}}. Ayo mulai.',
     capLate: 'Jadwal tertunda?',
     capKnot: 'Susah atur waktu?',
     capSplit: 'Mulai dari membagi waktu.',
@@ -15,6 +17,9 @@ export const id = {
     tagTask: 'Tugas',
     tagMeeting: 'Rapat',
     tagExam: 'Ujian',
+    tagTask_school: 'PR',
+    tagMeeting_school: 'Ekskul',
+    tagExam_school: 'Ulangan',
   },
   nav: {
     home: 'Home',

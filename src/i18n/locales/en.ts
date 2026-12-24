@@ -14,6 +14,8 @@ export const en: Widen<typeof id> = {
     close: 'Close',
     again: 'Play again',
     capBusy: 'Packed schedule?',
+    capBusyNamed: 'Packed schedule, {{name}}?',
+    ready: 'Ready, {{name}}. Let\'s go.',
     capLate: 'Plans slipping?',
     capKnot: 'Hard to manage time?',
     capSplit: 'Start by dividing your time.',
@@ -23,6 +25,9 @@ export const en: Widen<typeof id> = {
     tagTask: 'Task',
     tagMeeting: 'Meeting',
     tagExam: 'Exam',
+    tagTask_school: 'Homework',
+    tagMeeting_school: 'Club',
+    tagExam_school: 'Test',
   },
   nav: {
     home: 'Home',

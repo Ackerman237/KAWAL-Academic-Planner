@@ -28,10 +28,12 @@ interface TagProps {
   poses: SharedValue<TagPose[]>;
   u: number;
   frameTop: number;
+  /** Pelajar sekolah memakai istilahnya sendiri (PR, Ulangan, Ekskul). */
+  school: boolean;
 }
 
 /** Satu barang jadwal; berayun di titik gantung seperti bandul (talinya digambar StoryRope). */
-const Tag: React.FC<TagProps> = ({ index, poses, u, frameTop }) => {
+const Tag: React.FC<TagProps> = ({ index, poses, u, frameTop, school }) => {
   const { t } = useTranslation();
   const kind = TAG_KINDS[index]!;
   const Icon = ICONS[kind];
@@ -64,7 +66,7 @@ const Tag: React.FC<TagProps> = ({ index, poses, u, frameTop }) => {
         >
           <Icon size={S.tagIcon * u} color={S.tagDot} strokeWidth={2.4} />
           <Text style={[styles.tagText, { fontSize: S.tagTextSize * u }]} numberOfLines={1} allowFontScaling={false}>
-            {t(LABELS[kind])}
+            {t(LABELS[kind], { context: school ? 'school' : undefined })}
           </Text>
         </View>
         {kind === 'meeting' && (
@@ -92,6 +94,7 @@ export interface StoryTagsProps {
   poses: SharedValue<TagPose[]>;
   u: number;
   frameTop: number;
+  school: boolean;
 }
 
 /** Barang jadwal hiasan yang menggantung, terlepas, lalu tertata (bukan data pengguna). */

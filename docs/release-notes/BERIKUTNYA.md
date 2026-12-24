@@ -5,6 +5,7 @@
 - **Batalkan atau pindahkan kelas**: Satu pertemuan bisa dibatalkan atau dipindah tanpa mengubah jadwal mingguan.
 - **Tampilan pilihanmu**: Delapan palet warna, enam pilihan font, dan gaya navbar baru.
 - **Profil**: Isi data diri dan pasang foto. Nama panggilanmu muncul di Beranda.
+- **Cerita pembuka menyapamu**: Memakai nama panggilanmu, dan istilahnya mengikuti pelajar atau mahasiswa.
 - **Untuk pelajar juga**: Perkenalan awal yang baru, bisa dipakai mahasiswa maupun pelajar sekolah.
 - **Tur, tips, dan Bantuan**: Tur singkat saat mulai, tips di tiap layar, dan Pusat bantuan yang bisa dicari.
 - **Masukan**: Laporkan masalah atau beri saran dari Pengaturan > Bantuan. Info HP-mu tidak pernah ikut.

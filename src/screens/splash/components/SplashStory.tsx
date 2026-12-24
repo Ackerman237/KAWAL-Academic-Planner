@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import { BRAND } from '../../../config/brand.ts';
+import { getProfile } from '../../../data/repositories/profileRepo.ts';
 import {
   BUTTON_IN,
   CAPTIONS,
@@ -49,6 +50,9 @@ export interface SplashStoryProps extends SplashVariantProps {
 export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReveal, onFinish }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  // Cerita memakai data yang baru diisi: nama panggilan dan jenjang.
+  const [{ nickname, stage }] = useState(getProfile);
+  const name = nickname.trim();
   const { width, height, onLayout } = useSplashSize();
   const hideNativeSplash = useHideNativeSplash();
   const { animate, time, exit, exiting, pause, resume, restart, step, leave } = useStoryClock(onReveal, onFinish);
@@ -107,12 +111,12 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
 
         <StoryRope time={time} line={line} poses={poses} u={u} frameTop={frameTop} />
         <StoryRuler time={time} u={u} frameTop={frameTop} />
-        <StoryTags poses={poses} u={u} frameTop={frameTop} />
+        <StoryTags poses={poses} u={u} frameTop={frameTop} school={stage !== 'college'} />
 
         {CAPTION_SCENES.map((scene, i) => (
           <SplashLayer key={scene} time={time} frame={rise(CAPTIONS[i]!)} style={[styles.centered, { top: fy(L.captionTop) }]}>
             <Text style={[styles.caption, { fontSize: S.captionSize * u }]} {...text}>
-              {t(CAPTION_KEYS[i]!)}
+              {i === 0 && name ? t('splash.capBusyNamed', { name }) : t(CAPTION_KEYS[i]!)}
             </Text>
           </SplashLayer>
         ))}
@@ -135,7 +139,7 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
 
         <SplashLayer time={time} frame={rise(TAGLINE_IN)} style={[styles.centered, { top: fy(L.taglineTop) }]}>
           <Text style={[styles.tagline, { fontSize: S.taglineSize * u }]} {...text}>
-            {BRAND.tagline}
+            {name && !replay ? t('splash.ready', { name }) : BRAND.tagline}
           </Text>
         </SplashLayer>
 
