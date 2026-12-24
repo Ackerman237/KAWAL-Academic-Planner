@@ -19,6 +19,8 @@ export const dailyStyles = StyleSheet.create({
   card: { position: 'absolute', overflow: 'hidden', backgroundColor: DAILY_COLORS.accent },
   veil: { ...StyleSheet.absoluteFillObject, backgroundColor: DAILY_COLORS.veil },
   page: { position: 'absolute', left: 0, right: 0, top: 0, backgroundColor: DAILY_COLORS.bg },
+  /** Perut lengkung di tepi bawah halaman. */
+  belly: { position: 'absolute', left: 0, backgroundColor: DAILY_COLORS.bg },
   shadow: { position: 'absolute', backgroundColor: DAILY_COLORS.shadow },
   dust: { position: 'absolute', borderColor: DAILY_COLORS.cream },
   speed: { position: 'absolute', backgroundColor: DAILY_COLORS.accent },

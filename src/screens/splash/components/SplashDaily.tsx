@@ -1,12 +1,21 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
-import Animated, { FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeOut, ReduceMotion, runOnJS, useAnimatedReaction, useReducedMotion } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import { LogoCard } from '../../../components/ui/kawal/AppLogo.tsx';
 import type { KShape } from '../../../domain/kMorph.ts';
 import { logoWordLayout } from '../../../domain/logoWord.ts';
-import { DAILY, DAILY_LAYOUT as L } from '../../../domain/splashDaily.ts';
+import {
+  DAILY,
+  DAILY_LAYOUT as L,
+  dailyBulge,
+  dailyCard,
+  dailyLeap,
+  dailyShadow,
+} from '../../../domain/splashDaily.ts';
+import { dropHero, heroHeight, holdHero, settleHero } from '../../../features/splash/heroDrop.ts';
 import { SPLASH_FRAME, sample } from '../../../domain/splashTimeline.ts';
+import { KAWAL_RADIUS } from '../../../theme/tokens.ts';
 import { DAILY_COLORS, dailyStyles as styles } from '../dailySplash.styles.ts';
 import { useHideNativeSplash } from '../useHideNativeSplash.ts';
 import { useSplashClock } from '../useSplashClock.ts';
@@ -31,7 +40,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     [onLayout, hideNativeSplash]
   );
   const reduceMotion = useReducedMotion();
-  const { time, darkBar } = useSplashClock({
+  const { time, darkBar, animate } = useSplashClock({
     total: DAILY.total,
     reveal: DAILY.reveal,
     settled: DAILY.settled,
@@ -43,24 +52,46 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     onFinish,
   });
 
+  const dropped = useRef(false);
+  const markDropped = useCallback(() => {
+    dropped.current = true;
+  }, []);
+  // Isi sapaan Beranda menunggu di atas layar, lalu turun begitu halaman hijau tersambung.
+  useEffect(() => {
+    if (!animate) return undefined;
+    holdHero();
+    // Turunnya masih berjalan saat splash dilepas; yang belum sempat mulai langsung ditampilkan.
+    return () => {
+      if (!dropped.current) settleHero();
+    };
+  }, [animate]);
+  useAnimatedReaction(
+    () => time.value >= DAILY.dropAt,
+    (now, before) => {
+      if (!now || before !== false) return;
+      dropHero();
+      runOnJS(markDropped)();
+    }
+  );
+
   const layout = logoWordLayout(width, height, L.wordCenterY);
   const { u, frameTop, logoBox, logoW } = layout;
   const logoH = logoBox.height;
   const { width: wordW, height: wordH, left: wordLeft, top: wordTop } = layout.wordBox;
   const x = (v: number) => v * u;
   const y = (v: number) => frameTop + v * u;
-  const liftDistance = height + x(L.exitRadius);
-  const darkHeight = height + x(L.exitRadius);
+  const darkHeight = height + x(L.overhang);
+  const restBottom = x(L.restBottom);
 
   const moveFrame = (lag: number) => (t: number): ViewStyle => {
     'worklet';
-    const v = sample(t - lag, DAILY.card);
+    const v = dailyCard(t - lag);
     // Tumpuan di dasar kartu supaya gepengnya tetap menempel di lantai.
     const foot = logoH / 2;
     return {
       transform: [
-        { translateY: v[0]! * u },
-        ...pivot(0, foot, [{ rotate: `${v[3]!}deg` }, { scaleX: v[1]! }, { scaleY: v[2]! }]),
+        { translateY: v[0] * u },
+        ...pivot(0, foot, [{ rotate: `${v[3]}deg` }, { scaleX: v[1] }, { scaleY: v[2] }]),
       ] as ViewStyle['transform'],
     };
   };
@@ -89,17 +120,13 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   };
   const wordFrame = (t: number): ViewStyle => {
     'worklet';
-    const out = sample(t, DAILY.wordOut);
-    return {
-      opacity: out[0]!,
-      transform: [{ translateY: -out[2]! * liftDistance }, { scale: sample(t, DAILY.grow)[0]! * out[1]! }],
-    };
+    return { transform: [{ scale: sample(t, DAILY.grow)[0]! }] };
   };
   const shadowWidth = x(288);
   const shadowFrame = (t: number): ViewStyle => {
     'worklet';
-    const v = sample(t, DAILY.shadow);
-    return { opacity: v[1]!, transform: [{ scaleX: (v[0]! * u) / shadowWidth }] };
+    const v = dailyShadow(t);
+    return { opacity: v[1], transform: [{ scaleX: (v[0] * u) / shadowWidth }] };
   };
   const dustFrame = (side: number) => (t: number): ViewStyle => {
     'worklet';
@@ -112,7 +139,23 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   };
   const pageFrame = (t: number): ViewStyle => {
     'worklet';
-    return { transform: [{ translateY: -sample(t, DAILY.lift)[0]! * darkHeight }] };
+    const p = sample(t, DAILY.lift)[0]!;
+    // Sudutnya baru membulat seperti kepala Beranda saat perut lengkungnya habis.
+    const radius = KAWAL_RADIUS.lg * Math.max(0, 1 - dailyBulge(t) * 14) * p;
+    return {
+      opacity: sample(t, DAILY.merge)[0]!,
+      borderBottomLeftRadius: radius,
+      borderBottomRightRadius: radius,
+      transform: [{ translateY: -p * (darkHeight - (heroHeight.value || restBottom)) }],
+    };
+  };
+  const bellyFrame = (t: number): ViewStyle => {
+    'worklet';
+    const belly = dailyBulge(t);
+    return {
+      opacity: belly < 0.02 ? 0 : 1,
+      transform: [{ scaleX: 1.15 }, { scaleY: Math.max(0.01, (belly * 2 * L.bulge * u) / width) }],
+    };
   };
   const veilFrame = (t: number): ViewStyle => {
     'worklet';
@@ -136,11 +179,14 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       <SplashLayer
         time={time}
         frame={pageFrame}
-        style={[
-          styles.page,
-          { height: darkHeight, borderBottomLeftRadius: x(L.exitRadius), borderBottomRightRadius: x(L.exitRadius) },
-        ]}
-      />
+        style={[styles.page, { height: darkHeight }]}
+      >
+        <SplashLayer
+          time={time}
+          frame={bellyFrame}
+          style={[styles.belly, { bottom: -width / 2, width, height: width, borderRadius: width / 2 }]}
+        />
+      </SplashLayer>
 
       <SplashLayer
         time={time}
@@ -197,7 +243,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
         frame={wordFrame}
         style={[styles.absolute, { left: wordLeft, top: wordTop, width: wordW, height: wordH }]}
       >
-        <WordGroup time={time} layout={layout} shape={shape} clock={clock} />
+        <WordGroup time={time} layout={layout} shape={shape} clock={clock} leap={dailyLeap} />
       </SplashLayer>
       <SplashLayer time={time} frame={moveFrame(0)} style={[styles.absolute, logoBox]}>
         <LogoCardGroup time={time} layout={layout} shape={shape} card={card} />

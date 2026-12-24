@@ -113,19 +113,28 @@ export interface WordGroupProps {
   shape: (t: number) => KShape;
   /** Waktu splash ini ke waktu `DAILY`. */
   clock: (t: number) => number;
+  /** Gerak keluar huruf ke-0..4: [geser satuan bingkai, skalaX, skalaY]. */
+  leap?: (index: number, t: number) => [number, number, number];
 }
 
 /** K kuning yang terbang dari kartu ke tempatnya, disusul huruf A, W, A, L. */
-export const WordGroup: React.FC<WordGroupProps> = ({ time, layout, shape, clock }) => {
-  const { em, k, wordSize, wordBox } = layout;
+export const WordGroup: React.FC<WordGroupProps> = ({ time, layout, shape, clock, leap }) => {
+  const { em, k, u, wordSize, wordBox } = layout;
   const kFrame = (t: number): ViewStyle => {
     'worklet';
     const d = clock(t);
+    const out = leap ? leap(0, t) : null;
     const f = kFlight(sample(d, DAILY.place)[0]!, k);
     return {
       // Muncul di balik kartu, jadi tidak pernah terlihat memudar.
       opacity: d >= DAILY.swallow[0]!.t ? 1 : 0,
-      transform: [{ translateX: f.x }, { translateY: f.y }, { scale: f.scale / k.fromScale }],
+      transform: [
+        { translateX: f.x },
+        { translateY: f.y + (out ? out[0] * u : 0) },
+        { scale: f.scale / k.fromScale },
+        { scaleX: out ? out[1] : 1 },
+        { scaleY: out ? out[2] : 1 },
+      ],
     };
   };
   const letterFrame = (i: number) => {
@@ -133,11 +142,12 @@ export const WordGroup: React.FC<WordGroupProps> = ({ time, layout, shape, clock
     return (t: number): ViewStyle => {
       'worklet';
       const v = sample(clock(t), DAILY.letters[i]!);
+      const out = leap ? leap(i + 1, t) : null;
       return {
         opacity: v[0]!,
         transform: [
-          { translateY: v[1]! * wordSize },
-          ...pivot(at.dx, at.dy, [{ scaleX: v[2]! }, { scaleY: v[3]! }]),
+          { translateY: v[1]! * wordSize + (out ? out[0] * u : 0) },
+          ...pivot(at.dx, at.dy, [{ scaleX: v[2]! * (out ? out[1] : 1) }, { scaleY: v[3]! * (out ? out[2] : 1) }]),
         ] as ViewStyle['transform'],
       };
     };

@@ -10,7 +10,7 @@ import {
   splashVariantFor,
   type Key,
 } from '../src/domain/splashTimeline.ts';
-import { DAILY } from '../src/domain/splashDaily.ts';
+import { DAILY, dailyBulge, dailyCard, dailyDrop, dailyLeap } from '../src/domain/splashDaily.ts';
 import * as STORY from '../src/domain/splashStory.ts';
 import { scissorsPose } from '../src/domain/splashTools.ts';
 import { K_DONE, kPath } from '../src/domain/kMorph.ts';
@@ -86,7 +86,7 @@ function allTracks(o: Record<string, unknown>): Key[][] {
 
 test('semua track: waktu tidak mundur dan jumlah nilai sama di tiap titik', () => {
   const tracks = [...allTracks(DAILY), ...allTracks({ ...STORY })];
-  assert.ok(tracks.length > 20);
+  assert.ok(tracks.length > 18);
   for (const keys of tracks) {
     for (let i = 1; i < keys.length; i++) {
       assert.ok(keys[i]!.t >= keys[i - 1]!.t, 'waktu keyframe harus urut');
@@ -96,18 +96,32 @@ test('semua track: waktu tidak mundur dan jumlah nilai sama di tiap titik', () =
 });
 
 test('buka harian: kartu mulai di luar layar, mengendap utuh, lalu berakhir sebagai kata KAWAL', () => {
-  assert.ok(sample(0, DAILY.card)[0]! <= -600, 'kartu mulai di atas layar');
-  assert.deepEqual(sample(1.1, DAILY.card), [0, 1, 1, 0], 'kartu diam, tegak, di lantai');
-  assert.deepEqual(sample(1.1, DAILY.place), [0], 'K masih di tengah kartu');
+  assert.ok(dailyCard(0)[0] <= -600, 'kartu mulai di atas layar');
+  const still = dailyCard(DAILY.swallow[0]!.t);
+  assert.ok(near(still[0], 0) && near(still[1], 1, 0.01) && near(still[2], 1, 0.01) && near(still[3], 0), 'kartu diam di lantai');
+  let last = dailyCard(0)[0];
+  for (let t = 0; t < 1.3; t += 1 / 60) {
+    const now = dailyCard(t)[0];
+    assert.ok(now <= 1e-6 && Math.abs(now - last) < 60, 'kartu tidak menembus lantai dan tidak meloncat');
+    last = now;
+  }
+  assert.deepEqual(sample(DAILY.swallow[0]!.t, DAILY.place), [0], 'K masih di tengah kartu');
   const s = DAILY.settled;
   assert.deepEqual(sample(s, DAILY.swallow), [0], 'kartu dan gantungannya habis bersama');
   assert.deepEqual(sample(s, DAILY.place), [1], 'K di tempatnya dalam kata');
   for (const l of DAILY.letters) assert.deepEqual(sample(s, l), [1, 0, 1, 1], 'huruf tegak tanpa penyet');
   assert.deepEqual(sample(s, DAILY.lift), [0], 'halaman belum terangkat');
-  assert.deepEqual(sample(s, DAILY.wordOut), [1, 1, 0]);
-  assert.equal(sample(DAILY.total, DAILY.lift)[0], 1, 'halaman hijau habis terangkat di akhir');
-  assert.equal(sample(DAILY.total, DAILY.wordOut)[0], 0);
-  assert.ok(near(DAILY.lift[0]!.t, DAILY.reveal));
+  assert.deepEqual(dailyLeap(0, s), [0, 1, 1]);
+  assert.equal(sample(DAILY.total, DAILY.lift)[0], 1, 'halaman hijau berhenti setinggi kepala Beranda');
+  assert.equal(sample(DAILY.total, DAILY.merge)[0], 0, 'lalu menyatu dengannya');
+  assert.equal(dailyBulge(DAILY.total), Math.sin(Math.PI));
+  assert.ok(DAILY.dropAt >= DAILY.lift[DAILY.lift.length - 1]!.t - 0.1, 'sapaan turun sesudah halaman tersambung');
+  for (const row of [0, 1, 2]) {
+    assert.equal(dailyDrop(row, 0), -1, 'isi sapaan menunggu di atas layar');
+    assert.ok(near(dailyDrop(row, DAILY.dropTime), 0), 'lalu tepat di tempatnya');
+  }
+  for (let i = 0; i < 5; i++) assert.ok(dailyLeap(i, DAILY.merge[0]!.t)[0] <= -600, 'huruf sudah keluar lewat atas');
+  assert.ok(DAILY.reveal <= DAILY.lift[0]!.t, 'Beranda sudah ada sebelum halaman ditarik');
   assert.ok(DAILY.lift[DAILY.lift.length - 1]!.t <= DAILY.total);
 });
 

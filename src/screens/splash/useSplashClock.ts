@@ -27,6 +27,8 @@ export interface SplashClockOptions {
 export interface SplashClock {
   time: SharedValue<number>;
   darkBar: boolean;
+  /** false = mode hemat gerak, hanya tampilan diam. */
+  animate: boolean;
   finish: () => void;
 }
 
@@ -88,5 +90,5 @@ export function useSplashClock(o: SplashClockOptions): SplashClock {
     }
   );
 
-  return { time, darkBar, finish };
+  return { time, darkBar, animate, finish };
 }

@@ -5,6 +5,15 @@ Dibuat 2026-12-20. Konsep sama dengan sekarang (`src/domain/splashDaily.ts`):
 Yang diganti: cara logo muncul, animasi masuk, animasi keluar. Logo memakai K kalender (lihat `logo-brief-kawal.md`).
 Storyboard visual: frame Figma `Storyboard splash harian` `22:5072` (x20400). Semua angka di bawah adalah USULAN, belum disetujui.
 
+## YANG BERLAKU SEKARANG (2026-12-24, permintaan pemilik)
+Menggantikan garis waktu usulan di bawah. Angka pasti ada di `DAILY` (`src/domain/splashDaily.ts`).
+1. Kartu logo jatuh dan membal, lalu menjadi K dan kata KAWAL (sampai 2,45 detik).
+2. Huruf K, A, W, A, L melompat keluar satu per satu ke atas (mulai 2,5).
+3. Halaman hijau terangkat dengan tepi bawah melengkung, lalu berhenti tepat sebesar kepala hijau Beranda (tinggi asli diukur, sekitar 3,2). Tidak lagi keluar layar.
+4. Isi sapaan turun dari atas dengan sedikit membal: label, kalimat sapaan, lalu tanggal, tombol cari, dan foto (sekitar 0,85 detik).
+
+Hemat gerak: sapaan langsung tampil di tempatnya.
+Catatan teknis: `HeroRow` memakai View beranimasi hanya selama turun, lalu kembali ke View biasa. Saat View beranimasi dibiarkan terpasang, kartu profil (Modal) terbuka tetapi tidak terlihat.
 ## Perbandingan dengan yang sekarang
 | Tahap | Sekarang | Usulan baru |
 |---|---|---|
