@@ -1441,6 +1441,8 @@ export const id = {
   },
   taskForm: {
     editTitle: 'Ubah tugas',
+    fromMeeting: 'Dari pertemuan',
+    noMeeting: 'Tidak ada',
     saveEdit: 'Simpan perubahan',
     course: 'Mata kuliah *',
     countSuffix: 'tugas',

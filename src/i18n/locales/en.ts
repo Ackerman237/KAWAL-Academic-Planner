@@ -1446,6 +1446,8 @@ export const en: Widen<typeof id> = {
     maxReached: 'Maximum {{max}} reminders.',
   },
   taskForm: {
+    fromMeeting: 'From meeting',
+    noMeeting: 'None',
     editTitle: 'Edit task',
     saveEdit: 'Save changes',
     course: 'Course *',

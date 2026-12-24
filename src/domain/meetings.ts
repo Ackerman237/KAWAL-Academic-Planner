@@ -148,6 +148,15 @@ export function latestMeetings(items: MeetingItem[], today: string): MeetingItem
   return held.length > 0 ? held.slice(0, 2) : items.slice(-1);
 }
 
+/** Pilihan pertemuan untuk tugas baru: yang terakhir berlangsung di atas, yang akan datang di bawah. */
+export function pickableMeetings(items: MeetingItem[], today: string): MeetingItem[] {
+  const numbered = items.filter((item) => item.number !== undefined);
+  return [
+    ...numbered.filter((item) => item.date <= today),
+    ...numbered.filter((item) => item.date > today).reverse(),
+  ];
+}
+
 export type LinkKind = 'youtube' | 'drive' | 'docs' | 'sheets' | 'slides' | 'forms' | 'google' | 'web';
 
 export interface LinkSource {

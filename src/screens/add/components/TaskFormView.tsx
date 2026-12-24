@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -21,17 +21,19 @@ import {
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import type { Course, Task, TaskPriority } from '../../../domain/types.ts';
 import { toAcademicTitleCase } from '../../../domain/sanitizer.ts';
-import { formatDateIndoShort, formatMinutesToTime, getLocalTimezoneLabel } from '../../../domain/time.ts';
+import { formatDateIndoShort, formatMinutesToTime, getLocalTimezoneLabel, localTodayStr } from '../../../domain/time.ts';
 import { formatCourseLabel } from '../../../domain/courseLabel.ts';
 import { draftDueAt, isDraftChanged, newTaskDraft, type TaskDraft } from '../../../domain/taskForm.ts';
 import { insertTaskSeriesToDb, insertTaskToDb, updateTaskInDb } from '../../../data/repositories/tasksRepo.ts';
 import { saveTaskReminders } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
-import { ensureMeetingInDb } from '../../../data/repositories/meetingsRepo.ts';
-import type { MeetingItem } from '../../../domain/meetings.ts';
+import { ensureMeetingInDb, getCourseMeetings } from '../../../data/repositories/meetingsRepo.ts';
+import { pickableMeetings, type MeetingItem } from '../../../domain/meetings.ts';
 import { runInTransaction } from '../../../data/db/client.ts';
 import { useExitGuard } from '../useExitGuard.ts';
+import { meetingLabel } from '../../meetings/meetingText.ts';
 import { CourseSheet } from './CourseSheet.tsx';
+import { MeetingSheet } from './MeetingSheet.tsx';
 import { showToast } from '../../../features/feedback/toast.ts';
 import { ExitDialog, MessageDialog, NeedCourseDialog } from './FormDialogs.tsx';
 import { createStyles } from '../taskForm.styles.ts';
@@ -50,7 +52,7 @@ export interface TaskFormViewProps {
   task?: Task;
   /** Isian awal form ubah (dari `taskToDraft`). */
   initialDraft?: TaskDraft;
-  /** Pertemuan asal tugas baru. */
+  /** Pertemuan asal yang sudah pasti (tugas dibuat dari detail pertemuan). */
   meeting?: MeetingItem;
   onBack: () => void;
   onSaved: () => void;
@@ -68,7 +70,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
   const [repeat, setRepeat] = useState(false);
   const [repeatWeeks, setRepeatWeeks] = useState<1 | 2>(1);
   const [repeatCount, setRepeatCount] = useState(2);
-  const [picker, setPicker] = useState<'course' | 'date' | 'time' | null>(null);
+  const [picker, setPicker] = useState<'course' | 'meeting' | 'date' | 'time' | null>(null);
   const [titleError, setTitleError] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -76,6 +78,15 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
   const savingRef = useRef(false);
 
   const course = availableCourses.find((c) => c.id === draft.courseId) ?? availableCourses[0];
+  const canPickMeeting = !task && !meeting && !!course;
+  const isPickingMeeting = picker === 'meeting';
+  // Dibaca ulang saat lembarnya dibuka: layar ini tetap hidup selama tab lain dipakai.
+  const meetings = useMemo(() => {
+    if (!canPickMeeting) return [];
+    const now = Date.now();
+    return pickableMeetings(getCourseMeetings(course.id, now)?.items ?? [], localTodayStr(now));
+  }, [canPickMeeting, course?.id, isPickingMeeting]);
+  const source = meeting ?? meetings.find((item) => item.id === draft.meetingId);
   const set = (patch: Partial<TaskDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
   useEffect(() => {
@@ -118,7 +129,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
       id: task?.id ?? `task-${now}`,
       semesterId: course.semesterId,
       courseId: course.id,
-      meetingId: meeting?.id ?? (task?.courseId === course.id ? task.meetingId : undefined),
+      meetingId: source?.id ?? (task?.courseId === course.id ? task.meetingId : undefined),
       title: toAcademicTitleCase(draft.title),
       notes: draft.notes.trim() || undefined,
       dueAt: draftDueAt(draft),
@@ -131,7 +142,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
     try {
       runInTransaction(() => {
         let saved = [next];
-        if (meeting) ensureMeetingInDb(meeting);
+        if (source) ensureMeetingInDb(source);
         if (task) updateTaskInDb(next);
         else if (repeat) saved = insertTaskSeriesToDb(next, repeatCount, repeatWeeks);
         else insertTaskToDb(next);
@@ -187,6 +198,14 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
           value={course ? formatCourseLabel(course) : t('form.noCourseYet')}
           onPress={() => (course ? setPicker('course') : setNeedCourseOpen(true))}
         />
+
+        {canPickMeeting && meetings.length > 0 && (
+          <AppSelect
+            label={t('taskForm.fromMeeting')}
+            value={source ? meetingLabel(t, source) : t('taskForm.noMeeting')}
+            onPress={() => setPicker('meeting')}
+          />
+        )}
 
         <AppFieldGroup label={t('taskForm.due')}>
           <View style={styles.dueRow}>
@@ -287,7 +306,14 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
         visible={picker === 'course'}
         courses={availableCourses}
         selectedId={course?.id}
-        onSelect={(c) => set({ courseId: c.id })}
+        onSelect={(c) => set({ courseId: c.id, meetingId: c.id === course?.id ? draft.meetingId : undefined })}
+        onClose={() => setPicker(null)}
+      />
+      <MeetingSheet
+        visible={isPickingMeeting}
+        meetings={meetings}
+        selectedId={source?.id}
+        onSelect={(meetingId) => set({ meetingId })}
         onClose={() => setPicker(null)}
       />
       <AppDateSheet visible={picker === 'date'} value={draft.dueDate} onChange={(dueDate) => set({ dueDate })} onClose={() => setPicker(null)} />

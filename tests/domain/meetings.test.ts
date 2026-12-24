@@ -9,6 +9,7 @@ import {
   latestMeetings,
   linkSource,
   normalizeLink,
+  pickableMeetings,
   slotMeetingId,
 } from '../../src/domain/meetings.ts';
 import { pruneOrphanBackupRows, validateBackupEnvelope, createBackupEnvelope, type BackupData } from '../../src/domain/backup.ts';
@@ -155,6 +156,12 @@ test('pertemuan: tambahan di hari kuliah tidak menggeser kuliah hari itu', () =>
   assert.equal(items.find((i) => i.id === slotMeetingId('ev1', '2026-12-21'))?.number, 5);
   assert.equal(items.find((i) => i.isNext)?.number, 5);
   assert.equal(items.find((i) => i.id === extra.id)?.number, 6);
+});
+
+test('pertemuan: pilihan tugas baru diawali yang terakhir berlangsung', () => {
+  const { items } = build({ today: '2026-12-24', nowMinutes: 0 });
+  const numbers = pickableMeetings(items, '2026-12-24').map((i) => i.number);
+  assert.deepEqual(numbers, [5, 4, 3, 2, 1, 6, 7]);
 });
 
 test('pertemuan: tanpa akhir periode, daftar tetap berujung', () => {

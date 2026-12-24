@@ -23,6 +23,7 @@ test('newTaskDraft: tenggat besok 23:59', () => {
   const draft = newTaskDraft(NOW, 'c1');
   assert.equal(draftDueAt(draft), new Date(2026, 11, 24, 23, 59).getTime());
   assert.equal(isDraftChanged(draft, { ...draft, title: '  ' }), false);
+  assert.equal(isDraftChanged(draft, { ...draft, meetingId: 'm1' }), true);
 });
 
 test('taskToDraft: tenggat dan jam kembali sama', () => {

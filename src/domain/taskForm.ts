@@ -8,6 +8,8 @@ export const END_OF_DAY_MIN = 23 * 60 + 59;
 export interface TaskDraft {
   title: string;
   courseId?: string;
+  /** Pertemuan asal; hanya diisi lewat form tugas baru. */
+  meetingId?: string;
   dueDate: string;
   dueMinutes: number;
   allDay: boolean;
@@ -56,6 +58,7 @@ export function isDraftChanged(initial: TaskDraft, current: TaskDraft): boolean 
     JSON.stringify([
       d.title.trim(),
       d.courseId ?? null,
+      d.meetingId ?? null,
       d.dueDate,
       d.allDay ? null : d.dueMinutes,
       d.allDay,

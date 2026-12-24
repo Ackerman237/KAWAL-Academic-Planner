@@ -19,6 +19,11 @@ export function meetingName(t: TFunction, item: Pick<MeetingItem, 'kind' | 'numb
   return t(practicum ? 'meetings.practicumNumber' : 'meetings.number', { number: item.number });
 }
 
+/** "Pertemuan 5 · 21 Des · Stack dan Queue". */
+export function meetingLabel(t: TFunction, item: MeetingItem): string {
+  return join(meetingName(t, item), shortDate(item.date), item.meeting?.title);
+}
+
 /** File yang gagal disalin tidak ikut dihitung. */
 export const savedFiles = (files: MeetingFile[]) => files.filter((file) => file.status === 'READY');
 
