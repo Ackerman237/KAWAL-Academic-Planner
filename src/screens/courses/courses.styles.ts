@@ -6,13 +6,13 @@ export const createStyles = ({ kawal }: AppTheme) => {
   return StyleSheet.create({
     safeArea: { flex: 1, backgroundColor: colors.bg },
     content: {
-      paddingTop: courses.top,
       paddingHorizontal: space.s20,
       paddingBottom: courses.bottom,
       gap: courses.gap,
     },
 
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    // Rata atas: ikon sejajar dengan milik tab lain (useHeaderTop).
+    header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
     headerText: { flex: 1, gap: space.s4 },
     title: { ...text.screenTitle, color: colors.text },
     subtitle: { ...text.bodySmall, color: colors.textMuted },

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Keyboard, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Keyboard, Text, View, useWindowDimensions } from 'react-native';
 import { BookOpen, Calendar, House, SquareCheck, type LucideIcon } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { pillGap } from '../../../domain/navShape.ts';
@@ -7,6 +7,7 @@ import { useNavBar } from '../../../components/ui/useNavBar.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts';
 import type { TutorialTargetId } from '../../../domain/tutorial.ts';
+import { useMotion } from '../../../features/device/useMotion.ts';
 import { MergedBar } from './MergedBar.tsx';
 import { createStyles } from './navBar.styles.ts';
 
@@ -97,10 +98,21 @@ export function NavBar({ state, descriptors, navigation, hidden }: NavBarProps &
     };
   }, []);
 
-  const current = state.routes[state.index]?.name;
-  if (hidden || keyboardOpen || !current || !TABS[current]) return null;
+  // Pil melayang tidak hilang seketika: ia turun sambil memudar, lalu naik lagi.
+  const motion = useMotion();
+  const [shown] = useState(() => new Animated.Value(hidden ? 0 : 1));
+  useEffect(() => {
+    Animated.timing(shown, {
+      toValue: hidden ? 0 : 1,
+      duration: motion.ms(nav.hideMs),
+      easing: hidden ? Easing.in(Easing.cubic) : Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [hidden, motion, nav.hideMs, shown]);
 
+  const current = state.routes[state.index]?.name;
   const merged = placement === 'CENTER';
+  if ((hidden && merged) || keyboardOpen || !current || !TABS[current]) return null;
   const tabs = state.routes.flatMap((route, index) => {
     const item = TABS[route.name];
     if (!item) return [];
@@ -129,11 +141,24 @@ export function NavBar({ state, descriptors, navigation, hidden }: NavBarProps &
   if (merged) return <MergedBar height={barHeight} groups={[tabs.slice(0, 2), tabs.slice(2)]} />;
 
   return (
-    <View style={[styles.wrap, styles[placement], { bottom }]} pointerEvents="box-none">
+    <Animated.View
+      style={[
+        styles.wrap,
+        styles[placement],
+        {
+          bottom,
+          opacity: shown,
+          transform: [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [barHeight + bottom, 0] }) }],
+        },
+      ]}
+      pointerEvents={hidden ? 'none' : 'box-none'}
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+    >
       <View style={styles.pill} accessibilityRole="tablist">
         {tabs.map((tab) => tab.button)}
       </View>
       <View style={{ width: pillGap(width, nav.sideMargin, nav.minGap, nav.fullGapFrom) }} />
-    </View>
+    </Animated.View>
   );
 }

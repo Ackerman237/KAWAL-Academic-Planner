@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { View, Text, ScrollView, DeviceEventEmitter } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, BookOpen, ChevronDown, Plus, Search } from 'lucide-react-native';
@@ -21,6 +21,7 @@ import { addDays } from '../../domain/homeSummary.ts';
 import { CourseCard } from './components/CourseCard.tsx';
 import { SemesterPickerSheet } from './components/SemesterPickerSheet.tsx';
 import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
+import { useHeaderTop } from '../../components/ui/kawal/useHeaderTop.ts';
 import { createStyles } from './courses.styles.ts';
 
 export default function CoursesScreen() {
@@ -30,6 +31,7 @@ export default function CoursesScreen() {
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
+  const headerTop = useHeaderTop() - useSafeAreaInsets().top;
   const [refreshKey, setRefreshKey] = useState(0);
 
   useFocusEffect(
@@ -97,7 +99,7 @@ export default function CoursesScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scrollRef} contentContainerStyle={[styles.content, { paddingTop: headerTop }]} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text style={styles.title} accessibilityRole="header">{t('courses.title')}</Text>

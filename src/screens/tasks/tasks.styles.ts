@@ -5,7 +5,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
   const { colors, tasks, text, radius, space, border, size } = kawal;
   return StyleSheet.create({
     safeArea: { flex: 1, backgroundColor: colors.bg },
-    top: { paddingTop: tasks.top, paddingHorizontal: space.s20, gap: tasks.gap },
+    top: { paddingHorizontal: space.s20, gap: tasks.gap },
 
     header: {
       minHeight: tasks.headerHeight,
@@ -13,6 +13,8 @@ export const createStyles = ({ kawal }: AppTheme) => {
       alignItems: 'center',
       justifyContent: 'space-between',
     },
+    // Rata atas: ikon sejajar dengan milik tab lain (useHeaderTop). Bilah mode pilih tetap di tengah.
+    headerTop: { alignItems: 'flex-start' },
     headerText: { flex: 1, gap: space.s4 },
     title: { ...text.screenTitle, color: colors.text },
     subtitle: { ...text.eyebrow, color: colors.textMuted },

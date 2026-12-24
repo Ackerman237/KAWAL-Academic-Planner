@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { View, Text, ScrollView, DeviceEventEmitter, BackHandler } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderTop } from '../../components/ui/kawal/useHeaderTop.ts';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Archive, Search, SlidersHorizontal } from 'lucide-react-native';
@@ -54,6 +55,7 @@ export default function TasksScreen() {
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
+  const headerTop = useHeaderTop() - useSafeAreaInsets().top;
   const [activeTab, setActiveTab] = useState<TasksTab>('ALL');
   const [isSelecting, setIsSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -329,7 +331,7 @@ export default function TasksScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.top}>
+      <View style={[styles.top, { paddingTop: headerTop }]}>
         {isSelecting ? (
           <View style={styles.header}>
             <Pressable style={styles.barSide} onPress={stopSelecting} accessibilityRole="button">
@@ -345,7 +347,7 @@ export default function TasksScreen() {
             </Pressable>
           </View>
         ) : (
-          <View style={styles.header}>
+          <View style={[styles.header, styles.headerTop]}>
             <View style={styles.headerText}>
               <Text style={styles.title} numberOfLines={1} accessibilityRole="header">{t('tasks.title')}</Text>
               <Text style={styles.subtitle} numberOfLines={1}>

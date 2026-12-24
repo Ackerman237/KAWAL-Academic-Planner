@@ -93,8 +93,8 @@ export function MonthCard({
     >
       <Animated.View style={[styles.monthCard, motion.body]}>
         <Animated.View style={[styles.week, motion.still]}>
-          {daysShort().map((name) => (
-            <Text key={name} style={styles.weekday}>{name}</Text>
+          {daysShort().map((name, i) => (
+            <Text key={name} style={[styles.weekday, i === 6 && styles.sunday]}>{name}</Text>
           ))}
         </Animated.View>
         <Animated.View style={[styles.weeksClip, motion.still]}>
@@ -105,7 +105,7 @@ export function MonthCard({
                 style={styles.week}
                 importantForAccessibility={collapsed && !week.some((c) => c.date === selected) ? 'no-hide-descendants' : 'auto'}
               >
-                {week.map((cell) => {
+                {week.map((cell, i) => {
                   const isSelected = cell.date === selected;
                   const marked = hasItems(cell.date);
                   return (
@@ -121,6 +121,7 @@ export function MonthCard({
                       <Text
                         style={[
                           styles.dayNumber,
+                          i === 6 && styles.sunday,
                           !cell.isCurrentMonth && styles.dayOutside,
                           isSelected && styles.dayNumberSelected,
                         ]}

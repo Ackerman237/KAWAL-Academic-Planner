@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { Animated, View, Text, ScrollView, DeviceEventEmitter } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderTop } from '../../components/ui/kawal/useHeaderTop.ts';
 import { useTranslation } from 'react-i18next';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react-native';
@@ -88,7 +88,7 @@ export default function CalendarScreen() {
   const styles = useThemedStyles(createStyles);
   const { colors, calendar, space } = useTheme().theme.kawal;
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
+  const headerTop = useHeaderTop();
   const router = useRouter();
   const { showAlert, alertElement } = useKawalAlert();
   const { date: paramDate } = useLocalSearchParams<{ date?: string }>();
@@ -412,12 +412,13 @@ export default function CalendarScreen() {
 
   return (
     <View style={styles.screen} {...rootHandlers}>
-      <View pointerEvents="box-none" style={[styles.top, { paddingTop: Math.max(calendar.top, insets.top + space.s16) }]}>
+      <View pointerEvents="box-none" style={[styles.top, { paddingTop: headerTop }]}>
         <View style={styles.header}>
           <View style={styles.headerTitle}>
             <Text style={styles.year}>{year}</Text>
             <Text style={styles.month} accessibilityRole="header">{monthsFull()[Number(monthNumber) - 1]}</Text>
           </View>
+          <View style={styles.headerActions}>
           {isOtherMonth && (
             <Pressable
               ref={todayRef}
@@ -439,6 +440,7 @@ export default function CalendarScreen() {
           >
             <MoreHorizontal size={20} strokeWidth={2.1} color={colors.text} />
           </Pressable>
+          </View>
         </View>
 
         <MonthCard
@@ -530,7 +532,7 @@ export default function CalendarScreen() {
               )}
               {visibleItems.map((item, index) => (
                 <React.Fragment key={index}>
-                  {index === nowIndex && <NowLine time={formatMinutesToTime(nowMinutes)} />}
+                  {index === nowIndex && <NowLine time={formatMinutesToTime(nowMinutes)} linked />}
                   {index === tipIndex ? (
                     <View ref={agendaRef} collapsable={false}>{renderItem(item, index)}</View>
                   ) : (

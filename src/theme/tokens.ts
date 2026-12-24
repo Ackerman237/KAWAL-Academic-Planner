@@ -156,6 +156,8 @@ export const KAWAL_NAV = {
   // Di bawah lebar ini tab terpilih memakai jarak dalam yang lebih rapat.
   compactBelow: 380,
   fab: 64,
+  /** Lama geser keluar-masuk saat navbar disembunyikan (Kalender diam). */
+  hideMs: 260,
   panelWidth: 300,
   panelLift: 83,
   tail: { width: 56, height: 46, side: 18, lift: 68 },
@@ -326,7 +328,6 @@ export function kawalTextFor(font: KawalFontId): KawalText {
 }
 
 export const KAWAL_TASKS = {
-  top: 24,
   bottom: 120,
   gap: 16,
   listGap: 10,
@@ -403,7 +404,6 @@ export const KAWAL_SEARCH = {
 
 // Daftar mata kuliah (15:1168) dan keadaan kosongnya (23:9259).
 export const KAWAL_COURSES = {
-  top: 24,
   gap: 16,
   listGap: 12,
   bottom: 120,
@@ -591,7 +591,6 @@ export const KAWAL_SESSION = {
 } as const;
 
 export const KAWAL_CALENDAR = {
-  top: 64,
   bottom: 120,
   gap: 20,
   dayWidth: 40,
@@ -617,6 +616,8 @@ export const KAWAL_CALENDAR = {
   // Tidak ada di Figma, usulan disetujui 2026-12-24: garis jam sekarang dan jadwal yang sudah lewat.
   nowDot: 8,
   nowLine: 2,
+  nowSpace: 12,
+  nowDash: { count: 4, length: 4, gap: 4 },
   doneOpacity: 0.55,
   doneIcon: 14,
   navIdleMs: 2500,

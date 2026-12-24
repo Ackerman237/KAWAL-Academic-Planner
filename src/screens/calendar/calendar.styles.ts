@@ -66,7 +66,9 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   groupCardTitle: { ...kawal.text.panelItem, color: kawal.colors.text },
   groupCardText: { ...kawal.text.label, color: kawal.colors.textMuted },
 
-  header: { flexDirection: 'row', alignItems: 'center', gap: kawal.space.s8 },
+  // Rata atas: ikon sejajar dengan milik tab lain (useHeaderTop).
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: kawal.space.s8 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', height: kawal.size.touch, gap: kawal.space.s8 },
   headerTitle: { flex: 1, gap: 2 },
   year: { ...kawal.text.eyebrow, color: kawal.colors.textMuted },
   month: { ...kawal.text.monthTitle, color: kawal.colors.text },
@@ -136,6 +138,7 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   dayToday: { borderColor: kawal.colors.primary },
   daySelected: { backgroundColor: kawal.colors.primary, borderColor: kawal.colors.primary },
   dayNumber: { ...kawal.text.dayNumber, color: kawal.colors.text },
+  sunday: { color: kawal.colors.danger },
   dayOutside: { color: kawal.colors.line },
   dayNumberSelected: { color: kawal.colors.onPrimary },
   dayDot: {
@@ -189,6 +192,10 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   doneTag: { flexDirection: 'row', alignItems: 'center', gap: kawal.space.s4 },
   doneText: { ...kawal.text.label, color: kawal.colors.text },
   nowRow: { flexDirection: 'row', alignItems: 'center', gap: kawal.space.s12 },
+  // Jarak dan garis putus-putus ke titik jadwal berikutnya, supaya terbaca satu linimasa.
+  nowRowLinked: { marginBottom: kawal.calendar.nowSpace },
+  nowLink: { position: 'absolute', top: kawal.calendar.nowDot, alignItems: 'center', gap: kawal.calendar.nowDash.gap, paddingTop: kawal.calendar.nowDash.gap },
+  nowDash: { width: kawal.calendar.nowLine, height: kawal.calendar.nowDash.length, backgroundColor: kawal.colors.primary },
   nowTime: { ...kawal.text.timelineHour, width: kawal.calendar.timeWidth, color: kawal.colors.primary },
   nowSpine: { width: kawal.calendar.spineWidth, alignItems: 'center' },
   nowDot: {
