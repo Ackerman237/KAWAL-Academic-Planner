@@ -18,6 +18,7 @@
 - **Cadangan**: Cadangan baru tidak lagi meminta kata sandi. Cadangan lama yang terkunci tetap bisa dipulihkan.
 - **Tentang KAWAL**: Sekarang dibuka dari foto profil di Beranda, lengkap dengan penanda bila ada versi baru.
 - **Ganti semester**: Pemilih semester di Mata kuliah lebih ringkas. Tambah, ubah, dan hapus semester ada di Pengaturan > Semester.
+- **Jadwal di Detail mata kuliah**: Jenis jadwal (kuliah atau praktikum) kini jadi label kecil di atas hari, dengan jam dan ruang di bawahnya.
 - **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru.
 - **Pop up pembaruan**: Lebih besar dan menjelaskan apa saja yang baru.
 

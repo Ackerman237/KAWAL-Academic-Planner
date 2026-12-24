@@ -164,9 +164,8 @@ export default function CourseDetailScreen() {
         key={event.id}
         title={scheduleDay(event)}
         tag={tag}
-        subtitle={event.room}
+        subtitle={joinParts(timeRange(event.startMin, event.endMin), event.room)}
         note={done ? t('courses.scheduleDone') : undefined}
-        right={timeRange(event.startMin, event.endMin)}
         toggle={
           weekly
             ? {

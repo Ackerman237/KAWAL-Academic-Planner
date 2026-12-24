@@ -7,12 +7,12 @@ import { createStyles } from '../courseDetail.styles.ts';
 
 interface DetailRowProps {
   title: string;
-  /** Label kecil di samping judul, misalnya "Praktikum". */
+  /** Label kecil di atas judul, misalnya "Praktikum". */
   tag?: string;
   subtitle?: string;
   note?: string;
-  right: string;
-  /** Sakelar di bawah jam; jadwal yang mati ditampilkan redup. */
+  right?: string;
+  /** Sakelar di sisi kanan; jadwal yang mati ditampilkan redup. */
   toggle?: { value: boolean; label: string; onPress: () => void };
 }
 
@@ -23,31 +23,23 @@ export function DetailRow({ title, tag, subtitle, note, right, toggle }: DetailR
   return (
     <View style={styles.row}>
       <View style={[styles.rowMain, off && styles.rowOff]}>
-        <View style={styles.rowHead}>
-          <Text style={styles.rowTitle}>{title}</Text>
-          {!!tag && (
-            <View style={styles.rowTag}>
-              <Text style={styles.rowTagText}>{tag}</Text>
-            </View>
-          )}
-        </View>
+        {!!tag && <Text style={styles.rowTag}>{tag}</Text>}
+        <Text style={styles.rowTitle}>{title}</Text>
         {!!subtitle && <Text style={styles.rowSubtitle}>{subtitle}</Text>}
         {!!note && <Text style={styles.rowSubtitle}>{note}</Text>}
       </View>
-      <View style={styles.rowSide}>
-        <Text style={[styles.rowRight, off && styles.rowOff]}>{right}</Text>
-        {toggle && (
-          <Pressable
-            onPress={toggle.onPress}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: toggle.value }}
-            accessibilityLabel={toggle.label}
-            hitSlop={12}
-          >
-            <AppSwitch value={toggle.value} size="sm" />
-          </Pressable>
-        )}
-      </View>
+      {!!right && <Text style={styles.rowRight}>{right}</Text>}
+      {toggle && (
+        <Pressable
+          onPress={toggle.onPress}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: toggle.value }}
+          accessibilityLabel={toggle.label}
+          hitSlop={12}
+        >
+          <AppSwitch value={toggle.value} size="sm" />
+        </Pressable>
+      )}
     </View>
   );
 }
