@@ -19,6 +19,7 @@ import { AppToastHost } from '../src/components/ui/kawal/AppToast.tsx';
 import { SplashGateContext } from '../src/features/splash/SplashGate.tsx';
 import { SplashScreen as AnimatedSplash, SplashCover } from '../src/screens/splash/index.ts';
 import { KAWAL_ALARM } from '../src/theme/tokens.ts';
+import { useBlurOnKeyboardHide } from '../src/features/keyboard/useBlurOnKeyboardHide.ts';
 import { SPLASH_COLORS } from '../src/screens/splash/splash.styles.ts';
 import { splashVariantFor, type SplashVariant } from '../src/domain/splashTimeline.ts';
 
@@ -43,6 +44,7 @@ export default function RootLayout() {
 function RootLayoutContent() {
   const { theme } = useTheme();
   const router = useRouter();
+  useBlurOnKeyboardHide();
   const { status } = useOnboardingStatus();
   const fontsReady = useAppFonts();
   const splashVariant = useRef<SplashVariant | null>(null);
