@@ -86,9 +86,11 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       ] as ViewStyle['transform'],
     };
   };
+  // Fungsi biasa tidak boleh dipanggil di dalam worklet: siapkan hasilnya di sini.
+  const ghostMove = moveFrame(L.ghostLag);
   const ghostFrame = (t: number): ViewStyle => {
     'worklet';
-    return { ...moveFrame(L.ghostLag)(t), opacity: sample(t, DAILY.ghost)[0]! };
+    return { ...ghostMove(t), opacity: sample(t, DAILY.ghost)[0]! };
   };
   const cardFrame = (t: number): ViewStyle => {
     'worklet';
@@ -121,6 +123,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       ] as ViewStyle['transform'],
     };
   };
+  const wordSize = x(L.wordSize);
   const letterFrame = (i: number) => (t: number): ViewStyle => {
     'worklet';
     const v = sample(t, DAILY.letters[i]!);
@@ -129,7 +132,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     return {
       opacity: v[0]!,
       transform: [
-        { translateY: v[1]! * x(L.wordSize) },
+        { translateY: v[1]! * wordSize },
         ...pivot(dx, (WORD.capHeight / 2) * em, [{ scaleX: v[2]! }, { scaleY: v[3]! }]),
       ] as ViewStyle['transform'],
     };
@@ -142,10 +145,11 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       transform: [{ translateY: -out[2]! * liftDistance }, { scale: sample(t, DAILY.grow)[0]! * out[1]! }],
     };
   };
+  const shadowWidth = x(288);
   const shadowFrame = (t: number): ViewStyle => {
     'worklet';
     const v = sample(t, DAILY.shadow);
-    return { opacity: v[1]!, transform: [{ scaleX: (v[0]! * u) / x(288) }] };
+    return { opacity: v[1]!, transform: [{ scaleX: (v[0]! * u) / shadowWidth }] };
   };
   const dustFrame = (side: number) => (t: number): ViewStyle => {
     'worklet';
