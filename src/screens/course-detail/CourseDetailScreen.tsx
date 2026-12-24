@@ -14,10 +14,12 @@ import {
   formatCourseInfo,
   getCourseByIdFromDb,
 } from '../../data/repositories/coursesRepo.ts';
-import { getEventsFromDb, getExceptionsFromDb } from '../../data/repositories/calendarRepo.ts';
+import { getEventsFromDb, getExceptionsFromDb, updateEventInDb } from '../../data/repositories/calendarRepo.ts';
 import { getTasksFromDb, toggleTaskDoneInDb } from '../../data/repositories/tasksRepo.ts';
 import { reconcileAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { partitionCourseEvents, type CourseEventHistoryItem } from '../../domain/courseSchedule.ts';
+import { isScheduleDone, setScheduleDone } from '../../domain/scheduleActive.ts';
+import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { addDays, findNextClass } from '../../domain/homeSummary.ts';
 import {
   formatDateIndoDay,
@@ -69,6 +71,7 @@ export default function CourseDetailScreen() {
       course,
       now,
       today,
+      semesterEnd: getSemestersFromDb().find((s) => s.id === course.semesterId)?.endDate,
       ...partitionCourseEvents(events, exceptions, now),
       nextClass: next.current ?? next.after,
       isOngoing: next.state === 'ongoing',
@@ -125,6 +128,50 @@ export default function CourseDetailScreen() {
     layoutAnimateNext();
     refresh();
     return true;
+  };
+
+  const toggleSchedule = (event: Event) => {
+    const clock = new Date();
+    const done = !isScheduleDone(event, data.semesterEnd, today);
+    try {
+      updateEventInDb(
+        setScheduleDone(event, done, data.semesterEnd, {
+          today: localDateStr(clock.getTime()),
+          minutes: clock.getHours() * 60 + clock.getMinutes(),
+          time: clock.getTime(),
+        })
+      );
+    } catch (err: any) {
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '', variant: 'danger' });
+      return;
+    }
+    reconcileAlarmQueue();
+    refresh();
+  };
+
+  const scheduleRow = (event: Event) => {
+    const weekly = event.repeat === 'WEEKLY';
+    const done = isScheduleDone(event, data.semesterEnd, today);
+    const tag = t(event.kind === 'PRACTICUM' ? 'courses.practicumLabel' : 'courses.lectureTag');
+    return (
+      <DetailRow
+        key={event.id}
+        title={scheduleDay(event)}
+        tag={tag}
+        subtitle={event.room}
+        note={done ? t('courses.scheduleDone') : undefined}
+        right={timeRange(event.startMin, event.endMin)}
+        toggle={
+          weekly
+            ? {
+                value: !done,
+                label: t('courses.scheduleActiveA11y', { name: `${tag} ${scheduleDay(event)}` }),
+                onPress: () => toggleSchedule(event),
+              }
+            : undefined
+        }
+      />
+    );
   };
 
   const toggleTask = (task: Task) => {
@@ -186,17 +233,7 @@ export default function CourseDetailScreen() {
             {t('courses.scheduleHeading', { count: routineSchedules.length })}
           </Text>
           {routineSchedules.length === 0 && <Text style={styles.sectionEmpty}>{t('courses.noSchedule')}</Text>}
-          {routineSchedules.map((event) => (
-            <DetailRow
-              key={event.id}
-              title={scheduleDay(event)}
-              subtitle={joinParts(
-                event.kind === 'PRACTICUM' ? t('courses.practicumLabel') : undefined,
-                event.room,
-              )}
-              right={timeRange(event.startMin, event.endMin)}
-            />
-          ))}
+          {routineSchedules.map(scheduleRow)}
         </View>
 
         {upcomingExams.length > 0 && (

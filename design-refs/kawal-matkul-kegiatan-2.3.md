@@ -31,3 +31,6 @@
 ## Belum dikerjakan
 - Istilah dan isian untuk pelajar ("Tambah Pelajaran", jam pelajaran per minggu): tahap 4.2.
 - 2026-12-24, keputusan pemilik: di "Tambah mata kuliah" sakelar jadwal **menyala** saat dibuka dengan hari belum terpilih (menggantikan "mati" di atas). Di "Ubah" tetap mati.
+
+## Jadwal selesai (2026-12-24, keputusan pemilik; tidak ada di Figma)
+Di detail mata kuliah tiap jadwal berlabel "Kuliah" atau "Praktikum". Jadwal mingguan punya sakelar: dimatikan berarti selesai (pertemuan berikutnya hilang dari Kalender, Beranda, dan pengingat; yang sudah lewat tetap), dinyalakan berarti berlaku lagi sampai akhir semester (`src/domain/scheduleActive.ts`).
