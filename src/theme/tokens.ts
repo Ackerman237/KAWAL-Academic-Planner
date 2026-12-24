@@ -1025,6 +1025,42 @@ export const KAWAL_BACKUP = {
   dialogActionsGap: 8,
 } as const;
 
+// Tentang (20:3152).
+export const KAWAL_ABOUT = {
+  top: 24,
+  bottom: 40,
+  gap: 14,
+  identityPadding: 8,
+  identityGap: 8,
+  logo: 72,
+  cardPadding: 18,
+  cardGap: 8,
+  versionPaddingY: 16,
+} as const;
+
+// Popup pembaruan (20:2935) dan lembar unduhan (20:3181, 20:3350, 20:3422, 20:3494).
+export const KAWAL_UPDATE = {
+  dialogMargin: 30,
+  dialogPadding: 20,
+  dialogGap: 14,
+  closeIcon: 22,
+  notesRadius: 20,
+  notesPadding: 16,
+  notesGap: 12,
+  notesMaxHeight: 220,
+  chipPaddingY: 3,
+  chipPaddingX: 10,
+  tile: 48,
+  tileIcon: 24,
+  headGap: 14,
+  textGap: 2,
+  bullet: 6,
+  bulletTop: 6,
+  bulletGap: 10,
+  barHeight: 10,
+  actionGap: 10,
+} as const;
+
 // Notifikasi kecil "tersimpan" (tidak ada di Figma; disetujui pemilik 2026-12-24).
 export const KAWAL_TOAST = { durationMs: 3000, fadeMs: 180, rise: 16, icon: 18 } as const;
 
@@ -1055,6 +1091,8 @@ export function buildKawalTheme(isDark: boolean) {
     semester: KAWAL_SEMESTER,
     breakSheet: KAWAL_BREAK,
     toast: KAWAL_TOAST,
+    about: KAWAL_ABOUT,
+    update: KAWAL_UPDATE,
     backup: KAWAL_BACKUP,
     settings: KAWAL_SETTINGS,
     profile: KAWAL_PROFILE,

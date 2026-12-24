@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { Pressable } from '../KawalPressable.tsx';
 import type { AppTheme } from '../../../theme/tokens.ts';
@@ -9,10 +9,11 @@ export interface AppSquareCheckProps {
   label: string;
   checked: boolean;
   onPress: () => void;
+  labelStyle?: StyleProp<TextStyle>;
 }
 
 /** Kotak centang form dengan label, mis. "Tanpa jam (sepanjang hari)". */
-export const AppSquareCheck: React.FC<AppSquareCheckProps> = ({ label, checked, onPress }) => {
+export const AppSquareCheck: React.FC<AppSquareCheckProps> = ({ label, checked, onPress, labelStyle }) => {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const { colors, form, size } = theme.kawal;
@@ -28,7 +29,7 @@ export const AppSquareCheck: React.FC<AppSquareCheckProps> = ({ label, checked, 
       <View style={[styles.box, checked && styles.checked]}>
         {checked && <Check size={form.check.icon} strokeWidth={3} color={colors.onPrimary} />}
       </View>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, labelStyle]}>{label}</Text>
     </Pressable>
   );
 };

@@ -100,6 +100,24 @@ export async function cleanupDownloadedApk(): Promise<void> {
   await FileSystem.deleteAsync(updateDir(), { idempotent: true }).catch(() => undefined);
 }
 
+function apkPath(version: string): string {
+  return `${updateDir()}kawal-${version}.apk`;
+}
+
+export async function installDownloadedApk(version: string): Promise<DownloadOutcome> {
+  try {
+    const contentUri = await FileSystem.getContentUriAsync(apkPath(version));
+    await IntentLauncher.startActivityAsync('android.intent.action.VIEW', {
+      data: contentUri,
+      type: APK_MIME,
+      flags: GRANT_READ_URI,
+    });
+    return { status: 'launched' };
+  } catch {
+    return { status: 'error', code: 'installer' };
+  }
+}
+
 export function startApkDownload(info: UpdateInfo, onProgress: (fraction: number) => void): ApkDownload {
   let cancelled = false;
   let active: FileSystem.DownloadResumable | null = null;
@@ -110,7 +128,7 @@ export function startApkDownload(info: UpdateInfo, onProgress: (fraction: number
     if (!asset) return { status: 'error', code: 'noApk' };
 
     const dir = updateDir();
-    const target = `${dir}kawal-${info.version}.apk`;
+    const target = apkPath(info.version);
     try {
       await FileSystem.deleteAsync(dir, { idempotent: true });
       await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
@@ -139,16 +157,10 @@ export function startApkDownload(info: UpdateInfo, onProgress: (fraction: number
         return { status: 'error', code: 'incomplete' };
       }
       onProgress(1);
-      const contentUri = await FileSystem.getContentUriAsync(target);
-      await IntentLauncher.startActivityAsync('android.intent.action.VIEW', {
-        data: contentUri,
-        type: APK_MIME,
-        flags: GRANT_READ_URI,
-      });
-      return { status: 'launched' };
     } catch {
-      return { status: 'error', code: 'installer' };
+      return { status: 'error', code: 'incomplete' };
     }
+    return installDownloadedApk(info.version);
   };
 
   return {

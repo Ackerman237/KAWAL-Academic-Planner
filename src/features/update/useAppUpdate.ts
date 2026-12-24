@@ -1,124 +1,147 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking } from 'react-native';
-import { useTranslation } from 'react-i18next';
-import type { UpdateModalProps, UpdatePhase } from '../../components/ui/UpdateModal.tsx';
-import { formatApkSize, pickApkAsset } from '../../domain/appUpdate.ts';
+import * as Device from 'expo-device';
+import { pickApkAsset, type UpdateInfo } from '../../domain/appUpdate.ts';
 import { setAvailableUpdate, useAvailableUpdate } from './updateStore.ts';
 import {
   checkForUpdate,
   ignoreUpdate,
+  installDownloadedApk,
   startApkDownload,
   type ApkDownload,
   type CheckResult,
+  type DownloadOutcome,
   type InstallErrorCode,
 } from '../../services/appUpdateService.ts';
-import * as Device from 'expo-device';
+
+/** `popup` muncul saat buka app; sisanya lembar dari bawah. */
+export type UpdateView = 'popup' | 'offer' | 'downloading' | 'error' | 'ready' | 'latest' | null;
 
 export interface AppUpdateController {
   check: (manual: boolean, opts?: { silent?: boolean }) => Promise<CheckResult['status']>;
   availableTag: string | null;
-  reopen: () => void;
-  modalProps: UpdateModalProps;
+  info: UpdateInfo | null;
+  sizeBytes: number;
+  view: UpdateView;
+  progress: number;
+  errorCode: InstallErrorCode | null;
+  ignoreChecked: boolean;
+  openPopup: () => void;
+  openOffer: () => void;
+  toggleIgnore: () => void;
+  download: () => void;
+  install: () => void;
+  close: () => void;
+  openGithub: () => void;
 }
 
 export function useAppUpdate(): AppUpdateController {
-  const { t } = useTranslation();
   const info = useAvailableUpdate();
-  const [visible, setVisible] = useState(false);
-  const [phase, setPhase] = useState<UpdatePhase>('available');
+  const [view, setView] = useState<UpdateView>(null);
   const [progress, setProgress] = useState(0);
   const [errorCode, setErrorCode] = useState<InstallErrorCode | null>(null);
   const [ignoreChecked, setIgnoreChecked] = useState(false);
-  const download = useRef<ApkDownload | null>(null);
+  const job = useRef<ApkDownload | null>(null);
   const alive = useRef(true);
 
   useEffect(
     () => () => {
       alive.current = false;
-      void download.current?.cancel();
+      void job.current?.cancel();
     },
     [],
   );
 
-  const check = useCallback(async (manual: boolean, opts?: { silent?: boolean }) => {
-    const res = await checkForUpdate({ manual });
-    if (!alive.current) return res.status;
-    if (res.status === 'upToDate') setAvailableUpdate(null);
-    if (res.status === 'available') {
-      setAvailableUpdate(res.info);
-      setPhase('available');
-      setProgress(0);
-      setErrorCode(null);
-      setIgnoreChecked(false);
-      if (!opts?.silent) setVisible(true);
-    }
-    return res.status;
-  }, []);
-
-  const reopen = useCallback(() => {
-    setPhase('available');
+  const open = useCallback((next: UpdateView) => {
     setProgress(0);
     setErrorCode(null);
     setIgnoreChecked(false);
-    setVisible(true);
+    setView(next);
   }, []);
+  const openPopup = useCallback(() => open('popup'), [open]);
+  const openOffer = useCallback(() => open('offer'), [open]);
+
+  /** Otomatis: popup bila ada versi baru. Manual: lembar, termasuk "sudah terbaru". */
+  const check = useCallback(
+    async (manual: boolean, opts?: { silent?: boolean }) => {
+      const res = await checkForUpdate({ manual });
+      if (!alive.current) return res.status;
+      if (res.status === 'upToDate') {
+        setAvailableUpdate(null);
+        if (manual && !opts?.silent) open('latest');
+      }
+      if (res.status === 'available') {
+        setAvailableUpdate(res.info);
+        if (!opts?.silent) open(manual ? 'offer' : 'popup');
+      }
+      return res.status;
+    },
+    [open],
+  );
 
   const rememberIgnore = useCallback(() => {
     if (ignoreChecked && info) ignoreUpdate(info.tag);
   }, [ignoreChecked, info]);
 
-  const onClose = useCallback(() => {
+  const close = useCallback(() => {
     rememberIgnore();
-    void download.current?.cancel();
-    download.current = null;
-    setVisible(false);
+    void job.current?.cancel();
+    job.current = null;
+    setView(null);
   }, [rememberIgnore]);
 
-  const onInstall = useCallback(async () => {
-    if (!info) return;
-    rememberIgnore();
-    setErrorCode(null);
-    setProgress(0);
-    setPhase('downloading');
-    const job = startApkDownload(info, (f) => {
-      if (alive.current) setProgress(f);
-    });
-    download.current = job;
-    const outcome = await job.promise;
-    if (download.current === job) download.current = null;
+  const finish = (outcome: DownloadOutcome) => {
     if (!alive.current || outcome.status === 'cancelled') return;
     if (outcome.status === 'error') {
       setErrorCode(outcome.code);
-      setPhase('error');
+      setView('error');
     } else {
-      setPhase('available');
+      // Pemasang sudah ditutup tanpa memasang: tawarkan "Pasang" tanpa unduh ulang.
+      setView('ready');
     }
-  }, [info, rememberIgnore]);
+  };
 
-  const onOpenGithub = useCallback(() => {
-    if (info) void Linking.openURL(info.pageUrl).catch(() => undefined);
-  }, [info]);
+  const download = async () => {
+    if (!info) return;
+    rememberIgnore();
+    setIgnoreChecked(false);
+    setErrorCode(null);
+    setProgress(0);
+    setView('downloading');
+    const next = startApkDownload(info, (f) => {
+      if (alive.current) setProgress(f);
+    });
+    job.current = next;
+    const outcome = await next.promise;
+    // Unduhan yang sudah dibatalkan atau diganti tidak boleh mengubah tampilan.
+    if (job.current !== next) return;
+    job.current = null;
+    finish(outcome);
+  };
+
+  const install = async () => {
+    if (info) finish(await installDownloadedApk(info.version));
+  };
 
   const asset = info ? pickApkAsset(info.apks, Device.supportedCpuArchitectures ?? []) : null;
 
   return {
     check,
     availableTag: info?.tag ?? null,
-    reopen,
-    modalProps: {
-      visible: visible && info !== null,
-      version: info?.tag ?? '',
-      publishedAt: info?.publishedAt ?? '',
-      notes: info?.notes ?? [],
-      sizeLabel: asset ? formatApkSize(asset.sizeBytes) : '',
-      phase,
-      progress,
-      errorMessage: errorCode ? t(`update.errors.${errorCode}`) : undefined,
-      ignoreChecked,
-      onToggleIgnore: () => setIgnoreChecked((v) => !v),
-      onInstall: () => void onInstall(),
-      onClose,
-      onOpenGithub,
+    info,
+    sizeBytes: asset?.sizeBytes ?? 0,
+    view,
+    progress,
+    errorCode,
+    ignoreChecked,
+    openPopup,
+    openOffer,
+    toggleIgnore: () => setIgnoreChecked((v) => !v),
+    download: () => void download(),
+    install: () => void install(),
+    close,
+    openGithub: () => {
+      if (info) void Linking.openURL(info.pageUrl).catch(() => undefined);
     },
   };
 }

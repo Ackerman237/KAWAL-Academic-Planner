@@ -15,5 +15,3 @@ export * from './KawalDatePickerModal.tsx';
 export * from './KawalTimePickerModal.tsx';
 export * from './UndoSnackbar.tsx';
 export * from './KawalCoachmark.tsx';
-export * from './UpdateModal.tsx';
-export * from './UpdateDot.tsx';
