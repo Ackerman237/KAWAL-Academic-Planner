@@ -192,8 +192,8 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     >
       <StatusBar
         style={darkBar ? 'light' : 'dark'}
+        // Tanpa `animated`: animasi warnanya selesai sesudah splash dilepas dan menimpa warna layar tujuan.
         backgroundColor={darkBar ? DAILY_COLORS.bg : DAILY_COLORS.veil}
-        animated
       />
 
       <SplashLayer time={time} frame={veilFrame} style={styles.veil} />
