@@ -899,6 +899,16 @@ export const KAWAL_HOME = {
   heroBottom: 24,
   /** Latar tombol dan label di kartu sambutan hijau tua. */
   heroFaint: '#F7F4EA24',
+  // Kartu geser Beranda.
+  cardAutoMs: 6000,
+  cardMinHeight: 150,
+  ticketSide: 76,
+  dot: 6,
+  dotActive: 18,
+  ring: { size: 92, stroke: 11 },
+  barWidth: 16,
+  barMax: 66,
+  barMin: 4,
   contentTop: 28,
   contentBottom: 120,
   sectionGap: 24,

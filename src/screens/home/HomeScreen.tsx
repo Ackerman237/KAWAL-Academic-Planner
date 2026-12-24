@@ -14,34 +14,25 @@ import { useNavBar } from '../../components/ui/useNavBar.ts';
 import { toggleTaskDoneInDb, getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
 import { buildHomeViewData, formatHomeDateHeader, type HomeTaskItem } from '../../data/repositories/homeRepo.ts';
 import { expandOccurrences } from '../../domain/occurrences.ts';
-import { formatMinutesToTime, getEventsFromDb, getExceptionsFromDb } from '../../data/repositories/calendarRepo.ts';
+import { getEventsFromDb, getExceptionsFromDb } from '../../data/repositories/calendarRepo.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { filterActiveTasks, filterOverdueTasks } from '../../data/repositories/tasksRepo.ts';
 import { greetingVariant } from '../../data/repositories/greetingRepo.ts';
 import { greetingCount, greetingState } from '../../domain/homeGreeting.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { localDateStr, localTodayStr, isoWeekday } from '../../domain/time.ts';
-import { addDays, dayPart, findNextClass, splitSpan } from '../../domain/homeSummary.ts';
-import { daysFull } from '../../i18n/dateNames.ts';
-import type { EventKind, Occurrence } from '../../domain/types.ts';
+import { localDateStr, localTodayStr } from '../../domain/time.ts';
+import { addDays, dayPart } from '../../domain/homeSummary.ts';
+import type { Occurrence } from '../../domain/types.ts';
 import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 import { CustomToast } from './components/CustomToast.tsx';
 import { HomeHero } from './components/HomeHero.tsx';
 import { ProfileCard } from './components/ProfileCard.tsx';
-import { NextClassCard } from './components/NextClassCard.tsx';
-import { BADGE_KEYS } from '../../components/ui/kawal/AppBadge.tsx';
-import { isOnlineRoom, onlinePlatform, sessionBadges } from '../../domain/session.ts';
+import { HomeCards } from './components/HomeCards.tsx';
 import { NearestTasks } from './components/NearestTasks.tsx';
 import { EmptySchedule } from './components/EmptySchedule.tsx';
+import { spanText } from './spanText.ts';
 import { createStyles } from './home.styles.ts';
-
-const NEXT_LABEL_KEYS = {
-  LECTURE: 'home.nextClass',
-  PRACTICUM: 'home.nextPracticum',
-  EXAM: 'home.nextExam',
-  PERSONAL: 'home.nextActivity',
-} as const satisfies Record<EventKind, string>;
 
 export default function HomeScreen() {
   const styles = useThemedStyles(createStyles);
@@ -102,6 +93,7 @@ export default function HomeScreen() {
     const events = getEventsFromDb(semester?.id);
     const exceptions = getExceptionsFromDb();
     return {
+      semester,
       semesterId: semester?.id,
       semesterName: semester?.name,
       courses,
@@ -130,34 +122,12 @@ export default function HomeScreen() {
     [data, nowTime]
   );
 
-  const next = useMemo(
-    () => findNextClass(data.events, data.exceptions, todayStr, nowMinutes),
-    [data, todayStr, nowMinutes]
-  );
-
-  const spanText = (ms: number, short: boolean): string => {
-    const span = splitSpan(ms);
-    if (span.unit === 'days') return t('home.spanDays', { count: span.days });
-    if (span.unit === 'minutes') return t('home.spanMinutes', { count: span.minutes });
-    const hours = t('home.spanHours', { count: span.hours });
-    return short || span.minutes === 0 ? hours : `${hours} ${t('home.spanMinutes', { count: span.minutes })}`;
-  };
 
   const eventOf = (occ: Occurrence) => data.events.find((e) => e.id === occ.eventId);
-  const current = next.current;
-  const currentEvent = current ? eventOf(current) : undefined;
-
-  const afterText = (occ: Occurrence | undefined): string | undefined => {
-    if (!occ) return undefined;
-    const params = { title: eventOf(occ)?.title ?? '', time: formatMinutesToTime(occ.startMin) };
-    if (occ.date === todayStr) return t('home.afterThis', params);
-    if (occ.date === addDays(todayStr, 1)) return t('home.tomorrowClass', params);
-    return t('home.dayClass', { ...params, day: daysFull()[isoWeekday(occ.date) % 7] });
-  };
 
   const dueText = (task: HomeTaskItem) => {
     const diff = task.dueAt - nowTime;
-    const span = spanText(diff, true);
+    const span = spanText(t, diff, true);
     return t(diff < 0 ? 'home.lateBy' : 'home.inSpan', { span });
   };
 
@@ -256,32 +226,16 @@ export default function HomeScreen() {
           Keyboard.dismiss();
         }}
       >
-        {data.events.length === 0 ? (
+        {data.events.length === 0 && data.tasks.length === 0 ? (
           <EmptySchedule onAddCourse={hasCourses ? undefined : () => router.push('/course-form')} />
         ) : (
-          <NextClassCard
-            label={
-              current
-                ? t(next.state === 'ongoing' ? 'home.ongoing' : NEXT_LABEL_KEYS[currentEvent?.kind ?? 'LECTURE'])
-                : t('home.today')
-            }
-            title={
-              current
-                ? (currentEvent?.title ?? '')
-                : t(next.state === 'done' ? 'home.classesDone' : 'home.noClass')
-            }
-            countdown={
-              current
-                ? next.state === 'ongoing'
-                  ? t('home.endsIn', { span: spanText((current.endMin - nowMinutes) * 60_000, false) })
-                  : t('home.inSpan', { span: spanText((current.startMin - nowMinutes) * 60_000, false) })
-                : undefined
-            }
-            time={current ? `${formatMinutesToTime(current.startMin)} – ${formatMinutesToTime(current.endMin)}` : undefined}
-            room={current && isOnlineRoom(current.room) ? onlinePlatform(current.room) || current.room : current?.room}
-            badges={current && sessionBadges(current).map((tone) => ({ tone, label: t(BADGE_KEYS[tone]) }))}
-            after={afterText(next.after)}
-            onPress={() => router.push('/(tabs)/calendar')}
+          <HomeCards
+            events={data.events}
+            exceptions={data.exceptions}
+            tasks={data.tasks}
+            semester={data.semester}
+            now={nowTime}
+            todayStr={todayStr}
           />
         )}
 

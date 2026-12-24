@@ -19,3 +19,8 @@ Belum dibuat karena datanya belum ada:
 ## Sambutan baru (2026-12-24, keputusan pemilik; tidak ada di Figma)
 Kartu hijau tua (warna layar alarm) berisi tanggal, tombol cari dan profil (avatar kuning), kalimat 30/38 dengan bagian sorot kuning, dan paling banyak dua label ringkas. Menggantikan sambutan 11:52.
 Kalimat bergantung keadaan (belum ada matkul, terlambat, tenggat hari ini, ada tugas, masih ada kelas, beres) dan berganti tiap aplikasi dibuka (`src/domain/homeGreeting.ts`, `home.hello` di kamus).
+## Kartu geser (2026-12-24, keputusan pemilik; tidak ada di Figma)
+Menggantikan kartu hijau tua "Kelas berikutnya". Paling banyak tiga kartu, dipilih menurut keadaan (`src/domain/homeCards.ts`): kelas (selalu pertama), ujian 7 hari lagi atau kurang, tugas terlambat, jadwal besok (mulai 18.00), progres tugas minggu ini (cincin), kesibukan minggu ini (grafik batang), progres semester (pengisi).
+- Kartu kelas bergaya tiket: jam di sisi kuning. Sesudah kelas hari ini selesai berganti ke jadwal terdekat, sisi hijau muda berisi hari dan tanggal.
+- Berganti sendiri tiap 6 detik; berhenti begitu disentuh, saat kelas berlangsung atau mulai 60 menit lagi, dan di mode kurangi gerak.
+- Tanpa jadwal dan tanpa tugas: tetap kartu ajakan "Tambah Mata Kuliah".
