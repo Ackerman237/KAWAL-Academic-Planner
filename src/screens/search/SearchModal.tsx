@@ -95,7 +95,10 @@ function SearchContent({ onClose, semesterId }: SearchModalProps) {
   const eventRows = (events: Event[]) =>
     events.map((event) => ({
       key: event.id,
-      title: event.kind === 'PRACTICUM' ? t('search.practicumTitle', { title: event.title }) : event.title,
+      title:
+          event.kind === 'PRACTICUM' && !event.title.toLowerCase().startsWith(t('examForm.defaultPracticumTitle').toLowerCase())
+            ? t('search.practicumTitle', { title: event.title })
+            : event.title,
       subtitle: eventSubtitle(event),
       icon: Calendar,
       onPress: () => go('/(tabs)/calendar'),

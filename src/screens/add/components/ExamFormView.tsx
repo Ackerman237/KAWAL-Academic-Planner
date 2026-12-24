@@ -70,12 +70,16 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
   const [titleError, setTitleError] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [titleEdited, setTitleEdited] = useState(false);
   const savingRef = useRef(false);
 
   const course = availableCourses.find((c) => c.id === draft.courseId) ?? (event ? undefined : availableCourses[0]);
   const set = (patch: Partial<ExamDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
   const practicum = draft.kind === 'PRACTICUM';
   const recurring = isRecurringExam(draft);
+  // Nama praktikum mengikuti mata kuliahnya sampai diketik sendiri.
+  const autoTitle = (c: Course) => `${t(DEFAULT_TITLE_KEYS.PRACTICUM)} ${c.name}`;
+  const title = !event && practicum && !titleEdited && course ? autoTitle(course) : draft.title;
   const today = localTodayStr(Date.now());
   const shortcuts = [
     { label: t('taskForm.quickToday'), value: today },
@@ -90,6 +94,7 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
     setInitial(next);
     setDraft(next);
     setTitleError(false);
+    setTitleEdited(false);
     setDone(false);
     savingRef.current = false;
   }, [event]);
@@ -98,7 +103,7 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
 
   const save = () => {
     if (savingRef.current) return;
-    if (!draft.title.trim()) {
+    if (!title.trim()) {
       setTitleError(true);
       return;
     }
@@ -118,7 +123,7 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
       semesterId,
       courseId: course?.id,
       kind: draft.kind,
-      title: draft.title.trim(),
+      title: title.trim(),
       room: draft.room.trim() || undefined,
       ...examTiming(draft, weeklyValidity(semester, today, event)),
       startMin: draft.startMin,
@@ -181,10 +186,11 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
         <AppField
           label={t(practicum ? 'examForm.practicumName' : 'examForm.name')}
           placeholder={t(practicum ? 'examForm.practicumPh' : 'examForm.namePh')}
-          value={draft.title}
-          onChangeText={(title) => {
+          value={title}
+          onChangeText={(text) => {
             setTitleError(false);
-            set({ title });
+            setTitleEdited(true);
+            set({ title: text });
           }}
           error={titleError ? t('examForm.nameRequired') : undefined}
           spellCheck={false}
@@ -281,7 +287,10 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
         visible={picker === 'course'}
         courses={availableCourses}
         selectedId={course?.id}
-        onSelect={(c) => set({ courseId: c.id })}
+        onSelect={(c) => {
+          const follows = !!event && practicum && !!course && draft.title === autoTitle(course);
+          set({ courseId: c.id, ...(follows && { title: autoTitle(c) }) });
+        }}
         onClose={() => setPicker(null)}
       />
       <AppDateSheet visible={picker === 'date'} value={draft.date} onChange={(date) => set({ date })} onClose={() => setPicker(null)} />
