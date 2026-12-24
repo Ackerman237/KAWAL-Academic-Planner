@@ -2,16 +2,17 @@ import React from 'react';
 import { Modal, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Bell, Camera, ChevronRight, CloudUpload, Info, Settings, User } from 'lucide-react-native';
+import { Bell, Camera, ChevronRight, CloudUpload, Info, Settings, Sparkles, User } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { BRAND } from '../../../config/brand.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { modalAnimation } from '../../../features/device/motion.ts';
 import { AppAvatar } from '../../../components/ui/kawal/AppAvatar.tsx';
+import { AppAvatarFrame } from '../../../components/ui/kawal/AppAvatarFrame.tsx';
 import { PROFILE_FIELDS, filledCount, type Profile } from '../../../domain/profile.ts';
 import { createStyles } from './profileCard.styles.ts';
 
-export type ProfileRoute = '/profile' | '/profile?photo=1' | '/settings' | '/settings/notifications' | '/settings/backup' | '/settings/about';
+export type ProfileRoute = '/profile' | '/profile?photo=1' | '/avatar-frame' | '/settings' | '/settings/notifications' | '/settings/backup' | '/settings/about';
 
 interface ProfileCardProps {
   visible: boolean;
@@ -50,9 +51,11 @@ export function ProfileCard({ visible, semesterName, profile: person, hasUpdate,
       <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={t('profileCard.close')} />
       <View style={[styles.card, { top }]}>
         <View style={styles.identity}>
-          <View style={styles.avatar}>
-            <AppAvatar profile={person} size={profile.avatar} color={colors.onPrimary} />
-          </View>
+          <AppAvatarFrame size={profile.avatar}>
+            <View style={styles.avatar}>
+              <AppAvatar profile={person} size={profile.avatar} color={colors.onPrimary} />
+            </View>
+          </AppAvatarFrame>
           {name !== '' && <Text style={styles.name} numberOfLines={2}>{name}</Text>}
           <Text style={styles.semester} numberOfLines={1}>
             {person.semester !== null
@@ -63,10 +66,16 @@ export function ProfileCard({ visible, semesterName, profile: person, hasUpdate,
                 })
               : (semesterName ?? t('settings.noSemester'))}
           </Text>
-          <Pressable onPress={() => onOpen('/profile?photo=1')} style={styles.photoButton} accessibilityRole="button">
-            <Camera size={profile.photoIcon} color={colors.primary} strokeWidth={2} />
-            <Text style={styles.photoText}>{t('profile.changePhoto')}</Text>
-          </Pressable>
+          <View style={styles.photoRow}>
+            <Pressable onPress={() => onOpen('/profile?photo=1')} style={styles.photoButton} accessibilityRole="button">
+              <Camera size={profile.photoIcon} color={colors.primary} strokeWidth={2} />
+              <Text style={styles.photoText}>{t('profile.changePhoto')}</Text>
+            </Pressable>
+            <Pressable onPress={() => onOpen('/avatar-frame')} style={styles.photoButton} accessibilityRole="button">
+              <Sparkles size={profile.photoIcon} color={colors.primary} strokeWidth={2} />
+              <Text style={styles.photoText}>{t('frames.button')}</Text>
+            </Pressable>
+          </View>
         </View>
         <View style={styles.menu}>
           {items.map(({ route, icon: Icon, label, dot }) => (

@@ -19,6 +19,8 @@ import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { filterActiveTasks, filterOverdueTasks } from '../../data/repositories/tasksRepo.ts';
 import { greetingPick } from '../../data/repositories/greetingRepo.ts';
 import { greetingCount, greetingState, saluteKey } from '../../domain/homeGreeting.ts';
+import { refreshFrameRewards } from '../../data/repositories/avatarFrameRepo.ts';
+import { showToast } from '../../features/feedback/toast.ts';
 import { getProfile } from '../../data/repositories/profileRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { localDateStr, localTodayStr } from '../../domain/time.ts';
@@ -110,6 +112,12 @@ export default function HomeScreen() {
       tasks: getTasksFromDb(semester?.id),
     };
   }, [refreshKey]);
+
+  // Catat hari ini dan beri tahu sekali bila ada bingkai foto yang baru terbuka.
+  useEffect(() => {
+    const [first] = refreshFrameRewards(todayStr);
+    if (first) showToast(t('frames.unlocked', { name: t(`frames.name.${first}`) }));
+  }, [todayStr, refreshKey]);
 
   // Dihitung dari semua semester, supaya semester baru tidak memunculkannya lagi.
   const mission = useMemo(() => {

@@ -1,0 +1,54 @@
+import { StyleSheet } from 'react-native';
+import { KAWAL_FRAME, type AppTheme } from '../../theme/tokens.ts';
+
+export const createStyles = ({ kawal }: AppTheme) => {
+  const { border, colors, radius, space, text } = kawal;
+  return StyleSheet.create({
+    safe: { flex: 1, backgroundColor: colors.bg },
+    content: { paddingHorizontal: space.s20, paddingBottom: space.s24, gap: space.s16 },
+    hero: { alignItems: 'center', paddingVertical: space.s24 },
+    avatar: {
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primary,
+    },
+    section: { ...text.sectionTitle, color: colors.text },
+    rings: { flexDirection: 'row', justifyContent: 'space-between' },
+    swatchOuter: {
+      padding: space.s4,
+      borderRadius: radius.pill,
+      borderWidth: border.strong,
+      borderColor: 'transparent',
+    },
+    swatchSelected: { borderColor: colors.primary },
+    swatch: {
+      width: KAWAL_FRAME.swatch,
+      height: KAWAL_FRAME.swatch,
+      borderRadius: radius.pill,
+      borderWidth: border.thin,
+      borderColor: colors.line,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    swatchNone: { ...text.itemTitle, color: colors.textMuted },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.s12 },
+    card: {
+      width: '48%',
+      alignItems: 'center',
+      gap: space.s4,
+      paddingHorizontal: space.s8,
+      paddingTop: space.s24,
+      paddingBottom: space.s12,
+      borderRadius: radius.card,
+      borderWidth: border.strong,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+    },
+    cardSelected: { borderColor: colors.primary },
+    locked: { opacity: KAWAL_FRAME.lockedOpacity },
+    name: { ...text.buttonSmall, color: colors.text, textAlign: 'center', marginTop: space.s16 },
+    hint: { ...text.label, color: colors.textMuted, textAlign: 'center' },
+    progress: { ...text.label, color: colors.primary },
+  });
+};

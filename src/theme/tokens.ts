@@ -848,6 +848,29 @@ export const KAWAL_NOTIF = {
 } as const;
 
 // Layar Nada & Layar Alarm (24:9742). Kartu pratinjau memakai warna layar alarm (tetap di mode gelap).
+/** Bingkai foto (2026-12-25, rancangan disetujui pemilik; tidak ada di Figma). Tetap sama di semua palet. */
+export const KAWAL_FRAME = {
+  /** Bidang gambar dan garis tengah foto di dalamnya. */
+  box: 120,
+  photo: 72,
+  ringWidth: 7,
+  ring: { yellow: '#FFD84D', white: '#F7F4EA', black: '#1C1C1C', green: '#A9C9A4' },
+  art: {
+    leaf: '#6FA85B',
+    fur: '#E59A52',
+    feather: '#8A6A4F',
+    paper: '#F7F4EA',
+    ink: '#264236',
+    gold: '#FFD84D',
+  },
+  /** Di Beranda bingkai muat selebar tombol di sebelahnya: cincin lebih tipis, hiasan diperkecil. */
+  compact: { ringWidth: 5, decorScale: 0.86, hitSlop: 4 },
+  preview: 128,
+  thumb: 64,
+  swatch: 36,
+  lockedOpacity: 0.35,
+};
+
 export const KAWAL_ALARM = {
   screen: { bg: '#264236', text: '#F7F4EA', soft: '#D8DEC9', accent: '#FFD84D' },
   top: 24,

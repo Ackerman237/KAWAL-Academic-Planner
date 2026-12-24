@@ -4,12 +4,14 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
+import { KAWAL_FRAME } from '../../../theme/tokens.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts';
 import { heroHeight } from '../../../features/splash/heroDrop.ts';
 import { splitHighlight } from '../../../domain/homeGreeting.ts';
 import { AppAvatar } from '../../../components/ui/kawal/AppAvatar.tsx';
 import { useMotion } from '../../../features/device/useMotion.ts';
+import { AppAvatarFrame } from '../../../components/ui/kawal/AppAvatarFrame.tsx';
 import { useHeaderTop } from '../../../components/ui/kawal/useHeaderTop.ts';
 import type { Profile } from '../../../domain/profile.ts';
 import { createStyles } from '../home.styles.ts';
@@ -58,10 +60,12 @@ export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, on
           >
             <Search size={20} strokeWidth={2.1} color={alarm.screen.text} />
           </Pressable>
+          <AppAvatarFrame size={size.touch} compact>
           <Pressable
             ref={avatarRef}
             collapsable={false}
             onPress={onProfile}
+            hitSlop={KAWAL_FRAME.compact.hitSlop}
             style={styles.avatar}
             accessibilityRole="button"
             accessibilityLabel={t('home.profileLabel')}
@@ -69,6 +73,7 @@ export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, on
             <AppAvatar profile={profile} size={size.touch} color={alarm.screen.bg} />
             {hasUpdate && <View style={styles.updateDot} />}
           </Pressable>
+          </AppAvatarFrame>
         </View>
       </HeroRow>
       <HeroRow order={1}>

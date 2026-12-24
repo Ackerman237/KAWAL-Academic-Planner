@@ -66,6 +66,26 @@ export const id = {
     appearanceSub: 'Mode, palet warna, font',
     semesterSub: 'Kelola semester dan periodenya',
   },
+  frames: {
+    title: 'Bingkai foto',
+    button: 'Bingkai',
+    ringTitle: 'Warna cincin',
+    shapeTitle: 'Bentuk',
+    open: 'Sudah terbuka',
+    unlocked: 'Bingkai baru terbuka: {{name}}',
+    ring: { yellow: 'Kuning', white: 'Putih', black: 'Hitam', green: 'Hijau', none: 'Tanpa cincin' },
+    name: { plain: 'Polos', sprout: 'Tunas', cat: 'Kucing kutu buku', owl: 'Burung hantu', toga: 'Toga', diligent: 'Rajin tepat waktu' },
+    rule: {
+      streak: 'Buka {{goal}} hari berturut-turut',
+      semesters: 'Selesaikan {{goal}} semester',
+      onTime: 'Selesaikan {{goal}} tugas tepat waktu',
+    },
+    progress: {
+      streak: '{{current}} dari {{goal}} hari',
+      semesters: '{{current}} dari {{goal}} semester',
+      onTime: '{{current}} dari {{goal}} tugas',
+    },
+  },
   profileCard: {
     backup: 'Cadangan data',
     about: 'Tentang {{app}}',

@@ -29,6 +29,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
       backgroundColor: colors.primary,
     },
     name: { ...text.itemTitle, color: colors.text, textAlign: 'center' },
+    photoRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.s8 },
     photoButton: {
       flexDirection: 'row',
       alignItems: 'center',

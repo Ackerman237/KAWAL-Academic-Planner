@@ -74,6 +74,26 @@ export const en: Widen<typeof id> = {
     appearanceSub: 'Mode, color palette, font',
     semesterSub: 'Manage semesters and their periods',
   },
+  frames: {
+    title: 'Photo frame',
+    button: 'Frame',
+    ringTitle: 'Ring colour',
+    shapeTitle: 'Style',
+    open: 'Unlocked',
+    unlocked: 'New frame unlocked: {{name}}',
+    ring: { yellow: 'Yellow', white: 'White', black: 'Black', green: 'Green', none: 'No ring' },
+    name: { plain: 'Classic', sprout: 'Sprout', cat: 'Bookworm cat', owl: 'Night owl', toga: 'Grad cap', diligent: 'Right on time' },
+    rule: {
+      streak: 'Drop by {{goal}} days in a row',
+      semesters: 'Finish {{goal}} semester',
+      onTime: 'Beat the deadline {{goal}} times',
+    },
+    progress: {
+      streak: '{{current}} of {{goal}} days',
+      semesters: '{{current}} of {{goal}} semester',
+      onTime: '{{current}} of {{goal}} tasks',
+    },
+  },
   profileCard: {
     backup: 'Backup data',
     about: 'About {{app}}',
