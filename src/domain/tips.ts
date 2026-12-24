@@ -84,7 +84,7 @@ export interface HelpTopic {
   isNew?: boolean;
 }
 
-/** Pusat bantuan (23:8868). Bagian Masukan menyusul di tahap 4.7. */
+/** Topik di Pusat bantuan (23:8868). */
 export const HELP_SECTIONS: readonly { id: HelpSectionId; topics: readonly HelpTopic[] }[] = [
   {
     id: 'schedule',

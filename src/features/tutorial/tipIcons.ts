@@ -1,6 +1,7 @@
 import {
   Bell,
   BookOpen,
+  Bug,
   CalendarCheck,
   CalendarDays,
   CloudUpload,
@@ -10,6 +11,7 @@ import {
   House,
   Layers,
   ListChecks,
+  MessageSquare,
   MousePointerClick,
   MoveVertical,
   Palette,
@@ -21,6 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import type { TutorialTargetId } from '../../domain/tutorial.ts';
+import type { FeedbackKind } from '../../domain/feedback.ts';
 import type { HelpTopicId, TipId } from '../../domain/tips.ts';
 
 export const TOUR_ICONS: Partial<Record<TutorialTargetId, LucideIcon>> = {
@@ -51,6 +54,11 @@ export const TIP_ICONS: Record<TipId, LucideIcon> = {
   backup: CloudUpload,
   semester: GraduationCap,
   appearance: Palette,
+};
+
+export const FEEDBACK_ICONS: Record<FeedbackKind, LucideIcon> = {
+  bug: Bug,
+  idea: MessageSquare,
 };
 
 export const TOPIC_ICONS: Record<HelpTopicId, LucideIcon> = {

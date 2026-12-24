@@ -35,10 +35,10 @@ export function ProfileCard({ visible, semesterName, profile: person, hasUpdate,
   const items = [
     // Sesudah lengkap, pintu masuknya baris tetap di paling atas (23:6958).
     ...(complete ? [{ route: '/profile', icon: User, label: t('profile.title'), dot: false } as const] : []),
-    { route: '/settings', icon: Settings, label: t('settings.title'), dot: hasUpdate },
+    { route: '/settings', icon: Settings, label: t('settings.title'), dot: false },
     { route: '/settings/notifications', icon: Bell, label: t('settings.notificationsShort'), dot: false },
     { route: '/settings/backup', icon: CloudUpload, label: t('profileCard.backup'), dot: false },
-    { route: '/settings/about', icon: Info, label: t('profileCard.about', { app: BRAND.appName }), dot: false },
+    { route: '/settings/about', icon: Info, label: t('profileCard.about', { app: BRAND.appName }), dot: hasUpdate },
   ] as const;
 
   // Posisi mengikuti hero Beranda, yang menambah jarak atas pada layar berponi tinggi.

@@ -11,7 +11,6 @@ import {
   CircleHelp,
   CloudUpload,
   Cpu,
-  Info,
   Languages,
   Palette,
   Volume2,
@@ -20,8 +19,6 @@ import {
 import { AppMenuRow } from '../../components/ui/kawal/AppMenuRow.tsx';
 import { AppTopBar } from '../../components/ui/kawal/AppTopBar.tsx';
 import { useThemedStyles } from '../../theme/ThemeProvider.tsx';
-import { useAvailableUpdate } from '../../features/update/updateStore.ts';
-import { BRAND } from '../../config/brand.ts';
 import { APP_VERSION } from '../../config/appVersion.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 import { getLanguagePreference } from '../../data/repositories/languageRepo.ts';
@@ -39,14 +36,12 @@ interface SettingsRow {
   title: string;
   subtitle: string;
   onPress: () => void;
-  dot?: boolean;
 }
 
 export default function SettingsScreen() {
   const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { t } = useTranslation();
-  const hasUpdate = useAvailableUpdate() !== null;
   const { preference } = useDeviceTier();
   const [, setTick] = React.useState(0);
   useFocusEffect(
@@ -71,6 +66,7 @@ export default function SettingsScreen() {
   const open = (route: string) => () => router.push(route as never);
 
   // Urutan frame 31:1345; efek suara, performa, nada alarm, dan arsip di atas Bantuan (keputusan pemilik).
+  // Tentang hanya ada di kartu profil, supaya tidak dobel dan pembaruan cepat dicapai (keputusan pemilik).
   const rows: SettingsRow[] = [
     {
       id: 'appearance',
@@ -141,14 +137,6 @@ export default function SettingsScreen() {
       title: t('settings.help'),
       subtitle: t('settings.helpSub'),
       onPress: open('/settings/help'),
-    },
-    {
-      id: 'about',
-      icon: Info,
-      title: t('settings.about'),
-      subtitle: BRAND.appName,
-      onPress: open('/settings/about'),
-      dot: hasUpdate,
     },
   ];
 

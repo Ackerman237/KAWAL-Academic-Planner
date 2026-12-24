@@ -1514,6 +1514,18 @@ export const KAWAL_HELP = {
   tipGap: 2,
 } as const;
 
+// Masukan (tanpa gambar Figma; memakai ukuran komponen yang sudah ada).
+export const KAWAL_FEEDBACK = {
+  cardPadding: 14,
+  tile: 44,
+  icon: 20,
+  areaGap: 6,
+  mainHeight: 88,
+  detailHeight: 44,
+  sendIcon: 18,
+  menuIcon: 22,
+} as const;
+
 export const KAWAL_SHADOWS = {
   spotlight: { boxShadow: '0px 0px 16px rgba(255, 216, 77, 0.55)' },
   tour: { boxShadow: '0px 14px 34px rgba(0, 0, 0, 0.22)' },
@@ -1555,6 +1567,7 @@ export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL
     tour: KAWAL_TOUR,
     mission: KAWAL_MISSION,
     help: KAWAL_HELP,
+    feedback: KAWAL_FEEDBACK,
     about: KAWAL_ABOUT,
     update: KAWAL_UPDATE,
     backup: KAWAL_BACKUP,

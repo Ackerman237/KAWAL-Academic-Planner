@@ -9,8 +9,9 @@ import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
 import { AppSheet } from '../../../components/ui/kawal/AppSheet.tsx';
 import { tutorialRepo } from '../../../data/repositories/tutorialRepo.ts';
 import { HELP_SECTIONS, isTopicRead, matchesQuery, type HelpTopic } from '../../../domain/tips.ts';
+import { FEEDBACK_KINDS, type FeedbackKind } from '../../../domain/feedback.ts';
 import { showToast } from '../../../features/feedback/toast.ts';
-import { TIP_ICONS, TOPIC_ICONS } from '../../../features/tutorial/tipIcons.ts';
+import { FEEDBACK_ICONS, TIP_ICONS, TOPIC_ICONS } from '../../../features/tutorial/tipIcons.ts';
 import { resetTipSession } from '../../../features/tutorial/tipSession.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { createStyles } from './help.styles.ts';
@@ -32,6 +33,10 @@ export default function HelpScreen() {
     ...section,
     topics: section.topics.filter((item) => matchesQuery(topicText(item), query)),
   })).filter((section) => section.topics.length > 0);
+
+  const feedback = FEEDBACK_KINDS.filter((kind) =>
+    matchesQuery(`${t('help.sections.feedback')} ${t(`help.feedback.${kind}`)}`, query)
+  );
 
   const openTopic = (item: HelpTopic) => {
     item.tips.forEach(tutorialRepo.markTipSeen);
@@ -85,6 +90,26 @@ export default function HelpScreen() {
     );
   };
 
+  const renderFeedback = (kind: FeedbackKind, index: number) => {
+    const Icon = FEEDBACK_ICONS[kind];
+    return (
+      <React.Fragment key={kind}>
+        {index > 0 && <View style={styles.divider} />}
+        <Pressable
+          style={styles.row}
+          onPress={() => router.push({ pathname: '/settings/feedback', params: { kind } } as never)}
+          accessibilityRole="button"
+        >
+          <View style={styles.tile}>
+            <Icon size={help.icon} strokeWidth={2} color={colors.primary} />
+          </View>
+          <Text style={styles.rowTitle}>{t(`help.feedback.${kind}`)}</Text>
+          <ChevronRight size={help.icon} strokeWidth={2.2} color={colors.textMuted} />
+        </Pressable>
+      </React.Fragment>
+    );
+  };
+
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView
@@ -131,7 +156,13 @@ export default function HelpScreen() {
             <View style={styles.group}>{section.topics.map(renderTopic)}</View>
           </View>
         ))}
-        {sections.length === 0 && <Text style={styles.empty}>{t('help.notFound')}</Text>}
+        {feedback.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.label} accessibilityRole="header">{t('help.sections.feedback')}</Text>
+            <View style={styles.group}>{feedback.map(renderFeedback)}</View>
+          </View>
+        )}
+        {sections.length + feedback.length === 0 && <Text style={styles.empty}>{t('help.notFound')}</Text>}
 
         <Pressable style={styles.reset} onPress={resetTips} accessibilityRole="button">
           <Text style={styles.resetText}>{t('help.reset')}</Text>

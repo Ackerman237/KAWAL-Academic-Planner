@@ -15,7 +15,7 @@ Sumber: Figma "New KAWAL", deretan "Tutorial final" `23:8169` sampai `23:8868` d
 - Langkah terakhir memakai tombol "Selesai".
 
 ## Belum dibuat
-- Bagian "Masukan" di Pusat bantuan (Laporkan masalah, Beri saran): menunggu tahap 4.7.
+- Bagian "Masukan" di Pusat bantuan (Laporkan masalah, Beri saran): sudah dibuat, lihat `kawal-masukan-4.7.md`.
 - Tombol "?" di Kalender dan Tugas, serta tur "Apa yang baru": ada di rencana, belum pernah digambar.
 
 ## Jebakan

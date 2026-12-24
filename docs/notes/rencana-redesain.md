@@ -59,7 +59,7 @@ Dibuat 2026-12-23. Sumber desain: Figma "New KAWAL" (dibaca lewat plugin FigCraf
 | 4.4 | Tutorial dan Pusat bantuan: **dibuat 2026-12-24**, acuan `design-refs/kawal-tutorial-4.4.md` |
 | 4.5 | Pertemuan per mata kuliah (catatan, tautan, file): **dibuat 2026-12-24**, acuan `design-refs/kawal-pertemuan-4.5.md` |
 | 4.6 | Pilihan 8 palet, 6 font, gaya navbar Menyatu: **dibuat 2026-12-24**, acuan `design-refs/kawal-tampilan-4.6.md` |
-| 4.7 | Masukan (saran dan laporan masalah) |
+| 4.7 | Masukan (saran dan laporan masalah). Selesai 2026-12-24; pengiriman ke server menyusul setelah aplikasi selesai |
 
 ### 5. Penutup
 Hapus token dan komponen lama, uji di HP (terang dan gelap), naikkan versi, baru rilis.

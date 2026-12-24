@@ -13,6 +13,8 @@ export interface AppTopBarProps {
   variant?: 'page' | 'form';
   actionLabel?: string;
   onAction?: () => void;
+  /** Tombol ikon di kanan, sebagai ganti aksi teks. */
+  right?: React.ReactNode;
 }
 
 export const AppTopBar: React.FC<AppTopBarProps> = ({
@@ -22,6 +24,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   variant = 'page',
   actionLabel,
   onAction,
+  right,
 }) => {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
@@ -51,6 +54,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
           <Text style={styles.action}>{actionLabel}</Text>
         </Pressable>
       )}
+      {right !== undefined && <View style={styles.actionSlot}>{right}</View>}
     </View>
   );
 };
