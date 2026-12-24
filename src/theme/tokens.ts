@@ -156,6 +156,10 @@ export const KAWAL_NAV = {
   // Di bawah lebar ini tab terpilih memakai jarak dalam yang lebih rapat.
   compactBelow: 380,
   fab: 64,
+  /** Pil melayang: ikon tab biasa, tinggi sorotan, dan lama sorotan bergeser antar tab. */
+  idleIcon: 22,
+  activeHeight: 40,
+  slideMs: 280,
   /** Lama geser keluar-masuk saat navbar disembunyikan (Kalender diam). */
   hideMs: 450,
   /** Diam selama ini sebelum navbar melayang disembunyikan. */

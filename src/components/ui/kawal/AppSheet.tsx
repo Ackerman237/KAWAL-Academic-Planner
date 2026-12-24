@@ -1,5 +1,5 @@
 import React from 'react';
-import { Animated, Modal, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
+import { Animated, Modal, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Pressable } from '../KawalPressable.tsx';
 import { useSheetBehavior } from '../useSheetBehavior.ts';
 import type { AppTheme } from '../../../theme/tokens.ts';
@@ -12,6 +12,8 @@ export interface AppSheetProps {
   closeLabel: string;
   title?: string;
   titleStyle?: StyleProp<TextStyle>;
+  /** Gaya area gulir, mis. untuk merapatkannya ke judul. */
+  bodyStyle?: StyleProp<ViewStyle>;
   actionLabel?: string;
   onAction?: () => void;
   /** Isi kanan judul selain tautan teks (mis. tombol tutup atau zona waktu). */
@@ -28,6 +30,7 @@ export const AppSheet: React.FC<AppSheetProps> = ({
   closeLabel,
   title,
   titleStyle,
+  bodyStyle,
   actionLabel,
   onAction,
   headerRight,
@@ -59,7 +62,7 @@ export const AppSheet: React.FC<AppSheetProps> = ({
           )}
           <ScrollView
             ref={scrollRef}
-            style={styles.scroll}
+            style={[styles.scroll, bodyStyle]}
             contentContainerStyle={[styles.content, keyboardHeight > 0 && styles.contentKeyboard]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}

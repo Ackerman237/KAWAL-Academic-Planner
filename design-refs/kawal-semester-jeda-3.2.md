@@ -16,6 +16,7 @@
 
 ## Perilaku yang tidak tergambar
 - Jeda istirahat: frame nonaktif tidak punya tombol simpan, jadi sakelar utama langsung tersimpan. Isian lain tersimpan lewat "Simpan Pengaturan".
+- Jeda istirahat (diminta pemilik 2026-12-25): tiga pilihan label ditumpuk selebar lembar, bukan berjejer membungkus.
 - Galat nama dan periode tampil di bawah kolom, bukan dialog.
 - Petunjuk "Tekan lama..." hanya tampil bila ada semester yang bisa dihapus.
 

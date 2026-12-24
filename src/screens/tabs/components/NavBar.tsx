@@ -9,6 +9,7 @@ import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts
 import type { TutorialTargetId } from '../../../domain/tutorial.ts';
 import { useMotion } from '../../../features/device/useMotion.ts';
 import { MergedBar } from './MergedBar.tsx';
+import { FloatingPill, iconStroke } from './FloatingPill.tsx';
 import { createStyles } from './navBar.styles.ts';
 
 interface TabItem {
@@ -27,15 +28,11 @@ const TABS: Record<string, TabItem> = {
 /** Sisi tab di bilah menempel: 0 kiri tombol tambah, 1 kanan. */
 const TAB_SIDE: Record<string, number> = { index: 0, calendar: 0, tasks: 1, courses: 1 };
 
-// Ketebalan garis ikon di Figma 1.75px; lucide menghitungnya pada bidang 24.
-const iconStroke = (size: number) => (1.75 * 24) / size;
-
-function TabButton({ item, label, active, merged, narrow, onPress }: {
+function TabButton({ item, label, active, narrow, onPress }: {
   item: TabItem;
   label: string;
   active: boolean;
-  /** Di bilah menempel; `narrow` saat tab tetangganya yang terpilih. */
-  merged: boolean;
+  /** Benar saat tab tetangganya di bilah menempel yang terpilih. */
   narrow: boolean;
   onPress: () => void;
 }) {
@@ -43,10 +40,7 @@ function TabButton({ item, label, active, merged, narrow, onPress }: {
   const { theme } = useTheme();
   const ref = useTutorialTarget<View>(item.target);
   const Icon = item.icon;
-  const { width } = useWindowDimensions();
-  const compact = !merged && width < theme.kawal.nav.compactBelow;
-  const size = !active ? 22 : merged ? theme.kawal.nav.merged.tabIcon : item.activeSize;
-  const idleStyle = merged ? [styles.barIdle, narrow && styles.barIdleNarrow] : styles.idleTab;
+  const size = active ? theme.kawal.nav.merged.tabIcon : theme.kawal.nav.idleIcon;
   return (
     <Pressable
       ref={ref}
@@ -55,7 +49,7 @@ function TabButton({ item, label, active, merged, narrow, onPress }: {
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      style={active ? [styles.activeTab, merged && styles.barActive, compact && styles.activeCompact] : idleStyle}
+      style={active ? [styles.barActiveTab, styles.barActive] : [styles.barIdle, narrow && styles.barIdleNarrow]}
     >
       <Icon
         size={size}
@@ -63,7 +57,7 @@ function TabButton({ item, label, active, merged, narrow, onPress }: {
         color={active ? theme.kawal.colors.onPrimary : theme.kawal.colors.textMuted}
       />
       {active && (
-        <Text style={merged ? styles.barLabel : styles.label} numberOfLines={1}>
+        <Text style={styles.barLabel} numberOfLines={1}>
           {label}
         </Text>
       )}
@@ -120,27 +114,35 @@ export function NavBar({ state, descriptors, navigation, hidden }: NavBarProps &
     const active = state.index === index;
     return [
       {
+        ...item,
+        key: route.key,
+        name: route.name,
+        label: descriptors[route.key]?.options.title ?? route.name,
         active,
-        button: (
-          <TabButton
-            key={route.key}
-            item={item}
-            label={descriptors[route.key]?.options.title ?? route.name}
-            active={active}
-            merged={merged}
-            narrow={(TAB_SIDE[route.name] ?? 0) === (TAB_SIDE[current] ?? 0)}
-            onPress={() => {
-              const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-              if (!active && !event.defaultPrevented) navigation.navigate(route.name, route.params);
-            }}
-          />
-        ),
+        onPress: () => {
+          const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+          if (!active && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+        },
       },
     ];
   });
 
-  if (merged) return <MergedBar height={barHeight} groups={[tabs.slice(0, 2), tabs.slice(2)]} />;
-
+  if (merged) {
+    const buttons = tabs.map((tab) => ({
+      active: tab.active,
+      button: (
+        <TabButton
+          key={tab.key}
+          item={tab}
+          label={tab.label}
+          active={tab.active}
+          narrow={(TAB_SIDE[tab.name] ?? 0) === (TAB_SIDE[current] ?? 0)}
+          onPress={tab.onPress}
+        />
+      ),
+    }));
+    return <MergedBar height={barHeight} groups={[buttons.slice(0, 2), buttons.slice(2)]} />;
+  }
   return (
     <Animated.View
       style={[
@@ -156,9 +158,7 @@ export function NavBar({ state, descriptors, navigation, hidden }: NavBarProps &
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
     >
-      <View style={styles.pill} accessibilityRole="tablist">
-        {tabs.map((tab) => tab.button)}
-      </View>
+      <FloatingPill tabs={tabs} />
       <View style={{ width: pillGap(width, nav.sideMargin, nav.minGap, nav.fullGapFrom) }} />
     </Animated.View>
   );

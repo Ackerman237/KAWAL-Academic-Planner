@@ -13,7 +13,9 @@ export const createStyles = ({ kawal }: AppTheme) => {
       justifyContent: 'center',
       backgroundColor: colors.surfaceSunken,
     },
-    desc: { ...text.breakDesc, color: colors.textMuted, marginTop: -breakSheet.headerLift },
+    // Deskripsi didekatkan ke judul dengan menaikkan area gulirnya, supaya barisnya tidak terpotong.
+    body: { marginTop: -breakSheet.headerLift },
+    desc: { ...text.breakDesc, color: colors.textMuted },
     card: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -49,9 +51,10 @@ export const createStyles = ({ kawal }: AppTheme) => {
       borderColor: colors.line,
     },
     fridayTimes: { marginTop: breakSheet.blockGap - breakSheet.labelGap },
-    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s8 },
+    chips: { gap: space.s8 },
     chip: {
       height: breakSheet.chipHeight,
+      alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: breakSheet.chipPadding,
       borderRadius: radius.pill,

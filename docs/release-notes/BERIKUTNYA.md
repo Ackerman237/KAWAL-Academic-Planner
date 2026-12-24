@@ -14,8 +14,8 @@
 - **Desain baru**: Semua layar utama didesain ulang supaya lebih tenang dan mudah dibaca, terang maupun gelap.
 - **Beranda**: Kartu geser menampilkan kelas berikutnya dan tugas terdekat, dan berputar terus ke arah yang sama.
 - **Centang tugas**: Di layar Tugas, tugas yang dicentang langsung pindah ke Selesai tanpa notifikasi. Salah centang bisa dikembalikan dari sana.
-- **Kalender**: Tampilan bulan mengikuti jari, hari Minggu berwarna merah, dan garis jam sekarang tersambung ke jadwal di bawahnya.
-- **Ikon atas dan navbar**: Ikon di atas layar kini sejajar, dan navbar melayang turun halus setelah 30 detik tidak disentuh.
+- **Kalender**: Tampilan bulan mengikuti jari, hari Minggu berwarna merah, garis jam sekarang tersambung ke jadwal di bawahnya, dan pengaturan jeda istirahat lebih rapi.
+- **Ikon atas dan navbar**: Ikon di atas layar kini sejajar, dan navbar melayang turun halus setelah 30 detik tidak disentuh dan sorotannya bergeser saat pindah tab.
 - **Tugas**: Dibagi jadi Aktif, Mendesak, dan Selesai. Mendesak berisi tugas terlambat, prioritas tinggi, dan yang tenggatnya sudah dekat.
 - **Animasi pembuka dan ikon**: Logo K baru, cerita pembuka baru, dan animasi harian yang menyambung ke Beranda.
 - **Cadangan**: Cadangan baru tidak lagi meminta kata sandi. Cadangan lama yang terkunci tetap bisa dipulihkan.

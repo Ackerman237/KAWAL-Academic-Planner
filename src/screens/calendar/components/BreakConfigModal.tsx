@@ -73,6 +73,7 @@ export const BreakConfigModal: React.FC<BreakConfigModalProps> = ({ visible, onC
       closeLabel={t('session.closeA11y')}
       title={t('breakCfg.title')}
       titleStyle={styles.title}
+      bodyStyle={styles.body}
       headerRight={
         <Pressable
           style={styles.close}
