@@ -19,7 +19,7 @@ import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { isoWeekday, localDateStr } from '../../domain/time.ts';
 import { addDays } from '../../domain/homeSummary.ts';
 import { CourseCard } from './components/CourseCard.tsx';
-import { KawalSemesterModal } from './components/KawalSemesterModal.tsx';
+import { SemesterPickerSheet } from './components/SemesterPickerSheet.tsx';
 import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import { createStyles } from './courses.styles.ts';
 
@@ -174,12 +174,14 @@ export default function CoursesScreen() {
 
       <SearchModal visible={isSearchOpen} onClose={() => setIsSearchOpen(false)} semesterId={currentSemesterId} />
 
-      <KawalSemesterModal
+      <SemesterPickerSheet
         visible={isSemesterModalOpen}
-        selectedSemesterId={currentSemesterId}
-        onSelectSemester={(newSemId) => {
-          setSelectedSemesterId(newSemId);
-          setRefreshKey((k) => k + 1);
+        semesters={allSemesters}
+        selectedId={currentSemesterId}
+        onSelect={setSelectedSemesterId}
+        onManage={() => {
+          setIsSemesterModalOpen(false);
+          router.push('/settings/semester');
         }}
         onClose={() => setIsSemesterModalOpen(false)}
       />

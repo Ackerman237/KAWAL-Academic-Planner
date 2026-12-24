@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Keyboard, ScrollView, TextInput, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { THEME } from '../../theme/tokens.ts';
+import { useTheme } from '../../theme/ThemeProvider.tsx';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
 
 const FOCUS_TOP_GAP = 48;
 const FOCUS_BOTTOM_GAP = 48;
 
-// Perilaku lembar bawah (geser masuk/keluar, keyboard, gulir ke isian aktif), dipakai KawalSheet dan AppSheet.
+// Perilaku lembar bawah (geser masuk/keluar, keyboard, gulir ke isian aktif) untuk AppSheet.
 export function useSheetBehavior(visible: boolean, onClosed?: () => void) {
   const { capabilities } = useDeviceTier();
+  const { size } = useTheme().theme.kawal;
   const { height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const slide = useRef(new Animated.Value(0)).current;
@@ -74,7 +75,7 @@ export function useSheetBehavior(visible: boolean, onClosed?: () => void) {
   }, [keyboardHeight, alignFocusedInput]);
 
   const maxHeight = Math.min(
-    screenHeight * THEME.modal.sheetMaxHeight,
+    screenHeight * size.sheetMax,
     screenHeight - keyboardHeight - insets.top - 16,
   );
   const translateY = slide.interpolate({ inputRange: [0, 1], outputRange: [maxHeight, 0] });

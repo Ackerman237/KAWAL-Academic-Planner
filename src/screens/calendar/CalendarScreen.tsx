@@ -233,7 +233,7 @@ export default function CalendarScreen() {
     try {
       toggleTaskDoneInDb(task.id, task.status !== 'DONE');
     } catch (err: any) {
-      showAlert({ title: t('home.updateFailed'), message: err?.message || t('calendar.toggleFailed'), variant: 'danger' });
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t('calendar.toggleFailed') });
       return;
     }
     refresh();
@@ -265,7 +265,7 @@ export default function CalendarScreen() {
       change();
       reconcileAlarmQueue();
     } catch (err: any) {
-      showAlert({ title: t('home.updateFailed'), message: err?.message || t(failedKey), variant: 'danger' });
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t(failedKey) });
       return;
     }
     setDetailOcc(null);
@@ -282,13 +282,11 @@ export default function CalendarScreen() {
     if (!clash) return null;
     const span = (from: number, to: number) => `${formatMinutesToTime(from)}–${formatMinutesToTime(to)}`;
     return {
-      mode: 'confirm',
       courseName: data.events.find((e) => e.id === clash.eventId)?.title,
       existingTime: span(clash.startMin, clash.endMin),
-      existingRoom: clash.room ?? t('calendar.roomUnset'),
-      incomingName: occ.title,
+      existingRoom: clash.room,
       incomingTime: span(target.startMin, target.endMin),
-      incomingRoom: target.room?.trim() || t('calendar.roomUnset'),
+      incomingRoom: target.room?.trim(),
       overlapMinutes: Math.min(target.endMin, clash.endMin) - Math.max(target.startMin, clash.startMin),
     };
   };

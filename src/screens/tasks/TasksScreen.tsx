@@ -26,9 +26,10 @@ import {
 } from '../../data/repositories/taskArchiveRepo.ts';
 import { layoutAnimateNext } from '../../features/device/motion.ts';
 import { NAV_COVERED_EVENT } from '../../features/device/navEvents.ts';
-import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
+import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
+import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
 import { SearchModal } from '../search/SearchModal.tsx';
-import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
+import { AppUndoToast } from '../../components/ui/kawal/AppUndoToast.tsx';
 import { reconcileAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from './TaskDetailModal.tsx';
 import { TaskFilterModal } from './components/TaskFilterModal.tsx';
@@ -130,7 +131,7 @@ export default function TasksScreen() {
     try {
       toggleTaskDoneInDb(taskId, task.status !== 'DONE');
     } catch (err: any) {
-      showAlert({ title: t('home.updateFailed'), message: err?.message || t('tasks.updateFailed'), variant: 'danger' });
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t('tasks.updateFailed') });
       return;
     }
     setTasks(getTasksFromDb(activeSemester?.id));
@@ -453,24 +454,24 @@ export default function TasksScreen() {
         onClose={() => setIsFilterModalOpen(false)}
       />
 
-      <KawalConfirmModal
+      <AppDialog
         visible={isNoFilterModalOpen}
+        onClose={() => setIsNoFilterModalOpen(false)}
+        closeLabel={t('tasks.close')}
         title={t('tasks.noFilterTitle')}
         message={t('tasks.noFilterMsg')}
-        variant="info"
-        confirmLabel={allCourses.length === 0 ? t('tasks.plusAddCourse') : t('tasks.plusAddTask')}
-        cancelLabel={t('tasks.close')}
-        onConfirm={() => {
-          setIsNoFilterModalOpen(false);
-          if (allCourses.length === 0) {
-            router.push('/course-form');
-            return;
-          }
-          router.push('/(tabs)/add?type=task');
-        }}
-        onCancel={() => setIsNoFilterModalOpen(false)}
-      />
-      <UndoSnackbar
+      >
+        <AppButton
+          title={allCourses.length === 0 ? t('tasks.plusAddCourse') : t('tasks.plusAddTask')}
+          size="md"
+          onPress={() => {
+            setIsNoFilterModalOpen(false);
+            router.push(allCourses.length === 0 ? '/course-form' : '/(tabs)/add?type=task');
+          }}
+        />
+        <AppButton title={t('tasks.close')} variant="secondary" size="md" onPress={() => setIsNoFilterModalOpen(false)} />
+      </AppDialog>
+      <AppUndoToast
         key={undoTask?.id ?? 'none'}
         bottomOffset={navClearance}
         visible={undoTask !== null}
@@ -479,7 +480,6 @@ export default function TasksScreen() {
           if (undoTask) toggleTaskStatus(undoTask.id);
         }}
         onDismiss={() => setUndoTask(null)}
-        durationMs={4000}
       />
       <ScreenTips
         screen="tasks"

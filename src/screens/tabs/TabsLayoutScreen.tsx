@@ -5,7 +5,8 @@ import { View, Animated, StatusBar, TouchableWithoutFeedback, Easing, DeviceEven
 import { useMotion } from '../../features/device/useMotion.ts';
 import { ADD_ACTION_EVENT, NAV_COVERED_EVENT, NAV_HIDDEN_EVENT, OPEN_ADD_MENU_EVENT } from '../../features/device/navEvents.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
-import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
+import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
+import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
 import { AppSpotlight } from '../../components/ui/kawal/AppSpotlight.tsx';
 import { useAppTutorial } from '../../hooks/useAppTutorial.ts';
 import { spotlightHole, tourTextKey } from '../../domain/tutorial.ts';
@@ -101,7 +102,7 @@ export default function TabsLayoutScreen() {
 
     Animated.timing(menuAnim, {
       toValue: 1,
-      duration: motion.ms(THEME.motion.duration.base),
+      duration: motion.ms(THEME.kawal.motion.base),
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -125,7 +126,7 @@ export default function TabsLayoutScreen() {
 
       Animated.timing(menuAnim, {
         toValue: 0,
-        duration: motion.ms(THEME.motion.duration.fast),
+        duration: motion.ms(THEME.kawal.motion.fast),
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }).start(({ finished }) => {
@@ -217,7 +218,7 @@ export default function TabsLayoutScreen() {
           animation: motion.enabled ? 'fade' : 'none',
           transitionSpec: {
             animation: 'timing',
-            config: { duration: motion.ms(THEME.motion.duration.fast) },
+            config: { duration: motion.ms(THEME.kawal.motion.fast) },
           },
         }}
       >
@@ -286,19 +287,23 @@ export default function TabsLayoutScreen() {
         />
       )}
 
-      <KawalConfirmModal
+      <AppDialog
         visible={noCourseModalVisible}
+        onClose={() => setNoCourseModalVisible(false)}
+        closeLabel={t('tabs.later')}
         title={t('tabs.needCourseTitle')}
         message={t(NEED_COURSE_KEYS[noCourseKind])}
-        variant="warning"
-        confirmLabel={t('tabs.addCourse')}
-        cancelLabel={t('tabs.later')}
-        onConfirm={() => {
-          setNoCourseModalVisible(false);
-          router.push('/course-form');
-        }}
-        onCancel={() => setNoCourseModalVisible(false)}
-      />
+      >
+        <AppButton
+          title={t('tabs.addCourse')}
+          size="md"
+          onPress={() => {
+            setNoCourseModalVisible(false);
+            router.push('/course-form');
+          }}
+        />
+        <AppButton title={t('tabs.later')} variant="secondary" size="md" onPress={() => setNoCourseModalVisible(false)} />
+      </AppDialog>
     </View>
   );
 }

@@ -134,14 +134,6 @@ function RootLayoutContent() {
         <Stack.Screen name="meeting/link" options={{ headerShown: false }} />
         <Stack.Screen name="meeting/form" options={{ headerShown: false }} />
         <Stack.Screen name="meeting/task" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="modals/conflict-warning"
-          options={{
-            presentation: 'transparentModal',
-            animation: 'fade',
-            headerShown: false,
-          }}
-        />
       </Stack>
       
       <AppToastHost />

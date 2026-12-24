@@ -5,65 +5,39 @@ import {
   setKawalLook,
   getThemePreference,
   setThemePreference,
-  getDarkVariantPreference,
-  setDarkVariantPreference,
-  getLightVariantPreference,
-  setLightVariantPreference,
-  getCustomAccentPreference,
-  setCustomAccentPreference,
 } from '../data/repositories/themeRepo.ts';
 import type { ThemePreference } from '../domain/theme.ts';
 import { useMotion } from '../features/device/useMotion.ts';
-import { normalizeHexColor, schemeFor, type ColorScheme, type DarkVariant, type LightVariant } from './scheme.ts';
+import { schemeFor, type ColorScheme } from './scheme.ts';
 import { DEFAULT_KAWAL_LOOK, type KawalLook } from './look.ts';
 import { buildTheme, type AppTheme } from './tokens.ts';
 
-const DEFAULT_LIGHT_THEME = buildTheme('light', 'GEIST', 'IVORY');
+const DEFAULT_LIGHT_THEME = buildTheme('light');
 
 export interface ThemeContextValue {
   theme: AppTheme;
   scheme: ColorScheme;
   preference: ThemePreference;
-  darkVariant: DarkVariant;
-  lightVariant: LightVariant;
-  customAccent: string | null;
   look: KawalLook;
   setLook: (patch: Partial<KawalLook>) => void;
   setPreference: (next: ThemePreference) => void;
-  setDarkVariant: (next: DarkVariant) => void;
-  setLightVariant: (next: LightVariant) => void;
-  setCustomAccent: (hex: string | null) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: DEFAULT_LIGHT_THEME,
   scheme: 'light',
   preference: 'LIGHT',
-  darkVariant: 'GEIST',
-  lightVariant: 'IVORY',
-  customAccent: null,
   look: DEFAULT_KAWAL_LOOK,
   setLook: () => {},
   setPreference: () => {},
-  setDarkVariant: () => {},
-  setLightVariant: () => {},
-  setCustomAccent: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() => getThemePreference());
-  const [darkVariant, setDarkVariantState] = useState<DarkVariant>(() => getDarkVariantPreference());
-  const [lightVariant, setLightVariantState] = useState<LightVariant>(() => getLightVariantPreference());
-  const [customAccentLight, setCustomAccentLight] = useState<string | null>(() => getCustomAccentPreference('light'));
-  const [customAccentDark, setCustomAccentDark] = useState<string | null>(() => getCustomAccentPreference('dark'));
   const [look, setLookState] = useState<KawalLook>(() => getKawalLook());
   const systemScheme: ColorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const scheme = schemeFor(preference, systemScheme);
-  const customAccent = scheme === 'dark' ? customAccentDark : customAccentLight;
-  const theme = useMemo(
-    () => buildTheme(scheme, darkVariant, lightVariant, customAccent, look),
-    [scheme, darkVariant, lightVariant, customAccent, look]
-  );
+  const theme = useMemo(() => buildTheme(scheme, look), [scheme, look]);
   const motion = useMotion();
 
   const [fadeColor, setFadeColor] = useState<string | null>(null);
@@ -75,7 +49,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const prevPaper = prevThemeRef.current.kawal.colors.bg;
     prevThemeRef.current = theme;
 
-    const duration = motion.ms(theme.motion.duration.fast);
+    const duration = motion.ms(theme.kawal.motion.fast);
     if (duration <= 0) {
       fadeOpacity.stopAnimation();
       fadeOpacity.setValue(0);
@@ -110,58 +84,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setPreferenceState(next);
   }, []);
 
-  const setDarkVariant = useCallback((next: DarkVariant) => {
-    setDarkVariantPreference(next);
-    setDarkVariantState(next);
-  }, []);
-
-  const setLightVariant = useCallback((next: LightVariant) => {
-    setLightVariantPreference(next);
-    setLightVariantState(next);
-  }, []);
-
-  const setCustomAccent = useCallback(
-    (hex: string | null) => {
-      const normalized = normalizeHexColor(hex);
-      setCustomAccentPreference(scheme, normalized);
-      if (scheme === 'dark') {
-        setCustomAccentDark(normalized);
-      } else {
-        setCustomAccentLight(normalized);
-      }
-    },
-    [scheme]
-  );
-
   const value = useMemo(
-    () => ({
-      theme,
-      scheme,
-      preference,
-      darkVariant,
-      lightVariant,
-      customAccent,
-      look,
-      setLook,
-      setPreference,
-      setDarkVariant,
-      setLightVariant,
-      setCustomAccent,
-    }),
-    [
-      theme,
-      scheme,
-      preference,
-      darkVariant,
-      lightVariant,
-      customAccent,
-      look,
-      setLook,
-      setPreference,
-      setDarkVariant,
-      setLightVariant,
-      setCustomAccent,
-    ]
+    () => ({ theme, scheme, preference, look, setLook, setPreference }),
+    [theme, scheme, preference, look, setLook, setPreference]
   );
 
   return (

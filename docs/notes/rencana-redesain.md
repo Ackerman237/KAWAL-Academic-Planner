@@ -64,6 +64,9 @@ Dibuat 2026-12-23. Sumber desain: Figma "New KAWAL" (dibaca lewat plugin FigCraf
 ### 5. Penutup
 Hapus token dan komponen lama, uji di HP (terang dan gelap), naikkan versi, baru rilis.
 
+- **2026-12-24**: token, komponen, dan tiga font lama sudah dihapus. Semua layar memakai `theme.kawal`. Sisa: naikkan versi (nomor belum diputuskan) dan rilis.
+- `src/domain/semesterCopy.ts` (salin semester) belum dipakai layar mana pun; menunggu keputusan pemilik.
+
 ## Perlu keputusan pemilik
 | Kapan | Pertanyaan | Usulan |
 |---|---|---|

@@ -10,7 +10,7 @@ import { AppDetailBar } from '../../components/ui/kawal/AppDetailBar.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { layoutAnimateNext } from '../../features/device/motion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
-import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
+import { AppUndoToast } from '../../components/ui/kawal/AppUndoToast.tsx';
 import {
   formatCourseInfo,
   getCourseByIdFromDb,
@@ -127,7 +127,7 @@ export default function CourseDetailScreen() {
     try {
       toggleTaskDoneInDb(taskId, done);
     } catch (err: any) {
-      showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '', variant: 'danger' });
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '' });
       return false;
     }
     reconcileAlarmQueue();
@@ -148,7 +148,7 @@ export default function CourseDetailScreen() {
         })
       );
     } catch (err: any) {
-      showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '', variant: 'danger' });
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '' });
       return;
     }
     reconcileAlarmQueue();
@@ -320,7 +320,7 @@ export default function CourseDetailScreen() {
         onDeleted={refresh}
       />
 
-      <UndoSnackbar
+      <AppUndoToast
         visible={undoTask !== null}
         message={undoTask ? t('courses.taskDoneToast', { title: undoTask.title }) : ''}
         onUndo={() => {

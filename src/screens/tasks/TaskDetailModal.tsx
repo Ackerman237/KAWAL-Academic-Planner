@@ -99,7 +99,7 @@ export function TaskDetailModal({
     try {
       updateTaskDueAtInDb(activeTask.id, dueAt);
     } catch (err: any) {
-      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.dueUpdateFailed'), variant: 'danger' });
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.dueUpdateFailed') });
       return;
     }
     reconcileAlarmQueue();
@@ -119,7 +119,7 @@ export function TaskDetailModal({
     try {
       updateTaskNotesInDb(activeTask.id, editedNotes);
     } catch (err: any) {
-      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.notesUpdateFailed'), variant: 'danger' });
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.notesUpdateFailed') });
       return;
     }
     setIsEditingNotes(false);
@@ -137,7 +137,7 @@ export function TaskDetailModal({
     try {
       deleteTaskInDb(activeTask.id);
     } catch (err: any) {
-      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.deleteTaskFailed'), variant: 'danger' });
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message || t('tasks.deleteTaskFailed') });
       return;
     }
     reconcileAlarmQueue();

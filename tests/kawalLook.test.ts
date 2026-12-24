@@ -78,7 +78,7 @@ test('warna bilah jam di balik tirai', () => {
 
 test('tema memakai palet dan font terpilih', () => {
   const look = { ...DEFAULT_KAWAL_LOOK, palette: 'UNGU', font: 'NUNITO' } as const;
-  const { kawal } = buildTheme('dark', 'GEIST', 'IVORY', null, look);
+  const { kawal } = buildTheme('dark', look);
   assert.equal(kawal.colors, KAWAL_PALETTES.UNGU.dark);
   assert.equal(kawal.fonts.title, 'Nunito-Bold');
   assert.equal(kawal.look, look);

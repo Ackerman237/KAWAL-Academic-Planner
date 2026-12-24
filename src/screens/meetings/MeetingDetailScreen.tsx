@@ -80,7 +80,7 @@ export function MeetingDetailScreen() {
     try {
       change();
     } catch (err: any) {
-      showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '', variant: 'danger' });
+      showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '' });
       return false;
     }
     refresh();
@@ -95,7 +95,7 @@ export function MeetingDetailScreen() {
         refresh();
         if (result === 'full') setFull({ name: file.name, size: file.size, retry });
       })
-      .catch((err: any) => showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '', variant: 'danger' }));
+      .catch((err: any) => showAlert({ title: t('tasks.saveFailed'), message: err?.message ?? '' }));
 
   const addFile = async (source: 'document' | 'camera' | 'gallery') => {
     const now = new Date();

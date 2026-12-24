@@ -1,4 +1,4 @@
-// Komponen redesain (Figma "New KAWAL"), berdampingan dengan komponen legacy di folder induk.
+// Komponen tampilan bersama (Figma "New KAWAL").
 export * from './AppButton.tsx';
 export * from './AppCard.tsx';
 export * from './AppCheck.tsx';

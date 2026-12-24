@@ -8,22 +8,32 @@ import { AppTopBar } from '../../../components/ui/kawal/AppTopBar.tsx';
 import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
 import { AppChip } from '../../../components/ui/kawal/AppChip.tsx';
 import { AppFieldGroup } from '../../../components/ui/kawal/AppField.tsx';
-import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
-import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
+import { AppDateSheet } from '../../../components/ui/kawal/AppDateSheet.tsx';
+import { AppDialog } from '../../../components/ui/kawal/AppDialog.tsx';
+import { AppTimeSheet } from '../../../components/ui/kawal/AppTimeSheet.tsx';
 import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { formatMinutesToTime, type CalendarOccurrence } from '../../../data/repositories/calendarRepo.ts';
 import { formatDateIndoShort } from '../../../domain/time.ts';
 import { isOnlineRoom, onlinePlatform, onlineRoom, sessionDate, type MoveTarget } from '../../../domain/session.ts';
-import ConflictWarningModal, { type ConflictModalData } from '../../modals/ConflictWarningModal.tsx';
+import { playSound } from '../../../features/sound/soundEngine.ts';
 import { createStyles } from './session.styles.ts';
+
+export interface SessionClash {
+  courseName?: string;
+  existingTime: string;
+  existingRoom?: string;
+  incomingTime: string;
+  incomingRoom?: string;
+  overlapMinutes: number;
+}
 
 interface MoveSessionScreenProps {
   occurrence: CalendarOccurrence | null;
   today: string;
   onClose: () => void;
   /** Isi peringatan bila tujuan bertabrakan; `null` bila aman. */
-  findClash: (occurrence: CalendarOccurrence, target: MoveTarget) => ConflictModalData | null;
+  findClash: (occurrence: CalendarOccurrence, target: MoveTarget) => SessionClash | null;
   onSave: (occurrence: CalendarOccurrence, target: MoveTarget) => void;
   onRestore: (occurrence: CalendarOccurrence) => void;
 }
@@ -53,7 +63,7 @@ function MoveForm({
   const [platform, setPlatform] = useState(onlinePlatform(occ.room));
   const [note, setNote] = useState(occ.isMoved ? occ.exceptionNote ?? '' : '');
   const [picker, setPicker] = useState<'date' | 'start' | 'end' | null>(null);
-  const [clash, setClash] = useState<ConflictModalData | null>(null);
+  const [clash, setClash] = useState<SessionClash | null>(null);
 
   const original = sessionDate(occ);
   const originalRoom = occ.originalDate ? occ.originalRoom : occ.room;
@@ -63,12 +73,16 @@ function MoveForm({
   const submit = () => {
     const problem = endMin <= startMin ? 'session.timeInvalid' : date < today ? 'session.dateInvalid' : null;
     if (problem) {
-      showAlert({ title: t('session.saveFailed'), message: t(problem), variant: 'danger' });
+      showAlert({ title: t('session.saveFailed'), message: t(problem) });
       return;
     }
     const found = findClash(occ, target);
-    if (found) setClash(found);
-    else onSave(occ, target);
+    if (!found) {
+      onSave(occ, target);
+      return;
+    }
+    playSound('warn');
+    setClash(found);
   };
 
   const modeChip = (value: boolean, label: string, Icon: typeof MapPin) => (
@@ -176,22 +190,39 @@ function MoveForm({
         )}
       </View>
 
-      <KawalDatePickerModal visible={picker === 'date'} value={date} onChange={setDate} onClose={() => setPicker(null)} />
-      <KawalTimePickerModal
+      <AppDateSheet visible={picker === 'date'} value={date} onChange={setDate} onClose={() => setPicker(null)} />
+      <AppTimeSheet
         visible={picker === 'start' || picker === 'end'}
         value={picker === 'end' ? endMin : startMin}
         onChange={picker === 'end' ? setEndMin : setStartMin}
         onClose={() => setPicker(null)}
       />
-      <ConflictWarningModal
+      <AppDialog
         visible={clash !== null}
-        data={clash}
         onClose={() => setClash(null)}
-        onDecision={(saveAnyway) => {
-          setClash(null);
-          if (saveAnyway) onSave(occ, target);
-        }}
-      />
+        closeLabel={t('conflictModal.closeA11y')}
+        title={t('conflictModal.title', { name: clash?.courseName ?? '' })}
+        message={
+          clash
+            ? [
+                t('conflictModal.existing', { info: [clash.existingTime, clash.existingRoom].filter(Boolean).join(' · ') }),
+                t('conflictModal.incoming', { info: [clash.incomingTime, clash.incomingRoom].filter(Boolean).join(' · ') }),
+                t('conflictModal.overlap', { count: clash.overlapMinutes }),
+              ].join('\n\n')
+            : undefined
+        }
+      >
+        <AppButton title={t('conflictModal.changeTime')} size="md" onPress={() => setClash(null)} />
+        <AppButton
+          title={t('conflictModal.saveAnyway')}
+          variant="secondary"
+          size="md"
+          onPress={() => {
+            setClash(null);
+            onSave(occ, target);
+          }}
+        />
+      </AppDialog>
       {alertElement}
     </KeyboardAvoidingView>
   );

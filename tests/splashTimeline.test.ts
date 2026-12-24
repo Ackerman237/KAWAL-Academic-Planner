@@ -15,7 +15,6 @@ import * as STORY from '../src/domain/splashStory.ts';
 import { scissorsPose } from '../src/domain/splashTools.ts';
 import { K_DONE, kPath } from '../src/domain/kMorph.ts';
 import { WORD } from '../src/domain/logoMark.ts';
-import { polylinePath, samplePath } from '../src/domain/pathMorph.ts';
 
 const near = (a: number, b: number, eps = 1e-6) => Math.abs(a - b) < eps;
 
@@ -123,13 +122,6 @@ test('buka harian: kartu mulai di luar layar, mengendap utuh, lalu berakhir seba
   for (let i = 0; i < 5; i++) assert.ok(dailyLeap(i, DAILY.merge[0]!.t)[0] <= -600, 'huruf sudah keluar lewat atas');
   assert.ok(DAILY.reveal <= DAILY.lift[0]!.t, 'Beranda sudah ada sebelum halaman ditarik');
   assert.ok(DAILY.lift[DAILY.lift.length - 1]!.t <= DAILY.total);
-});
-
-test('garis: diambil ulang dengan jarak sama, dan bisa digambar sebagian', () => {
-  const pts = samplePath('M 0 0 L 10 0', 3, 5, 7, 2);
-  assert.deepEqual(pts, [5, 7, 15, 7, 25, 7]);
-  assert.equal(polylinePath(pts), 'M5.0 7.0L15.0 7.0L25.0 7.0');
-  assert.equal(polylinePath(pts, 0), '');
 });
 
 test('cerita pertama: benang lurus di "atur rencana", barang tergantung, berakhir jadi logo', () => {

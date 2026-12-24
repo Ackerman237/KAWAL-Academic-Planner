@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Course, Event, Task, Reminder } from '../src/domain/types.ts';
 import { resolveOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
 import { onboardingRepo } from '../src/data/repositories/onboardingRepo.ts';
-import { resolveActiveTheme } from '../src/domain/theme.ts';
+import { schemeFor } from '../src/theme/scheme.ts';
 import { setThemePreference, getThemePreference } from '../src/data/repositories/themeRepo.ts';
 import { insertCourseToDb, getCoursesFromDb } from '../src/data/repositories/coursesRepo.ts';
 import { insertEventToDb, getEventsFromDb, detectDayConflicts, parseTimeToMinutes } from '../src/data/repositories/calendarRepo.ts';
@@ -19,8 +19,7 @@ test('E2E Dogfooding Workflow: Lifecycle simulasi mahasiswa dari onboarding hing
 
   setThemePreference('DARK');
   assert.equal(getThemePreference(), 'DARK');
-  const activeDarkTheme = resolveActiveTheme('DARK', 'light');
-  assert.equal(activeDarkTheme.isDark, true);
+  assert.equal(schemeFor(getThemePreference(), 'light'), 'dark');
 
   onboardingRepo.setOnboardingCompleted(true);
   assert.equal(onboardingRepo.hasCompletedOnboarding(), true);

@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { SearchModal } from '../search/SearchModal.tsx';
-import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
+import { AppUndoToast } from '../../components/ui/kawal/AppUndoToast.tsx';
 import { useNavBar } from '../../components/ui/useNavBar.ts';
 import { toggleTaskDoneInDb, getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
 import { buildHomeViewData, formatHomeDateHeader, type HomeTaskItem } from '../../data/repositories/homeRepo.ts';
@@ -164,7 +164,7 @@ export default function HomeScreen() {
     try {
       toggleTaskDoneInDb(task.id, true);
     } catch (err: any) {
-      showAlert({ title: t('home.updateFailed'), message: err?.message || t('home.markFailed'), variant: 'danger' });
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t('home.markFailed') });
       return;
     }
     setRefreshKey((k) => k + 1);
@@ -177,7 +177,7 @@ export default function HomeScreen() {
     try {
       for (const item of undoTasks) toggleTaskDoneInDb(item.id, false);
     } catch (err: any) {
-      showAlert({ title: t('home.updateFailed'), message: err?.message || t('home.markFailed'), variant: 'danger' });
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t('home.markFailed') });
       return;
     }
     setUndoTasks([]);
@@ -321,14 +321,13 @@ export default function HomeScreen() {
         onDeleted={() => setRefreshKey((k) => k + 1)}
       />
 
-      <UndoSnackbar
+      <AppUndoToast
         bottomOffset={navClearance}
         key={undoTasks[undoTasks.length - 1]?.id ?? 'none'}
         visible={undoTasks.length > 0}
         message={undoMessage}
         onUndo={handleUndo}
         onDismiss={() => setUndoTasks([])}
-        durationMs={4000}
       />
       {alertElement}
     </View>
