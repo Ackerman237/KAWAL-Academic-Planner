@@ -12,3 +12,6 @@ Pil `primary`, teks `onPrimary` DM Sans SemiBold 14, centang 18, padding 12/20, 
 
 ## Pemakaian
 `showToast(t('toast.…'))` dari `src/features/feedback/toast.ts`. `AppToastHost` dipasang sekali di `app/_layout.tsx`.
+
+## Kegagalan (2026-12-25)
+Pil yang sama, ikon segitiga peringatan menggantikan centang: `showToast(pesan, 'alert')`. Dipakai untuk izin ditolak dan aksi yang gagal.

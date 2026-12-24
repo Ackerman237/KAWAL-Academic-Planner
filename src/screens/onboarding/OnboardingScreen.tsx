@@ -88,7 +88,7 @@ export default function OnboardingScreen() {
         true
       );
     } catch {
-      showToast(t('onboarding.saveFailed'));
+      showToast(t('onboarding.saveFailed'), 'alert');
       return;
     }
     onboardingRepo.clearDraft();
@@ -124,9 +124,9 @@ export default function OnboardingScreen() {
   const choose = async (source: PhotoSource) => {
     setPhotoOpen(false);
     try {
-      if ((await choosePhoto(source)) === 'denied') showToast(t('profile.cameraDenied'));
+      if ((await choosePhoto(source)) === 'denied') showToast(t('profile.cameraDenied'), 'alert');
     } catch {
-      showToast(t('profile.photoFailed'));
+      showToast(t('profile.photoFailed'), 'alert');
     }
     setProfile(getProfile());
   };

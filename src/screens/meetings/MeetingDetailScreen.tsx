@@ -103,11 +103,11 @@ export function MeetingDetailScreen() {
     try {
       const picked = await pickFile(source, `${t('meetings.photo')} ${shortDate(localDateStr(now.getTime()))} ${time}`);
       if (picked === 'cancelled') return;
-      if (picked === 'denied') return showToast(t('profile.cameraDenied'));
+      if (picked === 'denied') return showToast(t('profile.cameraDenied'), 'alert');
       const start = () => void finishCopy(attachFile(item, picked, refresh), picked, start);
       start();
     } catch {
-      showToast(t('meetings.pickFailed'));
+      showToast(t('meetings.pickFailed'), 'alert');
     }
   };
 
@@ -119,11 +119,11 @@ export function MeetingDetailScreen() {
   };
 
   const openLink = (link: MeetingLink) => {
-    Linking.openURL(link.url).catch(() => showToast(t('meetings.linkOpenFailed')));
+    Linking.openURL(link.url).catch(() => showToast(t('meetings.linkOpenFailed'), 'alert'));
   };
 
   const open = async (file: MeetingFile) => {
-    if (!(await openFile(file))) showToast(t('meetings.fileOpenFailed'));
+    if (!(await openFile(file))) showToast(t('meetings.fileOpenFailed'), 'alert');
   };
 
   const retry = (file: MeetingFile) => {
@@ -141,7 +141,7 @@ export function MeetingDetailScreen() {
     setRemoving(null);
     if (!target) return;
     if (target.type === 'link') attempt(() => deleteMeetingLinkInDb(target.link.id));
-    else void removeFile(target.file).then(refresh, (err: any) => showToast(err?.message ?? t('tasks.saveFailed')));
+    else void removeFile(target.file).then(refresh, (err: any) => showToast(err?.message ?? t('tasks.saveFailed'), 'alert'));
   };
 
   const toggleTask = (task: Task) => {

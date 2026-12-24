@@ -5,6 +5,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
   const { border, colors, profileData: data, radius, size, space, text } = kawal;
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.bg },
+    avoider: { flex: 1 },
     content: { flexGrow: 1, paddingHorizontal: space.s20, paddingBottom: space.s24, gap: data.gap },
     back: { width: size.touch, height: size.touch, justifyContent: 'center' },
     head: { gap: space.s4 },

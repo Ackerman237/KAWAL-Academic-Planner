@@ -56,7 +56,7 @@ export function MeetingFormScreen() {
       deleteMeetingInDb(item!.id);
     } catch (err: any) {
       setDeleted(false);
-      showToast(err?.message ?? t('tasks.saveFailed'));
+      showToast(err?.message ?? t('tasks.saveFailed'), 'alert');
       return;
     }
     content.files.forEach((file) => void removeFile(file));

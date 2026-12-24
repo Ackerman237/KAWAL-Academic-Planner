@@ -2,6 +2,8 @@
 export interface Toast {
   id: number;
   message: string;
+  /** `alert` untuk kegagalan: ikonnya segitiga peringatan, bukan centang. */
+  tone: 'done' | 'alert';
 }
 
 let current: Toast | null = null;
@@ -13,8 +15,8 @@ function publish(next: Toast | null) {
   listeners.forEach((listener) => listener());
 }
 
-export function showToast(message: string): void {
-  publish({ id: ++lastId, message });
+export function showToast(message: string, tone: Toast['tone'] = 'done'): void {
+  publish({ id: ++lastId, message, tone });
 }
 
 /** `id` memastikan pewaktu lama tidak menutup notifikasi yang lebih baru. */

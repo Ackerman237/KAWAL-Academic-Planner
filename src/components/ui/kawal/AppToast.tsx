@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Animated, StyleSheet, Text } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { Check, TriangleAlert } from 'lucide-react-native';
 import { useNavBar } from '../useNavBar.ts';
 import { getToast, hideToast, subscribeToast } from '../../../features/feedback/toast.ts';
 import { useMotion } from '../../../features/device/useMotion.ts';
@@ -30,6 +30,7 @@ export const AppToastHost: React.FC = () => {
   }, [toast, shown, motion, size]);
 
   if (!toast) return null;
+  const Icon = toast.tone === 'alert' ? TriangleAlert : Check;
 
   return (
     <Animated.View
@@ -44,7 +45,7 @@ export const AppToastHost: React.FC = () => {
         },
       ]}
     >
-      <Check size={size.icon} color={colors.onPrimary} strokeWidth={3} />
+      <Icon size={size.icon} color={colors.onPrimary} strokeWidth={3} />
       <Text style={styles.text} numberOfLines={2}>
         {toast.message}
       </Text>

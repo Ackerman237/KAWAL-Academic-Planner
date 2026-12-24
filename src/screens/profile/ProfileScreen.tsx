@@ -85,9 +85,9 @@ export default function ProfileScreen() {
   const choose = async (source: PhotoSource) => {
     setPhotoOpen(false);
     try {
-      if ((await choosePhoto(source)) === 'denied') showToast(t('profile.cameraDenied'));
+      if ((await choosePhoto(source)) === 'denied') showToast(t('profile.cameraDenied'), 'alert');
     } catch {
-      showToast(t('profile.photoFailed'));
+      showToast(t('profile.photoFailed'), 'alert');
     }
     setProfile(getProfile());
   };

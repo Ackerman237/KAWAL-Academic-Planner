@@ -129,7 +129,7 @@ export default function FeedbackScreen() {
 
   const sendVia = async (via: (message: FeedbackMessage) => Promise<boolean>) => {
     setChoosing(false);
-    if (!(await via(message()))) showToast(t('feedback.noApp'));
+    if (!(await via(message()))) showToast(t('feedback.noApp'), 'alert');
   };
 
   const renderKind = (item: FeedbackKind) => {

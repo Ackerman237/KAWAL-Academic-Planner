@@ -38,4 +38,6 @@
 - **Tugas terlambat**: Jumlah harinya dihitung sesuai tanggal di kalender.
 - **Catatan tugas**: Catatan yang sedang diketik ikut tersimpan saat tugas ditandai selesai.
 - **Mode performa rendah**: Pindah layar, pencarian, dan kartu Beranda sekarang benar-benar tanpa animasi.
+- **Ubah data diri**: Tombol Simpan tidak lagi tertutup keyboard.
+- **Pemberitahuan gagal**: Kini berikon peringatan, bukan centang.
 - **Ukuran aplikasi**: Berkas unduhan lebih kecil.
