@@ -1204,6 +1204,7 @@ export const KAWAL_STORY = {
   text: '#F3EFE4',
   line: '#FFD84D',
   tag: { quiz: '#FBF9F3', practicum: '#F3E3B5', task: '#F2D9D2', meeting: '#D8DEC9', exam: '#FFD84D' },
+  tool: { pen: '#F2D9D2', cap: '#D8DEC9', nib: '#FBF9F3', ruler: '#F3E3B5', ink: '#264236' },
   tagInk: '#1E2A23',
   tagDot: '#264236',
   captionSize: 30,

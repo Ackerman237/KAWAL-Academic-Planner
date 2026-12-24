@@ -9,10 +9,10 @@ export const storyStyles = StyleSheet.create({
   edge: { position: 'absolute', top: 0, bottom: 0 },
   centered: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
 
-  segment: { position: 'absolute', left: 0, top: 0, backgroundColor: S.line },
+  band: { position: 'absolute' },
   anchor: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
-  thread: { position: 'absolute', left: -1, top: 0, width: 2, height: 1, backgroundColor: S.line },
   pin: { position: 'absolute', backgroundColor: S.line },
+  pivotPin: { backgroundColor: S.tool.ink },
   tag: { position: 'absolute', top: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   tagText: { fontFamily: KAWAL_FONTS.bodySemiBold, color: S.tagInk },
   bubbleTail: { position: 'absolute', backgroundColor: S.tag.meeting, transform: [{ rotate: '45deg' }] },

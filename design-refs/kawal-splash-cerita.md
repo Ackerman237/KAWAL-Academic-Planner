@@ -33,3 +33,7 @@ Konsep dan garis waktu: `docs/notes/splash-harian-animasi-baru.md`.
 - Terlalu cepat (hanya tampil sekali): sekitar 23,6 detik; bisa dilewati, diketuk maju, atau ditahan.
 - Huruf KAWAL: tegak dari Poppins SemiBold (tinggi rata, ujung lurus, sudut dilembutkan, jarak antar huruf longgar). Berlaku juga untuk splash harian. Logo K kalender tidak diubah.
 - Tagline didekatkan ke kata KAWAL.
+
+## Masukan ketiga (2026-12-24): jangan hanya benang
+- Pulpen menggambar benang di awal, gunting memotong tali barang yang tertunda, penggaris meluruskan di adegan "atur rencana".
+- Kelancaran: benang dan tali digambar dalam satu kanvas SVG (bukan puluhan View). Di aplikasi debug, median bingkai turun dari 117 ms ke sekitar 30 ms.

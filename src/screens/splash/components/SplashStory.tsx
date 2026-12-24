@@ -20,8 +20,10 @@ import {
   HOURS_Y,
   STORY_LAYOUT as L,
   TAGLINE_IN,
+  TAG_KINDS,
   ropeAt,
   sagRope,
+  tagPose,
 } from '../../../domain/splashStory.ts';
 import { SPLASH_FRAME, sample, type Key } from '../../../domain/splashTimeline.ts';
 import { KAWAL_ALARM, KAWAL_SPACE, KAWAL_STORY as S } from '../../../theme/tokens.ts';
@@ -34,6 +36,7 @@ import { StoryExit } from './StoryExit.tsx';
 import { StoryLogo } from './StoryLogo.tsx';
 import { StoryRope } from './StoryRope.tsx';
 import { StoryTags } from './StoryTags.tsx';
+import { StoryRuler, StoryTools } from './StoryTools.tsx';
 import type { SplashVariantProps } from './types.ts';
 
 const CAPTION_KEYS = ['splash.capBusy', 'splash.capLate', 'splash.capKnot', 'splash.capSplit', 'splash.capPlan'] as const;
@@ -58,6 +61,7 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
 
   // Benang dihitung sekali per bingkai, dipakai semua ruas dan barang.
   const line = useDerivedValue(() => sagRope(time.value, ropeAt(time.value, [])));
+  const poses = useDerivedValue(() => TAG_KINDS.map((_, i) => tagPose(i, time.value, line.value)));
 
   const rise = (keys: readonly Key[]) => (tt: number): ViewStyle => {
     'worklet';
@@ -97,8 +101,10 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
         <View style={styles.page} />
         <StoryExit u={u} />
 
-        <StoryRope time={time} line={line} u={u} frameTop={frameTop} />
-        <StoryTags time={time} line={line} u={u} frameTop={frameTop} />
+        <StoryRope time={time} line={line} poses={poses} u={u} frameTop={frameTop} />
+        <StoryRuler time={time} u={u} frameTop={frameTop} />
+        <StoryTags poses={poses} u={u} frameTop={frameTop} />
+        <StoryTools time={time} u={u} frameTop={frameTop} />
 
         {CAPTION_SCENES.map((scene, i) => (
           <SplashLayer key={scene} time={time} frame={rise(CAPTIONS[i]!)} style={[styles.centered, { top: fy(L.captionTop) }]}>

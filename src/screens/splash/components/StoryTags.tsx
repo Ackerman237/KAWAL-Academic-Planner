@@ -1,9 +1,9 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { BookOpenCheck, CircleHelp, FlaskConical, PencilLine, Users, type LucideIcon } from 'lucide-react-native';
-import { TAG_KINDS, TAG_SIZE, tagPose, type TagKind } from '../../../domain/splashStory.ts';
+import { TAG_KINDS, TAG_SIZE, type TagKind, type TagPose } from '../../../domain/splashStory.ts';
 import { KAWAL_STORY as S } from '../../../theme/tokens.ts';
 import { storyStyles as styles } from '../story.styles.ts';
 
@@ -25,41 +25,36 @@ const ICONS: Record<TagKind, LucideIcon> = {
 
 interface TagProps {
   index: number;
-  time: SharedValue<number>;
-  line: SharedValue<number[]>;
+  poses: SharedValue<TagPose[]>;
   u: number;
   frameTop: number;
 }
 
-/** Satu barang jadwal dengan talinya; berputar di titik gantung seperti bandul. */
-const Tag: React.FC<TagProps> = ({ index, time, line, u, frameTop }) => {
+/** Satu barang jadwal; berayun di titik gantung seperti bandul (talinya digambar StoryRope). */
+const Tag: React.FC<TagProps> = ({ index, poses, u, frameTop }) => {
   const { t } = useTranslation();
   const kind = TAG_KINDS[index]!;
   const Icon = ICONS[kind];
   const w = TAG_SIZE.w * u;
   const h = TAG_SIZE.h * u;
 
-  // Dihitung sekali per bingkai, dipakai ketiga gaya di bawah.
-  const pose = useDerivedValue(() => tagPose(index, time.value, line.value));
-  const anchor = useAnimatedStyle(() => ({
-    opacity: pose.value.opacity,
-    transform: [
-      { translateX: pose.value.x * u },
-      { translateY: frameTop + pose.value.y * u },
-      { rotate: `${pose.value.angle}rad` },
-      { scale: pose.value.scale },
-    ],
-  }));
-  const thread = useAnimatedStyle(() => {
-    const length = pose.value.thread * u;
-    return { opacity: length > 1 ? 1 : 0, transform: [{ translateY: length / 2 - 0.5 }, { scaleY: length }] };
+  const anchor = useAnimatedStyle(() => {
+    const p = poses.value[index]!;
+    // Yang tak terlihat dibiarkan diam agar tidak ikut diperbarui tiap bingkai.
+    if (p.opacity <= 0) return { opacity: 0 };
+    return {
+      opacity: p.opacity,
+      transform: [
+        { translateX: (p.x - Math.sin(p.angle) * p.thread) * u },
+        { translateY: frameTop + (p.y + Math.cos(p.angle) * p.thread) * u },
+        { rotate: `${p.angle}rad` },
+        { scale: p.scale },
+      ],
+    };
   });
-  const body = useAnimatedStyle(() => ({ transform: [{ translateY: pose.value.thread * u }] }));
 
   return (
     <Animated.View style={[styles.anchor, anchor]}>
-      <Animated.View style={[styles.thread, thread]} />
-      <Animated.View style={[styles.anchor, body]}>
         <View
           style={[
             styles.tag,
@@ -77,7 +72,6 @@ const Tag: React.FC<TagProps> = ({ index, time, line, u, frameTop }) => {
         )}
         {/* Jepit kecil di ujung tali. */}
         <View style={[styles.pin, { left: -5 * u, top: -5 * u, width: 10 * u, height: 10 * u, borderRadius: 5 * u }]} />
-      </Animated.View>
     </Animated.View>
   );
 };
@@ -95,8 +89,7 @@ const SHAPES: Record<TagKind, (u: number) => object> = {
 const DRAW_ORDER = [1, 3, 5, 7, 9, 0, 2, 4, 6, 8];
 
 export interface StoryTagsProps {
-  time: SharedValue<number>;
-  line: SharedValue<number[]>;
+  poses: SharedValue<TagPose[]>;
   u: number;
   frameTop: number;
 }

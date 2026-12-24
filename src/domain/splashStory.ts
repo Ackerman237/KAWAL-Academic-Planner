@@ -43,6 +43,8 @@ function smooth(x: number): number {
 
 export const ROPE_POINTS = 96;
 export const ROPE_WIDTH = 6;
+/** Daerah tegak yang dilalui benang (kanvasnya). */
+export const ROPE_BAND = { top: 190, height: 400 } as const;
 
 const rope = (d: string) => samplePath(d, ROPE_POINTS);
 
@@ -152,7 +154,7 @@ type Hang = readonly [number, number];
 /** Adegan 1..5: tempat gantung tiap barang; null = tidak tergantung. */
 const HANGS: readonly (readonly (Hang | null)[])[] = [
   [null, null, null, null, null, null, null, null, null, null],
-  [[0.15, 14], [0.26, 84], [0.37, 22], [0.48, 96], [0.58, 16], [0.68, 80], [0.76, 24], [0.83, 92], null, null],
+  [[0.15, 14], [0.26, 84], [0.37, 22], [0.48, 96], [0.58, 16], [0.68, 175], [0.76, 24], [0.83, 92], null, null],
   [[0.15, 14], [0.26, 84], [0.37, 22], [0.48, 96], [0.58, 16], null, [0.76, 24], [0.83, 92], null, null],
   // Kusut: cukup lima barang, di tempat yang tidak saling menimpa.
   [[0.25, 14], [0.31, 14], [0.4, 14], [0.76, 30], [0.92, 14], null, null, null, null, null],
@@ -166,6 +168,10 @@ const IN_CARD: readonly (readonly [number, number] | null)[] = [
 const CARD_CENTER: readonly [number, number] = [195, 445];
 /** Barang yang talinya putus di adegan "tertunda". */
 export const SNAPPED_TAG = 5;
+/** Talinya digunting sekian detik sesudah adegan mulai. */
+export const SNAP_DELAY = 1.1;
+/** [posisi di benang, panjang tali] barang itu sebelum digunting. */
+export const SNAPPED_HANG = [0.68, 175] as const;
 
 export interface TagPose {
   /** Titik gantung. */
@@ -216,6 +222,7 @@ function hangPose(index: number, t: number, scene: number, line: readonly number
 
 /** Lama jatuh dan saat mendarat di benang untuk adegan "padat". */
 const DROP_TIME = 0.7;
+const DROP_FROM = 170;
 export function landingAt(index: number): number {
   'worklet';
   return SCENE_STARTS[1] + 0.15 + index * 0.14 + DROP_TIME;
@@ -235,7 +242,9 @@ export function tagPose(index: number, t: number, line: readonly number[]): TagP
         const fall = clamp01((t - (land - DROP_TIME)) / DROP_TIME);
         if (fall <= 0) return hidden;
         if (fall < 1) {
-          pose.y = -90 + (pose.y + 90) * fall * fall;
+          // Muncul di bawah teks adegan, tidak jatuh menimpanya.
+          pose.y = DROP_FROM + (pose.y - DROP_FROM) * fall * fall;
+          pose.opacity = smooth(fall * 3);
           pose.angle = (1 - fall) * (index % 2 === 0 ? -0.5 : 0.5);
           return pose;
         }
@@ -248,10 +257,9 @@ export function tagPose(index: number, t: number, line: readonly number[]): TagP
     // Baru saja lepas: jatuh bebas sambil berputar.
     const last = HANGS[scene - 1]?.[index];
     if (!last) return hidden;
-    const delay = index === SNAPPED_TAG && scene === 2 ? 0.8 : 0.05 + (index % 4) * 0.12;
+    const delay = index === SNAPPED_TAG && scene === 2 ? SNAP_DELAY : 0.05 + (index % 4) * 0.12;
     const fall = t - SCENE_STARTS[scene]! - delay;
-    const anchorTime = SCENE_STARTS[scene]! - 0.001;
-    const held = ropeAt(anchorTime, []);
+    const held = fall < 0 ? line : ropeAt(SCENE_STARTS[scene]! + delay, []);
     const x = ropePointAt(held, last[0], 0);
     const y = ropePointAt(held, last[0], 1);
     if (fall < 0) return { x, y, thread: last[1], angle: swing(-fall, index, 0.2), scale: 1, opacity: 1 };
@@ -262,7 +270,8 @@ export function tagPose(index: number, t: number, line: readonly number[]): TagP
       thread: last[1] * Math.max(0, 1 - fall * 4),
       angle: side * 3.2 * fall,
       scale: 1,
-      opacity: 1 - smooth((fall - 0.8) / 0.4),
+      // Di adegan kusut yang lepas cepat hilang, supaya tidak menambah ramai.
+      opacity: 1 - smooth(scene === 3 ? (fall - 0.3) / 0.35 : (fall - 0.8) / 0.4),
     };
   }
 
@@ -279,10 +288,12 @@ export function tagPose(index: number, t: number, line: readonly number[]): TagP
     const sink = smooth((t - SCENE_STARTS[7] - index * 0.05) / 0.5);
     const x = fromX + (spot[0] - fromX) * p;
     const y = fromY + (spot[1] - fromY) * p - arc * 26;
+    // Tali ditarik dari atas; kartunya sendiri tidak meloncat.
+    const thread = hang[1] * Math.max(0, 1 - p * 4);
     return {
       x: x + (CARD_CENTER[0] - x) * sink,
-      y: y + (CARD_CENTER[1] - y) * sink,
-      thread: hang[1] * Math.max(0, 1 - p * 4),
+      y: y + (CARD_CENTER[1] - y) * sink - thread,
+      thread,
       angle: arc * (index % 2 === 0 ? -0.35 : 0.35),
       scale: 1 - 0.75 * sink,
       opacity: 1 - smooth((sink - 0.5) / 0.5),
