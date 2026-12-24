@@ -13,11 +13,11 @@ import { showToast } from '../../features/feedback/toast.ts';
 import { getProfile, saveProfile } from '../../data/repositories/profileRepo.ts';
 import {
   FIELD_MAX_LENGTH,
-  MAX_SEMESTER,
   PROFILE_FIELDS,
   isValidField,
   type EditableField,
 } from '../../domain/profile.ts';
+import { gradesFor } from '../../domain/onboarding.ts';
 import { dayPart } from '../../domain/homeSummary.ts';
 import { createStyles } from './profile.styles.ts';
 
@@ -46,7 +46,8 @@ function EditForm({ field }: { field: EditableField }) {
     router.back();
   };
 
-  const title = t(`profile.fields.${field}`);
+  const context = profile.stage === 'college' ? undefined : 'school';
+  const title = t(`profile.fields.${field}`, { context });
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -60,12 +61,12 @@ function EditForm({ field }: { field: EditableField }) {
         </Pressable>
         <View style={styles.head}>
           <Text style={styles.title} accessibilityRole="header">{title}</Text>
-          <Text style={styles.subtitle}>{t(`profile.hints.${field}`)}</Text>
+          <Text style={styles.subtitle}>{t(`profile.hints.${field}`, { context })}</Text>
         </View>
 
         {field === 'semester' ? (
           <View style={styles.chips}>
-            {Array.from({ length: MAX_SEMESTER }, (_, i) => i + 1).map((n) => (
+            {gradesFor(profile.stage).map((n) => (
               <AppChip key={n} size="md" label={String(n)} selected={semester === n} onPress={() => setSemester(n)} />
             ))}
           </View>

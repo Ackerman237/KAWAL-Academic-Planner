@@ -13,6 +13,8 @@ import {
 } from '../src/services/alarmScheduler.ts';
 import { reconcileAlarmQueue } from '../src/data/repositories/alarmQueueRepo.ts';
 import { appStorage } from '../src/data/storage/appStorage.ts';
+import { onboardingRepo } from '../src/data/repositories/onboardingRepo.ts';
+import { PERMISSION_ASKED_KEY } from '../src/features/onboarding/reminders.ts';
 import { warmUpSounds } from '../src/features/sound/soundEngine.ts';
 import { UpdatePrompt } from '../src/features/update/index.ts';
 import { AppToastHost } from '../src/components/ui/kawal/AppToast.tsx';
@@ -28,8 +30,6 @@ let splashAlreadyShown = false;
 const OnboardingRedirect = React.memo(function OnboardingRedirect() {
   return <Redirect href="/onboarding" />;
 });
-
-const PERMISSION_ASKED_KEY = 'permissions.notificationAsked';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -58,7 +58,8 @@ function RootLayoutContent() {
   }, [router]);
 
   useEffect(() => {
-    if (!splashDone) return;
+    // Pengguna baru ditanya di langkah 7 onboarding; penjadwalan alarm juga meminta izin.
+    if (!splashDone || !onboardingRepo.hasCompletedOnboarding()) return;
     if (!appStorage.getBoolean(PERMISSION_ASKED_KEY)) {
       appStorage.setBoolean(PERMISSION_ASKED_KEY, true);
       void ensureAlarmPermission();

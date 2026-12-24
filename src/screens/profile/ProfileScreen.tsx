@@ -50,11 +50,14 @@ export default function ProfileScreen() {
 
   const filled = filledCount(profile);
   const complete = filled === PROFILE_FIELDS.length;
+  const context = profile.stage === 'college' ? undefined : 'school';
 
   const value = (field: ProfileField) => {
     if (!isFilled(profile, field)) return t(field === 'photo' ? 'profile.initialOnly' : 'profile.empty');
     if (field === 'photo') return t('profile.photoSet');
-    if (field === 'semester') return t('profile.studentSemester', { number: profile.semester });
+    if (field === 'semester') {
+      return t('profile.studentSemester', { number: profile.semester, context, stage: profile.stage.toUpperCase() });
+    }
     return profile[field];
   };
 
@@ -127,7 +130,7 @@ export default function ProfileScreen() {
           <ProfileRow
             key={field}
             icon={ICONS[field]}
-            title={t(`profile.fields.${field}`)}
+            title={t(`profile.fields.${field}`, { context })}
             value={value(field) as string}
             filled={isFilled(profile, field)}
             right={right(field)}

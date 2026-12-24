@@ -55,7 +55,11 @@ export function ProfileCard({ visible, semesterName, profile: person, hasUpdate,
           {name !== '' && <Text style={styles.name} numberOfLines={2}>{name}</Text>}
           <Text style={styles.semester} numberOfLines={1}>
             {person.semester !== null
-              ? t('profile.studentSemester', { number: person.semester })
+              ? t('profile.studentSemester', {
+                  number: person.semester,
+                  context: person.stage === 'college' ? undefined : 'school',
+                  stage: person.stage.toUpperCase(),
+                })
               : (semesterName ?? t('settings.noSemester'))}
           </Text>
           <Pressable onPress={() => onOpen('/profile?photo=1')} style={styles.photoButton} accessibilityRole="button">

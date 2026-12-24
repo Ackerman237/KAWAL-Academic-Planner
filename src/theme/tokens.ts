@@ -828,6 +828,37 @@ export const KAWAL_SETTINGS = {
   modeHeight: 46,
 } as const;
 
+// Onboarding (22:6317 sampai 22:6590).
+export const KAWAL_ONBOARDING = {
+  top: 4,
+  progressGap: 12,
+  segment: 4,
+  stepGap: 20,
+  titleSize: 28,
+  titleGap: 6,
+  subtitleGap: 8,
+  bodyTop: 28,
+  chipsTop: 24,
+  icon: 24,
+  choice: { height: 148, gap: 14, tile: 56, tileRadius: 18, icon: 28, titleSize: 22, check: 28, checkIcon: 16 },
+  stageHeight: 52,
+  gradeHeight: 84,
+  semester: { height: 60, gapX: 10, gapY: 12, columns: 4 },
+  gradeColumns: 3,
+  buttonHeight: 54,
+  buttonText: 16,
+  fieldGap: 18,
+  fieldIcon: 18,
+  previewY: 14,
+  previewLabelSize: 11,
+  noteTop: 20,
+  period: { paddingTop: 18, paddingBottom: 8, boxTop: 16, boxHeight: 64, boxX: 14, boxY: 10, boxGap: 10, pillTop: 12, pillHeight: 28, smallSize: 11 },
+  avatar: { size: 140, top: 44, letter: 64, badge: 52, badgeBorder: 3, badgeRight: 8, badgeBottom: -2 },
+  galleryTop: 40,
+  permission: { height: 92, gap: 12, tile: 56, icon: 26 },
+  summary: { paddingY: 18, dividerTop: 12, dividerBottom: 4 },
+} as const;
+
 // Kartu profil di Beranda (15:662).
 export const KAWAL_PROFILE_DATA = {
   titleSize: 26,
@@ -1202,6 +1233,7 @@ export function buildKawalTheme(isDark: boolean) {
     settings: KAWAL_SETTINGS,
     profile: KAWAL_PROFILE,
     profileData: KAWAL_PROFILE_DATA,
+    onboarding: KAWAL_ONBOARDING,
     courses: KAWAL_COURSES,
     courseDetail: KAWAL_COURSE_DETAIL,
     form: KAWAL_FORM,

@@ -1,6 +1,8 @@
 import { appStorage } from '../storage/appStorage.ts';
+import { parseDraft, type OnboardingDraft } from '../../domain/onboarding.ts';
 
 const ONBOARDING_COMPLETED_KEY = 'app_has_completed_onboarding_v1';
+const DRAFT_KEY = 'onboarding_draft';
 
 export const onboardingRepo = {
   hasCompletedOnboarding(): boolean {
@@ -13,5 +15,19 @@ export const onboardingRepo = {
 
   resetOnboarding(): void {
     appStorage.delete(ONBOARDING_COMPLETED_KEY);
+    appStorage.delete(DRAFT_KEY);
+  },
+
+  /** Jawaban sementara, supaya onboarding lanjut dari langkah terakhir. */
+  getDraft(): OnboardingDraft {
+    return parseDraft(appStorage.getString(DRAFT_KEY));
+  },
+
+  saveDraft(draft: OnboardingDraft): void {
+    appStorage.setString(DRAFT_KEY, JSON.stringify(draft));
+  },
+
+  clearDraft(): void {
+    appStorage.delete(DRAFT_KEY);
   },
 };

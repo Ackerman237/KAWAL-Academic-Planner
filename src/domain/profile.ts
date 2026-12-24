@@ -1,5 +1,9 @@
+export type Stage = 'sd' | 'smp' | 'sma' | 'smk' | 'college';
+
 export interface Profile {
   nickname: string;
+  stage: Stage;
+  /** Nomor semester, atau nomor kelas bila `stage` bukan `college`. */
   semester: number | null;
   fullName: string;
   campus: string;
@@ -10,6 +14,7 @@ export interface Profile {
 
 export const EMPTY_PROFILE: Profile = {
   nickname: '',
+  stage: 'college',
   semester: null,
   fullName: '',
   campus: '',
