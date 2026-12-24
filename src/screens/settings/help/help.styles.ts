@@ -33,7 +33,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
       borderRadius: radius.lg,
       backgroundColor: hero.bg,
     },
-    tourTile: { ...tile, width: help.tourTile, height: help.tourTile, borderRadius: radius.field, backgroundColor: alarm.screen.accent },
+    tourTile: { ...tile, width: help.tourTile, height: help.tourTile, borderRadius: radius.field, backgroundColor: hero.accent },
     tourTexts: { flex: 1, alignItems: 'flex-start' },
     tourTitle: { ...text.tipTitle, color: alarm.screen.text },
     tourBody: { ...text.sessionBody, color: alarm.screen.soft },
@@ -43,7 +43,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
       marginTop: help.tourButtonTop,
       paddingHorizontal: help.tourButtonPadding,
       borderRadius: radius.pill,
-      backgroundColor: alarm.screen.accent,
+      backgroundColor: hero.accent,
     },
     tourButtonText: { ...text.panelHint, color: hero.bg },
 
@@ -60,7 +60,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
     tile: { ...tile, width: help.tile, height: help.tile, borderRadius: radius.sm, backgroundColor: colors.primarySoft },
     rowTitle: { ...text.buttonSmall, flex: 1, color: colors.text },
     rowRead: { color: colors.textMuted },
-    badge: { ...tile, minHeight: help.badge, paddingHorizontal: help.badgePadding, borderRadius: radius.pill, backgroundColor: alarm.screen.accent },
+    badge: { ...tile, minHeight: help.badge, paddingHorizontal: help.badgePadding, borderRadius: radius.pill, backgroundColor: hero.accent },
     badgeText: { ...text.panelHint, color: hero.bg },
     divider: { height: border.thin, marginLeft: help.dividerInset, backgroundColor: colors.line },
 

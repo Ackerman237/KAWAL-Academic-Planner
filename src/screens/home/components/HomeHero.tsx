@@ -37,7 +37,7 @@ export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, on
   const headerTop = useHeaderTop();
   const motion = useMotion();
   const avatarRef = useTutorialTarget<View>('home-avatar');
-  const { alarm, size } = theme.kawal;
+  const { alarm, hero, size } = theme.kawal;
 
   return (
     <View
@@ -70,7 +70,7 @@ export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, on
             accessibilityRole="button"
             accessibilityLabel={t('home.profileLabel')}
           >
-            <AppAvatar profile={profile} size={size.touch} color={alarm.screen.bg} />
+            <AppAvatar profile={profile} size={size.touch} color={hero.bg} />
             {hasUpdate && <View style={styles.updateDot} />}
           </Pressable>
           </AppAvatarFrame>

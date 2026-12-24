@@ -95,7 +95,7 @@ const createStyles = ({ kawal }: AppTheme) => {
       borderRadius: radius.tile,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: alarm.screen.accent,
+      backgroundColor: hero.accent,
     },
     texts: { flex: 1 },
     title: { ...text.tipTitle, color: alarm.screen.text },
@@ -107,7 +107,7 @@ const createStyles = ({ kawal }: AppTheme) => {
       borderRadius: radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: alarm.screen.accent,
+      backgroundColor: hero.accent,
     },
     buttonText: { ...text.buttonSmall, color: hero.bg },
   });

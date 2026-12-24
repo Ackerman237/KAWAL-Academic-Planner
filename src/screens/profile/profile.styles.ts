@@ -80,9 +80,9 @@ export const createStyles = ({ kawal }: AppTheme) => {
       borderRadius: radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: kawal.alarm.screen.accent,
+      backgroundColor: kawal.hero.accent,
     },
-    fillText: { ...text.label, color: kawal.alarm.screen.bg },
+    fillText: { ...text.label, color: kawal.hero.bg },
     hint: { ...text.label, color: colors.textMuted },
 
     preview: {

@@ -1082,12 +1082,28 @@ export const KAWAL_SHADOWS = {
   popover: { boxShadow: '0px 14px 36px rgba(31, 41, 36, 0.2)' },
 } as const;
 
+/**
+ * Warna sorot (10%) di atas warna utama palet, dipilih per palet (2026-12-25): senada
+ * (rona sama, lebih terang) atau lawan yang dilembutkan. Hanya Hutan yang tetap kuning.
+ */
+export const KAWAL_SPOT: Record<KawalPaletteId, string> = {
+  HUTAN: '#FFD84D',
+  LAUT: '#BCE4F1',
+  ZAITUN: '#E5F1BC',
+  MAWAR: '#ADEBDF',
+  BIRU: '#BCD5F1',
+  UNGU: '#DBEBAD',
+  JINGGA: '#FBEBDD',
+  BATU: '#EBCCAD',
+};
+
 export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL_LOOK) {
+  const accent = KAWAL_SPOT[look.palette];
   return {
     look,
     colors: KAWAL_PALETTES[look.palette][isDark ? 'dark' : 'light'],
     // Kepala Beranda tetap gelap di kedua mode; di palet Hutan sama dengan warna splash.
-    hero: { bg: KAWAL_PALETTES[look.palette].light.primary, soft: KAWAL_PALETTES[look.palette].light.primarySoft },
+    hero: { bg: KAWAL_PALETTES[look.palette].light.primary, soft: KAWAL_PALETTES[look.palette].light.primarySoft, accent },
     space: KAWAL_SPACE,
     radius: KAWAL_RADIUS,
     border: KAWAL_BORDER,
@@ -1106,7 +1122,11 @@ export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL
     toast: KAWAL_TOAST,
     notif: KAWAL_NOTIF,
     alarm: KAWAL_ALARM,
-    tour: KAWAL_TOUR,
+    tour: {
+      ...KAWAL_TOUR,
+      pulseColor: `${accent}59`,
+      tip: { ...KAWAL_TOUR.tip, handle: { ...KAWAL_TOUR.tip.handle, pulseColor: `${accent}80` } },
+    },
     mission: KAWAL_MISSION,
     help: KAWAL_HELP,
     feedback: KAWAL_FEEDBACK,
@@ -1127,7 +1147,11 @@ export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL
     session: KAWAL_SESSION,
     fonts: KAWAL_FONT_SETS[look.font],
     text: kawalTextFor(look.font),
-    shadows: KAWAL_SHADOWS,
+    shadows: {
+      ...KAWAL_SHADOWS,
+      spotlight: { boxShadow: `0px 0px 16px ${accent}8C` },
+      tipHandle: { boxShadow: `0px 0px 12px ${accent}B3` },
+    },
   };
 }
 

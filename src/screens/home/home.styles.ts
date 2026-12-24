@@ -23,7 +23,7 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   salute: { ...kawal.text.subtitle, color: kawal.alarm.screen.text },
   date: { ...kawal.text.label, color: kawal.hero.soft },
   greeting: { ...kawal.text.greeting, color: kawal.alarm.screen.text },
-  greetingHighlight: { color: kawal.alarm.screen.accent },
+  greetingHighlight: { color: kawal.hero.accent },
   heroChips: { flexDirection: 'row', flexWrap: 'wrap', gap: kawal.space.s8 },
   heroChip: {
     paddingHorizontal: kawal.space.s12,
@@ -47,7 +47,7 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     borderRadius: kawal.radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: kawal.alarm.screen.accent,
+    backgroundColor: kawal.hero.accent,
   },
   updateDot: {
     position: 'absolute',

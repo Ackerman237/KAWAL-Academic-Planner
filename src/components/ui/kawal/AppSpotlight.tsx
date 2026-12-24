@@ -202,7 +202,7 @@ const createStyles = ({ kawal }: AppTheme) => {
     ring: {
       position: 'absolute',
       borderWidth: tour.ring,
-      borderColor: alarm.screen.accent,
+      borderColor: kawal.hero.accent,
       ...shadows.spotlight,
     },
     pulse: {

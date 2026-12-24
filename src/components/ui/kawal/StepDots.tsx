@@ -37,6 +37,6 @@ const createStyles = ({ kawal }: AppTheme) => {
     dot: { width: tour.dot, height: tour.dot, borderRadius: tour.dot / 2, backgroundColor: colors.line },
     dotDark: { backgroundColor: alarm.screen.soft, opacity: 0.5 },
     active: { width: tour.dotActive, backgroundColor: colors.primary },
-    activeDark: { backgroundColor: alarm.screen.accent, opacity: 1 },
+    activeDark: { backgroundColor: kawal.hero.accent, opacity: 1 },
   });
 };

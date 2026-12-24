@@ -37,7 +37,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
       borderRadius: update.notesRadius,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: alarm.screen.accent,
+      backgroundColor: hero.accent,
     },
     popupTitle: { ...text.barTitle, color: alarm.screen.text, textAlign: 'center' },
     popupVersion: { ...text.bodySmall, color: alarm.screen.soft, textAlign: 'center' },

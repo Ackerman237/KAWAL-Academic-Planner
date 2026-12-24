@@ -21,7 +21,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
       width: handle.width,
       height: handle.height,
       borderRadius: handle.height / 2,
-      backgroundColor: alarm.screen.accent,
+      backgroundColor: kawal.hero.accent,
       ...shadows.tipHandle,
     },
   });

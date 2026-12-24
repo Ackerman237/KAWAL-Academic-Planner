@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DEFAULT_KAWAL_LOOK, KAWAL_FONT_IDS, KAWAL_PALETTE_IDS, parseLook } from '../src/theme/look.ts';
 import { edgeShadowStrokes, pillGap } from '../src/domain/navShape.ts';
 import { blendHex } from '../src/theme/scheme.ts';
-import { KAWAL_FONTS, KAWAL_FONT_SETS, KAWAL_LIGHT, KAWAL_PALETTES, KAWAL_TEXT, buildTheme, kawalTextFor } from '../src/theme/tokens.ts';
+import { KAWAL_FONTS, KAWAL_FONT_SETS, KAWAL_LIGHT, KAWAL_PALETTES, KAWAL_TEXT, buildKawalTheme, buildTheme, kawalTextFor } from '../src/theme/tokens.ts';
 
 function contrast(a: string, b: string): number {
   const lum = (hex: string) => {
@@ -92,4 +92,18 @@ test('tema memakai palet dan font terpilih', () => {
   assert.equal(kawal.colors, KAWAL_PALETTES.UNGU.dark);
   assert.equal(kawal.fonts.title, 'Nunito-Bold');
   assert.equal(kawal.look, look);
+});
+
+test('warna sorot: hanya Hutan yang kuning, semua terbaca di atas warna utama', () => {
+  const lum = (hex: string) =>
+    [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+  for (const id of KAWAL_PALETTE_IDS) {
+    const { hero } = buildKawalTheme(false, { ...DEFAULT_KAWAL_LOOK, palette: id });
+    assert.equal(hero.accent === '#FFD84D', id === 'HUTAN', id);
+    const contrast = (lum(hero.accent) + 0.05) / (lum(hero.bg) + 0.05);
+    assert.ok(contrast >= (id === 'JINGGA' ? 3.5 : 4.5), `${id} ${contrast.toFixed(2)}`);
+  }
 });
