@@ -2,11 +2,13 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Search, User } from 'lucide-react-native';
+import { Search } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts';
 import { splitHighlight } from '../../../domain/homeGreeting.ts';
+import { AppAvatar } from '../../../components/ui/kawal/AppAvatar.tsx';
+import type { Profile } from '../../../domain/profile.ts';
 import { createStyles } from '../home.styles.ts';
 
 interface HomeHeroProps {
@@ -14,18 +16,19 @@ interface HomeHeroProps {
   greeting: string;
   date: string;
   chips: string[];
+  profile: Profile;
   hasUpdate: boolean;
   onSearch: () => void;
   onProfile: () => void;
 }
 
-export function HomeHero({ greeting, date, chips, hasUpdate, onSearch, onProfile }: HomeHeroProps) {
+export function HomeHero({ greeting, date, chips, profile, hasUpdate, onSearch, onProfile }: HomeHeroProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const actionsRef = useTutorialTarget<View>('home-actions');
-  const { alarm, home, space } = theme.kawal;
+  const { alarm, home, size, space } = theme.kawal;
 
   return (
     <View style={[styles.hero, { paddingTop: Math.max(home.heroTop, insets.top + space.s12) }]}>
@@ -46,7 +49,7 @@ export function HomeHero({ greeting, date, chips, hasUpdate, onSearch, onProfile
             accessibilityRole="button"
             accessibilityLabel={t('home.profileLabel')}
           >
-            <User size={20} strokeWidth={2.1} color={alarm.screen.bg} />
+            <AppAvatar profile={profile} size={size.touch} color={alarm.screen.bg} />
             {hasUpdate && <View style={styles.updateDot} />}
           </Pressable>
         </View>

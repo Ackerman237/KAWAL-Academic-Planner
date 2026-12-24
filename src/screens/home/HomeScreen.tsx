@@ -19,6 +19,7 @@ import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { filterActiveTasks, filterOverdueTasks } from '../../data/repositories/tasksRepo.ts';
 import { greetingVariant } from '../../data/repositories/greetingRepo.ts';
 import { greetingCount, greetingState } from '../../domain/homeGreeting.ts';
+import { getProfile } from '../../data/repositories/profileRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { localDateStr, localTodayStr } from '../../domain/time.ts';
 import { addDays, dayPart } from '../../domain/homeSummary.ts';
@@ -94,6 +95,7 @@ export default function HomeScreen() {
     const exceptions = getExceptionsFromDb();
     return {
       semester,
+      profile: getProfile(),
       semesterId: semester?.id,
       semesterName: semester?.name,
       courses,
@@ -199,7 +201,12 @@ export default function HomeScreen() {
       <HomeHero
         greeting={greeting}
         chips={chips}
-        date={formatHomeDateHeader(nowTime)}
+        date={
+          data.profile.nickname
+            ? t('profile.greetName', { name: data.profile.nickname, date: formatHomeDateHeader(nowTime) })
+            : formatHomeDateHeader(nowTime)
+        }
+        profile={data.profile}
         hasUpdate={hasUpdate}
         onSearch={() => setIsSearchOpen((open) => !open)}
         onProfile={() => setIsProfileOpen(true)}
@@ -208,6 +215,7 @@ export default function HomeScreen() {
       <ProfileCard
         visible={isProfileOpen}
         semesterName={data.semesterName}
+        profile={data.profile}
         hasUpdate={hasUpdate}
         onClose={() => setIsProfileOpen(false)}
         onOpen={(route) => {

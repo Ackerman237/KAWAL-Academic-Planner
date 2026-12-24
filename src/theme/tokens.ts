@@ -829,6 +829,22 @@ export const KAWAL_SETTINGS = {
 } as const;
 
 // Kartu profil di Beranda (15:662).
+export const KAWAL_PROFILE_DATA = {
+  titleSize: 26,
+  gap: 8,
+  rowHeight: 60,
+  tile: 40,
+  tileRadius: 14,
+  tileIdle: '#ECE7D9',
+  icon: 20,
+  check: 24,
+  checkIcon: 14,
+  fillWidth: 56,
+  fillHeight: 30,
+  bar: 6,
+  close: 36,
+} as const;
+
 export const KAWAL_PROFILE = {
   width: 270,
   // Jarak dari tepi atas isi hero ke kartu (114 - 64).
@@ -838,6 +854,7 @@ export const KAWAL_PROFILE = {
   identityGap: 3,
   avatar: 56,
   avatarIcon: 24,
+  photoIcon: 14,
   menuGap: 2,
   itemHeight: 38,
   itemGap: 14,
@@ -1184,6 +1201,7 @@ export function buildKawalTheme(isDark: boolean) {
     backup: KAWAL_BACKUP,
     settings: KAWAL_SETTINGS,
     profile: KAWAL_PROFILE,
+    profileData: KAWAL_PROFILE_DATA,
     courses: KAWAL_COURSES,
     courseDetail: KAWAL_COURSE_DETAIL,
     form: KAWAL_FORM,

@@ -2,31 +2,39 @@ import React from 'react';
 import { Modal, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Bell, CloudUpload, Info, Settings, User } from 'lucide-react-native';
+import { Bell, Camera, ChevronRight, CloudUpload, Info, Settings, User } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { BRAND } from '../../../config/brand.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { AppAvatar } from '../../../components/ui/kawal/AppAvatar.tsx';
+import { PROFILE_FIELDS, filledCount, type Profile } from '../../../domain/profile.ts';
 import { createStyles } from './profileCard.styles.ts';
 
-export type ProfileRoute = '/settings' | '/settings/notifications' | '/settings/backup' | '/settings/about';
+export type ProfileRoute = '/profile' | '/profile?photo=1' | '/settings' | '/settings/notifications' | '/settings/backup' | '/settings/about';
 
 interface ProfileCardProps {
   visible: boolean;
   semesterName: string | undefined;
+  profile: Profile;
   hasUpdate: boolean;
   onClose: () => void;
   onOpen: (route: ProfileRoute) => void;
 }
 
-/** Kartu di bawah avatar Beranda (15:662). Identitas dan foto menyusul di tahap 4.2. */
-export function ProfileCard({ visible, semesterName, hasUpdate, onClose, onOpen }: ProfileCardProps) {
+/** Kartu di bawah avatar Beranda (15:662, 22:6621). */
+export function ProfileCard({ visible, semesterName, profile: person, hasUpdate, onClose, onOpen }: ProfileCardProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, home, profile, space } = theme.kawal;
 
+  const name = person.fullName || person.nickname;
+  const filled = filledCount(person);
+  const complete = filled === PROFILE_FIELDS.length;
   const items = [
+    // Sesudah lengkap, pintu masuknya baris tetap di paling atas (23:6958).
+    ...(complete ? [{ route: '/profile', icon: User, label: t('profile.title'), dot: false } as const] : []),
     { route: '/settings', icon: Settings, label: t('settings.title'), dot: hasUpdate },
     { route: '/settings/notifications', icon: Bell, label: t('settings.notificationsShort'), dot: false },
     { route: '/settings/backup', icon: CloudUpload, label: t('profileCard.backup'), dot: false },
@@ -42,11 +50,18 @@ export function ProfileCard({ visible, semesterName, hasUpdate, onClose, onOpen 
       <View style={[styles.card, { top }]}>
         <View style={styles.identity}>
           <View style={styles.avatar}>
-            <User size={profile.avatarIcon} color={colors.onPrimary} strokeWidth={2} />
+            <AppAvatar profile={person} size={profile.avatar} color={colors.onPrimary} />
           </View>
+          {name !== '' && <Text style={styles.name} numberOfLines={2}>{name}</Text>}
           <Text style={styles.semester} numberOfLines={1}>
-            {semesterName ?? t('settings.noSemester')}
+            {person.semester !== null
+              ? t('profile.studentSemester', { number: person.semester })
+              : (semesterName ?? t('settings.noSemester'))}
           </Text>
+          <Pressable onPress={() => onOpen('/profile?photo=1')} style={styles.photoButton} accessibilityRole="button">
+            <Camera size={profile.photoIcon} color={colors.primary} strokeWidth={2} />
+            <Text style={styles.photoText}>{t('profile.changePhoto')}</Text>
+          </Pressable>
         </View>
         <View style={styles.menu}>
           {items.map(({ route, icon: Icon, label, dot }) => (
@@ -57,6 +72,19 @@ export function ProfileCard({ visible, semesterName, hasUpdate, onClose, onOpen 
             </Pressable>
           ))}
         </View>
+        {!complete && (
+          <Pressable onPress={() => onOpen('/profile')} style={styles.banner} accessibilityRole="button">
+            <View style={styles.bannerBody}>
+              <Text style={styles.itemLabel}>{t('profile.banner')}</Text>
+              <Text style={styles.semester}>{t('profile.bannerCount', { filled, total: PROFILE_FIELDS.length })}</Text>
+              <View style={styles.track}>
+                <View style={[styles.fill, { width: `${(filled / PROFILE_FIELDS.length) * 100}%` }]} />
+              </View>
+            </View>
+            <View style={styles.bannerDot} />
+            <ChevronRight size={profile.icon} color={colors.primary} strokeWidth={2} />
+          </Pressable>
+        )}
       </View>
     </Modal>
   );

@@ -1,0 +1,118 @@
+import { StyleSheet } from 'react-native';
+import type { AppTheme } from '../../theme/tokens.ts';
+
+export const createStyles = ({ kawal }: AppTheme) => {
+  const { border, colors, profileData: data, radius, size, space, text } = kawal;
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.bg },
+    content: { flexGrow: 1, paddingHorizontal: space.s20, paddingBottom: space.s24, gap: data.gap },
+    back: { width: size.touch, height: size.touch, justifyContent: 'center' },
+    head: { gap: space.s4 },
+    title: { ...text.sectionTitle, fontSize: data.titleSize, color: colors.text },
+    subtitle: { ...text.bodySmall, color: colors.textMuted },
+
+    progress: {
+      paddingHorizontal: space.s20,
+      paddingVertical: space.s16,
+      gap: space.s4,
+      marginTop: space.s8,
+      borderRadius: radius.lg,
+      borderWidth: border.strong,
+      borderColor: colors.primary,
+      backgroundColor: colors.primarySoft,
+    },
+    progressTitle: { ...text.itemTitle, color: colors.text },
+    progressBody: { ...text.label, color: colors.textMuted },
+    track: {
+      height: data.bar,
+      marginTop: space.s4,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surface,
+    },
+    fill: { height: data.bar, borderRadius: radius.pill, backgroundColor: colors.primary },
+    completeChip: {
+      alignSelf: 'flex-start',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.s8,
+      paddingHorizontal: space.s12,
+      paddingVertical: space.s8,
+      borderRadius: radius.pill,
+      backgroundColor: colors.primarySoft,
+    },
+    completeText: { ...text.label, color: colors.text },
+
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.s12,
+      minHeight: data.rowHeight,
+      paddingHorizontal: space.s12,
+      borderRadius: radius.card,
+      borderWidth: border.thin,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+    },
+    tile: {
+      width: data.tile,
+      height: data.tile,
+      borderRadius: data.tileRadius,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: data.tileIdle,
+    },
+    tileFilled: { backgroundColor: colors.primarySoft },
+    rowText: { flex: 1, paddingVertical: space.s8 },
+    rowTitle: { ...text.buttonSmall, color: colors.text },
+    rowValue: { ...text.label, color: colors.textMuted },
+    check: {
+      width: data.check,
+      height: data.check,
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primary,
+    },
+    fillButton: {
+      width: data.fillWidth,
+      height: data.fillHeight,
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: kawal.alarm.screen.accent,
+    },
+    fillText: { ...text.label, color: kawal.alarm.screen.bg },
+    hint: { ...text.label, color: colors.textMuted },
+
+    preview: {
+      padding: space.s16,
+      gap: space.s4,
+      borderRadius: radius.card,
+      backgroundColor: colors.primarySoft,
+    },
+    previewLabel: { ...text.label, color: colors.textMuted },
+    previewText: { ...text.sheetTitle, color: colors.text },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s8 },
+    spacer: { flex: 1 },
+
+    remove: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: space.s8,
+      height: size.touch,
+      borderRadius: radius.pill,
+      borderWidth: border.thin,
+      borderColor: colors.danger,
+    },
+    removeText: { ...text.buttonSmall, color: colors.danger },
+    close: {
+      width: data.close,
+      height: data.close,
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: data.tileIdle,
+    },
+  });
+};
