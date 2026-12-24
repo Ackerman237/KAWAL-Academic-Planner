@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
+import { Wordmark } from '../splash/components/Wordmark.tsx';
+import { Reveal } from './components/Reveal.tsx';
 import { AppDateSheet } from '../../components/ui/kawal/AppDateSheet.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useOnboardingStatus } from '../../hooks/useOnboardingStatus.ts';
@@ -32,7 +34,7 @@ const SKIPPABLE = [4, 5, 6, 7];
 /** Onboarding delapan langkah (22:6317 sampai 22:6590). */
 export default function OnboardingScreen() {
   const styles = useThemedStyles(createStyles);
-  const { colors } = useTheme().theme.kawal;
+  const { colors, onboarding } = useTheme().theme.kawal;
   const { t } = useTranslation();
   const router = useRouter();
   const { status, completeOnboarding } = useOnboardingStatus();
@@ -230,6 +232,9 @@ export default function OnboardingScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.topRow}>
+          <View style={styles.wordmark} pointerEvents="none">
+            <Wordmark width={onboarding.wordmarkWidth} color={colors.primary} />
+          </View>
           {step > 1 && (
             <Pressable
               onPress={() => goTo(step - 1)}
@@ -246,26 +251,32 @@ export default function OnboardingScreen() {
             </Pressable>
           )}
         </View>
-        <View style={styles.progress}>
+        <Reveal order={0} style={styles.progress}>
           {Array.from({ length: TOTAL_STEPS }, (_, i) => (
             <View key={i} style={[styles.segment, i < step && styles.segmentDone]} />
           ))}
-        </View>
-        <Text style={styles.stepLabel}>{t('onboarding.stepOf', { step, total: TOTAL_STEPS })}</Text>
-        <Text style={styles.title} accessibilityRole="header">
-          {t(`onboarding.${titleKey}`, { name: profile.nickname.trim() })}
-        </Text>
-        <Text style={styles.subtitle}>{t(`onboarding.${subtitleKey}`)}</Text>
-        <View style={styles.body}>{content()}</View>
+        </Reveal>
+        <Reveal order={1}>
+          <Text style={styles.stepLabel}>{t('onboarding.stepOf', { step, total: TOTAL_STEPS })}</Text>
+          <Text style={styles.title} accessibilityRole="header">
+            {t(`onboarding.${titleKey}`, { name: profile.nickname.trim() })}
+          </Text>
+          <Text style={styles.subtitle}>{t(`onboarding.${subtitleKey}`)}</Text>
+        </Reveal>
+        <Reveal order={2} style={styles.body}>
+          {content()}
+        </Reveal>
 
         <View style={styles.spacer} />
-        <AppButton
-          title={t(`onboarding.${primaryLabel}`)}
-          onPress={step === 7 ? allowReminders : next}
-          disabled={!ready}
-          style={[styles.button, !ready && styles.buttonOff]}
-          labelStyle={[styles.buttonText, !ready && styles.buttonOffText]}
-        />
+        <Reveal order={3}>
+          <AppButton
+            title={t(`onboarding.${primaryLabel}`)}
+            onPress={step === 7 ? allowReminders : next}
+            disabled={!ready}
+            style={[styles.button, !ready && styles.buttonOff]}
+            labelStyle={[styles.buttonText, !ready && styles.buttonOffText]}
+          />
+        </Reveal>
         {step === 7 && (
           <Pressable onPress={skip} style={styles.link} accessibilityRole="button">
             <Text style={styles.linkText}>{t('onboarding.later')}</Text>

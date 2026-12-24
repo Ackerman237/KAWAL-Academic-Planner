@@ -151,6 +151,7 @@ function RootLayoutContent() {
       {!splashDone && (
         <AnimatedSplash
           variant={splashVariant.current}
+          toHome={status === 'done'}
           onReveal={() => setAppRevealed(true)}
           onFinish={() => {
             if (splashVariant.current === 'first') finishFirstStory();

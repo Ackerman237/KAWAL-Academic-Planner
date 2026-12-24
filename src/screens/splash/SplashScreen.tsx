@@ -6,11 +6,13 @@ import type { SplashVariantProps } from './components/types.ts';
 
 export interface SplashScreenProps extends SplashVariantProps {
   variant: SplashVariant;
+  /** Splash harian menyambung ke Beranda; `false` bila yang di belakangnya onboarding. */
+  toHome?: boolean;
 }
 
-export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, onReveal, onFinish }) =>
+export const SplashScreen: React.FC<SplashScreenProps> = ({ variant, toHome, onReveal, onFinish }) =>
   variant === 'first' ? (
     <SplashStory onReveal={onReveal} onFinish={onFinish} />
   ) : (
-    <SplashDaily onReveal={onReveal} onFinish={onFinish} />
+    <SplashDaily toHome={toHome} onReveal={onReveal} onFinish={onFinish} />
   );

@@ -40,6 +40,6 @@
 - **Mode performa rendah**: Pindah layar, pencarian, dan kartu Beranda sekarang benar-benar tanpa animasi.
 - **Ubah data diri**: Tombol Simpan tidak lagi tertutup keyboard.
 - **Pemberitahuan gagal**: Kini merah dengan ikon peringatan.
-- **Buka pertama kali**: Isi data diri dulu, baru cerita pembuka.
+- **Buka pertama kali**: Isi data diri dulu, baru cerita pembuka. Tulisan KAWAL dari animasi awal naik jadi judul di layar isian.
 - **Kartu tugas terlambat**: Lama terlambat dan judul tugasnya lebih mudah dibaca.
 - **Ukuran aplikasi**: Berkas unduhan lebih kecil.

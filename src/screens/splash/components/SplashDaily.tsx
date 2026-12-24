@@ -24,16 +24,17 @@ import { useSplashSize } from '../useSplashSize.ts';
 import { LogoCardGroup, WordGroup } from './LogoToWord.tsx';
 import { SplashLayer, pivot } from './SplashLayer.tsx';
 import type { SplashVariantProps } from './types.ts';
+import { Wordmark } from './Wordmark.tsx';
 
 const STATIC_HOLD_MS = 700;
 /** Mode hemat gerak: tampilan kata KAWAL lalu pudar ke Beranda. */
 const STATIC_FADE = FadeOut.duration(250).reduceMotion(ReduceMotion.Never);
 
 /** Splash buka harian: kartu kalender K jatuh, memantul, lalu jadi kata KAWAL (22:6109). */
-export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }) => {
+export const SplashDaily: React.FC<SplashVariantProps & { toHome?: boolean }> = ({ toHome = true, onReveal, onFinish }) => {
   const { width, height, onLayout } = useSplashSize();
   // Tirainya sewarna Beranda, supaya sambungannya mulus di semua palet.
-  const { colors: homeColors, hero } = useTheme().theme.kawal;
+  const { colors: homeColors, hero, onboarding } = useTheme().theme.kawal;
   const veil = homeColors.bg;
   const heroBg = hero.bg;
   const hideNativeSplash = useHideNativeSplash();
@@ -49,7 +50,8 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     total: DAILY.total,
     reveal: DAILY.reveal,
     settled: DAILY.settled,
-    darkUntil: DAILY.darkUntil,
+    // Tanpa Beranda di belakang, ikon status gelap lagi begitu halaman hijaunya menjauh.
+    darkUntil: toHome ? DAILY.darkUntil : DAILY.reveal + 0.3,
     staticHoldMs: STATIC_HOLD_MS,
     staticDarkBar: true,
     ready: true,
@@ -63,17 +65,17 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   }, []);
   // Isi sapaan Beranda menunggu di atas layar, lalu turun begitu halaman hijau tersambung.
   useEffect(() => {
-    if (!animate) return undefined;
+    if (!animate || !toHome) return undefined;
     holdHero();
     // Turunnya masih berjalan saat splash dilepas; yang belum sempat mulai langsung ditampilkan.
     return () => {
       if (!dropped.current) settleHero();
     };
-  }, [animate]);
+  }, [animate, toHome]);
   useAnimatedReaction(
     () => time.value >= DAILY.dropAt,
     (now, before) => {
-      if (!now || before !== false) return;
+      if (!toHome || !now || before !== false) return;
       dropHero();
       runOnJS(markDropped)();
     }
@@ -123,9 +125,38 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     'worklet';
     return t;
   };
+  // Buka pertama: layar hijau terangkat, kata KAWAL naik jadi judul di atas garis langkah onboarding.
+  const headScale = onboarding.wordmarkWidth / wordW;
+  const headY = onboarding.wordmarkCenterY;
+  const wordY = wordTop + wordH / 2;
   const wordFrame = (t: number): ViewStyle => {
     'worklet';
-    return { transform: [{ scale: sample(t, DAILY.grow)[0]! }] };
+    const grow = sample(t, DAILY.grow)[0]!;
+    if (toHome) return { transform: [{ scale: grow }] };
+    const p = sample(t, DAILY.tuck)[0]!;
+    return { transform: [{ translateY: (headY - wordY) * p }, { scale: grow + (headScale - grow) * p }] };
+  };
+  // Seberapa jauh tepi tirai sudah melewati kata: 0 = masih di atas hijau, 1 = sudah di atas krem.
+  const crossed = (t: number): number => {
+    'worklet';
+    const p = sample(t, DAILY.tuck)[0]!;
+    const center = wordY + (headY - wordY) * p;
+    const half = (wordH * (sample(t, DAILY.grow)[0]! * (1 - p) + headScale * p)) / 4;
+    return Math.min(1, Math.max(0, (center + half - height * (1 - p)) / (half * 2)));
+  };
+  const lightWordFrame = (t: number): ViewStyle => {
+    'worklet';
+    return { opacity: toHome ? 1 : 1 - crossed(t) };
+  };
+  const darkWordFrame = (t: number): ViewStyle => {
+    'worklet';
+    return { opacity: crossed(t) };
+  };
+  const curtainFrame = (t: number): ViewStyle => {
+    'worklet';
+    const p = sample(t, DAILY.tuck)[0]!;
+    const radius = KAWAL_RADIUS.lg * Math.min(1, p * 5);
+    return { height: height * (1 - p), borderBottomLeftRadius: radius, borderBottomRightRadius: radius };
   };
   const shadowWidth = x(288);
   const shadowFrame = (t: number): ViewStyle => {
@@ -182,18 +213,20 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
         backgroundColor={darkBar ? DAILY_COLORS.bg : veil}
       />
 
-      <SplashLayer time={time} frame={veilFrame} style={[styles.veil, { backgroundColor: veil }]} />
-      <SplashLayer
-        time={time}
-        frame={pageFrame}
-        style={[styles.page, { height: darkHeight }]}
-      >
-        <SplashLayer
-          time={time}
-          frame={bellyFrame}
-          style={[styles.belly, { bottom: -width / 2, width, height: width, borderRadius: width / 2 }]}
-        />
-      </SplashLayer>
+      {toHome ? (
+        <>
+          <SplashLayer time={time} frame={veilFrame} style={[styles.veil, { backgroundColor: veil }]} />
+          <SplashLayer time={time} frame={pageFrame} style={[styles.page, { height: darkHeight }]}>
+            <SplashLayer
+              time={time}
+              frame={bellyFrame}
+              style={[styles.belly, { bottom: -width / 2, width, height: width, borderRadius: width / 2 }]}
+            />
+          </SplashLayer>
+        </>
+      ) : (
+        <SplashLayer time={time} frame={curtainFrame} style={styles.curtain} />
+      )}
 
       <SplashLayer
         time={time}
@@ -250,7 +283,14 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
         frame={wordFrame}
         style={[styles.absolute, { left: wordLeft, top: wordTop, width: wordW, height: wordH }]}
       >
-        <WordGroup time={time} layout={layout} shape={shape} clock={clock} leap={dailyLeap} />
+        <SplashLayer time={time} frame={lightWordFrame} style={styles.fill}>
+          <WordGroup time={time} layout={layout} shape={shape} clock={clock} leap={toHome ? dailyLeap : undefined} />
+        </SplashLayer>
+        {!toHome && (
+          <SplashLayer time={time} frame={darkWordFrame} style={styles.fill}>
+            <Wordmark width={wordW} color={homeColors.primary} />
+          </SplashLayer>
+        )}
       </SplashLayer>
       <SplashLayer time={time} frame={moveFrame(0)} style={[styles.absolute, logoBox]}>
         <LogoCardGroup time={time} layout={layout} shape={shape} card={card} />

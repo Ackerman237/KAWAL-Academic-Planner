@@ -506,6 +506,9 @@ export const KAWAL_ONBOARDING = {
   progressGap: 12,
   segment: 4,
   stepGap: 20,
+  /** Tulisan KAWAL di atas garis langkah; `wordmarkCenterY` = tengahnya dari bawah status bar (top + tinggi topRow / 2). */
+  wordmarkWidth: 104,
+  wordmarkCenterY: 28,
   titleSize: 28,
   titleGap: 6,
   subtitleGap: 8,

@@ -14,3 +14,8 @@ Pil **merah** (`danger`) dengan segitiga peringatan. Hijau hanya untuk berhasil.
 
 ## Kartu "Tugas terlambat" di Beranda
 Bentuk tiket seperti kartu kelas: kiri merah muda berisi lama terlambat, kanan judul tugas tertua, nama mata kuliah, dan jumlah tugas terlambat lainnya. Tidak ada frame Figma.
+
+## Penutup splash buka pertama
+Splash harian menyatu ke Beranda, sedangkan buka pertama punya penutup sendiri: tirai hijau terangkat, kata KAWAL naik dan mengecil jadi judul di atas garis langkah (tampil di semua langkah onboarding), lalu garis, judul, isi, dan tombol muncul berurutan. Tidak ada frame Figma; bentuknya pilihan pemilik lewat beberapa percobaan.
+
+Catatan cara kerja pemilik: contoh yang ia sebut (zoom, logo di pojok) hanya contoh, tawarkan ide sendiri.

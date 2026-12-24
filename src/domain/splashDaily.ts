@@ -169,6 +169,11 @@ export const DAILY = {
     [EXIT_AT + 0.68, [1]],
     [EXIT_AT + 0.76, [0]],
   ]),
+  /** [0..1] buka pertama: halaman hijau menyusut jadi garis langkah pertama onboarding. */
+  tuck: points([
+    [EXIT_AT, [0], EASE_PLACE],
+    [EXIT_AT + 0.72, [1]],
+  ]),
   /** Isi sapaan mulai turun, dan lamanya sampai semua barisnya diam. */
   dropAt: EXIT_AT + 0.68,
   dropTime: 0.85,

@@ -16,6 +16,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
     progress: { flexDirection: 'row', gap: space.s4, marginTop: ob.progressGap },
     segment: { flex: 1, height: ob.segment, borderRadius: radius.pill, backgroundColor: colors.line },
     segmentDone: { backgroundColor: colors.primary },
+    wordmark: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
     stepLabel: { ...text.label, color: muted, marginTop: ob.stepGap },
     title: { ...text.sectionTitle, fontSize: ob.titleSize, color: colors.text, marginTop: ob.titleGap },
     subtitle: { ...text.subtitle, color: muted, marginTop: ob.subtitleGap },
