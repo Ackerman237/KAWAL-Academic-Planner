@@ -635,7 +635,7 @@ export const KAWAL_FONTS = {
 
 // Tanpa lineHeight berarti "Auto" di Figma.
 export const KAWAL_TEXT = {
-  greeting: { fontFamily: KAWAL_FONTS.title, fontSize: 26, lineHeight: 36, letterSpacing: -0.5 },
+  greeting: { fontFamily: KAWAL_FONTS.title, fontSize: 30, lineHeight: 38, letterSpacing: -0.5 },
   screenTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 26 },
   barTitle: { fontFamily: KAWAL_FONTS.title, fontSize: 24 },
   previewTime: { fontFamily: KAWAL_FONTS.title, fontSize: 34 },
@@ -895,8 +895,10 @@ export const KAWAL_CALENDAR = {
 } as const;
 
 export const KAWAL_HOME = {
-  heroTop: 64,
-  heroBottom: 28,
+  heroTop: 20,
+  heroBottom: 24,
+  /** Latar tombol dan label di kartu sambutan hijau tua. */
+  heroFaint: '#F7F4EA24',
   contentTop: 28,
   contentBottom: 120,
   sectionGap: 24,

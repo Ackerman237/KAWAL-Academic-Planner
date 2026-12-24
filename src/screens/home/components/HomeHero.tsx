@@ -6,48 +6,62 @@ import { Search, User } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts';
+import { splitHighlight } from '../../../domain/homeGreeting.ts';
 import { createStyles } from '../home.styles.ts';
 
 interface HomeHeroProps {
+  /** Kalimat sambutan; bagian di antara *bintang* diwarnai sorot. */
   greeting: string;
   date: string;
+  chips: string[];
   hasUpdate: boolean;
   onSearch: () => void;
   onProfile: () => void;
 }
 
-export function HomeHero({ greeting, date, hasUpdate, onSearch, onProfile }: HomeHeroProps) {
+export function HomeHero({ greeting, date, chips, hasUpdate, onSearch, onProfile }: HomeHeroProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const actionsRef = useTutorialTarget<View>('home-actions');
-  const { colors, home, space } = theme.kawal;
+  const { alarm, home, space } = theme.kawal;
 
   return (
-    <View style={[styles.hero, { paddingTop: Math.max(home.heroTop, insets.top + space.s16) }]}>
-      <View style={styles.greetingBlock}>
-        <Text style={styles.greeting} numberOfLines={1}>{greeting}</Text>
-        <Text style={styles.date}>{date}</Text>
+    <View style={[styles.hero, { paddingTop: Math.max(home.heroTop, insets.top + space.s12) }]}>
+      <View style={styles.heroTopRow}>
+        <Text style={styles.date} numberOfLines={1}>{date}</Text>
+        <View ref={actionsRef} collapsable={false} style={styles.heroActions}>
+          <Pressable
+            onPress={onSearch}
+            style={styles.iconButton}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.searchLabel')}
+          >
+            <Search size={20} strokeWidth={2.1} color={alarm.screen.text} />
+          </Pressable>
+          <Pressable
+            onPress={onProfile}
+            style={styles.avatar}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.profileLabel')}
+          >
+            <User size={20} strokeWidth={2.1} color={alarm.screen.bg} />
+            {hasUpdate && <View style={styles.updateDot} />}
+          </Pressable>
+        </View>
       </View>
-      <View ref={actionsRef} collapsable={false} style={styles.heroActions}>
-        <Pressable
-          onPress={onSearch}
-          style={styles.iconButton}
-          accessibilityRole="button"
-          accessibilityLabel={t('home.searchLabel')}
-        >
-          <Search size={20} strokeWidth={2.1} color={colors.text} />
-        </Pressable>
-        <Pressable
-          onPress={onProfile}
-          style={styles.avatar}
-          accessibilityRole="button"
-          accessibilityLabel={t('home.profileLabel')}
-        >
-          <User size={20} strokeWidth={2.1} color={colors.onPrimary} />
-          {hasUpdate && <View style={styles.updateDot} />}
-        </Pressable>
+      <Text style={styles.greeting} numberOfLines={3} accessibilityRole="header">
+        {splitHighlight(greeting).map((part, i) => (
+          <Text key={i} style={part.highlight ? styles.greetingHighlight : undefined}>{part.text}</Text>
+        ))}
+      </Text>
+      <View style={styles.heroChips}>
+        {chips.map((chip) => (
+          <View key={chip} style={styles.heroChip}>
+            <Text style={styles.heroChipText}>{chip}</Text>
+          </View>
+        ))}
       </View>
     </View>
   );

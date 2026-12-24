@@ -3,6 +3,8 @@ import { View, ScrollView, BackHandler, Platform, Keyboard, DeviceEventEmitter }
 import { useMinuteClock } from '../../features/device/useMinuteClock.ts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useIsFocused } from '@react-navigation/native';
+import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
@@ -11,10 +13,14 @@ import { UndoSnackbar } from '../../components/ui/UndoSnackbar.tsx';
 import { useNavBar } from '../../components/ui/useNavBar.ts';
 import { toggleTaskDoneInDb, getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
 import { buildHomeViewData, formatHomeDateHeader, type HomeTaskItem } from '../../data/repositories/homeRepo.ts';
+import { expandOccurrences } from '../../domain/occurrences.ts';
 import { formatMinutesToTime, getEventsFromDb, getExceptionsFromDb } from '../../data/repositories/calendarRepo.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
+import { filterActiveTasks, filterOverdueTasks } from '../../data/repositories/tasksRepo.ts';
+import { greetingVariant } from '../../data/repositories/greetingRepo.ts';
+import { greetingCount, greetingState } from '../../domain/homeGreeting.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { localTodayStr, isoWeekday } from '../../domain/time.ts';
+import { localDateStr, localTodayStr, isoWeekday } from '../../domain/time.ts';
 import { addDays, dayPart, findNextClass, splitSpan } from '../../domain/homeSummary.ts';
 import { daysFull } from '../../i18n/dateNames.ts';
 import type { EventKind, Occurrence } from '../../domain/types.ts';
@@ -39,7 +45,8 @@ const NEXT_LABEL_KEYS = {
 
 export default function HomeScreen() {
   const styles = useThemedStyles(createStyles);
-  const { space } = useTheme().theme.kawal;
+  const { space, alarm } = useTheme().theme.kawal;
+  const focused = useIsFocused();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -188,10 +195,40 @@ export default function HomeScreen() {
 
   const hasCourses = data.courses.length > 0;
 
+  const semesterId = data.semesterId ?? '';
+  const openTasks = filterActiveTasks(data.tasks, semesterId);
+  const overdue = filterOverdueTasks(data.tasks, semesterId, nowTime).length;
+  const tomorrowStr = addDays(todayStr, 1);
+  const classesLeft = expandOccurrences(data.events, data.exceptions, todayStr, todayStr).filter((occ) => {
+    const kind = eventOf(occ)?.kind;
+    return (kind === 'LECTURE' || kind === 'PRACTICUM') && occ.endMin > nowMinutes;
+  }).length;
+  const counts = {
+    hasCourses,
+    overdue,
+    dueToday: openTasks.filter((task) => task.dueAt >= nowTime && localDateStr(task.dueAt) === todayStr).length,
+    pending: openTasks.length,
+    classesLeft,
+  };
+  const state = greetingState(counts);
+  const greeting = t(`home.hello.${state}.v${greetingVariant(state)}`, {
+    count: greetingCount(state, counts),
+    time: t(`home.greeting.${dayPart(now.getHours())}`),
+  });
+  const dueTomorrow = overdue === 0 && openTasks.some((task) => localDateStr(task.dueAt) === tomorrowStr);
+  const chips = !hasCourses
+    ? [t('home.chipNoCourse')]
+    : [
+        classesLeft > 0 ? t('home.chipClasses', { count: classesLeft }) : t('home.chipNoClass'),
+        state === 'pending' && dueTomorrow ? t('home.chipDueTomorrow') : t('home.chipTasks', { count: openTasks.length }),
+      ];
+
   return (
     <View style={styles.screen}>
+      {focused && <StatusBar style="light" backgroundColor={alarm.screen.bg} />}
       <HomeHero
-        greeting={t(`home.greeting.${dayPart(now.getHours())}`)}
+        greeting={greeting}
+        chips={chips}
         date={formatHomeDateHeader(nowTime)}
         hasUpdate={hasUpdate}
         onSearch={() => setIsSearchOpen((open) => !open)}

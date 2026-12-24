@@ -15,3 +15,7 @@ Belum dibuat karena datanya belum ada:
 
 - Nama panggilan di sapaan, inisial di avatar, dan kartu profil: tahap 4.2. Sementara avatar berikon orang dan membuka Pengaturan.
 - Kartu "Pengingat terlewat" (34:2536): app belum mencatat pengingat yang gagal berbunyi.
+
+## Sambutan baru (2026-12-24, keputusan pemilik; tidak ada di Figma)
+Kartu hijau tua (warna layar alarm) berisi tanggal, tombol cari dan profil (avatar kuning), kalimat 30/38 dengan bagian sorot kuning, dan paling banyak dua label ringkas. Menggantikan sambutan 11:52.
+Kalimat bergantung keadaan (belum ada matkul, terlambat, tenggat hari ini, ada tugas, masih ada kelas, beres) dan berganti tiap aplikasi dibuka (`src/domain/homeGreeting.ts`, `home.hello` di kamus).
