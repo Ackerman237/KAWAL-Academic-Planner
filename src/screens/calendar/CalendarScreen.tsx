@@ -459,9 +459,26 @@ export default function CalendarScreen() {
           }
           onExpand={expand}
         />
+
+        {/* Menjulur di bawah kepala, di atas agenda: muncul begitu agenda lewat di bawah kalender yang menyusut.
+            Area gulirnya sengaja tidak dibungkus, karena itu membuat gulirnya berhenti di sini. */}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.agendaFade,
+            {
+              opacity: monthProps.scrollY.interpolate({
+                inputRange: [monthProps.fold.range, monthProps.fold.range + fade.size],
+                outputRange: [0, 1],
+                extrapolate: 'clamp',
+              }),
+            },
+          ]}
+        >
+          <EdgeFade edge="top" />
+        </Animated.View>
       </View>
 
-      <View style={styles.agendaArea}>
       <Animated.ScrollView
         {...scrollProps}
         contentContainerStyle={[styles.content, scrollProps.contentContainerStyle]}
@@ -548,23 +565,6 @@ export default function CalendarScreen() {
           )}
         </View>
       </Animated.ScrollView>
-      {/* Muncul begitu agenda mulai lewat di bawah kalender yang sudah menyusut. */}
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.agendaFade,
-          {
-            opacity: monthProps.scrollY.interpolate({
-              inputRange: [monthProps.fold.range, monthProps.fold.range + fade.size],
-              outputRange: [0, 1],
-              extrapolate: 'clamp',
-            }),
-          },
-        ]}
-      >
-        <EdgeFade edge="top" />
-      </Animated.View>
-      </View>
 
       <TaskDetailModal
         task={selectedTask}

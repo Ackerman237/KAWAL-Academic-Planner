@@ -6,9 +6,8 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   // Kepala dan kartu kalender diam di atas; hanya agenda yang digulir.
   // Saat terbuka, kartunya menjulur menutupi ruang kosong di atas agenda.
   top: { zIndex: 1, paddingHorizontal: kawal.space.s20, paddingBottom: kawal.calendar.gap, gap: kawal.calendar.gap },
-  agendaArea: { flex: 1 },
-  // Wadah setinggi tepi pudar di puncak area agenda.
-  agendaFade: { position: 'absolute', top: 0, left: 0, right: 0, height: kawal.fade.size },
+  // Wadah tepi pudar, menempel tepat di bawah kepala.
+  agendaFade: { position: 'absolute', bottom: -kawal.fade.size, left: 0, right: 0, height: kawal.fade.size },
   content: {
     paddingHorizontal: kawal.space.s20,
     paddingBottom: kawal.calendar.bottom,

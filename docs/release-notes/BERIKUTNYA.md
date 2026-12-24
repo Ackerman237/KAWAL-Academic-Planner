@@ -11,7 +11,7 @@
 - **Masukan**: Laporkan masalah atau beri saran dari Pengaturan > Bantuan. Info HP-mu tidak pernah ikut.
 
 ## Yang diubah
-- **Desain baru**: Semua layar utama didesain ulang supaya lebih tenang dan mudah dibaca, terang maupun gelap. Menu Pengaturan dikelompokkan menurut keperluan, dan ganti tema, warna, font, atau tab tidak lagi berkedip.
+- **Desain baru**: Semua layar utama didesain ulang supaya lebih tenang dan mudah dibaca, terang maupun gelap. Menu Pengaturan dikelompokkan menurut keperluan, dan ganti tema, warna, font, atau tab tidak lagi berkedip. Isi yang digeser memudar halus di tepinya.
 - **Beranda**: Kartu geser menampilkan kelas berikutnya dan tugas terdekat, dan berputar terus ke arah yang sama. Sapaannya mengikuti jam, dan kalimatnya berganti tiap beberapa menit.
 - **Centang tugas**: Di layar Tugas, tugas yang dicentang langsung pindah ke Selesai tanpa notifikasi. Salah centang bisa dikembalikan dari sana.
 - **Kalender**: Tampilan bulan mengikuti jari, hari Minggu berwarna merah, tanggal bulan lain terbaca di mode gelap, garis jam sekarang tersambung ke jadwal di bawahnya, dan pengaturan jeda istirahat lebih rapi.
@@ -24,8 +24,6 @@
 - **Jadwal di Detail mata kuliah**: Jenis jadwal (kuliah atau praktikum) kini jadi label kecil di atas hari, dengan jam dan ruang di bawahnya.
 - **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru, dengan enam set suara dan lima nada alarm baru (kini bawaan alarm, menggantikan nada HP).
 - **Pop up pembaruan**: Lebih besar dan menjelaskan apa saja yang baru.
-- **Tepi layar saat digeser**: Isi yang lewat di tepi kini memudar halus, tidak lagi terpotong tegas. Terasa di Kalender (agenda dan deretan filter) dan di layar lain yang bisa digeser.
-
 ## Yang diperbaiki
 - **Jadwal dini hari**: Kelas dan kegiatan pukul 00.00 sampai 07.00 sekarang terlihat di Kalender.
 - **Keyboard**: Tidak lagi muncul sendiri setelah ditutup.
