@@ -15,7 +15,7 @@ Semua berlisensi CC0 (bebas dipakai, tanpa wajib mencantumkan nama). Diolah deng
 | main-warn | [UI Cancel](https://freesound.org/s/565133/) oleh unfa |
 | marimba-tap | [wood_block.ogg](https://freesound.org/people/stwime/sounds/555545) oleh stwime |
 | marimba-done | [Marimba High Note](https://freesound.org/people/Aidansillygames/sounds/628429) oleh Aidansillygames |
-| marimba-warn | [Bottle slam, action denied](https://freesound.org/s/736869/) oleh Sadiquecat |
+| marimba-warn | Dibuat dari marimba-done: dua ketukan yang turun |
 | soft-tap | [Soft UI Button Click](https://freesound.org/people/Jummit/sounds/528561) oleh Jummit |
 | soft-done | [F-hi-1.WAV](https://freesound.org/people/stomachache/sounds/130526) oleh stomachache |
 | soft-warn | [Select, Denied 03](https://freesound.org/s/515826/) oleh LilMati |

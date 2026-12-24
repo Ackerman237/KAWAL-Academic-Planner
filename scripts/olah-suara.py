@@ -1,6 +1,7 @@
 """Olah suara unduhan (WAV) menjadi suara aplikasi dan alarm.
 
-Pakai: python scripts/olah-suara.py <folder-wav-sumber>
+Pakai: python scripts/olah-suara.py [folder-wav-sumber]
+Tanpa folder, hanya marimba-warn yang dibuat ulang (dari marimba-done).
 Nama berkas sumber: <set>-<tap|done|warn>.wav dan alarm_<nama>.wav. Sumbernya: assets/sounds/SUMBER.md.
 Hasil: mono 22.05 kHz 16-bit di assets/sounds/ dan android/app/src/main/res/raw/.
 """
@@ -70,6 +71,20 @@ def save(path, data):
         w.writeframes((np.clip(data, -1, 1) * 32767).astype("<i2").tobytes())
 
 
+def marimba_warn():
+    """Gagal = dua ketukan marimba yang turun, dibuat dari nada "berhasil"."""
+    folder = os.path.join(ROOT, "assets", "sounds")
+    note = trim(read(os.path.join(folder, "marimba-done.wav"))[0])
+    # Kecepatan putar < 1 menurunkan nada: ketukan kedua lebih rendah dari yang pertama.
+    first, second = (resample(note, RATE * speed)[: int(0.42 * RATE)] for speed in (0.6, 0.45))
+    out = np.zeros(int(0.17 * RATE) + len(second))
+    out[: int(0.17 * RATE)] += fade(first, 0.002, 0.04)[: int(0.17 * RATE)]
+    out[int(0.17 * RATE):] += second
+    out = process(out, "warn")
+    save(os.path.join(folder, "marimba-warn.wav"), out)
+    print(f"marimba-warn {len(out) / RATE:6.2f} dtk")
+
+
 def main(source):
     for name in sorted(os.listdir(source)):
         stem, ext = os.path.splitext(name)
@@ -85,4 +100,6 @@ def main(source):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if len(sys.argv) > 1:
+        main(sys.argv[1])
+    marimba_warn()
