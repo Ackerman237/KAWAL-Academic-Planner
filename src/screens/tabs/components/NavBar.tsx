@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Keyboard, Text, View } from 'react-native';
+import { Keyboard, Text, View, useWindowDimensions } from 'react-native';
 import { BookOpen, Calendar, House, SquareCheck, type LucideIcon } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
+import { pillGap } from '../../../domain/navShape.ts';
 import { useNavBar } from '../../../components/ui/useNavBar.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts';
@@ -41,6 +42,8 @@ function TabButton({ item, label, active, merged, narrow, onPress }: {
   const { theme } = useTheme();
   const ref = useTutorialTarget<View>(item.target);
   const Icon = item.icon;
+  const { width } = useWindowDimensions();
+  const compact = !merged && width < theme.kawal.nav.compactBelow;
   const size = !active ? 22 : merged ? theme.kawal.nav.merged.tabIcon : item.activeSize;
   const idleStyle = merged ? [styles.barIdle, narrow && styles.barIdleNarrow] : styles.idleTab;
   return (
@@ -51,7 +54,7 @@ function TabButton({ item, label, active, merged, narrow, onPress }: {
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      style={active ? [styles.activeTab, merged && styles.barActive] : idleStyle}
+      style={active ? [styles.activeTab, merged && styles.barActive, compact && styles.activeCompact] : idleStyle}
     >
       <Icon
         size={size}
@@ -81,6 +84,8 @@ export interface NavBarProps {
 export function NavBar({ state, descriptors, navigation, hidden }: NavBarProps & { hidden?: boolean }) {
   const styles = useThemedStyles(createStyles);
   const { placement, bottom, barHeight } = useNavBar();
+  const { width } = useWindowDimensions();
+  const { nav } = useTheme().theme.kawal;
   const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   useEffect(() => {
@@ -128,6 +133,7 @@ export function NavBar({ state, descriptors, navigation, hidden }: NavBarProps &
       <View style={styles.pill} accessibilityRole="tablist">
         {tabs.map((tab) => tab.button)}
       </View>
+      <View style={{ width: pillGap(width, nav.sideMargin, nav.minGap, nav.fullGapFrom) }} />
     </View>
   );
 }

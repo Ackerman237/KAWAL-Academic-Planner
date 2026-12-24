@@ -1,3 +1,8 @@
+/** Jarak pil ke tombol tambah: penuh mulai lebar `from`, lalu berkurang sebanyak lebar yang hilang. */
+export function pillGap(width: number, full: number, min: number, from: number): number {
+  return Math.max(min, Math.min(full, full - (from - width)));
+}
+
 // Tepi atas bilah menempel: lurus, lalu cekungan di bawah tombol tambah (44:3937).
 // Titik lengkung diukur dari ekspor Figma, relatif ke pusat tombol; lebar cekungan 104, dalam 42.
 export function notchEdge(width: number, center: number, top = 0, scale = 1): string {

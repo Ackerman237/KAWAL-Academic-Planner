@@ -675,7 +675,11 @@ export const KAWAL_NAV = {
   barHeight: 62,
   sideMargin: 20,
   bottomMargin: 24,
+  // Jarak pil ke tombol tambah: sama dengan sideMargin, menyusut sampai minGap di layar yang lebih sempit dari fullGapFrom.
   minGap: 7,
+  fullGapFrom: 360,
+  // Di bawah lebar ini tab terpilih memakai jarak dalam yang lebih rapat.
+  compactBelow: 380,
   fab: 64,
   panelWidth: 300,
   panelLift: 83,

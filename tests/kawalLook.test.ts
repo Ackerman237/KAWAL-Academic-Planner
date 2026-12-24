@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_KAWAL_LOOK, KAWAL_FONT_IDS, KAWAL_PALETTE_IDS, parseLook } from '../src/theme/look.ts';
-import { edgeShadowStrokes } from '../src/domain/navShape.ts';
+import { edgeShadowStrokes, pillGap } from '../src/domain/navShape.ts';
 import { blendHex } from '../src/theme/scheme.ts';
 import { KAWAL_FONTS, KAWAL_FONT_SETS, KAWAL_LIGHT, KAWAL_PALETTES, KAWAL_TEXT, buildTheme, kawalTextFor } from '../src/theme/tokens.ts';
 
@@ -64,6 +64,11 @@ test('bayangan bilah makin pudar menjauhi tepi dan tidak melebihi kepekatannya',
   assert.ok(layers.every((layer) => layer.opacity >= 0));
   assert.ok(layers.reduce((sum, layer) => sum + layer.opacity, 0) <= 0.1);
   assert.equal(layers.at(-1)?.width, 40);
+});
+
+test('jarak pil ke tombol tambah sama dengan tepi layar, mengecil hanya di HP sempit', () => {
+  const gap = (width: number) => pillGap(width, 20, 7, 360);
+  assert.deepEqual([320, 350, 360, 411, 800].map(gap), [7, 10, 20, 20, 20]);
 });
 
 test('warna bilah jam di balik tirai', () => {

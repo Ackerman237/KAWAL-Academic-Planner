@@ -9,6 +9,7 @@ Sumber: Figma "New KAWAL". Layar Tampilan `20:3613` (terang) dan `20:3679` (gela
 - Kartu, garis, dan teks tujuh palet lain diturunkan dari Hutan. Mode gelap memakai latar yang sama untuk semua palet.
 - Tirai menu + harus sampai ke bilah jam.
 - Isi cekungan harus menyatu dengan latar layar: bayangan bilah mengikuti lekukan, bukan boxShadow lurus.
+- Navbar Melayang: jarak bilah ke tombol + sama dengan jaraknya ke tepi layar (20), di semua tab. Layar di bawah 360: jarak itu menyusut sampai 7. Di bawah 380: jarak dalam tab terpilih lebih rapat.
 
 ## Cara warna diturunkan
 - Dari Figma: latar (warna kotak contoh), `primary`, `primarySoft`, dan nada tengah.

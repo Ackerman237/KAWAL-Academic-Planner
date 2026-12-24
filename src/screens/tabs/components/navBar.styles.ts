@@ -8,11 +8,11 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  RIGHT: { left: kawal.nav.sideMargin, right: kawal.nav.sideMargin + kawal.nav.fab + kawal.nav.minGap },
+  RIGHT: { left: kawal.nav.sideMargin, right: kawal.nav.sideMargin + kawal.nav.fab },
   LEFT: {
-    left: kawal.nav.sideMargin + kawal.nav.fab + kawal.nav.minGap,
+    left: kawal.nav.sideMargin + kawal.nav.fab,
     right: kawal.nav.sideMargin,
-    justifyContent: 'flex-end',
+    flexDirection: 'row-reverse',
   },
   bar: {
     position: 'absolute',
@@ -40,7 +40,9 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   barActive: { gap: kawal.nav.merged.tabGap, paddingHorizontal: kawal.nav.merged.tabPaddingX },
   barLabel: { ...kawal.text.chip, color: kawal.colors.onPrimary },
   pill: {
+    flexGrow: 1,
     flexShrink: 1,
+    justifyContent: 'space-between',
     flexDirection: 'row',
     alignItems: 'center',
     height: kawal.nav.barHeight,
@@ -68,5 +70,6 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     borderRadius: kawal.radius.pill,
     backgroundColor: kawal.colors.primary,
   },
+  activeCompact: { paddingHorizontal: kawal.space.s8 },
   label: { ...kawal.text.buttonSmall, color: kawal.colors.onPrimary },
 });
