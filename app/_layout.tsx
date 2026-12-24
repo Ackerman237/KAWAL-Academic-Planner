@@ -17,6 +17,8 @@ import { appStorage } from '../src/data/storage/appStorage.ts';
 import { onboardingRepo } from '../src/data/repositories/onboardingRepo.ts';
 import { PERMISSION_ASKED_KEY } from '../src/features/onboarding/reminders.ts';
 import { warmUpSounds } from '../src/features/sound/soundEngine.ts';
+import { syncNativeAlarmSound } from '../src/services/nativeAlarm.ts';
+import { getAlarmSoundPreference } from '../src/data/repositories/alarmSoundRepo.ts';
 import { UpdatePrompt } from '../src/features/update/index.ts';
 import { AppToastHost } from '../src/components/ui/kawal/AppToast.tsx';
 import { SplashGateContext } from '../src/features/splash/SplashGate.tsx';
@@ -59,6 +61,8 @@ function RootLayoutContent() {
   useEffect(() => {
     configureNotificationHandler();
     warmUpSounds();
+    // Samakan nada di sisi Android dengan pilihan aplikasi, juga bila layar nada belum pernah dibuka.
+    void syncNativeAlarmSound(getAlarmSoundPreference());
     return registerNotificationActions((route) => router.push(route as never));
   }, [router]);
 

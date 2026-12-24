@@ -1,23 +1,21 @@
 export type AlarmSoundSource = 'system' | 'kawal' | 'ringtone' | 'custom';
 
 export type KawalAlarmSoundId =
-  | 'bel-kampus'
-  | 'kentongan'
-  | 'marimba-pagi'
-  | 'pulse-8bit'
-  | 'gong-tegas'
-  | 'mekanik';
+  | 'dering-santai'
+  | 'lonceng-organ'
+  | 'melodi-kecil'
+  | 'mars-pagi'
+  | 'alam-mimpi';
 
 export const KAWAL_ALARM_SOUND_IDS: KawalAlarmSoundId[] = [
-  'bel-kampus',
-  'kentongan',
-  'marimba-pagi',
-  'pulse-8bit',
-  'gong-tegas',
-  'mekanik',
+  'dering-santai',
+  'lonceng-organ',
+  'melodi-kecil',
+  'mars-pagi',
+  'alam-mimpi',
 ];
 
-export const DEFAULT_KAWAL_ALARM_SOUND: KawalAlarmSoundId = 'bel-kampus';
+export const DEFAULT_KAWAL_ALARM_SOUND: KawalAlarmSoundId = 'dering-santai';
 
 export const CUSTOM_SOUND_MAX_BYTES = 2 * 1024 * 1024;
 export const CUSTOM_SOUND_MAX_SECONDS = 30;
@@ -28,7 +26,10 @@ export interface AlarmSoundChoice {
   label?: string;
 }
 
-export const DEFAULT_ALARM_SOUND: AlarmSoundChoice = { source: 'system', value: '' };
+export const SYSTEM_ALARM_SOUND: AlarmSoundChoice = { source: 'system', value: '' };
+
+/** Dipakai bila pengguna belum pernah memilih nada. */
+export const DEFAULT_ALARM_SOUND: AlarmSoundChoice = { source: 'kawal', value: DEFAULT_KAWAL_ALARM_SOUND };
 
 export function isKawalAlarmSoundId(value: unknown): value is KawalAlarmSoundId {
   return KAWAL_ALARM_SOUND_IDS.includes(value as KawalAlarmSoundId);
@@ -37,9 +38,10 @@ export function isKawalAlarmSoundId(value: unknown): value is KawalAlarmSoundId 
 export function normalizeAlarmSound(raw: unknown): AlarmSoundChoice {
   if (typeof raw !== 'object' || raw === null) return DEFAULT_ALARM_SOUND;
   const { source, value, label } = raw as { source?: unknown; value?: unknown; label?: unknown };
-  if (source === 'system') return DEFAULT_ALARM_SOUND;
+  if (source === 'system') return SYSTEM_ALARM_SOUND;
   if (source === 'kawal') {
-    return isKawalAlarmSoundId(value) ? { source, value } : DEFAULT_ALARM_SOUND;
+    // Nada bawaan versi lama yang sudah diganti tetap jatuh ke nada KAWAL, bukan nada HP.
+    return { source, value: isKawalAlarmSoundId(value) ? value : DEFAULT_KAWAL_ALARM_SOUND };
   }
   if (source === 'ringtone' || source === 'custom') {
     if (typeof value !== 'string' || value.length === 0) return DEFAULT_ALARM_SOUND;

@@ -89,10 +89,10 @@ object AlarmSoundPrefs {
   }
 
   fun source(ctx: Context): String =
-    ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("source", "system") ?: "system"
+    ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("source", "kawal") ?: "kawal"
 
   fun value(ctx: Context): String =
-    ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("value", "") ?: ""
+    ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("value", "dering-santai") ?: "dering-santai"
 }
 
 object AlarmStore {

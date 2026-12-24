@@ -14,7 +14,9 @@ object AlarmSound {
 
   fun resolve(ctx: Context, source: String, value: String): Uri? = when (source) {
     "kawal" -> {
-      val resId = ctx.resources.getIdentifier("alarm_" + value.replace('-', '_'), "raw", ctx.packageName)
+      // Nama nada versi lama masih bisa tersimpan di HP; arahkan ke nada KAWAL bawaan.
+      fun raw(name: String) = ctx.resources.getIdentifier("alarm_" + name.replace('-', '_'), "raw", ctx.packageName)
+      val resId = raw(value).takeIf { it != 0 } ?: raw("dering-santai")
       if (resId != 0) Uri.parse("android.resource://${ctx.packageName}/$resId") else null
     }
     "ringtone", "custom" -> if (value.isNotEmpty()) Uri.parse(value) else null

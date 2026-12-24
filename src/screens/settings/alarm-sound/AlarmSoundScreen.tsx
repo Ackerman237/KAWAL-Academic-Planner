@@ -10,8 +10,8 @@ import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
 import { AppSwitch } from '../../../components/ui/kawal/AppSwitch.tsx';
 import { AppTopBar } from '../../../components/ui/kawal/AppTopBar.tsx';
 import {
-  DEFAULT_ALARM_SOUND,
   KAWAL_ALARM_SOUND_IDS,
+  SYSTEM_ALARM_SOUND,
   customSoundErrorKey,
   isSameAlarmSound,
   type AlarmSoundChoice,
@@ -74,8 +74,8 @@ export default function AlarmSoundScreen() {
       icon: Smartphone,
       title: t('alarmSound.system'),
       sub: t('alarmSound.systemSub'),
-      selected: isSameAlarmSound(choice, DEFAULT_ALARM_SOUND),
-      onPress: () => void apply(DEFAULT_ALARM_SOUND),
+      selected: isSameAlarmSound(choice, SYSTEM_ALARM_SOUND),
+      onPress: () => void apply(SYSTEM_ALARM_SOUND),
     },
     {
       key: 'ringtone',

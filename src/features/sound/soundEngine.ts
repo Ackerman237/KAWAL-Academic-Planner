@@ -7,7 +7,6 @@ interface PlayerLike {
   seekTo: (seconds: number) => unknown;
 }
 
-const PACKS: readonly Exclude<SoundPackId, 'off'>[] = ['mechanical', 'arcade', 'soft'];
 const ROLES: readonly SoundRole[] = ['tap', 'done', 'warn'];
 
 const players = new Map<string, PlayerLike>();
@@ -50,9 +49,11 @@ function loadPlayer(pack: Exclude<SoundPackId, 'off'>, role: SoundRole): Promise
   return task;
 }
 
-export function warmUpSounds(): void {
+/** Hanya set yang dipakai yang dimuat; set lain menyusul saat dipilih. */
+export function warmUpSounds(pack: SoundPackId = getSoundPackPreference()): void {
+  if (pack === 'off') return;
   try {
-    for (const pack of PACKS) for (const role of ROLES) void loadPlayer(pack, role);
+    for (const role of ROLES) void loadPlayer(pack, role);
   } catch {
   }
 }
@@ -66,7 +67,10 @@ export function playSoundFromPack(pack: SoundPackId, role: SoundRole): void {
   try {
     const player = getPlayer(pack, role);
     if (!player) {
-      void loadPlayer(pack, role);
+      // Set yang baru dipilih belum dimuat: muat dulu, lalu bunyikan.
+      void loadPlayer(pack, role).then(() => {
+        if (getPlayer(pack, role)) playSoundFromPack(pack, role);
+      });
       return;
     }
     for (const other of players.values()) {
