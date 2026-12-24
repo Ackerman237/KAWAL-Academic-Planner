@@ -30,3 +30,4 @@
 
 ## Belum dikerjakan
 - Istilah dan isian untuk pelajar ("Tambah Pelajaran", jam pelajaran per minggu): tahap 4.2.
+- 2026-12-24, keputusan pemilik: di "Tambah mata kuliah" sakelar jadwal **menyala** saat dibuka dengan hari belum terpilih (menggantikan "mati" di atas). Di "Ubah" tetap mati.

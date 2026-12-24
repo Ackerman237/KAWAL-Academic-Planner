@@ -27,8 +27,10 @@ export function newCourseDraft(course?: Course): CourseDraft {
     credits: course?.credits ?? 3,
     lecturer: course?.lecturer ?? '',
     className: course?.className ?? '',
-    addSchedule: false,
-    days: [1],
+    // Mata kuliah baru langsung menawarkan jadwal; di "Ubah" sakelar berarti menambah, jadi mati.
+    addSchedule: !course,
+    // Hari sengaja kosong supaya tidak ada kelas yang tersimpan tanpa dipilih.
+    days: [],
     startMin: 8 * 60,
     customEndMin: null,
   };
