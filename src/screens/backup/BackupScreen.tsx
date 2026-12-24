@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -9,7 +9,6 @@ import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import {
   exportBackupToKbk,
-  restoreBackupFromKbk,
   getLastBackupMetadata,
   recordLastBackup,
   getAutoBackupAccount,
@@ -22,48 +21,34 @@ import {
   disconnectGoogleDrive,
   uploadBackupToDrive,
   listDriveBackups,
-  getDriveBackupContent,
 } from '../../services/driveService.ts';
 import { adoptAccountPhoto } from '../../features/profile/photo.ts';
 import { runAutoBackup } from '../../features/backup/autoBackup.ts';
-import { shareBackupFile, pickBackupFile } from '../../services/backupFileService.ts';
-import { peekKbkHeader } from '../../domain/backupCrypto.ts';
-import { MAX_BACKUP_BYTES } from '../../domain/backup.ts';
+import { shareBackupFile } from '../../services/backupFileService.ts';
 import { formatDateIndoMedium, localTodayStr } from '../../domain/time.ts';
 import { BackupCard } from './components/BackupCard.tsx';
 import { DriveCard } from './components/DriveCard.tsx';
 import { ContentsCard } from './components/ContentsCard.tsx';
 import { StorageCard } from './components/StorageCard.tsx';
-import { PasswordSheet } from './components/PasswordSheet.tsx';
 import { useBackupDialog } from './components/useBackupDialog.tsx';
+import { useRestore } from './components/useRestore.tsx';
 import { ScreenTips } from '../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from './backup.styles.ts';
-import { LoadingDialog } from '../../components/ui/kawal/LoadingDialog.tsx';
 import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Layar Cadangan & Penyimpanan (26:12062, 26:12154, 26:12236) dan dialognya (26:12329). */
 export default function BackupScreen() {
   const styles = useThemedStyles(createStyles);
-  const { colors, backup, loader } = useTheme().theme.kawal;
+  const { colors, backup } = useTheme().theme.kawal;
   const router = useRouter();
   const { t } = useTranslation();
   const { show, dialog } = useBackupDialog();
 
   const [driveAccount, setDriveAccount] = useState(() => getDriveAccountInfo());
   const [syncing, setSyncing] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [lastMeta, setLastMeta] = useState(() => getLastBackupMetadata());
   const [driveMeta, setDriveMeta] = useState(() => getLastBackupMetadata(true));
   const [autoAccount, setAutoAccount] = useState(() => getAutoBackupAccount());
-  const [restoring, setRestoring] = useState(false);
-  const restoringSince = useRef(0);
-  // Hanya selama masih mengunduh; sesudah data mulai ditimpa tidak bisa dibatalkan.
-  const [cancellable, setCancellable] = useState(false);
-  const downloadRun = useRef(0);
-  // Berkas lama yang dikunci kata sandi, menunggu kata sandinya.
-  const [locked, setLocked] = useState<Uint8Array | null>(null);
-  const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
-
   useEffect(() => {
     let alive = true;
     void restoreDriveSession().then((acc) => {
@@ -83,6 +68,18 @@ export default function BackupScreen() {
 
   const showSuccess = (title: string, message: string) =>
     show({ icon: 'done', title, message, confirmLabel: t('backup.finish') });
+
+  const { busy, setBusy, locked, restoreFromDrive, restoreFromFile, restoreViews } = useRestore({
+    show,
+    onRestored: (message, then) =>
+      show({
+        icon: 'done',
+        title: t('backup.restoreOkTitle'),
+        message,
+        confirmLabel: t('backup.finish'),
+        onConfirm: then,
+      }),
+  });
 
   const refreshMeta = () => {
     setLastMeta(getLastBackupMetadata());
@@ -152,25 +149,6 @@ export default function BackupScreen() {
           onConfirm: () => void restoreFromDrive(() => askAuto(email)),
         }),
     });
-  };
-
-  const startRestoring = () => {
-    restoringSince.current = Date.now();
-    setRestoring(true);
-  };
-
-  /** Ditahan minimal satu siklus supaya animasinya tidak sekadar berkedip. */
-  const stopRestoring = async () => {
-    const left = restoringSince.current + loader.duration - Date.now();
-    if (left > 0) await new Promise((resolve) => setTimeout(resolve, left));
-    setRestoring(false);
-  };
-
-  const cancelRestore = () => {
-    downloadRun.current += 1;
-    setCancellable(false);
-    setRestoring(false);
-    setBusy(false);
   };
 
   const connect = async () => {
@@ -268,108 +246,6 @@ export default function BackupScreen() {
     }
   };
 
-  const restoreFromBytes = async (bytes: Uint8Array, password?: string, then?: () => void) => {
-    setBusy(true);
-    if (password !== undefined) startRestoring();
-    try {
-      const result = await restoreBackupFromKbk(bytes, password);
-      await stopRestoring();
-      if (!result.success && password !== undefined) {
-        setPasswordError(result.message);
-        return;
-      }
-      setLocked(null);
-      if (result.success) {
-        show({
-          icon: 'done',
-          title: t('backup.restoreOkTitle'),
-          message: result.message,
-          confirmLabel: t('backup.finish'),
-          onConfirm: then,
-        });
-      }
-      else showFailure(t('backup.restoreFailTitle'), result.message);
-    } catch (err: any) {
-      setRestoring(false);
-      setLocked(null);
-      showFailure(t('backup.restoreFailTitle'), err?.message || t('backup.pickFailed'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const openBackup = async (bytes: Uint8Array, then?: () => void) => {
-    if (peekKbkHeader(bytes)?.encrypted) {
-      setRestoring(false);
-      setPasswordError(undefined);
-      setLocked(bytes);
-    } else {
-      await restoreFromBytes(bytes, undefined, then);
-    }
-  };
-
-  const restoreFromDrive = async (then?: () => void) => {
-    setBusy(true);
-    startRestoring();
-    setCancellable(true);
-    const run = ++downloadRun.current;
-    try {
-      const latest = (await listDriveBackups())[0];
-      if (run !== downloadRun.current) return;
-      if (!latest) {
-        setRestoring(false);
-        show({
-          icon: 'cloud',
-          title: t('backup.noBackupTitle'),
-          message: t('backup.noBackupMsg'),
-          confirmLabel: t('backup.close'),
-        });
-        return;
-      }
-      const content = await getDriveBackupContent(latest.id);
-      if (run !== downloadRun.current) return;
-      setCancellable(false);
-      if (!content) {
-        setRestoring(false);
-        showFailure(t('backup.restoreFailedTitle'), t('backup.unreadableMsg'));
-        return;
-      }
-      await openBackup(content, then);
-    } catch (err: any) {
-      if (run !== downloadRun.current) return;
-      setRestoring(false);
-      showFailure(t('backup.restoreFailTitle'), err?.message || t('backup.restoreFetchFailed'));
-    } finally {
-      if (run === downloadRun.current) {
-        setCancellable(false);
-        setBusy(false);
-      }
-    }
-  };
-
-  const restoreFromFile = async () => {
-    setBusy(true);
-    try {
-      const picked = await pickBackupFile();
-      if (picked.status === 'cancelled') return;
-      if (picked.status === 'tooBig') {
-        showFailure(
-          t('backup.restoreFailTitle'),
-          t('validation.backupTooBig', { size: (picked.sizeBytes / (1024 * 1024)).toFixed(1) })
-        );
-        return;
-      }
-      if (picked.bytes.length <= MAX_BACKUP_BYTES) {
-        startRestoring();
-        await openBackup(picked.bytes);
-      }
-    } catch (err: any) {
-      showFailure(t('backup.restoreFailTitle'), err?.message || t('backup.pickFailed'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   /** Dua konfirmasi berurutan sebelum data di HP ditimpa. */
   const askRestore = (title: string, message: string, run: () => void) => {
     show({
@@ -458,20 +334,7 @@ export default function BackupScreen() {
         <Text style={styles.note}>{t('backup.sizeNote')}</Text>
       </FadeScrollView>
 
-      <PasswordSheet
-        visible={locked !== null}
-        errorMessage={passwordError}
-        busy={busy}
-        onSubmit={(password) => {
-          setPasswordError(undefined);
-          if (locked) void restoreFromBytes(locked, password);
-        }}
-        onClose={() => setLocked(null)}
-      />
-      <LoadingDialog visible={restoring} label={t('backup.restoring')}
-        cancelLabel={t('actions.cancel')}
-        onCancel={cancellable ? cancelRestore : undefined}
-      />
+      {restoreViews}
       <ScreenTips screen="backup" paused={locked !== null || busy} />
       {dialog}
     </SafeAreaView>

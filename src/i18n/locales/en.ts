@@ -1816,6 +1816,12 @@ export const en: Widen<typeof id> = {
   },
 
   onboarding: {
+    returning: 'Used KAWAL before? Restore data',
+    returningTitle: 'Restore your old data',
+    returningMsg: 'Get your KAWAL backup from your Google account or from a file on this phone.',
+    returningDrive: 'From Google Drive',
+    returningFile: 'From a file',
+    returningNoSemester: 'Data restored, but it has no semester yet. Continue the setup.',
     stepOf: 'Step {{step}} of {{total}}',
     next: 'Next',
     skip: 'Skip',

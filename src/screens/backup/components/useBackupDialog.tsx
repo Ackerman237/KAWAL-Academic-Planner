@@ -21,6 +21,8 @@ export interface BackupDialogOptions {
   onConfirm?: () => void;
   /** Hanya untuk tombol batal, bukan ketukan di luar dialog. */
   onCancel?: () => void;
+  /** Dialog ditutup lewat ketukan di luar atau tombol kembali. */
+  onDismiss?: () => void;
 }
 
 export type ShowBackupDialog = (options: BackupDialogOptions) => void;
@@ -44,7 +46,10 @@ export function useBackupDialog() {
   const dialog = (
     <AppDialog
       visible={visible}
-      onClose={close}
+      onClose={() => {
+        close();
+        options?.onDismiss?.();
+      }}
       closeLabel={options?.cancelLabel ?? t('backup.close')}
       title={options?.title ?? ''}
       message={options?.message ?? ''}

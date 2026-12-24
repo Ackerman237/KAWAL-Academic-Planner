@@ -31,7 +31,7 @@
 - **Nama mata kuliah**: Singkatan dan gelar seperti PHP atau M.Kom. tidak lagi diubah huruf besarnya.
 - **Ujian di Kalender dan Beranda**: Nama mata kuliahnya ikut tampil.
 - **Ruang di kartu mata kuliah**: Ruang ujian tidak lagi tampil sebagai ruang kelas.
-- **Cadangan terakhir di kartu Google Drive**: Cadangan ke berkas tidak lagi tercatat sebagai cadangan Drive. Kartunya juga menampilkan nama dan foto akun Google yang tersambung, dan foto itu dipakai bila profilmu belum punya foto. Ada juga cadangan otomatis (paling banyak sekali sehari), dan tawaran pulihkan saat akunmu sudah punya cadangan. Pulihkan tidak lagi menghapus lampiran di HP, dan menampilkan animasi K selama berjalan.
+- **Cadangan terakhir di kartu Google Drive**: Cadangan ke berkas tidak lagi tercatat sebagai cadangan Drive. Kartunya menampilkan nama dan foto akun Google, yang dipakai bila profilmu belum berfoto. Ada juga cadangan otomatis (paling banyak sekali sehari), dan tawaran pulihkan saat akunmu sudah punya cadangan. Pulihkan tidak lagi menghapus lampiran di HP, dan menampilkan animasi K selama berjalan.
 - **Tanggal kosong di Kalender**: Teksnya tidak lagi menyebut hari ini di tanggal lain.
 - **Ubah ruang mata kuliah**: Jadwal kuliahnya ikut memakai ruang yang baru.
 - **Tambah mata kuliah**: Masuk ke semester yang sedang dilihat.
@@ -41,6 +41,6 @@
 - **Mode performa rendah**: Pindah layar, pencarian, dan kartu Beranda sekarang benar-benar tanpa animasi.
 - **Ubah data diri**: Tombol Simpan tidak lagi tertutup keyboard.
 - **Pemberitahuan gagal**: Kini merah dengan ikon peringatan.
-- **Buka pertama kali**: Isi data diri dulu, baru cerita pembuka. Tulisan KAWAL dari animasi awal naik jadi judul di layar isian.
+- **Buka pertama kali**: Isi data diri dulu, baru cerita pembuka. Tulisan KAWAL dari animasi awal naik jadi judul di layar isian. Pengguna lama bisa langsung memulihkan data dari Drive atau berkas di langkah pertama.
 - **Kartu tugas terlambat**: Lama terlambat dan judul tugasnya lebih mudah dibaca.
 - **Ukuran aplikasi**: Berkas unduhan lebih kecil.

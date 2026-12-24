@@ -1810,6 +1810,12 @@ export const id = {
   },
 
   onboarding: {
+    returning: 'Sudah pernah pakai? Pulihkan data',
+    returningTitle: 'Pulihkan data lama',
+    returningMsg: 'Ambil cadangan KAWAL dari akun Google atau dari berkas di HP.',
+    returningDrive: 'Dari Google Drive',
+    returningFile: 'Dari berkas',
+    returningNoSemester: 'Data dipulihkan, tetapi belum ada semester. Lanjutkan pengaturan.',
     stepOf: 'Langkah {{step}} dari {{total}}',
     next: 'Lanjut',
     skip: 'Lewati',
