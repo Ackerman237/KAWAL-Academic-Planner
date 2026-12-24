@@ -159,7 +159,7 @@ export const KAWAL_NAV = {
   /** Pil melayang: ikon tab biasa, tinggi sorotan, dan lama sorotan bergeser antar tab. */
   idleIcon: 22,
   activeHeight: 40,
-  slideMs: 280,
+  slideMs: 320,
   /** Lama geser keluar-masuk saat navbar disembunyikan (Kalender diam). */
   hideMs: 450,
   /** Diam selama ini sebelum navbar melayang disembunyikan. */
