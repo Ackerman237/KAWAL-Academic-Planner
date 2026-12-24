@@ -37,7 +37,7 @@ import { createStyles } from './home.styles.ts';
 
 export default function HomeScreen() {
   const styles = useThemedStyles(createStyles);
-  const { space, alarm } = useTheme().theme.kawal;
+  const { space, hero } = useTheme().theme.kawal;
   const focused = useIsFocused();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -197,7 +197,7 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.screen}>
-      {focused && <StatusBar style="light" backgroundColor={alarm.screen.bg} />}
+      {focused && <StatusBar style="light" backgroundColor={hero.bg} />}
       <HomeHero
         greeting={greeting}
         chips={chips}

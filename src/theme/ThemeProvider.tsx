@@ -1,6 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View, useColorScheme } from 'react-native';
 import {
+  getKawalLook,
+  setKawalLook,
   getThemePreference,
   setThemePreference,
   getDarkVariantPreference,
@@ -13,6 +15,7 @@ import {
 import type { ThemePreference } from '../domain/theme.ts';
 import { useMotion } from '../features/device/useMotion.ts';
 import { normalizeHexColor, schemeFor, type ColorScheme, type DarkVariant, type LightVariant } from './scheme.ts';
+import { DEFAULT_KAWAL_LOOK, type KawalLook } from './look.ts';
 import { buildTheme, type AppTheme } from './tokens.ts';
 
 const DEFAULT_LIGHT_THEME = buildTheme('light', 'GEIST', 'IVORY');
@@ -24,6 +27,8 @@ export interface ThemeContextValue {
   darkVariant: DarkVariant;
   lightVariant: LightVariant;
   customAccent: string | null;
+  look: KawalLook;
+  setLook: (patch: Partial<KawalLook>) => void;
   setPreference: (next: ThemePreference) => void;
   setDarkVariant: (next: DarkVariant) => void;
   setLightVariant: (next: LightVariant) => void;
@@ -37,6 +42,8 @@ const ThemeContext = createContext<ThemeContextValue>({
   darkVariant: 'GEIST',
   lightVariant: 'IVORY',
   customAccent: null,
+  look: DEFAULT_KAWAL_LOOK,
+  setLook: () => {},
   setPreference: () => {},
   setDarkVariant: () => {},
   setLightVariant: () => {},
@@ -49,12 +56,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [lightVariant, setLightVariantState] = useState<LightVariant>(() => getLightVariantPreference());
   const [customAccentLight, setCustomAccentLight] = useState<string | null>(() => getCustomAccentPreference('light'));
   const [customAccentDark, setCustomAccentDark] = useState<string | null>(() => getCustomAccentPreference('dark'));
+  const [look, setLookState] = useState<KawalLook>(() => getKawalLook());
   const systemScheme: ColorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const scheme = schemeFor(preference, systemScheme);
   const customAccent = scheme === 'dark' ? customAccentDark : customAccentLight;
   const theme = useMemo(
-    () => buildTheme(scheme, darkVariant, lightVariant, customAccent),
-    [scheme, darkVariant, lightVariant, customAccent]
+    () => buildTheme(scheme, darkVariant, lightVariant, customAccent, look),
+    [scheme, darkVariant, lightVariant, customAccent, look]
   );
   const motion = useMotion();
 
@@ -64,7 +72,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (prevThemeRef.current === theme) return;
-    const prevPaper = prevThemeRef.current.colors.paper;
+    const prevPaper = prevThemeRef.current.kawal.colors.bg;
     prevThemeRef.current = theme;
 
     const duration = motion.ms(theme.motion.duration.fast);
@@ -87,6 +95,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (finished) setFadeColor(null);
     });
   }, [theme, motion, fadeOpacity]);
+
+  const setLook = useCallback(
+    (patch: Partial<KawalLook>) => {
+      const next = { ...look, ...patch };
+      setKawalLook(next);
+      setLookState(next);
+    },
+    [look]
+  );
 
   const setPreference = useCallback((next: ThemePreference) => {
     setThemePreference(next);
@@ -124,6 +141,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       darkVariant,
       lightVariant,
       customAccent,
+      look,
+      setLook,
       setPreference,
       setDarkVariant,
       setLightVariant,
@@ -136,6 +155,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       darkVariant,
       lightVariant,
       customAccent,
+      look,
+      setLook,
       setPreference,
       setDarkVariant,
       setLightVariant,
@@ -145,7 +166,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider value={value}>
-      <View style={[styles.root, { backgroundColor: theme.colors.paper }]}>
+      <View style={[styles.root, { backgroundColor: theme.kawal.colors.bg }]}>
         {children}
         {fadeColor !== null && (
           <Animated.View

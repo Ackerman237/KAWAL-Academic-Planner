@@ -1,0 +1,80 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DEFAULT_KAWAL_LOOK, KAWAL_FONT_IDS, KAWAL_PALETTE_IDS, parseLook } from '../src/theme/look.ts';
+import { edgeShadowStrokes } from '../src/domain/navShape.ts';
+import { blendHex } from '../src/theme/scheme.ts';
+import { KAWAL_FONTS, KAWAL_FONT_SETS, KAWAL_LIGHT, KAWAL_PALETTES, KAWAL_TEXT, buildTheme, kawalTextFor } from '../src/theme/tokens.ts';
+
+function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [x, y] = [lum(a), lum(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+test('pilihan tampilan yang rusak atau tidak dikenal kembali ke bawaan', () => {
+  assert.deepEqual(parseLook(undefined), DEFAULT_KAWAL_LOOK);
+  assert.deepEqual(parseLook('{rusak'), DEFAULT_KAWAL_LOOK);
+  assert.deepEqual(parseLook('null'), DEFAULT_KAWAL_LOOK);
+  assert.deepEqual(parseLook('{"palette":"LAUT","font":"X","addSide":"LEFT"}'), {
+    ...DEFAULT_KAWAL_LOOK,
+    palette: 'LAUT',
+    addSide: 'LEFT',
+  });
+});
+
+test('teks semua palet seterbaca palet Hutan, terang dan gelap', () => {
+  const floor = contrast(KAWAL_LIGHT.textMuted, KAWAL_LIGHT.bg) - 0.02;
+  for (const id of KAWAL_PALETTE_IDS) {
+    for (const scheme of ['light', 'dark'] as const) {
+      const c = KAWAL_PALETTES[id][scheme];
+      assert.ok(contrast(c.textMuted, c.bg) >= floor, `${id} ${scheme} textMuted`);
+      assert.ok(contrast(c.text, c.bg) >= 7, `${id} ${scheme} text`);
+      assert.ok(contrast(c.onPrimary, c.primary) >= 4, `${id} ${scheme} onPrimary`);
+    }
+  }
+});
+
+test('ganti font hanya mengganti keluarga huruf, kecuali Mono dan Mudah dibaca', () => {
+  assert.equal(kawalTextFor('DEFAULT'), KAWAL_TEXT);
+  const lora = kawalTextFor('LORA');
+  assert.equal(lora.screenTitle.fontFamily, 'Lora-SemiBold');
+  assert.equal(lora.input.fontFamily, KAWAL_FONTS.bodyMedium);
+  assert.equal(lora.screenTitle.fontSize, KAWAL_TEXT.screenTitle.fontSize);
+  const mono = kawalTextFor('MONO');
+  assert.equal(mono.screenTitle.fontSize, 24);
+  assert.equal(mono.input.fontSize, 14);
+  assert.equal(mono.label.fontSize, 12);
+  const readable = kawalTextFor('READABLE');
+  assert.equal(readable.label.fontSize, 13);
+  assert.equal(readable.badge.fontSize, 11);
+  for (const id of KAWAL_FONT_IDS) {
+    const families = new Set(Object.values(KAWAL_FONT_SETS[id]));
+    for (const style of Object.values(kawalTextFor(id))) assert.ok(families.has(style.fontFamily));
+  }
+});
+
+test('bayangan bilah makin pudar menjauhi tepi dan tidak melebihi kepekatannya', () => {
+  const layers = edgeShadowStrokes({ opacity: 0.1, blur: 16, lift: 4 });
+  assert.ok(layers.every((layer) => layer.opacity >= 0));
+  assert.ok(layers.reduce((sum, layer) => sum + layer.opacity, 0) <= 0.1);
+  assert.equal(layers.at(-1)?.width, 40);
+});
+
+test('warna bilah jam di balik tirai', () => {
+  assert.equal(blendHex('#000000', '#FFFFFF', 0.8), '#CCCCCC');
+  assert.equal(blendHex('#8E4A57', '#141C18', 1), '#141C18');
+});
+
+test('tema memakai palet dan font terpilih', () => {
+  const look = { ...DEFAULT_KAWAL_LOOK, palette: 'UNGU', font: 'NUNITO' } as const;
+  const { kawal } = buildTheme('dark', 'GEIST', 'IVORY', null, look);
+  assert.equal(kawal.colors, KAWAL_PALETTES.UNGU.dark);
+  assert.equal(kawal.fonts.title, 'Nunito-Bold');
+  assert.equal(kawal.look, look);
+});

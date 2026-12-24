@@ -58,7 +58,7 @@ export const id = {
     lastBackup: 'Terakhir: {{date}}',
     languageSub: 'Pilih bahasa aplikasi',
     performanceSub: 'Sesuaikan animasi dengan kemampuan HP',
-    appearanceSub: 'Terang, gelap, atau ikuti sistem',
+    appearanceSub: 'Mode, palet warna, font',
     semesterSub: 'Kelola semester dan periodenya',
   },
   profileCard: {
@@ -82,6 +82,19 @@ export const id = {
     softSub: 'Pop bulat dan marimba yang hangat',
     off: 'Senyap',
     offSub: 'Tanpa suara',
+  },
+  look: {
+    palette: 'Palet warna',
+    defaultName: '{{name}} (bawaan)',
+    palettes: { HUTAN: 'Hutan', LAUT: 'Laut', ZAITUN: 'Zaitun', MAWAR: 'Mawar', BIRU: 'Biru', UNGU: 'Ungu', JINGGA: 'Jingga', BATU: 'Batu' },
+    paletteNote: 'Palet berlaku di semua layar dan menyesuaikan mode terang atau gelap.',
+    font: 'Font',
+    fonts: { DEFAULT: 'Bawaan', NUNITO: 'Nunito', MANROPE: 'Manrope', LORA: 'Lora', MONO: 'Mono', READABLE: 'Mudah dibaca' },
+    nav: 'Gaya navigasi',
+    navs: { FLOATING: 'Melayang', MERGED: 'Menyatu' },
+    navNote: 'Berlaku di semua layar.',
+    side: 'Posisi tombol + (khusus Melayang)',
+    sides: { LEFT: 'Kiri', RIGHT: 'Kanan' },
   },
   theme: {
     light: {
@@ -1217,7 +1230,7 @@ export const id = {
     statusCompleted: 'Selesai',
     deleteOne: 'Hapus mata kuliah',
     deleteOneTitle: 'Hapus {{name}}?',
-    deleteOneMsg: '{{schedules}} jadwal dan {{tasks}} tugas mata kuliah ini ikut dihapus. Tidak bisa dikembalikan.',
+    deleteOneMsg: '{{schedules}} jadwal, {{tasks}} tugas, serta catatan, tautan, dan file pertemuannya ikut dihapus. Tidak bisa dikembalikan.',
   },
 
   meetings: {

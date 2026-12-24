@@ -3,9 +3,14 @@ import type { AppTheme } from '../../../theme/tokens.ts';
 
 export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   layer: { ...StyleSheet.absoluteFillObject, zIndex: 51 },
+  place: { position: 'absolute' },
+  RIGHT: { right: kawal.nav.sideMargin },
+  LEFT: { left: kawal.nav.sideMargin },
+  CENTER: { left: 0, right: 0, alignItems: 'center' },
+  tailRIGHT: { right: kawal.nav.tail.side },
+  tailLEFT: { left: kawal.nav.tail.side },
+  tailCENTER: { left: 0, right: 0, alignItems: 'center' },
   card: {
-    position: 'absolute',
-    right: kawal.nav.sideMargin,
     width: kawal.nav.panelWidth,
     padding: kawal.space.s12,
     gap: kawal.space.s4,
@@ -15,7 +20,6 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     borderRadius: kawal.radius.lg,
     boxShadow: kawal.shadows.panel.boxShadow,
   },
-  tail: { position: 'absolute', right: kawal.nav.tail.right },
   header: { paddingHorizontal: 10, paddingTop: 6, paddingBottom: 10 },
   title: { ...kawal.text.sheetTitle, color: kawal.colors.text },
   row: {

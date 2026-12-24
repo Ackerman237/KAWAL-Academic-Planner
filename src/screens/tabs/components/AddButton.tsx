@@ -19,13 +19,15 @@ export function AddButton({ anim, open, disabled, onPress }: AddButtonProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const { t } = useTranslation();
-  const { bottom } = useNavBar();
+  const { placement, fabBottom } = useNavBar();
+  const merged = placement === 'CENTER';
+  const { merged: size } = theme.kawal.nav;
   const ref = useTutorialTarget<View>('fab');
   const rotate = anim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '45deg'] });
 
   return (
-    <View style={[styles.wrap, { bottom }]} pointerEvents={disabled ? 'none' : 'box-none'}>
-      <View ref={ref} collapsable={false} style={styles.button}>
+    <View style={[styles.wrap, styles[placement], { bottom: fabBottom }]} pointerEvents={disabled ? 'none' : 'box-none'}>
+      <View ref={ref} collapsable={false} style={[styles.button, merged && styles.buttonMerged]}>
         <Pressable
           onPress={onPress}
           style={styles.hit}
@@ -34,7 +36,11 @@ export function AddButton({ anim, open, disabled, onPress }: AddButtonProps) {
           accessibilityState={{ expanded: open }}
         >
           <Animated.View style={{ transform: [{ rotate }] }}>
-            <Plus size={26} strokeWidth={1.85} color={theme.kawal.colors.onPrimary} />
+            <Plus
+              size={merged ? size.fabIcon : 26}
+              strokeWidth={merged ? size.fabStroke : 1.85}
+              color={theme.kawal.colors.onPrimary}
+            />
           </Animated.View>
         </Pressable>
       </View>

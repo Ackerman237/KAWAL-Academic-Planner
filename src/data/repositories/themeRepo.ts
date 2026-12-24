@@ -1,4 +1,5 @@
 import type { ThemePreference } from '../../domain/theme.ts';
+import { parseLook, type KawalLook } from '../../theme/look.ts';
 import { appStorage } from '../storage/appStorage.ts';
 import {
   THEME_PREF_KEY,
@@ -13,6 +14,16 @@ import {
   type DarkVariant,
   type LightVariant,
 } from '../../theme/scheme.ts';
+
+const LOOK_KEY = 'app_kawal_look_v1';
+
+export function getKawalLook(): KawalLook {
+  return parseLook(appStorage.getString(LOOK_KEY));
+}
+
+export function setKawalLook(look: KawalLook): void {
+  appStorage.setString(LOOK_KEY, JSON.stringify(look));
+}
 
 const VALID: ThemePreference[] = ['LIGHT', 'DARK', 'SYSTEM'];
 

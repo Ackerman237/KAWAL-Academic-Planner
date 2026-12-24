@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { Tabs, useRouter, usePathname } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import { View, Animated, TouchableWithoutFeedback, Easing, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
@@ -12,6 +13,7 @@ import { TUTORIAL_STEPS, getTargetGeometry, isTapStep, type TutorialTargetId } f
 import { measureTutorialTarget, type TargetRect } from '../../features/tutorial/tutorialTargets.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
+import { blendHex } from '../../theme/scheme.ts';
 import { NavBar, type NavBarProps } from './components/NavBar.tsx';
 import { AddButton } from './components/AddButton.tsx';
 import { AddPanel, type AddAction } from './components/AddPanel.tsx';
@@ -49,8 +51,8 @@ export default function TabsLayoutScreen() {
     const sub = DeviceEventEmitter.addListener(NAV_COVERED_EVENT, setNavCovered);
     return () => sub.remove();
   }, []);
-  // Hanya Kalender; saat tutorial atau menu Tambah terbuka navbar tetap ada.
-  const navHidden = navIdle && pathname === '/calendar' && !tutorial.step && !isMenuOpen;
+  // Hanya Kalender dan gaya melayang; saat tutorial atau menu Tambah terbuka navbar tetap ada.
+  const navHidden = navIdle && THEME.kawal.look.navStyle === 'FLOATING' && pathname === '/calendar' && !tutorial.step && !isMenuOpen;
   const stepScreen = tutorial.step?.screen;
   useEffect(() => {
     if (stepScreen) router.navigate(stepScreen as never);
@@ -195,6 +197,15 @@ export default function TabsLayoutScreen() {
           />
         ))}
       </Tabs>
+
+      {/* Bilah jam di luar jangkauan tirai: di Beranda warnanya disamakan dengan kepala yang meredup. */}
+      {isMenuOpen && pathname === '/' && (
+        <StatusBar
+          animated
+          style={THEME.isDark ? 'light' : 'dark'}
+          backgroundColor={blendHex(THEME.kawal.hero.bg, THEME.kawal.colors.bg, THEME.kawal.nav.scrimOpacity)}
+        />
+      )}
 
       {!isAddScreen && !navCovered && (
         <>

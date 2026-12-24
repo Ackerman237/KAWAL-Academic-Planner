@@ -86,18 +86,18 @@ function RootLayoutContent() {
   }
 
   return (
-    <SafeAreaProvider style={{ backgroundColor: theme.colors.paper }}>
+    <SafeAreaProvider style={{ backgroundColor: theme.kawal.colors.bg }}>
       <SplashGateContext.Provider value={splashDone || appRevealed}>
       
       <StatusBar
         style={splashDone || appRevealed ? (theme.isDark ? 'light' : 'dark') : 'light'}
-        backgroundColor={splashDone || appRevealed ? theme.colors.paper : KAWAL_ALARM.screen.bg}
+        backgroundColor={splashDone || appRevealed ? theme.kawal.colors.bg : KAWAL_ALARM.screen.bg}
       />
       {status === 'pending' && <OnboardingRedirect />}
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: theme.colors.paper },
+          contentStyle: { backgroundColor: theme.kawal.colors.bg },
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

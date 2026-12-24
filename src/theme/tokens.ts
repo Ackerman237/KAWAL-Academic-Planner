@@ -1,3 +1,4 @@
+import { DEFAULT_KAWAL_LOOK, type KawalFontId, type KawalLook, type KawalPaletteId } from './look.ts';
 import {
   normalizeHexColor,
   resolveLaunchScheme,
@@ -523,7 +524,7 @@ export const ACCENT_PRESETS: readonly string[] = [
 // ---------------------------------------------------------------------------
 // Token redesain (Figma "New KAWAL"). Layar yang sudah pindah memakai `theme.kawal`;
 // token di atas hanya untuk layar legacy dan dihapus setelah layar terakhir pindah.
-// Palet "Hutan" saja; varian dan aksen kustom lama tidak berlaku di sini.
+// Varian dan aksen kustom lama tidak berlaku di sini; pilihannya ada di `KawalLook`.
 // ---------------------------------------------------------------------------
 
 export interface KawalColors {
@@ -593,6 +594,76 @@ export const KAWAL_DARK: KawalColors = {
   noteBg: '#1E2A23',
 };
 
+export interface KawalPalette {
+  light: KawalColors;
+  dark: KawalColors;
+  /** Nada tengah, hanya untuk contoh warna di pemilih palet. */
+  mid: { light: string; dark: string };
+}
+
+// Delapan palet (20:3613 terang, 20:3679 gelap). Dari Figma: bg, primary, primarySoft, mid.
+// Kartu, garis, dan teks diturunkan dari Hutan: selisih terang dan kontrasnya sama, nuansanya ikut bg.
+// Mode gelap memakai latar Hutan untuk semua palet, seperti di Figma.
+export const KAWAL_PALETTES: Record<KawalPaletteId, KawalPalette> = {
+  HUTAN: { light: KAWAL_LIGHT, dark: KAWAL_DARK, mid: { light: '#6F776B', dark: '#6F8A77' } },
+  LAUT: {
+    light: {
+      ...KAWAL_LIGHT, bg: '#EEF5F6', surface: '#F9FDFD', surfaceSunken: '#E4EDEE', line: '#D8E2E4', noteBg: '#E2EAEC',
+      text: '#1E272A', textMuted: '#5D7C86', primary: '#2F5D6B', primarySoft: '#CFE3E8',
+    },
+    dark: { ...KAWAL_DARK, primary: '#8FC1CF', primarySoft: '#22343A' },
+    mid: { light: '#6B8A94', dark: '#5F8793' },
+  },
+  ZAITUN: {
+    light: {
+      ...KAWAL_LIGHT, bg: '#F4F5EA', surface: '#FDFEF8', surfaceSunken: '#ECEDE0', line: '#E2E3D4', noteBg: '#EAEBDE',
+      text: '#272A1E', textMuted: '#737C4E', primary: '#5E6B2E', primarySoft: '#E0E5C2',
+    },
+    dark: { ...KAWAL_DARK, primary: '#BCC87E', primarySoft: '#2E3420' },
+    mid: { light: '#8A9560', dark: '#7E8A52' },
+  },
+  MAWAR: {
+    light: {
+      ...KAWAL_LIGHT, bg: '#F8EEF0', surface: '#FEF9FA', surfaceSunken: '#F0E4E6', line: '#E6D8DB', noteBg: '#EEE2E5',
+      text: '#2A1E20', textMuted: '#966972', primary: '#8E4A57', primarySoft: '#F0D9DD',
+    },
+    dark: { ...KAWAL_DARK, primary: '#D9929F', primarySoft: '#3A2A2E' },
+    mid: { light: '#B58891', dark: '#A5707A' },
+  },
+  BIRU: {
+    light: {
+      ...KAWAL_LIGHT, bg: '#EEF3F9', surface: '#F8FBFE', surfaceSunken: '#E4EAF1', line: '#D8DFE7', noteBg: '#E2E8EF',
+      text: '#1E242A', textMuted: '#647892', primary: '#2F5A8A', primarySoft: '#D3E1F1',
+    },
+    dark: { ...KAWAL_DARK, primary: '#8DB4E0', primarySoft: '#222F3F' },
+    mid: { light: '#6E8DB3', dark: '#5F86B3' },
+  },
+  UNGU: {
+    light: {
+      ...KAWAL_LIGHT, bg: '#F1EFF8', surface: '#FAF9FE', surfaceSunken: '#E7E5F0', line: '#DCD9E6', noteBg: '#E6E3EE',
+      text: '#211E2A', textMuted: '#796E9C', primary: '#5B4B8A', primarySoft: '#DDD7EF',
+    },
+    dark: { ...KAWAL_DARK, primary: '#B3A6E0', primarySoft: '#2D2840' },
+    mid: { light: '#8B80B0', dark: '#7F72B0' },
+  },
+  JINGGA: {
+    light: {
+      ...KAWAL_LIGHT, bg: '#F8F1EA', surface: '#FFFBF7', surfaceSunken: '#F1E8DF', line: '#E7DDD3', noteBg: '#EEE6DE',
+      text: '#2A231E', textMuted: '#8A715C', primary: '#A8632F', primarySoft: '#F1DCC6',
+    },
+    dark: { ...KAWAL_DARK, primary: '#E0A574', primarySoft: '#3C2E22' },
+    mid: { light: '#C79A74', dark: '#B07C52' },
+  },
+  BATU: {
+    light: {
+      ...KAWAL_LIGHT, bg: '#EFF1F3', surface: '#FAFBFC', surfaceSunken: '#E5E8EB', line: '#DADDE0', noteBg: '#E4E6E8',
+      text: '#1E242A', textMuted: '#6C7781', primary: '#3F4B57', primarySoft: '#D9DEE3',
+    },
+    dark: { ...KAWAL_DARK, primary: '#A9B6C2', primarySoft: '#2A3139' },
+    mid: { light: '#7C8791', dark: '#7C8791' },
+  },
+};
+
 export const KAWAL_SPACE = { s4: 4, s8: 8, s12: 12, s16: 16, s20: 20, s24: 24 } as const;
 
 export const KAWAL_RADIUS = { sm: 12, tile: 14, field: 16, md: 20, card: 24, lg: 28, pill: 999 } as const;
@@ -608,7 +679,27 @@ export const KAWAL_NAV = {
   fab: 64,
   panelWidth: 300,
   panelLift: 83,
-  tail: { width: 56, height: 46, right: 18, lift: 68 },
+  tail: { width: 56, height: 46, side: 18, lift: 68 },
+  // Ekor untuk tombol di kiri (44:4491).
+  tailLeft: { height: 48, lift: 66 },
+  // Bilah menempel dengan cekungan (44:3935) dan popup-nya (44:4097).
+  merged: {
+    height: 72,
+    padding: 14,
+    fab: 58,
+    fabBottom: 43,
+    fabIcon: 34,
+    fabStroke: 1.76,
+    notch: 104,
+    tabIcon: 18,
+    tabGap: 6,
+    tabPaddingX: 8,
+    idleWidth: 36,
+    idleGap: 16,
+    panelBottom: 133,
+    tailBottom: 106,
+    tailHeight: 30,
+  },
   scrimOpacity: 0.8,
   lockedOpacity: 0.55,
 } as const;
@@ -632,6 +723,41 @@ export const KAWAL_FONTS = {
   bodySemiBold: 'DMSans-SemiBold',
   bodyBold: 'DMSans-Bold',
 } as const;
+
+// Enam pilihan font (spesifikasi di docs/notes/kalender-redesign-catatan.md). Lora hanya untuk judul.
+export type KawalFonts = Record<keyof typeof KAWAL_FONTS, string>;
+export const KAWAL_FONT_SETS: Record<KawalFontId, KawalFonts> = {
+  DEFAULT: KAWAL_FONTS,
+  NUNITO: {
+    title: 'Nunito-Bold',
+    body: 'Nunito-Medium',
+    bodyMedium: 'Nunito-Medium',
+    bodySemiBold: 'Nunito-SemiBold',
+    bodyBold: 'Nunito-Bold',
+  },
+  MANROPE: {
+    title: 'Manrope-SemiBold',
+    body: 'Manrope-Medium',
+    bodyMedium: 'Manrope-Medium',
+    bodySemiBold: 'Manrope-SemiBold',
+    bodyBold: 'Manrope-Bold',
+  },
+  LORA: { ...KAWAL_FONTS, title: 'Lora-SemiBold' },
+  MONO: {
+    title: 'JetBrainsMono-Bold',
+    body: 'JetBrainsMono-Regular',
+    bodyMedium: 'JetBrainsMono-Medium',
+    bodySemiBold: 'JetBrainsMono-Bold',
+    bodyBold: 'JetBrainsMono-Bold',
+  },
+  READABLE: {
+    title: 'AtkinsonHyperlegible-Bold',
+    body: 'AtkinsonHyperlegible-Regular',
+    bodyMedium: 'AtkinsonHyperlegible-Regular',
+    bodySemiBold: 'AtkinsonHyperlegible-Bold',
+    bodyBold: 'AtkinsonHyperlegible-Bold',
+  },
+};
 
 // Tanpa lineHeight berarti "Auto" di Figma.
 export const KAWAL_TEXT = {
@@ -682,6 +808,35 @@ export const KAWAL_TEXT = {
   barAction: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 16 },
   breakDesc: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 12.5, lineHeight: 18 },
 } as const;
+
+export type KawalText = {
+  [K in keyof typeof KAWAL_TEXT]: {
+    [P in keyof (typeof KAWAL_TEXT)[K]]: (typeof KAWAL_TEXT)[K][P] extends number ? number : string;
+  };
+};
+
+function fontSizeFor(font: KawalFontId, name: string, size: number, isBody: boolean): number {
+  if (font === 'MONO') return name === 'screenTitle' ? 24 : size >= 13 ? size - 1 : size;
+  // Lencana angka tetap kecil: kotaknya berukuran pasti.
+  if (font === 'READABLE' && isBody && size >= 12) return Math.max(13, size);
+  return size;
+}
+
+/** Gaya teks untuk satu pilihan font: keluarga huruf berganti, tata letak tetap. */
+export function kawalTextFor(font: KawalFontId): KawalText {
+  if (font === 'DEFAULT') return KAWAL_TEXT;
+  const set = KAWAL_FONT_SETS[font];
+  const roles = Object.keys(KAWAL_FONTS) as (keyof KawalFonts)[];
+  return Object.fromEntries(
+    Object.entries(KAWAL_TEXT).map(([name, style]) => {
+      const role = roles.find((key) => KAWAL_FONTS[key] === style.fontFamily) ?? 'body';
+      return [
+        name,
+        { ...style, fontFamily: set[role], fontSize: fontSizeFor(font, name, style.fontSize, role !== 'title') },
+      ];
+    })
+  ) as KawalText;
+}
 
 export const KAWAL_TASKS = {
   top: 24,
@@ -847,6 +1002,15 @@ export const KAWAL_SETTINGS = {
   dotGap: 7,
   sectionGap: 14,
   modeHeight: 46,
+  swatchGap: 10,
+  swatchHeight: 80,
+  swatchSize: 44,
+  swatchRadius: 18,
+  swatchBorder: 2,
+  fontHeight: 84,
+  fontSample: 26,
+  navCard: { height: 132, padding: 12, gap: 12, preview: 68, bar: { width: 96, height: 22 }, button: 24, gapX: 8 },
+  segmentHeight: 44,
 } as const;
 
 // Onboarding (22:6317 sampai 22:6590).
@@ -1246,14 +1410,20 @@ export const KAWAL_STORY = {
 export const KAWAL_SHADOWS = {
   dialog: { boxShadow: '0px 10px 26px rgba(0, 0, 0, 0.18)' },
   floating: { boxShadow: '0px 8px 24px rgba(31, 41, 36, 0.1)' },
+  // Digambar mengikuti cekungan, bukan sebagai boxShadow.
+  mergedBar: { color: '#1F2924', opacity: 0.1, blur: 16, lift: 4 },
+  mergedFab: { boxShadow: '0px 6px 14px rgba(31, 41, 36, 0.28)' },
   panel: { boxShadow: '0px 12px 32px rgba(31, 41, 36, 0.1)' },
   actionBar: { boxShadow: '0px 10px 26px rgba(0, 0, 0, 0.25)' },
   popover: { boxShadow: '0px 14px 36px rgba(31, 41, 36, 0.2)' },
 } as const;
 
-export function buildKawalTheme(isDark: boolean) {
+export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL_LOOK) {
   return {
-    colors: isDark ? KAWAL_DARK : KAWAL_LIGHT,
+    look,
+    colors: KAWAL_PALETTES[look.palette][isDark ? 'dark' : 'light'],
+    // Kepala Beranda tetap gelap di kedua mode; di palet Hutan sama dengan warna splash.
+    hero: { bg: KAWAL_PALETTES[look.palette].light.primary, soft: KAWAL_PALETTES[look.palette].light.primarySoft },
     space: KAWAL_SPACE,
     radius: KAWAL_RADIUS,
     border: KAWAL_BORDER,
@@ -1284,8 +1454,8 @@ export function buildKawalTheme(isDark: boolean) {
     form: KAWAL_FORM,
     calendar: KAWAL_CALENDAR,
     session: KAWAL_SESSION,
-    fonts: KAWAL_FONTS,
-    text: KAWAL_TEXT,
+    fonts: KAWAL_FONT_SETS[look.font],
+    text: kawalTextFor(look.font),
     shadows: KAWAL_SHADOWS,
   };
 }
@@ -1314,7 +1484,8 @@ export function buildTheme(
   scheme: ColorScheme,
   darkVariant: DarkVariant = 'GEIST',
   lightVariant: LightVariant = 'IVORY',
-  customAccentHex: string | null = null
+  customAccentHex: string | null = null,
+  look: KawalLook = DEFAULT_KAWAL_LOOK
 ) {
   const isDark = scheme === 'dark';
   const base: ColorPalette = isDark ? DARK_VARIANTS[darkVariant] : LIGHT_VARIANTS[lightVariant];
@@ -1376,7 +1547,7 @@ export function buildTheme(
     overlay: createOverlay(isDark),
     motion: MOTION,
     isDark,
-    kawal: buildKawalTheme(isDark),
+    kawal: buildKawalTheme(isDark, look),
   };
 }
 

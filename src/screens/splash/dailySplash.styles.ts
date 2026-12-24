@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { KAWAL_ALARM, KAWAL_LIGHT } from '../../theme/tokens.ts';
+import { KAWAL_ALARM } from '../../theme/tokens.ts';
 
 /** Splash harian tetap hijau tua, juga di mode gelap. */
 export const DAILY_COLORS = {
@@ -7,7 +7,6 @@ export const DAILY_COLORS = {
   accent: KAWAL_ALARM.screen.accent,
   cream: KAWAL_ALARM.screen.text,
   shadow: '#1B3027',
-  veil: KAWAL_LIGHT.bg,
 } as const;
 
 export const dailyStyles = StyleSheet.create({
@@ -17,7 +16,7 @@ export const dailyStyles = StyleSheet.create({
   /** Latar sebelum splash siap, di bawah splash itu sendiri. */
   cover: { ...StyleSheet.absoluteFillObject, zIndex: 999, elevation: 999, backgroundColor: DAILY_COLORS.bg },
   card: { position: 'absolute', overflow: 'hidden', backgroundColor: DAILY_COLORS.accent },
-  veil: { ...StyleSheet.absoluteFillObject, backgroundColor: DAILY_COLORS.veil },
+  veil: StyleSheet.absoluteFillObject,
   page: { position: 'absolute', left: 0, right: 0, top: 0, backgroundColor: DAILY_COLORS.bg },
   /** Perut lengkung di tepi bawah halaman. */
   belly: { position: 'absolute', left: 0, backgroundColor: DAILY_COLORS.bg },

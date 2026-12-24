@@ -68,6 +68,16 @@ export function normalizeHexColor(raw: string | undefined | null): string | null
   return null;
 }
 
+/** Warna `base` setelah ditimpa `over` dengan kepekatan `opacity`; keduanya #RRGGBB. */
+export function blendHex(base: string, over: string, opacity: number): string {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  const mixed = [1, 3, 5].map((i) => {
+    const value = Math.round(channel(base, i) * (1 - opacity) + channel(over, i) * opacity);
+    return value.toString(16).padStart(2, '0');
+  });
+  return `#${mixed.join('').toUpperCase()}`;
+}
+
 export function resolveLaunchCustomAccent(scheme: ColorScheme): string | null {
   const key = scheme === 'dark' ? CUSTOM_ACCENT_DARK_KEY : CUSTOM_ACCENT_LIGHT_KEY;
   return normalizeHexColor(appStorage.getString(key));

@@ -4,12 +4,41 @@ import type { AppTheme } from '../../../theme/tokens.ts';
 export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   wrap: {
     position: 'absolute',
-    left: kawal.nav.sideMargin,
-    right: kawal.nav.sideMargin + kawal.nav.fab + kawal.nav.minGap,
     height: kawal.nav.fab,
     flexDirection: 'row',
     alignItems: 'center',
   },
+  RIGHT: { left: kawal.nav.sideMargin, right: kawal.nav.sideMargin + kawal.nav.fab + kawal.nav.minGap },
+  LEFT: {
+    left: kawal.nav.sideMargin + kawal.nav.fab + kawal.nav.minGap,
+    right: kawal.nav.sideMargin,
+    justifyContent: 'flex-end',
+  },
+  bar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  barShape: { position: 'absolute', left: 0 },
+  barTabs: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: kawal.nav.merged.padding,
+    height: kawal.size.touch,
+  },
+  barGroup: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  barGroupIdle: { gap: kawal.nav.merged.idleGap },
+  barIdle: {
+    flexShrink: 1,
+    width: kawal.size.touch,
+    height: kawal.size.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  barIdleNarrow: { width: kawal.nav.merged.idleWidth },
+  barActive: { gap: kawal.nav.merged.tabGap, paddingHorizontal: kawal.nav.merged.tabPaddingX },
+  barLabel: { ...kawal.text.chip, color: kawal.colors.onPrimary },
   pill: {
     flexShrink: 1,
     flexDirection: 'row',

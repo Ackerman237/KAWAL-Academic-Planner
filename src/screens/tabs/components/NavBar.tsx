@@ -6,6 +6,7 @@ import { useNavBar } from '../../../components/ui/useNavBar.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts';
 import type { TutorialTargetId } from '../../../domain/tutorial.ts';
+import { MergedBar } from './MergedBar.tsx';
 import { createStyles } from './navBar.styles.ts';
 
 interface TabItem {
@@ -21,20 +22,27 @@ const TABS: Record<string, TabItem> = {
   courses: { icon: BookOpen, activeSize: 22, target: 'tab-courses' },
 };
 
+/** Sisi tab di bilah menempel: 0 kiri tombol tambah, 1 kanan. */
+const TAB_SIDE: Record<string, number> = { index: 0, calendar: 0, tasks: 1, courses: 1 };
+
 // Ketebalan garis ikon di Figma 1.75px; lucide menghitungnya pada bidang 24.
 const iconStroke = (size: number) => (1.75 * 24) / size;
 
-function TabButton({ item, label, active, onPress }: {
+function TabButton({ item, label, active, merged, narrow, onPress }: {
   item: TabItem;
   label: string;
   active: boolean;
+  /** Di bilah menempel; `narrow` saat tab tetangganya yang terpilih. */
+  merged: boolean;
+  narrow: boolean;
   onPress: () => void;
 }) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const ref = useTutorialTarget<View>(item.target);
   const Icon = item.icon;
-  const size = active ? item.activeSize : 22;
+  const size = !active ? 22 : merged ? theme.kawal.nav.merged.tabIcon : item.activeSize;
+  const idleStyle = merged ? [styles.barIdle, narrow && styles.barIdleNarrow] : styles.idleTab;
   return (
     <Pressable
       ref={ref}
@@ -43,7 +51,7 @@ function TabButton({ item, label, active, onPress }: {
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      style={active ? styles.activeTab : styles.idleTab}
+      style={active ? [styles.activeTab, merged && styles.barActive] : idleStyle}
     >
       <Icon
         size={size}
@@ -51,7 +59,7 @@ function TabButton({ item, label, active, onPress }: {
         color={active ? theme.kawal.colors.onPrimary : theme.kawal.colors.textMuted}
       />
       {active && (
-        <Text style={styles.label} numberOfLines={1}>
+        <Text style={merged ? styles.barLabel : styles.label} numberOfLines={1}>
           {label}
         </Text>
       )}
@@ -72,7 +80,7 @@ export interface NavBarProps {
 
 export function NavBar({ state, descriptors, navigation, hidden }: NavBarProps & { hidden?: boolean }) {
   const styles = useThemedStyles(createStyles);
-  const { bottom } = useNavBar();
+  const { placement, bottom, barHeight } = useNavBar();
   const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   useEffect(() => {
@@ -87,26 +95,38 @@ export function NavBar({ state, descriptors, navigation, hidden }: NavBarProps &
   const current = state.routes[state.index]?.name;
   if (hidden || keyboardOpen || !current || !TABS[current]) return null;
 
+  const merged = placement === 'CENTER';
+  const tabs = state.routes.flatMap((route, index) => {
+    const item = TABS[route.name];
+    if (!item) return [];
+    const active = state.index === index;
+    return [
+      {
+        active,
+        button: (
+          <TabButton
+            key={route.key}
+            item={item}
+            label={descriptors[route.key]?.options.title ?? route.name}
+            active={active}
+            merged={merged}
+            narrow={(TAB_SIDE[route.name] ?? 0) === (TAB_SIDE[current] ?? 0)}
+            onPress={() => {
+              const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+              if (!active && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+            }}
+          />
+        ),
+      },
+    ];
+  });
+
+  if (merged) return <MergedBar height={barHeight} groups={[tabs.slice(0, 2), tabs.slice(2)]} />;
+
   return (
-    <View style={[styles.wrap, { bottom }]} pointerEvents="box-none">
+    <View style={[styles.wrap, styles[placement], { bottom }]} pointerEvents="box-none">
       <View style={styles.pill} accessibilityRole="tablist">
-        {state.routes.map((route, index) => {
-          const item = TABS[route.name];
-          if (!item) return null;
-          const active = state.index === index;
-          return (
-            <TabButton
-              key={route.key}
-              item={item}
-              label={descriptors[route.key]?.options.title ?? route.name}
-              active={active}
-              onPress={() => {
-                const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-                if (!active && !event.defaultPrevented) navigation.navigate(route.name, route.params);
-              }}
-            />
-          );
-        })}
+        {tabs.map((tab) => tab.button)}
       </View>
     </View>
   );

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
-import Animated, { FadeOut, ReduceMotion, runOnJS, useAnimatedReaction, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeOut, ReduceMotion, interpolateColor, runOnJS, useAnimatedReaction, useReducedMotion } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import { LogoCard } from '../../../components/ui/kawal/AppLogo.tsx';
 import type { KShape } from '../../../domain/kMorph.ts';
@@ -16,6 +16,7 @@ import {
 import { dropHero, heroHeight, holdHero, settleHero } from '../../../features/splash/heroDrop.ts';
 import { SPLASH_FRAME, sample } from '../../../domain/splashTimeline.ts';
 import { KAWAL_RADIUS } from '../../../theme/tokens.ts';
+import { useTheme } from '../../../theme/ThemeProvider.tsx';
 import { DAILY_COLORS, dailyStyles as styles } from '../dailySplash.styles.ts';
 import { useHideNativeSplash } from '../useHideNativeSplash.ts';
 import { useSplashClock } from '../useSplashClock.ts';
@@ -31,6 +32,10 @@ const STATIC_FADE = FadeOut.duration(250).reduceMotion(ReduceMotion.Never);
 /** Splash buka harian: kartu kalender K jatuh, memantul, lalu jadi kata KAWAL (22:6109). */
 export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }) => {
   const { width, height, onLayout } = useSplashSize();
+  // Tirainya sewarna Beranda, supaya sambungannya mulus di semua palet.
+  const { colors: homeColors, hero } = useTheme().theme.kawal;
+  const veil = homeColors.bg;
+  const heroBg = hero.bg;
   const hideNativeSplash = useHideNativeSplash();
   const handleLayout = useCallback(
     (e: LayoutChangeEvent) => {
@@ -144,6 +149,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     const radius = KAWAL_RADIUS.lg * Math.max(0, 1 - dailyBulge(t) * 14) * p;
     return {
       opacity: sample(t, DAILY.merge)[0]!,
+      backgroundColor: interpolateColor(p, [0, 1], [DAILY_COLORS.bg, heroBg]),
       borderBottomLeftRadius: radius,
       borderBottomRightRadius: radius,
       transform: [{ translateY: -p * (darkHeight - (heroHeight.value || restBottom)) }],
@@ -154,6 +160,7 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     const belly = dailyBulge(t);
     return {
       opacity: belly < 0.02 ? 0 : 1,
+      backgroundColor: interpolateColor(sample(t, DAILY.lift)[0]!, [0, 1], [DAILY_COLORS.bg, heroBg]),
       transform: [{ scaleX: 1.15 }, { scaleY: Math.max(0.01, (belly * 2 * L.bulge * u) / width) }],
     };
   };
@@ -172,10 +179,10 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       <StatusBar
         style={darkBar ? 'light' : 'dark'}
         // Tanpa `animated`: animasi warnanya selesai sesudah splash dilepas dan menimpa warna layar tujuan.
-        backgroundColor={darkBar ? DAILY_COLORS.bg : DAILY_COLORS.veil}
+        backgroundColor={darkBar ? DAILY_COLORS.bg : veil}
       />
 
-      <SplashLayer time={time} frame={veilFrame} style={styles.veil} />
+      <SplashLayer time={time} frame={veilFrame} style={[styles.veil, { backgroundColor: veil }]} />
       <SplashLayer
         time={time}
         frame={pageFrame}

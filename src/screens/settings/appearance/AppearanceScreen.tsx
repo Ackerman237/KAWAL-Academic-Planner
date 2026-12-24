@@ -4,14 +4,17 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppChip } from '../../../components/ui/kawal/AppChip.tsx';
+import { AppNote } from '../../../components/ui/kawal/AppNote.tsx';
 import { AppTopBar } from '../../../components/ui/kawal/AppTopBar.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import type { ThemePreference } from '../../../domain/theme.ts';
+import { FontPicker } from './components/FontPicker.tsx';
+import { NavPicker } from './components/NavPicker.tsx';
+import { PalettePicker } from './components/PalettePicker.tsx';
 import { createStyles } from './appearance.styles.ts';
 
 const MODES: ThemePreference[] = ['LIGHT', 'DARK', 'SYSTEM'];
 
-// Palet dan font (20:3613) menyusul di tahap 4.6.
 export default function AppearanceScreen() {
   const styles = useThemedStyles(createStyles);
   const { preference, setPreference } = useTheme();
@@ -37,6 +40,10 @@ export default function AppearanceScreen() {
             />
           ))}
         </View>
+        <PalettePicker />
+        <AppNote text={t('look.paletteNote')} />
+        <FontPicker />
+        <NavPicker />
       </ScrollView>
     </SafeAreaView>
   );

@@ -66,7 +66,7 @@ export const en: Widen<typeof id> = {
     lastBackup: 'Last: {{date}}',
     languageSub: 'Choose the app language',
     performanceSub: 'Match animations to your phone',
-    appearanceSub: 'Light, dark, or follow the system',
+    appearanceSub: 'Mode, color palette, font',
     semesterSub: 'Manage semesters and their periods',
   },
   profileCard: {
@@ -90,6 +90,19 @@ export const en: Widen<typeof id> = {
     softSub: 'Round pops and a warm marimba',
     off: 'Silent',
     offSub: 'No sound',
+  },
+  look: {
+    palette: 'Color palette',
+    defaultName: '{{name}} (default)',
+    palettes: { HUTAN: 'Forest', LAUT: 'Sea', ZAITUN: 'Olive', MAWAR: 'Rose', BIRU: 'Blue', UNGU: 'Purple', JINGGA: 'Orange', BATU: 'Stone' },
+    paletteNote: 'The palette applies to every screen and adapts to light or dark mode.',
+    font: 'Font',
+    fonts: { DEFAULT: 'Default', NUNITO: 'Nunito', MANROPE: 'Manrope', LORA: 'Lora', MONO: 'Mono', READABLE: 'Easy to read' },
+    nav: 'Navigation style',
+    navs: { FLOATING: 'Floating', MERGED: 'Merged' },
+    navNote: 'Applies to every screen.',
+    side: '+ button position (Floating only)',
+    sides: { LEFT: 'Left', RIGHT: 'Right' },
   },
   theme: {
     light: {
@@ -1223,7 +1236,7 @@ export const en: Widen<typeof id> = {
     statusCompleted: 'Completed',
     deleteOne: 'Delete course',
     deleteOneTitle: 'Delete {{name}}?',
-    deleteOneMsg: '{{schedules}} schedules and {{tasks}} tasks in this course will be deleted too. This cannot be undone.',
+    deleteOneMsg: '{{schedules}} schedules, {{tasks}} tasks, and the notes, links, and files of its meetings will be deleted too. This cannot be undone.',
   },
 
   meetings: {
