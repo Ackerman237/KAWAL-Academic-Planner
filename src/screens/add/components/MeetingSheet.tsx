@@ -17,7 +17,7 @@ export interface MeetingSheetProps {
   onClose: () => void;
 }
 
-/** Pilihan "Dari pertemuan" di tugas baru. Belum digambar; mengikuti lembar pilih mata kuliah. */
+/** Pilihan "Dari pertemuan" di form tugas. Belum digambar; mengikuti lembar pilih mata kuliah. */
 export function MeetingSheet({ visible, meetings, selectedId, onSelect, onClose }: MeetingSheetProps) {
   const styles = useThemedStyles(createStyles);
   const { colors, form } = useTheme().theme.kawal;

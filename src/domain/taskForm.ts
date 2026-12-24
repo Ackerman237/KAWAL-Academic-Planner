@@ -8,7 +8,7 @@ export const END_OF_DAY_MIN = 23 * 60 + 59;
 export interface TaskDraft {
   title: string;
   courseId?: string;
-  /** Pertemuan asal; hanya diisi lewat form tugas baru. */
+  /** Pertemuan asal, opsional. */
   meetingId?: string;
   dueDate: string;
   dueMinutes: number;
@@ -38,6 +38,7 @@ export function taskToDraft(task: Task, reminders: ReminderSpec[]): TaskDraft {
   return {
     title: task.title,
     courseId: task.courseId,
+    meetingId: task.meetingId,
     dueDate: localDateStr(task.dueAt),
     dueMinutes: hasTime ? due.getHours() * 60 + due.getMinutes() : END_OF_DAY_MIN,
     allDay: !hasTime,

@@ -78,14 +78,14 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
   const savingRef = useRef(false);
 
   const course = availableCourses.find((c) => c.id === draft.courseId) ?? availableCourses[0];
-  const canPickMeeting = !task && !meeting && !!course;
+  const canPickMeeting = !meeting && !!course;
   const isPickingMeeting = picker === 'meeting';
   // Dibaca ulang saat lembarnya dibuka: layar ini tetap hidup selama tab lain dipakai.
   const meetings = useMemo(() => {
     if (!canPickMeeting) return [];
     const now = Date.now();
-    return pickableMeetings(getCourseMeetings(course.id, now)?.items ?? [], localTodayStr(now));
-  }, [canPickMeeting, course?.id, isPickingMeeting]);
+    return pickableMeetings(getCourseMeetings(course.id, now)?.items ?? [], localTodayStr(now), draft.meetingId);
+  }, [canPickMeeting, course?.id, draft.meetingId, isPickingMeeting]);
   const source = meeting ?? meetings.find((item) => item.id === draft.meetingId);
   const set = (patch: Partial<TaskDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
@@ -129,7 +129,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
       id: task?.id ?? `task-${now}`,
       semesterId: course.semesterId,
       courseId: course.id,
-      meetingId: source?.id ?? (task?.courseId === course.id ? task.meetingId : undefined),
+      meetingId: source?.id,
       title: toAcademicTitleCase(draft.title),
       notes: draft.notes.trim() || undefined,
       dueAt: draftDueAt(draft),

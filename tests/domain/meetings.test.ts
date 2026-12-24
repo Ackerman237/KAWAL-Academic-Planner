@@ -162,6 +162,16 @@ test('pertemuan: pilihan tugas baru diawali yang terakhir berlangsung', () => {
   const { items } = build({ today: '2026-12-24', nowMinutes: 0 });
   const numbers = pickableMeetings(items, '2026-12-24').map((i) => i.number);
   assert.deepEqual(numbers, [5, 4, 3, 2, 1, 6, 7]);
+
+  // Pertemuan yang belakangan dibatalkan tetap ada di pilihan tugas yang sudah memakainya.
+  const cancelled = build({
+    today: '2026-12-24',
+    meetings: [meeting({ id: slotMeetingId('ev1', '2026-12-07'), date: '2026-12-07' })],
+    exceptions: [exception({})],
+  }).items;
+  const id = slotMeetingId('ev1', '2026-12-07');
+  assert.equal(pickableMeetings(cancelled, '2026-12-24').some((i) => i.id === id), false);
+  assert.equal(pickableMeetings(cancelled, '2026-12-24', id).some((i) => i.id === id), true);
 });
 
 test('pertemuan: tanpa akhir periode, daftar tetap berujung', () => {

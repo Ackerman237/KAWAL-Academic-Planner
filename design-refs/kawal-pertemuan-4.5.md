@@ -15,7 +15,7 @@ Sumber: Figma "New KAWAL", frame `Pertemuan 6` sampai `11` (`40:1176`, `41:1279`
 - Tombol "Hapus pertemuan", hanya untuk pertemuan yang ditambah sendiri.
 - Menu file (titik tiga) dan menu tautan (tekan lama).
 - Pesan gagal karena aplikasi tertutup saat menyalin; baris praktikum ditulis "Praktikum 5".
-- Baris "Dari pertemuan" di form tugas tombol plus (disetujui pemilik 2026-12-24): awalnya "Tidak ada", tidak otomatis; pertemuan terakhir di atas, yang akan datang di bawah. Tidak ada di form "Ubah tugas".
+- Baris "Dari pertemuan" di form tugas baru dan "Ubah tugas" (disetujui pemilik 2026-12-24): awalnya "Tidak ada", tidak otomatis; pertemuan terakhir di atas, yang akan datang di bawah. Pertemuan yang belakangan batal tetap tampil di tugas yang sudah memakainya.
 - Tugas jatuh tempo di Kalender tetap di linimasa, tidak dibuat seksi terpisah seperti di `41:1350`.
 
 ## Perilaku file

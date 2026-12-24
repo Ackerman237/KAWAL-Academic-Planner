@@ -28,6 +28,7 @@ test('newTaskDraft: tenggat besok 23:59', () => {
 
 test('taskToDraft: tenggat dan jam kembali sama', () => {
   assert.equal(draftDueAt(taskToDraft(task, [])), task.dueAt);
+  assert.equal(taskToDraft({ ...task, meetingId: 'm1' }, []).meetingId, 'm1');
   const allDay = taskToDraft({ ...task, dueHasTime: false }, []);
   assert.equal(allDay.allDay, true);
   assert.equal(draftDueAt(allDay), new Date(2026, 11, 25, 23, 59).getTime());

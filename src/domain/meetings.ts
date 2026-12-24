@@ -148,9 +148,12 @@ export function latestMeetings(items: MeetingItem[], today: string): MeetingItem
   return held.length > 0 ? held.slice(0, 2) : items.slice(-1);
 }
 
-/** Pilihan pertemuan untuk tugas baru: yang terakhir berlangsung di atas, yang akan datang di bawah. */
-export function pickableMeetings(items: MeetingItem[], today: string): MeetingItem[] {
-  const numbered = items.filter((item) => item.number !== undefined);
+/**
+ * Pilihan pertemuan asal tugas: yang terakhir berlangsung di atas, yang akan datang di bawah.
+ * Yang batal tidak ditawarkan, kecuali memang sudah dipilih (`currentId`).
+ */
+export function pickableMeetings(items: MeetingItem[], today: string, currentId?: string): MeetingItem[] {
+  const numbered = items.filter((item) => item.number !== undefined || item.id === currentId);
   return [
     ...numbered.filter((item) => item.date <= today),
     ...numbered.filter((item) => item.date > today).reverse(),
