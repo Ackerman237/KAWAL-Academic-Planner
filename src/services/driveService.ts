@@ -1,4 +1,4 @@
-import { BRAND } from '../config/brand.ts';
+import { backupFileName } from '../domain/backup.ts';
 import i18n from '../i18n/index.ts';
 import { DRIVE_CONFIG } from '../config/driveConfig.ts';
 import { createDriveApi, DriveHttpError } from './drive/driveApi.ts';
@@ -135,8 +135,7 @@ export async function uploadBackupToDrive(
 ): Promise<{ fileId: string; totalBackups: number }> {
   requireConnected();
 
-  const timestampStr = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 12);
-  const targetName = filename ?? `${BRAND.appSlug}-backup-${timestampStr}${BRAND.backupExtension}`;
+  const targetName = filename ?? backupFileName();
 
   try {
     const be = getBackend();

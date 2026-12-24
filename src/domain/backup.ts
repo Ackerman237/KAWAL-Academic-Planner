@@ -11,6 +11,7 @@ import type {
 import type { FrameRewards } from './avatarFrame.ts';
 import type { BackupSection } from './backupSelection.ts';
 import type { Profile } from './profile.ts';
+import { formatDateIndoMedium, localTodayStr } from './time.ts';
 import { BRAND } from '../config/brand.ts';
 import i18n from '../i18n/index.ts';
 
@@ -90,6 +91,14 @@ export function pruneOrphanBackupRows(data: BackupData): BackupData {
         (!r.taskId || taskIds.has(r.taskId))
     ),
   };
+}
+
+/** Nama berkas cadangan (ke berkas maupun Drive), memakai jam HP. Tanpa spasi supaya aman dibagikan. */
+export function backupFileName(now: number = Date.now()): string {
+  const at = new Date(now);
+  const p = (n: number) => String(n).padStart(2, '0');
+  const date = formatDateIndoMedium(localTodayStr(now)).replaceAll(' ', '-');
+  return `${BRAND.appName}_Cadangan_${date}_${p(at.getHours())}.${p(at.getMinutes())}${BRAND.backupExtension}`;
 }
 
 export function createBackupEnvelope(

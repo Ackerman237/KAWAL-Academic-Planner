@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pruneOrphanBackupRows, type BackupData } from '../src/domain/backup.ts';
+import { backupFileName, pruneOrphanBackupRows, type BackupData } from '../src/domain/backup.ts';
 import { BACKUP_SECTIONS, mergeForRestore, profileFromBackup, selectBackupData, toggleSection } from '../src/domain/backupSelection.ts';
 import { resources } from '../src/i18n/index.ts';
 import { EMPTY_PROFILE } from '../src/domain/profile.ts';
@@ -53,4 +53,8 @@ test('tiap pilihan isi cadangan punya label di dua bahasa', () => {
     assert.ok(dict.backup.contentsTitle && dict.backup.contentsHint);
     for (const section of BACKUP_SECTIONS) assert.ok(dict.backup.sections[section], section);
   }
+});
+
+test('nama berkas cadangan rapi dan tanpa spasi', () => {
+  assert.equal(backupFileName(new Date(2026, 11, 25, 4, 2).getTime()), 'KAWAL_Cadangan_25-Des-2026_04.02.kbk');
 });
