@@ -44,8 +44,18 @@ Tanpa keystore, build berhenti dengan pesan jelas. `-LocalDebugSigning` hanya un
 `tests/appUpdate.test.ts` gagal bila `APP_VERSION`, `version`, dan `versionName` tidak sama.
 
 ## GitHub Release
-Catatan rilis ditulis di `docs/release-notes/vX.Y.Z.md`; isinya ditempel ke deskripsi GitHub Release dan
-sekaligus tampil di popup pembaruan (format poin dijelaskan di bagian popup di bawah).
+### Catatan rilis (wajib, permintaan pemilik 2026-12-24)
+Setiap pembaruan harus memberi tahu pengguna apa yang baru, diubah, dan diperbaiki. Isi di GitHub dan di aplikasi selalu
+sama, karena aplikasi membaca deskripsi GitHub Release.
+1. **Selama mengerjakan**: tiap perubahan yang terasa oleh pengguna langsung ditulis di `docs/release-notes/BERIKUTNYA.md`,
+   di commit yang sama. Kalimat untuk pengguna, bukan istilah kode.
+2. **Kelompok**: hanya tiga judul ini yang dikenali aplikasi: `## Fitur baru`, `## Yang diubah`, `## Yang diperbaiki`.
+   Judul tanpa isi dihapus. Maksimal 40 butir, 400 huruf per butir.
+3. **Saat rilis**: ganti nama berkas itu jadi `vX.Y.Z.md` dan judulnya jadi `# KAWAL vX.Y.Z`, lalu tempel seluruh isinya ke
+   deskripsi GitHub Release tanpa diubah. Buat `BERIKUTNYA.md` baru yang kosong untuk rilis sesudahnya.
+
+`tests/releaseNotes.test.ts` gagal bila versi aplikasi tidak punya catatan, atau ada butir di luar tiga kelompok.
+
 Buat tag `vX.Y.Z`, lalu unggah tiga APK dari `release-out\`. Pengguna memperbarui dengan mengunduh APK baru
 dan menimpa pemasangan lama (tanda tangan harus sama).
 

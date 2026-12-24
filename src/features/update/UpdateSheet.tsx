@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Check, Download, TriangleAlert } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
@@ -94,7 +94,9 @@ export const UpdateSheet: React.FC<{ update: AppUpdateController }> = ({ update 
       {shown === 'offer' && (
         <>
           <Text style={styles.section}>{t('update.whatsNew')}</Text>
-          <UpdateNotes notes={info?.notes ?? []} textStyle={styles.sheetNote} />
+          <ScrollView style={styles.sheetNotes} contentContainerStyle={styles.notesList} nestedScrollEnabled>
+            <UpdateNotes notes={info?.notes ?? []} textStyle={styles.sheetNote} />
+          </ScrollView>
           {pair(
             t('update.notNow'),
             sizeLabel ? t('update.downloadSize', { size: sizeLabel }) : t('update.download'),

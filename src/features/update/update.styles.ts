@@ -70,6 +70,9 @@ export const createStyles = ({ kawal }: AppTheme) => {
       backgroundColor: colors.primary,
     },
     noteText: { flex: 1 },
+    noteTitle: { fontFamily: text.chip.fontFamily },
+    noteKind: { ...text.fieldLabel, color: colors.primary },
+    sheetNotes: { flexGrow: 0, maxHeight: update.sheetNotesMaxHeight },
 
     // Lembar
     sheetHead: { flexDirection: 'row', alignItems: 'center', gap: update.headGap },

@@ -57,6 +57,9 @@ SEDANG (logika atau komponen):
 BESAR (screen baru, database, navigasi):
 - Baca design-refs, bandingkan hasilnya, jalankan tsc + npm test.
 
+## Catatan rilis
+- Perubahan yang terasa oleh pengguna wajib ditulis di `docs/release-notes/BERIKUTNYA.md` di commit yang sama (aturan di `docs/RELEASE.md`).
+
 ## Git
 - Merge ke dev dan screen/* hanya kalau saya bilang "sinkronkan",
   setelah tsc + npm test lolos.

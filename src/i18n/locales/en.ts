@@ -378,6 +378,7 @@ export const en: Widen<typeof id> = {
     downloadingTitle: 'Downloading version {{version}}',
     fullNotes: 'See full notes on GitHub',
     whatsNew: 'What\'s new',
+    kinds: { added: 'New features', changed: 'Changed', fixed: 'Fixed' },
     usingDate: 'You are on {{current}} · released {{date}}',
     using: 'You are on {{current}}',
     sheetTitle: 'Version {{version}} is available',

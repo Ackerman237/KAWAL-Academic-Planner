@@ -1307,6 +1307,7 @@ export const KAWAL_UPDATE = {
   notesPadding: 16,
   notesGap: 12,
   notesMinHeight: 160,
+  sheetNotesMaxHeight: 320,
   tile: 48,
   tileIcon: 24,
   headGap: 14,

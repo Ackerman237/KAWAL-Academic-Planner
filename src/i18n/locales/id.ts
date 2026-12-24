@@ -370,6 +370,7 @@ export const id = {
     downloadingTitle: 'Mengunduh versi {{version}}',
     fullNotes: 'Lihat catatan lengkap di GitHub',
     whatsNew: 'Yang baru',
+    kinds: { added: 'Fitur baru', changed: 'Yang diubah', fixed: 'Yang diperbaiki' },
     usingDate: 'Kamu memakai {{current}} · rilis {{date}}',
     using: 'Kamu memakai {{current}}',
     sheetTitle: 'Versi {{version}} tersedia',

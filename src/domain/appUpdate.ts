@@ -4,10 +4,21 @@ export interface ReleaseAsset {
   sizeBytes: number;
 }
 
+export type ReleaseNoteKind = 'added' | 'changed' | 'fixed';
+
 export interface ReleaseNote {
   title?: string;
   text: string;
+  /** Kelompok dari judul di catatan rilis; kosong untuk rilis lama yang belum berkelompok. */
+  kind?: ReleaseNoteKind;
 }
+
+/** Judul wajib di catatan rilis GitHub (docs/RELEASE.md). */
+const NOTE_HEADINGS: Record<string, ReleaseNoteKind> = {
+  'fitur baru': 'added',
+  'yang diubah': 'changed',
+  'yang diperbaiki': 'fixed',
+};
 
 export interface UpdateInfo {
   tag: string;
@@ -58,9 +69,15 @@ function cleanInline(s: string): string {
 export function parseReleaseNotes(body: string | null | undefined): ReleaseNote[] {
   if (!body) return [];
   const notes: ReleaseNote[] = [];
+  let kind: ReleaseNoteKind | undefined;
   for (const rawLine of body.split(/\r?\n/)) {
     let line = rawLine.trim();
-    if (!line || /^#{1,6}\s/.test(line) || /^(\*\*)?full changelog/i.test(line)) continue;
+    const heading = /^#{1,6}\s+(.*)$/.exec(line);
+    if (heading) {
+      kind = NOTE_HEADINGS[cleanInline(heading[1] ?? '').toLowerCase()];
+      continue;
+    }
+    if (!line || /^(\*\*)?full changelog/i.test(line)) continue;
     line = line.replace(/^(?:[-*+•]\s+|\d+[.)]\s+)/, '');
     const lead = /^\*\*(.+?)\*\*\s*[:：-]?\s*(.*)$/.exec(line);
     let note: ReleaseNote;
@@ -73,10 +90,22 @@ export function parseReleaseNotes(body: string | null | undefined): ReleaseNote[
     }
     if (!note.text) continue;
     note.text = note.text.slice(0, MAX_NOTE_CHARS);
+    if (kind) note.kind = kind;
     notes.push(note);
     if (notes.length >= MAX_NOTES) break;
   }
   return notes;
+}
+
+/** Butir berurutan dengan kelompok yang sama digabung, urutan catatan dipertahankan. */
+export function groupReleaseNotes(notes: readonly ReleaseNote[]): { kind?: ReleaseNoteKind; notes: ReleaseNote[] }[] {
+  const groups: { kind?: ReleaseNoteKind; notes: ReleaseNote[] }[] = [];
+  for (const note of notes) {
+    const last = groups[groups.length - 1];
+    if (last && last.kind === note.kind) last.notes.push(note);
+    else groups.push({ kind: note.kind, notes: [note] });
+  }
+  return groups;
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
