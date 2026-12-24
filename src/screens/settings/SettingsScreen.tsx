@@ -149,11 +149,6 @@ export default function SettingsScreen() {
           subtitle: lastBackup,
           onPress: open('/settings/backup'),
         },
-      ],
-    },
-    {
-      id: 'help',
-      rows: [
         {
           id: 'help',
           icon: CircleHelp,
