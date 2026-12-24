@@ -43,7 +43,7 @@ export function HomeHero({ greeting, date, hasUpdate, onSearch, onProfile }: Hom
           onPress={onProfile}
           style={styles.avatar}
           accessibilityRole="button"
-          accessibilityLabel={t('home.settingsLabel')}
+          accessibilityLabel={t('home.profileLabel')}
         >
           <User size={20} strokeWidth={2.1} color={colors.onPrimary} />
           {hasUpdate && <View style={styles.updateDot} />}

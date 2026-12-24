@@ -816,6 +816,31 @@ export const KAWAL_SETTINGS = {
   noteIcon: 18,
   noteGap: 10,
   notePadding: 14,
+  tile: 44,
+  tileIcon: 22,
+  chevron: 18,
+  dot: 10,
+  dotGap: 7,
+  sectionGap: 14,
+  modeHeight: 46,
+} as const;
+
+// Kartu profil di Beranda (15:662).
+export const KAWAL_PROFILE = {
+  width: 270,
+  // Jarak dari tepi atas isi hero ke kartu (114 - 64).
+  offsetTop: 50,
+  paddingX: 14,
+  gap: 10,
+  identityGap: 3,
+  avatar: 56,
+  avatarIcon: 24,
+  menuGap: 2,
+  itemHeight: 38,
+  itemGap: 14,
+  icon: 20,
+  dotPull: 7,
+  scrimOpacity: 0.35,
 } as const;
 
 // Lembar sesi dan layar "Pindahkan Pertemuan".
@@ -914,6 +939,7 @@ export const KAWAL_SHADOWS = {
   floating: { boxShadow: '0px 8px 24px rgba(31, 41, 36, 0.1)' },
   panel: { boxShadow: '0px 12px 32px rgba(31, 41, 36, 0.1)' },
   actionBar: { boxShadow: '0px 10px 26px rgba(0, 0, 0, 0.25)' },
+  popover: { boxShadow: '0px 14px 36px rgba(31, 41, 36, 0.2)' },
 } as const;
 
 export function buildKawalTheme(isDark: boolean) {
@@ -932,6 +958,7 @@ export function buildKawalTheme(isDark: boolean) {
     search: KAWAL_SEARCH,
     archive: KAWAL_ARCHIVE,
     settings: KAWAL_SETTINGS,
+    profile: KAWAL_PROFILE,
     courses: KAWAL_COURSES,
     courseDetail: KAWAL_COURSE_DETAIL,
     form: KAWAL_FORM,

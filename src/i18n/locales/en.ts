@@ -51,6 +51,10 @@ export const en: Widen<typeof id> = {
     back: 'Back',
     version: 'Version {{version}}',
     notificationsSub: 'System permissions, queue, and battery tips',
+    notificationsShort: 'Notifications',
+    notificationsShortSub: 'Classes, tasks, exams',
+    help: 'Help',
+    helpSub: 'Tour, tips, and feature guides',
     alarmSound: 'Alarm Tone & Screen',
     alarmSoundSub: 'Pick an alarm sound and preview full screen',
     sections: {
@@ -70,6 +74,11 @@ export const en: Widen<typeof id> = {
     performanceSub: 'Match animations to your phone',
     appearanceSub: 'Light, dark, or follow the system',
     semesterSub: 'Manage semesters and their periods',
+  },
+  profileCard: {
+    backup: 'Backup data',
+    about: 'About {{app}}',
+    close: 'Close profile card',
   },
   language: {
     instant: 'Changes apply right away, no restart needed.',
@@ -106,7 +115,8 @@ export const en: Widen<typeof id> = {
     },
     darkStyleTitle: 'Dark Mode Palette',
     lightStyleTitle: 'Light Mode Palette',
-    modeTitle: 'Display Mode',
+    modeTitle: 'Display mode',
+    modes: { LIGHT: 'Light', DARK: 'Dark', SYSTEM: 'Follow system' },
     darkStyleSubtitle: 'Pick the look that feels most comfortable. Changes apply right away without restarting.',
     lightVariants: {
       IVORY: {
@@ -538,7 +548,7 @@ export const en: Widen<typeof id> = {
   home: {
     searchLabel: 'Search schedule or tasks',
     notifLabel: 'Notification & Alarm Settings',
-    settingsLabel: 'Open Settings',
+    profileLabel: 'Open profile card',
     overdueA11y_one: '{{count}} overdue task, tap to see details',
     overdueA11y_other: '{{count}} overdue tasks, tap to see details',
     overdueText_one: '{{count}} overdue task',

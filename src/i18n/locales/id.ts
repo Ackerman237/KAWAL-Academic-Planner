@@ -43,6 +43,10 @@ export const id = {
     back: 'Kembali',
     version: 'Versi {{version}}',
     notificationsSub: 'Izin sistem, antrean pengingat, dan baterai',
+    notificationsShort: 'Notifikasi',
+    notificationsShortSub: 'Kuliah, tugas, ujian',
+    help: 'Bantuan',
+    helpSub: 'Tur, tips, dan panduan fitur',
     alarmSound: 'Nada & Layar Alarm',
     alarmSoundSub: 'Pilih suara alarm dan coba layar penuh',
     sections: {
@@ -62,6 +66,11 @@ export const id = {
     performanceSub: 'Sesuaikan animasi dengan kemampuan HP',
     appearanceSub: 'Terang, gelap, atau ikuti sistem',
     semesterSub: 'Kelola semester dan periodenya',
+  },
+  profileCard: {
+    backup: 'Cadangan data',
+    about: 'Tentang {{app}}',
+    close: 'Tutup kartu profil',
   },
   language: {
     instant: 'Perubahan langsung aktif tanpa mulai ulang.',
@@ -98,7 +107,8 @@ export const id = {
     },
     darkStyleTitle: 'Palet Mode Gelap',
     lightStyleTitle: 'Palet Mode Terang',
-    modeTitle: 'Mode Tampilan',
+    modeTitle: 'Mode tampilan',
+    modes: { LIGHT: 'Terang', DARK: 'Gelap', SYSTEM: 'Ikuti sistem' },
     darkStyleSubtitle: 'Pilih nuansa tampilan aplikasi yang paling nyaman di matamu. Perubahan langsung aktif tanpa mulai ulang.',
     lightVariants: {
       IVORY: {
@@ -531,7 +541,7 @@ export const id = {
   home: {
     searchLabel: 'Cari jadwal atau tugas',
     notifLabel: 'Pengaturan Notifikasi & Alarm',
-    settingsLabel: 'Buka Pengaturan',
+    profileLabel: 'Buka kartu profil',
     overdueA11y_one: '{{count}} tugas terlambat, tekan untuk melihat rincian',
     overdueA11y_other: '{{count}} tugas terlambat, tekan untuk melihat rincian',
     overdueText_one: '{{count}} tugas terlambat',

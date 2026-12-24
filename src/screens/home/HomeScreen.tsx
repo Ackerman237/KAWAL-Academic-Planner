@@ -22,6 +22,7 @@ import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 import { CustomToast } from './components/CustomToast.tsx';
 import { HomeHero } from './components/HomeHero.tsx';
+import { ProfileCard } from './components/ProfileCard.tsx';
 import { NextClassCard } from './components/NextClassCard.tsx';
 import { BADGE_KEYS } from '../../components/ui/kawal/AppBadge.tsx';
 import { isOnlineRoom, onlinePlatform, sessionBadges } from '../../domain/session.ts';
@@ -60,6 +61,7 @@ export default function HomeScreen() {
 
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [undoTasks, setUndoTasks] = useState<{ id: string; title: string }[]>([]);
   const [refreshKey, setRefreshKey] = useState<number>(0);
@@ -94,6 +96,7 @@ export default function HomeScreen() {
     const exceptions = getExceptionsFromDb();
     return {
       semesterId: semester?.id,
+      semesterName: semester?.name,
       courses,
       events: events.filter((e) => e.semesterId === (semester?.id ?? '') && !e.deletedAt),
       exceptions,
@@ -192,7 +195,18 @@ export default function HomeScreen() {
         date={formatHomeDateHeader(nowTime)}
         hasUpdate={hasUpdate}
         onSearch={() => setIsSearchOpen((open) => !open)}
-        onProfile={() => router.push('/settings')}
+        onProfile={() => setIsProfileOpen(true)}
+      />
+
+      <ProfileCard
+        visible={isProfileOpen}
+        semesterName={data.semesterName}
+        hasUpdate={hasUpdate}
+        onClose={() => setIsProfileOpen(false)}
+        onOpen={(route) => {
+          setIsProfileOpen(false);
+          router.push(route);
+        }}
       />
 
       <ScrollView
