@@ -12,7 +12,6 @@ export const createStyles = ({ kawal }: AppTheme) => {
       gap: about.gap,
     },
     identity: { alignItems: 'center', gap: about.identityGap, paddingVertical: about.identityPadding },
-    logo: { width: about.logo, height: about.logo },
     name: { ...text.cardTitle, color: colors.text },
     tagline: { ...text.bodyMedium, color: colors.textMuted },
     card: {

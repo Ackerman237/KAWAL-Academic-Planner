@@ -1,139 +1,144 @@
-import { points, track, type Bezier, type Frame, type Key } from './splashTimeline.ts';
+import { points, track, type Bezier, type Key } from './splashTimeline.ts';
 
-const EASE_OUT: Bezier = [0.15, 0.6, 0.25, 1];
-const EASE_SETTLE: Bezier = [0.3, 0, 0.3, 1];
 const EASE_FALL: Bezier = [0.55, 0, 1, 0.45];
 const EASE_RISE: Bezier = [0, 0.55, 0.45, 1];
+const EASE_SETTLE: Bezier = [0.3, 0, 0.3, 1];
 const EASE_SHRINK: Bezier = [0.5, 0, 0.75, 0];
 const EASE_PLACE: Bezier = [0.5, 0, 0.2, 1];
 const EASE_POP: Bezier = [0.2, 0.9, 0.3, 1];
-const EASE_SPREAD: Bezier = [0.55, 0, 0.2, 1];
 const EASE_EXIT: Bezier = [0.4, 0, 0.8, 0.4];
-const EASE_REVEAL: Bezier = [0.65, 0, 0.25, 1];
-const EASE_REVEAL_B: Bezier = [0.5, 0, 0.2, 1];
-const EASE_REVEAL_C: Bezier = [0.4, 0, 0.15, 1];
+const EASE_LIFT: Bezier = [0.65, 0, 0.25, 1];
 
-const EXIT_AT = 2.2;
-const EXIT_STEP = 0.04;
-
+/** Ukuran dalam satuan bingkai 390 x 844, dari storyboard 22:6109 (digambar 1/3). */
 export const DAILY_LAYOUT = {
-  fontSize: 64,
-  wordCenterY: 384,
-  ringStroke: 2,
-  kStage: 2.4,
-  capRatio: 0.7,
-  ascentRatio: 0.974,
-  descentRatio: 0.236,
+  logoWidth: 212,
+  logoLeft: 89,
+  logoTop: 311,
+  wordSize: 90,
+  wordCenterY: 399,
+  shadow: { centerY: 556, height: 21 },
+  dust: { y: 534, left: 54, right: 336, width: 24, height: 12, stroke: 1.5 },
+  speed: { x: [114, 204, 294], y: [36, 54, 72], width: 4, height: 54 },
+  exitRadius: 132,
+  /** Jeda bayangan jejak di belakang kartu, detik. */
+  ghostLag: 0.06,
 } as const;
 
-export const K_MARK = {
-  viewBox: '190 190 630 621',
-  x0: 190,
-  y0: 190,
-  w: 630,
-  h: 621,
-  stem: 602,
-  bodyLeft: 199 - 190,
-  bodyW: 731 - 199,
-} as const;
+export const DAILY_WORD_START = 1.55;
+const EXIT_AT = 2.35;
 
-export const K_BIG = 1.3;
-
-export const K_GAP_EM = 0.05;
-
-export const K_ALIGN = { shiftEm: 0.017, scale: 1 } as const;
-
-export const REVEAL_RING = { scalePerRadius: 50, minHole: 0.04, outerFrac: 0.5 } as const;
-export const DAILY_WORD = ['A', 'W', 'A', 'L'] as const;
-
-function letter(start: number, exit: number): Key[] {
-  return [
-    ...track(start, 0.46, [
-      [0, [0, 0.35, 0.8, 0.15], EASE_POP],
-      [24, [1, 0.04, 0.86, 1.2], EASE_SETTLE],
-      [56, [1, 0, 1.08, 0.9], EASE_SETTLE],
-      [80, [1, 0, 0.98, 1.03], EASE_SETTLE],
-      [100, [1, 0, 1, 1]],
-    ]),
-    ...points([
-      [exit, [1, 0, 1, 1], EASE_EXIT],
-      [exit + 0.2, [0, -0.28, 0.94, 1.12]],
-    ]),
-  ];
-}
-
-function ping(start: number, dur: number, peak: number, scale: number): Key[] {
-  const frames: Frame[] = [
-    [0, [0, 0.6]],
-    [start - 0.001, [0, 0.6], EASE_OUT],
-    [start, [peak, 0.6], EASE_OUT],
-    [start + dur, [0, scale]],
-  ];
-  return points(frames);
+function letter(start: number): Key[] {
+  return track(start, 0.4, [
+    [0, [0, 0.35, 0.8, 0.15], EASE_POP],
+    [24, [1, 0.04, 0.86, 1.2], EASE_SETTLE],
+    [56, [1, 0, 1.08, 0.9], EASE_SETTLE],
+    [80, [1, 0, 0.98, 1.03], EASE_SETTLE],
+    [100, [1, 0, 1, 1]],
+  ]);
 }
 
 export const DAILY = {
-  total: 3.07,
-  settled: 2.15,
-  reveal: 2.52,
-  darkUntil: 1.3,
-  stem: track(0.08, 0.38, [
-    [0, [0, 0.28], EASE_OUT],
-    [100, [1, 0]],
+  total: 2.95,
+  settled: 2.3,
+  reveal: EXIT_AT,
+  darkUntil: 2.65,
+  /** [jarak dasar kartu dari lantai, skalaX, skalaY, miring derajat] */
+  card: points([
+    [0, [-640, 1, 1, 0]],
+    [0.06, [-640, 1, 1, 0], EASE_FALL],
+    [0.2, [-174, 0.92, 1.14, -4], EASE_FALL],
+    [0.42, [0, 1.22, 0.78, 0], EASE_RISE],
+    [0.6, [-216, 0.94, 1.1, 3], EASE_FALL],
+    [0.8, [0, 1.08, 0.93, 0], EASE_SETTLE],
+    [0.92, [0, 0.98, 1.02, -1.5], EASE_SETTLE],
+    [1.05, [0, 1, 1, 0]],
   ]),
-  arms: track(0.3, 0.45, [
-    [0, [0, 0.15], EASE_OUT],
-    [55, [1, 1.06], EASE_SETTLE],
-    [80, [1, 0.99], EASE_SETTLE],
-    [100, [1, 1]],
+  /** [opacity] jejak di belakang kartu selama melayang. */
+  ghost: points([
+    [0, [0]],
+    [0.1, [0.22]],
+    [0.34, [0.22]],
+    [0.42, [0]],
+    [0.52, [0.2]],
+    [0.72, [0]],
   ]),
-  dotDrop: track(0.6, 0.5, [
-    [0, [-3, 0.9, 1.15], EASE_FALL],
-    [28, [0, 1.28, 0.74], EASE_RISE],
-    [42, [-0.22, 0.92, 1.12], EASE_FALL],
-    [60, [0, 1.16, 0.84], EASE_RISE],
-    [72, [-0.05, 0.97, 1.03], EASE_FALL],
-    [82, [0, 1, 1]],
-    [100, [0, 1, 1]],
+  speed: points([
+    [0, [0]],
+    [0.12, [0.35]],
+    [0.3, [0.35]],
+    [0.4, [0]],
   ]),
-  dot: track(0.6, 0.5, [
-    [0, [1, 0]],
-    [6, [1, 1]],
-    [82, [1, 1], EASE_SHRINK],
-    [100, [1.7, 0]],
+  /** [lebar, opacity] bayangan lantai. */
+  shadow: points([
+    [0.06, [60, 0]],
+    [0.2, [114, 0.25]],
+    [0.42, [288, 0.5]],
+    [0.6, [162, 0.28]],
+    [0.8, [234, 0.4]],
+    [1.05, [198, 0.35]],
+    [1.15, [198, 0.35]],
+    [1.45, [198, 0]],
   ]),
-  pings: [ping(0.74, 0.55, 0.9, 3.2), ping(0.9, 0.45, 0.6, 2.2)],
-  darkHole: track(0.98, 0.6, [
-    [0, [0], EASE_SPREAD],
+  /** [opacity, sebaran] debu saat mendarat pertama. */
+  dust: points([
+    [0, [0, 0]],
+    [0.41, [0, 0]],
+    [0.44, [0.5, 4]],
+    [0.66, [0, 22]],
+  ]),
+  /** [geser Y satuan bingkai, opacity] cincin: melentur, klik, lalu terlepas naik. */
+  rings: points([
+    [0.42, [0, 1]],
+    [0.47, [10, 1]],
+    [0.56, [-4, 1]],
+    [0.64, [0, 1]],
+    [0.8, [0, 1]],
+    [0.84, [7, 1]],
+    [0.92, [0, 1]],
+    [1.15, [0, 1], EASE_SHRINK],
+    [1.45, [-42, 0]],
+  ]),
+  /** [skala] huruf K distempel. */
+  stamp: points([
+    [0.8, [1]],
+    [0.86, [1.12], EASE_SETTLE],
+    [1.0, [1]],
+  ]),
+  /** [skala, opacity] kartu memudar saat hanya huruf K yang tersisa. */
+  cardOut: points([
+    [1.15, [1, 1], EASE_SHRINK],
+    [1.45, [0.8, 0]],
+  ]),
+  /** [opacity] huruf K kuning menggantikan K hijau. */
+  yellow: points([
+    [1.15, [0]],
+    [1.4, [1]],
+  ]),
+  /** [0 = di tengah kartu, 1 = di tempatnya dalam kata] */
+  place: points([
+    [1.45, [0], EASE_PLACE],
+    [1.85, [1]],
+  ]),
+  letters: [0, 1, 2, 3].map((i) => letter(DAILY_WORD_START + 0.06 * i)),
+  /** [skala] seluruh kata membesar lalu mengendap. */
+  grow: points([
+    [2.0, [1], EASE_SETTLE],
+    [2.2, [1.12], EASE_SETTLE],
+    [2.32, [1.1]],
+  ]),
+  /** [0..1] halaman hijau terangkat. */
+  lift: track(EXIT_AT, 0.55, [
+    [0, [0], EASE_LIFT],
     [100, [1]],
   ]),
-  inkFill: points([
-    [1.14, [0]],
-    [1.42, [1]],
+  /** [opacity, skala tambahan, bagian dari jarak angkat] */
+  wordOut: points([
+    [EXIT_AT, [1, 1, 0], EASE_EXIT],
+    [EXIT_AT + 0.45, [0, 1.27, 0.4]],
   ]),
-  kPlace: track(0, 1.7, [
-    [0, [DAILY_LAYOUT.kStage, 1]],
-    [65, [DAILY_LAYOUT.kStage, 1], EASE_PLACE],
-    [88, [0.95, -0.05], EASE_SETTLE],
-    [100, [1, 0]],
+  /** [opacity] tabir tipis di atas Beranda yang memudar. */
+  veil: points([
+    [2.45, [0.4]],
+    [2.9, [0]],
   ]),
-  letters: [0, 1, 2, 3].map((i) => letter(1.5 + 0.06 * i, EXIT_AT + EXIT_STEP * (i + 1))),
-  kOut: track(EXIT_AT, 0.2, [
-    [0, [1, 0], EASE_EXIT],
-    [100, [0, -0.28]],
-  ]),
-  holes: [
-    track(2.38, 0.55, [
-      [0, [0], EASE_REVEAL],
-      [100, [1]],
-    ]),
-    track(2.45, 0.55, [
-      [0, [0], EASE_REVEAL_B],
-      [100, [1]],
-    ]),
-    track(2.52, 0.55, [
-      [0, [0], EASE_REVEAL_C],
-      [100, [1]],
-    ]),
-  ],
 } as const;

@@ -43,7 +43,7 @@ object AlarmNotifications {
 
   private fun base(ctx: Context, data: AlarmData): NotificationCompat.Builder =
     NotificationCompat.Builder(ctx, ensureChannel(ctx))
-      .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+      .setSmallIcon(R.drawable.kawal_ic_notification)
       .setColor(ContextCompat.getColor(ctx, R.color.kawal_alarm_bg))
       .setContentTitle(data.notifTitle.ifEmpty { data.title })
       .setContentText(data.notifBody.ifEmpty { data.body })

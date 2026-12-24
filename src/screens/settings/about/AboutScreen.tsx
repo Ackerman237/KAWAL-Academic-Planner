@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Image, Linking, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Github, RefreshCw } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
+import { AppLogo } from '../../../components/ui/kawal/AppLogo.tsx';
 import { AppMenuRow } from '../../../components/ui/kawal/AppMenuRow.tsx';
 import { AppTopBar } from '../../../components/ui/kawal/AppTopBar.tsx';
 import { BRAND } from '../../../config/brand.ts';
@@ -81,7 +82,7 @@ export default function AboutScreen() {
         <AppTopBar title={t('settings.about')} onBack={() => router.back()} backLabel={t('settings.back')} />
 
         <View style={styles.identity}>
-          <Image source={require('../../../../assets/logo-kalender.png')} style={styles.logo} />
+          <AppLogo />
           <Text style={styles.name}>{BRAND.appName}</Text>
           <Text style={styles.tagline}>{t('about.tagline')}</Text>
         </View>

@@ -14,13 +14,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   splash: {
     image: './assets/splash-blank.png',
     resizeMode: 'contain',
-    backgroundColor: '#171717',
+    backgroundColor: '#264236',
   },
   android: {
     package: BRAND.appId,
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
-      backgroundColor: '#F5F0E6',
+      backgroundColor: '#264236',
+      monochromeImage: './assets/adaptive-icon-mono.png',
     },
     permissions: [
       'SCHEDULE_EXACT_ALARM',
@@ -43,6 +44,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-sqlite',
+    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#264236' }],
   ],
   experiments: {
     typedRoutes: true,

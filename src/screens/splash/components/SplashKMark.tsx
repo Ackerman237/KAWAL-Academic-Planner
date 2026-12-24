@@ -1,7 +1,8 @@
 ﻿import React from 'react';
 import Svg, { Circle, G, Line, Polygon, Rect } from 'react-native-svg';
-import { K_MARK } from '../../../domain/splashDaily.ts';
 import { SPLASH_COLORS as C } from '../splash.styles.ts';
+
+const K_MARK = { viewBox: '190 190 630 621' } as const;
 
 export const K_STEM = { x: 210, y: 220, w: 150, h: 580, rx: 18 } as const;
 export const K_TICKS = [330, 450, 570, 690] as const;

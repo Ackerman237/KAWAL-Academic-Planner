@@ -17,6 +17,8 @@ export interface SplashClockOptions {
   settled: number;
   darkUntil: number;
   staticHoldMs: number;
+  /** Latar frame diam masih gelap (status bar tetap terang). */
+  staticDarkBar?: boolean;
   ready: boolean;
   onReveal?: () => void;
   onFinish: () => void;
@@ -33,7 +35,7 @@ export function useSplashClock(o: SplashClockOptions): SplashClock {
   const reduceMotion = useReducedMotion();
   const animate = capabilities.enableAnimations && !reduceMotion;
   const time = useSharedValue(animate ? 0 : o.settled);
-  const [darkBar, setDarkBar] = useState(animate);
+  const [darkBar, setDarkBar] = useState(animate || (o.staticDarkBar ?? false));
 
   const onRevealRef = useRef(o.onReveal);
   const onFinishRef = useRef(o.onFinish);
@@ -55,12 +57,12 @@ export function useSplashClock(o: SplashClockOptions): SplashClock {
   }, [reveal]);
   const lightenBar = useCallback(() => setDarkBar(false), []);
 
-  const { ready, total, settled, staticHoldMs } = o;
+  const { ready, total, settled, staticHoldMs, staticDarkBar = false } = o;
   useEffect(() => {
     if (!ready) return undefined;
     if (!animate) {
       time.value = settled;
-      setDarkBar(false);
+      setDarkBar(staticDarkBar);
       const id = setTimeout(finish, staticHoldMs);
       return () => clearTimeout(id);
     }
@@ -69,7 +71,7 @@ export function useSplashClock(o: SplashClockOptions): SplashClock {
       if (done) runOnJS(finish)();
     });
     return () => cancelAnimation(time);
-  }, [ready, animate, finish, settled, staticHoldMs, time, total]);
+  }, [ready, animate, finish, settled, staticHoldMs, staticDarkBar, time, total]);
 
   const revealAt = o.reveal;
   const darkUntil = o.darkUntil;

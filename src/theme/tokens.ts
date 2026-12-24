@@ -1036,6 +1036,8 @@ export const KAWAL_ABOUT = {
   identityPadding: 8,
   identityGap: 8,
   logo: 72,
+  logoRadius: 22,
+  logoMark: 35,
   cardPadding: 18,
   cardGap: 8,
   versionPaddingY: 16,

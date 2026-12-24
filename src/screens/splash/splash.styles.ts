@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { LIGHT_COLORS, TYPOGRAPHY } from '../../theme/tokens.ts';
+import { KAWAL_ALARM, LIGHT_COLORS, TYPOGRAPHY } from '../../theme/tokens.ts';
 
 export const SPLASH_COLORS = {
   paper: LIGHT_COLORS.paper,
@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
   },
   cover: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: SPLASH_COLORS.ink,
+    backgroundColor: KAWAL_ALARM.screen.bg,
     zIndex: 999,
     elevation: 999,
   },

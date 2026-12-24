@@ -1,62 +1,26 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Text,
-  View,
-  type LayoutChangeEvent,
-  type ViewStyle,
-} from 'react-native';
-import Animated, { useAnimatedProps } from 'react-native-reanimated';
-import Svg, { Circle } from 'react-native-svg';
+import React, { useCallback } from 'react';
+import { View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
+import Animated, { FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
-import { SPLASH_FRAME, sample } from '../../../domain/splashTimeline.ts';
-import {
-  DAILY,
-  DAILY_LAYOUT,
-  DAILY_WORD,
-  K_ALIGN,
-  K_BIG,
-  K_GAP_EM,
-  K_MARK,
-  REVEAL_RING,
-} from '../../../domain/splashDaily.ts';
+import Svg, { Path } from 'react-native-svg';
+import { LogoCard, LogoLetter, LogoRings } from '../../../components/ui/kawal/AppLogo.tsx';
+import { LOGO, WORD } from '../../../domain/logoMark.ts';
+import { DAILY, DAILY_LAYOUT as L } from '../../../domain/splashDaily.ts';
+import { SPLASH_FRAME, mix, sample } from '../../../domain/splashTimeline.ts';
+import { DAILY_COLORS, dailyStyles as styles } from '../dailySplash.styles.ts';
+import { useHideNativeSplash } from '../useHideNativeSplash.ts';
 import { useSplashClock } from '../useSplashClock.ts';
 import { useSplashSize } from '../useSplashSize.ts';
-import { useHideNativeSplash } from '../useHideNativeSplash.ts';
-import { SPLASH_COLORS as C, styles } from '../splash.styles.ts';
 import { SplashLayer, pivot } from './SplashLayer.tsx';
-import { K_DOT, SplashKMark } from './SplashKMark.tsx';
 import type { SplashVariantProps } from './types.ts';
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-
 const STATIC_HOLD_MS = 700;
-const MEASURE_TIMEOUT_MS = 800;
-const LETTER_EM_ESTIMATE = [0.74, 0.98, 0.74, 0.56] as const;
+/** Mode hemat gerak: tampilan kata KAWAL lalu pudar ke Beranda. */
+const STATIC_FADE = FadeOut.duration(250).reduceMotion(ReduceMotion.Never);
+/** Ruang di atas huruf kapital agar lengkung atas glif tidak terpotong. */
+const GLYPH_PAD = 60;
 
-interface WordMetrics {
-  lw: readonly number[];
-  awalW: number;
-  lineH: number;
-  baseline: number;
-  cap: number;
-}
-
-function fontBox(fontSize: number): Pick<WordMetrics, 'lineH' | 'baseline' | 'cap'> {
-  return {
-    lineH: fontSize * (DAILY_LAYOUT.ascentRatio + DAILY_LAYOUT.descentRatio),
-    baseline: fontSize * DAILY_LAYOUT.ascentRatio,
-    cap: fontSize * DAILY_LAYOUT.capRatio,
-  };
-}
-
-function withWidths(lw: readonly number[], fontSize: number): WordMetrics {
-  return { lw, awalW: lw.reduce((a, b) => a + b, 0), ...fontBox(fontSize) };
-}
-
-function estimate(fontSize: number): WordMetrics {
-  return withWidths(LETTER_EM_ESTIMATE.map((e) => e * fontSize), fontSize);
-}
-
+/** Splash buka harian: kartu kalender K jatuh, memantul, lalu jadi kata KAWAL (22:6109). */
 export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }) => {
   const { width, height, onLayout } = useSplashSize();
   const hideNativeSplash = useHideNativeSplash();
@@ -67,252 +31,243 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     },
     [onLayout, hideNativeSplash]
   );
-  const u = width / SPLASH_FRAME.w;
-  const frameTop = (height - SPLASH_FRAME.h * u) / 2;
-  const fontSize = DAILY_LAYOUT.fontSize * u;
-
-  const [metrics, setMetrics] = useState<WordMetrics | null>(null);
-  const widths = useRef<number[]>([]);
-  const onLetterLayout = useCallback(
-    (i: number) => (e: LayoutChangeEvent) => {
-      widths.current[i] = e.nativeEvent.layout.width;
-      if (DAILY_WORD.every((_, k) => widths.current[k] !== undefined)) {
-        setMetrics(withWidths([...widths.current], fontSize));
-      }
-    },
-    [fontSize]
-  );
-  useEffect(() => {
-    const id = setTimeout(() => setMetrics((m) => m ?? estimate(fontSize)), MEASURE_TIMEOUT_MS);
-    return () => clearTimeout(id);
-  }, [fontSize]);
-
+  const reduceMotion = useReducedMotion();
   const { time, darkBar } = useSplashClock({
     total: DAILY.total,
     reveal: DAILY.reveal,
     settled: DAILY.settled,
     darkUntil: DAILY.darkUntil,
     staticHoldMs: STATIC_HOLD_MS,
-    ready: metrics !== null,
+    staticDarkBar: true,
+    ready: true,
     onReveal,
     onFinish,
   });
 
-  const m = metrics ?? estimate(fontSize);
-  const svgH = ((m.cap * K_MARK.h) / K_MARK.stem) * K_ALIGN.scale * K_BIG;
-  const svgW = (svgH * K_MARK.w) / K_MARK.h;
-  const svgTop = m.baseline + fontSize * K_ALIGN.shiftEm - svgH;
-  const unit = svgH / K_MARK.h;
-  const svgLeft = -K_MARK.bodyLeft * unit;
-  const kBoxW = K_MARK.bodyW * unit + fontSize * K_GAP_EM;
-  const wordCenter = frameTop + DAILY_LAYOUT.wordCenterY * u;
-  const rowTop = wordCenter - (m.baseline - m.cap / 2);
-  const cx = width / 2;
-  const cy = wordCenter;
-  const rMax = Math.hypot(Math.max(cx, width - cx), Math.max(cy, height - cy)) + 4;
-  const awalW = m.awalW;
-  const em = fontSize;
-  const stage = DAILY_LAYOUT.kStage;
-  const dotDx = ((K_DOT.cx - K_MARK.x0) / K_MARK.w) * svgW - svgW / 2;
-  const dotDy = ((K_DOT.cy - K_MARK.y0) / K_MARK.h) * svgH - svgH / 2;
-  const dotR = K_DOT.r * unit;
-  const dotBottomDy = dotDy + dotR;
-  const armsDx = ((360 - K_MARK.x0) / K_MARK.w) * svgW - svgW / 2;
-  const armsDy = ((505 - K_MARK.y0) / K_MARK.h) * svgH - svgH / 2;
-  const dotX = cx + stage * (svgLeft + svgW / 2 + dotDx - kBoxW / 2);
-  const dotY = rowTop + m.lineH / 2 + stage * (svgTop + svgH / 2 + dotDy - m.lineH / 2);
-  const dotRStage = dotR * stage;
-  const rMaxDark = Math.hypot(Math.max(dotX, width - dotX), Math.max(dotY, height - dotY)) + 4;
-  const darkEnd = DAILY.darkHole[DAILY.darkHole.length - 1]!.t;
-  const letterPivotDy = m.baseline - m.lineH / 2;
+  const u = width / SPLASH_FRAME.w;
+  const frameTop = (height - SPLASH_FRAME.h * u) / 2;
+  const x = (v: number) => v * u;
+  const y = (v: number) => frameTop + v * u;
 
-  const inkFrame = (t: number): ViewStyle => {
+  const logoW = x(L.logoWidth);
+  const unit = logoW / LOGO.width;
+  const logoH = LOGO.height * unit;
+  const logoBox: ViewStyle = { left: x(L.logoLeft), top: y(L.logoTop), width: logoW, height: logoH };
+  const cardCenterDy = (LOGO.card.y + LOGO.card.h / 2) * unit - logoH / 2;
+
+  // Kata KAWAL: satuan font ke piksel.
+  const em = x(L.wordSize) / WORD.unitsPerEm;
+  const wordW = WORD.width * em;
+  const wordH = (WORD.capHeight + GLYPH_PAD * 2) * em;
+  const wordLeft = (width - wordW) / 2;
+  const wordTop = y(L.wordCenterY) - (WORD.capHeight / 2 + GLYPH_PAD) * em;
+
+  // Huruf K kata: posisi awalnya persis menimpa K di kartu.
+  const kInkCenterX = wordLeft + (WORD.kInk.x + WORD.kInk.w / 2) * em;
+  const kInkCenterY = wordTop + (GLYPH_PAD + WORD.kInk.y + WORD.kInk.h / 2) * em;
+  const cardCenterX = x(L.logoLeft) + (LOGO.card.x + LOGO.card.w / 2) * unit;
+  const cardCenterY = y(L.logoTop) + (LOGO.card.y + LOGO.card.h / 2) * unit;
+  const kFromScale = (62 * unit) / (WORD.kInk.h * em);
+  const kFromX = cardCenterX - kInkCenterX;
+  const kFromY = cardCenterY - kInkCenterY;
+
+  const liftDistance = height + x(L.exitRadius);
+  const darkHeight = height + x(L.exitRadius);
+
+  const moveFrame = (lag: number) => (t: number): ViewStyle => {
     'worklet';
-    return { opacity: sample(t, DAILY.inkFill)[0]! };
-  };
-  const stemFrame = (t: number): ViewStyle => {
-    'worklet';
-    const v = sample(t, DAILY.stem);
-    return { opacity: v[0]!, transform: [{ translateY: v[1]! * svgH }] };
-  };
-  const armsFrame = (t: number): ViewStyle => {
-    'worklet';
-    const v = sample(t, DAILY.arms);
-    return { opacity: v[0]!, transform: pivot(armsDx, armsDy, [{ scale: v[1]! }]) };
-  };
-  const dotFrame = (t: number): ViewStyle => {
-    'worklet';
-    const v = sample(t, DAILY.dot);
-    const d = sample(t, DAILY.dotDrop);
+    const v = sample(t - lag, DAILY.card);
+    // Tumpuan di dasar kartu supaya gepengnya tetap menempel di lantai.
+    const foot = logoH / 2;
     return {
-      opacity: v[1]!,
       transform: [
-        { translateY: d[0]! * svgH },
-        ...pivot(dotDx, dotBottomDy, [{ scaleX: d[1]! }, { scaleY: d[2]! }]),
-        ...pivot(dotDx, dotDy, [{ scale: v[0]! }]),
+        { translateY: v[0]! * u },
+        ...pivot(0, foot, [{ rotate: `${v[3]!}deg` }, { scaleX: v[1]! }, { scaleY: v[2]! }]),
       ] as ViewStyle['transform'],
     };
   };
-  const kPlaceFrame = (t: number): ViewStyle => {
+  const ghostFrame = (t: number): ViewStyle => {
     'worklet';
-    const v = sample(t, DAILY.kPlace);
-    const out = sample(t, DAILY.kOut);
+    return { ...moveFrame(L.ghostLag)(t), opacity: sample(t, DAILY.ghost)[0]! };
+  };
+  const cardFrame = (t: number): ViewStyle => {
+    'worklet';
+    const v = sample(t, DAILY.cardOut);
+    return { opacity: v[1]!, transform: pivot(0, cardCenterDy, [{ scale: v[0]! }]) };
+  };
+  const ringsFrame = (t: number): ViewStyle => {
+    'worklet';
+    const v = sample(t, DAILY.rings);
+    return { opacity: v[1]!, transform: [{ translateY: v[0]! * u }] };
+  };
+  const inkFrame = (t: number): ViewStyle => {
+    'worklet';
     return {
-      opacity: out[0]!,
-      transform: [{ translateX: v[1]! * (awalW / 2) }, { translateY: out[1]! * em }, { scale: v[0]! }],
+      opacity: 1 - sample(t, DAILY.yellow)[0]!,
+      transform: pivot(0, cardCenterDy, [{ scale: sample(t, DAILY.stamp)[0]! }]),
+    };
+  };
+  const kFrame = (t: number): ViewStyle => {
+    'worklet';
+    const p = sample(t, DAILY.place)[0]!;
+    const dx = kInkCenterX - (wordLeft + wordW / 2);
+    const dy = kInkCenterY - (wordTop + wordH / 2);
+    return {
+      opacity: sample(t, DAILY.yellow)[0]!,
+      transform: [
+        { translateX: mix(kFromX, 0, p) },
+        { translateY: mix(kFromY, 0, p) },
+        ...pivot(dx, dy, [{ scale: mix(kFromScale, 1, p) }]),
+      ] as ViewStyle['transform'],
     };
   };
   const letterFrame = (i: number) => (t: number): ViewStyle => {
     'worklet';
     const v = sample(t, DAILY.letters[i]!);
+    const letter = WORD.letters[i + 1]!;
+    const dx = (letter.x + letter.advance / 2) * em - wordW / 2;
     return {
       opacity: v[0]!,
       transform: [
-        { translateY: v[1]! * em },
-        ...pivot(0, letterPivotDy, [{ scaleX: v[2]! }, { scaleY: v[3]! }]),
+        { translateY: v[1]! * x(L.wordSize) },
+        ...pivot(dx, (WORD.capHeight / 2) * em, [{ scaleX: v[2]! }, { scaleY: v[3]! }]),
       ] as ViewStyle['transform'],
     };
   };
-  const darkBgFrame = (t: number): ViewStyle => {
+  const wordFrame = (t: number): ViewStyle => {
     'worklet';
-    return { opacity: t >= darkEnd ? 0 : 1 };
-  };
-
-  const ringInner = rMax / REVEAL_RING.scalePerRadius;
-  const ringOuter = rMax * REVEAL_RING.outerFrac;
-  const discFrame = (t: number): ViewStyle => {
-    'worklet';
-    return { transform: [{ scale: t >= darkEnd ? 0 : sample(t, DAILY.darkHole)[0]! }] };
-  };
-  const slabFrame = (i: number) => (t: number): ViewStyle => {
-    'worklet';
-    return { opacity: t >= darkEnd && t < DAILY.holes[i]![0]!.t ? 1 : 0 };
-  };
-  const ringFrame = (i: number) => (t: number): ViewStyle => {
-    'worklet';
-    const p = REVEAL_RING.minHole + (1 - REVEAL_RING.minHole) * sample(t, DAILY.holes[i]!)[0]!;
+    const out = sample(t, DAILY.wordOut);
     return {
-      opacity: t >= DAILY.holes[i]![0]!.t ? 1 : 0,
-      transform: [{ scale: p * REVEAL_RING.scalePerRadius }],
+      opacity: out[0]!,
+      transform: [{ translateY: -out[2]! * liftDistance }, { scale: sample(t, DAILY.grow)[0]! * out[1]! }],
     };
   };
-  const ringStyle = (color: string): ViewStyle => ({
-    position: 'absolute',
-    left: cx - ringOuter,
-    top: cy - ringOuter,
-    width: ringOuter * 2,
-    height: ringOuter * 2,
-    borderRadius: ringOuter,
-    borderWidth: ringOuter - ringInner,
-    borderColor: color,
-  });
-  const revealLayers = [
-    { i: 2, color: C.periwinkle },
-    { i: 1, color: C.primary },
-    { i: 0, color: C.paper },
-  ] as const;  const pingA = useAnimatedProps(() => {
-    const v = sample(time.value, DAILY.pings[0]!);
-    return { opacity: v[0]!, r: dotRStage * v[1]! };
-  }, [dotRStage]);
-  const pingB = useAnimatedProps(() => {
-    const v = sample(time.value, DAILY.pings[1]!);
-    return { opacity: v[0]!, r: dotRStage * v[1]! };
-  }, [dotRStage]);
+  const shadowFrame = (t: number): ViewStyle => {
+    'worklet';
+    const v = sample(t, DAILY.shadow);
+    return { opacity: v[1]!, transform: [{ scaleX: (v[0]! * u) / x(288) }] };
+  };
+  const dustFrame = (side: number) => (t: number): ViewStyle => {
+    'worklet';
+    const v = sample(t, DAILY.dust);
+    return { opacity: v[0]!, transform: [{ translateX: side * v[1]! * u }] };
+  };
+  const speedFrame = (t: number): ViewStyle => {
+    'worklet';
+    return { opacity: sample(t, DAILY.speed)[0]! };
+  };
+  const pageFrame = (t: number): ViewStyle => {
+    'worklet';
+    return { transform: [{ translateY: -sample(t, DAILY.lift)[0]! * darkHeight }] };
+  };
+  const veilFrame = (t: number): ViewStyle => {
+    'worklet';
+    return { opacity: t < DAILY.reveal ? 0 : sample(t, DAILY.veil)[0]! };
+  };
 
-  const textProps = { allowFontScaling: false, numberOfLines: 1 } as const;
-  const displayStyle = [styles.display, { fontSize }];
-  const pingStroke = Math.max(2, 3 * u);
+  const layer = (frame: (t: number) => ViewStyle, child: React.ReactNode) => (
+    <SplashLayer time={time} frame={frame} style={styles.fill}>
+      {child}
+    </SplashLayer>
+  );
+  const glyph = (index: number) => {
+    const letter = WORD.letters[index]!;
+    return (
+      <Svg width={wordW} height={wordH} viewBox={`0 ${-GLYPH_PAD} ${WORD.width} ${WORD.capHeight + GLYPH_PAD * 2}`}>
+        <Path d={letter.path} x={letter.x} fill={DAILY_COLORS.accent} />
+      </Svg>
+    );
+  };
 
   return (
-    <View style={styles.root} pointerEvents="auto" onLayout={handleLayout}>
+    <Animated.View
+      style={styles.root}
+      pointerEvents="auto"
+      onLayout={handleLayout}
+      exiting={reduceMotion ? STATIC_FADE : undefined}
+    >
       <StatusBar
         style={darkBar ? 'light' : 'dark'}
-        backgroundColor={darkBar ? C.ink : C.paper}
+        backgroundColor={darkBar ? DAILY_COLORS.bg : DAILY_COLORS.veil}
         animated
       />
-      
-      <SplashLayer time={time} frame={darkBgFrame} style={styles.dark} />
-      
+
+      <SplashLayer time={time} frame={veilFrame} style={styles.veil} />
       <SplashLayer
         time={time}
-        frame={discFrame}
-        style={{
-          position: 'absolute',
-          left: dotX - rMaxDark,
-          top: dotY - rMaxDark,
-          width: rMaxDark * 2,
-          height: rMaxDark * 2,
-          borderRadius: rMaxDark,
-          backgroundColor: C.paper,
-        }}
+        frame={pageFrame}
+        style={[
+          styles.page,
+          { height: darkHeight, borderBottomLeftRadius: x(L.exitRadius), borderBottomRightRadius: x(L.exitRadius) },
+        ]}
       />
-      
-      {revealLayers.map(({ i, color }) => (
-        <React.Fragment key={i}>
-          <SplashLayer time={time} frame={slabFrame(i)} style={[styles.fill, { backgroundColor: color }]} />
-          <SplashLayer time={time} frame={ringFrame(i)} style={ringStyle(color)} />
-        </React.Fragment>
+
+      <SplashLayer
+        time={time}
+        frame={shadowFrame}
+        style={[
+          styles.shadow,
+          {
+            left: x(SPLASH_FRAME.w / 2 - 144),
+            top: y(L.shadow.centerY - L.shadow.height / 2),
+            width: x(288),
+            height: x(L.shadow.height),
+            borderRadius: x(L.shadow.height / 2),
+          },
+        ]}
+      />
+      {[L.dust.left, L.dust.right].map((left, i) => (
+        <SplashLayer
+          key={left}
+          time={time}
+          frame={dustFrame(i === 0 ? -1 : 1)}
+          style={[
+            styles.dust,
+            {
+              left: x(left),
+              top: y(L.dust.y),
+              width: x(L.dust.width),
+              height: x(L.dust.height),
+              borderRadius: x(L.dust.height / 2),
+              borderWidth: x(L.dust.stroke),
+            },
+          ]}
+        />
       ))}
-      
-      {DAILY_WORD.map((ch, i) => (
-        <Text
-          key={i}
-          style={[displayStyle, styles.measure]}
-          onLayout={onLetterLayout(i)}
-          {...textProps}
-        >
-          {ch}
-        </Text>
+      {L.speed.x.map((left, i) => (
+        <SplashLayer
+          key={left}
+          time={time}
+          frame={speedFrame}
+          style={[
+            styles.speed,
+            { left: x(left), top: y(L.speed.y[i]!), width: x(L.speed.width), height: x(L.speed.height) },
+          ]}
+        />
       ))}
 
-      {metrics && (
-        <View style={[styles.dailyRow, { top: rowTop, height: m.lineH }]}>
-          <SplashLayer time={time} frame={kPlaceFrame} style={{ width: kBoxW, height: m.lineH }}>
-            <View style={[styles.absolute, { left: svgLeft, top: svgTop, width: svgW, height: svgH }]}>
-              <SplashLayer time={time} frame={stemFrame} style={styles.fill}>
-                <SplashKMark width={svgW} height={svgH} tone="stem" />
-              </SplashLayer>
-              <SplashLayer time={time} frame={armsFrame} style={styles.fill}>
-                <SplashKMark width={svgW} height={svgH} tone="arms" />
-              </SplashLayer>
-              <SplashLayer time={time} frame={inkFrame} style={styles.fill}>
-                <SplashKMark width={svgW} height={svgH} tone="ink" />
-              </SplashLayer>
-              <SplashLayer time={time} frame={dotFrame} style={styles.fill}>
-                <SplashKMark width={svgW} height={svgH} tone="dot" />
-              </SplashLayer>
-            </View>
-          </SplashLayer>
-          {DAILY_WORD.map((ch, i) => (
-            <SplashLayer key={i} time={time} frame={letterFrame(i)} style={{ width: m.lw[i]! }}>
-              <Text style={displayStyle} {...textProps}>
-                {ch}
-              </Text>
-            </SplashLayer>
-          ))}
+      <SplashLayer time={time} frame={ghostFrame} style={[styles.absolute, logoBox]}>
+        <View style={styles.fill}>
+          <LogoCard width={logoW} />
         </View>
-      )}
+      </SplashLayer>
 
-      <Svg style={styles.fill} width="100%" height="100%" pointerEvents="none">
-        <AnimatedCircle
-          cx={dotX}
-          cy={dotY}
-          r={0}
-          fill="none"
-          stroke={C.coral}
-          strokeWidth={pingStroke}
-          animatedProps={pingA}
-        />
-        <AnimatedCircle
-          cx={dotX}
-          cy={dotY}
-          r={0}
-          fill="none"
-          stroke={C.coral}
-          strokeWidth={pingStroke}
-          animatedProps={pingB}
-        />
-      </Svg>
-    </View>
+      <SplashLayer time={time} frame={moveFrame(0)} style={[styles.absolute, logoBox]}>
+        {layer(cardFrame, <LogoCard width={logoW} />)}
+        {layer(ringsFrame, <LogoRings width={logoW} />)}
+        {layer(inkFrame, <LogoLetter width={logoW} tone="ink" />)}
+      </SplashLayer>
+
+      <SplashLayer
+        time={time}
+        frame={wordFrame}
+        style={[styles.absolute, { left: wordLeft, top: wordTop, width: wordW, height: wordH }]}
+      >
+        {layer(kFrame, glyph(0))}
+        {[0, 1, 2, 3].map((i) => (
+          <React.Fragment key={i}>{layer(letterFrame(i), glyph(i + 1))}</React.Fragment>
+        ))}
+      </SplashLayer>
+    </Animated.View>
   );
 };

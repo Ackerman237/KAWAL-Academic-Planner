@@ -18,6 +18,7 @@ import { UpdatePrompt } from '../src/features/update/index.ts';
 import { AppToastHost } from '../src/components/ui/kawal/AppToast.tsx';
 import { SplashGateContext } from '../src/features/splash/SplashGate.tsx';
 import { SplashScreen as AnimatedSplash, SplashCover } from '../src/screens/splash/index.ts';
+import { KAWAL_ALARM } from '../src/theme/tokens.ts';
 import { SPLASH_COLORS } from '../src/screens/splash/splash.styles.ts';
 import { splashVariantFor, type SplashVariant } from '../src/domain/splashTimeline.ts';
 
@@ -88,7 +89,7 @@ function RootLayoutContent() {
       
       <StatusBar
         style={splashDone || appRevealed ? (theme.isDark ? 'light' : 'dark') : 'light'}
-        backgroundColor={splashDone || appRevealed ? theme.colors.paper : SPLASH_COLORS.ink}
+        backgroundColor={splashDone || appRevealed ? theme.colors.paper : splashVariant.current === 'first' ? SPLASH_COLORS.ink : KAWAL_ALARM.screen.bg}
       />
       {status === 'pending' && <OnboardingRedirect />}
       <Stack
