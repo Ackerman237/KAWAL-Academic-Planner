@@ -1110,7 +1110,10 @@ export const KAWAL_CALENDAR = {
   gap: 20,
   dayWidth: 40,
   dayHeight: 44,
+  // Lingkaran penuh dengan angka di tengah; titik menempel di bawah angka tanpa menggesernya.
+  dayCircle: 40,
   dayDot: 4,
+  dayDotBottom: 4,
   // Figma 40; di HP "08:00" terpotong dua baris, jadi dilebarkan.
   timeWidth: 44,
   spineWidth: 16,

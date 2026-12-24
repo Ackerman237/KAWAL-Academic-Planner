@@ -125,10 +125,10 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   weekday: { ...kawal.text.weekday, color: kawal.colors.textMuted, width: kawal.calendar.dayWidth, textAlign: 'center' },
   day: {
     width: kawal.calendar.dayWidth,
-    height: kawal.calendar.dayHeight,
+    height: kawal.calendar.dayCircle,
+    marginVertical: (kawal.calendar.dayHeight - kawal.calendar.dayCircle) / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
     borderRadius: kawal.radius.pill,
     borderWidth: kawal.border.strong,
     borderColor: 'transparent',
@@ -138,7 +138,13 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   dayNumber: { ...kawal.text.dayNumber, color: kawal.colors.text },
   dayOutside: { color: kawal.colors.line },
   dayNumberSelected: { color: kawal.colors.onPrimary },
-  dayDot: { width: kawal.calendar.dayDot, height: kawal.calendar.dayDot, borderRadius: kawal.radius.pill },
+  dayDot: {
+    position: 'absolute',
+    bottom: kawal.calendar.dayDotBottom,
+    width: kawal.calendar.dayDot,
+    height: kawal.calendar.dayDot,
+    borderRadius: kawal.radius.pill,
+  },
   dayDotMarked: { backgroundColor: kawal.colors.primary },
   dayDotSelected: { backgroundColor: kawal.colors.onPrimary },
 

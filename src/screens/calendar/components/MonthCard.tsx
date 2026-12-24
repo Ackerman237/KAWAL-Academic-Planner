@@ -109,6 +109,7 @@ export function MonthCard({
                       key={cell.date}
                       onPress={() => onSelect(cell.date)}
                       style={[styles.day, cell.date === today && styles.dayToday, isSelected && styles.daySelected]}
+                      hitSlop={{ top: 2, bottom: 2 }}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
                       accessibilityLabel={t('home.dateA11y', { day: cell.dayNumber })}
