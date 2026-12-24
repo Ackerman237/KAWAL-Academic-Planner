@@ -14,6 +14,7 @@ import { getCoursesFromDb, insertCourseToDb } from './coursesRepo.ts';
 import { getEventsFromDb, getExceptionsFromDb, insertEventToDb, insertEventExceptionToDb } from './calendarRepo.ts';
 import { getTasksFromDb, insertTaskToDb } from './tasksRepo.ts';
 import { getRemindersFromDb, insertReminderToDb } from './remindersRepo.ts';
+import { getMeetingLinksFromDb, getMeetingsFromDb, restoreMeetingsToDb } from './meetingsRepo.ts';
 import { reconcileAlarmQueue } from './alarmQueueRepo.ts';
 import { appStorage } from '../storage/appStorage.ts';
 import { getThemePreference } from './themeRepo.ts';
@@ -61,6 +62,8 @@ function collectBackupData(): BackupData {
     eventExceptions: getExceptionsFromDb(),
     tasks,
     reminders: getRemindersFromDb(),
+    meetings: getMeetingsFromDb(),
+    meetingLinks: getMeetingLinksFromDb(),
     prefs: {
       theme: getThemePreference(),
       deviceTier: deviceTierRepo.getPreference(),
@@ -137,6 +140,7 @@ export function restoreBackupFromJson(rawJson: string): {
   }
 
   const { envelope, summary } = validation;
+  const data = pruneOrphanBackupRows(envelope.data);
   const db = getDb();
 
   if (db) {
@@ -154,27 +158,31 @@ export function restoreBackupFromJson(rawJson: string): {
         DELETE FROM event_exceptions;
         DELETE FROM reminders;
         DELETE FROM tasks;
+        DELETE FROM meeting_files;
+        DELETE FROM meeting_links;
+        DELETE FROM meetings;
         DELETE FROM events;
         DELETE FROM courses;
         DELETE FROM semesters;
       `);
 
-      for (const s of envelope.data.semesters) {
+      for (const s of data.semesters) {
         upsertSemesterToDb(s);
       }
-      for (const c of envelope.data.courses) {
+      for (const c of data.courses) {
         insertCourseToDb(c);
       }
-      for (const e of envelope.data.events) {
+      for (const e of data.events) {
         insertEventToDb(e);
       }
-      for (const ex of envelope.data.eventExceptions) {
+      for (const ex of data.eventExceptions) {
         insertEventExceptionToDb(ex);
       }
-      for (const t of envelope.data.tasks) {
+      restoreMeetingsToDb(data.meetings ?? [], data.meetingLinks ?? []);
+      for (const t of data.tasks) {
         insertTaskToDb(t);
       }
-      for (const r of envelope.data.reminders) {
+      for (const r of data.reminders) {
         insertReminderToDb(r);
       }
 

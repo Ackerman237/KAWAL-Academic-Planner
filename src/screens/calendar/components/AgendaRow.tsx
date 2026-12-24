@@ -13,6 +13,8 @@ interface AgendaRowProps {
   end?: string;
   title: string;
   room?: string;
+  /** Nomor pertemuan, sebaris dengan ruang. */
+  meeting?: string;
   /** Baris kecil di bawah judul: status, catatan, atau tenggat. */
   note?: string;
   tone: AgendaTone;
@@ -33,7 +35,7 @@ interface AgendaRowProps {
 
 /** Satu baris linimasa: jam, titik dan garis, lalu kartu. */
 export function AgendaRow({
-  start, end, title, room, note, tone, struck, badges, online, formerly, reason, notice, last, onPress, accessibilityLabel,
+  start, end, title, room, meeting, note, tone, struck, badges, online, formerly, reason, notice, last, onPress, accessibilityLabel,
 }: AgendaRowProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
@@ -63,10 +65,12 @@ export function AgendaRow({
           </View>
         ) : null}
         <Text style={[styles.cardTitle, active && styles.onActive, struck && styles.struck]}>{title}</Text>
-        {room ? (
+        {room || meeting ? (
           <View style={styles.roomRow}>
-            <RoomIcon size={16} strokeWidth={2.1} color={active ? theme.kawal.colors.onPrimary : theme.kawal.colors.text} />
-            <Text style={[styles.cardText, active && styles.onActive]} numberOfLines={1}>{room}</Text>
+            {room ? <RoomIcon size={16} strokeWidth={2.1} color={active ? theme.kawal.colors.onPrimary : theme.kawal.colors.text} /> : null}
+            <Text style={[styles.cardText, active && styles.onActive]} numberOfLines={1}>
+              {[room, meeting].filter(Boolean).join(' · ')}
+            </Text>
           </View>
         ) : null}
         {formerly ? <Text style={[styles.cardMuted, active && styles.onActive]}>{formerly}</Text> : null}

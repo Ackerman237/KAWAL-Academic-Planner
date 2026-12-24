@@ -21,5 +21,5 @@ Sisa 1.6 yang ikut dikerjakan: tombol "Hapus tugas" `34:2295` dan dialognya `34:
 
 ## Belum didesain ulang
 - Lembar "Tambah" mata kuliah (2.3), pemilih periode, toast "Urungkan".
-- Seksi "Pertemuan" di detail: tahap 4.5.
+- Seksi "Pertemuan" di detail: selesai di tahap 4.5, lihat `kawal-pertemuan-4.5.md`.
 - Jalan pintas tambah jadwal/ujian dari detail tidak ada di frame, jadi dibuang; tetap bisa lewat tombol tambah di navbar.

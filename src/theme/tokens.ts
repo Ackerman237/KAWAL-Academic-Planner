@@ -790,6 +790,27 @@ export const KAWAL_COURSE_DETAIL = {
   chevron: 16,
 } as const;
 
+// Pertemuan per mata kuliah (40:1176, 41:1279, 41:1573 sampai 41:1694).
+export const KAWAL_MEETING = {
+  rowPadding: 14,
+  rowGap: 10,
+  number: 36,
+  icon: 22,
+  mark: 16,
+  plus: 18,
+  chipPaddingX: 14,
+  chipGap: 6,
+  noteLine: 21,
+  track: 6,
+  actionInset: 34,
+  emptyPaddingY: 28,
+  infoIcon: 14,
+  formGap: 18,
+  sourceTile: 40,
+  sourceIcon: 20,
+  sheetNoteLine: 18,
+} as const;
+
 // Pengaturan "Arsip Tugas Selesai" (26:10555).
 export const KAWAL_ARCHIVE = {
   optionHeight: 80,
@@ -1259,6 +1280,7 @@ export function buildKawalTheme(isDark: boolean) {
     onboarding: KAWAL_ONBOARDING,
     courses: KAWAL_COURSES,
     courseDetail: KAWAL_COURSE_DETAIL,
+    meeting: KAWAL_MEETING,
     form: KAWAL_FORM,
     calendar: KAWAL_CALENDAR,
     session: KAWAL_SESSION,

@@ -38,6 +38,9 @@ import {
   insertEventExceptionToDb,
   type CalendarOccurrence,
 } from '../../data/repositories/calendarRepo.ts';
+import { getCourseMeetings } from '../../data/repositories/meetingsRepo.ts';
+import { slotMeetingId } from '../../domain/meetings.ts';
+import { meetingName } from '../meetings/meetingText.ts';
 import { reconcileAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { formatHomeDateHeader } from '../../data/repositories/homeRepo.ts';
 import { getCoursesFromDb, createCourseMap } from '../../data/repositories/coursesRepo.ts';
@@ -148,6 +151,23 @@ export default function CalendarScreen() {
       }),
     [data, selectedDate]
   );
+
+  // "Pertemuan 5 · 1 tugas" per kartu kelas pada tanggal terpilih.
+  const meetingLines = useMemo(() => {
+    const classes = view.dayOccurrences.filter((o) => o.courseId && !o.isCancelled && (o.kind === 'LECTURE' || o.kind === 'PRACTICUM'));
+    const lines = new Map<string, string>();
+    for (const courseId of new Set(classes.map((o) => o.courseId!))) {
+      const meetings = getCourseMeetings(courseId, now, selectedDate);
+      for (const occ of classes) {
+        const id = slotMeetingId(occ.eventId, sessionDate(occ));
+        const item = occ.courseId === courseId ? meetings?.items.find((m) => m.id === id) : undefined;
+        if (item?.number === undefined) continue;
+        const tasks = meetings?.contents.get(id)?.tasks.length ?? 0;
+        lines.set(occ.id, [meetingName(t, item), tasks > 0 && t('meetings.tasks', { count: tasks })].filter(Boolean).join(' · '));
+      }
+    }
+    return lines;
+  }, [view, data, selectedDate, t]);
 
   const dayTasks = useMemo(() => {
     const courseMap = createCourseMap(data.courses);
@@ -340,6 +360,7 @@ export default function CalendarScreen() {
         end={formatMinutesToTime(occ.endMin)}
         title={occ.title}
         room={online ? onlinePlatform(occ.room) || occ.room : occ.room}
+        meeting={meetingLines.get(occ.id)}
         online={online}
         badges={badges}
         formerly={occ.isMoved ? t('session.formerly', { info: formerlyInfo }) : undefined}

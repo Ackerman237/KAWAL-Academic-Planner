@@ -57,7 +57,7 @@ Dibuat 2026-12-23. Sumber desain: Figma "New KAWAL" (dibaca lewat plugin FigCraf
 | 4.2 | Jenjang (SD sampai kuliah), istilah Pelajaran/Mata kuliah, data diri, foto |
 | 4.3 | Onboarding baru |
 | 4.4 | Tutorial dan Pusat bantuan |
-| 4.5 | Pertemuan per mata kuliah (catatan, tautan, file): butuh tabel database baru |
+| 4.5 | Pertemuan per mata kuliah (catatan, tautan, file): **dibuat 2026-12-24**, acuan `design-refs/kawal-pertemuan-4.5.md` |
 | 4.6 | Pilihan 8 palet, 6 font, gaya navbar Menyatu |
 | 4.7 | Masukan (saran dan laporan masalah) |
 

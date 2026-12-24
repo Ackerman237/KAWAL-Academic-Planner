@@ -49,6 +49,7 @@ import {
   MAX_LECTURER_NAME_LENGTH,
 } from '../../domain/constants.ts';
 import { showToast } from '../../features/feedback/toast.ts';
+import { removeCourseFiles } from '../../features/meetings/files.ts';
 import { useExitGuard } from '../add/useExitGuard.ts';
 import { ExitDialog, MessageDialog } from '../add/components/FormDialogs.tsx';
 import { Notice } from '../add/components/ScheduleFields.tsx';
@@ -175,6 +176,7 @@ export default function CourseFormScreen() {
     setDeleteMessage(null);
     try {
       deleteCourseInDb(course!.id);
+      void removeCourseFiles(course!.id).catch(() => undefined);
       reconcileAlarmQueue();
     } catch (err: any) {
       setSaveError(err?.message ?? '');

@@ -1,6 +1,6 @@
 ﻿import * as schema from './schema.ts';
 import { SQLITE_PRAGMAS } from './pragmas.ts';
-import { CREATE_TABLES_SQL } from './init.ts';
+import { CREATE_MEETING_TABLES_SQL, CREATE_TABLES_SQL } from './init.ts';
 
 const DB_NAME = 'app.db';
 
@@ -9,7 +9,7 @@ export type AppDatabase = any;
 let dbInstance: AppDatabase | null = null;
 let isInitialized = false;
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 export function getDb(): AppDatabase | null {
   if (dbInstance) {
@@ -73,6 +73,17 @@ export function getDb(): AppDatabase | null {
           expoDb.execSync(
             'UPDATE events SET valid_until = NULL WHERE course_id IS NOT NULL AND repeat = \'WEEKLY\';'
           );
+        }
+
+        if (userVersion < 6) {
+          expoDb.execSync(CREATE_MEETING_TABLES_SQL);
+          try {
+            expoDb.execSync('ALTER TABLE tasks ADD COLUMN meeting_id TEXT REFERENCES meetings(id) ON DELETE SET NULL;');
+          } catch (migrateErr) {
+            if (!String(migrateErr).includes('duplicate column')) {
+              throw migrateErr;
+            }
+          }
         }
 
         expoDb.execSync(`PRAGMA user_version = ${SCHEMA_VERSION};`);

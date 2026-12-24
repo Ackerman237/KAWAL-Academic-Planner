@@ -44,6 +44,7 @@ export function getTasksFromDb(semesterId?: string): Task[] {
       semesterId: r.semester_id,
       courseId: r.course_id ?? undefined,
       seriesId: r.series_id ?? undefined,
+      meetingId: r.meeting_id ?? undefined,
       title: r.title,
       notes: r.notes ?? undefined,
       type: r.type,
@@ -70,13 +71,14 @@ export function insertTaskToDb(task: Task): void {
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
-      `INSERT INTO tasks (id, semester_id, course_id, series_id, title, notes, type, due_at, due_has_time, priority, status, completed_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      `INSERT INTO tasks (id, semester_id, course_id, series_id, meeting_id, title, notes, type, due_at, due_has_time, priority, status, completed_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [
         task.id,
         task.semesterId,
         task.courseId ?? null,
         task.seriesId ?? null,
+        task.meetingId ?? null,
         task.title,
         task.notes ?? null,
         task.type,
@@ -150,10 +152,11 @@ export function updateTaskInDb(task: Task): void {
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
-      `UPDATE tasks SET semester_id = ?, course_id = ?, title = ?, notes = ?, due_at = ?, due_has_time = ?, priority = ?, updated_at = ? WHERE id = ?;`,
+      `UPDATE tasks SET semester_id = ?, course_id = ?, meeting_id = ?, title = ?, notes = ?, due_at = ?, due_has_time = ?, priority = ?, updated_at = ? WHERE id = ?;`,
       [
         task.semesterId,
         task.courseId ?? null,
+        task.meetingId ?? null,
         task.title,
         task.notes ?? null,
         task.dueAt,

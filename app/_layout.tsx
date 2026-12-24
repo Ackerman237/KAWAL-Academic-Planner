@@ -126,6 +126,12 @@ function RootLayoutContent() {
         <Stack.Screen name="course-form" options={{ headerShown: false }} />
         <Stack.Screen name="task/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="schedule/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="meeting/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="meeting/list" options={{ headerShown: false }} />
+        <Stack.Screen name="meeting/note" options={{ headerShown: false }} />
+        <Stack.Screen name="meeting/link" options={{ headerShown: false }} />
+        <Stack.Screen name="meeting/form" options={{ headerShown: false }} />
+        <Stack.Screen name="meeting/task" options={{ headerShown: false }} />
         <Stack.Screen
           name="modals/conflict-warning"
           options={{

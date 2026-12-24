@@ -1,3 +1,44 @@
+/** Pertemuan per mata kuliah; dipakai pemasangan baru dan migrasi versi 6. */
+export const CREATE_MEETING_TABLES_SQL = `
+CREATE TABLE IF NOT EXISTS meetings (
+  id TEXT PRIMARY KEY NOT NULL,
+  course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  event_id TEXT REFERENCES events(id) ON DELETE SET NULL,
+  date TEXT NOT NULL,
+  title TEXT,
+  notes TEXT,
+  is_important INTEGER NOT NULL DEFAULT 0,
+  done_at INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_meetings_course ON meetings (course_id, date);
+
+CREATE TABLE IF NOT EXISTS meeting_links (
+  id TEXT PRIMARY KEY NOT NULL,
+  meeting_id TEXT NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+  url TEXT NOT NULL,
+  title TEXT,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_meeting_links_meeting ON meeting_links (meeting_id);
+
+CREATE TABLE IF NOT EXISTS meeting_files (
+  id TEXT PRIMARY KEY NOT NULL,
+  meeting_id TEXT NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  mime TEXT,
+  size INTEGER,
+  uri TEXT NOT NULL,
+  status TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_meeting_files_meeting ON meeting_files (meeting_id);
+`;
+
 export const CREATE_TABLES_SQL = `
 CREATE TABLE IF NOT EXISTS semesters (
   id TEXT PRIMARY KEY NOT NULL,
@@ -71,11 +112,13 @@ CREATE TABLE IF NOT EXISTS event_exceptions (
 CREATE UNIQUE INDEX IF NOT EXISTS ux_event_exceptions_event_date ON event_exceptions (event_id, date);
 CREATE INDEX IF NOT EXISTS ix_exc_new_date ON event_exceptions (new_date);
 
+${CREATE_MEETING_TABLES_SQL}
 CREATE TABLE IF NOT EXISTS tasks (
   id TEXT PRIMARY KEY NOT NULL,
   semester_id TEXT NOT NULL REFERENCES semesters(id) ON DELETE RESTRICT,
   course_id TEXT REFERENCES courses(id) ON DELETE SET NULL,
   series_id TEXT,
+  meeting_id TEXT REFERENCES meetings(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   notes TEXT,
   type TEXT NOT NULL DEFAULT 'ASSIGNMENT',

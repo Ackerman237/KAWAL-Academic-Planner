@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import type { AppTheme } from '../../theme/tokens.ts';
 
 export const createStyles = ({ kawal }: AppTheme) => {
-  const { colors, courseDetail: detail, tasks, text, radius, space, border, size } = kawal;
+  const { colors, courseDetail: detail, tasks, text, radius, space, border } = kawal;
   const card = {
     backgroundColor: colors.surface,
     borderWidth: border.thin,
@@ -17,11 +17,6 @@ export const createStyles = ({ kawal }: AppTheme) => {
       paddingBottom: detail.bottom,
       gap: detail.gap,
     },
-
-    bar: { height: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    barSlot: { width: size.touch, height: size.touch, justifyContent: 'center' },
-    barSlotRight: { alignItems: 'flex-end' },
-    barTitle: { ...text.button, color: colors.textMuted },
 
     head: { gap: detail.headGap },
     info: { ...text.bodySmall, color: colors.textMuted },
@@ -40,6 +35,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
 
     section: { gap: detail.sectionGap },
     sectionTitle: { ...text.sectionLabel, color: colors.textMuted, textTransform: 'uppercase' },
+    link: { ...text.buttonSmall, color: colors.primary },
     sectionEmpty: { ...text.emptyBody, color: colors.textMuted },
 
     row: {

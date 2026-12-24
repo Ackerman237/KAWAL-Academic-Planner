@@ -89,6 +89,8 @@ export interface Task {
   semesterId: SemesterId;
   courseId?: CourseId;
   seriesId?: string;
+  /** Pertemuan asal tugas ini, bila ditambah dari sana. */
+  meetingId?: string;
   title: string;
   notes?: string;
   type: TaskType;
@@ -100,6 +102,42 @@ export interface Task {
   deletedAt?: number;
   createdAt: number;
   updatedAt: number;
+}
+
+/** Isi satu pertemuan mata kuliah. */
+export interface Meeting {
+  id: string;
+  courseId: CourseId;
+  /** Kosong bila pertemuan ditambah sendiri, bukan dari jadwal. */
+  eventId?: EventId;
+  /** Tanggal asli menurut jadwal. */
+  date: string;
+  title?: string;
+  notes?: string;
+  isImportant: boolean;
+  doneAt?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface MeetingLink {
+  id: string;
+  meetingId: string;
+  url: string;
+  title?: string;
+  createdAt: number;
+}
+
+export interface MeetingFile {
+  id: string;
+  meetingId: string;
+  name: string;
+  mime?: string;
+  size?: number;
+  /** Salinan milik aplikasi bila `READY`; selain itu alamat file asal untuk dicoba lagi. */
+  uri: string;
+  status: 'COPYING' | 'READY' | 'FAILED';
+  createdAt: number;
 }
 
 export interface TimeSpan {

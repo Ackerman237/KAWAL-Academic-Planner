@@ -79,6 +79,51 @@ export const eventExceptions = sqliteTable('event_exceptions', {
   ixExcNewDate: index('ix_exc_new_date').on(table.newDate),
 }));
 
+export const meetings = sqliteTable('meetings', {
+  id: text('id').primaryKey(),
+  courseId: text('course_id')
+    .notNull()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  eventId: text('event_id')
+    .references(() => events.id, { onDelete: 'set null' }),
+  date: text('date').notNull(),
+  title: text('title'),
+  notes: text('notes'),
+  isImportant: integer('is_important').notNull().default(0),
+  doneAt: integer('done_at'),
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+}, (table) => ({
+  ixMeetingsCourse: index('ix_meetings_course').on(table.courseId, table.date),
+}));
+
+export const meetingLinks = sqliteTable('meeting_links', {
+  id: text('id').primaryKey(),
+  meetingId: text('meeting_id')
+    .notNull()
+    .references(() => meetings.id, { onDelete: 'cascade' }),
+  url: text('url').notNull(),
+  title: text('title'),
+  createdAt: integer('created_at').notNull(),
+}, (table) => ({
+  ixMeetingLinksMeeting: index('ix_meeting_links_meeting').on(table.meetingId),
+}));
+
+export const meetingFiles = sqliteTable('meeting_files', {
+  id: text('id').primaryKey(),
+  meetingId: text('meeting_id')
+    .notNull()
+    .references(() => meetings.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  mime: text('mime'),
+  size: integer('size'),
+  uri: text('uri').notNull(),
+  status: text('status').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (table) => ({
+  ixMeetingFilesMeeting: index('ix_meeting_files_meeting').on(table.meetingId),
+}));
+
 export const tasks = sqliteTable('tasks', {
   id: text('id').primaryKey(),
   semesterId: text('semester_id')
@@ -87,6 +132,8 @@ export const tasks = sqliteTable('tasks', {
   courseId: text('course_id')
     .references(() => courses.id, { onDelete: 'set null' }),
   seriesId: text('series_id'),
+  meetingId: text('meeting_id')
+    .references(() => meetings.id, { onDelete: 'set null' }),
   title: text('title').notNull(),
   notes: text('notes'),
   type: text('type').notNull().default('ASSIGNMENT'),

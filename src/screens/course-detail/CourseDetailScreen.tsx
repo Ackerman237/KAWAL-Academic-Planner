@@ -3,9 +3,10 @@ import { View, Text, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronDown, ChevronRight, Pencil } from 'lucide-react-native';
+import { ChevronDown, ChevronRight } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
+import { AppDetailBar } from '../../components/ui/kawal/AppDetailBar.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { layoutAnimateNext } from '../../features/device/motion.ts';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
@@ -30,6 +31,9 @@ import {
 import type { Event, Task } from '../../domain/types.ts';
 import { daysFull } from '../../i18n/dateNames.ts';
 import { TaskDetailModal } from '../tasks/TaskDetailModal.tsx';
+import { latestMeetings } from '../../domain/meetings.ts';
+import { EMPTY_CONTENT, getCourseMeetings } from '../../data/repositories/meetingsRepo.ts';
+import { MeetingRow } from '../meetings/components/MeetingRow.tsx';
 import { DetailRow } from './components/DetailRow.tsx';
 import { DetailTaskCard } from './components/DetailTaskCard.tsx';
 import { createStyles } from './courseDetail.styles.ts';
@@ -75,6 +79,7 @@ export default function CourseDetailScreen() {
       ...partitionCourseEvents(events, exceptions, now),
       nextClass: next.current ?? next.after,
       isOngoing: next.state === 'ongoing',
+      meetings: getCourseMeetings(course.id, now),
       tasks: getTasksFromDb(course.semesterId)
         .filter((task) => task.courseId === course.id && !task.deletedAt)
         .sort((a, b) => a.dueAt - b.dueAt),
@@ -192,25 +197,13 @@ export default function CourseDetailScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.bar}>
-          <Pressable
-            style={styles.barSlot}
-            onPress={goBack}
-            accessibilityRole="button"
-            accessibilityLabel={t('actions.back')}
-          >
-            <ArrowLeft size={layout.backIcon} strokeWidth={2} color={colors.text} />
-          </Pressable>
-          <Text style={styles.barTitle}>{t('courses.detailTitle')}</Text>
-          <Pressable
-            style={[styles.barSlot, styles.barSlotRight]}
-            onPress={() => router.push({ pathname: '/course-form', params: { id: course.id } })}
-            accessibilityRole="button"
-            accessibilityLabel={t('addCourse.editTitle')}
-          >
-            <Pencil size={layout.actionIcon} strokeWidth={2} color={colors.text} />
-          </Pressable>
-        </View>
+        <AppDetailBar
+          title={t('courses.detailTitle')}
+          onBack={goBack}
+          backLabel={t('actions.back')}
+          onEdit={() => router.push({ pathname: '/course-form', params: { id: course.id } })}
+          editLabel={t('addCourse.editTitle')}
+        />
 
         <View style={styles.head}>
           <Text style={styles.info}>{formatCourseInfo(course)}</Text>
@@ -227,6 +220,25 @@ export default function CourseDetailScreen() {
             {!!nextClass.room && <Text style={styles.nextRoom}>{nextClass.room}</Text>}
           </View>
         )}
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{t('meetings.heading', { count: data.meetings?.total ?? 0 })}</Text>
+          {latestMeetings(data.meetings?.items ?? [], today).map((item) => (
+            <MeetingRow
+              key={item.id}
+              item={item}
+              content={data.meetings?.contents.get(item.id) ?? EMPTY_CONTENT}
+              onPress={() => router.push({ pathname: '/meeting/[id]', params: { id: item.id, courseId: course.id } })}
+            />
+          ))}
+          <Pressable
+            onPress={() => router.push({ pathname: '/meeting/list', params: { courseId: course.id } })}
+            hitSlop={12}
+            accessibilityRole="button"
+          >
+            <Text style={styles.link}>{t('meetings.seeAll')}</Text>
+          </Pressable>
+        </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>

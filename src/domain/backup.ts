@@ -2,6 +2,8 @@ import type {
   Course,
   Event,
   EventException,
+  Meeting,
+  MeetingLink,
   Reminder,
   Semester,
   Task,
@@ -20,6 +22,9 @@ export interface BackupData {
   eventExceptions: EventException[];
   tasks: Task[];
   reminders: Reminder[];
+  /** Tidak ada di cadangan lama. File lampiran sengaja tidak ikut. */
+  meetings?: Meeting[];
+  meetingLinks?: MeetingLink[];
   prefs: Record<string, unknown>;
 }
 
@@ -50,9 +55,17 @@ export type ValidateBackupResult =
 export function pruneOrphanBackupRows(data: BackupData): BackupData {
   const eventIds = new Set(data.events.map((e) => e.id));
   const taskIds = new Set(data.tasks.map((t) => t.id));
+  const courseIds = new Set(data.courses.map((c) => c.id));
+  const meetings = (data.meetings ?? [])
+    .filter((m) => courseIds.has(m.courseId))
+    .map((m) => (m.eventId && !eventIds.has(m.eventId) ? { ...m, eventId: undefined } : m));
+  const meetingIds = new Set(meetings.map((m) => m.id));
 
   return {
     ...data,
+    meetings,
+    meetingLinks: (data.meetingLinks ?? []).filter((link) => meetingIds.has(link.meetingId)),
+    tasks: data.tasks.map((t) => (t.meetingId && !meetingIds.has(t.meetingId) ? { ...t, meetingId: undefined } : t)),
     eventExceptions: data.eventExceptions.filter((x) => eventIds.has(x.eventId)),
     reminders: data.reminders.filter(
       (r) =>
@@ -130,7 +143,9 @@ export function validateBackupEnvelope(rawContent: string): ValidateBackupResult
     !Array.isArray(data.events) ||
     !Array.isArray(data.eventExceptions) ||
     !Array.isArray(data.tasks) ||
-    !Array.isArray(data.reminders)
+    !Array.isArray(data.reminders) ||
+    !Array.isArray(data.meetings ?? []) ||
+    !Array.isArray(data.meetingLinks ?? [])
   ) {
     return { isValid: false, error: i18n.t('validation.backupTables') };
   }

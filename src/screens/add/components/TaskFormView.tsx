@@ -27,6 +27,8 @@ import { draftDueAt, isDraftChanged, newTaskDraft, type TaskDraft } from '../../
 import { insertTaskSeriesToDb, insertTaskToDb, updateTaskInDb } from '../../../data/repositories/tasksRepo.ts';
 import { saveTaskReminders } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
+import { ensureMeetingInDb } from '../../../data/repositories/meetingsRepo.ts';
+import type { MeetingItem } from '../../../domain/meetings.ts';
 import { runInTransaction } from '../../../data/db/client.ts';
 import { useExitGuard } from '../useExitGuard.ts';
 import { CourseSheet } from './CourseSheet.tsx';
@@ -48,11 +50,13 @@ export interface TaskFormViewProps {
   task?: Task;
   /** Isian awal form ubah (dari `taskToDraft`). */
   initialDraft?: TaskDraft;
+  /** Pertemuan asal tugas baru. */
+  meeting?: MeetingItem;
   onBack: () => void;
   onSaved: () => void;
 }
 
-export function TaskFormView({ availableCourses, task, initialDraft, onBack, onSaved }: TaskFormViewProps) {
+export function TaskFormView({ availableCourses, task, initialDraft, meeting, onBack, onSaved }: TaskFormViewProps) {
   const { theme } = useTheme();
   const { colors, form } = theme.kawal;
   const styles = useThemedStyles(createStyles);
@@ -114,6 +118,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
       id: task?.id ?? `task-${now}`,
       semesterId: course.semesterId,
       courseId: course.id,
+      meetingId: meeting?.id ?? (task?.courseId === course.id ? task.meetingId : undefined),
       title: toAcademicTitleCase(draft.title),
       notes: draft.notes.trim() || undefined,
       dueAt: draftDueAt(draft),
@@ -126,6 +131,7 @@ export function TaskFormView({ availableCourses, task, initialDraft, onBack, onS
     try {
       runInTransaction(() => {
         let saved = [next];
+        if (meeting) ensureMeetingInDb(meeting);
         if (task) updateTaskInDb(next);
         else if (repeat) saved = insertTaskSeriesToDb(next, repeatCount, repeatWeeks);
         else insertTaskToDb(next);
