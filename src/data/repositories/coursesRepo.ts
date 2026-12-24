@@ -1,7 +1,8 @@
 import type { Course, Event, Task } from '../../domain/types.ts';
 import { overlaps } from '../../domain/conflicts.ts';
 import { currentEvents } from '../../domain/scheduleEdit.ts';
-import { formatMinutesToTime } from '../../domain/time.ts';
+import { isScheduleDone } from '../../domain/scheduleActive.ts';
+import { formatMinutesToTime, localTodayStr } from '../../domain/time.ts';
 import i18n from '../../i18n/index.ts';
 import { daysShort } from '../../i18n/dateNames.ts';
 import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
@@ -250,13 +251,18 @@ export function buildCoursesViewData(params: {
   allEvents: Event[];
   allTasks: Task[];
   semesterId: string;
+  semesterEnd?: string;
+  today?: string;
 }): CoursesViewData {
-  const { allCourses, allEvents, allTasks, semesterId } = params;
+  const { allCourses, allEvents, allTasks, semesterId, semesterEnd, today = localTodayStr(Date.now()) } = params;
 
   const activeCourses = filterActiveCourses(allCourses, semesterId);
 
   const eventsByCourse = new Map<string, Event[]>();
-  const events = currentEvents(allEvents);
+  // Jadwal yang ditandai selesai tidak ikut diringkas atau dianggap bentrok.
+  const current = currentEvents(allEvents);
+  const events = current.filter((e) => !isScheduleDone(e, semesterEnd, today));
+  const scheduledCourseIds = new Set(current.map((e) => e.courseId));
   for (const e of events) {
     if (!e.courseId) continue;
     const list = eventsByCourse.get(e.courseId);
@@ -330,7 +336,9 @@ export function buildCoursesViewData(params: {
     }
 
     const scheduleSummary =
-      scheduleParts.length > 0 ? scheduleParts.join(' · ') : i18n.t('courses.scheduleUnset');
+      scheduleParts.length > 0
+        ? scheduleParts.join(' · ')
+        : i18n.t(courseEvents.length === 0 && scheduledCourseIds.has(c.id) ? 'courses.scheduleDone' : 'courses.scheduleUnset');
 
     enrichedCourses.push({
       ...c,

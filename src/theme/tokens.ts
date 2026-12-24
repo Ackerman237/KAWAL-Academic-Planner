@@ -1125,9 +1125,11 @@ export const KAWAL_CALENDAR = {
   actionHeight: 40,
   atur: { width: 64, height: 32 },
   groupPadding: 10,
-  // Gulir: ambang menyusut, dan jarak tarik di posisi paling atas untuk membuka lagi.
-  collapseAt: 8,
-  pullDistance: 48,
+  // Tidak ada di Figma, usulan disetujui 2026-12-24: garis jam sekarang dan jadwal yang sudah lewat.
+  nowDot: 8,
+  nowLine: 2,
+  doneOpacity: 0.55,
+  doneIcon: 14,
   navIdleMs: 2500,
 } as const;
 

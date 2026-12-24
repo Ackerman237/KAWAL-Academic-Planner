@@ -4,6 +4,7 @@ import { Info, MapPin, Video } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { AppBadge, type AppBadgeTone } from '../../../components/ui/kawal/AppBadge.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { DoneTag } from './DoneTag.tsx';
 import { createStyles } from '../calendar.styles.ts';
 
 export type AgendaTone = 'active' | 'normal' | 'muted' | 'conflict' | 'outlined' | 'online';
@@ -19,6 +20,8 @@ interface AgendaRowProps {
   note?: string;
   tone: AgendaTone;
   struck?: boolean;
+  /** Jamnya sudah lewat: diredupkan dan bertanda centang. */
+  done?: boolean;
   badges?: { label: string; tone: AppBadgeTone }[];
   /** Ruang berupa kelas online: ikonnya video. */
   online?: boolean;
@@ -35,7 +38,7 @@ interface AgendaRowProps {
 
 /** Satu baris linimasa: jam, titik dan garis, lalu kartu. */
 export function AgendaRow({
-  start, end, title, room, meeting, note, tone, struck, badges, online, formerly, reason, notice, last, onPress, accessibilityLabel,
+  start, end, title, room, meeting, note, tone, struck, done, badges, online, formerly, reason, notice, last, onPress, accessibilityLabel,
 }: AgendaRowProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
@@ -55,7 +58,7 @@ export function AgendaRow({
       <Pressable
         onPress={onPress}
         disabled={!onPress}
-        style={[styles.card, styles[`card_${tone}`]]}
+        style={[styles.card, styles[`card_${tone}`], done && styles.cardDone]}
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={accessibilityLabel}
       >
@@ -64,7 +67,10 @@ export function AgendaRow({
             {badges.map((badge) => <AppBadge key={badge.label} label={badge.label} tone={badge.tone} />)}
           </View>
         ) : null}
-        <Text style={[styles.cardTitle, active && styles.onActive, struck && styles.struck]}>{title}</Text>
+        <View style={styles.titleRow}>
+          <Text style={[styles.cardTitle, styles.titleFill, active && styles.onActive, struck && styles.struck]}>{title}</Text>
+          {done && <DoneTag />}
+        </View>
         {room || meeting ? (
           <View style={styles.roomRow}>
             {room ? <RoomIcon size={16} strokeWidth={2.1} color={active ? theme.kawal.colors.onPrimary : theme.kawal.colors.text} /> : null}

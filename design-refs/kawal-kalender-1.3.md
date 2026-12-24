@@ -11,7 +11,12 @@
 
 ## Perilaku
 - Kepala dan kartu kalender diam di atas; hanya agenda yang digulir.
-- Gulir ke bawah: kalender menyusut jadi minggu dari tanggal terpilih. Tarik ke bawah saat sudah di paling atas, atau ketuk pegangan: terbuka lagi.
+- Tinggi kalender mengikuti posisi gulir agenda (diganti 2026-12-24): gulir ke bawah menyusutkannya jadi minggu dari tanggal terpilih, kembali ke paling atas membukanya. Dilepas di tengah jalan, ia meneruskan ke keadaan terdekat. Kartunya juga bisa ditarik langsung; ketuk pegangan membukanya.
+- Setiap kali masuk Kalender, sebulan penuh terlihat lagi.
+- Garis jam sekarang (tidak ada di Figma, disetujui 2026-12-24): titik, garis tipis, dan jam dengan warna utama palet, hanya hari ini.
+- Jadwal hari ini yang jamnya sudah lewat diredupkan dan diberi centang "Selesai" (tidak ada di Figma, disetujui 2026-12-24); yang dibatalkan tidak.
+- "Tambah jadwal" di Kalender kosong membuka menu tambah (+).
+- Teknis: pakai `Animated` bawaan (hanya geseran). Reanimated di layar ini membuat Modal terbuka tetapi tidak terlihat.
 - Saat menyusut, geser kiri/kanan pindah minggu.
 - Navbar (hanya Kalender) hilang setelah 2,5 detik tidak disentuh; tombol tambah tetap. Sentuhan atau gulir memunculkannya.
 - Dini hari (sebelum 07:00) dilipat, default tertutup.

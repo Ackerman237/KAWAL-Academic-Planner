@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { View, Text, ScrollView, DeviceEventEmitter } from 'react-native';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import { Animated, View, Text, ScrollView, DeviceEventEmitter } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -10,10 +10,11 @@ import { BADGE_KEYS } from '../../components/ui/kawal/AppBadge.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { useMinuteClock } from '../../features/device/useMinuteClock.ts';
+import { OPEN_ADD_MENU_EVENT } from '../../features/device/navEvents.ts';
 import { layoutAnimateNext } from '../../features/device/motion.ts';
 import { addDays } from '../../domain/homeSummary.ts';
 import { localTodayStr } from '../../domain/time.ts';
-import { EARLY_END_HOUR, breakFor, buildAgenda, groupConflicts, shiftMonth, splitEarly } from '../../domain/agenda.ts';
+import { EARLY_END_HOUR, breakFor, buildAgenda, groupConflicts, monthWeeks, nowLineIndex, shiftMonth, splitEarly } from '../../domain/agenda.ts';
 import { displayBreakLabel } from '../../domain/breakLabels.ts';
 import {
   buildMoveException,
@@ -54,6 +55,7 @@ import { MoveSessionScreen } from './components/MoveSessionScreen.tsx';
 import { BreakConfigModal } from './components/BreakConfigModal.tsx';
 import { MonthCard } from './components/MonthCard.tsx';
 import { AgendaRow } from './components/AgendaRow.tsx';
+import { NowLine } from './components/NowLine.tsx';
 import { EmptyAgenda } from './components/EmptyAgenda.tsx';
 import { ConflictGroup } from './components/ConflictGroup.tsx';
 import { ConflictSheet } from './components/ConflictSheet.tsx';
@@ -104,21 +106,12 @@ export default function CalendarScreen() {
   const [conflict, setConflict] = useState<ConflictSelection | null>(null);
   const [conflictOpen, setConflictOpen] = useState(false);
   const [earlyOpen, setEarlyOpen] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
-  const { collapsed, setCollapsed, rootHandlers, scrollHandlers } = useCalendarGestures();
 
   const refresh = () => setRefreshKey((k) => k + 1);
 
   useEffect(() => {
     if (paramDate && /^\d{4}-\d{2}-\d{2}$/.test(paramDate)) setSelectedDate(paramDate);
   }, [paramDate]);
-
-  useEffect(() => {
-    const sub = DeviceEventEmitter.addListener('scrollToTop_calendar', () => {
-      scrollRef.current?.scrollTo({ y: 0, animated: true });
-    });
-    return () => sub.remove();
-  }, []);
 
   useEffect(() => setEarlyOpen(false), [selectedDate]);
 
@@ -151,6 +144,17 @@ export default function CalendarScreen() {
       }),
     [data, selectedDate]
   );
+
+  const weeks = useMemo(() => monthWeeks(view.monthMatrix), [view]);
+  const { collapsed, expand, monthProps, rootHandlers, scrollProps } = useCalendarGestures(
+    weeks.length,
+    weeks.findIndex((week) => week.some((cell) => cell.date === selectedDate))
+  );
+
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('scrollToTop_calendar', expand);
+    return () => sub.remove();
+  }, [expand]);
 
   // "Pertemuan 5 · 1 tugas" per kartu kelas pada tanggal terpilih.
   const meetingLines = useMemo(() => {
@@ -209,6 +213,9 @@ export default function CalendarScreen() {
     selectedDate === today
       ? view.dayOccurrences.find((o) => !o.isCancelled && o.endMin > nowMinutes)?.id
       : undefined;
+
+  const nowIndex = selectedDate === today ? nowLineIndex(visibleItems, nowMinutes) : -1;
+  const isDone = (occ: CalendarOccurrence) => selectedDate === today && !occ.isCancelled && occ.endMin <= nowMinutes;
 
   const toggleTask = (task: Task) => {
     try {
@@ -282,7 +289,7 @@ export default function CalendarScreen() {
   const EarlyIcon = earlyOpen ? ChevronUp : ChevronDown;
 
   const renderItem = (item: (typeof items)[number], index: number) => {
-    const last = index === visibleItems.length - 1;
+    const last = index === visibleItems.length - 1 && nowIndex !== visibleItems.length;
     const start = formatMinutesToTime(item.startMin);
 
     if (item.type === 'break') {
@@ -325,6 +332,7 @@ export default function CalendarScreen() {
           endMin={item.endMin}
           occurrences={item.occurrences}
           last={last}
+          isDone={isDone}
           onResolve={() => {
             setConflict(item);
             setConflictOpen(true);
@@ -369,24 +377,26 @@ export default function CalendarScreen() {
         notice={occ.isMoved ? occ.exceptionNote : undefined}
         tone={tone}
         struck={occ.isCancelled}
+        done={isDone(occ)}
         last={last}
         onPress={() => openSchedule(occ)}
-        accessibilityLabel={
+        accessibilityLabel={[
           occ.isCancelled
             ? t('calendar.cancelledA11y', { title: occ.title })
             : occ.isConflicted
               ? t('calendar.conflictCardA11y', { title: occ.title })
               : occ.courseId
                 ? t('calendar.sessionA11y', { title: occ.title })
-                : t('calendar.personalA11y', { title: occ.title })
-        }
+                : t('calendar.personalA11y', { title: occ.title }),
+          isDone(occ) && t('calendar.doneTag'),
+        ].filter(Boolean).join(', ')}
       />
     );
   };
 
   return (
     <View style={styles.screen} {...rootHandlers}>
-      <View style={[styles.top, { paddingTop: Math.max(calendar.top, insets.top + space.s16) }]}>
+      <View pointerEvents="box-none" style={[styles.top, { paddingTop: Math.max(calendar.top, insets.top + space.s16) }]}>
         <View style={styles.header}>
           <View style={styles.headerTitle}>
             <Text style={styles.year}>{year}</Text>
@@ -414,7 +424,8 @@ export default function CalendarScreen() {
         </View>
 
         <MonthCard
-          cells={view.monthMatrix}
+          {...monthProps}
+          weeks={weeks}
           selected={selectedDate}
           today={today}
           collapsed={collapsed}
@@ -423,16 +434,15 @@ export default function CalendarScreen() {
           onShift={(offset) =>
             setSelectedDate((date) => (collapsed ? addDays(date, offset * 7) : shiftMonth(date, offset)))
           }
-          onExpand={() => setCollapsed(false)}
+          onExpand={expand}
         />
       </View>
 
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={styles.content}
+      <Animated.ScrollView
+        {...scrollProps}
+        contentContainerStyle={[styles.content, scrollProps.contentContainerStyle]}
         showsVerticalScrollIndicator={false}
         overScrollMode="never"
-        {...scrollHandlers}
       >
         <View style={styles.agenda}>
           <View style={styles.agendaHeader}>
@@ -468,7 +478,7 @@ export default function CalendarScreen() {
                 body={t('calendar.noScheduleBody')}
                 actionLabel={t('calendar.addSchedule')}
                 actionAdds
-                onAction={() => router.push('/(tabs)/add?type=schedule')}
+                onAction={() => DeviceEventEmitter.emit(OPEN_ADD_MENU_EVENT)}
               />
             ) : filter === 'ALL' ? (
               <EmptyAgenda title={t('calendar.emptyAllTitle')} body={t('calendar.emptyAllSub')} />
@@ -499,11 +509,17 @@ export default function CalendarScreen() {
                   <EarlyIcon size={18} strokeWidth={2} color={colors.text} />
                 </Pressable>
               )}
-              {visibleItems.map(renderItem)}
+              {visibleItems.map((item, index) => (
+                <React.Fragment key={index}>
+                  {index === nowIndex && <NowLine time={formatMinutesToTime(nowMinutes)} />}
+                  {renderItem(item, index)}
+                </React.Fragment>
+              ))}
+              {nowIndex === visibleItems.length && <NowLine time={formatMinutesToTime(nowMinutes)} />}
             </View>
           )}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       <TaskDetailModal
         task={selectedTask}

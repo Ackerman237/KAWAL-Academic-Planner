@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { formatMinutesToTime, type CalendarOccurrence } from '../../../data/repositories/calendarRepo.ts';
+import { DoneTag } from './DoneTag.tsx';
 import { createStyles } from '../calendar.styles.ts';
 
 interface ConflictGroupProps {
@@ -11,12 +12,13 @@ interface ConflictGroupProps {
   endMin: number;
   occurrences: CalendarOccurrence[];
   last: boolean;
+  isDone: (occurrence: CalendarOccurrence) => boolean;
   onResolve: () => void;
   onPressItem: (occurrence: CalendarOccurrence) => void;
 }
 
 /** Baris linimasa untuk jadwal yang jamnya bertabrakan. */
-export function ConflictGroup({ startMin, endMin, occurrences, last, onResolve, onPressItem }: ConflictGroupProps) {
+export function ConflictGroup({ startMin, endMin, occurrences, last, isDone, onResolve, onPressItem }: ConflictGroupProps) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
 
@@ -46,12 +48,15 @@ export function ConflictGroup({ startMin, endMin, occurrences, last, onResolve, 
         {occurrences.map((occ) => (
           <Pressable
             key={occ.id}
-            style={styles.groupCard}
+            style={[styles.groupCard, isDone(occ) && styles.cardDone]}
             onPress={() => onPressItem(occ)}
             accessibilityRole="button"
             accessibilityLabel={t('calendar.conflictCardA11y', { title: occ.title })}
           >
-            <Text style={styles.groupCardTitle}>{occ.title}</Text>
+            <View style={styles.titleRow}>
+              <Text style={[styles.groupCardTitle, styles.titleFill]}>{occ.title}</Text>
+              {isDone(occ) && <DoneTag />}
+            </View>
             <Text style={styles.groupCardText}>
               {[`${formatMinutesToTime(occ.startMin)} – ${formatMinutesToTime(occ.endMin)}`, occ.room]
                 .filter(Boolean)

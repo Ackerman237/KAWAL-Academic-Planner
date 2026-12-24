@@ -4,13 +4,25 @@ import type { AppTheme } from '../../theme/tokens.ts';
 export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: kawal.colors.bg },
   // Kepala dan kartu kalender diam di atas; hanya agenda yang digulir.
-  top: { paddingHorizontal: kawal.space.s20, paddingBottom: kawal.calendar.gap, gap: kawal.calendar.gap },
+  // Saat terbuka, kartunya menjulur menutupi ruang kosong di atas agenda.
+  top: { zIndex: 1, paddingHorizontal: kawal.space.s20, paddingBottom: kawal.calendar.gap, gap: kawal.calendar.gap },
   content: {
     paddingHorizontal: kawal.space.s20,
     paddingBottom: kawal.calendar.bottom,
   },
 
-  expandHandle: { height: kawal.calendar.handleHeight, alignItems: 'center', justifyContent: 'center' },
+  weeksClip: { overflow: 'hidden' },
+  weeks: { gap: kawal.space.s8 },
+  expandHandle: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    // Menindih dasar kartu sedikit, supaya pembulatan piksel tidak menyisakan celah.
+    bottom: kawal.space.s16 - kawal.border.thin,
+    height: kawal.calendar.handleHeight + kawal.border.thin,
+    backgroundColor: kawal.colors.surface,
+  },
+  expandPress: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   earlyRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -72,7 +84,36 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     justifyContent: 'center',
   },
 
+  // Bingkai diam setinggi kalender terbuka; badan kartu naik di dalamnya dan terpotong di tepi atas.
+  monthFrame: {
+    overflow: 'hidden',
+    borderTopLeftRadius: kawal.radius.lg,
+    borderTopRightRadius: kawal.radius.lg,
+  },
+  // Tepi atas yang tetap terlihat saat badan kartu naik.
+  monthTop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: kawal.radius.lg,
+    borderTopLeftRadius: kawal.radius.lg,
+    borderTopRightRadius: kawal.radius.lg,
+    borderWidth: kawal.border.thin,
+    borderBottomWidth: 0,
+    borderColor: kawal.colors.line,
+  },
+  // Jarak dalam di dasar kartu, menutup baris yang sedang lewat.
+  monthFoot: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: kawal.space.s16,
+    backgroundColor: kawal.colors.surface,
+  },
   monthCard: {
+    overflow: 'hidden',
     padding: kawal.space.s16,
     gap: kawal.space.s8,
     borderRadius: kawal.radius.lg,
@@ -136,6 +177,28 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   card_normal: { backgroundColor: kawal.colors.primarySoft },
   card_muted: { backgroundColor: kawal.colors.surfaceSunken },
   card_conflict: { backgroundColor: kawal.colors.dangerSoft },
+  cardDone: { opacity: kawal.calendar.doneOpacity },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: kawal.space.s8 },
+  titleFill: { flex: 1 },
+  doneTag: { flexDirection: 'row', alignItems: 'center', gap: kawal.space.s4 },
+  doneText: { ...kawal.text.label, color: kawal.colors.text },
+  nowRow: { flexDirection: 'row', alignItems: 'center', gap: kawal.space.s12 },
+  nowTime: { ...kawal.text.timelineHour, width: kawal.calendar.timeWidth, color: kawal.colors.primary },
+  nowSpine: { width: kawal.calendar.spineWidth, alignItems: 'center' },
+  nowDot: {
+    width: kawal.calendar.nowDot,
+    height: kawal.calendar.nowDot,
+    borderRadius: kawal.radius.pill,
+    backgroundColor: kawal.colors.primary,
+  },
+  // Menyambung dari titiknya, melewati jarak antar kolom.
+  nowLine: {
+    flex: 1,
+    height: kawal.calendar.nowLine,
+    marginLeft: -(kawal.space.s12 + kawal.calendar.spineWidth / 2),
+    borderRadius: kawal.radius.pill,
+    backgroundColor: kawal.colors.primary,
+  },
   cardTitle: { ...kawal.text.agendaTitle, color: kawal.colors.text },
   cardText: { ...kawal.text.bodySmall, color: kawal.colors.text, flexShrink: 1 },
   onActive: { color: kawal.colors.onPrimary },

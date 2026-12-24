@@ -61,8 +61,9 @@ export default function CoursesScreen() {
       allEvents: getEventsFromDb(currentSemesterId),
       allTasks: getTasksFromDb(currentSemesterId),
       semesterId: currentSemesterId,
+      semesterEnd: currentSemester?.endDate,
     });
-  }, [refreshKey, currentSemesterId]);
+  }, [refreshKey, currentSemesterId, currentSemester?.endDate]);
 
   const scrollRef = useRef<ScrollView>(null);
   useEffect(() => {

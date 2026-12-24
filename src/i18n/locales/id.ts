@@ -832,6 +832,8 @@ export const id = {
     earlyRow_one: 'Dini hari · {{count}} jadwal',
     earlyRow_other: 'Dini hari · {{count}} jadwal',
     expandCalendar: 'Buka kalender sebulan',
+    nowA11y: 'Sekarang pukul {{time}}',
+    doneTag: 'Selesai',
     conflictGroup_one: 'Bentrok · {{count}} kelas',
     conflictGroup_other: 'Bentrok · {{count}} kelas',
     resolve: 'Atur',

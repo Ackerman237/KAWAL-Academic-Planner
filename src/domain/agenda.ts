@@ -93,6 +93,31 @@ export function splitEarly<I extends { type: string; startMin: number }>(items: 
   return { early: items.filter(isEarly), rest: items.filter((item) => !isEarly(item)) };
 }
 
+/** Posisi garis jam sekarang: sebelum isi pertama yang belum mulai. */
+export function nowLineIndex(items: { startMin: number }[], nowMinutes: number): number {
+  const next = items.findIndex((item) => item.startMin > nowMinutes);
+  return next === -1 ? items.length : next;
+}
+
+export interface MonthFold {
+  /** Jarak gulir dari terbuka penuh sampai tinggal satu minggu. */
+  range: number;
+  /** Tinggi bagian minggu saat menyusut, termasuk pegangan. */
+  closed: number;
+  /** Sejauh ini minggu terpilih naik ke baris pertama. */
+  lift: number;
+}
+
+export function monthFold(
+  weekCount: number,
+  selectedWeek: number,
+  size: { day: number; gap: number; handle: number },
+): MonthFold {
+  const step = size.day + size.gap;
+  const closed = step + size.handle;
+  return { range: weekCount * step - size.gap - closed, closed, lift: Math.max(0, selectedWeek) * step };
+}
+
 /** Pindah bulan dengan tanggal yang sama; dibatasi hari terakhir bulan tujuan. */
 export function shiftMonth(date: string, offset: number): string {
   const [year, month, day] = date.split('-').map(Number) as [number, number, number];

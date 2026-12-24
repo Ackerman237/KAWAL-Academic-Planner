@@ -838,6 +838,8 @@ export const en: Widen<typeof id> = {
     earlyRow_one: 'Early hours · {{count}} item',
     earlyRow_other: 'Early hours · {{count}} items',
     expandCalendar: 'Expand to month view',
+    nowA11y: 'Now {{time}}',
+    doneTag: 'Done',
     conflictGroup_one: 'Conflict · {{count}} class',
     conflictGroup_other: 'Conflict · {{count}} classes',
     resolve: 'Resolve',

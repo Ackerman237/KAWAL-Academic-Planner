@@ -359,6 +359,16 @@ test('buildCoursesViewData: aggregates credits, schedule summaries, and active t
   assert.equal(result.courses[0]?.scheduleSummary, 'Sen 07:30 – 09:10 · Kam 10:00 – 11:40');
   assert.equal(result.courses[1]?.activeTaskCount, 0);
   assert.equal(result.courses[1]?.scheduleSummary, 'Jadwal belum diatur');
+
+  // Jadwal yang ditandai selesai tidak lagi muncul di ringkasan.
+  const summary = (allEvents: Event[], today: string) =>
+    buildCoursesViewData({ allCourses: courses, allEvents, allTasks: [], semesterId, semesterEnd: '2027-01-31', today })
+      .courses[0]?.scheduleSummary;
+  const ended = events.map((e) => ({ ...e, validUntil: '2026-12-20' }));
+  assert.equal(summary([ended[0]!, events[1]!], '2026-12-24'), 'Kam 10:00 – 11:40');
+  assert.equal(summary(ended, '2026-12-24'), 'Selesai');
+  const untilSemesterEnd = events.map((e) => ({ ...e, validUntil: '2027-01-31' }));
+  assert.equal(summary(untilSemesterEnd, '2027-02-10'), 'Sen 07:30 – 09:10 · Kam 10:00 – 11:40');
 });
 
 test('coursesRepo: insertCourseToDb and deleteCourseInDb execute safely without uncaught errors', () => {

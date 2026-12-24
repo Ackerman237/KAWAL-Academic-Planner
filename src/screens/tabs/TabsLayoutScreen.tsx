@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import { View, Animated, TouchableWithoutFeedback, Easing, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
-import { NAV_COVERED_EVENT, NAV_HIDDEN_EVENT } from '../../features/device/navEvents.ts';
+import { NAV_COVERED_EVENT, NAV_HIDDEN_EVENT, OPEN_ADD_MENU_EVENT } from '../../features/device/navEvents.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
 import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
@@ -107,6 +107,11 @@ export default function TabsLayoutScreen() {
       useNativeDriver: true,
     }).start();
   }, [menuAnim, motion]);
+
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener(OPEN_ADD_MENU_EVENT, openMenu);
+    return () => sub.remove();
+  }, [openMenu]);
 
   const closeMenu = useCallback(
     (immediate = false) => {
