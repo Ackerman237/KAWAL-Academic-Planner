@@ -35,6 +35,21 @@ export async function choosePhoto(source: PhotoSource): Promise<PhotoResult> {
   return 'saved';
 }
 
+/** Pakai foto akun Google hanya bila profil belum punya foto; gagal unduh tidak mengganggu. */
+export async function adoptAccountPhoto(url: string | undefined): Promise<void> {
+  if (!url || getProfile().photoUri) return;
+  const target = `${FileSystem.documentDirectory}avatar-${Date.now()}.jpg`;
+  try {
+    // Google memberi ukuran kecil (s96); minta yang cukup tajam untuk bingkai profil.
+    const { status } = await FileSystem.downloadAsync(url.replace(/=s\d+(-c)?$/, '=s512-c'), target);
+    // Pengguna bisa saja memilih foto sendiri selagi unduhan berjalan.
+    if (status === 200 && !getProfile().photoUri) saveProfile({ photoUri: target });
+    else await discard(target);
+  } catch {
+    await discard(target);
+  }
+}
+
 export async function removePhoto(): Promise<void> {
   const previous = getProfile().photoUri;
   saveProfile({ photoUri: '' });

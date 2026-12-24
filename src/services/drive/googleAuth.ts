@@ -2,6 +2,8 @@ export const DRIVE_APPDATA_SCOPE = 'https://www.googleapis.com/auth/drive.appdat
 
 export interface GoogleAccount {
   email: string;
+  name?: string;
+  photo?: string;
 }
 
 function sdk() {
@@ -35,8 +37,12 @@ function ensureConfigured(): void {
   configured = true;
 }
 
-function emailOf(user: { user: { email: string } } | null | undefined): GoogleAccount | null {
-  return user ? { email: user.user.email } : null;
+type SignedInUser = { user: { email: string; name: string | null; photo: string | null } };
+
+function accountOf(data: SignedInUser | null | undefined): GoogleAccount | null {
+  if (!data) return null;
+  const { email, name, photo } = data.user;
+  return { email, name: name ?? undefined, photo: photo ?? undefined };
 }
 
 export async function signIn(): Promise<GoogleAccount | null> {
@@ -45,14 +51,14 @@ export async function signIn(): Promise<GoogleAccount | null> {
   await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
   const res = await GoogleSignin.signIn();
   if (res.type !== 'success') return null;
-  return emailOf(res.data);
+  return accountOf(res.data);
 }
 
 export async function signInSilently(): Promise<GoogleAccount | null> {
   if (!isGoogleConfigured()) return null;
   ensureConfigured();
   const res = await sdk().GoogleSignin.signInSilently();
-  return res.type === 'success' ? emailOf(res.data) : null;
+  return res.type === 'success' ? accountOf(res.data) : null;
 }
 
 export async function signOut(): Promise<void> {

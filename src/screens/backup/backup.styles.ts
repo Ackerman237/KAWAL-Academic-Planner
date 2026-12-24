@@ -50,11 +50,16 @@ export const createStyles = ({ kawal }: AppTheme) => {
     driveBody: { marginTop: backup.headSpace, gap: backup.cardGap },
     driveBodyOff: { marginTop: backup.headSpace, gap: backup.disconnectedGap },
     account: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: backup.boxIconGap,
       paddingVertical: backup.chipPaddingY,
       paddingHorizontal: backup.chipPaddingX,
       borderRadius: radius.pill,
       backgroundColor: colors.primarySoft,
     },
+    accountPhoto: { width: backup.accountPhoto, height: backup.accountPhoto, borderRadius: radius.pill },
+    accountTexts: { flex: 1 },
     accountText: { ...text.chip, color: colors.primary },
     lastBox: {
       flexDirection: 'row',

@@ -771,6 +771,7 @@ export const KAWAL_BACKUP = {
   chipPaddingX: 16,
   boxRadius: 18,
   boxPadding: 14,
+  accountPhoto: 36,
   boxIconGap: 8,
   noteGap: 4,
   emptyGap: 5,

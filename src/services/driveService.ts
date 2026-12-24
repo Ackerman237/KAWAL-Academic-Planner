@@ -7,6 +7,8 @@ import * as googleAuth from './drive/googleAuth.ts';
 export interface DriveAccountInfo {
   isConnected: boolean;
   email?: string;
+  name?: string;
+  photo?: string;
   connectedAt?: number;
 }
 
@@ -18,8 +20,8 @@ export interface DriveBackupFileItem {
 }
 
 export interface DriveBackend {
-  signIn(): Promise<{ email: string } | null>;
-  signInSilently(): Promise<{ email: string } | null>;
+  signIn(): Promise<googleAuth.GoogleAccount | null>;
+  signInSilently(): Promise<googleAuth.GoogleAccount | null>;
   signOut(): Promise<void>;
   list(): Promise<DriveBackupFileItem[]>;
   upload(name: string, bytes: Uint8Array): Promise<string>;
@@ -82,7 +84,7 @@ export function getDriveAccountInfo(): DriveAccountInfo {
 export async function restoreDriveSession(): Promise<DriveAccountInfo> {
   try {
     const user = await getBackend().signInSilently();
-    account = user ? { isConnected: true, email: user.email, connectedAt: Date.now() } : { isConnected: false };
+    account = user ? { isConnected: true, ...user, connectedAt: Date.now() } : { isConnected: false };
   } catch {
     account = { isConnected: false };
   }
@@ -92,7 +94,7 @@ export async function restoreDriveSession(): Promise<DriveAccountInfo> {
 export async function connectGoogleDrive(): Promise<DriveAccountInfo> {
   try {
     const user = await getBackend().signIn();
-    account = user ? { isConnected: true, email: user.email, connectedAt: Date.now() } : { isConnected: false };
+    account = user ? { isConnected: true, ...user, connectedAt: Date.now() } : { isConnected: false };
     return account;
   } catch (err) {
     if (googleAuth.isCancelError(err)) return account;

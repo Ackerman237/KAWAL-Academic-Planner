@@ -22,6 +22,7 @@ import {
   listDriveBackups,
   getDriveBackupContent,
 } from '../../services/driveService.ts';
+import { adoptAccountPhoto } from '../../features/profile/photo.ts';
 import { shareBackupFile, pickBackupFile } from '../../services/backupFileService.ts';
 import { peekKbkHeader } from '../../domain/backupCrypto.ts';
 import { MAX_BACKUP_BYTES } from '../../domain/backup.ts';
@@ -82,6 +83,7 @@ export default function BackupScreen() {
   const connect = async () => {
     try {
       const res = await connectGoogleDrive();
+      void adoptAccountPhoto(res.photo);
       setDriveAccount(res);
       if (res.isConnected) {
         showSuccess(t('backup.connectedTitle'), t('backup.connectedMsg', { email: res.email }));

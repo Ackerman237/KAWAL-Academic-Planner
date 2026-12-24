@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Clock, Cloud, CloudDownload, CloudUpload } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
@@ -63,9 +63,15 @@ export const DriveCard: React.FC<DriveCardProps> = ({
             accessibilityRole="button"
             accessibilityLabel={t('backup.connectedA11y', { email: account.email })}
           >
-            <Text style={styles.accountText} numberOfLines={1}>
-              {t('backup.connected', { email: account.email })}
-            </Text>
+            {account.photo ? <Image source={{ uri: account.photo }} style={styles.accountPhoto} /> : null}
+            <View style={styles.accountTexts}>
+              {account.name ? (
+                <Text style={styles.accountText} numberOfLines={1}>{account.name}</Text>
+              ) : null}
+              <Text style={styles.accountText} numberOfLines={1}>
+                {t('backup.connected', { email: account.email })}
+              </Text>
+            </View>
           </Pressable>
 
           <View style={styles.lastBox}>
