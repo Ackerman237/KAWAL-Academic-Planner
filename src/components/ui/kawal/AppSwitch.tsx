@@ -3,18 +3,18 @@ import { StyleSheet, View } from 'react-native';
 import type { AppTheme } from '../../../theme/tokens.ts';
 import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 
-/** Sakelar (26:11100). Hanya gambar; ketukan ditangani baris pembungkusnya. */
-export const AppSwitch: React.FC<{ value: boolean }> = ({ value }) => {
+/** Sakelar (26:11100; `sm` = 20:2870). Hanya gambar; ketukan ditangani baris pembungkusnya. */
+export const AppSwitch: React.FC<{ value: boolean; size?: 'sm' | 'md' }> = ({ value, size = 'md' }) => {
   const styles = useThemedStyles(createStyles);
   return (
-    <View style={[styles.track, value && styles.trackOn]}>
-      <View style={styles.knob} />
+    <View style={[styles.track, size === 'sm' && styles.trackSmall, value && styles.trackOn]}>
+      <View style={[styles.knob, size === 'sm' && styles.knobSmall]} />
     </View>
   );
 };
 
 const createStyles = ({ kawal }: AppTheme) => {
-  const { toggle } = kawal.form;
+  const { toggle, toggleSmall } = kawal.form;
   return StyleSheet.create({
     track: {
       width: toggle.width,
@@ -24,6 +24,8 @@ const createStyles = ({ kawal }: AppTheme) => {
       alignItems: 'flex-start',
       backgroundColor: kawal.colors.surfaceSunken,
     },
+    trackSmall: { width: toggleSmall.width, height: toggleSmall.height, padding: toggleSmall.pad },
+    knobSmall: { width: toggleSmall.knob, height: toggleSmall.knob },
     trackOn: { alignItems: 'flex-end', backgroundColor: kawal.colors.primary },
     knob: {
       width: toggle.knob,

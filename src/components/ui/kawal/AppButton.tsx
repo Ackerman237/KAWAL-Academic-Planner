@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Pressable } from '../KawalPressable.tsx';
 import type { AppTheme } from '../../../theme/tokens.ts';
 import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
@@ -15,6 +15,7 @@ export interface AppButtonProps {
   disabled?: boolean;
   icon?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
 }
 
 export const AppButton: React.FC<AppButtonProps> = ({
@@ -25,6 +26,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
   disabled = false,
   icon,
   style,
+  labelStyle,
 }) => {
   const styles = useThemedStyles(createStyles);
   const filled = variant === 'primary' || variant === 'danger';
@@ -37,7 +39,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
       style={[styles.base, styles[size], styles[variant], disabled && styles.disabled, style]}
     >
       {icon}
-      <Text style={[size === 'sm' ? styles.labelSmall : styles.label, filled ? styles.onFill : styles.onSurface, variant === 'outline' && styles.onOutline, variant === 'dangerOutline' && styles.onDangerOutline]}>
+      <Text style={[size === 'sm' ? styles.labelSmall : styles.label, filled ? styles.onFill : styles.onSurface, variant === 'outline' && styles.onOutline, variant === 'dangerOutline' && styles.onDangerOutline, labelStyle]}>
         {title}
       </Text>
     </Pressable>

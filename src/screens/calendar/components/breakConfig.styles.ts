@@ -1,0 +1,77 @@
+import { StyleSheet } from 'react-native';
+import type { AppTheme } from '../../../theme/tokens.ts';
+
+export const createStyles = ({ kawal }: AppTheme) => {
+  const { colors, radius, border, space, breakSheet, session, text } = kawal;
+  return StyleSheet.create({
+    title: { ...text.sectionTitle, color: colors.text, flex: 1 },
+    close: {
+      width: session.closeButton,
+      height: session.closeButton,
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surfaceSunken,
+    },
+    desc: { ...text.breakDesc, color: colors.textMuted, marginTop: -breakSheet.headerLift },
+    card: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: breakSheet.cardGap,
+      minHeight: breakSheet.cardMinHeight,
+      padding: breakSheet.cardPadding,
+      borderRadius: breakSheet.cardRadius,
+      borderWidth: border.thin,
+      borderColor: colors.line,
+    },
+    tile: {
+      width: breakSheet.tile,
+      height: breakSheet.tile,
+      borderRadius: radius.tile,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primarySoft,
+    },
+    texts: { flex: 1, gap: space.s4 },
+    cardTitle: { ...text.chip, lineHeight: 16, color: colors.text },
+    sub: { ...text.sessionHint, color: colors.textMuted },
+    section: { gap: breakSheet.labelGap, marginTop: breakSheet.sectionTop - breakSheet.blockGap },
+    sectionLabel: { ...text.panelHint, color: colors.textMuted },
+    fridayCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: breakSheet.cardGap,
+      minHeight: breakSheet.rowHeight,
+      paddingHorizontal: breakSheet.rowPadding,
+      paddingVertical: space.s8,
+      borderRadius: radius.md,
+      borderWidth: border.thin,
+      borderColor: colors.line,
+    },
+    fridayTimes: { marginTop: breakSheet.blockGap - breakSheet.labelGap },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s8 },
+    chip: {
+      height: breakSheet.chipHeight,
+      justifyContent: 'center',
+      paddingHorizontal: breakSheet.chipPadding,
+      borderRadius: radius.pill,
+      borderWidth: breakSheet.chipBorder,
+      borderColor: colors.line,
+    },
+    chipSelected: { borderColor: colors.primary, backgroundColor: colors.primary },
+    chipText: { ...text.reasonChip, color: colors.text },
+    chipTextSelected: { color: colors.onPrimary },
+    input: {
+      ...text.inputMultiline,
+      height: breakSheet.inputHeight,
+      marginTop: breakSheet.blockGap - breakSheet.labelGap,
+      paddingHorizontal: breakSheet.rowPadding,
+      paddingVertical: 0,
+      borderRadius: radius.field,
+      borderWidth: border.thin,
+      borderColor: colors.line,
+      color: colors.text,
+    },
+    save: { flex: 1, paddingVertical: breakSheet.buttonPadding },
+  });
+};

@@ -678,6 +678,7 @@ export const KAWAL_TEXT = {
   sectionLabel: { fontFamily: KAWAL_FONTS.bodyBold, fontSize: 12 },
   meta: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 12 },
   barAction: { fontFamily: KAWAL_FONTS.bodySemiBold, fontSize: 16 },
+  breakDesc: { fontFamily: KAWAL_FONTS.bodyMedium, fontSize: 12.5, lineHeight: 18 },
 } as const;
 
 export const KAWAL_TASKS = {
@@ -923,6 +924,8 @@ export const KAWAL_FORM = {
   dateBox: 44,
   // Form mata kuliah dan aktivitas pribadi (26:10939, 26:11109).
   toggle: { width: 46, height: 28, knob: 22, pad: 3 },
+  // Form "Semester baru" (20:2870).
+  toggleSmall: { width: 44, height: 26, knob: 20, pad: 3 },
   toggleRow: { height: 56, radius: 18 },
   timeCard: 60,
   tallDateBox: 56,
@@ -932,6 +935,49 @@ export const KAWAL_FORM = {
   wheel: { row: 44, selected: 52, width: 96, colon: 20, near: 22, far: 18, current: 30 },
   stepper: { button: 40, value: 56, icon: 18, number: 17 },
   reminder: { presetHeight: 44, unitHeight: 30, rowHeight: 46, pill: 60, pillHeight: 30, remove: 16, doneHeight: 54 },
+} as const;
+
+// Layar Semester (16:2784), form "Semester baru" (20:2848), dialog hapus (20:2874).
+export const KAWAL_SEMESTER = {
+  top: 24,
+  bottom: 40,
+  gap: 14,
+  cardPadding: 18,
+  cardGap: 14,
+  headGap: 2,
+  pillPaddingY: 6,
+  pillPaddingX: 12,
+  dateGap: 10,
+  datePadding: 12,
+  actionPadding: 12,
+  addPadding: 15,
+  addIcon: 18,
+  hintIcon: 16,
+  formGap: 16,
+  formDateHeight: 68,
+  formDatePadding: 14,
+  savePadding: 16,
+} as const;
+
+// Lembar "Pengaturan Jeda Istirahat" (26:12623, 26:12849, 26:13076).
+export const KAWAL_BREAK = {
+  headerLift: 8,
+  cardRadius: 22,
+  cardMinHeight: 88,
+  cardPadding: 14,
+  cardGap: 12,
+  tile: 40,
+  tileIcon: 20,
+  sectionTop: 20,
+  labelGap: 8,
+  blockGap: 14,
+  rowHeight: 60,
+  rowPadding: 16,
+  chipHeight: 38,
+  chipPadding: 14,
+  chipBorder: 1.2,
+  inputHeight: 50,
+  buttonPadding: 18,
 } as const;
 
 // Bayangan lembut navbar dan tombol tambah.
@@ -957,6 +1003,8 @@ export function buildKawalTheme(isDark: boolean) {
     filter: KAWAL_FILTER,
     search: KAWAL_SEARCH,
     archive: KAWAL_ARCHIVE,
+    semester: KAWAL_SEMESTER,
+    breakSheet: KAWAL_BREAK,
     settings: KAWAL_SETTINGS,
     profile: KAWAL_PROFILE,
     courses: KAWAL_COURSES,

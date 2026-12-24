@@ -176,3 +176,10 @@ export function getLocalTimezoneLabel(timeZone?: string): string {
 
 
 
+
+/** "2 Feb – 20 Jun 2026"; tahun awal ditulis hanya bila beda tahun. */
+export function formatDateRangeMedium(startDate: string, endDate: string): string {
+  const start = formatDateIndoMedium(startDate);
+  const sameYear = startDate.slice(0, 4) === endDate.slice(0, 4);
+  return `${sameYear ? start.slice(0, start.lastIndexOf(' ')) : start} – ${formatDateIndoMedium(endDate)}`;
+}

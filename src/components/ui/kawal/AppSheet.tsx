@@ -1,5 +1,5 @@
 import React from 'react';
-import { Animated, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Modal, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import { Pressable } from '../KawalPressable.tsx';
 import { useSheetBehavior } from '../useSheetBehavior.ts';
 import type { AppTheme } from '../../../theme/tokens.ts';
@@ -11,6 +11,7 @@ export interface AppSheetProps {
   onClosed?: () => void;
   closeLabel: string;
   title?: string;
+  titleStyle?: StyleProp<TextStyle>;
   actionLabel?: string;
   onAction?: () => void;
   /** Isi kanan judul selain tautan teks (mis. tombol tutup atau zona waktu). */
@@ -26,6 +27,7 @@ export const AppSheet: React.FC<AppSheetProps> = ({
   onClosed,
   closeLabel,
   title,
+  titleStyle,
   actionLabel,
   onAction,
   headerRight,
@@ -46,7 +48,7 @@ export const AppSheet: React.FC<AppSheetProps> = ({
           <View style={styles.handle} />
           {title !== undefined && (
             <View style={styles.header}>
-              <Text style={styles.title}>{title}</Text>
+              <Text style={[styles.title, titleStyle]}>{title}</Text>
               {actionLabel !== undefined && onAction !== undefined && (
                 <Pressable onPress={onAction} accessibilityRole="button" hitSlop={12}>
                   <Text style={styles.action}>{actionLabel}</Text>

@@ -1,135 +1,54 @@
 import { StyleSheet } from 'react-native';
 import type { AppTheme } from '../../../theme/tokens.ts';
 
-export const createStyles = (THEME: AppTheme) => StyleSheet.create({
-  rowTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: THEME.spacing.md,
-  },
-  rowTextCol: {
-    flex: 1,
-  },
-  semesterName: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
-    lineHeight: 22,
-    color: THEME.colors.ink,
-  },
-  periodChip: {
-    alignSelf: 'flex-start',
-    marginTop: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: THEME.shapes.radius.micro,
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surfaceAlt,
-  },
-  periodText: {
-    fontFamily: THEME.typography.fonts.bodyBold,
-    fontSize: 12,
-    color: THEME.colors.ink,
-  },
-  activeBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: THEME.shapes.radius.micro,
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.mint,
-  },
-  activeBadgeText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    color: THEME.colors.onMint,
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    gap: THEME.spacing.md,
-    marginTop: THEME.spacing.md,
-  },
-  actionButton: {
-    flex: 1,
-  },
-  formLabel: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 12,
-    color: THEME.colors.stoneDeep,
-    marginBottom: 6,
-  },
-  formTitle: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 16,
-    lineHeight: 22,
-    color: THEME.colors.ink,
-    marginBottom: THEME.spacing.md,
-  },
-  periodRow: {
-    flexDirection: 'row',
-    gap: THEME.spacing.md,
-  },
-  periodEditor: {
-    marginTop: THEME.spacing.md,
-  },
-  periodField: {
-    flex: 1,
-    gap: 6,
-  },
-  periodClearText: {
-    fontFamily: THEME.typography.fonts.bodyBold,
-    fontSize: 12,
-    color: THEME.colors.stoneDeep,
-    textAlign: 'center',
-  },
-  periodDateBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: THEME.shapes.radius.micro,
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surfaceAlt,
-  },
-  periodDateLabel: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 11,
-    color: THEME.colors.stoneDeep,
-  },
-  periodDateValue: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 14,
-    color: THEME.colors.ink,
-    marginTop: 2,
-  },
-  toggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginVertical: THEME.spacing.md,
-  },
-  checkBox: {
-    width: 22,
-    height: 22,
-    borderRadius: THEME.shapes.radius.micro,
-    borderWidth: THEME.shapes.border.width,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surfacePure,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkBoxActive: {
-    backgroundColor: THEME.colors.mint,
-  },
-  toggleText: {
-    fontFamily: THEME.typography.fonts.body,
-    fontSize: 13,
-    color: THEME.colors.ink,
-  },
-  emptyText: {
-    fontFamily: THEME.typography.fonts.body,
-    fontSize: 13,
-    color: THEME.colors.stoneDeep,
-    textAlign: 'center',
-  },
-});
+export const createStyles = ({ kawal }: AppTheme) => {
+  const { colors, radius, border, space, semester, text } = kawal;
+  return StyleSheet.create({
+    safe: { flex: 1, backgroundColor: colors.bg },
+    content: {
+      paddingHorizontal: space.s20,
+      paddingTop: semester.top,
+      paddingBottom: semester.bottom,
+      gap: semester.gap,
+    },
+    empty: { ...text.bodySmall, color: colors.textMuted, textAlign: 'center' },
+    card: {
+      padding: semester.cardPadding,
+      gap: semester.cardGap,
+      borderRadius: radius.card,
+      borderWidth: border.thin,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+    },
+    cardActive: { borderWidth: border.strong, borderColor: colors.primary, backgroundColor: colors.primarySoft },
+    head: { flexDirection: 'row', alignItems: 'center' },
+    headTexts: { flex: 1, gap: semester.headGap },
+    otherTexts: { gap: semester.headGap },
+    name: { ...text.sheetTitle, color: colors.text },
+    subtitle: { ...text.bodySmall, color: colors.textMuted },
+    pill: {
+      paddingVertical: semester.pillPaddingY,
+      paddingHorizontal: semester.pillPaddingX,
+      borderRadius: radius.pill,
+      backgroundColor: colors.primary,
+    },
+    pillText: { ...text.meta, color: colors.onPrimary },
+    row: { flexDirection: 'row', gap: semester.dateGap },
+    dateBox: {
+      flex: 1,
+      padding: semester.datePadding,
+      gap: semester.headGap,
+      borderRadius: radius.tile,
+      backgroundColor: colors.surface,
+    },
+    dateLabel: { ...text.timeLabel, color: colors.textMuted },
+    dateValue: { ...text.buttonSmall, color: colors.text },
+    action: { flex: 1, paddingVertical: semester.actionPadding },
+    // Di kartu aktif tombolnya tanpa bingkai.
+    actionPlain: { paddingVertical: semester.actionPadding, borderWidth: 0 },
+    add: { paddingVertical: semester.addPadding },
+    addText: { color: colors.text },
+    hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s8 },
+    hintText: { ...text.bodySmall, color: colors.textMuted, flexShrink: 1 },
+  });
+};
