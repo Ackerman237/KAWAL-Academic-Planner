@@ -3,7 +3,7 @@ import { Alert, Linking, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Github, RefreshCw } from 'lucide-react-native';
+import { Github, Play, RefreshCw } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { AppLogo } from '../../../components/ui/kawal/AppLogo.tsx';
 import { AppMenuRow } from '../../../components/ui/kawal/AppMenuRow.tsx';
@@ -95,6 +95,12 @@ export default function AboutScreen() {
           <Text style={styles.cardBody}>{t('about.namePhilosophyBody')}</Text>
         </View>
 
+        <AppMenuRow
+          icon={Play}
+          title={t('about.replayStory')}
+          subtitle={t('about.replayStorySub')}
+          onPress={() => router.push('/settings/story' as never)}
+        />
         <AppMenuRow icon={Github} title={t('about.githubLabel')} subtitle={t('about.githubSub')} onPress={openRepo} />
         <AppMenuRow
           icon={RefreshCw}

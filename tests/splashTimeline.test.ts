@@ -11,7 +11,8 @@ import {
   type Key,
 } from '../src/domain/splashTimeline.ts';
 import { DAILY } from '../src/domain/splashDaily.ts';
-import { STORY } from '../src/domain/splashStory.ts';
+import * as STORY from '../src/domain/splashStory.ts';
+import { polylinePath, samplePath } from '../src/domain/pathMorph.ts';
 
 const near = (a: number, b: number, eps = 1e-6) => Math.abs(a - b) < eps;
 
@@ -81,7 +82,7 @@ function allTracks(o: Record<string, unknown>): Key[][] {
 }
 
 test('semua track: waktu tidak mundur dan jumlah nilai sama di tiap titik', () => {
-  const tracks = [...allTracks(DAILY), ...allTracks(STORY), ...[0, 1, 2, 3, 4].map((i) => STORY.wordAt(i))];
+  const tracks = [...allTracks(DAILY), ...allTracks({ ...STORY })];
   assert.ok(tracks.length > 20);
   for (const keys of tracks) {
     for (let i = 1; i < keys.length; i++) {
@@ -109,23 +110,31 @@ test('buka harian: kartu mulai di luar layar, mengendap utuh, lalu berakhir seba
   assert.ok(DAILY.lift[DAILY.lift.length - 1]!.t <= DAILY.total);
 });
 
-test('cerita E: adegan selesai sebelum akhir, balok menutup sebelum isi disembunyikan', () => {
-  const s = STORY.settled;
-  for (const c of STORY.captions) assert.equal(sample(s, c)[0], 0);
-  for (const c of STORY.cards) assert.equal(sample(s, c)[0], 0);
-  for (const b of STORY.blocks) assert.equal(sample(s, b)[0], 0);
-  assert.equal(sample(s, STORY.rulerOpacity)[0], 0);
-  for (const l of STORY.letters) assert.deepEqual(sample(s, l), [1, 0, 0, 1]);
-  for (let i = 0; i < 5; i++) assert.deepEqual(sample(s, STORY.wordAt(i)), [1, 0]);
-  assert.deepEqual(sample(s, STORY.dot), [0, 1, 1]);
-  assert.deepEqual(sample(s, STORY.base), [1, 0]);
-  assert.equal(sample(s, STORY.dark)[0], 0);
-  const [first, second] = STORY.bands;
-  const coverAt = first![1]!.t;
-  assert.ok(STORY.reveal >= coverAt, 'isi disembunyikan setelah balok pertama menutup');
-  assert.ok(STORY.reveal < first![2]!.t, 'sebelum balok mulai terangkat');
-  assert.ok(near(second![second!.length - 1]!.t, STORY.total));
-  assert.deepEqual(sample(STORY.total, second!), [-1.05, -2]);
+test('garis: diambil ulang dengan jarak sama, dan bisa digambar sebagian', () => {
+  const pts = samplePath('M 0 0 L 10 0', 3, 5, 7, 2);
+  assert.deepEqual(pts, [5, 7, 15, 7, 25, 7]);
+  assert.equal(polylinePath(pts), 'M5.0 7.0L15.0 7.0L25.0 7.0');
+  assert.equal(polylinePath(pts, 0), '');
+});
+
+test('cerita pertama: sepuluh adegan, garis lurus di "atur rencana", berakhir sebagai kata dan tombol', () => {
+  assert.equal(STORY.SCENE_STARTS.length, 10);
+  assert.equal(STORY.sceneAt(0), 0);
+  assert.equal(STORY.sceneAt(STORY.SCENE_STARTS[3]), 3);
+  assert.equal(STORY.sceneAt(STORY.STORY_END), 9);
+
+  const plan = sample(STORY.SCENE_STARTS[6] - 0.01, STORY.LINE_SHAPES);
+  assert.ok(plan.filter((_, i) => i % 2 === 1).every((y) => near(y, 417)), 'garis lurus');
+
+  const end = STORY.STORY_END;
+  const daily = end - STORY.DAILY_OFFSET;
+  assert.equal(sample(end, STORY.LINE_STYLE)[2], 0, 'garis sudah jadi logo');
+  for (const tag of STORY.TAG_TRACKS) assert.equal(sample(end, tag)[4], 0);
+  for (const c of STORY.CAPTIONS) assert.equal(sample(end, c)[0], 0);
+  assert.deepEqual(sample(daily, DAILY.yellow), [1]);
+  for (const l of DAILY.letters) assert.deepEqual(sample(daily, l), [1, 0, 1, 1]);
+  assert.deepEqual(sample(end, STORY.TAGLINE_IN), [1, 0]);
+  assert.deepEqual(sample(end, STORY.BUTTON_IN), [1, 0]);
 });
 
 test('varian: onboarding belum selesai memakai cerita pertama kali', () => {

@@ -1199,6 +1199,37 @@ export const KAWAL_ALARM = {
 export const KAWAL_TOAST = { durationMs: 3000, fadeMs: 180, rise: 16, icon: 18 } as const;
 
 // Bayangan lembut navbar dan tombol tambah.
+// Cerita pembuka (22:5774). Selalu hijau tua, juga di mode gelap. Angka dalam satuan bingkai 390 x 844.
+export const KAWAL_STORY = {
+  text: '#F3EFE4',
+  line: '#FFD84D',
+  tag: { quiz: '#FBF9F3', practicum: '#F3E3B5', task: '#F2D9D2', meeting: '#D8DEC9' },
+  tagInk: '#1E2A23',
+  tagDot: '#264236',
+  cream: '#F3EFE4',
+  captionSize: 30,
+  captionOpacity: 0.95,
+  tagRadius: 12,
+  tagDotSize: 7.8,
+  tagDotLeft: 7.5,
+  tagTextLeft: 21,
+  tagTextSize: 14.4,
+  hourSize: 18,
+  hourOpacity: 0.9,
+  arrowSize: 42,
+  daySize: 48,
+  slotOpacity: 0.7,
+  lineFaded: 0.6,
+  ghostOpacity: 0.4,
+  taglineSize: 21,
+  taglineOpacity: 0.85,
+  buttonSize: 33,
+  skipSize: 24,
+  skipOpacity: 0.6,
+  headerHeight: 56,
+  skipHeight: 44,
+} as const;
+
 export const KAWAL_SHADOWS = {
   dialog: { boxShadow: '0px 10px 26px rgba(0, 0, 0, 0.18)' },
   floating: { boxShadow: '0px 8px 24px rgba(31, 41, 36, 0.1)' },

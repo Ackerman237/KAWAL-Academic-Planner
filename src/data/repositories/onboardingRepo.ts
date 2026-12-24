@@ -3,6 +3,7 @@ import { parseDraft, type OnboardingDraft } from '../../domain/onboarding.ts';
 
 const ONBOARDING_COMPLETED_KEY = 'app_has_completed_onboarding_v1';
 const DRAFT_KEY = 'onboarding_draft';
+const STORY_SEEN_KEY = 'splash_story_seen';
 
 export const onboardingRepo = {
   hasCompletedOnboarding(): boolean {
@@ -16,6 +17,16 @@ export const onboardingRepo = {
   resetOnboarding(): void {
     appStorage.delete(ONBOARDING_COMPLETED_KEY);
     appStorage.delete(DRAFT_KEY);
+    appStorage.delete(STORY_SEEN_KEY);
+  },
+
+  /** Cerita pembuka tampil sekali; bisa diputar ulang dari Tentang. */
+  hasSeenStory(): boolean {
+    return appStorage.getBoolean(STORY_SEEN_KEY) ?? false;
+  },
+
+  markStorySeen(): void {
+    appStorage.setBoolean(STORY_SEEN_KEY, true);
   },
 
   /** Jawaban sementara, supaya onboarding lanjut dari langkah terakhir. */

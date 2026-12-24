@@ -1,5 +1,5 @@
 import React from 'react';
 import { View } from 'react-native';
-import { styles } from '../splash.styles.ts';
+import { dailyStyles as styles } from '../dailySplash.styles.ts';
 
 export const SplashCover: React.FC = () => <View pointerEvents="none" style={styles.cover} />;

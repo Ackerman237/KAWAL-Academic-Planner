@@ -22,7 +22,6 @@ import { SplashGateContext } from '../src/features/splash/SplashGate.tsx';
 import { SplashScreen as AnimatedSplash, SplashCover } from '../src/screens/splash/index.ts';
 import { KAWAL_ALARM } from '../src/theme/tokens.ts';
 import { useBlurOnKeyboardHide } from '../src/features/keyboard/useBlurOnKeyboardHide.ts';
-import { SPLASH_COLORS } from '../src/screens/splash/splash.styles.ts';
 import { splashVariantFor, type SplashVariant } from '../src/domain/splashTimeline.ts';
 
 let splashAlreadyShown = false;
@@ -78,7 +77,7 @@ function RootLayoutContent() {
   }, [status, fontsReady, splashDone]);
 
   if (splashVariant.current === null && status !== 'loading') {
-    splashVariant.current = splashVariantFor(status === 'pending');
+    splashVariant.current = splashVariantFor(status === 'pending' && !onboardingRepo.hasSeenStory());
   }
   if (!splashDone && splashVariant.current !== null) splashAlreadyShown = true;
 
@@ -92,7 +91,7 @@ function RootLayoutContent() {
       
       <StatusBar
         style={splashDone || appRevealed ? (theme.isDark ? 'light' : 'dark') : 'light'}
-        backgroundColor={splashDone || appRevealed ? theme.colors.paper : splashVariant.current === 'first' ? SPLASH_COLORS.ink : KAWAL_ALARM.screen.bg}
+        backgroundColor={splashDone || appRevealed ? theme.colors.paper : KAWAL_ALARM.screen.bg}
       />
       {status === 'pending' && <OnboardingRedirect />}
       <Stack
@@ -116,6 +115,7 @@ function RootLayoutContent() {
         <Stack.Screen name="settings/semester" options={{ headerShown: false }} />
         <Stack.Screen name="settings/semester-form" options={{ headerShown: false }} />
         <Stack.Screen name="settings/about" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/story" options={{ headerShown: false, animation: 'fade' }} />
         <Stack.Screen name="course/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="course-form" options={{ headerShown: false }} />
         <Stack.Screen name="task/[id]" options={{ headerShown: false }} />
@@ -138,7 +138,10 @@ function RootLayoutContent() {
         <AnimatedSplash
           variant={splashVariant.current}
           onReveal={() => setAppRevealed(true)}
-          onFinish={() => setSplashDone(true)}
+          onFinish={() => {
+            if (splashVariant.current === 'first') onboardingRepo.markStorySeen();
+            setSplashDone(true);
+          }}
         />
       )}
       </SplashGateContext.Provider>

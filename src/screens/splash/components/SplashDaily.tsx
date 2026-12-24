@@ -2,23 +2,22 @@ import React, { useCallback } from 'react';
 import { View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import Animated, { FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
-import Svg, { Path } from 'react-native-svg';
 import { LogoCard, LogoLetter, LogoRings } from '../../../components/ui/kawal/AppLogo.tsx';
-import { LOGO, WORD } from '../../../domain/logoMark.ts';
+import { LOGO } from '../../../domain/logoMark.ts';
+import { kFlight, letterPivot, logoWordLayout } from '../../../domain/logoWord.ts';
 import { DAILY, DAILY_LAYOUT as L } from '../../../domain/splashDaily.ts';
-import { SPLASH_FRAME, mix, sample } from '../../../domain/splashTimeline.ts';
+import { SPLASH_FRAME, sample } from '../../../domain/splashTimeline.ts';
 import { DAILY_COLORS, dailyStyles as styles } from '../dailySplash.styles.ts';
 import { useHideNativeSplash } from '../useHideNativeSplash.ts';
 import { useSplashClock } from '../useSplashClock.ts';
 import { useSplashSize } from '../useSplashSize.ts';
 import { SplashLayer, pivot } from './SplashLayer.tsx';
+import { WordGlyph } from './WordGlyph.tsx';
 import type { SplashVariantProps } from './types.ts';
 
 const STATIC_HOLD_MS = 700;
 /** Mode hemat gerak: tampilan kata KAWAL lalu pudar ke Beranda. */
 const STATIC_FADE = FadeOut.duration(250).reduceMotion(ReduceMotion.Never);
-/** Ruang di atas huruf kapital agar lengkung atas glif tidak terpotong. */
-const GLYPH_PAD = 60;
 
 /** Splash buka harian: kartu kalender K jatuh, memantul, lalu jadi kata KAWAL (22:6109). */
 export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }) => {
@@ -44,33 +43,12 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
     onFinish,
   });
 
-  const u = width / SPLASH_FRAME.w;
-  const frameTop = (height - SPLASH_FRAME.h * u) / 2;
+  const layout = logoWordLayout(width, height, L.wordCenterY);
+  const { u, frameTop, logoBox, logoW, cardCenterDy, k, wordSize } = layout;
+  const logoH = logoBox.height;
+  const { width: wordW, height: wordH, left: wordLeft, top: wordTop } = layout.wordBox;
   const x = (v: number) => v * u;
   const y = (v: number) => frameTop + v * u;
-
-  const logoW = x(L.logoWidth);
-  const unit = logoW / LOGO.width;
-  const logoH = LOGO.height * unit;
-  const logoBox: ViewStyle = { left: x(L.logoLeft), top: y(L.logoTop), width: logoW, height: logoH };
-  const cardCenterDy = (LOGO.card.y + LOGO.card.h / 2) * unit - logoH / 2;
-
-  // Kata KAWAL: satuan font ke piksel.
-  const em = x(L.wordSize) / WORD.unitsPerEm;
-  const wordW = WORD.width * em;
-  const wordH = (WORD.capHeight + GLYPH_PAD * 2) * em;
-  const wordLeft = (width - wordW) / 2;
-  const wordTop = y(L.wordCenterY) - (WORD.capHeight / 2 + GLYPH_PAD) * em;
-
-  // Huruf K kata: posisi awalnya persis menimpa K di kartu.
-  const kInkCenterX = wordLeft + (WORD.kInk.x + WORD.kInk.w / 2) * em;
-  const kInkCenterY = wordTop + (GLYPH_PAD + WORD.kInk.y + WORD.kInk.h / 2) * em;
-  const cardCenterX = x(L.logoLeft) + (LOGO.card.x + LOGO.card.w / 2) * unit;
-  const cardCenterY = y(L.logoTop) + (LOGO.card.y + LOGO.card.h / 2) * unit;
-  const kFromScale = (62 * unit) / (WORD.kInk.h * em);
-  const kFromX = cardCenterX - kInkCenterX;
-  const kFromY = cardCenterY - kInkCenterY;
-
   const liftDistance = height + x(L.exitRadius);
   const darkHeight = height + x(L.exitRadius);
 
@@ -111,30 +89,28 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   };
   const kFrame = (t: number): ViewStyle => {
     'worklet';
-    const p = sample(t, DAILY.place)[0]!;
-    const dx = kInkCenterX - (wordLeft + wordW / 2);
-    const dy = kInkCenterY - (wordTop + wordH / 2);
+    const f = kFlight(sample(t, DAILY.place)[0]!, k);
     return {
       opacity: sample(t, DAILY.yellow)[0]!,
       transform: [
-        { translateX: mix(kFromX, 0, p) },
-        { translateY: mix(kFromY, 0, p) },
-        ...pivot(dx, dy, [{ scale: mix(kFromScale, 1, p) }]),
+        { translateX: f.x },
+        { translateY: f.y },
+        ...pivot(k.dx, k.dy, [{ scale: f.scale }]),
       ] as ViewStyle['transform'],
     };
   };
-  const wordSize = x(L.wordSize);
-  const letterFrame = (i: number) => (t: number): ViewStyle => {
-    'worklet';
-    const v = sample(t, DAILY.letters[i]!);
-    const letter = WORD.letters[i + 1]!;
-    const dx = (letter.x + letter.advance / 2) * em - wordW / 2;
-    return {
-      opacity: v[0]!,
-      transform: [
-        { translateY: v[1]! * wordSize },
-        ...pivot(dx, (WORD.capHeight / 2) * em, [{ scaleX: v[2]! }, { scaleY: v[3]! }]),
-      ] as ViewStyle['transform'],
+  const letterFrame = (i: number) => {
+    const at = letterPivot(i + 1, layout);
+    return (t: number): ViewStyle => {
+      'worklet';
+      const v = sample(t, DAILY.letters[i]!);
+      return {
+        opacity: v[0]!,
+        transform: [
+          { translateY: v[1]! * wordSize },
+          ...pivot(at.dx, at.dy, [{ scaleX: v[2]! }, { scaleY: v[3]! }]),
+        ] as ViewStyle['transform'],
+      };
     };
   };
   const wordFrame = (t: number): ViewStyle => {
@@ -174,15 +150,9 @@ export const SplashDaily: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
       {child}
     </SplashLayer>
   );
-  const glyph = (index: number) => {
-    const letter = WORD.letters[index]!;
-    return (
-      <Svg width={wordW} height={wordH} viewBox={`0 ${-GLYPH_PAD} ${WORD.width} ${WORD.capHeight + GLYPH_PAD * 2}`}>
-        <Path d={letter.path} x={letter.x} fill={DAILY_COLORS.accent} />
-      </Svg>
-    );
-  };
-
+  const glyph = (index: number) => (
+    <WordGlyph index={index} width={wordW} height={wordH} color={DAILY_COLORS.accent} />
+  );
   return (
     <Animated.View
       style={styles.root}
