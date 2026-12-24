@@ -18,6 +18,7 @@ interface KawalAlarmNative {
   getRingtoneTitle(uri: string): Promise<string | null>;
   pickCustomSound(maxBytes: number, maxSeconds: number): Promise<unknown>;
   previewSound(source: string, value: string): Promise<boolean>;
+  setAlarmFonts(title: string, medium: string, semibold: string, minSize: number): Promise<boolean>;
   stopPreviewSound(): Promise<boolean>;
   previewAlarm(source: string, value: string, content: AlarmTexts): Promise<boolean>;
   cancel(id: string): Promise<boolean>;
@@ -53,6 +54,20 @@ export async function scheduleNativeAlarm(id: string, d: AlarmDraft): Promise<bo
 export async function syncNativeAlarmSound(choice: AlarmSoundChoice): Promise<boolean> {
   try {
     return (await getNative()?.setAlarmSound(choice.source, choice.value)) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/** Berkas font layar alarm; string kosong berarti font bawaan. */
+export async function syncNativeAlarmFonts(
+  title: string,
+  medium: string,
+  semibold: string,
+  minSize: number,
+): Promise<boolean> {
+  try {
+    return (await getNative()?.setAlarmFonts(title, medium, semibold, minSize)) ?? false;
   } catch {
     return false;
   }

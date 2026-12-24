@@ -18,6 +18,7 @@ import { onboardingRepo } from '../src/data/repositories/onboardingRepo.ts';
 import { PERMISSION_ASKED_KEY } from '../src/features/onboarding/reminders.ts';
 import { warmUpSounds } from '../src/features/sound/soundEngine.ts';
 import { syncNativeAlarmSound } from '../src/services/nativeAlarm.ts';
+import { syncAlarmFonts } from '../src/features/alarm/syncAlarmFonts.ts';
 import { getAlarmSoundPreference } from '../src/data/repositories/alarmSoundRepo.ts';
 import { UpdatePrompt } from '../src/features/update/index.ts';
 import { AppToastHost } from '../src/components/ui/kawal/AppToast.tsx';
@@ -45,7 +46,7 @@ export default function RootLayout() {
 }
 
 function RootLayoutContent() {
-  const { theme } = useTheme();
+  const { theme, look } = useTheme();
   const router = useRouter();
   const motion = useMotion();
   useBlurOnKeyboardHide();
@@ -65,6 +66,10 @@ function RootLayoutContent() {
     void syncNativeAlarmSound(getAlarmSoundPreference());
     return registerNotificationActions((route) => router.push(route as never));
   }, [router]);
+
+  useEffect(() => {
+    void syncAlarmFonts(look.font);
+  }, [look.font]);
 
   useEffect(() => {
     // Pengguna baru ditanya di langkah 7 onboarding; penjadwalan alarm juga meminta izin.

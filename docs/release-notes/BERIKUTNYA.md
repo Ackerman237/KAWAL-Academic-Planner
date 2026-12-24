@@ -3,7 +3,7 @@
 ## Fitur baru
 - **Pertemuan per mata kuliah**: Tiap pertemuan punya catatan, tautan, file, dan tugasnya sendiri.
 - **Batalkan atau pindahkan kelas**: Satu pertemuan bisa dibatalkan atau dipindah tanpa mengubah jadwal mingguan.
-- **Tampilan pilihanmu**: Delapan palet warna, enam pilihan font (berlaku di judul dan isi), dan gaya navbar baru.
+- **Tampilan pilihanmu**: Delapan palet warna, enam pilihan font (berlaku di judul, isi, dan layar alarm), dan gaya navbar baru.
 - **Profil**: Isi data diri, pasang foto, dan pilih bingkai foto yang terbuka lewat pencapaian. Cadangan data kini memuat foto dan data diri, dan isinya bisa dipilih. Nama berkasnya juga lebih rapi. Nama panggilanmu muncul di Beranda.
 - **Cerita pembuka menyapamu**: Memakai nama panggilanmu, dan istilahnya mengikuti pelajar atau mahasiswa.
 - **Untuk pelajar juga**: Perkenalan awal yang baru, bisa dipakai mahasiswa maupun pelajar sekolah.

@@ -323,6 +323,14 @@ function fontSizeFor(font: KawalFontId, name: string, size: number, isBody: bool
   return size;
 }
 
+/**
+ * Ukuran terkecil yang masih memakai font isi pilihan. Kait Lora membuat huruf kecil kurang terbaca,
+ * jadi teks isi di bawah ukuran ini tetap DM Sans.
+ */
+export function kawalMinSizeFor(font: KawalFontId): number {
+  return font === 'LORA' ? 12.5 : 0;
+}
+
 /** Gaya teks untuk satu pilihan font: keluarga huruf berganti, tata letak tetap. */
 export function kawalTextFor(font: KawalFontId): KawalText {
   if (font === 'DEFAULT') return KAWAL_TEXT;
@@ -331,9 +339,14 @@ export function kawalTextFor(font: KawalFontId): KawalText {
   return Object.fromEntries(
     Object.entries(KAWAL_TEXT).map(([name, style]) => {
       const role = roles.find((key) => KAWAL_FONTS[key] === style.fontFamily) ?? 'body';
+      const small = role !== 'title' && style.fontSize < kawalMinSizeFor(font);
       return [
         name,
-        { ...style, fontFamily: set[role], fontSize: fontSizeFor(font, name, style.fontSize, role !== 'title') },
+        {
+          ...style,
+          fontFamily: small ? KAWAL_FONTS[role] : set[role],
+          fontSize: fontSizeFor(font, name, style.fontSize, role !== 'title'),
+        },
       ];
     })
   ) as KawalText;

@@ -306,6 +306,20 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun setAlarmFonts(title: String, medium: String, semibold: String, minSize: Double, promise: Promise) {
+    try {
+      AlarmFonts.set(
+        reactContext,
+        mapOf(AlarmFonts.TITLE to title, AlarmFonts.MEDIUM to medium, AlarmFonts.SEMIBOLD to semibold),
+        minSize.toFloat(),
+      )
+      promise.resolve(true)
+    } catch (e: Exception) {
+      promise.reject("E_ALARM_FONTS", e)
+    }
+  }
+
+  @ReactMethod
   fun previewAlarm(source: String, value: String, content: ReadableMap, promise: Promise) {
     try {
       val data = alarmData("preview", System.currentTimeMillis(), content)

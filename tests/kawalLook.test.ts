@@ -45,10 +45,14 @@ test('ganti font hanya mengganti keluarga huruf, kecuali Mono dan Mudah dibaca',
   const lora = kawalTextFor('LORA');
   assert.equal(lora.screenTitle.fontFamily, 'Lora-SemiBold');
   assert.equal(lora.input.fontFamily, 'Lora-Medium');
-  // Selain Bawaan, tidak ada teks yang tertinggal memakai font bawaan.
+  // Selain Bawaan, hanya teks kecil Lora yang boleh tetap memakai font bawaan.
+  assert.equal(lora.label.fontFamily, KAWAL_FONTS.bodyMedium);
+  assert.equal(lora.bodySmall.fontFamily, 'Lora-Medium');
   const bawaan = new Set<string>(Object.values(KAWAL_FONTS));
   for (const id of KAWAL_FONT_IDS.filter((font) => font !== 'DEFAULT')) {
-    for (const style of Object.values(kawalTextFor(id))) assert.ok(!bawaan.has(style.fontFamily), id);
+    for (const style of Object.values(kawalTextFor(id))) {
+      assert.equal(bawaan.has(style.fontFamily), id === 'LORA' && style.fontSize <= 12, `${id} ${style.fontSize}`);
+    }
   }
   assert.equal(lora.screenTitle.fontSize, KAWAL_TEXT.screenTitle.fontSize);
   const mono = kawalTextFor('MONO');
@@ -59,7 +63,8 @@ test('ganti font hanya mengganti keluarga huruf, kecuali Mono dan Mudah dibaca',
   assert.equal(readable.label.fontSize, 13);
   assert.equal(readable.badge.fontSize, 11);
   for (const id of KAWAL_FONT_IDS) {
-    const families = new Set(Object.values(KAWAL_FONT_SETS[id]));
+    const families = new Set<string>(Object.values(KAWAL_FONT_SETS[id]));
+    if (id === 'LORA') Object.values(KAWAL_FONTS).forEach((family) => families.add(family));
     for (const style of Object.values(kawalTextFor(id))) assert.ok(families.has(style.fontFamily));
   }
 });

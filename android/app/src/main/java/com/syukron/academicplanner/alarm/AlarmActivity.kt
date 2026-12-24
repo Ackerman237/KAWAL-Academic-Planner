@@ -59,11 +59,18 @@ class AlarmActivity : Activity() {
       if (stroke != null) setStroke(dp(strokeDp), stroke)
     }
 
+  private fun roleOf(font: Int): String = when (font) {
+    R.font.kawal_poppins_semibold -> AlarmFonts.TITLE
+    R.font.kawal_dmsans_medium -> AlarmFonts.MEDIUM
+    else -> AlarmFonts.SEMIBOLD
+  }
+
   private fun label(value: String, sizeSp: Float, font: Int, textColor: Int): TextView =
     TextView(this).apply {
       text = value
       setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
-      typeface = ResourcesCompat.getFont(this@AlarmActivity, font)
+      typeface = AlarmFonts.typeface(this@AlarmActivity, roleOf(font), sizeSp)
+        ?: ResourcesCompat.getFont(this@AlarmActivity, font)
       setTextColor(textColor)
       gravity = Gravity.CENTER
       includeFontPadding = false

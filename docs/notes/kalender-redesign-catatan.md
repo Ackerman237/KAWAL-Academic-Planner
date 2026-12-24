@@ -1,4 +1,4 @@
-﻿# Catatan redesain layar Kalender
+# Catatan redesain layar Kalender
 
 Sumber: percakapan desain 2026-12-20. Referensi visual ada di file Figma "New KAWAL" (frame `Kalender` dan `Kalender (gulir)`).
 Catatan ini berisi perilaku yang tidak terlihat di gambar diam. Detail yang belum diputuskan sengaja ditulis sebagai pertanyaan terbuka, jangan diisi dengan tebakan.
@@ -202,7 +202,7 @@ Enam pilihan font (pasangan judul / isi) dan perubahan bentuk/ukuran:
 | Bawaan | Poppins | DM Sans | semua | sesuai tabel di atas |
 | Nunito | Nunito Bold | Nunito Medium/SemiBold | semua | sama |
 | Manrope | Manrope SemiBold | Manrope Medium/SemiBold | Medium, SemiBold, Bold | sama |
-| Lora (berkait) | Lora SemiBold | Lora Regular/Medium/SemiBold/Bold (diminta pemilik 2026-12-25: semua teks ikut berubah) | Regular, Medium, SemiBold, Bold | sama |
+| Lora (berkait) | Lora SemiBold | Lora Regular/Medium/SemiBold/Bold; teks isi 12 ke bawah tetap DM Sans agar terbaca (disetujui pemilik 2026-12-25) | Regular, Medium, SemiBold, Bold | sama |
 | Mono | JetBrains Mono Bold | JetBrains Mono Regular/Medium | Regular, Medium, Bold (SemiBold→Bold) | turun 1 pt untuk semua teks ≥ 13 (lebar huruf tetap); judul layar 26 → 24 |
 | Mudah dibaca | Atkinson Hyperlegible Bold | Atkinson Hyperlegible Regular | Regular, Bold (Medium→Regular, SemiBold→Bold) | sama; teks isi minimal 13 |
 Aturan penerapan: font hanya mengganti keluarga huruf (dan bobot terdekat); tata letak, jarak, dan radius tidak berubah. Nama panjang tetap dipotong sesuai aturan nama panjang. Pilihan font disimpan di pengaturan Tampilan dan berlaku di seluruh app.
