@@ -37,6 +37,13 @@ export const en: Widen<typeof id> = {
     settings: 'Settings',
   },
   settings: {
+    groups: {
+      academic: 'Academics',
+      reminders: 'Reminders & sound',
+      appearance: 'Display',
+      data: 'Data',
+      help: 'Help',
+    },
     title: 'Settings',
     performance: 'Device Performance',
     appearance: 'Appearance',

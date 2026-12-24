@@ -12,15 +12,17 @@ export interface AppMenuRowProps {
   onPress: () => void;
   /** Titik merah di samping judul (ada pembaruan). */
   dot?: boolean;
+  /** Baris di dalam kartu kelompok: tanpa bingkai sendiri. */
+  grouped?: boolean;
 }
 
 /** Baris menu Pengaturan (31:1352). */
-export const AppMenuRow: React.FC<AppMenuRowProps> = ({ icon: Icon, title, subtitle, onPress, dot }) => {
+export const AppMenuRow: React.FC<AppMenuRowProps> = ({ icon: Icon, title, subtitle, onPress, dot, grouped }) => {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const { colors, settings } = theme.kawal;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={styles.row}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={[styles.row, grouped && styles.grouped]}>
       <View style={styles.tile}>
         <Icon size={settings.tileIcon} color={colors.primary} strokeWidth={2} />
       </View>
@@ -53,6 +55,7 @@ const createStyles = ({ kawal }: AppTheme) => {
       borderColor: colors.line,
       backgroundColor: colors.surface,
     },
+    grouped: { borderWidth: 0, borderRadius: 0 },
     tile: {
       width: settings.tile,
       height: settings.tile,

@@ -23,3 +23,7 @@
 - Baris menu: ubin ikon 44, radius 14, `primary-soft`, ikon 22; panah 18 muted. Versi: jarak atas 24.
 - Pil mode: tinggi 46, jarak 8, radius penuh, DM Sans SemiBold 14; terpilih isi `primary`.
 - Kartu profil: lebar 270, radius 24, padding 16/14/12, jarak 10, bayangan 0 14 36 (20%), tirai `bg` 35%; avatar 56; baris menu 38, ikon 20, DM Sans SemiBold 14.
+
+## Kelompok (keputusan pemilik, 2026-12-25)
+Menggantikan urutan frame `31:1345`. Lima kelompok, tiap kelompok satu kartu dengan garis pemisah antar baris, di atasnya label seksi:
+Akademik (Semester, Arsip tugas), Pengingat & suara (Notifikasi, Nada alarm, Efek suara), Tampilan (Tampilan, Bahasa, Mode performa), Data (Cadangan), Bantuan (Bantuan).

@@ -11,7 +11,7 @@
 - **Masukan**: Laporkan masalah atau beri saran dari Pengaturan > Bantuan. Info HP-mu tidak pernah ikut.
 
 ## Yang diubah
-- **Desain baru**: Semua layar utama didesain ulang supaya lebih tenang dan mudah dibaca, terang maupun gelap.
+- **Desain baru**: Semua layar utama didesain ulang supaya lebih tenang dan mudah dibaca, terang maupun gelap. Menu Pengaturan dikelompokkan menurut keperluan.
 - **Beranda**: Kartu geser menampilkan kelas berikutnya dan tugas terdekat, dan berputar terus ke arah yang sama. Sapaannya mengikuti jam, dan kalimatnya berganti tiap beberapa menit.
 - **Centang tugas**: Di layar Tugas, tugas yang dicentang langsung pindah ke Selesai tanpa notifikasi. Salah centang bisa dikembalikan dari sana.
 - **Kalender**: Tampilan bulan mengikuti jari, hari Minggu berwarna merah, garis jam sekarang tersambung ke jadwal di bawahnya, dan pengaturan jeda istirahat lebih rapi.

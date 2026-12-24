@@ -29,6 +29,13 @@ export const id = {
     settings: 'Pengaturan',
   },
   settings: {
+    groups: {
+      academic: 'Akademik',
+      reminders: 'Pengingat & suara',
+      appearance: 'Tampilan',
+      data: 'Data',
+      help: 'Bantuan',
+    },
     title: 'Pengaturan',
     performance: 'Mode Performa HP',
     appearance: 'Tampilan',

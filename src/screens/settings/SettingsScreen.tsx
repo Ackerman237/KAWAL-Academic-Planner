@@ -65,78 +65,103 @@ export default function SettingsScreen() {
 
   const open = (route: string) => () => router.push(route as never);
 
-  // Urutan frame 31:1345; efek suara, performa, nada alarm, dan arsip di atas Bantuan (keputusan pemilik).
+  // Dikelompokkan menurut keperluan (keputusan pemilik, menggantikan urutan frame 31:1345).
   // Tentang hanya ada di kartu profil, supaya tidak dobel dan pembaruan cepat dicapai (keputusan pemilik).
-  const rows: SettingsRow[] = [
+  const groups: { id: string; rows: SettingsRow[] }[] = [
+    {
+      id: 'academic',
+      rows: [
+        {
+          id: 'semester',
+          icon: Calendar,
+          title: t('settings.semester'),
+          subtitle: activeSemester?.name ?? t('settings.noSemester'),
+          onPress: open('/settings/semester'),
+        },
+        {
+          id: 'taskArchive',
+          icon: Archive,
+          title: t('settings.taskArchive'),
+          subtitle: t(`taskArchive.options.${getTaskArchivePreference()}.title`),
+          onPress: open('/settings/task-archive'),
+        },
+      ],
+    },
+    {
+      id: 'reminders',
+      rows: [
+        {
+          id: 'notifications',
+          icon: Bell,
+          title: t('settings.notificationsShort'),
+          subtitle: t('settings.notificationsShortSub'),
+          onPress: open('/settings/notifications'),
+        },
+        {
+          id: 'alarmSound',
+          icon: AlarmClock,
+          title: t('settings.alarmSound'),
+          subtitle: t('settings.alarmSoundSub'),
+          onPress: open('/settings/alarm-sound'),
+        },
+        {
+          id: 'sound',
+          icon: Volume2,
+          title: t('settings.sound'),
+          subtitle: t(`sound.${getSoundPackPreference()}`),
+          onPress: open('/settings/sound'),
+        },
+      ],
+    },
     {
       id: 'appearance',
-      icon: Palette,
-      title: t('settings.appearance'),
-      subtitle: t('settings.appearanceSub'),
-      onPress: open('/settings/appearance'),
+      rows: [
+        {
+          id: 'appearance',
+          icon: Palette,
+          title: t('settings.appearance'),
+          subtitle: t('settings.appearanceSub'),
+          onPress: open('/settings/appearance'),
+        },
+        {
+          id: 'language',
+          icon: Languages,
+          title: t('settings.language'),
+          subtitle: t(`language.options.${getLanguagePreference()}.title`),
+          onPress: open('/settings/language'),
+        },
+        {
+          id: 'performance',
+          icon: Cpu,
+          title: t('settings.performance'),
+          subtitle: getDeviceTierLabel(preference),
+          onPress: open('/settings/performance'),
+        },
+      ],
     },
     {
-      id: 'language',
-      icon: Languages,
-      title: t('settings.language'),
-      subtitle: t(`language.options.${getLanguagePreference()}.title`),
-      onPress: open('/settings/language'),
-    },
-    {
-      id: 'notifications',
-      icon: Bell,
-      title: t('settings.notificationsShort'),
-      subtitle: t('settings.notificationsShortSub'),
-      onPress: open('/settings/notifications'),
-    },
-    {
-      id: 'semester',
-      icon: Calendar,
-      title: t('settings.semester'),
-      subtitle: activeSemester?.name ?? t('settings.noSemester'),
-      onPress: open('/settings/semester'),
-    },
-    {
-      id: 'backup',
-      icon: CloudUpload,
-      title: t('settings.backup'),
-      subtitle: lastBackup,
-      onPress: open('/settings/backup'),
-    },
-    {
-      id: 'sound',
-      icon: Volume2,
-      title: t('settings.sound'),
-      subtitle: t(`sound.${getSoundPackPreference()}`),
-      onPress: open('/settings/sound'),
-    },
-    {
-      id: 'performance',
-      icon: Cpu,
-      title: t('settings.performance'),
-      subtitle: getDeviceTierLabel(preference),
-      onPress: open('/settings/performance'),
-    },
-    {
-      id: 'alarmSound',
-      icon: AlarmClock,
-      title: t('settings.alarmSound'),
-      subtitle: t('settings.alarmSoundSub'),
-      onPress: open('/settings/alarm-sound'),
-    },
-    {
-      id: 'taskArchive',
-      icon: Archive,
-      title: t('settings.taskArchive'),
-      subtitle: t(`taskArchive.options.${getTaskArchivePreference()}.title`),
-      onPress: open('/settings/task-archive'),
+      id: 'data',
+      rows: [
+        {
+          id: 'backup',
+          icon: CloudUpload,
+          title: t('settings.backup'),
+          subtitle: lastBackup,
+          onPress: open('/settings/backup'),
+        },
+      ],
     },
     {
       id: 'help',
-      icon: CircleHelp,
-      title: t('settings.help'),
-      subtitle: t('settings.helpSub'),
-      onPress: open('/settings/help'),
+      rows: [
+        {
+          id: 'help',
+          icon: CircleHelp,
+          title: t('settings.help'),
+          subtitle: t('settings.helpSub'),
+          onPress: open('/settings/help'),
+        },
+      ],
     },
   ];
 
@@ -144,8 +169,19 @@ export default function SettingsScreen() {
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppTopBar title={t('settings.title')} onBack={() => router.back()} backLabel={t('settings.back')} />
-        {rows.map(({ id, ...row }) => (
-          <AppMenuRow key={id} {...row} />
+        {groups.map((group) => (
+          <View key={group.id} style={styles.group}>
+            <Text style={styles.groupLabel} accessibilityRole="header">
+              {t(`settings.groups.${group.id}`)}
+            </Text>
+            <View style={styles.card}>
+              {group.rows.map(({ id, ...row }, index) => (
+                <View key={id} style={index > 0 && styles.divider}>
+                  <AppMenuRow {...row} grouped />
+                </View>
+              ))}
+            </View>
+          </View>
         ))}
         <View style={styles.version}>
           <Text style={styles.versionText}>{t('settings.version', { version: APP_VERSION })}</Text>
