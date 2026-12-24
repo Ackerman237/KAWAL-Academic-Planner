@@ -18,7 +18,7 @@
 - "Tambah jadwal" di Kalender kosong membuka menu tambah (+).
 - Teknis: pakai `Animated` bawaan (hanya geseran). Reanimated di layar ini membuat Modal terbuka tetapi tidak terlihat.
 - Saat menyusut, geser kiri/kanan pindah minggu.
-- Navbar (hanya Kalender) hilang setelah 2,5 detik tidak disentuh; tombol tambah tetap. Sentuhan atau gulir memunculkannya.
+- Navbar melayang (diubah 2026-12-25: berlaku di semua tab) turun setelah 30 detik tidak disentuh; tombol tambah tetap. Sentuhan di layar memunculkannya; tombol tambah dan menunya tidak.
 - Dini hari (sebelum 07:00) dilipat, default tertutup.
 - "Hapus hari ini saja" menyimpan pengecualian `DELETED` (tidak tampil, beda dengan dibatalkan).
 

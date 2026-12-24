@@ -67,8 +67,8 @@ export default function TabsLayoutScreen() {
     const sub = DeviceEventEmitter.addListener(NAV_COVERED_EVENT, setNavCovered);
     return () => sub.remove();
   }, []);
-  // Hanya gaya melayang; saat tutorial atau menu Tambah terbuka navbar tetap ada.
-  const navHidden = idleNav.idle && THEME.kawal.look.navStyle === 'FLOATING' && !tour && !isMenuOpen;
+  // Hanya gaya melayang; saat tutorial navbar tetap ada.
+  const navHidden = idleNav.idle && THEME.kawal.look.navStyle === 'FLOATING' && !tour;
   const tourRoute = tour?.route;
   useEffect(() => {
     if (tourRoute) router.navigate(tourRoute as never);
@@ -206,8 +206,9 @@ export default function TabsLayoutScreen() {
       collapsable={false}
       style={styles.root}
       onLayout={(e) => setRootHeight(e.nativeEvent.layout.height)}
-      {...idleNav.handlers}
     >
+      {/* Hanya sentuhan di layar dan navbar yang membangunkannya; tombol tambah dan menunya tidak. */}
+      <View style={styles.content} {...idleNav.handlers}>
       <Tabs
         backBehavior="firstRoute"
         tabBar={(props: NavBarProps) => <NavBar {...props} hidden={navHidden || navCovered} />}
@@ -238,6 +239,7 @@ export default function TabsLayoutScreen() {
           />
         ))}
       </Tabs>
+      </View>
 
       {!isAddScreen && !navCovered && (
         <>
