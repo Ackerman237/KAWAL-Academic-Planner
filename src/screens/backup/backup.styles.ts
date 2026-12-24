@@ -80,6 +80,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
 
     // Kartu Cadangan ke berkas
     fileBody: { marginTop: backup.fileHeadSpace, gap: backup.buttonGap },
+    contents: { gap: kawal.space.s16 },
     fileHint: { ...text.sessionHint, color: colors.textMuted },
 
     // Kartu Ruang yang dipakai

@@ -18,6 +18,14 @@ import { getMeetingLinksFromDb, getMeetingsFromDb, restoreMeetingsToDb } from '.
 import { reconcileAlarmQueue } from './alarmQueueRepo.ts';
 import { appStorage } from '../storage/appStorage.ts';
 import { getFrameRewards, restoreFrameRewards } from './avatarFrameRepo.ts';
+import {
+  BACKUP_SECTIONS,
+  mergeForRestore,
+  profileFromBackup,
+  selectBackupData,
+  type BackupSection,
+} from '../../domain/backupSelection.ts';
+import { getProfile, saveProfile } from './profileRepo.ts';
 import { getThemePreference } from './themeRepo.ts';
 import { deviceTierRepo } from './deviceTierRepo.ts';
 import { getSemestersFromDb, upsertSemesterToDb } from './semestersRepo.ts';
@@ -25,6 +33,43 @@ import { getSemestersFromDb, upsertSemesterToDb } from './semestersRepo.ts';
 const LAST_BACKUP_KEY = 'backup.lastMeta';
 /** Dicatat terpisah, supaya cadangan ke berkas tidak dikira sudah ada di Drive. */
 const LAST_DRIVE_BACKUP_KEY = 'backup.lastDriveMeta';
+
+/** Disimpan yang TIDAK dipilih, supaya bagian baru di versi berikutnya ikut dengan sendirinya. */
+const SKIPPED_KEY = 'backup.skipped';
+
+export function getBackupSections(): BackupSection[] {
+  const skipped = (appStorage.getString(SKIPPED_KEY) ?? '').split(',');
+  return BACKUP_SECTIONS.filter((s) => !skipped.includes(s));
+}
+
+export function setBackupSections(selected: BackupSection[]): void {
+  appStorage.setString(SKIPPED_KEY, BACKUP_SECTIONS.filter((s) => !selected.includes(s)).join(','));
+}
+
+/** Kosong bila tidak ada foto atau berkasnya tidak bisa dibaca. */
+async function readPhoto(): Promise<string | undefined> {
+  const { photoUri } = getProfile();
+  if (!photoUri) return undefined;
+  try {
+    const FileSystem = require('expo-file-system') as typeof import('expo-file-system');
+    return await FileSystem.readAsStringAsync(photoUri, { encoding: 'base64' });
+  } catch {
+    return undefined;
+  }
+}
+
+async function writePhoto(base64: string): Promise<void> {
+  try {
+    const FileSystem = require('expo-file-system') as typeof import('expo-file-system');
+    const target = `${FileSystem.documentDirectory}avatar-${Date.now()}.jpg`;
+    await FileSystem.writeAsStringAsync(target, base64, { encoding: 'base64' });
+    const previous = getProfile().photoUri;
+    saveProfile({ photoUri: target });
+    if (previous) await FileSystem.deleteAsync(previous, { idempotent: true });
+  } catch {
+    // Data lain sudah pulih; foto lama dibiarkan.
+  }
+}
 
 export function recordLastBackup(sizeBytes: number, toDrive = false): void {
   const meta = JSON.stringify({ timestamp: Date.now(), sizeBytes });
@@ -92,11 +137,11 @@ export function getDataCounts(): DataCounts {
   };
 }
 
-export function exportBackupToJson(appVersion: string = '0.1.0'): {
+export function exportBackupToJson(appVersion: string = '0.1.0', photo?: string): {
   rawJson: string;
   summary: BackupSummary;
 } {
-  const backupData = collectBackupData();
+  const backupData = { ...selectBackupData(collectBackupData(), getBackupSections(), getProfile()), photo };
 
   const envelope = createBackupEnvelope(backupData, appVersion);
   const rawJson = JSON.stringify(envelope, null, 2);
@@ -119,7 +164,8 @@ export async function exportBackupToKbk(
   password?: string,
   appVersion: string = '0.1.0'
 ): Promise<{ ok: true; bytes: Uint8Array; summary: BackupSummary } | { ok: false; message: string }> {
-  const { rawJson, summary } = exportBackupToJson(appVersion);
+  const photo = getBackupSections().includes('photo') ? await readPhoto() : undefined;
+  const { rawJson, summary } = exportBackupToJson(appVersion, photo);
   const encoded = await encodeKbk(rawJson, CURRENT_SCHEMA_VERSION, password);
   if (!encoded.ok) return { ok: false, message: encoded.message };
   return { ok: true, bytes: encoded.bytes, summary: { ...summary, sizeBytes: encoded.bytes.length } };
@@ -133,7 +179,13 @@ export async function restoreBackupFromKbk(
   if (!decoded.ok) {
     return { success: false, message: decoded.message, needsPassword: decoded.error === 'passwordRequired' };
   }
-  return restoreBackupFromJson(decoded.json);
+  const result = restoreBackupFromJson(decoded.json);
+  if (result.success) {
+    const validation = validateBackupEnvelope(decoded.json);
+    const photo = validation.isValid ? validation.envelope.data.photo : undefined;
+    if (typeof photo === 'string' && photo !== '') await writePhoto(photo);
+  }
+  return result;
 }
 
 export function restoreBackupFromJson(rawJson: string): {
@@ -150,7 +202,9 @@ export function restoreBackupFromJson(rawJson: string): {
   }
 
   const { envelope, summary } = validation;
-  const data = pruneOrphanBackupRows(envelope.data);
+  const data = pruneOrphanBackupRows(mergeForRestore(collectBackupData(), envelope.data));
+  // Lampiran tidak ada di berkas; bila catatan tidak dicadangkan, lampiran di HP dipertahankan.
+  const keepFiles = Array.isArray(envelope.data.included) && !envelope.data.included.includes('notes');
   const db = getDb();
 
   if (db) {
@@ -162,6 +216,8 @@ export function restoreBackupFromJson(rawJson: string): {
       expoDb.execSync('PRAGMA foreign_keys = ON;');
 
       expoDb.execSync('BEGIN IMMEDIATE;');
+
+      if (keepFiles) expoDb.execSync('CREATE TEMP TABLE kept_files AS SELECT * FROM meeting_files;');
 
       expoDb.execSync(`
         DELETE FROM alarm_queue;
@@ -196,6 +252,13 @@ export function restoreBackupFromJson(rawJson: string): {
         insertReminderToDb(r);
       }
 
+      if (keepFiles) {
+        expoDb.execSync(`
+          INSERT INTO meeting_files SELECT * FROM kept_files WHERE meeting_id IN (SELECT id FROM meetings);
+          DROP TABLE kept_files;
+        `);
+      }
+
       expoDb.execSync('COMMIT;');
     } catch (err: any) {
       try {
@@ -210,7 +273,9 @@ export function restoreBackupFromJson(rawJson: string): {
   }
 
   reconcileAlarmQueue();
-  restoreFrameRewards(data.rewards);
+  restoreFrameRewards(envelope.data.rewards);
+  const patch = profileFromBackup(envelope.data.profile);
+  if (Object.keys(patch).length > 0) saveProfile(patch);
 
   return {
     success: true,

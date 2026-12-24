@@ -689,6 +689,18 @@ export const en: Widen<typeof id> = {
   },
 
   backup: {
+    contentsTitle: 'What to back up',
+    contentsSub: 'Everything, unless you untick it.',
+    contentsHint:
+      'Your nickname, school level and semester list always come along. When restoring, anything you left out stays as it is on this phone.',
+    sections: {
+      schedule: 'Courses and schedule',
+      tasks: 'Tasks',
+      notes: 'Meeting notes',
+      profile: 'Full profile details',
+      photo: 'Profile photo',
+      rewards: 'Photo frames and streak',
+    },
     cardSub: 'Cloud storage',
     connectMsg: 'The app will ask for permission to store backups in your private Google Drive folder.',
     localSavedMsg: '{{courses}} courses, {{tasks}} tasks, and {{events}} schedules ({{size}} KB).',

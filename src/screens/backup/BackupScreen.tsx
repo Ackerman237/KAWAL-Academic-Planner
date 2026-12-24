@@ -28,6 +28,7 @@ import { MAX_BACKUP_BYTES } from '../../domain/backup.ts';
 import { formatDateIndoMedium, localTodayStr } from '../../domain/time.ts';
 import { BackupCard } from './components/BackupCard.tsx';
 import { DriveCard } from './components/DriveCard.tsx';
+import { ContentsCard } from './components/ContentsCard.tsx';
 import { StorageCard } from './components/StorageCard.tsx';
 import { PasswordSheet } from './components/PasswordSheet.tsx';
 import { useBackupDialog } from './components/useBackupDialog.tsx';
@@ -284,6 +285,8 @@ export default function BackupScreen() {
             <Text style={styles.subtitle}>{t('backup.subtitle')}</Text>
           </View>
         </View>
+
+        <ContentsCard />
 
         <DriveCard
           account={driveAccount}

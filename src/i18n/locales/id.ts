@@ -681,6 +681,18 @@ export const id = {
   },
 
   backup: {
+    contentsTitle: 'Isi cadangan',
+    contentsSub: 'Semua ikut, kecuali yang kamu lepas.',
+    contentsHint:
+      'Nama panggilan, jenjang, dan daftar semester selalu ikut. Saat dipulihkan, bagian yang tidak dicadangkan tetap seperti di HP.',
+    sections: {
+      schedule: 'Mata kuliah dan jadwal',
+      tasks: 'Tugas',
+      notes: 'Catatan pertemuan',
+      profile: 'Data diri lengkap',
+      photo: 'Foto profil',
+      rewards: 'Bingkai foto dan hitungan hari',
+    },
     cardSub: 'Penyimpanan awan',
     connectMsg: 'Aplikasi akan meminta izin menyimpan cadangan ke folder Google Drive pribadi.',
     localSavedMsg: '{{courses}} mata kuliah, {{tasks}} tugas, dan {{events}} jadwal ({{size}} KB).',

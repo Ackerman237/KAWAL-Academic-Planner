@@ -9,6 +9,8 @@ import type {
   Task,
 } from './types.ts';
 import type { FrameRewards } from './avatarFrame.ts';
+import type { BackupSection } from './backupSelection.ts';
+import type { Profile } from './profile.ts';
 import { BRAND } from '../config/brand.ts';
 import i18n from '../i18n/index.ts';
 
@@ -28,6 +30,12 @@ export interface BackupData {
   meetingLinks?: MeetingLink[];
   /** Bingkai foto dan hitungan harian; tidak ada di cadangan lama. */
   rewards?: FrameRewards;
+  /** Nama panggilan dan jenjang selalu ada; isian lain bila "data diri" dipilih. */
+  profile?: Partial<Profile>;
+  /** Foto profil (JPEG, base64). */
+  photo?: string;
+  /** Bagian yang dipilih saat mencadangkan; tidak ada di cadangan lama. */
+  included?: BackupSection[];
   prefs: Record<string, unknown>;
 }
 
@@ -68,7 +76,13 @@ export function pruneOrphanBackupRows(data: BackupData): BackupData {
     ...data,
     meetings,
     meetingLinks: (data.meetingLinks ?? []).filter((link) => meetingIds.has(link.meetingId)),
-    tasks: data.tasks.map((t) => (t.meetingId && !meetingIds.has(t.meetingId) ? { ...t, meetingId: undefined } : t)),
+    // Mata kuliah atau pertemuan yang tidak ikut: tautannya dilepas, barisnya tetap ada.
+    events: data.events.map((e) => (e.courseId && !courseIds.has(e.courseId) ? { ...e, courseId: undefined } : e)),
+    tasks: data.tasks.map((t) => ({
+      ...t,
+      courseId: t.courseId && !courseIds.has(t.courseId) ? undefined : t.courseId,
+      meetingId: t.meetingId && !meetingIds.has(t.meetingId) ? undefined : t.meetingId,
+    })),
     eventExceptions: data.eventExceptions.filter((x) => eventIds.has(x.eventId)),
     reminders: data.reminders.filter(
       (r) =>
