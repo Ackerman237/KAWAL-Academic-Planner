@@ -231,8 +231,6 @@ export function restoreBackupFromJson(rawJson: string): {
 
   const { envelope, summary } = validation;
   const data = pruneOrphanBackupRows(mergeForRestore(collectBackupData(), envelope.data));
-  // Lampiran tidak ada di berkas; bila catatan tidak dicadangkan, lampiran di HP dipertahankan.
-  const keepFiles = Array.isArray(envelope.data.included) && !envelope.data.included.includes('notes');
   const db = getDb();
 
   if (db) {
@@ -245,7 +243,8 @@ export function restoreBackupFromJson(rawJson: string): {
 
       expoDb.execSync('BEGIN IMMEDIATE;');
 
-      if (keepFiles) expoDb.execSync('CREATE TEMP TABLE kept_files AS SELECT * FROM meeting_files;');
+      // Lampiran tidak ada di berkas cadangan, jadi yang di HP disimpan dulu lalu dipasang lagi.
+      expoDb.execSync('CREATE TEMP TABLE kept_files AS SELECT * FROM meeting_files;');
 
       expoDb.execSync(`
         DELETE FROM alarm_queue;
@@ -280,12 +279,10 @@ export function restoreBackupFromJson(rawJson: string): {
         insertReminderToDb(r);
       }
 
-      if (keepFiles) {
-        expoDb.execSync(`
-          INSERT INTO meeting_files SELECT * FROM kept_files WHERE meeting_id IN (SELECT id FROM meetings);
-          DROP TABLE kept_files;
-        `);
-      }
+      expoDb.execSync(`
+        INSERT INTO meeting_files SELECT * FROM kept_files WHERE meeting_id IN (SELECT id FROM meetings);
+        DROP TABLE kept_files;
+      `);
 
       expoDb.execSync('COMMIT;');
     } catch (err: any) {
