@@ -104,7 +104,7 @@ export const AppDateSheet: React.FC<AppDateSheetProps> = ({ visible, value, onCh
                   accessibilityLabel={cell.date}
                 >
                   <View style={[styles.day, cell.date === today && styles.today, selected && styles.selected]}>
-                    <Text style={[styles.dayText, !cell.isCurrentMonth && styles.dayOutside, selected && styles.dayTextSelected]}>
+                    <Text style={[styles.dayText, !cell.isCurrentMonth && !selected && styles.dayOutside, selected && styles.dayTextSelected]}>
                       {cell.dayNumber}
                     </Text>
                   </View>
@@ -137,6 +137,6 @@ const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   today: { borderWidth: kawal.border.strong, borderColor: kawal.colors.primary },
   selected: { backgroundColor: kawal.colors.primary },
   dayText: { ...kawal.text.bodyMedium, color: kawal.colors.text },
-  dayOutside: { color: kawal.colors.textMuted },
+  dayOutside: { color: kawal.colors.text, opacity: kawal.outsideDayOpacity },
   dayTextSelected: { color: kawal.colors.onPrimary },
 });

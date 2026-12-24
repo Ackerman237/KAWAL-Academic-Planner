@@ -122,7 +122,7 @@ export function MonthCard({
                         style={[
                           styles.dayNumber,
                           i === 6 && styles.sunday,
-                          !cell.isCurrentMonth && styles.dayOutside,
+                          !cell.isCurrentMonth && !isSelected && styles.dayOutside,
                           isSelected && styles.dayNumberSelected,
                         ]}
                       >

@@ -1144,6 +1144,8 @@ export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL
     calendar: KAWAL_CALENDAR,
     // Panjang tepi memudar pada area geser.
     fade: { size: 28 },
+    // Tanggal di luar bulan: warna teks biasa yang dipudarkan, supaya beda di semua palet.
+    outsideDayOpacity: 0.45,
     session: KAWAL_SESSION,
     fonts: KAWAL_FONT_SETS[look.font],
     text: kawalTextFor(look.font),
