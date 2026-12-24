@@ -1,5 +1,6 @@
 package com.syukron.academicplanner
 
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 
@@ -11,6 +12,10 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 import expo.modules.ReactActivityDelegateWrapper
 
 class MainActivity : ReactActivity() {
+  override fun attachBaseContext(base: Context) {
+    super.attachBaseContext(DisplayScale.wrap(base))
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     setTheme(R.style.AppTheme);
     super.onCreate(null)

@@ -1,6 +1,7 @@
 package com.syukron.academicplanner
 
 import android.app.Application
+import android.content.Context
 import android.content.res.Configuration
 
 import com.facebook.react.PackageList
@@ -36,6 +37,10 @@ class MainApplication : Application(), ReactApplication {
           override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED
       }
   )
+
+  override fun attachBaseContext(base: Context) {
+    super.attachBaseContext(DisplayScale.wrap(base))
+  }
 
   override val reactHost: ReactHost
     get() = ReactNativeHostWrapper.createReactHost(applicationContext, reactNativeHost)

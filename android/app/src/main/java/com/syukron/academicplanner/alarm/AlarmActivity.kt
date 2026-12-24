@@ -1,6 +1,7 @@
 package com.syukron.academicplanner.alarm
 
 import android.app.Activity
+import com.syukron.academicplanner.DisplayScale
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -27,6 +28,10 @@ import java.util.Date
 import java.util.Locale
 
 class AlarmActivity : Activity() {
+  override fun attachBaseContext(base: Context) {
+    super.attachBaseContext(DisplayScale.wrap(base))
+  }
+
   private val closeReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
       finish()
