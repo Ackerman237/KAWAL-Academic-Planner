@@ -722,6 +722,7 @@ export const en: Widen<typeof id> = {
     none: 'No backup yet',
     note: 'Backups are only made when you tap the button.',
     noteAuto: 'Backed up automatically at most once a day, when something changed.',
+    restoring: 'Restoring data…',
     autoLabel: 'Automatic backup',
     autoAskTitle: 'Back up automatically?',
     autoAskMsg: 'Your changes are saved to Google Drive at most once a day, when the app is opened or closed.',

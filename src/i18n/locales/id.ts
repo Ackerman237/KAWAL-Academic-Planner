@@ -714,6 +714,7 @@ export const id = {
     none: 'Belum ada cadangan',
     note: 'Cadangan hanya dibuat saat kamu menekannya.',
     noteAuto: 'Dicadangkan otomatis paling banyak sekali sehari, bila ada perubahan.',
+    restoring: 'Memulihkan data…',
     autoLabel: 'Cadangkan otomatis',
     autoAskTitle: 'Cadangkan otomatis?',
     autoAskMsg: 'Perubahan datamu disimpan ke Google Drive paling banyak sekali sehari, saat aplikasi dibuka atau ditutup.',

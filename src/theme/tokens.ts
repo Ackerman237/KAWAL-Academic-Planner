@@ -1133,6 +1133,7 @@ export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL
     feedback: KAWAL_FEEDBACK,
     about: KAWAL_ABOUT,
     update: KAWAL_UPDATE,
+    loader: { size: 112, duration: 3000, trailLag: 0.03, cancelAfter: 10000, gap: 12, padding: 28 },
     backup: KAWAL_BACKUP,
     settings: KAWAL_SETTINGS,
     profile: KAWAL_PROFILE,
