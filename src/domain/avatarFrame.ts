@@ -53,6 +53,45 @@ export function countFinishedSemesters(semesters: Semester[], courses: Course[],
   ).length;
 }
 
+/** Yang ikut cadangan data: pilihan tampilan, bingkai yang sudah terbuka, dan hitungan harian. */
+export interface FrameRewards {
+  frame: FrameId;
+  ring: RingId;
+  unlocked: FrameId[];
+  streak?: OpenStreak;
+}
+
+/** Gabungkan dua hitungan harian; kalau tanggalnya bersambung (kemarin lalu hari ini), diteruskan. */
+export function mergeStreak(a: OpenStreak | undefined, b: OpenStreak | undefined): OpenStreak | undefined {
+  if (!a || !b) return a ?? b;
+  const [early, late] = a.day <= b.day ? [a, b] : [b, a];
+  if (early.day === late.day) return { day: late.day, count: Math.max(early.count, late.count) };
+  if (addDays(early.day, 1) === late.day) return { day: late.day, count: Math.max(late.count, early.count + 1) };
+  return late;
+}
+
+/**
+ * Pulihkan dari cadangan tanpa menghilangkan yang sudah diraih di HP ini.
+ * Isi berkas tidak dipercaya: nilai yang tidak dikenal diabaikan.
+ */
+export function mergeRewards(local: FrameRewards, saved: unknown): FrameRewards {
+  if (!saved || typeof saved !== 'object') return local;
+  const s = saved as Partial<FrameRewards>;
+  const unlocked = FRAME_IDS.filter(
+    (id) => local.unlocked.includes(id) || (Array.isArray(s.unlocked) && s.unlocked.includes(id))
+  );
+  const streak =
+    s.streak && /^\d{4}-\d{2}-\d{2}$/.test(String(s.streak.day)) && Number.isInteger(s.streak.count) && s.streak.count > 0
+      ? s.streak
+      : undefined;
+  return {
+    frame: s.frame !== undefined && unlocked.includes(s.frame) ? s.frame : local.frame,
+    ring: s.ring !== undefined && RING_IDS.includes(s.ring) ? s.ring : local.ring,
+    unlocked,
+    streak: mergeStreak(local.streak, streak),
+  };
+}
+
 /** Berapa dari target yang sudah dicapai (tidak melebihi target). */
 export function frameProgress(id: FrameId, stats: FrameStats): number {
   const { stat, goal } = FRAME_RULES[id];

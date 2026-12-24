@@ -8,6 +8,7 @@ import type {
   Semester,
   Task,
 } from './types.ts';
+import type { FrameRewards } from './avatarFrame.ts';
 import { BRAND } from '../config/brand.ts';
 import i18n from '../i18n/index.ts';
 
@@ -25,6 +26,8 @@ export interface BackupData {
   /** Tidak ada di cadangan lama. File lampiran sengaja tidak ikut. */
   meetings?: Meeting[];
   meetingLinks?: MeetingLink[];
+  /** Bingkai foto dan hitungan harian; tidak ada di cadangan lama. */
+  rewards?: FrameRewards;
   prefs: Record<string, unknown>;
 }
 

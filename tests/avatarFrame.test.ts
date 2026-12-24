@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FRAME_IDS, countFinishedSemesters, countOnTime, earnedFrames, nextStreak } from '../src/domain/avatarFrame.ts';
+import { FRAME_IDS, countFinishedSemesters, countOnTime, earnedFrames, mergeRewards, nextStreak } from '../src/domain/avatarFrame.ts';
 import { resources } from '../src/i18n/index.ts';
 
 test('hitungan harian: sama hari tetap, besoknya naik, terlewat mulai lagi', () => {
@@ -27,4 +27,18 @@ test('tiap bingkai punya nama di dua bahasa', () => {
   for (const dict of [resources.id.translation, resources.en.translation] as any[]) {
     for (const id of FRAME_IDS) assert.ok(dict.frames.name[id], id);
   }
+});
+
+test('pulihkan cadangan: hitungan bersambung dan yang sudah diraih tidak hilang', () => {
+  const local = { frame: 'plain', ring: 'yellow', unlocked: ['plain', 'toga'], streak: { day: '2026-12-25', count: 1 } } as any;
+  const saved = { frame: 'cat', ring: 'green', unlocked: ['plain', 'sprout', 'cat'], streak: { day: '2026-12-24', count: 14 } };
+  assert.deepEqual(mergeRewards(local, saved), {
+    frame: 'cat',
+    ring: 'green',
+    unlocked: ['plain', 'sprout', 'cat', 'toga'],
+    streak: { day: '2026-12-25', count: 15 },
+  });
+  // Cadangan lama atau isi rusak tidak mengubah apa pun.
+  assert.deepEqual(mergeRewards(local, undefined), local);
+  assert.deepEqual(mergeRewards(local, { frame: 'naga', ring: 1, unlocked: 'semua', streak: { day: 'x', count: -1 } }), local);
 });

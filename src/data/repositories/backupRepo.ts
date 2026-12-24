@@ -17,6 +17,7 @@ import { getRemindersFromDb, insertReminderToDb } from './remindersRepo.ts';
 import { getMeetingLinksFromDb, getMeetingsFromDb, restoreMeetingsToDb } from './meetingsRepo.ts';
 import { reconcileAlarmQueue } from './alarmQueueRepo.ts';
 import { appStorage } from '../storage/appStorage.ts';
+import { getFrameRewards, restoreFrameRewards } from './avatarFrameRepo.ts';
 import { getThemePreference } from './themeRepo.ts';
 import { deviceTierRepo } from './deviceTierRepo.ts';
 import { getSemestersFromDb, upsertSemesterToDb } from './semestersRepo.ts';
@@ -72,6 +73,7 @@ function collectBackupData(): BackupData {
     reminders: getRemindersFromDb(),
     meetings: getMeetingsFromDb(),
     meetingLinks: getMeetingLinksFromDb(),
+    rewards: getFrameRewards(),
     prefs: {
       theme: getThemePreference(),
       deviceTier: deviceTierRepo.getPreference(),
@@ -208,6 +210,7 @@ export function restoreBackupFromJson(rawJson: string): {
   }
 
   reconcileAlarmQueue();
+  restoreFrameRewards(data.rewards);
 
   return {
     success: true,

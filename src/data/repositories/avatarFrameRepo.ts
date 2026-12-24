@@ -4,8 +4,10 @@ import {
   countFinishedSemesters,
   countOnTime,
   earnedFrames,
+  mergeRewards,
   nextStreak,
   type FrameId,
+  type FrameRewards,
   type FrameStats,
   type OpenStreak,
   type RingId,
@@ -56,6 +58,18 @@ export function getUnlockedFrames(): FrameId[] {
 function readStreak(): OpenStreak | undefined {
   const [day, count] = (appStorage.getString(STREAK_KEY) ?? '').split(',');
   return day && count ? { day, count: Number(count) } : undefined;
+}
+
+export function getFrameRewards(): FrameRewards {
+  return { frame: getSelectedFrame(), ring: getRing(), unlocked: getUnlockedFrames(), streak: readStreak() };
+}
+
+export function restoreFrameRewards(saved: unknown): void {
+  const next = mergeRewards(getFrameRewards(), saved);
+  appStorage.setString(UNLOCKED_KEY, next.unlocked.join(','));
+  if (next.streak) appStorage.setString(STREAK_KEY, `${next.streak.day},${next.streak.count}`);
+  selectFrame(next.frame);
+  selectRing(next.ring);
 }
 
 export function getFrameStats(today: string): FrameStats {
