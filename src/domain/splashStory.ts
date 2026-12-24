@@ -8,8 +8,8 @@ import { DAILY } from './splashDaily.ts';
 import { points, type Bezier, type Key } from './splashTimeline.ts';
 
 /** Detik mulai tiap adegan. */
-export const SCENE_STARTS = [0, 1.3, 2.8, 4.3, 5.8, 6.9, 8.3, 9.3, 10.3, 11.3] as const;
-export const STORY_END = 12.8;
+export const SCENE_STARTS = [0, 1.8, 4.6, 7.4, 10.2, 12.8, 15.8, 17.8, 20, 22] as const;
+export const STORY_END = 23.6;
 export const STORY_EXIT_MS = 750;
 
 export function sceneAt(t: number): number {
@@ -41,41 +41,75 @@ function smooth(x: number): number {
 // ---------------------------------------------------------------------------
 // Benang
 
-export const ROPE_POINTS = 80;
+export const ROPE_POINTS = 96;
 export const ROPE_WIDTH = 6;
 
 const rope = (d: string) => samplePath(d, ROPE_POINTS);
 
-/** Bentuk benang untuk adegan 0..6. */
+/** Bentuk benang untuk adegan 0..5; adegan 6 melengkung jadi lingkaran lalu bingkai. */
 export const ROPE_SHAPES: readonly number[][] = [
   rope('M -20 430 C 50 340 110 500 200 424 C 280 356 340 470 410 410'),
   rope('M -20 300 C 70 330 130 345 200 340 C 270 335 340 318 410 296'),
   rope('M -20 290 C 60 345 130 300 215 368 C 290 425 345 300 410 300'),
+  // Kusut tetapi lapang: tiga simpul berjajar, tidak saling menimpa.
   rope(
-    'M -20 330 C 130 130 390 250 300 400 C 230 520 40 470 70 340 C 100 210 300 190 340 330 C 380 480 200 610 90 540 C -10 470 120 300 240 350 C 350 400 250 560 200 470 C 170 410 270 380 410 390'
+    'M -20 392 C 50 396 168 316 130 250 C 100 200 34 256 70 326 C 112 408 236 396 262 330 C 290 258 196 216 180 286 C 166 350 262 440 322 390 C 372 348 330 268 292 300 C 262 326 330 372 410 352'
   ),
   rope('M -20 362 C 70 318 140 410 195 364 C 250 318 320 400 410 352'),
   rope('M -20 340 C 100 340 290 340 410 340'),
-  rope(
-    'M 58 300 C 150 300 240 300 332 300 C 352 300 356 310 356 330 L 356 540 C 356 560 346 566 326 566 L 64 566 C 44 566 34 556 34 536 L 34 330 C 34 310 40 300 58 300'
-  ),
 ];
+
+/** Bingkai akhir benang: seukuran kartu logo (tengah x, tengah y, setengah sisi). */
+const RING = { x: 195, y: 445, r: 106, lineY: 340, lineLength: 430 } as const;
+
+/**
+ * Garis lurus ditekuk jadi lingkaran (selalu berupa busur mulus, tanpa sudut),
+ * lalu lingkarannya dipipihkan pelan-pelan jadi persegi membulat.
+ */
+function ringPoint(along: number, bend: number, square: number, axis: 0 | 1): number {
+  'worklet';
+  const s = along - 0.5;
+  if (square > 0) {
+    const a = s * Math.PI * 2;
+    const n = 2 + 4 * square;
+    const sin = Math.sin(a);
+    const cos = Math.cos(a);
+    const r = RING.r * Math.pow(Math.pow(Math.abs(sin), n) + Math.pow(Math.abs(cos), n), -1 / n);
+    return axis === 0 ? RING.x + r * sin : RING.y - r * cos;
+  }
+  const theta = Math.max(0.001, Math.PI * 2 * bend);
+  const length = RING.lineLength + (Math.PI * 2 * RING.r - RING.lineLength) * bend;
+  const radius = length / theta;
+  const top = RING.lineY + (RING.y - RING.r - RING.lineY) * bend;
+  return axis === 0 ? RING.x + radius * Math.sin(s * theta) : top + radius * (1 - Math.cos(s * theta));
+}
 
 /** Per adegan: [lebar ayunan, kecepatan ayunan] benang. */
 const BREATH: readonly (readonly [number, number])[] = [
-  [7, 3.4],
-  [3, 2.6],
-  [4, 3.2],
-  [6, 7],
-  [3, 5],
-  [1.6, 2.2],
-  [0, 0],
+  [7, 2.6],
+  [3, 2],
+  [4, 2.4],
+  [5, 4.5],
+  [3, 3.6],
+  [1.6, 2],
 ];
 
 /** Titik benang (x, y bergantian) pada waktu t, ditulis ke `out`. */
 export function ropeAt(t: number, out: number[]): number[] {
   'worklet';
-  const scene = Math.min(sceneAt(t), ROPE_SHAPES.length - 1);
+  const last = ROPE_SHAPES.length - 1;
+  if (sceneAt(t) > last) {
+    const since = t - SCENE_STARTS[last + 1]!;
+    const bend = smooth(since / 1.4);
+    const square = smooth((since - 1.25) / 0.6);
+    for (let i = 0; i < ROPE_POINTS; i++) {
+      const along = i / (ROPE_POINTS - 1);
+      out[i * 2] = ringPoint(along, bend, square, 0);
+      out[i * 2 + 1] = ringPoint(along, bend, square, 1);
+    }
+    return out;
+  }
+  const scene = sceneAt(t);
   const from = ROPE_SHAPES[Math.max(0, scene - 1)]!;
   const to = ROPE_SHAPES[scene]!;
   const start = SCENE_STARTS[scene]!;
@@ -84,7 +118,7 @@ export function ropeAt(t: number, out: number[]): number[] {
   for (let i = 0; i < ROPE_POINTS; i++) {
     const along = i / (ROPE_POINTS - 1);
     // Hentakan merambat dari kiri ke kanan.
-    const local = (t - start - along * 0.22) / 0.85;
+    const local = (t - start - along * 0.35) / 1.25;
     const p = scene === 0 ? 1 : springOut(local);
     const blend = smooth(local);
     const phase = along * 14;
@@ -99,9 +133,9 @@ export function ropeAt(t: number, out: number[]): number[] {
 /** [bagian benang yang tergambar, opacity] */
 export const ROPE_DRAW = points([
   [0.25, [0, 1], [0.4, 0, 0.2, 1]],
-  [1.25, [1, 1]],
-  [SCENE_STARTS[7] + 0.1, [1, 1]],
-  [SCENE_STARTS[7] + 0.5, [1, 0]],
+  [1.7, [1, 1]],
+  [SCENE_STARTS[7] + 0.25, [1, 1]],
+  [SCENE_STARTS[7] + 0.75, [1, 0]],
 ]);
 
 // ---------------------------------------------------------------------------
@@ -118,17 +152,18 @@ type Hang = readonly [number, number];
 /** Adegan 1..5: tempat gantung tiap barang; null = tidak tergantung. */
 const HANGS: readonly (readonly (Hang | null)[])[] = [
   [null, null, null, null, null, null, null, null, null, null],
-  [[0.15, 14], [0.26, 84], [0.37, 22], [0.48, 96], [0.58, 16], [0.68, 80], [0.77, 24], [0.85, 92], null, null],
-  [[0.15, 14], [0.26, 84], [0.37, 22], [0.48, 96], [0.58, 16], null, [0.77, 24], [0.85, 92], null, null],
-  [[0.08, 12], [0.19, 30], [0.28, 16], [0.38, 40], [0.47, 12], [0.55, 34], [0.64, 14], [0.73, 44], [0.83, 18], [0.93, 30]],
+  [[0.15, 14], [0.26, 84], [0.37, 22], [0.48, 96], [0.58, 16], [0.68, 80], [0.76, 24], [0.83, 92], null, null],
+  [[0.15, 14], [0.26, 84], [0.37, 22], [0.48, 96], [0.58, 16], null, [0.76, 24], [0.83, 92], null, null],
+  // Kusut: cukup lima barang, di tempat yang tidak saling menimpa.
+  [[0.25, 14], [0.31, 14], [0.4, 14], [0.76, 30], [0.92, 14], null, null, null, null, null],
   [[0.34, 18], [0.44, 52], [0.56, 20], [0.66, 56], null, null, null, null, null, null],
   [[0.17, 46], [0.39, 46], [0.61, 46], [0.83, 46], null, null, null, null, null, null],
 ];
 /** Adegan 6: masuk ke dalam kartu (titik tengah atas). */
 const IN_CARD: readonly (readonly [number, number] | null)[] = [
-  [145, 352], [245, 352], [145, 424], [245, 424], null, null, null, null, null, null,
+  [148, 396], [148, 466], [242, 466], [242, 396], null, null, null, null, null, null,
 ];
-const CARD_CENTER: readonly [number, number] = [195, 420];
+const CARD_CENTER: readonly [number, number] = [195, 445];
 /** Barang yang talinya putus di adegan "tertunda". */
 export const SNAPPED_TAG = 5;
 
@@ -148,7 +183,7 @@ export interface TagPose {
 function swing(since: number, seed: number, amount: number): number {
   'worklet';
   if (since < 0) return 0;
-  return amount * Math.exp(-2.6 * since) * Math.sin(8.5 * since + seed);
+  return amount * Math.exp(-1.8 * since) * Math.sin(6 * since + seed);
 }
 
 function ropePointAt(line: readonly number[], along: number, axis: 0 | 1): number {
@@ -165,10 +200,10 @@ function hangPose(index: number, t: number, scene: number, line: readonly number
   if (!hang) return null;
   const start = SCENE_STARTS[scene]!;
   const prev = HANGS[scene - 1]?.[index] ?? hang;
-  const move = springOut((t - start - index * 0.025) / 0.8);
+  const move = springOut((t - start - index * 0.05) / 1.2);
   const along = prev[0] + (hang[0] - prev[0]) * move;
   const thread = prev[1] + (hang[1] - prev[1]) * move;
-  const storm = scene === 3 ? 0.17 * Math.sin(t * 7 + index * 1.7) : 0;
+  const storm = scene === 3 ? 0.11 * Math.sin(t * 4.5 + index * 1.7) : 0;
   return {
     x: ropePointAt(line, along, 0),
     y: ropePointAt(line, along, 1),
@@ -180,10 +215,10 @@ function hangPose(index: number, t: number, scene: number, line: readonly number
 }
 
 /** Lama jatuh dan saat mendarat di benang untuk adegan "padat". */
-const DROP_TIME = 0.45;
+const DROP_TIME = 0.7;
 export function landingAt(index: number): number {
   'worklet';
-  return SCENE_STARTS[1] + 0.1 + index * 0.09 + DROP_TIME;
+  return SCENE_STARTS[1] + 0.15 + index * 0.14 + DROP_TIME;
 }
 
 /** Posisi satu barang pada waktu t; `line` adalah hasil `ropeAt(t)`. */
@@ -213,7 +248,7 @@ export function tagPose(index: number, t: number, line: readonly number[]): TagP
     // Baru saja lepas: jatuh bebas sambil berputar.
     const last = HANGS[scene - 1]?.[index];
     if (!last) return hidden;
-    const delay = index === SNAPPED_TAG && scene === 2 ? 0.35 : 0.05 + (index % 4) * 0.06;
+    const delay = index === SNAPPED_TAG && scene === 2 ? 0.8 : 0.05 + (index % 4) * 0.12;
     const fall = t - SCENE_STARTS[scene]! - delay;
     const anchorTime = SCENE_STARTS[scene]! - 0.001;
     const held = ropeAt(anchorTime, []);
@@ -222,12 +257,12 @@ export function tagPose(index: number, t: number, line: readonly number[]): TagP
     if (fall < 0) return { x, y, thread: last[1], angle: swing(-fall, index, 0.2), scale: 1, opacity: 1 };
     const side = index % 2 === 0 ? -1 : 1;
     return {
-      x: x + side * 60 * fall,
-      y: y + 760 * fall * fall - 60 * fall,
+      x: x + side * 50 * fall,
+      y: y + 500 * fall * fall - 60 * fall,
       thread: last[1] * Math.max(0, 1 - fall * 4),
       angle: side * 3.2 * fall,
       scale: 1,
-      opacity: 1 - smooth((fall - 0.6) / 0.35),
+      opacity: 1 - smooth((fall - 0.8) / 0.4),
     };
   }
 
@@ -239,11 +274,11 @@ export function tagPose(index: number, t: number, line: readonly number[]): TagP
     const fromX = ropePointAt(held, hang[0], 0);
     const fromY = ropePointAt(held, hang[0], 1) + hang[1];
     // Terbang melengkung masuk ke kartu.
-    const p = smooth((t - SCENE_STARTS[6] - index * 0.09) / 0.75);
+    const p = smooth((t - SCENE_STARTS[6] - index * 0.12) / 1.3);
     const arc = Math.sin(p * Math.PI);
-    const sink = smooth((t - SCENE_STARTS[7] - index * 0.04) / 0.4);
-    const x = fromX + (spot[0] - fromX) * p + arc * (index % 2 === 0 ? -36 : 36);
-    const y = fromY + (spot[1] - fromY) * p - arc * 46;
+    const sink = smooth((t - SCENE_STARTS[7] - index * 0.05) / 0.5);
+    const x = fromX + (spot[0] - fromX) * p;
+    const y = fromY + (spot[1] - fromY) * p - arc * 26;
     return {
       x: x + (CARD_CENTER[0] - x) * sink,
       y: y + (CARD_CENTER[1] - y) * sink,
@@ -269,9 +304,9 @@ export function sagRope(t: number, line: number[]): number[] {
     const spot = now ?? before;
     if (!spot) continue;
     let load: number;
-    if (scene === 1) load = springOut((t - landingAt(index)) / 0.6);
+    if (scene === 1) load = springOut((t - landingAt(index)) / 0.9);
     else {
-      const change = springOut((t - SCENE_STARTS[scene]! - (now ? 0 : 0.3)) / 0.8);
+      const change = springOut((t - SCENE_STARTS[scene]! - (now ? 0 : 0.6)) / 1.2);
       load = (before ? 1 : 0) + ((now ? 1 : 0) - (before ? 1 : 0)) * change;
     }
     if (load === 0) continue;
@@ -308,23 +343,42 @@ export const HOURS = ['07.30', '10.00', '13.00', '19.00'] as const;
 export const HOURS_X = [72, 156, 238, 316] as const;
 export const HOURS_Y = 312;
 
-/** Adegan logo dan kata memakai gerak splash harian, digeser sebesar ini. */
-export const DAILY_OFFSET = SCENE_STARTS[8] - DAILY.yellow[0]!.t;
+/** Adegan kata memakai gerak splash harian, diperlambat. */
+const WORD_AT = SCENE_STARTS[8] + 0.45;
+const WORD_SLOW = 1.5;
+/** Waktu cerita ke waktu splash harian. */
+export function wordTime(t: number): number {
+  'worklet';
+  return DAILY.yellow[0]!.t + (t - WORD_AT) / WORD_SLOW;
+}
 
-/** [skala, opacity] kartu logo menggantikan garis kartu. */
+/** [skala, opacity] kartu logo muncul dari dalam bingkai benang. */
 export const LOGO_IN = points([
-  [SCENE_STARTS[7], [1.27, 0], EASE_MOVE],
+  [SCENE_STARTS[7], [0.55, 0], [0.2, 0.9, 0.3, 1.25]],
   [SCENE_STARTS[7] + 0.55, [1, 1]],
 ]);
 /** [geser Y, opacity] cincin jatuh. */
 export const RINGS_IN = points([
-  [SCENE_STARTS[7] + 0.15, [-60, 0], [0.55, 0, 1, 0.45]],
-  [SCENE_STARTS[7] + 0.45, [0, 1]],
+  [SCENE_STARTS[7] + 0.3, [-60, 0], [0.55, 0, 1, 0.45]],
+  [SCENE_STARTS[7] + 0.65, [0, 1]],
 ]);
-/** [opacity angka hari ini, opacity huruf K] */
-export const DAY_TO_LETTER = points([
-  [SCENE_STARTS[7] + 0.5, [0.5, 0]],
-  [SCENE_STARTS[7] + 0.75, [0, 1]],
+/** [goresan pendek, goresan panjang] centang besar di kartu, 0..1. */
+export const CHECK_DRAW = points([
+  [SCENE_STARTS[7] + 0.75, [0, 0], [0.4, 0, 1, 1]],
+  [SCENE_STARTS[7] + 1.05, [1, 0], [0.2, 0.8, 0.3, 1]],
+  [SCENE_STARTS[7] + 1.55, [1, 1]],
+]);
+/** [skala] centang menghentak begitu selesai digores. */
+export const CHECK_POP = points([
+  [SCENE_STARTS[7] + 1.55, [1]],
+  [SCENE_STARTS[7] + 1.7, [1.14]],
+  [SCENE_STARTS[7] + 1.95, [1]],
+]);
+/** [opacity centang, opacity huruf K, skala huruf K] */
+export const CHECK_TO_LETTER = points([
+  [SCENE_STARTS[8], [1, 0, 0.6]],
+  [SCENE_STARTS[8] + 0.25, [0, 1, 1.1]],
+  [SCENE_STARTS[8] + 0.45, [0, 1, 1]],
 ]);
 
 export const TAGLINE_IN = points([
@@ -340,7 +394,7 @@ export const BUTTON_IN = points([
 export const STORY_LAYOUT = {
   captionTop: 118,
   wordCenterY: 354,
-  taglineTop: 465,
+  taglineTop: 402,
   button: { top: 600, width: 258, height: 72 },
   replayGap: 22,
   /** Tepi bergelombang tirai keluar, lebar gelombang dalam satuan bingkai. */

@@ -25,3 +25,11 @@ Konsep dan garis waktu: `docs/notes/splash-harian-animasi-baru.md`.
 - Hemat gerak: tampilan akhir diam dengan tombol akhir saja.
 - Subjudul baris putar ulang "Tonton lagi animasi perkenalan" tidak ada di Figma.
 - Baris "Putar cerita pembuka" di Tentang: keputusan pemilik 2026-12-24.
+
+## Masukan kedua (2026-12-24)
+- Kusut terlalu menumpuk: simpul dibuat berjajar, hanya lima barang.
+- Lurus ke kotak masih kaku: garis ditekuk jadi busur, lingkaran, lalu persegi membulat; kartu logo muncul dari dalamnya.
+- Angka tanggal di kartu kurang kelihatan: diganti centang besar yang digores lalu berubah jadi huruf K.
+- Terlalu cepat (hanya tampil sekali): sekitar 23,6 detik; bisa dilewati, diketuk maju, atau ditahan.
+- Huruf KAWAL: tegak dari Poppins SemiBold (tinggi rata, ujung lurus, sudut dilembutkan, jarak antar huruf longgar). Berlaku juga untuk splash harian. Logo K kalender tidak diubah.
+- Tagline didekatkan ke kata KAWAL.

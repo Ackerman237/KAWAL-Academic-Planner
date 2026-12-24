@@ -15,7 +15,14 @@ export const WordGlyph: React.FC<WordGlyphProps> = ({ index, width, height, colo
   const letter = WORD.letters[index]!;
   return (
     <Svg width={width} height={height} viewBox={`0 ${-GLYPH_PAD} ${WORD.width} ${WORD.capHeight + GLYPH_PAD * 2}`}>
-      <Path d={letter.path} x={letter.x} fill={color} />
+      <Path
+        d={letter.path}
+        x={letter.x}
+        fill={color}
+        stroke={color}
+        strokeWidth={WORD.soften}
+        strokeLinejoin="round"
+      />
     </Svg>
   );
 };

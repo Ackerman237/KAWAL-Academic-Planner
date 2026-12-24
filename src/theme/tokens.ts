@@ -1213,7 +1213,6 @@ export const KAWAL_STORY = {
   tagTextSize: 14.4,
   hourSize: 17,
   hourOpacity: 0.9,
-  daySize: 48,
   taglineSize: 21,
   taglineOpacity: 0.85,
   buttonSize: 30,

@@ -1,14 +1,15 @@
 import React from 'react';
-import { Text, View, type ViewStyle } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { LogoCard, LogoLetter, LogoRings } from '../../../components/ui/kawal/AppLogo.tsx';
 import { kFlight, letterPivot, logoWordLayout } from '../../../domain/logoWord.ts';
 import { DAILY } from '../../../domain/splashDaily.ts';
-import { DAILY_OFFSET, DAY_TO_LETTER, LOGO_IN, RINGS_IN, STORY_LAYOUT } from '../../../domain/splashStory.ts';
+import { CHECK_TO_LETTER, LOGO_IN, RINGS_IN, STORY_LAYOUT, wordTime } from '../../../domain/splashStory.ts';
 import { sample } from '../../../domain/splashTimeline.ts';
 import { KAWAL_STORY as S } from '../../../theme/tokens.ts';
 import { storyStyles as styles } from '../story.styles.ts';
 import { SplashLayer, pivot } from './SplashLayer.tsx';
+import { StoryCheck } from './StoryCheck.tsx';
 import { WordGlyph } from './WordGlyph.tsx';
 
 export interface StoryLogoProps {
@@ -17,7 +18,7 @@ export interface StoryLogoProps {
   height: number;
 }
 
-/** Kartu kalender jadi logo (angka hari ini jadi huruf K), lalu jadi kata KAWAL. */
+/** Kartu kalender jadi logo (centang jadi huruf K), lalu jadi kata KAWAL. */
 export const StoryLogo: React.FC<StoryLogoProps> = ({ time, width, height }) => {
   const layout = logoWordLayout(width, height, STORY_LAYOUT.wordCenterY);
   const { u, logoBox, logoW, cardCenterDy, k, wordSize, wordBox } = layout;
@@ -25,7 +26,7 @@ export const StoryLogo: React.FC<StoryLogoProps> = ({ time, width, height }) => 
   const cardFrame = (t: number): ViewStyle => {
     'worklet';
     const enter = sample(t, LOGO_IN);
-    const out = sample(t - DAILY_OFFSET, DAILY.cardOut);
+    const out = sample(wordTime(t), DAILY.cardOut);
     return {
       opacity: enter[1]! * out[1]!,
       transform: pivot(0, cardCenterDy, [{ scale: enter[0]! * out[0]! }]),
@@ -34,29 +35,26 @@ export const StoryLogo: React.FC<StoryLogoProps> = ({ time, width, height }) => 
   const ringsFrame = (t: number): ViewStyle => {
     'worklet';
     const enter = sample(t, RINGS_IN);
-    const v = sample(t - DAILY_OFFSET, DAILY.rings);
+    const v = sample(wordTime(t), DAILY.rings);
     return { opacity: enter[1]! * v[1]!, transform: [{ translateY: (enter[0]! + v[0]!) * u }] };
-  };
-  const dayFrame = (t: number): ViewStyle => {
-    'worklet';
-    return { opacity: sample(t, DAY_TO_LETTER)[0]! * sample(t, LOGO_IN)[1]! };
   };
   const inkFrame = (t: number): ViewStyle => {
     'worklet';
+    const letter = sample(t, CHECK_TO_LETTER);
     return {
-      opacity: sample(t, DAY_TO_LETTER)[1]! * (1 - sample(t - DAILY_OFFSET, DAILY.yellow)[0]!),
-      transform: pivot(0, cardCenterDy, [{ scale: sample(t - DAILY_OFFSET, DAILY.stamp)[0]! }]),
+      opacity: letter[1]! * (1 - sample(wordTime(t), DAILY.yellow)[0]!),
+      transform: pivot(0, cardCenterDy, [{ scale: letter[2]! * sample(wordTime(t), DAILY.stamp)[0]! }]),
     };
   };
   const wordFrame = (t: number): ViewStyle => {
     'worklet';
-    return { transform: [{ scale: sample(t - DAILY_OFFSET, DAILY.grow)[0]! }] };
+    return { transform: [{ scale: sample(wordTime(t), DAILY.grow)[0]! }] };
   };
   const kFrame = (t: number): ViewStyle => {
     'worklet';
-    const f = kFlight(sample(t - DAILY_OFFSET, DAILY.place)[0]!, k);
+    const f = kFlight(sample(wordTime(t), DAILY.place)[0]!, k);
     return {
-      opacity: sample(t - DAILY_OFFSET, DAILY.yellow)[0]!,
+      opacity: sample(wordTime(t), DAILY.yellow)[0]!,
       transform: [
         { translateX: f.x },
         { translateY: f.y },
@@ -68,7 +66,7 @@ export const StoryLogo: React.FC<StoryLogoProps> = ({ time, width, height }) => 
     const at = letterPivot(i + 1, layout);
     return (t: number): ViewStyle => {
       'worklet';
-      const v = sample(t - DAILY_OFFSET, DAILY.letters[i]!);
+      const v = sample(wordTime(t), DAILY.letters[i]!);
       return {
         opacity: v[0]!,
         transform: [
@@ -93,14 +91,7 @@ export const StoryLogo: React.FC<StoryLogoProps> = ({ time, width, height }) => 
       <View pointerEvents="none" style={[styles.absolute, logoBox]}>
         {layer(cardFrame, <LogoCard width={logoW} />)}
         {layer(ringsFrame, <LogoRings width={logoW} />)}
-        {layer(
-          dayFrame,
-          <View style={styles.dayBox}>
-            <Text style={[styles.day, { fontSize: S.daySize * u }]} allowFontScaling={false}>
-              {new Date().getDate()}
-            </Text>
-          </View>
-        )}
+        <StoryCheck time={time} width={logoW} />
         {layer(inkFrame, <LogoLetter width={logoW} tone="ink" />)}
       </View>
       <SplashLayer time={time} frame={wordFrame} style={[styles.absolute, wordBox]}>

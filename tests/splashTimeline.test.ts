@@ -130,17 +130,27 @@ test('cerita pertama: benang lurus di "atur rencana", barang tergantung, berakhi
   const line = STORY.sagRope(busy, STORY.ropeAt(busy, []));
   const hung = STORY.tagPose(STORY.SNAPPED_TAG, busy, line);
   assert.ok(hung.thread > 0 && hung.opacity === 1);
-  const later = STORY.SCENE_STARTS[2] + 0.9;
+  const later = STORY.SCENE_STARTS[2] + 1.6;
   assert.ok(STORY.tagPose(STORY.SNAPPED_TAG, later, STORY.ropeAt(later, [])).y > hung.y + 100);
 
   const end = STORY.STORY_END;
   for (let i = 0; i < STORY.TAG_KINDS.length; i++) assert.equal(STORY.tagPose(i, end, STORY.ropeAt(end, [])).opacity, 0);
   assert.equal(sample(end, STORY.ROPE_DRAW)[1], 0, 'benang sudah jadi logo');
   for (const c of STORY.CAPTIONS) assert.equal(sample(end, c)[0], 0);
-  const daily = end - STORY.DAILY_OFFSET;
+  const daily = STORY.wordTime(end);
   assert.deepEqual(sample(daily, DAILY.yellow), [1]);
   for (const l of DAILY.letters) assert.deepEqual(sample(daily, l), [1, 0, 1, 1]);
   assert.deepEqual(sample(end, STORY.BUTTON_IN), [1, 0]);
+});
+
+test('cerita pertama: bingkai benang pas dengan kartu logo, centang jadi K', () => {
+  const ring = STORY.ropeAt(STORY.SCENE_STARTS[7], []);
+  const xs = ring.filter((_, i) => i % 2 === 0);
+  const ys = ring.filter((_, i) => i % 2 === 1);
+  assert.ok(Math.abs(Math.min(...xs) - 89) < 2 && Math.abs(Math.max(...xs) - 301) < 2);
+  assert.ok(Math.abs(Math.min(...ys) - 339) < 2 && Math.abs(Math.max(...ys) - 551) < 2);
+  assert.deepEqual(sample(STORY.SCENE_STARTS[8] - 0.1, STORY.CHECK_DRAW), [1, 1]);
+  assert.equal(sample(STORY.STORY_END, STORY.CHECK_TO_LETTER)[0], 0);
 });
 
 test('hentakan benang: mulai 0, sempat lewat, lalu tepat 1', () => {
