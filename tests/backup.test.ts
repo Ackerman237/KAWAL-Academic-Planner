@@ -209,6 +209,9 @@ test('backupRepo: exportBackupToJson and restoreBackupFromJson round-trip safely
   const meta = getLastBackupMetadata();
   assert.ok(meta.timestamp > 0);
   assert.equal(meta.sizeBytes, summary.sizeBytes);
+  assert.equal(getLastBackupMetadata(true).timestamp, 0, 'cadangan berkas bukan cadangan Drive');
+  recordLastBackup(summary.sizeBytes, true);
+  assert.ok(getLastBackupMetadata(true).timestamp > 0);
 
   const restoreRes = restoreBackupFromJson(rawJson);
   assert.equal(restoreRes.success, true);

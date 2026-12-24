@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, Calendar, Clock, ListChecks, MapPin, Search, X } from 'lucide-react-native';
@@ -37,8 +38,27 @@ export interface SearchModalProps {
 }
 
 export function SearchModal(props: SearchModalProps) {
+  const { theme } = useTheme();
+  // Jendela Modal menyalin warna ikon status bar saat dibuka, jadi warnanya diganti sesaat sebelumnya:
+  // Beranda memakai ikon putih yang tidak terbaca di latar pencarian.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!props.visible) return undefined;
+    const id = setTimeout(() => setReady(true), 32);
+    return () => {
+      clearTimeout(id);
+      setReady(false);
+    };
+  }, [props.visible]);
+
   // Isi baru dipasang saat dibuka, sehingga kata kunci dan data selalu segar.
-  return props.visible ? <SearchContent {...props} /> : null;
+  if (!props.visible) return null;
+  return (
+    <>
+      <StatusBar style={theme.isDark ? 'light' : 'dark'} backgroundColor={theme.kawal.colors.bg} />
+      {ready && <SearchContent {...props} />}
+    </>
+  );
 }
 
 const shortDate = (date: Date) =>

@@ -11,7 +11,7 @@
 
 ## Yang diubah
 - **Desain baru**: Semua layar utama didesain ulang supaya lebih tenang dan mudah dibaca, terang maupun gelap.
-- **Beranda**: Kartu geser menampilkan kelas berikutnya dan tugas terdekat.
+- **Beranda**: Kartu geser menampilkan kelas berikutnya dan tugas terdekat, dan berputar terus ke arah yang sama.
 - **Centang tugas**: Di layar Tugas, tugas yang dicentang langsung pindah ke Selesai tanpa notifikasi. Salah centang bisa dikembalikan dari sana.
 - **Kalender**: Tampilan bulan mengikuti jari dan linimasanya lebih jelas.
 - **Tugas**: Dibagi jadi Aktif, Mendesak, dan Selesai. Mendesak berisi tugas terlambat, prioritas tinggi, dan yang tenggatnya sudah dekat.
@@ -29,6 +29,11 @@
 - **Jam di semua form**: Mengubah jam mulai tidak lagi membuat durasinya melar.
 - **Nama mata kuliah**: Singkatan dan gelar seperti PHP atau M.Kom. tidak lagi diubah huruf besarnya.
 - **Ujian di Kalender dan Beranda**: Nama mata kuliahnya ikut tampil.
+- **Ruang di kartu mata kuliah**: Ruang ujian tidak lagi tampil sebagai ruang kelas.
+- **Cadangan terakhir di kartu Google Drive**: Cadangan ke berkas tidak lagi tercatat sebagai cadangan Drive.
+- **Tanggal kosong di Kalender**: Teksnya tidak lagi menyebut hari ini di tanggal lain.
+- **Ubah ruang mata kuliah**: Jadwal kuliahnya ikut memakai ruang yang baru.
+- **Tambah mata kuliah**: Masuk ke semester yang sedang dilihat.
 - **Tanggal bertitik**: Hari yang hanya berisi tugas sekarang diberi titik di Kalender.
 - **Tugas terlambat**: Jumlah harinya dihitung sesuai tanggal di kalender.
 - **Catatan tugas**: Catatan yang sedang diketik ikut tersimpan saat tugas ditandai selesai.

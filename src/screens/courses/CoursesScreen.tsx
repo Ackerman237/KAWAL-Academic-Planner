@@ -80,7 +80,8 @@ export default function CoursesScreen() {
       showAlert({ title: t('courses.attention'), message: t('courses.noActiveSemester') });
       return;
     }
-    router.push('/course-form');
+    // Masuk ke semester yang sedang dilihat, bukan selalu semester aktif.
+    router.push({ pathname: '/course-form', params: { semesterId: currentSemesterId } });
   };
 
   const openConflict = () => {

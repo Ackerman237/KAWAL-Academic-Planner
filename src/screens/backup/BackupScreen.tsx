@@ -46,6 +46,7 @@ export default function BackupScreen() {
   const [syncing, setSyncing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [lastMeta, setLastMeta] = useState(() => getLastBackupMetadata());
+  const [driveMeta, setDriveMeta] = useState(() => getLastBackupMetadata(true));
   // Berkas lama yang dikunci kata sandi, menunggu kata sandinya.
   const [locked, setLocked] = useState<Uint8Array | null>(null);
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
@@ -60,7 +61,9 @@ export default function BackupScreen() {
     };
   }, []);
 
-  const lastDate = lastMeta.timestamp === 0 ? null : formatDateIndoMedium(localTodayStr(lastMeta.timestamp));
+  const dateOf = (timestamp: number) => (timestamp === 0 ? null : formatDateIndoMedium(localTodayStr(timestamp)));
+  const lastDate = dateOf(lastMeta.timestamp);
+  const driveDate = dateOf(driveMeta.timestamp);
 
   const showFailure = (title: string, message: string) =>
     show({ icon: 'alert', failed: true, title, message, confirmLabel: t('backup.close') });
@@ -68,9 +71,10 @@ export default function BackupScreen() {
   const showSuccess = (title: string, message: string) =>
     show({ icon: 'done', title, message, confirmLabel: t('backup.finish') });
 
-  const markBackedUp = (sizeBytes: number) => {
-    recordLastBackup(sizeBytes);
+  const markBackedUp = (sizeBytes: number, toDrive = false) => {
+    recordLastBackup(sizeBytes, toDrive);
     setLastMeta(getLastBackupMetadata());
+    setDriveMeta(getLastBackupMetadata(true));
   };
 
   const connect = async () => {
@@ -120,7 +124,7 @@ export default function BackupScreen() {
       if (!exported.ok) throw new Error(exported.message);
       const { summary } = exported;
       const driveRes = await uploadBackupToDrive(exported.bytes);
-      markBackedUp(exported.bytes.length);
+      markBackedUp(exported.bytes.length, true);
       showSuccess(
         t('backup.uploadedTitle'),
         t('backup.uploadedMsg', {
@@ -283,7 +287,7 @@ export default function BackupScreen() {
 
         <DriveCard
           account={driveAccount}
-          lastBackup={lastDate && `${lastDate}, ${lastMeta.formattedSize}`}
+          lastBackup={driveDate && `${driveDate}, ${driveMeta.formattedSize}`}
           syncing={syncing}
           busy={busy}
           onAccount={handleAccount}

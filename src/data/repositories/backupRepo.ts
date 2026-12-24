@@ -22,14 +22,18 @@ import { deviceTierRepo } from './deviceTierRepo.ts';
 import { getSemestersFromDb, upsertSemesterToDb } from './semestersRepo.ts';
 
 const LAST_BACKUP_KEY = 'backup.lastMeta';
+/** Dicatat terpisah, supaya cadangan ke berkas tidak dikira sudah ada di Drive. */
+const LAST_DRIVE_BACKUP_KEY = 'backup.lastDriveMeta';
 
-export function recordLastBackup(sizeBytes: number): void {
-  appStorage.setString(LAST_BACKUP_KEY, JSON.stringify({ timestamp: Date.now(), sizeBytes }));
+export function recordLastBackup(sizeBytes: number, toDrive = false): void {
+  const meta = JSON.stringify({ timestamp: Date.now(), sizeBytes });
+  appStorage.setString(LAST_BACKUP_KEY, meta);
+  if (toDrive) appStorage.setString(LAST_DRIVE_BACKUP_KEY, meta);
 }
 
-function readLastBackup(): { timestamp: number; sizeBytes: number } {
+function readLastBackup(key: string): { timestamp: number; sizeBytes: number } {
   try {
-    const { timestamp, sizeBytes } = JSON.parse(appStorage.getString(LAST_BACKUP_KEY) ?? '{}');
+    const { timestamp, sizeBytes } = JSON.parse(appStorage.getString(key) ?? '{}');
     if (Number.isFinite(timestamp) && Number.isFinite(sizeBytes)) return { timestamp, sizeBytes };
   } catch {
     // Catatan rusak dianggap belum ada cadangan.
@@ -37,8 +41,12 @@ function readLastBackup(): { timestamp: number; sizeBytes: number } {
   return { timestamp: 0, sizeBytes: 0 };
 }
 
-export function getLastBackupMetadata(): { timestamp: number; sizeBytes: number; formattedSize: string } {
-  const meta = readLastBackup();
+export function getLastBackupMetadata(driveOnly = false): {
+  timestamp: number;
+  sizeBytes: number;
+  formattedSize: string;
+} {
+  const meta = readLastBackup(driveOnly ? LAST_DRIVE_BACKUP_KEY : LAST_BACKUP_KEY);
 
   return {
     ...meta,

@@ -153,7 +153,7 @@ export function insertCourseWithScheduleToDb(course: Course, events: Event[] = [
  * Simpan "Ubah mata kuliah". Judul jadwal dan pengingat yang menyalin nama lama ikut diganti.
  * `events` adalah jadwal mingguan tambahan dari sakelar di form.
  */
-export function updateCourseInDb(course: Course, previousName: string, events: Event[] = []): void {
+export function updateCourseInDb(course: Course, previous: Course, events: Event[] = []): void {
   const db = getDb();
   if (!db) return;
 
@@ -172,14 +172,21 @@ export function updateCourseInDb(course: Course, previousName: string, events: E
         course.id,
       ]
     );
-    if (course.name !== previousName) {
+    if (course.name !== previous.name) {
       expoDb.runSync(
         `UPDATE reminders SET title = ?, updated_at = ? WHERE title = ? AND event_id IN (SELECT id FROM events WHERE course_id = ?);`,
-        [course.name, course.updatedAt, previousName, course.id]
+        [course.name, course.updatedAt, previous.name, course.id]
       );
       expoDb.runSync(
         `UPDATE events SET title = ?, updated_at = ? WHERE course_id = ? AND title = ?;`,
-        [course.name, course.updatedAt, course.id, previousName]
+        [course.name, course.updatedAt, course.id, previous.name]
+      );
+    }
+    if ((course.className ?? null) !== (previous.className ?? null)) {
+      // Hanya kuliah yang masih memakai ruang lama; ruang yang diatur sendiri tetap.
+      expoDb.runSync(
+        `UPDATE events SET room = ?, updated_at = ? WHERE course_id = ? AND kind = 'LECTURE' AND room IS ? AND deleted_at IS NULL;`,
+        [course.className ?? null, course.updatedAt, course.id, previous.className ?? null]
       );
     }
     events.forEach((event) => insertEventRow(expoDb, event));
@@ -330,7 +337,8 @@ export function buildCoursesViewData(params: {
         const timeRange = `${formatMinutesToTime(ev.startMin)} – ${formatMinutesToTime(ev.endMin)}`;
         scheduleParts.push(`${dayName} ${timeRange}`);
       }
-      if (ev.room && !primaryRoom && ev.room !== c.className) {
+      // Ruang ujian atau praktikum bukan ruang kelasnya.
+      if (ev.kind === 'LECTURE' && ev.room && !primaryRoom && ev.room !== c.className) {
         primaryRoom = ev.room;
       }
     }

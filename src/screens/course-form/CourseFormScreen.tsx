@@ -62,7 +62,7 @@ export default function CourseFormScreen() {
   const { colors, form } = theme.kawal;
   const { t } = useTranslation();
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, semesterId } = useLocalSearchParams<{ id?: string; semesterId?: string }>();
 
   // Dibaca sekali saat dibuka, supaya isian tidak tertimpa ketika layar digambar ulang.
   const [data] = useState(() => {
@@ -70,7 +70,7 @@ export default function CourseFormScreen() {
     const semesters = getSemestersFromDb();
     const semester = course
       ? semesters.find((s) => s.id === course.semesterId)
-      : (semesters.find((s) => s.isActive) ?? semesters[0]);
+      : (semesters.find((s) => s.id === semesterId) ?? semesters.find((s) => s.isActive) ?? semesters[0]);
     return { course, semester };
   });
   const { course, semester } = data;
@@ -137,7 +137,7 @@ export default function CourseFormScreen() {
     try {
       if (course) {
         const next = { ...course, ...courseFields(draft), updatedAt: now };
-        updateCourseInDb(next, course.name, buildCourseSchedules(next, draft, semester, now));
+        updateCourseInDb(next, course, buildCourseSchedules(next, draft, semester, now));
       } else {
         const others = getCoursesFromDb(semester.id);
         const next = {
