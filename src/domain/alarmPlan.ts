@@ -3,6 +3,7 @@ import type {
   Event,
   EventException,
   Task,
+  Course,
   AlarmDraft,
 } from './types.ts';
 import { expandOccurrences } from './occurrences.ts';
@@ -37,6 +38,7 @@ export interface PlanAlarmsParams {
   events: Event[];
   exceptions: EventException[];
   tasks: Task[];
+  courses?: Course[];
   now: number;
   todayStr: string;
   horizonDays?: number;
@@ -49,6 +51,7 @@ export function planAlarms(params: PlanAlarmsParams): AlarmDraft[] {
     events,
     exceptions,
     tasks,
+    courses = [],
     now,
     todayStr,
     horizonDays = 14,
@@ -67,6 +70,9 @@ export function planAlarms(params: PlanAlarmsParams): AlarmDraft[] {
   for (const e of events) {
     eventMap.set(e.id, e);
   }
+
+  const courseNames = new Map(courses.map((c) => [c.id, c.name]));
+  const courseName = (id?: Course['id']) => (id ? courseNames.get(id) : undefined);
 
   const drafts: AlarmDraft[] = [];
 
@@ -88,6 +94,7 @@ export function planAlarms(params: PlanAlarmsParams): AlarmDraft[] {
           body: `Tenggat pukul ${formatClock(new Date(task.dueAt).getHours() * 60 + new Date(task.dueAt).getMinutes())}`,
           deepLink: `${BRAND.urlScheme}://task/${task.id}`,
           targetType: 'TASK',
+          context: { offsetMin: reminder.offsetMin, dueAt: task.dueAt, courseName: courseName(task.courseId) },
         });
       }
       continue;
@@ -113,6 +120,12 @@ export function planAlarms(params: PlanAlarmsParams): AlarmDraft[] {
             body: buildEventBody(reminder.offsetMin, occ.startMin, occ.room),
             deepLink: `${BRAND.urlScheme}://event/${event.id}`,
             targetType: 'EVENT',
+            context: {
+              offsetMin: reminder.offsetMin,
+              startMin: occ.startMin,
+              courseName: courseName(event.courseId),
+              room: occ.room,
+            },
           });
         }
       }

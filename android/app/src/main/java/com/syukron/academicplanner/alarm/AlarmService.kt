@@ -1,24 +1,17 @@
 package com.syukron.academicplanner.alarm
 
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.media.RingtoneManager
-import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import androidx.core.app.NotificationCompat
 
 class AlarmService : Service() {
   companion object {
@@ -26,17 +19,18 @@ class AlarmService : Service() {
     const val ACTION_STOP = "com.syukron.academicplanner.alarm.STOP"
     const val ACTION_SNOOZE = "com.syukron.academicplanner.alarm.SNOOZE"
     const val ACTION_STOPPED_BROADCAST = "com.syukron.academicplanner.alarm.STOPPED"
-    private const val CHANNEL_ID = "kawal-alarm-native"
     private const val NOTIFICATION_ID = 7001
-    private const val SNOOZE_MINUTES = 10
-    private const val MAX_RING_MS = 5 * 60 * 1000L
+    private const val MAX_RING_MS = 60 * 1000L
   }
 
   private var player: MediaPlayer? = null
   private var wakeLock: PowerManager.WakeLock? = null
   private var current: AlarmData? = null
   private val handler = android.os.Handler(android.os.Looper.getMainLooper())
-  private val autoStop = Runnable { finishAlarm() }
+  private val autoStop = Runnable {
+    current?.let { AlarmNotifications.showMissed(this, it) }
+    finishAlarm()
+  }
 
   override fun onBind(intent: Intent?): IBinder? = null
 
@@ -53,16 +47,15 @@ class AlarmService : Service() {
   }
 
   private fun startAlarm(intent: Intent) {
-    val data = AlarmData(
-      id = intent.getStringExtra(AlarmScheduler.EXTRA_ID) ?: "alarm",
-      fireAt = System.currentTimeMillis(),
-      title = intent.getStringExtra("title") ?: "",
-      body = intent.getStringExtra("body") ?: "",
-      deepLink = intent.getStringExtra("deepLink") ?: "",
-      stopLabel = intent.getStringExtra("stopLabel") ?: "Stop",
-      snoozeLabel = intent.getStringExtra("snoozeLabel") ?: "Snooze",
-      openLabel = intent.getStringExtra("openLabel") ?: "Open",
-    )
+    val data = intent.getStringExtra(AlarmScheduler.EXTRA_DATA)
+      ?.let { AlarmData.fromJson(intent.getStringExtra(AlarmScheduler.EXTRA_ID) ?: "alarm", it) }
+      ?: return
+    // Alarm berikutnya datang selagi yang lama masih berbunyi: yang lama jadi notifikasi.
+    current?.let {
+      handler.removeCallbacks(autoStop)
+      AlarmSound.stop(player)
+      AlarmNotifications.showMissed(this, it)
+    }
     current = data
 
     val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -70,7 +63,7 @@ class AlarmService : Service() {
       acquire(MAX_RING_MS + 10_000)
     }
 
-    val notification = buildNotification(data)
+    val notification = AlarmNotifications.ringing(this, data)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
     } else {
@@ -80,59 +73,6 @@ class AlarmService : Service() {
     startSound()
     startVibration()
     handler.postDelayed(autoStop, MAX_RING_MS)
-  }
-
-  private fun ensureChannel(): String {
-    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    if (nm.getNotificationChannel(CHANNEL_ID) == null) {
-      val channel = NotificationChannel(CHANNEL_ID, "Alarm", NotificationManager.IMPORTANCE_HIGH).apply {
-        setSound(null, null)
-        enableVibration(false)
-        setBypassDnd(true)
-        lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-      }
-      nm.createNotificationChannel(channel)
-    }
-    return CHANNEL_ID
-  }
-
-  private fun servicePending(action: String, code: Int): PendingIntent =
-    PendingIntent.getService(
-      this,
-      code,
-      Intent(this, AlarmService::class.java).setAction(action),
-      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
-
-  private fun buildNotification(data: AlarmData): Notification {
-    val activityIntent = Intent(this, AlarmActivity::class.java)
-      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-      .putExtra("title", data.title)
-      .putExtra("body", data.body)
-      .putExtra("deepLink", data.deepLink)
-      .putExtra("stopLabel", data.stopLabel)
-      .putExtra("snoozeLabel", data.snoozeLabel)
-      .putExtra("openLabel", data.openLabel)
-    val fullScreen = PendingIntent.getActivity(
-      this,
-      1,
-      activityIntent,
-      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
-    return NotificationCompat.Builder(this, ensureChannel())
-      .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-      .setContentTitle(data.title)
-      .setContentText(data.body)
-      .setCategory(NotificationCompat.CATEGORY_ALARM)
-      .setPriority(NotificationCompat.PRIORITY_MAX)
-      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-      .setOngoing(true)
-      .setAutoCancel(false)
-      .setContentIntent(fullScreen)
-      .setFullScreenIntent(fullScreen, true)
-      .addAction(0, data.stopLabel, servicePending(ACTION_STOP, 2))
-      .addAction(0, data.snoozeLabel, servicePending(ACTION_SNOOZE, 3))
-      .build()
   }
 
   private fun startSound() {
@@ -166,12 +106,7 @@ class AlarmService : Service() {
   }
 
   private fun snooze() {
-    val data = current ?: return
-    val now = System.currentTimeMillis()
-    AlarmScheduler.schedule(
-      this,
-      data.copy(id = data.id.substringBefore("|snooze:") + "|snooze:" + now, fireAt = now + SNOOZE_MINUTES * 60_000L),
-    )
+    current?.let { AlarmScheduler.snooze(this, it) }
   }
 
   private fun finishAlarm() {

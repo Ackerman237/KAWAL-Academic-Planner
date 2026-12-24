@@ -14,6 +14,7 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.ReadableMap
 
 class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext), ActivityEventListener {
@@ -255,27 +256,47 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     private const val SAMPLE_MS = 5_000L
   }
 
+  private fun alarmData(id: String, fireAt: Long, content: ReadableMap): AlarmData {
+    fun text(key: String): String = if (content.hasKey(key)) content.getString(key) ?: "" else ""
+    return AlarmData(
+      id = id,
+      fireAt = fireAt,
+      title = text("title"),
+      body = text("body"),
+      chip = text("chip"),
+      kind = text("kind"),
+      kindLabel = text("kindLabel"),
+      dateLabel = text("dateLabel"),
+      notifTitle = text("notifTitle"),
+      notifBody = text("notifBody"),
+      deepLink = text("deepLink"),
+      stopLabel = text("stopLabel"),
+      snoozeLabel = text("snoozeLabel"),
+      openLabel = text("openLabel"),
+      snoozeMinutes = if (content.hasKey("snoozeMinutes")) content.getInt("snoozeMinutes")
+      else AlarmData.DEFAULT_SNOOZE_MINUTES,
+    )
+  }
+
   @ReactMethod
-  fun schedule(
-    id: String,
-    fireAt: Double,
-    title: String,
-    body: String,
-    deepLink: String,
-    stopLabel: String,
-    snoozeLabel: String,
-    openLabel: String,
-    promise: Promise,
-  ) {
+  fun schedule(id: String, fireAt: Double, content: ReadableMap, promise: Promise) {
     try {
-      AlarmScheduler.schedule(
-        reactContext,
-        AlarmData(id, fireAt.toLong(), title, body, deepLink, stopLabel, snoozeLabel, openLabel),
-      )
+      AlarmScheduler.schedule(reactContext, alarmData(id, fireAt.toLong(), content))
       promise.resolve(true)
     } catch (e: Exception) {
       promise.reject("E_ALARM_SCHEDULE", e)
     }
+  }
+
+  @ReactMethod
+  fun setFullScreenEnabled(enabled: Boolean, promise: Promise) {
+    AlarmScreenPrefs.setFullScreen(reactContext, enabled)
+    promise.resolve(true)
+  }
+
+  @ReactMethod
+  fun isFullScreenEnabled(promise: Promise) {
+    promise.resolve(AlarmScreenPrefs.fullScreen(reactContext))
   }
 
   @ReactMethod
@@ -285,27 +306,13 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
-  fun previewAlarm(
-    source: String,
-    value: String,
-    title: String,
-    body: String,
-    stopLabel: String,
-    snoozeLabel: String,
-    previewLabel: String,
-    promise: Promise,
-  ) {
+  fun previewAlarm(source: String, value: String, content: ReadableMap, promise: Promise) {
     try {
-      val intent = Intent(reactContext, AlarmActivity::class.java)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+      val data = alarmData("preview", System.currentTimeMillis(), content)
+      val intent = AlarmNotifications.screenIntent(reactContext, data)
         .putExtra(AlarmActivity.EXTRA_PREVIEW, true)
-        .putExtra(AlarmActivity.EXTRA_PREVIEW_LABEL, previewLabel)
         .putExtra(AlarmActivity.EXTRA_PREVIEW_SOURCE, source)
         .putExtra(AlarmActivity.EXTRA_PREVIEW_VALUE, value)
-        .putExtra("title", title)
-        .putExtra("body", body)
-        .putExtra("stopLabel", stopLabel)
-        .putExtra("snoozeLabel", snoozeLabel)
       reactContext.startActivity(intent)
       promise.resolve(true)
     } catch (e: Exception) {

@@ -5,6 +5,7 @@ import { getDb } from '../db/client.ts';
 import { getRemindersFromDb, insertReminderToDb } from './remindersRepo.ts';
 import { getEventsFromDb, getExceptionsFromDb } from './calendarRepo.ts';
 import { getTasksFromDb } from './tasksRepo.ts';
+import { getCoursesFromDb } from './coursesRepo.ts';
 import { BRAND } from '../../config/brand.ts';
 import { syncAlarmsToOs, scheduleAlarmToOs } from '../../services/alarmScheduler.ts';
 import { TEST_OCCURRENCE_KEY } from '../../domain/alarmOsSync.ts';
@@ -20,6 +21,7 @@ export function reconcileAlarmQueue(now: number = Date.now()): AlarmDraft[] {
     events,
     exceptions: getExceptionsFromDb(),
     tasks,
+    courses: getCoursesFromDb(),
     now,
     todayStr,
     horizonDays: 14,

@@ -1,6 +1,6 @@
 import i18n from '../i18n/index.ts';
 import type { AlarmDraft } from '../domain/types.ts';
-import { THEME } from '../theme/tokens.ts';
+import { KAWAL_LIGHT } from '../theme/tokens.ts';
 import { cancelNativeAlarm, listNativeAlarmIds, scheduleNativeAlarm } from './nativeAlarm.ts';
 import {
   alarmIdentifier,
@@ -8,7 +8,9 @@ import {
   snoozeIdentifier,
   routeForDeepLink,
   SNOOZE_MINUTES,
+  snoozeMinutesFor,
 } from '../domain/alarmOsSync.ts';
+import { alarmTexts } from './alarmText.ts';
 
 const CHANNEL_NOTIFICATION = 'kawal-reminder';
 const CHANNEL_ALARM = 'kawal-alarm-v3';
@@ -16,6 +18,7 @@ const PREVIOUS_CHANNEL_ALARM = 'kawal-alarm-v2';
 const LEGACY_CHANNEL_ALARM = 'kawal-alarm';
 const CATEGORY_NOTIFICATION = 'kawal-reminder-actions';
 const CATEGORY_ALARM = 'kawal-alarm-actions';
+const CATEGORY_TASK = 'kawal-task-actions';
 
 type NotificationsModule = typeof import('expo-notifications');
 
@@ -73,10 +76,11 @@ async function ensureChannels(N: NotificationsModule): Promise<void> {
   });
   await N.deleteNotificationChannelAsync(LEGACY_CHANNEL_ALARM);
   await N.deleteNotificationChannelAsync(PREVIOUS_CHANNEL_ALARM);
-  await N.setNotificationCategoryAsync(CATEGORY_ALARM, [
+  // Saluran Pengingat: Tunda dan Buka Jadwal; tugas hanya "Lihat" (24:9708).
+  const eventActions = [
     {
       identifier: 'snooze',
-      buttonTitle: i18n.t('notif.actionSnoozeAlarm', { min: SNOOZE_MINUTES }),
+      buttonTitle: i18n.t('notif.actionSnoozeAlarm', { min: SNOOZE_MINUTES.EVENT }),
       options: { opensAppToForeground: false },
     },
     {
@@ -84,23 +88,16 @@ async function ensureChannels(N: NotificationsModule): Promise<void> {
       buttonTitle: i18n.t('notif.actionOpenSchedule'),
       options: { opensAppToForeground: true },
     },
-  ]);
-  await N.setNotificationCategoryAsync(CATEGORY_NOTIFICATION, [
-    {
-      identifier: 'snooze',
-      buttonTitle: i18n.t('notif.actionSnooze'),
-      options: { opensAppToForeground: false },
-    },
-    {
-      identifier: 'open',
-      buttonTitle: i18n.t('notif.actionView'),
-      options: { opensAppToForeground: true },
-    },
+  ];
+  await N.setNotificationCategoryAsync(CATEGORY_ALARM, eventActions);
+  await N.setNotificationCategoryAsync(CATEGORY_NOTIFICATION, eventActions);
+  await N.setNotificationCategoryAsync(CATEGORY_TASK, [
+    { identifier: 'open', buttonTitle: i18n.t('notif.actionView'), options: { opensAppToForeground: true } },
   ]);
 }
 
-function categoryFor(d: Pick<AlarmDraft, 'channel' | 'targetType'>): string | undefined {
-  if (d.targetType === 'TASK') return undefined;
+function categoryFor(d: Pick<AlarmDraft, 'channel' | 'targetType'>): string {
+  if (d.targetType === 'TASK') return CATEGORY_TASK;
   return d.channel === 'ALARM' ? CATEGORY_ALARM : CATEGORY_NOTIFICATION;
 }
 
@@ -121,10 +118,11 @@ export function registerNotificationActions(navigate: (route: string) => void): 
     if (response.actionIdentifier === 'snooze') {
       void N.dismissNotificationAsync(identifier);
       const now = Date.now();
+      const minutes = snoozeMinutesFor(data.targetType);
       void scheduleOne(N, {
         reminderId: data.reminderId ?? 'snooze',
         occurrenceKey: 'snooze',
-        fireAt: now + SNOOZE_MINUTES * 60_000,
+        fireAt: now + minutes * 60_000,
         channel: data.channel ?? 'NOTIFICATION',
         title: content.title ?? '',
         body: content.body ?? undefined,
@@ -214,13 +212,14 @@ async function scheduleOne(
     channel: d.channel,
     targetType: d.targetType,
   };
+  const texts = alarmTexts(d);
   return N.scheduleNotificationAsync({
     identifier,
     content: {
-      title: d.title,
-      body: d.body,
+      title: texts.notifTitle,
+      body: texts.notifBody,
       sound: true,
-      color: THEME.colors.primary,
+      color: KAWAL_LIGHT.primary,
       categoryIdentifier: categoryFor(d),
       data: data as Record<string, unknown>,
     },

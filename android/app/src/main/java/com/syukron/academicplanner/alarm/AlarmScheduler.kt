@@ -9,6 +9,7 @@ import com.syukron.academicplanner.MainActivity
 
 object AlarmScheduler {
   const val EXTRA_ID = "alarm_id"
+  const val EXTRA_DATA = "alarm_data"
 
   private fun alarmIntent(ctx: Context, id: String): PendingIntent {
     val intent = Intent(ctx, AlarmReceiver::class.java)
@@ -32,6 +33,19 @@ object AlarmScheduler {
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
     am.setAlarmClock(AlarmManager.AlarmClockInfo(data.fireAt, showIntent), alarmIntent(ctx, data.id))
+  }
+
+  fun snooze(ctx: Context, data: AlarmData) {
+    val now = System.currentTimeMillis()
+    schedule(
+      ctx,
+      data.copy(
+        id = data.id.substringBefore("|snooze:") + "|snooze:" + now,
+        fireAt = now + data.snoozeMinutes * 60_000L,
+        // Keterangan "30 menit lagi" sudah tidak benar setelah ditunda.
+        chip = "",
+      ),
+    )
   }
 
   fun cancel(ctx: Context, id: String) {

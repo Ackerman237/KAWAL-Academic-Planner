@@ -150,6 +150,16 @@ export interface AlarmDraft {
   body?: string;
   deepLink?: string;
   targetType?: 'EVENT' | 'TASK';
+  context?: AlarmContext;
+}
+
+/** Bahan teks layar alarm dan notifikasi; tidak disimpan di `alarm_queue`. */
+export interface AlarmContext {
+  offsetMin: number;
+  startMin?: number;
+  dueAt?: number;
+  courseName?: string;
+  room?: string;
 }
 
 export interface AlarmQueueItem extends AlarmDraft {

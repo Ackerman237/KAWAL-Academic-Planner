@@ -7,34 +7,19 @@ import {
   type AlarmSoundChoice,
   type CustomSoundPick,
 } from '../domain/alarmSound.ts';
-import { SNOOZE_MINUTES } from '../domain/alarmOsSync.ts';
+import { alarmDateLabel, alarmTexts, type AlarmTexts } from './alarmText.ts';
 
 interface KawalAlarmNative {
-  schedule(
-    id: string,
-    fireAt: number,
-    title: string,
-    body: string,
-    deepLink: string,
-    stopLabel: string,
-    snoozeLabel: string,
-    openLabel: string
-  ): Promise<boolean>;
+  schedule(id: string, fireAt: number, content: AlarmTexts): Promise<boolean>;
+  setFullScreenEnabled(enabled: boolean): Promise<boolean>;
+  isFullScreenEnabled(): Promise<boolean>;
   setAlarmSound(source: string, value: string): Promise<boolean>;
   pickSystemRingtone(currentUri: string): Promise<{ uri: string; title: string } | null>;
   getRingtoneTitle(uri: string): Promise<string | null>;
   pickCustomSound(maxBytes: number, maxSeconds: number): Promise<unknown>;
   previewSound(source: string, value: string): Promise<boolean>;
   stopPreviewSound(): Promise<boolean>;
-  previewAlarm(
-    source: string,
-    value: string,
-    title: string,
-    body: string,
-    stopLabel: string,
-    snoozeLabel: string,
-    previewLabel: string
-  ): Promise<boolean>;
+  previewAlarm(source: string, value: string, content: AlarmTexts): Promise<boolean>;
   cancel(id: string): Promise<boolean>;
   listIds(): Promise<string[]>;
   canUseFullScreenIntent(): Promise<boolean>;
@@ -59,16 +44,7 @@ export async function scheduleNativeAlarm(id: string, d: AlarmDraft): Promise<bo
   const native = getNative();
   if (!native) return false;
   try {
-    return await native.schedule(
-      id,
-      d.fireAt,
-      d.title,
-      d.body ?? '',
-      d.deepLink ?? '',
-      i18n.t('notif.alarmStop'),
-      i18n.t('notif.actionSnoozeAlarm', { min: SNOOZE_MINUTES }),
-      i18n.t('notif.actionOpenSchedule')
-    );
+    return await native.schedule(id, d.fireAt, alarmTexts(d));
   } catch {
     return false;
   }
@@ -123,18 +99,32 @@ export async function getRingtoneTitle(uri: string): Promise<string | null> {
   }
 }
 
+/** Contoh isi layar alarm (24:9648) untuk pratinjau. */
+function previewTexts(): AlarmTexts {
+  const now = Date.now();
+  return {
+    ...alarmTexts({
+      reminderId: 'preview',
+      occurrenceKey: 'preview',
+      fireAt: now,
+      channel: 'ALARM',
+      title: i18n.t('notif.previewTitle'),
+      targetType: 'EVENT',
+    }),
+    body: i18n.t('notif.previewBody'),
+    chip: i18n.t('notif.alarm.startChip', {
+      time: '08:00',
+      lead: i18n.t('notif.alarm.lead.minutes', { count: 30 }),
+    }),
+    kindLabel: i18n.t('notif.previewBadge'),
+    dateLabel: alarmDateLabel(now),
+  };
+}
+
 export async function previewNativeAlarm(choice: AlarmSoundChoice): Promise<boolean> {
   try {
     return (
-      (await getNative()?.previewAlarm(
-        choice.source,
-        choice.value,
-        i18n.t('notif.previewTitle'),
-        i18n.t('notif.previewBody'),
-        i18n.t('notif.alarmStop'),
-        i18n.t('notif.actionSnoozeAlarm', { min: SNOOZE_MINUTES }),
-        i18n.t('notif.previewBadge')
-      )) ?? false
+      (await getNative()?.previewAlarm(choice.source, choice.value, previewTexts())) ?? false
     );
   } catch {
     return false;
@@ -153,6 +143,21 @@ export async function listNativeAlarmIds(): Promise<string[]> {
     return (await getNative()?.listIds()) ?? [];
   } catch {
     return [];
+  }
+}
+
+export async function setFullScreenAlarm(enabled: boolean): Promise<void> {
+  try {
+    await getNative()?.setFullScreenEnabled(enabled);
+  } catch {
+  }
+}
+
+export async function isFullScreenAlarmEnabled(): Promise<boolean> {
+  try {
+    return (await getNative()?.isFullScreenEnabled()) ?? true;
+  } catch {
+    return true;
   }
 }
 

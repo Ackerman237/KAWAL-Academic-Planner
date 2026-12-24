@@ -2,7 +2,23 @@ import type { AlarmDraft } from './types.ts';
 
 export const TEST_OCCURRENCE_KEY = 'test';
 
-export const SNOOZE_MINUTES = 10;
+/** Lama tunda per jenis pengingat (24:9648 dan 24:9678). */
+export const SNOOZE_MINUTES = { EVENT: 5, TASK: 10 } as const;
+
+export function snoozeMinutesFor(targetType?: AlarmDraft['targetType']): number {
+  return SNOOZE_MINUTES[targetType ?? 'TASK'];
+}
+
+export type LeadUnit = 'now' | 'minutes' | 'hours' | 'days' | 'weeks';
+
+/** Jarak pengingat dalam satuan terbesar yang pas: 30 menit, 1 jam, 1 hari. */
+export function leadParts(offsetMin: number): { unit: LeadUnit; count: number } {
+  if (offsetMin <= 0) return { unit: 'now', count: 0 };
+  for (const [unit, size] of [['weeks', 10_080], ['days', 1_440], ['hours', 60]] as const) {
+    if (offsetMin % size === 0) return { unit, count: offsetMin / size };
+  }
+  return { unit: 'minutes', count: offsetMin };
+}
 
 const SNOOZE_MARKER = '|snooze:';
 

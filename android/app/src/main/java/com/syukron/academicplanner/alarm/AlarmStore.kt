@@ -7,23 +7,42 @@ data class AlarmData(
   val id: String,
   val fireAt: Long,
   val title: String,
-  val body: String,
-  val deepLink: String,
-  val stopLabel: String,
-  val snoozeLabel: String,
-  val openLabel: String,
+  val body: String = "",
+  val chip: String = "",
+  val kind: String = KIND_EVENT,
+  val kindLabel: String = "",
+  val dateLabel: String = "",
+  val notifTitle: String = "",
+  val notifBody: String = "",
+  val deepLink: String = "",
+  val stopLabel: String = "Stop",
+  val snoozeLabel: String = "Snooze",
+  val openLabel: String = "Open",
+  val snoozeMinutes: Int = DEFAULT_SNOOZE_MINUTES,
 ) {
   fun toJson(): String = JSONObject()
+    .put("id", id)
     .put("fireAt", fireAt)
     .put("title", title)
     .put("body", body)
+    .put("chip", chip)
+    .put("kind", kind)
+    .put("kindLabel", kindLabel)
+    .put("dateLabel", dateLabel)
+    .put("notifTitle", notifTitle)
+    .put("notifBody", notifBody)
     .put("deepLink", deepLink)
     .put("stopLabel", stopLabel)
     .put("snoozeLabel", snoozeLabel)
     .put("openLabel", openLabel)
+    .put("snoozeMinutes", snoozeMinutes)
     .toString()
 
   companion object {
+    const val KIND_EVENT = "event"
+    const val KIND_TASK = "task"
+    const val DEFAULT_SNOOZE_MINUTES = 10
+
     fun fromJson(id: String, json: String): AlarmData? = try {
       val o = JSONObject(json)
       AlarmData(
@@ -31,15 +50,34 @@ data class AlarmData(
         fireAt = o.getLong("fireAt"),
         title = o.optString("title"),
         body = o.optString("body"),
+        chip = o.optString("chip"),
+        kind = o.optString("kind", KIND_EVENT),
+        kindLabel = o.optString("kindLabel"),
+        dateLabel = o.optString("dateLabel"),
+        notifTitle = o.optString("notifTitle"),
+        notifBody = o.optString("notifBody"),
         deepLink = o.optString("deepLink"),
         stopLabel = o.optString("stopLabel", "Stop"),
         snoozeLabel = o.optString("snoozeLabel", "Snooze"),
         openLabel = o.optString("openLabel", "Open"),
+        snoozeMinutes = o.optInt("snoozeMinutes", DEFAULT_SNOOZE_MINUTES),
       )
     } catch (e: Exception) {
       null
     }
   }
+}
+
+object AlarmScreenPrefs {
+  private const val PREFS = "kawal_alarm_screen"
+
+  private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+  fun setFullScreen(ctx: Context, enabled: Boolean) {
+    prefs(ctx).edit().putBoolean("fullScreen", enabled).apply()
+  }
+
+  fun fullScreen(ctx: Context): Boolean = prefs(ctx).getBoolean("fullScreen", true)
 }
 
 object AlarmSoundPrefs {
