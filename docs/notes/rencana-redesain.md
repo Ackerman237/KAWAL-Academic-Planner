@@ -53,7 +53,7 @@ Dibuat 2026-12-23. Sumber desain: Figma "New KAWAL" (dibaca lewat plugin FigCraf
 ### 4. Fitur baru (perlu data atau logika baru, tiap baris direncanakan lagi)
 | # | Fitur |
 |---|---|
-| 4.1 | Logo, ikon peluncur, splash |
+| 4.1 | Logo, ikon peluncur, splash (splash cerita dan harian disetujui pemilik 2026-12-24) |
 | 4.2 | Jenjang (SD sampai kuliah), istilah Pelajaran/Mata kuliah, data diri, foto |
 | 4.3 | Onboarding baru |
 | 4.4 | Tutorial dan Pusat bantuan |
