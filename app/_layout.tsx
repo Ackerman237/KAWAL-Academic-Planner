@@ -115,7 +115,13 @@ function RootLayoutContent() {
         <Stack.Screen name="settings/semester" options={{ headerShown: false }} />
         <Stack.Screen name="settings/semester-form" options={{ headerShown: false }} />
         <Stack.Screen name="settings/about" options={{ headerShown: false }} />
-        <Stack.Screen name="settings/story" options={{ headerShown: false, animation: 'fade' }} />
+        <Stack.Screen name="settings/story" options={{
+            headerShown: false,
+            // Layar Tentang tetap tergambar di belakang, terlihat saat cerita ditarik keluar.
+            presentation: 'transparentModal',
+            animation: 'fade',
+            contentStyle: { backgroundColor: 'transparent' },
+          }} />
         <Stack.Screen name="course/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="course-form" options={{ headerShown: false }} />
         <Stack.Screen name="task/[id]" options={{ headerShown: false }} />

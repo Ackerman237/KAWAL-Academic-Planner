@@ -8,13 +8,20 @@ Konsep dan garis waktu: `docs/notes/splash-harian-animasi-baru.md`.
 - Posisi tag, teks, tombol: properti node panel. Kemiringan tag diukur dari ekspor gambar panel.
 - Font: Poppins SemiBold (teks adegan), DM Sans (tag, jam, tagline, tombol), Fredoka Bold (kata KAWAL, sebagai path).
 
-## Keputusan pemilik (2026-12-24)
-- Batang kemajuan seperti onboarding; "Lewati" kecil di kanan atas (tidak digambar di panel 1-9).
-- Putar ulang: baris "Putar cerita pembuka" di Tentang.
+## Masukan pemilik (2026-12-24), menggantikan frame Figma untuk hal berikut
+- Tanpa garis putus-putus: batang kemajuan, slot putus-putus, dan jejak di adegan "tertunda" dibuang.
+- Gerak harus terasa alami dan lebih bervariasi, bukan elemen ditumpuk, dan tidak patah-patah.
+- Tombol akhir beda antara pertama buka dan putar ulang. Tirai keluar penuh dan tembus ke layar tujuan.
+- Pemilik mengizinkan pengembangan dari ide yang ada ("kembangkan").
+
+## Hasil pengembangan
+- Benang: 79 ruas View yang hanya digeser/diputar/diskala (bukan path SVG yang dilukis ulang), dihentak seperti pegas, terus bergelombang, dan melendut oleh beban.
+- Barang jadwal menggantung pada tali dan berayun: jatuh mendarat, talinya putus, ikut terombang-ambing, lalu terbang masuk ke kartu. Bentuk dan ikon per jenis; ada jenis baru "Ujian".
+- Pertama buka: "Lewati" di kanan atas, tombol akhir "Mulai". Putar ulang: "Tutup", tombol "Selesai", dan "Putar lagi".
+- Keluar: seluruh halaman ditarik ke kanan dengan tepi bergelombang; layar tujuan terlihat langsung.
 
 ## Penyesuaian
-- Teks "Mulai dari membagi waktu." dibungkus dua baris bila tidak muat (di Figma terpotong).
 - Angka di kartu logo memakai tanggal hari ini.
-- "Lewati" kanan atas hilang saat tombol Mulai muncul (sudah ada "Lewati" di bawahnya).
-- Hemat gerak: tampilan akhir diam dengan tombol "Lanjut".
+- Hemat gerak: tampilan akhir diam dengan tombol akhir saja.
 - Subjudul baris putar ulang "Tonton lagi animasi perkenalan" tidak ada di Figma.
+- Baris "Putar cerita pembuka" di Tentang: keputusan pemilik 2026-12-24.

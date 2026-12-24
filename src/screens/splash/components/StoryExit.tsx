@@ -1,39 +1,40 @@
 import React from 'react';
-import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { STORY_LAYOUT } from '../../../domain/splashStory.ts';
-import { KAWAL_STORY as S } from '../../../theme/tokens.ts';
+import { KAWAL_ALARM, KAWAL_STORY as S } from '../../../theme/tokens.ts';
 import { storyStyles as styles } from '../story.styles.ts';
 
 export interface StoryExitProps {
-  exit: SharedValue<number>;
   u: number;
-  width: number;
-  height: number;
 }
 
-/** Keluar: garis kuning menyapu dari kiri dan membuka layar krem (22:6016). */
-export const StoryExit: React.FC<StoryExitProps> = ({ exit, u, width, height }) => {
-  const wave = STORY_LAYOUT.exitWave;
-  const reach = wave.reach * 3 * u;
-  const edge = width + reach;
-  const total = edge + reach;
-  const x = (v: number) => (edge + (v - 6) * 3 * u).toFixed(1);
-  const y = (v: number) => ((v / wave.height) * height).toFixed(1);
-  const curve =
-    `L${x(6.48)} 0` +
-    `C${x(-5.52)} ${y(64)} ${x(18.48)} ${y(114)} ${x(4.48)} ${y(164)}` +
-    `C${x(-9.52)} ${y(214)} ${x(14.48)} ${y(244)} ${x(6.48)} ${y(286)}`;
-  const edgeOnly = curve.replace('L', 'M');
-
-  const style = useAnimatedStyle(() => ({ transform: [{ translateX: (exit.value - 1) * total }] }));
+/**
+ * Tepi kiri halaman hijau yang bergelombang dengan benang kuning. Saat keluar, seluruh halaman
+ * ditarik ke kanan sehingga layar tujuan terlihat langsung di belakangnya.
+ */
+export const StoryExit: React.FC<StoryExitProps> = ({ u }) => {
+  const reach = STORY_LAYOUT.exitWave.reach * u;
+  // Digambar di kotak 100 x 100 lalu diregangkan setinggi halaman, apa pun ukuran layarnya.
+  const x = (v: number) => (100 * v).toFixed(1);
+  const y = x;
+  const edge =
+    `M${x(0.6)} 0` +
+    `C${x(0.05)} ${y(0.22)} ${x(1)} ${y(0.38)} ${x(0.45)} ${y(0.57)}` +
+    `C${x(0)} ${y(0.75)} ${x(0.85)} ${y(0.86)} ${x(0.6)} ${y(1)}`;
 
   return (
-    <Animated.View pointerEvents="none" style={[styles.absolute, { left: 0, top: 0, width: total, height }, style]}>
-      <Svg width={total} height={height}>
-        <Path d={`M0 0${curve}L0 ${height}Z`} fill={S.cream} />
-        <Path d={edgeOnly} stroke={S.line} strokeWidth={wave.width * u} fill="none" strokeLinecap="round" />
+    <View pointerEvents="none" style={[styles.edge, { left: -reach, width: reach + 1 }]}>
+      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <Path d={`${edge}L101 100L101 0Z`} fill={KAWAL_ALARM.screen.bg} />
+        <Path
+          d={edge}
+          stroke={S.line}
+          strokeWidth={STORY_LAYOUT.exitWave.width * u}
+          vectorEffect="non-scaling-stroke"
+          fill="none"
+        />
       </Svg>
-    </Animated.View>
+    </View>
   );
 };

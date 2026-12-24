@@ -4,15 +4,13 @@ import Animated, {
   runOnJS,
   useAnimatedReaction,
   useAnimatedStyle,
-  type SharedValue,
+  useDerivedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import { BRAND } from '../../../config/brand.ts';
 import {
-  ARROW_SPOTS,
-  ARROW_Y,
   BUTTON_IN,
   CAPTIONS,
   CAPTION_SCENES,
@@ -20,15 +18,10 @@ import {
   HOURS_FADE,
   HOURS_X,
   HOURS_Y,
-  LATE_MARKS,
-  LATE_SLOT,
-  PULL_ARROWS,
-  RING_GHOSTS,
-  RING_GHOST_BOXES,
-  SCENE_STARTS,
-  STORY_END,
   STORY_LAYOUT as L,
   TAGLINE_IN,
+  ropeAt,
+  sagRope,
 } from '../../../domain/splashStory.ts';
 import { SPLASH_FRAME, sample, type Key } from '../../../domain/splashTimeline.ts';
 import { KAWAL_ALARM, KAWAL_SPACE, KAWAL_STORY as S } from '../../../theme/tokens.ts';
@@ -38,58 +31,49 @@ import { useSplashSize } from '../useSplashSize.ts';
 import { useStoryClock } from '../useStoryClock.ts';
 import { SplashLayer } from './SplashLayer.tsx';
 import { StoryExit } from './StoryExit.tsx';
-import { StoryLine } from './StoryLine.tsx';
 import { StoryLogo } from './StoryLogo.tsx';
+import { StoryRope } from './StoryRope.tsx';
 import { StoryTags } from './StoryTags.tsx';
 import type { SplashVariantProps } from './types.ts';
 
 const CAPTION_KEYS = ['splash.capBusy', 'splash.capLate', 'splash.capKnot', 'splash.capSplit', 'splash.capPlan'] as const;
 
-const Segment: React.FC<{ time: SharedValue<number>; index: number }> = ({ time, index }) => {
-  const from = SCENE_STARTS[index]!;
-  const to = SCENE_STARTS[index + 1] ?? STORY_END;
-  const fill = useAnimatedStyle(() => ({
-    width: `${Math.min(1, Math.max(0, (time.value - from) / (to - from))) * 100}%`,
-  }));
-  return (
-    <View style={styles.segment}>
-      <View style={styles.segmentTrack} />
-      <Animated.View style={[styles.segmentFill, fill]} />
-    </View>
-  );
-};
+export interface SplashStoryProps extends SplashVariantProps {
+  /** Diputar ulang dari Tentang: tombolnya "Tutup" dan "Putar lagi", bukan "Lewati" dan "Mulai". */
+  replay?: boolean;
+}
 
-/** Cerita pembuka "benang kusut jadi garis lurus" (22:5774). Berhenti di tombol Mulai. */
-export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }) => {
+/** Cerita pembuka "benang kusut jadi garis lurus". Berhenti di tombol akhir. */
+export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReveal, onFinish }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width, height, onLayout } = useSplashSize();
   const hideNativeSplash = useHideNativeSplash();
-  const { animate, time, exit, opacity, covered, pause, resume, step, leave } = useStoryClock(onReveal, onFinish);
+  const { animate, time, exit, exiting, pause, resume, restart, step, leave } = useStoryClock(onReveal, onFinish);
   const held = useRef(false);
 
   const u = width / SPLASH_FRAME.w;
   const frameTop = (height - SPLASH_FRAME.h * u) / 2;
   const fy = (v: number) => frameTop + v * u;
-  const headerTop = insets.top + KAWAL_SPACE.s8;
 
-  const fade = (keys: readonly Key[]) => (tt: number): ViewStyle => {
-    'worklet';
-    return { opacity: sample(tt, keys)[0]! };
-  };
+  // Benang dihitung sekali per bingkai, dipakai semua ruas dan barang.
+  const line = useDerivedValue(() => sagRope(time.value, ropeAt(time.value, [])));
+
   const rise = (keys: readonly Key[]) => (tt: number): ViewStyle => {
     'worklet';
     const v = sample(tt, keys);
     return { opacity: v[0]!, transform: [{ translateY: v[1]! * u }] };
   };
-  const rootFade = useAnimatedStyle(() => ({ opacity: opacity.value }));
-  // Tautan "Lewati" di atas hilang begitu tombol Mulai (dengan "Lewati"-nya sendiri) muncul.
-  const topSkip = useAnimatedStyle(() => ({ opacity: 1 - sample(time.value, BUTTON_IN)[0]! }));
-
   const buttonStyle = useAnimatedStyle(() => {
     const v = sample(time.value, BUTTON_IN);
     return { opacity: v[0]!, transform: [{ translateY: v[1]! * u }] };
   });
+  // Tautan di kanan atas hilang begitu tombol akhir muncul.
+  const topStyle = useAnimatedStyle(() => ({ opacity: 1 - sample(time.value, BUTTON_IN)[0]! }));
+  const pageStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: exit.value * (width + L.exitWave.reach * u * 2) }],
+  }));
+
   const [ready, setReady] = useState(!animate);
   useAnimatedReaction(
     () => time.value >= BUTTON_IN[0]!.t,
@@ -100,159 +84,105 @@ export const SplashStory: React.FC<SplashVariantProps> = ({ onReveal, onFinish }
   const text = { allowFontScaling: false } as const;
 
   return (
-    <Animated.View
-      style={[styles.root, rootFade]}
-      pointerEvents="auto"
+    <View
+      style={styles.root}
+      pointerEvents={exiting ? 'none' : 'auto'}
       onLayout={(e) => {
         onLayout(e);
         hideNativeSplash();
       }}
     >
-      <StatusBar
-        style={covered ? 'dark' : 'light'}
-        backgroundColor={covered ? S.cream : KAWAL_ALARM.screen.bg}
-      />
-      {!covered && (
-        <>
-          <View style={styles.page} />
-          <StoryLine time={time} top={frameTop} width={width} height={SPLASH_FRAME.h * u} />
+      <StatusBar style="light" backgroundColor={KAWAL_ALARM.screen.bg} />
+      <Animated.View style={[styles.fill, pageStyle]}>
+        <View style={styles.page} />
+        <StoryExit u={u} />
 
-          <SplashLayer
-            time={time}
-            frame={fade(LATE_MARKS)}
-            style={[
-              styles.slot,
-              {
-                left: LATE_SLOT.x * u,
-                top: fy(LATE_SLOT.y),
-                width: LATE_SLOT.w * u,
-                height: LATE_SLOT.h * u,
-                borderRadius: LATE_SLOT.r * u,
-                borderWidth: Math.max(1, 2.4 * u),
-              },
-            ]}
-          />
-          <SplashLayer time={time} frame={fade(RING_GHOSTS)} style={styles.fill}>
-            {RING_GHOST_BOXES.map((b) => (
-              <View
-                key={b.x}
-                style={[
-                  styles.ghost,
-                  { left: b.x * u, top: fy(b.y), width: b.w * u, height: b.h * u, borderRadius: (b.w / 2) * u },
-                ]}
-              />
-            ))}
-          </SplashLayer>
+        <StoryRope time={time} line={line} u={u} frameTop={frameTop} />
+        <StoryTags time={time} line={line} u={u} frameTop={frameTop} />
 
-          <StoryTags time={time} u={u} frameTop={frameTop} />
-
-          {CAPTION_SCENES.map((scene, i) => (
-            <SplashLayer
-              key={scene}
-              time={time}
-              frame={fade(CAPTIONS[i]!)}
-              style={[styles.centered, { top: Math.max(fy(L.captionTop), headerTop + S.headerHeight) }]}
-            >
-              <Text style={[styles.caption, { fontSize: S.captionSize * u }]} {...text}>
-                {t(CAPTION_KEYS[i]!)}
-              </Text>
-            </SplashLayer>
-          ))}
-
-          <SplashLayer time={time} frame={fade(PULL_ARROWS)} style={styles.fill}>
-            {ARROW_SPOTS.map((x, i) => (
-              <Text
-                key={x}
-                style={[styles.arrow, styles.absolute, { left: x * u, top: fy(ARROW_Y), fontSize: S.arrowSize * u }]}
-                {...text}
-              >
-                {i === 0 ? '<' : '>'}
-              </Text>
-            ))}
-          </SplashLayer>
-          <SplashLayer time={time} frame={fade(HOURS_FADE)} style={styles.fill}>
-            {HOURS.map((hour, i) => (
-              <Text
-                key={hour}
-                style={[styles.hour, styles.absolute, { left: HOURS_X[i]! * u, top: fy(HOURS_Y), fontSize: S.hourSize * u }]}
-                {...text}
-              >
-                {hour}
-              </Text>
-            ))}
-          </SplashLayer>
-
-          <StoryLogo time={time} width={width} height={height} />
-
-          <SplashLayer time={time} frame={rise(TAGLINE_IN)} style={[styles.centered, { top: fy(L.taglineTop) }]}>
-            <Text style={[styles.tagline, { fontSize: S.taglineSize * u }]} {...text}>
-              {BRAND.tagline}
+        {CAPTION_SCENES.map((scene, i) => (
+          <SplashLayer key={scene} time={time} frame={rise(CAPTIONS[i]!)} style={[styles.centered, { top: fy(L.captionTop) }]}>
+            <Text style={[styles.caption, { fontSize: S.captionSize * u }]} {...text}>
+              {t(CAPTION_KEYS[i]!)}
             </Text>
           </SplashLayer>
+        ))}
 
+        <SplashLayer time={time} frame={rise(HOURS_FADE)} style={styles.fill}>
+          {HOURS.map((hour, i) => (
+            <Text
+              key={hour}
+              style={[styles.hour, { left: (HOURS_X[i]! - 30) * u, width: 60 * u, top: fy(HOURS_Y), fontSize: S.hourSize * u }]}
+              {...text}
+            >
+              {hour}
+            </Text>
+          ))}
+        </SplashLayer>
+
+        <StoryLogo time={time} width={width} height={height} />
+
+        <SplashLayer time={time} frame={rise(TAGLINE_IN)} style={[styles.centered, { top: fy(L.taglineTop) }]}>
+          <Text style={[styles.tagline, { fontSize: S.taglineSize * u }]} {...text}>
+            {BRAND.tagline}
+          </Text>
+        </SplashLayer>
+
+        <Pressable
+          style={styles.fill}
+          delayLongPress={200}
+          onPressIn={() => {
+            held.current = false;
+          }}
+          onLongPress={() => {
+            held.current = true;
+            pause();
+          }}
+          onPressOut={() => {
+            if (held.current) resume();
+          }}
+          onPress={(e) => step(e.nativeEvent.pageX < width / 2 ? -1 : 1)}
+        />
+
+        <Animated.View
+          // Sebelum terlihat, tombol tidak boleh menyerap ketukan.
+          pointerEvents={ready ? 'box-none' : 'none'}
+          style={[styles.centered, { top: fy(L.button.top) }, buttonStyle]}
+        >
           <Pressable
-            style={styles.fill}
-            delayLongPress={200}
-            onPressIn={() => {
-              held.current = false;
-            }}
-            onLongPress={() => {
-              held.current = true;
-              pause();
-            }}
-            onPressOut={() => {
-              if (held.current) resume();
-            }}
-            onPress={(e) => step(e.nativeEvent.pageX < width / 2 ? -1 : 1)}
-          />
-
-          <Animated.View
-            // Sebelum terlihat, tombol tidak boleh menyerap ketukan.
-            pointerEvents={ready ? 'box-none' : 'none'}
-            style={[styles.centered, { top: fy(L.button.top) }, buttonStyle]}
+            accessibilityRole="button"
+            onPress={leave}
+            style={[
+              styles.button,
+              { width: L.button.width * u, height: L.button.height * u, borderRadius: (L.button.height / 2) * u },
+            ]}
           >
+            <Text style={[styles.buttonText, { fontSize: S.buttonSize * u }]} {...text}>
+              {t(replay ? 'splash.done' : 'splash.start')}
+            </Text>
+          </Pressable>
+          {replay && animate && (
             <Pressable
               accessibilityRole="button"
-              onPress={leave}
-              style={[
-                styles.button,
-                { width: L.button.width * u, height: L.button.height * u, borderRadius: (L.button.height / 2) * u },
-              ]}
+              onPress={restart}
+              hitSlop={KAWAL_SPACE.s12}
+              style={{ marginTop: L.replayGap * u }}
             >
-              <Text style={[styles.buttonText, { fontSize: S.buttonSize * u }]} {...text}>
-                {t(animate ? 'splash.start' : 'splash.next')}
+              <Text style={[styles.lowerLink, { fontSize: S.linkSize * u }]} {...text}>
+                {t('splash.again')}
               </Text>
             </Pressable>
-            {animate && (
-              <Pressable
-                accessibilityRole="button"
-                onPress={leave}
-                hitSlop={KAWAL_SPACE.s12}
-                style={{ marginTop: (L.skipTop - L.button.top - L.button.height) * u }}
-              >
-                <Text style={[styles.lowerSkip, { fontSize: S.skipSize * u }]} {...text}>
-                  {t('splash.skip')}
-                </Text>
-              </Pressable>
-            )}
-          </Animated.View>
-          {animate && (
-            <View pointerEvents="box-none" style={[styles.header, { top: headerTop }]}>
-              <View style={styles.progress}>
-                {SCENE_STARTS.map((start, i) => (
-                  <Segment key={start} time={time} index={i} />
-                ))}
-              </View>
-              <Animated.View style={topSkip}>
-                <Pressable accessibilityRole="button" onPress={leave} style={styles.skip}>
-                  <Text style={styles.skipText}>{t('splash.skip')}</Text>
-                </Pressable>
-              </Animated.View>
-            </View>
           )}
-        </>
-      )}
-      <StoryExit exit={exit} u={u} width={width} height={height} />
-    </Animated.View>
+        </Animated.View>
+
+        {animate && (
+          <Animated.View style={[styles.topLink, { top: insets.top + KAWAL_SPACE.s8 }, topStyle]}>
+            <Pressable accessibilityRole="button" onPress={leave} style={styles.skip} hitSlop={KAWAL_SPACE.s12}>
+              <Text style={styles.skipText}>{t(replay ? 'splash.close' : 'splash.skip')}</Text>
+            </Pressable>
+          </Animated.View>
+        )}
+      </Animated.View>
+    </View>
   );
 };

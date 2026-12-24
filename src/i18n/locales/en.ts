@@ -10,7 +10,9 @@ export const en: Widen<typeof id> = {
   splash: {
     skip: 'Skip',
     start: 'Start',
-    next: 'Continue',
+    done: 'Done',
+    close: 'Close',
+    again: 'Play again',
     capBusy: 'Packed schedule?',
     capLate: 'Plans slipping?',
     capKnot: 'Hard to manage time?',
@@ -20,6 +22,7 @@ export const en: Widen<typeof id> = {
     tagPracticum: 'Lab',
     tagTask: 'Task',
     tagMeeting: 'Meeting',
+    tagExam: 'Exam',
   },
   nav: {
     home: 'Home',

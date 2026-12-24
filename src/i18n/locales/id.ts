@@ -2,7 +2,9 @@ export const id = {
   splash: {
     skip: 'Lewati',
     start: 'Mulai',
-    next: 'Lanjut',
+    done: 'Selesai',
+    close: 'Tutup',
+    again: 'Putar lagi',
     capBusy: 'Jadwal padat?',
     capLate: 'Jadwal tertunda?',
     capKnot: 'Susah atur waktu?',
@@ -12,6 +14,7 @@ export const id = {
     tagPracticum: 'Praktik',
     tagTask: 'Tugas',
     tagMeeting: 'Rapat',
+    tagExam: 'Ujian',
   },
   nav: {
     home: 'Home',

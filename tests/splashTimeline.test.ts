@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bezierEase,
@@ -117,26 +117,37 @@ test('garis: diambil ulang dengan jarak sama, dan bisa digambar sebagian', () =>
   assert.equal(polylinePath(pts, 0), '');
 });
 
-test('cerita pertama: sepuluh adegan, garis lurus di "atur rencana", berakhir sebagai kata dan tombol', () => {
-  assert.equal(STORY.SCENE_STARTS.length, 10);
+test('cerita pertama: benang lurus di "atur rencana", barang tergantung, berakhir jadi logo', () => {
   assert.equal(STORY.sceneAt(0), 0);
   assert.equal(STORY.sceneAt(STORY.SCENE_STARTS[3]), 3);
-  assert.equal(STORY.sceneAt(STORY.STORY_END), 9);
+  assert.equal(STORY.sceneAt(STORY.STORY_END), STORY.SCENE_STARTS.length - 1);
 
-  const plan = sample(STORY.SCENE_STARTS[6] - 0.01, STORY.LINE_SHAPES);
-  assert.ok(plan.filter((_, i) => i % 2 === 1).every((y) => near(y, 417)), 'garis lurus');
+  const plan = STORY.ropeAt(STORY.SCENE_STARTS[6] - 0.01, []);
+  assert.ok(plan.filter((_, i) => i % 2 === 1).every((y) => Math.abs(y - 340) < 2), 'benang lurus');
+
+  // Barang mendarat tepat di benang, lalu yang talinya putus jatuh.
+  const busy = STORY.SCENE_STARTS[2] - 0.01;
+  const line = STORY.sagRope(busy, STORY.ropeAt(busy, []));
+  const hung = STORY.tagPose(STORY.SNAPPED_TAG, busy, line);
+  assert.ok(hung.thread > 0 && hung.opacity === 1);
+  const later = STORY.SCENE_STARTS[2] + 0.9;
+  assert.ok(STORY.tagPose(STORY.SNAPPED_TAG, later, STORY.ropeAt(later, [])).y > hung.y + 100);
 
   const end = STORY.STORY_END;
-  const daily = end - STORY.DAILY_OFFSET;
-  assert.equal(sample(end, STORY.LINE_STYLE)[2], 0, 'garis sudah jadi logo');
-  for (const tag of STORY.TAG_TRACKS) assert.equal(sample(end, tag)[4], 0);
+  for (let i = 0; i < STORY.TAG_KINDS.length; i++) assert.equal(STORY.tagPose(i, end, STORY.ropeAt(end, [])).opacity, 0);
+  assert.equal(sample(end, STORY.ROPE_DRAW)[1], 0, 'benang sudah jadi logo');
   for (const c of STORY.CAPTIONS) assert.equal(sample(end, c)[0], 0);
+  const daily = end - STORY.DAILY_OFFSET;
   assert.deepEqual(sample(daily, DAILY.yellow), [1]);
   for (const l of DAILY.letters) assert.deepEqual(sample(daily, l), [1, 0, 1, 1]);
-  assert.deepEqual(sample(end, STORY.TAGLINE_IN), [1, 0]);
   assert.deepEqual(sample(end, STORY.BUTTON_IN), [1, 0]);
 });
 
+test('hentakan benang: mulai 0, sempat lewat, lalu tepat 1', () => {
+  assert.equal(STORY.springOut(0), 0);
+  assert.equal(STORY.springOut(1), 1);
+  assert.ok(STORY.springOut(0.4) > 1);
+});
 test('varian: onboarding belum selesai memakai cerita pertama kali', () => {
   assert.equal(splashVariantFor(true), 'first');
   assert.equal(splashVariantFor(false), 'launch');

@@ -5,5 +5,5 @@ import { SplashStory } from './components/SplashStory.tsx';
 /** Putar ulang cerita pembuka dari layar Tentang. */
 export default function StoryReplayScreen() {
   const router = useRouter();
-  return <SplashStory onFinish={() => router.back()} />;
+  return <SplashStory replay onFinish={() => router.back()} />;
 }
