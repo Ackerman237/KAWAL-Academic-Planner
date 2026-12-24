@@ -1560,7 +1560,7 @@ export const id = {
     changeLater: 'Bisa diubah nanti di Pengaturan.',
     nameTitle: 'Mau dipanggil apa?',
     nameSub: 'Nama ini dipakai untuk sapaan di Beranda.',
-    nicknameExample: 'Contoh: Fifi',
+    nicknameExample: 'Contoh: Abdul',
     nameNote: 'Wajib diisi. Nama lengkap dan data lain bisa kamu isi nanti dari profil.',
     campusTitle: 'Di mana kamu kuliah?',
     schoolTitle: 'Sekolahmu di mana?',

@@ -1566,7 +1566,7 @@ export const en: Widen<typeof id> = {
     changeLater: 'You can change it later in Settings.',
     nameTitle: 'What should we call you?',
     nameSub: 'This name is used in the Home greeting.',
-    nicknameExample: 'Example: Fifi',
+    nicknameExample: 'Example: Abdul',
     nameNote: 'Required. You can add your full name and other details later from your profile.',
     campusTitle: 'Where do you study?',
     schoolTitle: 'Where is your school?',
