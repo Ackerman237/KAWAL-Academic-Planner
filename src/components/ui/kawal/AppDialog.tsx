@@ -12,6 +12,9 @@ export interface AppDialogProps {
   title: string;
   message?: string;
   dismissOnScrim?: boolean;
+  /** Ikon di ubin lembut di atas judul (dialog Cadangan, 26:12329). */
+  icon?: React.ReactNode;
+  tone?: 'primary' | 'danger';
   /** Tombol aksi, ditumpuk ke bawah (`AppButton` ukuran `md`). */
   children: React.ReactNode;
 }
@@ -23,6 +26,8 @@ export const AppDialog: React.FC<AppDialogProps> = ({
   title,
   message,
   dismissOnScrim = true,
+  icon,
+  tone = 'primary',
   children,
 }) => {
   const styles = useThemedStyles(createStyles);
@@ -41,10 +46,15 @@ export const AppDialog: React.FC<AppDialogProps> = ({
           onPress={dismissOnScrim ? onClose : undefined}
           accessibilityLabel={closeLabel}
         />
-        <View style={styles.card}>
-          <Text style={styles.title} accessibilityRole="header">{title}</Text>
-          {message !== undefined && <Text style={styles.message}>{message}</Text>}
-          {children}
+        <View style={[styles.card, icon !== undefined && styles.iconCard]}>
+          {icon !== undefined && (
+            <View style={[styles.tile, tone === 'danger' && styles.tileDanger]}>{icon}</View>
+          )}
+          <Text style={[styles.title, icon !== undefined && styles.iconTitle]} accessibilityRole="header">{title}</Text>
+          {message !== undefined && (
+            <Text style={[styles.message, icon !== undefined && styles.iconMessage]}>{message}</Text>
+          )}
+          {icon !== undefined ? <View style={styles.actions}>{children}</View> : children}
         </View>
       </View>
     </Modal>
@@ -71,4 +81,17 @@ const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   },
   title: { ...kawal.text.sectionTitle, color: kawal.colors.text },
   message: { ...kawal.text.bodyMedium, color: kawal.colors.textMuted },
+  iconCard: { padding: kawal.backup.dialogPadding, gap: 0, ...kawal.shadows.dialog },
+  tile: {
+    width: kawal.backup.dialogTile,
+    height: kawal.backup.dialogTile,
+    borderRadius: kawal.backup.dialogTileRadius,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: kawal.colors.primarySoft,
+  },
+  tileDanger: { backgroundColor: kawal.colors.dangerSoft },
+  iconTitle: { ...kawal.text.sheetTitle, marginTop: kawal.backup.dialogTitleTop },
+  iconMessage: { ...kawal.text.emptyBody, marginTop: kawal.backup.dialogMessageTop },
+  actions: { marginTop: kawal.backup.dialogActionsTop, gap: kawal.backup.dialogActionsGap },
 });

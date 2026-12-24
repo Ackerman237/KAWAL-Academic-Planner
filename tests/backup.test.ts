@@ -13,6 +13,7 @@ import {
   restoreBackupFromJson,
   restoreBackupFromKbk,
   getLastBackupMetadata,
+  recordLastBackup,
   getDataCounts,
 } from '../src/data/repositories/backupRepo.ts';
 import { formatBytes } from '../src/domain/storageInfo.ts';
@@ -202,9 +203,12 @@ test('backupRepo: exportBackupToJson and restoreBackupFromJson round-trip safely
   assert.ok(rawJson.length > 0);
   assert.ok(summary.sizeBytes > 0);
 
+  // Menyusun cadangan belum berarti cadangannya jadi.
+  assert.equal(getLastBackupMetadata().timestamp, 0);
+  recordLastBackup(summary.sizeBytes);
   const meta = getLastBackupMetadata();
   assert.ok(meta.timestamp > 0);
-  assert.ok(meta.formattedSize.length > 0);
+  assert.equal(meta.sizeBytes, summary.sizeBytes);
 
   const restoreRes = restoreBackupFromJson(rawJson);
   assert.equal(restoreRes.success, true);

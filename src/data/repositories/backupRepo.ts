@@ -15,14 +15,29 @@ import { getEventsFromDb, getExceptionsFromDb, insertEventToDb, insertEventExcep
 import { getTasksFromDb, insertTaskToDb } from './tasksRepo.ts';
 import { getRemindersFromDb, insertReminderToDb } from './remindersRepo.ts';
 import { reconcileAlarmQueue } from './alarmQueueRepo.ts';
+import { appStorage } from '../storage/appStorage.ts';
 import { getThemePreference } from './themeRepo.ts';
 import { deviceTierRepo } from './deviceTierRepo.ts';
 import { getSemestersFromDb, upsertSemesterToDb } from './semestersRepo.ts';
 
-let cachedLastBackupMeta: { timestamp: number; sizeBytes: number } | null = null;
+const LAST_BACKUP_KEY = 'backup.lastMeta';
+
+export function recordLastBackup(sizeBytes: number): void {
+  appStorage.setString(LAST_BACKUP_KEY, JSON.stringify({ timestamp: Date.now(), sizeBytes }));
+}
+
+function readLastBackup(): { timestamp: number; sizeBytes: number } {
+  try {
+    const { timestamp, sizeBytes } = JSON.parse(appStorage.getString(LAST_BACKUP_KEY) ?? '{}');
+    if (Number.isFinite(timestamp) && Number.isFinite(sizeBytes)) return { timestamp, sizeBytes };
+  } catch {
+    // Catatan rusak dianggap belum ada cadangan.
+  }
+  return { timestamp: 0, sizeBytes: 0 };
+}
 
 export function getLastBackupMetadata(): { timestamp: number; sizeBytes: number; formattedSize: string } {
-  const meta = cachedLastBackupMeta ?? { timestamp: 0, sizeBytes: 0 };
+  const meta = readLastBackup();
 
   return {
     ...meta,
@@ -73,11 +88,6 @@ export function exportBackupToJson(appVersion: string = '0.1.0'): {
   const envelope = createBackupEnvelope(backupData, appVersion);
   const rawJson = JSON.stringify(envelope, null, 2);
   const sizeBytes = new TextEncoder().encode(rawJson).length;
-
-  cachedLastBackupMeta = {
-    timestamp: Date.now(),
-    sizeBytes,
-  };
 
   const summary: BackupSummary = {
     semesterCount: backupData.semesters.length,

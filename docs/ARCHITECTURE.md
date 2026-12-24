@@ -31,12 +31,12 @@ C4Context
     System(kawal, "KAWAL Mobile App", "Aplikasi Android native/Expo untuk kalender akademik, manajemen tugas, dan alarm presisi.")
     
     System_Ext(androidOS, "Android OS (AlarmManager & Notifikasi)", "Mengatur eksekusi alarm exact, boot receiver, dan saluran notifikasi sistem.")
-    System_Ext(googleDrive, "Google Drive API (App Data)", "Ruang penyimpanan cloud privat milik pengguna untuk pencadangan terenkripsi (.kbk).")
+    System_Ext(googleDrive, "Google Drive API (App Data)", "Ruang penyimpanan cloud privat milik pengguna untuk pencadangan (.kbk).")
 
     Rel(mahasiswa, kawal, "Mencatat jadwal, memantau tugas, mengekspor backup", "Touch UI")
     Rel(kawal, androidOS, "Menjadwalkan alarm tepat waktu & menayangkan notifikasi", "Android Native Intent / Exact Alarm")
     Rel(androidOS, mahasiswa, "Membunyikan alarm kuliah & deadline tugas", "Audio / Notification Tray")
-    Rel(kawal, googleDrive, "Mengunggah & mengunduh cadangan database terenkripsi", "OAuth 2.0 / REST API v3")
+    Rel(kawal, googleDrive, "Mengunggah & mengunduh cadangan database", "OAuth 2.0 / REST API v3")
 ```
 
 ---
@@ -66,7 +66,7 @@ C4Container
     Rel(repos, sqlite, "Membaca & menulis data transaksional", "SQL Statements (BEGIN IMMEDIATE)")
     Rel(repos, mmkv, "Membaca & memperbarui preferensi", "C++ Native JSI Calls")
     Rel(repos, driveClient, "Memicu sinkronisasi cadangan", "Async Promisified Service")
-    Rel(driveClient, googleDrive, "Transfer file backup terenkripsi", "HTTPS REST API v3")
+    Rel(driveClient, googleDrive, "Transfer file backup", "HTTPS REST API v3")
 ```
 
 ---

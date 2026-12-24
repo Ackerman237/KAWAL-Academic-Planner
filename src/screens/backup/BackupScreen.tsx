@@ -1,31 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
-import { Pressable } from '../../components/ui/KawalPressable.tsx';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowLeft,
-  Cloud,
-  Mail,
-  Clock,
-  UploadCloud,
-  DownloadCloud,
-  Lock,
-  AlertTriangle,
-  Info,
-  CheckCircle2,
-  FileDown,
-  FileUp,
-  HardDrive,
-} from 'lucide-react-native';
+import { ArrowLeft, File } from 'lucide-react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
+import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
-import { Card } from '../../components/ui/Card.tsx';
-import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import {
   exportBackupToKbk,
   restoreBackupFromKbk,
   getLastBackupMetadata,
+  recordLastBackup,
 } from '../../data/repositories/backupRepo.ts';
 import {
   getDriveAccountInfo,
@@ -39,36 +25,29 @@ import {
 import { shareBackupFile, pickBackupFile } from '../../services/backupFileService.ts';
 import { peekKbkHeader } from '../../domain/backupCrypto.ts';
 import { MAX_BACKUP_BYTES } from '../../domain/backup.ts';
-import { getLocaleTag } from '../../i18n/index.ts';
+import { formatDateIndoMedium, localTodayStr } from '../../domain/time.ts';
+import { BackupCard } from './components/BackupCard.tsx';
+import { DriveCard } from './components/DriveCard.tsx';
 import { StorageCard } from './components/StorageCard.tsx';
-import { PasswordSheet, type PasswordSheetMode } from './components/PasswordSheet.tsx';
+import { PasswordSheet } from './components/PasswordSheet.tsx';
+import { useBackupDialog } from './components/useBackupDialog.tsx';
 import { createStyles } from './backup.styles.ts';
 
-type BackupStatus = 'idle' | 'syncing' | 'success';
-
-type PendingPasswordAction =
-  | { kind: 'save'; target: 'file' | 'drive' }
-  | { kind: 'restore'; bytes: Uint8Array };
-
+/** Layar Cadangan & Penyimpanan (26:12062, 26:12154, 26:12236) dan dialognya (26:12329). */
 export default function BackupScreen() {
-  const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const { colors, backup } = useTheme().theme.kawal;
   const router = useRouter();
   const { t } = useTranslation();
-  const { showAlert, alertElement } = useKawalAlert();
+  const { show, dialog } = useBackupDialog();
 
   const [driveAccount, setDriveAccount] = useState(() => getDriveAccountInfo());
-  const [backupStatus, setBackupStatus] = useState<BackupStatus>('idle');
-  const [encryptionEnabled, setEncryptionEnabled] = useState<boolean>(true);
-  const [lastBackupMeta, setLastBackupMeta] = useState(() => getLastBackupMetadata());
-
-  const [fileBusy, setFileBusy] = useState(false);
-  const [pending, setPending] = useState<PendingPasswordAction | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [lastMeta, setLastMeta] = useState(() => getLastBackupMetadata());
+  // Berkas lama yang dikunci kata sandi, menunggu kata sandinya.
+  const [locked, setLocked] = useState<Uint8Array | null>(null);
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
-
-  const lastModeRef = useRef<PasswordSheetMode>('create');
-  if (pending) lastModeRef.current = pending.kind === 'restore' ? 'unlock' : 'create';
-  const passwordMode = lastModeRef.current;
 
   useEffect(() => {
     let alive = true;
@@ -80,545 +59,283 @@ export default function BackupScreen() {
     };
   }, []);
 
-  const handleToggleAccount = () => {
+  const lastDate = lastMeta.timestamp === 0 ? null : formatDateIndoMedium(localTodayStr(lastMeta.timestamp));
+
+  const showFailure = (title: string, message: string) =>
+    show({ icon: 'alert', failed: true, title, message, confirmLabel: t('backup.close') });
+
+  const showSuccess = (title: string, message: string) =>
+    show({ icon: 'done', title, message, confirmLabel: t('backup.finish') });
+
+  const markBackedUp = (sizeBytes: number) => {
+    recordLastBackup(sizeBytes);
+    setLastMeta(getLastBackupMetadata());
+  };
+
+  const connect = async () => {
+    try {
+      const res = await connectGoogleDrive();
+      setDriveAccount(res);
+      if (res.isConnected) {
+        showSuccess(t('backup.connectedTitle'), t('backup.connectedMsg', { email: res.email }));
+      }
+    } catch (err: any) {
+      showFailure(t('backup.connectFailedTitle'), err?.message || t('driveMsg.connectFailed'));
+    }
+  };
+
+  const disconnect = async () => {
+    await disconnectGoogleDrive();
+    setDriveAccount(getDriveAccountInfo());
+  };
+
+  const handleAccount = () => {
     if (driveAccount.isConnected) {
-      showAlert({
+      show({
+        icon: 'link',
+        danger: true,
         title: t('backup.disconnectTitle'),
         message: t('backup.disconnectMsg', { email: driveAccount.email }),
-        variant: 'danger',
         cancelLabel: t('actions.cancel'),
         confirmLabel: t('backup.disconnect'),
-        onConfirm: async () => {
-          await disconnectGoogleDrive();
-          setDriveAccount(getDriveAccountInfo());
-        },
+        onConfirm: () => void disconnect(),
       });
     } else {
-      showAlert({
+      show({
+        icon: 'cloud',
         title: t('backup.connectTitle'),
         message: t('backup.connectMsg'),
-        variant: 'info',
         cancelLabel: t('actions.cancel'),
         confirmLabel: t('backup.connectAccount'),
-        onConfirm: async () => {
-          try {
-            const res = await connectGoogleDrive();
-            setDriveAccount(res);
-            if (res.isConnected) {
-              showAlert({
-                title: t('backup.connectedTitle'),
-                message: t('backup.connectedMsg', { email: res.email }),
-                variant: 'success',
-              });
-            }
-          } catch (err: any) {
-            showAlert({
-              title: t('backup.connectFailedTitle'),
-              message: err?.message || t('driveMsg.connectFailed'),
-              variant: 'danger',
-            });
-          }
-        },
+        onConfirm: () => void connect(),
       });
     }
   };
 
-  const handleBackupNow = async () => {
-    if (backupStatus !== 'idle') return;
-    if (!driveAccount.isConnected) {
-      showAlert({
-        title: t('backup.notConnectedTitle'),
-        message: t('backup.notConnectedMsg'),
-        variant: 'info',
-        cancelLabel: t('actions.cancel'),
-        confirmLabel: t('backup.connect'),
-        onConfirm: handleToggleAccount,
-      });
-      return;
-    }
-
-    if (encryptionEnabled) {
-      setPasswordError(undefined);
-      setPending({ kind: 'save', target: 'drive' });
-    } else {
-      void uploadToDrive(undefined);
-    }
-  };
-
-  const uploadToDrive = async (password?: string) => {
-    setBackupStatus('syncing');
+  const uploadToDrive = async () => {
+    setSyncing(true);
     try {
-      const exported = await exportBackupToKbk(password);
+      const exported = await exportBackupToKbk();
       if (!exported.ok) throw new Error(exported.message);
       const { summary } = exported;
       const driveRes = await uploadBackupToDrive(exported.bytes);
-      setLastBackupMeta(getLastBackupMetadata());
-      setBackupStatus('success');
-      showAlert({
-        title: t('backup.uploadedTitle'),
-        message: t('backup.uploadedMsg', {
+      markBackedUp(exported.bytes.length);
+      showSuccess(
+        t('backup.uploadedTitle'),
+        t('backup.uploadedMsg', {
           courses: summary.courseCount,
           tasks: summary.taskCount,
           events: summary.eventCount,
           size: (summary.sizeBytes / 1024).toFixed(1),
           total: driveRes.totalBackups,
-        }),
-        variant: 'success',
-      });
-      setTimeout(() => {
-        setBackupStatus('idle');
-      }, 3000);
+        })
+      );
     } catch (err: any) {
-      setBackupStatus('idle');
-      showAlert({
-        title: t('backup.uploadFailedTitle'),
-        message: err?.message || t('backup.uploadFailedMsg'),
-        variant: 'danger',
-      });
+      showFailure(t('backup.uploadFailedTitle'), err?.message || t('backup.uploadFailedMsg'));
+    } finally {
+      setSyncing(false);
     }
   };
 
-  const showRestoreResult = (result: { success: boolean; message: string }) => {
-    if (result.success) {
-      showAlert({
-        title: t('backup.restoreOkTitle'),
-        message: result.message,
-        variant: 'success',
-        confirmLabel: t('backup.finish'),
-      });
-    } else {
-      showAlert({ title: t('backup.restoreFailTitle'), message: result.message, variant: 'danger' });
-    }
-  };
-
-  const handleRestore = () => {
-    showAlert({
-      title: t('backup.restoreTitle'),
-      message: t('backup.restoreMsg'),
-      variant: 'warning',
-      cancelLabel: t('actions.cancel'),
-      confirmLabel: t('backup.proceed'),
-      onConfirm: () => {
-        showAlert({
-          title: t('backup.overwriteTitle'),
-          message: t('backup.overwriteMsg'),
-          variant: 'danger',
-          cancelLabel: t('actions.cancel'),
-          confirmLabel: t('backup.overwriteYes'),
-          onConfirm: () => {
-            void (async () => {
-              try {
-                const files = await listDriveBackups();
-                const latest = files[0];
-                if (!latest) {
-                  showAlert({
-                    title: t('backup.noBackupTitle'),
-                    message: t('backup.noBackupMsg'),
-                    variant: 'info',
-                  });
-                  return;
-                }
-                const content = await getDriveBackupContent(latest.id);
-                if (!content) {
-                  showAlert({
-                    title: t('backup.restoreFailedTitle'),
-                    message: t('backup.unreadableMsg'),
-                    variant: 'danger',
-                  });
-                  return;
-                }
-                if (peekKbkHeader(content)?.encrypted) {
-                  setPasswordError(undefined);
-                  setPending({ kind: 'restore', bytes: content });
-                } else {
-                  await restoreFromBytes(content);
-                }
-              } catch (err: any) {
-                showAlert({
-                  title: t('backup.restoreFailTitle'),
-                  message: err?.message || t('backup.restoreFetchFailed'),
-                  variant: 'danger',
-                });
-              }
-            })();
-          },
-        });
-      },
-    });
-  };
-
-  const saveToFile = async (password?: string) => {
-    setFileBusy(true);
+  const saveToFile = async () => {
+    if (busy) return;
+    setBusy(true);
     try {
-      const res = await exportBackupToKbk(password);
+      const res = await exportBackupToKbk();
       if (!res.ok) {
-        showAlert({ title: t('backup.localSaveFailed'), message: res.message, variant: 'danger' });
+        showFailure(t('backup.localSaveFailed'), res.message);
         return;
       }
-      const shared = await shareBackupFile(res.bytes);
-      if (!shared) {
-        showAlert({ title: t('backup.localSaveFailed'), message: t('backup.shareUnavailable'), variant: 'danger' });
+      if (!(await shareBackupFile(res.bytes))) {
+        showFailure(t('backup.localSaveFailed'), t('backup.shareUnavailable'));
         return;
       }
-      setLastBackupMeta(getLastBackupMetadata());
-      showAlert({
-        title: t('backup.localSavedTitle'),
-        message: t('backup.localSavedMsg', {
+      markBackedUp(res.bytes.length);
+      showSuccess(
+        t('backup.localSavedTitle'),
+        t('backup.localSavedMsg', {
           courses: res.summary.courseCount,
           tasks: res.summary.taskCount,
           events: res.summary.eventCount,
           size: (res.bytes.length / 1024).toFixed(1),
-          enc: password ? t('backup.localEncrypted') : t('backup.localPlain'),
-        }),
-        variant: 'success',
-      });
+        })
+      );
     } catch (err: any) {
-      showAlert({
-        title: t('backup.localSaveFailed'),
-        message: err?.message || t('backup.uploadFailedMsg'),
-        variant: 'danger',
-      });
+      showFailure(t('backup.localSaveFailed'), err?.message || t('backup.uploadFailedMsg'));
     } finally {
-      setFileBusy(false);
-    }
-  };
-
-  const handleSaveToFile = () => {
-    if (fileBusy) return;
-    if (encryptionEnabled) {
-      setPasswordError(undefined);
-      setPending({ kind: 'save', target: 'file' });
-    } else {
-      void saveToFile(undefined);
+      setBusy(false);
     }
   };
 
   const restoreFromBytes = async (bytes: Uint8Array, password?: string) => {
-    setFileBusy(true);
+    setBusy(true);
     try {
       const result = await restoreBackupFromKbk(bytes, password);
-      if (result.success) {
-        setPending(null);
-        showRestoreResult(result);
-      } else if (password !== undefined) {
+      if (!result.success && password !== undefined) {
         setPasswordError(result.message);
-      } else {
-        setPending(null);
-        showRestoreResult(result);
+        return;
       }
+      setLocked(null);
+      if (result.success) showSuccess(t('backup.restoreOkTitle'), result.message);
+      else showFailure(t('backup.restoreFailTitle'), result.message);
     } catch (err: any) {
-      setPending(null);
-      showAlert({
-        title: t('backup.restoreFailTitle'),
-        message: err?.message || t('backup.pickFailed'),
-        variant: 'danger',
-      });
+      setLocked(null);
+      showFailure(t('backup.restoreFailTitle'), err?.message || t('backup.pickFailed'));
     } finally {
-      setFileBusy(false);
+      setBusy(false);
     }
   };
 
-  const pickAndRestore = async () => {
-    setFileBusy(true);
-    let bytes: Uint8Array | null = null;
-    try {
-      const picked = await pickBackupFile();
-      if (picked.status === 'cancelled') return;
-      if (picked.status === 'tooBig') {
-        showAlert({
-          title: t('backup.restoreFailTitle'),
-          message: t('validation.backupTooBig', { size: (picked.sizeBytes / (1024 * 1024)).toFixed(1) }),
-          variant: 'danger',
-        });
-        return;
-      }
-      bytes = picked.bytes;
-    } catch (err: any) {
-      showAlert({
-        title: t('backup.restoreFailTitle'),
-        message: err?.message || t('backup.pickFailed'),
-        variant: 'danger',
-      });
-      return;
-    } finally {
-      setFileBusy(false);
-    }
-
-    if (bytes.length > MAX_BACKUP_BYTES) return;
+  const openBackup = async (bytes: Uint8Array) => {
     if (peekKbkHeader(bytes)?.encrypted) {
       setPasswordError(undefined);
-      setPending({ kind: 'restore', bytes });
+      setLocked(bytes);
     } else {
       await restoreFromBytes(bytes);
     }
   };
 
-  const handleRestoreFromFile = () => {
-    if (fileBusy) return;
-    showAlert({
-      title: t('backup.restoreFileTitle'),
-      message: t('backup.restoreFileMsg'),
-      variant: 'warning',
-      cancelLabel: t('actions.cancel'),
-      confirmLabel: t('backup.proceed'),
-      onConfirm: () => {
-        showAlert({
-          title: t('backup.overwriteTitle'),
-          message: t('backup.overwriteMsg'),
-          variant: 'danger',
-          cancelLabel: t('actions.cancel'),
-          confirmLabel: t('backup.overwriteYes'),
-          onConfirm: () => {
-            void pickAndRestore();
-          },
+  const restoreFromDrive = async () => {
+    setBusy(true);
+    try {
+      const latest = (await listDriveBackups())[0];
+      if (!latest) {
+        show({
+          icon: 'cloud',
+          title: t('backup.noBackupTitle'),
+          message: t('backup.noBackupMsg'),
+          confirmLabel: t('backup.close'),
         });
-      },
-    });
-  };
-
-  const handlePasswordSubmit = (password: string) => {
-    if (!pending) return;
-    if (pending.kind === 'save') {
-      setPending(null);
-      if (pending.target === 'drive') void uploadToDrive(password);
-      else void saveToFile(password);
-    } else {
-      setPasswordError(undefined);
-      void restoreFromBytes(pending.bytes, password);
+        return;
+      }
+      const content = await getDriveBackupContent(latest.id);
+      if (!content) {
+        showFailure(t('backup.restoreFailedTitle'), t('backup.unreadableMsg'));
+        return;
+      }
+      await openBackup(content);
+    } catch (err: any) {
+      showFailure(t('backup.restoreFailTitle'), err?.message || t('backup.restoreFetchFailed'));
+    } finally {
+      setBusy(false);
     }
   };
 
+  const restoreFromFile = async () => {
+    setBusy(true);
+    try {
+      const picked = await pickBackupFile();
+      if (picked.status === 'cancelled') return;
+      if (picked.status === 'tooBig') {
+        showFailure(
+          t('backup.restoreFailTitle'),
+          t('validation.backupTooBig', { size: (picked.sizeBytes / (1024 * 1024)).toFixed(1) })
+        );
+        return;
+      }
+      if (picked.bytes.length <= MAX_BACKUP_BYTES) await openBackup(picked.bytes);
+    } catch (err: any) {
+      showFailure(t('backup.restoreFailTitle'), err?.message || t('backup.pickFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Dua konfirmasi berurutan sebelum data di HP ditimpa. */
+  const askRestore = (title: string, message: string, run: () => void) => {
+    show({
+      icon: 'restore',
+      title,
+      message,
+      cancelLabel: t('actions.cancel'),
+      confirmLabel: t('backup.proceed'),
+      onConfirm: () =>
+        show({
+          icon: 'alert',
+          danger: true,
+          title: t('backup.overwriteTitle'),
+          message: t('backup.overwriteMsg'),
+          cancelLabel: t('actions.cancel'),
+          confirmLabel: t('backup.overwriteYes'),
+          onConfirm: run,
+        }),
+    });
+  };
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        
-        <View style={styles.headerRow}>
-          <View style={styles.backButtonContainer}>
-            <View style={styles.backButtonShadow} />
-            <Pressable
-              onPress={() => router.back()}
-              style={styles.backButton}
-              accessibilityLabel={t('settings.back')}
-            >
-              <ArrowLeft size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-          <View style={styles.headerTextGroup}>
-            <Text style={styles.headerTitle}>{t('settings.backup')}</Text>
-            <Text style={styles.headerSubtitle}>{t('backup.subtitle')}</Text>
+    <SafeAreaView style={styles.safe}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <Pressable
+            onPress={() => router.back()}
+            style={styles.back}
+            accessibilityRole="button"
+            accessibilityLabel={t('settings.back')}
+          >
+            <ArrowLeft size={backup.tileIcon} color={colors.text} />
+          </Pressable>
+          <View style={styles.headerTexts}>
+            <Text style={styles.title} accessibilityRole="header">{t('settings.backup')}</Text>
+            <Text style={styles.subtitle}>{t('backup.subtitle')}</Text>
           </View>
         </View>
 
-        <View style={styles.cardsContainer}>
-          
-          <Card backgroundColor={THEME.colors.surfacePure} style={styles.sectionCard}>
-            <View style={styles.cardHeaderRow}>
-              <View style={styles.cardIconBoxYellow}>
-                <Cloud size={22} color={THEME.colors.onPrimary} strokeWidth={2.5} />
-              </View>
-              <View style={styles.cardHeaderTextGroup}>
-                <Text style={styles.cardTitle}>{t('backup.cardTitle')}</Text>
-                <Text style={styles.cardSubtitle}>{t('backup.cardSub')}</Text>
-              </View>
-            </View>
+        <DriveCard
+          account={driveAccount}
+          lastBackup={lastDate && `${lastDate}, ${lastMeta.formattedSize}`}
+          syncing={syncing}
+          busy={busy}
+          onAccount={handleAccount}
+          onBackup={() => void uploadToDrive()}
+          onRestore={() =>
+            askRestore(t('backup.restoreTitle'), t('backup.restoreMsg'), () => void restoreFromDrive())
+          }
+        />
 
-            <Pressable
-              style={[
-                styles.emailBadge,
-                !driveAccount.isConnected && { backgroundColor: THEME.colors.primary },
-              ]}
-              onPress={handleToggleAccount}
-              accessibilityRole="button"
-              accessibilityLabel={
-                driveAccount.isConnected
-                  ? t('backup.connectedA11y', { email: driveAccount.email })
-                  : t('backup.connectA11y')
+        <BackupCard
+          icon={<File size={backup.tileIcon} color={colors.primary} />}
+          title={t('backup.localTitle')}
+          subtitle={t('backup.localSub')}
+        >
+          <View style={styles.fileBody}>
+            <AppButton
+              title={t('backup.localSave')}
+              icon={<File size={backup.buttonIcon} color={colors.onPrimary} />}
+              style={styles.button}
+              labelStyle={styles.buttonText}
+              disabled={busy}
+              onPress={() => void saveToFile()}
+            />
+            <AppButton
+              title={t('backup.localRestore')}
+              variant="secondary"
+              style={styles.button}
+              labelStyle={styles.buttonText}
+              disabled={busy}
+              onPress={() =>
+                askRestore(t('backup.restoreFileTitle'), t('backup.restoreFileMsg'), () => void restoreFromFile())
               }
-            >
-              <Mail size={16} color={THEME.colors.ink} strokeWidth={2} />
-              <Text style={styles.emailText}>
-                {driveAccount.isConnected
-                  ? t('backup.connected', { email: driveAccount.email })
-                  : t('backup.connectCta')}
-              </Text>
-            </Pressable>
-
-            <View style={styles.lastBackupBox}>
-              <View style={styles.lastBackupTopRow}>
-                <Clock size={16} color={THEME.colors.ink} strokeWidth={2} />
-                <Text style={styles.lastBackupTitle}>
-                  {t('backup.lastLabel')}{' '}
-                  {lastBackupMeta.timestamp === 0
-                    ? t('backup.none')
-                    : `${new Date(lastBackupMeta.timestamp).toLocaleDateString(getLocaleTag(), {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}, ${lastBackupMeta.formattedSize}`}
-                </Text>
-              </View>
-              <Text style={styles.lastBackupNote}>
-                {t('backup.note')}
-              </Text>
-            </View>
-
-            <View style={styles.actionButtonsGroup}>
-              
-              <View style={styles.buttonShadowContainer}>
-                <View style={styles.buttonShadowLayer} />
-                <Pressable
-                  style={styles.primaryActionButton}
-                  onPress={handleBackupNow}
-                  disabled={backupStatus !== 'idle'}
-                  accessibilityLabel={t('backup.backupNow')}
-                >
-                  {backupStatus === 'syncing' ? (
-                    <>
-                      <ActivityIndicator size="small" color={THEME.colors.onPrimary} />
-                      <Text style={styles.primaryActionButtonText}>{t('backup.syncing')}</Text>
-                    </>
-                  ) : backupStatus === 'success' ? (
-                    <>
-                      <CheckCircle2 size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-                      <Text style={styles.primaryActionButtonText}>{t('backup.done')}</Text>
-                    </>
-                  ) : (
-                    <>
-                      <UploadCloud size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-                      <Text style={styles.primaryActionButtonText}>{t('backup.backupNow')}</Text>
-                    </>
-                  )}
-                </Pressable>
-              </View>
-
-              <View style={styles.buttonShadowContainer}>
-                <View style={styles.buttonShadowLayer} />
-                <Pressable
-                  style={styles.secondaryActionButton}
-                  onPress={handleRestore}
-                  accessibilityLabel={t('backup.restoreFromDrive')}
-                >
-                  <DownloadCloud size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.secondaryActionButtonText}>{t('backup.restoreFromDrive')}</Text>
-                </Pressable>
-              </View>
-            </View>
-          </Card>
-
-          <Card backgroundColor={THEME.colors.surfacePure} style={styles.sectionCard}>
-            <View style={styles.cardHeaderRow}>
-              <View style={styles.cardIconBoxYellow}>
-                <HardDrive size={22} color={THEME.colors.onPrimary} strokeWidth={2.5} />
-              </View>
-              <View style={styles.cardHeaderTextGroup}>
-                <Text style={styles.cardTitle}>{t('backup.localTitle')}</Text>
-                <Text style={styles.cardSubtitle}>{t('backup.localSub')}</Text>
-              </View>
-            </View>
-
-            <View style={styles.actionButtonsGroup}>
-              <View style={styles.buttonShadowContainer}>
-                <View style={styles.buttonShadowLayer} />
-                <Pressable
-                  style={styles.primaryActionButton}
-                  onPress={handleSaveToFile}
-                  disabled={fileBusy}
-                  accessibilityLabel={t('backup.localSave')}
-                >
-                  {fileBusy ? (
-                    <ActivityIndicator size="small" color={THEME.colors.onPrimary} />
-                  ) : (
-                    <FileDown size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-                  )}
-                  <Text style={styles.primaryActionButtonText}>{t('backup.localSave')}</Text>
-                </Pressable>
-              </View>
-
-              <View style={styles.buttonShadowContainer}>
-                <View style={styles.buttonShadowLayer} />
-                <Pressable
-                  style={styles.secondaryActionButton}
-                  onPress={handleRestoreFromFile}
-                  disabled={fileBusy}
-                  accessibilityLabel={t('backup.localRestore')}
-                >
-                  <FileUp size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-                  <Text style={styles.secondaryActionButtonText}>{t('backup.localRestore')}</Text>
-                </Pressable>
-              </View>
-            </View>
-          </Card>
-
-          <Card backgroundColor={THEME.colors.surfacePure} style={styles.sectionCard}>
-            <View style={styles.encryptionHeaderRow}>
-              <View style={styles.encryptionTitleLeft}>
-                <View style={styles.lockIconBox}>
-                  <Lock size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-                </View>
-                <Text style={styles.cardTitle}>{t('backup.encryption')}</Text>
-              </View>
-              
-              <Pressable
-                onPress={() => setEncryptionEnabled((prev) => !prev)}
-                style={[
-                  styles.switchContainer,
-                  encryptionEnabled ? styles.switchActive : styles.switchInactive,
-                ]}
-                accessibilityRole="switch"
-                accessibilityState={{ checked: encryptionEnabled }}
-                accessibilityLabel={t('backup.encryption')}
-              >
-                <View
-                  style={[
-                    styles.switchThumb,
-                    encryptionEnabled ? styles.switchThumbActive : styles.switchThumbInactive,
-                  ]}
-                />
-              </Pressable>
-            </View>
-
-            <View style={styles.warningBox}>
-              <AlertTriangle size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-              <Text style={styles.warningText}>
-                {t('backup.lostWarning')}
-              </Text>
-            </View>
-          </Card>
-
-          <StorageCard
-            lastBackupText={
-              lastBackupMeta.timestamp === 0
-                ? t('backup.storageLastNone')
-                : new Date(lastBackupMeta.timestamp).toLocaleDateString(getLocaleTag(), {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  })
-            }
-            showAlert={showAlert}
-          />
-
-          <View style={styles.storageNotice}>
-            <Info size={16} color={THEME.colors.stoneDeep} strokeWidth={2} />
-            <Text style={styles.storageNoticeText}>
-              {t('backup.sizeNote')}
-            </Text>
+            />
+            <Text style={styles.fileHint}>{t('backup.localHint')}</Text>
           </View>
-        </View>
+        </BackupCard>
+
+        <StorageCard lastBackupText={lastDate ?? t('backup.storageLastNone')} showDialog={show} />
+
+        <Text style={styles.note}>{t('backup.sizeNote')}</Text>
       </ScrollView>
 
       <PasswordSheet
-        visible={pending !== null}
-        mode={passwordMode}
+        visible={locked !== null}
         errorMessage={passwordError}
-        busy={fileBusy}
-        onSubmit={handlePasswordSubmit}
-        onClose={() => setPending(null)}
+        busy={busy}
+        onSubmit={(password) => {
+          setPasswordError(undefined);
+          if (locked) void restoreFromBytes(locked, password);
+        }}
+        onClose={() => setLocked(null)}
       />
-      {alertElement}
+      {dialog}
     </SafeAreaView>
   );
 }

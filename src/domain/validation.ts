@@ -61,31 +61,3 @@ export function validateSemesterPeriod(
 
   return { isValid: true };
 }
-
-
-export interface PasswordValidationResult {
-  isValid: boolean;
-  error?: string;
-}
-
-export function validatePassword(
-  password: string,
-  confirmPassword: string
-): PasswordValidationResult {
-  if (!password && !confirmPassword) {
-    return { isValid: false };
-  }
-  if (password.length < 8) {
-    return {
-      isValid: false,
-      error: i18n.t('validation.passMin'),
-    };
-  }
-  if (password !== confirmPassword) {
-    return {
-      isValid: false,
-      error: i18n.t('validation.passMismatch'),
-    };
-  }
-  return { isValid: true };
-}

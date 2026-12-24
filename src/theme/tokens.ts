@@ -980,11 +980,57 @@ export const KAWAL_BREAK = {
   buttonPadding: 18,
 } as const;
 
+// Cadangan & Penyimpanan (26:12062, 26:12154, 26:12236) dan dialognya (26:12329).
+export const KAWAL_BACKUP = {
+  top: 24,
+  bottom: 40,
+  gap: 16,
+  headerGap: 6,
+  headerLift: 2,
+  cardPadding: 18,
+  cardGap: 12,
+  disconnectedGap: 18,
+  buttonGap: 10,
+  headSpace: 6,
+  fileHeadSpace: 8,
+  tile: 48,
+  tileIcon: 24,
+  dbIcon: 22,
+  buttonIcon: 16,
+  buttonPadding: 15,
+  smallButtonPadding: 13,
+  chipPaddingY: 10,
+  chipPaddingX: 16,
+  boxRadius: 18,
+  boxPadding: 14,
+  boxIconGap: 8,
+  noteGap: 4,
+  emptyGap: 5,
+  rowTop: 5,
+  rowBottom: 13,
+  rowGap: 2,
+  countsGap: 14,
+  barHeight: 6,
+  barFill: 0.57,
+  barMs: 1100,
+  dimPrimary: 0.6,
+  dimSecondary: 0.45,
+  dialogTile: 44,
+  dialogTileRadius: 15,
+  dialogIcon: 22,
+  dialogPadding: 22,
+  dialogTitleTop: 12,
+  dialogMessageTop: 3,
+  dialogActionsTop: 14,
+  dialogActionsGap: 8,
+} as const;
+
 // Notifikasi kecil "tersimpan" (tidak ada di Figma; disetujui pemilik 2026-12-24).
 export const KAWAL_TOAST = { durationMs: 3000, fadeMs: 180, rise: 16, icon: 18 } as const;
 
 // Bayangan lembut navbar dan tombol tambah.
 export const KAWAL_SHADOWS = {
+  dialog: { boxShadow: '0px 10px 26px rgba(0, 0, 0, 0.18)' },
   floating: { boxShadow: '0px 8px 24px rgba(31, 41, 36, 0.1)' },
   panel: { boxShadow: '0px 12px 32px rgba(31, 41, 36, 0.1)' },
   actionBar: { boxShadow: '0px 10px 26px rgba(0, 0, 0, 0.25)' },
@@ -1009,6 +1055,7 @@ export function buildKawalTheme(isDark: boolean) {
     semester: KAWAL_SEMESTER,
     breakSheet: KAWAL_BREAK,
     toast: KAWAL_TOAST,
+    backup: KAWAL_BACKUP,
     settings: KAWAL_SETTINGS,
     profile: KAWAL_PROFILE,
     courses: KAWAL_COURSES,
