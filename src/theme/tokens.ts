@@ -157,7 +157,9 @@ export const KAWAL_NAV = {
   compactBelow: 380,
   fab: 64,
   /** Lama geser keluar-masuk saat navbar disembunyikan (Kalender diam). */
-  hideMs: 260,
+  hideMs: 450,
+  /** Diam selama ini sebelum navbar melayang disembunyikan. */
+  idleMs: 30000,
   panelWidth: 300,
   panelLift: 83,
   tail: { width: 56, height: 46, side: 18, lift: 68 },
@@ -620,7 +622,6 @@ export const KAWAL_CALENDAR = {
   nowDash: { count: 4, length: 4, gap: 4 },
   doneOpacity: 0.55,
   doneIcon: 14,
-  navIdleMs: 2500,
 } as const;
 
 export const KAWAL_HOME = {

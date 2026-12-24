@@ -1,7 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
-  DeviceEventEmitter,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -10,32 +9,7 @@ import {
 import { useFocusEffect } from 'expo-router';
 import { useTheme } from '../../theme/ThemeProvider.tsx';
 import { monthFold } from '../../domain/agenda.ts';
-import { NAV_HIDDEN_EVENT } from '../../features/device/navEvents.ts';
 import { useMotion } from '../../features/device/useMotion.ts';
-
-/** Navbar disembunyikan setelah layar tidak disentuh sebentar; sentuhan memunculkannya lagi. */
-function useIdleNav(delay: number) {
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  const show = useCallback(() => {
-    clearTimeout(timer.current);
-    DeviceEventEmitter.emit(NAV_HIDDEN_EVENT, false);
-  }, []);
-
-  const restart = useCallback(() => {
-    show();
-    timer.current = setTimeout(() => DeviceEventEmitter.emit(NAV_HIDDEN_EVENT, true), delay);
-  }, [show, delay]);
-
-  useFocusEffect(
-    useCallback(() => {
-      restart();
-      return show;
-    }, [restart, show])
-  );
-
-  return { show, restart };
-}
 
 /**
  * Perilaku gulir Kalender: tinggi kalender mengikuti posisi gulir agenda. Gulir sejauh `range`
@@ -44,7 +18,6 @@ function useIdleNav(delay: number) {
  */
 export function useCalendarGestures(weekCount: number, selectedWeek: number) {
   const { calendar, space } = useTheme().theme.kawal;
-  const { show, restart } = useIdleNav(calendar.navIdleMs);
   const motion = useMotion();
   const scrollRef = useRef<ScrollView>(null);
   const [scrollY] = useState(() => new Animated.Value(0));
@@ -105,13 +78,9 @@ export function useCalendarGestures(weekCount: number, selectedWeek: number) {
     collapsed,
     expand,
     monthProps: { collapsed, fold, scrollY, onPull },
-    rootHandlers: { onTouchStart: show, onTouchEnd: restart, onTouchCancel: restart },
     scrollProps: {
       ref: scrollRef,
       onScroll,
-      onScrollBeginDrag: show,
-      onScrollEndDrag: restart,
-      onMomentumScrollEnd: restart,
       scrollEventThrottle: 16,
       snapToOffsets: [0, range],
       snapToEnd: false,

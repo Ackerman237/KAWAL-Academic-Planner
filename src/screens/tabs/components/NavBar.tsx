@@ -105,7 +105,8 @@ export function NavBar({ state, descriptors, navigation, hidden }: NavBarProps &
     Animated.timing(shown, {
       toValue: hidden ? 0 : 1,
       duration: motion.ms(nav.hideMs),
-      easing: hidden ? Easing.in(Easing.cubic) : Easing.out(Easing.cubic),
+      // Turun dengan awal yang sudah terlihat bergerak, bukan diam lalu lenyap.
+      easing: hidden ? Easing.inOut(Easing.cubic) : Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
   }, [hidden, motion, nav.hideMs, shown]);

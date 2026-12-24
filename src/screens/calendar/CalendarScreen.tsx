@@ -154,7 +154,7 @@ export default function CalendarScreen() {
   );
 
   const weeks = useMemo(() => monthWeeks(view.monthMatrix), [view]);
-  const { collapsed, expand, monthProps, rootHandlers, scrollProps } = useCalendarGestures(
+  const { collapsed, expand, monthProps, scrollProps } = useCalendarGestures(
     weeks.length,
     weeks.findIndex((week) => week.some((cell) => cell.date === selectedDate))
   );
@@ -411,7 +411,7 @@ export default function CalendarScreen() {
   };
 
   return (
-    <View style={styles.screen} {...rootHandlers}>
+    <View style={styles.screen}>
       <View pointerEvents="box-none" style={[styles.top, { paddingTop: headerTop }]}>
         <View style={styles.header}>
           <View style={styles.headerTitle}>

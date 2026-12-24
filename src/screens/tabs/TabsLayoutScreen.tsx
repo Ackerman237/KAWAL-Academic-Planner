@@ -3,7 +3,8 @@ import { Tabs, useRouter, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View, Animated, StatusBar, TouchableWithoutFeedback, Easing, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
-import { ADD_ACTION_EVENT, NAV_COVERED_EVENT, NAV_HIDDEN_EVENT, OPEN_ADD_MENU_EVENT } from '../../features/device/navEvents.ts';
+import { ADD_ACTION_EVENT, NAV_COVERED_EVENT, OPEN_ADD_MENU_EVENT } from '../../features/device/navEvents.ts';
+import { useIdleNav } from './useIdleNav.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
 import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
@@ -60,18 +61,14 @@ export default function TabsLayoutScreen() {
 
   const tutorial = useAppTutorial(pathname, isMenuOpen, hasCourses);
   const { view: tour, id: tourId, index: tourIndex } = tutorial;
-  const [navIdle, setNavIdle] = useState(false);
-  useEffect(() => {
-    const sub = DeviceEventEmitter.addListener(NAV_HIDDEN_EVENT, setNavIdle);
-    return () => sub.remove();
-  }, []);
+  const idleNav = useIdleNav(THEME.kawal.nav.idleMs, pathname);
   const [navCovered, setNavCovered] = useState(false);
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener(NAV_COVERED_EVENT, setNavCovered);
     return () => sub.remove();
   }, []);
-  // Hanya Kalender dan gaya melayang; saat tutorial atau menu Tambah terbuka navbar tetap ada.
-  const navHidden = navIdle && THEME.kawal.look.navStyle === 'FLOATING' && pathname === '/calendar' && !tour && !isMenuOpen;
+  // Hanya gaya melayang; saat tutorial atau menu Tambah terbuka navbar tetap ada.
+  const navHidden = idleNav.idle && THEME.kawal.look.navStyle === 'FLOATING' && !tour && !isMenuOpen;
   const tourRoute = tour?.route;
   useEffect(() => {
     if (tourRoute) router.navigate(tourRoute as never);
@@ -209,6 +206,7 @@ export default function TabsLayoutScreen() {
       collapsable={false}
       style={styles.root}
       onLayout={(e) => setRootHeight(e.nativeEvent.layout.height)}
+      {...idleNav.handlers}
     >
       <Tabs
         backBehavior="firstRoute"
