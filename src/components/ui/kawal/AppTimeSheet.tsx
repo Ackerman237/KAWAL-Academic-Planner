@@ -1,14 +1,66 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  PixelRatio,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type NativeSyntheticEvent,
+  type NativeScrollEvent,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable } from '../KawalPressable.tsx';
 import { AppSheet } from './AppSheet.tsx';
 import { AppButton } from './AppButton.tsx';
 import type { AppTheme } from '../../../theme/tokens.ts';
-import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { clampHour, clampMinute, getLocalTimezoneLabel } from '../../../domain/time.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
+
+interface RowProps {
+  index: number;
+  label: string;
+  height: number;
+  selected: boolean;
+  scrollY: Animated.Value;
+  typeLabel: string;
+  onPress: (index: number) => void;
+}
+
+/** Ukuran dan warna angka mengikuti jarak ke tengah, dihitung di sisi native selagi roda bergerak. */
+const Row = React.memo<RowProps>(({ index, label, height, selected, scrollY, typeLabel, onPress }) => {
+  const styles = useThemedStyles(createStyles);
+  const { wheel } = useTheme().theme.kawal.form;
+  const animation = useMemo(() => {
+    const inputRange = [-2, -1, 0, 1, 2].map((step) => (index + step) * height);
+    const interpolate = (outputRange: number[]) => scrollY.interpolate({ inputRange, outputRange, extrapolate: 'clamp' });
+    const near = wheel.near / wheel.current;
+    const far = wheel.far / wheel.current;
+    return {
+      scale: interpolate([far, near, 1, near, far]),
+      strong: interpolate([0, 0, 1, 0, 0]),
+      muted: interpolate([1, 1, 0, 1, 1]),
+    };
+  }, [index, height, scrollY, wheel]);
+
+  return (
+    <Pressable
+      silent
+      style={[styles.row, { height }]}
+      accessibilityRole="button"
+      accessibilityLabel={selected ? `${typeLabel} ${label}` : label}
+      onPress={() => onPress(index)}
+    >
+      <Animated.View style={{ transform: [{ scale: animation.scale }] }}>
+        <Animated.Text style={[styles.number, { opacity: animation.muted }]}>{label}</Animated.Text>
+        <Animated.Text style={[styles.number, styles.numberStrong, { opacity: animation.strong }]}>{label}</Animated.Text>
+      </Animated.View>
+    </Pressable>
+  );
+});
 
 interface WheelProps {
   value: number;
@@ -20,63 +72,79 @@ interface WheelProps {
 /** Roda lima baris yang berputar (00 setelah angka terakhir); angka tengah bisa diketuk untuk diketik. */
 const Wheel: React.FC<WheelProps> = ({ value, count, onChange, typeLabel }) => {
   const styles = useThemedStyles(createStyles);
+  const { wheel } = useTheme().theme.kawal.form;
   const ref = useRef<ScrollView>(null);
   const [typing, setTyping] = useState<string | null>(null);
-  const rowRef = useRef(0);
+
+  // Tinggi baris dan titik henti dihitung dalam piksel utuh: kalau tidak, magnetnya meleset
+  // makin jauh pada kerapatan layar yang tidak bulat.
+  const density = PixelRatio.get();
+  const rowPx = Math.round(wheel.row * density);
+  const height = rowPx / density;
+  const offsets = useMemo(
+    () => Array.from({ length: count * 3 }, (_, i) => (i * rowPx + 0.5) / density),
+    [count, rowPx, density]
+  );
 
   // Daftar ditulis tiga kali; posisi diam selalu dikembalikan ke salinan tengah.
-  const scrollTo = (n: number, animated: boolean) => ref.current?.scrollTo({ y: (count + n) * rowRef.current, animated });
+  const scrollTo = (n: number, animated: boolean) => ref.current?.scrollTo({ y: (count + n) * height, animated });
+  const [scrollY] = useState(() => new Animated.Value((count + value) * height));
+  const onScroll = useMemo(
+    () => Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true }),
+    [scrollY]
+  );
 
   const settle = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const index = Math.round(e.nativeEvent.contentOffset.y / rowRef.current);
+    const index = Math.round(e.nativeEvent.contentOffset.y / height);
     const next = ((index % count) + count) % count;
     if (index < count || index >= count * 2) scrollTo(next, false);
     if (next !== value) onChange(next);
   };
 
+  const press = useRef<(index: number) => void>(() => {});
+  press.current = (index) => {
+    const n = index % count;
+    if (n === value) {
+      setTyping(pad(n));
+      return;
+    }
+    onChange(n);
+    ref.current?.scrollTo({ y: index * height, animated: true });
+  };
+  const onPress = useCallback((index: number) => press.current(index), []);
+
   return (
     <View style={styles.column}>
       <View pointerEvents="none" style={styles.band} />
-      <ScrollView
+      <Animated.ScrollView
         ref={ref}
         nestedScrollEnabled
         showsVerticalScrollIndicator={false}
-        snapToInterval={styles.row.height}
+        overScrollMode="never"
+        snapToOffsets={offsets}
         decelerationRate="fast"
-        onLayout={() => {
-          rowRef.current = styles.row.height;
-          scrollTo(value, false);
-        }}
+        scrollEventThrottle={16}
+        onScroll={onScroll}
+        onLayout={() => scrollTo(value, false)}
         onMomentumScrollEnd={settle}
-        onScrollEndDrag={(e) => {
+        onScrollEndDrag={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
           if (Math.abs(e.nativeEvent.velocity?.y ?? 0) < 0.05) settle(e);
         }}
         contentContainerStyle={styles.wheelContent}
       >
-        {Array.from({ length: count * 3 }, (_, index) => {
-          const n = index % count;
-          const distance = Math.min(Math.abs(n - value), count - Math.abs(n - value));
-          return (
-            <Pressable
-              key={index}
-              silent
-              style={styles.row}
-              accessibilityRole="button"
-              accessibilityLabel={distance === 0 ? `${typeLabel} ${pad(n)}` : pad(n)}
-              onPress={() => {
-                if (distance === 0) {
-                  setTyping(pad(n));
-                  return;
-                }
-                onChange(n);
-                scrollTo(n, true);
-              }}
-            >
-              <Text style={[styles.far, distance === 1 && styles.near, distance === 0 && styles.current]}>{pad(n)}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+        {Array.from({ length: count * 3 }, (_, index) => (
+          <Row
+            key={index}
+            index={index}
+            label={pad(index % count)}
+            height={height}
+            selected={index % count === value}
+            scrollY={scrollY}
+            typeLabel={typeLabel}
+            onPress={onPress}
+          />
+        ))}
+      </Animated.ScrollView>
       {typing !== null && (
         <TextInput
           style={styles.input}
@@ -172,10 +240,14 @@ const createStyles = ({ kawal }: AppTheme) => {
       borderRadius: kawal.radius.field,
       backgroundColor: kawal.colors.primarySoft,
     },
-    row: { height: wheel.row, alignItems: 'center', justifyContent: 'center' },
-    far: { fontFamily: kawal.fonts.title, fontSize: wheel.far, color: kawal.colors.textMuted },
-    near: { fontSize: wheel.near },
-    current: { fontSize: wheel.current, color: kawal.colors.text },
+    row: { alignItems: 'center', justifyContent: 'center' },
+    number: {
+      fontFamily: kawal.fonts.title,
+      fontSize: wheel.current,
+      color: kawal.colors.textMuted,
+      textAlign: 'center',
+    },
+    numberStrong: { position: 'absolute', left: 0, right: 0, color: kawal.colors.text },
     input: {
       position: 'absolute',
       top: (height - wheel.selected) / 2,
