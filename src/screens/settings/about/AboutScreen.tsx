@@ -3,7 +3,7 @@ import { Alert, Linking, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Github, Play, RefreshCw } from 'lucide-react-native';
+import { Download, Github, Play, RefreshCw } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { AppLogo } from '../../../components/ui/kawal/AppLogo.tsx';
 import { AppMenuRow } from '../../../components/ui/kawal/AppMenuRow.tsx';
@@ -103,8 +103,8 @@ export default function AboutScreen() {
         />
         <AppMenuRow icon={Github} title={t('about.githubLabel')} subtitle={t('about.githubSub')} onPress={openRepo} />
         <AppMenuRow
-          icon={RefreshCw}
-          title={t('update.check.title')}
+          icon={update.info ? Download : RefreshCw}
+          title={t(update.info ? 'update.check.newTitle' : 'update.check.title')}
           subtitle={updateSubtitle()}
           onPress={() => void checkUpdate()}
           dot={update.availableTag !== null}

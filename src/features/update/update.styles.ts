@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import type { AppTheme } from '../../theme/tokens.ts';
 
 export const createStyles = ({ kawal }: AppTheme) => {
-  const { colors, radius, border, scrim, size, update, text, shadows } = kawal;
+  const { alarm, colors, hero, radius, border, scrim, size, update, text, shadows } = kawal;
   return StyleSheet.create({
     // Popup
     overlay: {
@@ -15,33 +15,46 @@ export const createStyles = ({ kawal }: AppTheme) => {
     dialog: {
       width: '100%',
       maxWidth: size.dialogMaxWidth,
-      padding: update.dialogPadding,
-      gap: update.dialogGap,
+      maxHeight: update.popupMaxHeight,
+      overflow: 'hidden',
       borderRadius: radius.lg,
       borderWidth: border.thin,
       borderColor: colors.line,
       backgroundColor: colors.surface,
       ...shadows.dialog,
     },
-    dialogHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    dialogTitle: { ...text.sectionTitle, color: colors.text, flexShrink: 1 },
+    popupHero: {
+      alignItems: 'center',
+      gap: update.popupHeroGap,
+      paddingVertical: update.popupHeroPadding,
+      paddingHorizontal: update.dialogPadding,
+      backgroundColor: hero.bg,
+    },
+    popupTile: {
+      width: update.popupTile,
+      height: update.popupTile,
+      marginBottom: update.popupHeroGap,
+      borderRadius: update.notesRadius,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: alarm.screen.accent,
+    },
+    popupTitle: { ...text.barTitle, color: alarm.screen.text, textAlign: 'center' },
+    popupVersion: { ...text.bodySmall, color: alarm.screen.soft, textAlign: 'center' },
+    popupBody: { flexShrink: 1, padding: update.dialogPadding, gap: update.dialogGap },
+    popupMessage: { ...text.tourBody, color: colors.text, textAlign: 'center' },
     notesCard: {
+      flexShrink: 1,
+      minHeight: update.notesMinHeight,
       padding: update.notesPadding,
       gap: update.notesGap,
       borderRadius: update.notesRadius,
       backgroundColor: colors.bg,
     },
     versionRow: { flexDirection: 'row', alignItems: 'center', gap: update.bulletGap },
-    version: { ...text.sheetTitle, color: colors.text },
-    chip: {
-      paddingVertical: update.chipPaddingY,
-      paddingHorizontal: update.chipPaddingX,
-      borderRadius: radius.pill,
-      backgroundColor: colors.primarySoft,
-    },
-    chipText: { ...text.meta, color: colors.text },
+    version: { ...text.itemTitle, color: colors.text },
     date: { ...text.bodySmall, color: colors.textMuted, marginLeft: 'auto' },
-    notesScroll: { maxHeight: update.notesMaxHeight },
+    notesScroll: { flexGrow: 0, flexShrink: 1 },
     notesList: { gap: update.notesGap },
     dialogNote: { ...text.bodySmall, color: colors.text },
     ignoreText: { ...text.bodySmall, color: colors.textMuted },
