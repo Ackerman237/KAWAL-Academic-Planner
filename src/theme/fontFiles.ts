@@ -6,7 +6,10 @@ import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
 import { Manrope_500Medium } from '@expo-google-fonts/manrope/500Medium';
 import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold';
 import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
+import { Lora_400Regular } from '@expo-google-fonts/lora/400Regular';
+import { Lora_500Medium } from '@expo-google-fonts/lora/500Medium';
 import { Lora_600SemiBold } from '@expo-google-fonts/lora/600SemiBold';
+import { Lora_700Bold } from '@expo-google-fonts/lora/700Bold';
 import { JetBrainsMono_400Regular } from '@expo-google-fonts/jetbrains-mono/400Regular';
 import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono/500Medium';
 import { JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono/700Bold';
@@ -28,7 +31,10 @@ export const KAWAL_FONT_FILES: Record<KawalFontId, Record<string, FontSource>> =
     'Manrope-Bold': Manrope_700Bold,
   },
   LORA: {
+    'Lora-Regular': Lora_400Regular,
+    'Lora-Medium': Lora_500Medium,
     'Lora-SemiBold': Lora_600SemiBold,
+    'Lora-Bold': Lora_700Bold,
   },
   MONO: {
     'JetBrainsMono-Regular': JetBrainsMono_400Regular,

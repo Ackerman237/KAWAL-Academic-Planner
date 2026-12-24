@@ -44,7 +44,12 @@ test('ganti font hanya mengganti keluarga huruf, kecuali Mono dan Mudah dibaca',
   assert.equal(kawalTextFor('DEFAULT'), KAWAL_TEXT);
   const lora = kawalTextFor('LORA');
   assert.equal(lora.screenTitle.fontFamily, 'Lora-SemiBold');
-  assert.equal(lora.input.fontFamily, KAWAL_FONTS.bodyMedium);
+  assert.equal(lora.input.fontFamily, 'Lora-Medium');
+  // Selain Bawaan, tidak ada teks yang tertinggal memakai font bawaan.
+  const bawaan = new Set<string>(Object.values(KAWAL_FONTS));
+  for (const id of KAWAL_FONT_IDS.filter((font) => font !== 'DEFAULT')) {
+    for (const style of Object.values(kawalTextFor(id))) assert.ok(!bawaan.has(style.fontFamily), id);
+  }
   assert.equal(lora.screenTitle.fontSize, KAWAL_TEXT.screenTitle.fontSize);
   const mono = kawalTextFor('MONO');
   assert.equal(mono.screenTitle.fontSize, 24);

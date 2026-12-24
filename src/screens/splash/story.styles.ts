@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { KAWAL_ALARM, KAWAL_FONTS, KAWAL_SPACE, KAWAL_STORY as S, KAWAL_TEXT } from '../../theme/tokens.ts';
+import { KAWAL_ALARM, KAWAL_SPACE, KAWAL_STORY as S, type AppTheme } from '../../theme/tokens.ts';
 
 export const storyStyles = StyleSheet.create({
   root: { ...StyleSheet.absoluteFillObject, zIndex: 1000, elevation: 1000 },
@@ -14,24 +14,28 @@ export const storyStyles = StyleSheet.create({
   pin: { position: 'absolute', backgroundColor: S.line },
   pivotPin: { backgroundColor: S.tool.ink },
   tag: { position: 'absolute', top: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  tagText: { fontFamily: KAWAL_FONTS.bodySemiBold, color: S.tagInk },
   bubbleTail: { position: 'absolute', backgroundColor: S.tag.meeting, transform: [{ rotate: '45deg' }] },
 
   topLink: { position: 'absolute', right: KAWAL_SPACE.s20 },
   skip: { height: S.skipHeight, justifyContent: 'center' },
-  skipText: { ...KAWAL_TEXT.buttonSmall, color: S.text, opacity: S.skipOpacity },
 
+  hourBox: { position: 'absolute', alignItems: 'center' },
+  button: { alignItems: 'center', justifyContent: 'center', backgroundColor: S.line },
+});
+
+/** Teks cerita mengikuti pilihan font di Tampilan. */
+export const createStoryTextStyles = ({ kawal }: AppTheme) => StyleSheet.create({
+  tagText: { fontFamily: kawal.fonts.bodySemiBold, color: S.tagInk },
+  skipText: { ...kawal.text.buttonSmall, color: S.text, opacity: S.skipOpacity },
   caption: {
-    fontFamily: KAWAL_FONTS.title,
+    fontFamily: kawal.fonts.title,
     color: S.text,
     opacity: S.captionOpacity,
     textAlign: 'center',
     paddingHorizontal: KAWAL_SPACE.s20,
   },
-  hourBox: { position: 'absolute', alignItems: 'center' },
-  hour: { fontFamily: KAWAL_FONTS.bodySemiBold, color: S.text, opacity: S.hourOpacity },
-  tagline: { fontFamily: KAWAL_FONTS.bodyMedium, color: S.text, opacity: S.taglineOpacity },
-  button: { alignItems: 'center', justifyContent: 'center', backgroundColor: S.line },
-  buttonText: { fontFamily: KAWAL_FONTS.bodySemiBold, color: KAWAL_ALARM.screen.bg },
-  lowerLink: { fontFamily: KAWAL_FONTS.bodyMedium, color: S.text, opacity: S.skipOpacity },
+  hour: { fontFamily: kawal.fonts.bodySemiBold, color: S.text, opacity: S.hourOpacity },
+  tagline: { fontFamily: kawal.fonts.bodyMedium, color: S.text, opacity: S.taglineOpacity },
+  buttonText: { fontFamily: kawal.fonts.bodySemiBold, color: KAWAL_ALARM.screen.bg },
+  lowerLink: { fontFamily: kawal.fonts.bodyMedium, color: S.text, opacity: S.skipOpacity },
 });

@@ -215,7 +215,7 @@ export const KAWAL_FONTS = {
   bodyBold: 'DMSans-Bold',
 } as const;
 
-// Enam pilihan font (spesifikasi di docs/notes/kalender-redesign-catatan.md). Lora hanya untuk judul.
+// Enam pilihan font (spesifikasi di docs/notes/kalender-redesign-catatan.md). Tiap pilihan mengganti judul dan isi.
 export type KawalFonts = Record<keyof typeof KAWAL_FONTS, string>;
 export const KAWAL_FONT_SETS: Record<KawalFontId, KawalFonts> = {
   DEFAULT: KAWAL_FONTS,
@@ -233,7 +233,13 @@ export const KAWAL_FONT_SETS: Record<KawalFontId, KawalFonts> = {
     bodySemiBold: 'Manrope-SemiBold',
     bodyBold: 'Manrope-Bold',
   },
-  LORA: { ...KAWAL_FONTS, title: 'Lora-SemiBold' },
+  LORA: {
+    title: 'Lora-SemiBold',
+    body: 'Lora-Regular',
+    bodyMedium: 'Lora-Medium',
+    bodySemiBold: 'Lora-SemiBold',
+    bodyBold: 'Lora-Bold',
+  },
   MONO: {
     title: 'JetBrainsMono-Bold',
     body: 'JetBrainsMono-Regular',

@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { BookOpenCheck, CircleHelp, FlaskConical, PencilLine, Users, type LucideIcon } from 'lucide-react-native';
 import { TAG_KINDS, TAG_SIZE, type TagKind, type TagPose } from '../../../domain/splashStory.ts';
 import { KAWAL_STORY as S } from '../../../theme/tokens.ts';
-import { storyStyles as styles } from '../story.styles.ts';
+import { createStoryTextStyles, storyStyles as styles } from '../story.styles.ts';
+import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 
 const LABELS = {
   quiz: 'splash.tagQuiz',
@@ -35,6 +36,7 @@ interface TagProps {
 /** Satu barang jadwal; berayun di titik gantung seperti bandul (talinya digambar StoryRope). */
 const Tag: React.FC<TagProps> = ({ index, poses, u, frameTop, school }) => {
   const { t } = useTranslation();
+  const textStyles = useThemedStyles(createStoryTextStyles);
   const kind = TAG_KINDS[index]!;
   const Icon = ICONS[kind];
   const w = TAG_SIZE.w * u;
@@ -65,7 +67,7 @@ const Tag: React.FC<TagProps> = ({ index, poses, u, frameTop, school }) => {
           ]}
         >
           <Icon size={S.tagIcon * u} color={S.tagDot} strokeWidth={2.4} />
-          <Text style={[styles.tagText, { fontSize: S.tagTextSize * u }]} numberOfLines={1} allowFontScaling={false}>
+          <Text style={[textStyles.tagText, { fontSize: S.tagTextSize * u }]} numberOfLines={1} allowFontScaling={false}>
             {t(LABELS[kind], { context: school ? 'school' : undefined })}
           </Text>
         </View>

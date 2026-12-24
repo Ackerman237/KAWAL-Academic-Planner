@@ -27,7 +27,8 @@ import {
 } from '../../../domain/splashStory.ts';
 import { SPLASH_FRAME, sample, type Key } from '../../../domain/splashTimeline.ts';
 import { KAWAL_ALARM, KAWAL_SPACE, KAWAL_STORY as S } from '../../../theme/tokens.ts';
-import { storyStyles as styles } from '../story.styles.ts';
+import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { createStoryTextStyles, storyStyles as styles } from '../story.styles.ts';
 import { useHideNativeSplash } from '../useHideNativeSplash.ts';
 import { useSplashSize } from '../useSplashSize.ts';
 import { useStoryClock } from '../useStoryClock.ts';
@@ -49,6 +50,7 @@ export interface SplashStoryProps extends SplashVariantProps {
 /** Cerita pembuka "benang kusut jadi garis lurus". Berhenti di tombol akhir. */
 export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReveal, onFinish }) => {
   const { t } = useTranslation();
+  const textStyles = useThemedStyles(createStoryTextStyles);
   const insets = useSafeAreaInsets();
   // Cerita memakai data yang baru diisi: nama panggilan dan jenjang.
   const [{ nickname, stage }] = useState(getProfile);
@@ -115,7 +117,7 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
 
         {CAPTION_SCENES.map((scene, i) => (
           <SplashLayer key={scene} time={time} frame={rise(CAPTIONS[i]!)} style={[styles.centered, { top: fy(L.captionTop) }]}>
-            <Text style={[styles.caption, { fontSize: S.captionSize * u }]} {...text}>
+            <Text style={[textStyles.caption, { fontSize: S.captionSize * u }]} {...text}>
               {i === 0 && name ? t('splash.capBusyNamed', { name }) : t(CAPTION_KEYS[i]!)}
             </Text>
           </SplashLayer>
@@ -128,7 +130,7 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
             frame={pop(HOURS_IN[i]!)}
             style={[styles.hourBox, { left: (TAG_X[i]! - 40) * u, width: 80 * u, top: fy(HOURS_Y) }]}
           >
-            <Text style={[styles.hour, { fontSize: S.hourSize * u }]} {...text}>
+            <Text style={[textStyles.hour, { fontSize: S.hourSize * u }]} {...text}>
               {hour}
             </Text>
           </SplashLayer>
@@ -138,7 +140,7 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
         <StoryTools time={time} u={u} frameTop={frameTop} />
 
         <SplashLayer time={time} frame={rise(TAGLINE_IN)} style={[styles.centered, { top: fy(L.taglineTop) }]}>
-          <Text style={[styles.tagline, { fontSize: S.taglineSize * u }]} {...text}>
+          <Text style={[textStyles.tagline, { fontSize: S.taglineSize * u }]} {...text}>
             {name && !replay ? t('splash.ready', { name }) : BRAND.tagline}
           </Text>
         </SplashLayer>
@@ -172,7 +174,7 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
               { width: L.button.width * u, height: L.button.height * u, borderRadius: (L.button.height / 2) * u },
             ]}
           >
-            <Text style={[styles.buttonText, { fontSize: S.buttonSize * u }]} {...text}>
+            <Text style={[textStyles.buttonText, { fontSize: S.buttonSize * u }]} {...text}>
               {t(replay ? 'splash.done' : 'splash.start')}
             </Text>
           </Pressable>
@@ -183,7 +185,7 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
               hitSlop={KAWAL_SPACE.s12}
               style={{ marginTop: L.replayGap * u }}
             >
-              <Text style={[styles.lowerLink, { fontSize: S.linkSize * u }]} {...text}>
+              <Text style={[textStyles.lowerLink, { fontSize: S.linkSize * u }]} {...text}>
                 {t('splash.again')}
               </Text>
             </Pressable>
@@ -193,7 +195,7 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
         {animate && (
           <Animated.View style={[styles.topLink, { top: insets.top + KAWAL_SPACE.s8 }, topStyle]}>
             <Pressable accessibilityRole="button" onPress={leave} style={styles.skip} hitSlop={KAWAL_SPACE.s12}>
-              <Text style={styles.skipText}>{t(replay ? 'splash.close' : 'splash.skip')}</Text>
+              <Text style={textStyles.skipText}>{t(replay ? 'splash.close' : 'splash.skip')}</Text>
             </Pressable>
           </Animated.View>
         )}
