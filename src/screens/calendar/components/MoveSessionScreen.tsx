@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Calendar, Info, MapPin, Video } from 'lucide-react-native';
+import { Calendar, Info, Link2, MapPin, Video } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { AppTopBar } from '../../../components/ui/kawal/AppTopBar.tsx';
 import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
@@ -17,6 +17,7 @@ import { modalAnimation } from '../../../features/device/motion.ts';
 import { formatMinutesToTime, type CalendarOccurrence } from '../../../data/repositories/calendarRepo.ts';
 import { formatDateIndoShort } from '../../../domain/time.ts';
 import { moveStart } from '../../../domain/scheduleForm.ts';
+import { normalizeLink } from '../../../domain/meetings.ts';
 import { isOnlineRoom, isSameSession, onlinePlatform, onlineRoom, sessionDate, type MoveTarget } from '../../../domain/session.ts';
 import { playSound } from '../../../features/sound/soundEngine.ts';
 import { createStyles } from './session.styles.ts';
@@ -64,6 +65,7 @@ function MoveForm({
   const [online, setOnline] = useState(isOnlineRoom(occ.room));
   const [room, setRoom] = useState(isOnlineRoom(occ.room) ? '' : occ.room ?? '');
   const [platform, setPlatform] = useState(onlinePlatform(occ.room));
+  const [link, setLink] = useState(occ.exceptionLink ?? '');
   const [note, setNote] = useState(occ.isMoved ? occ.exceptionNote ?? '' : '');
   const [picker, setPicker] = useState<'date' | 'start' | 'end' | null>(null);
   const [clash, setClash] = useState<SessionClash | null>(null);
@@ -71,9 +73,19 @@ function MoveForm({
   const original = sessionDate(occ);
   const originalRoom = occ.originalDate ? occ.originalRoom : occ.room;
   const originalTime = `${formatMinutesToTime(occ.originalStartMin ?? occ.startMin)} - ${formatMinutesToTime(occ.originalEndMin ?? occ.endMin)}`;
-  const target: MoveTarget = { date, startMin, endMin, room: online ? onlineRoom(platform) : room, note };
+  // Tautan hanya berlaku untuk kelas online; "meet.google.com/..." dilengkapi https://.
+  const url = online && link.trim() ? normalizeLink(link) : null;
+  const target: MoveTarget = {
+    date, startMin, endMin, note,
+    room: online ? onlineRoom(platform) : room,
+    link: url ?? undefined,
+  };
 
   const submit = () => {
+    if (online && link.trim() && !url) {
+      showAlert({ title: t('session.saveFailed'), message: t('session.linkInvalid') });
+      return;
+    }
     if (isSameSession(occ, target)) return onClose();
     const problem = endMin <= startMin ? 'session.timeInvalid' : date < today ? 'session.dateInvalid' : null;
     if (problem) {
@@ -181,6 +193,27 @@ function MoveForm({
             />
           </View>
         </AppFieldGroup>
+
+        {online && (
+          <AppFieldGroup label={t('session.linkOptional')}>
+            <View style={styles.fieldBox}>
+              <Link2 size={session.infoIcon} strokeWidth={2} color={colors.textMuted} />
+              <TextInput
+                value={link}
+                onChangeText={setLink}
+                placeholder={t('session.linkPlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                accessibilityLabel={t('session.linkOptional')}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="url"
+                maxLength={500}
+                numberOfLines={1}
+                style={styles.fieldInput}
+              />
+            </View>
+          </AppFieldGroup>
+        )}
 
         <AppFieldGroup label={t('session.noteOptional')}>
           <TextInput

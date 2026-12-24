@@ -76,3 +76,11 @@ test('pindah tanpa perubahan dikenali, dan nama matkul ujian hanya muncul bila p
   assert.equal(examCourseName('EXAM', 'UTS basis data', 'Basis Data'), undefined);
   assert.equal(examCourseName('LECTURE', 'UTS', 'Basis Data'), undefined);
 });
+
+test('tautan kelas online ikut tersimpan dan terhitung sebagai perubahan', () => {
+  const target = { date: '2026-12-21', startMin: 480, endMin: 580, room: 'Online', link: 'https://meet.google.com/abc' };
+  const occ = { eventId: 'e', date: '2026-12-21', startMin: 480, endMin: 580, room: 'Online', isMoved: true };
+  assert.equal(buildMoveException(occ as never, target, 1).newLink, target.link);
+  assert.equal(isSameSession(occ as never, target), false);
+  assert.equal(isSameSession({ ...occ, exceptionLink: target.link } as never, target), true);
+});

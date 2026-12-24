@@ -76,6 +76,8 @@ export interface EventException {
   newStartMin?: number;
   newEndMin?: number;
   newRoom?: string;
+  /** Tautan kelas online untuk pertemuan yang dipindah. */
+  newLink?: string;
   note?: string;
   createdAt: number;
 }

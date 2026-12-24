@@ -105,6 +105,7 @@ CREATE TABLE IF NOT EXISTS event_exceptions (
   new_start_min INTEGER,
   new_end_min INTEGER,
   new_room TEXT,
+  new_link TEXT,
   note TEXT,
   created_at INTEGER NOT NULL
 );

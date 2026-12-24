@@ -76,6 +76,7 @@ export function getExceptionsFromDb(): EventException[] {
       newStartMin: r.new_start_min ?? undefined,
       newEndMin: r.new_end_min ?? undefined,
       newRoom: r.new_room ?? undefined,
+      newLink: r.new_link ?? undefined,
       note: r.note ?? undefined,
       createdAt: r.created_at,
     }));
@@ -99,6 +100,7 @@ export interface CalendarOccurrence extends Occurrence {
   isConflicted?: boolean;
   conflictDetails?: string;
   exceptionNote?: string;
+  exceptionLink?: string;
 }
 
 export interface ConflictPair {
@@ -244,8 +246,8 @@ export function insertEventExceptionToDb(exc: EventException): void {
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
-      `INSERT OR REPLACE INTO event_exceptions (id, event_id, date, type, new_date, new_start_min, new_end_min, new_room, note, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      `INSERT OR REPLACE INTO event_exceptions (id, event_id, date, type, new_date, new_start_min, new_end_min, new_room, new_link, note, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [
         exc.id,
         exc.eventId,
@@ -255,6 +257,7 @@ export function insertEventExceptionToDb(exc: EventException): void {
         exc.newStartMin ?? null,
         exc.newEndMin ?? null,
         exc.newRoom ?? null,
+        exc.newLink ?? null,
         exc.note ?? null,
         exc.createdAt,
       ]
@@ -405,6 +408,7 @@ export function buildCalendarViewData(params: {
       courseColorKey: course?.colorKey ?? 'periwinkle',
       lecturer: course?.lecturer,
       exceptionNote: ex?.note,
+      exceptionLink: ex?.newLink,
       notes: parent?.notes,
     };
 

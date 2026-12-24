@@ -33,7 +33,7 @@ test('schema tables: verifies all 10 tables exist and are properly named', () =>
   assert.ok(meetingLinks, 'meeting_links table must be defined');
   assert.ok(meetingFiles, 'meeting_files table must be defined');
   assert.ok(tasks.meetingId, 'tasks table must have meetingId column');
-  assert.equal(SCHEMA_VERSION, 6, 'SCHEMA_VERSION must be 6 after meetings migration');
+  assert.equal(SCHEMA_VERSION, 7, 'SCHEMA_VERSION must be 7 after class link migration');
   assert.ok(events.category, 'events table must have category column');
   assert.ok(tasks.seriesId, 'tasks table must have seriesId column');
 });

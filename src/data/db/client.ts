@@ -9,7 +9,7 @@ export type AppDatabase = any;
 let dbInstance: AppDatabase | null = null;
 let isInitialized = false;
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 export function getDb(): AppDatabase | null {
   if (dbInstance) {
@@ -79,6 +79,16 @@ export function getDb(): AppDatabase | null {
           expoDb.execSync(CREATE_MEETING_TABLES_SQL);
           try {
             expoDb.execSync('ALTER TABLE tasks ADD COLUMN meeting_id TEXT REFERENCES meetings(id) ON DELETE SET NULL;');
+          } catch (migrateErr) {
+            if (!String(migrateErr).includes('duplicate column')) {
+              throw migrateErr;
+            }
+          }
+        }
+
+        if (userVersion < 7) {
+          try {
+            expoDb.execSync('ALTER TABLE event_exceptions ADD COLUMN new_link TEXT;');
           } catch (migrateErr) {
             if (!String(migrateErr).includes('duplicate column')) {
               throw migrateErr;

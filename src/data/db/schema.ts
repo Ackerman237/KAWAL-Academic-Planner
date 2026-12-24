@@ -72,6 +72,7 @@ export const eventExceptions = sqliteTable('event_exceptions', {
   newStartMin: integer('new_start_min'),
   newEndMin: integer('new_end_min'),
   newRoom: text('new_room'),
+  newLink: text('new_link'),
   note: text('note'),
   createdAt: integer('created_at').notNull(),
 }, (table) => ({

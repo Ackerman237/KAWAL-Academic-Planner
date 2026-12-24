@@ -61,17 +61,22 @@ export interface MoveTarget {
   startMin: number;
   endMin: number;
   room?: string;
+  link?: string;
   note?: string;
 }
 
 /** Isian layar pindah masih sama dengan pertemuannya sekarang. */
-export function isSameSession(occurrence: Occurrence & { exceptionNote?: string }, target: MoveTarget): boolean {
+export function isSameSession(
+  occurrence: Occurrence & { exceptionNote?: string; exceptionLink?: string },
+  target: MoveTarget,
+): boolean {
   const text = (value?: string) => value?.trim() ?? '';
   return (
     target.date === occurrence.date &&
     target.startMin === occurrence.startMin &&
     target.endMin === occurrence.endMin &&
     text(target.room) === text(occurrence.room) &&
+    text(target.link) === text(occurrence.exceptionLink) &&
     text(target.note) === text(occurrence.isMoved ? occurrence.exceptionNote : undefined)
   );
 }
@@ -87,6 +92,7 @@ export function buildMoveException(occurrence: Occurrence, target: MoveTarget, n
     newStartMin: target.startMin,
     newEndMin: target.endMin,
     newRoom: target.room?.trim() || undefined,
+    newLink: target.link?.trim() || undefined,
     note: target.note?.trim() || undefined,
     createdAt: now,
   };

@@ -7,6 +7,7 @@ import { AppSheet } from '../../../components/ui/kawal/AppSheet.tsx';
 import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
 import { AppChip } from '../../../components/ui/kawal/AppChip.tsx';
 import { AppBadge } from '../../../components/ui/kawal/AppBadge.tsx';
+import { JoinClassButton, joinLinkOf } from './JoinClassButton.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { formatMinutesToTime, type CalendarOccurrence } from '../../../data/repositories/calendarRepo.ts';
 import { formatDateIndoShort } from '../../../domain/time.ts';
@@ -75,6 +76,8 @@ export function SessionSheet({
     </View>
   );
 
+  const joinLink = joinLinkOf(occ);
+
   const restoreButton = (
     <AppButton
       title={t('session.restoreSchedule')}
@@ -98,7 +101,13 @@ export function SessionSheet({
     body = (
       <>
         {infoBox(t('session.moved'), occ.exceptionNote)}
-        <AppButton title={t('session.editMove')} style={styles.tallButton} onPress={() => onMove(occ)} />
+        {joinLink ? <JoinClassButton url={joinLink} /> : null}
+        <AppButton
+          title={t('session.editMove')}
+          variant={joinLink ? 'secondary' : undefined}
+          style={styles.tallButton}
+          onPress={() => onMove(occ)}
+        />
         {restoreButton}
       </>
     );
