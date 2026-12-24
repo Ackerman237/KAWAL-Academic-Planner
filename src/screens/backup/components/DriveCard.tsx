@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Clock, Cloud, CloudDownload, CloudUpload } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
+import { AppSwitch } from '../../../components/ui/kawal/AppSwitch.tsx';
 import type { DriveAccountInfo } from '../../../services/driveService.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { createStyles } from '../backup.styles.ts';
@@ -14,6 +15,8 @@ interface DriveCardProps {
   account: DriveAccountInfo;
   /** "12 Nov 2026, 2,1 MB", atau null kalau belum pernah mencadangkan. */
   lastBackup: string | null;
+  autoOn: boolean;
+  onToggleAuto: (on: boolean) => void;
   syncing: boolean;
   busy: boolean;
   onAccount: () => void;
@@ -24,6 +27,8 @@ interface DriveCardProps {
 export const DriveCard: React.FC<DriveCardProps> = ({
   account,
   lastBackup,
+  autoOn,
+  onToggleAuto,
   syncing,
   busy,
   onAccount,
@@ -85,11 +90,21 @@ export const DriveCard: React.FC<DriveCardProps> = ({
               ) : (
                 <>
                   <Text style={styles.lastTitle}>{lastText}</Text>
-                  <Text style={styles.lastNote}>{t('backup.note')}</Text>
+                  <Text style={styles.lastNote}>{t(autoOn ? 'backup.noteAuto' : 'backup.note')}</Text>
                 </>
               )}
             </View>
           </View>
+
+          <Pressable
+            style={styles.autoRow}
+            onPress={() => onToggleAuto(!autoOn)}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: autoOn }}
+          >
+            <Text style={styles.autoLabel}>{t('backup.autoLabel')}</Text>
+            <AppSwitch value={autoOn} />
+          </Pressable>
 
           <View style={styles.buttons}>
             <AppButton

@@ -12,6 +12,8 @@ import {
   restoreBackupFromKbk,
   getLastBackupMetadata,
   recordLastBackup,
+  getAutoBackupAccount,
+  setAutoBackupAccount,
 } from '../../data/repositories/backupRepo.ts';
 import {
   getDriveAccountInfo,
@@ -23,6 +25,7 @@ import {
   getDriveBackupContent,
 } from '../../services/driveService.ts';
 import { adoptAccountPhoto } from '../../features/profile/photo.ts';
+import { runAutoBackup } from '../../features/backup/autoBackup.ts';
 import { shareBackupFile, pickBackupFile } from '../../services/backupFileService.ts';
 import { peekKbkHeader } from '../../domain/backupCrypto.ts';
 import { MAX_BACKUP_BYTES } from '../../domain/backup.ts';
@@ -50,6 +53,7 @@ export default function BackupScreen() {
   const [busy, setBusy] = useState(false);
   const [lastMeta, setLastMeta] = useState(() => getLastBackupMetadata());
   const [driveMeta, setDriveMeta] = useState(() => getLastBackupMetadata(true));
+  const [autoAccount, setAutoAccount] = useState(() => getAutoBackupAccount());
   // Berkas lama yang dikunci kata sandi, menunggu kata sandinya.
   const [locked, setLocked] = useState<Uint8Array | null>(null);
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
@@ -74,10 +78,74 @@ export default function BackupScreen() {
   const showSuccess = (title: string, message: string) =>
     show({ icon: 'done', title, message, confirmLabel: t('backup.finish') });
 
-  const markBackedUp = (sizeBytes: number, toDrive = false) => {
-    recordLastBackup(sizeBytes, toDrive);
+  const refreshMeta = () => {
     setLastMeta(getLastBackupMetadata());
     setDriveMeta(getLastBackupMetadata(true));
+  };
+
+  const markBackedUp = (sizeBytes: number, toDrive = false) => {
+    recordLastBackup(sizeBytes, toDrive);
+    refreshMeta();
+  };
+
+  const setAuto = (email: string | undefined) => {
+    setAutoBackupAccount(email);
+    setAutoAccount(email);
+    if (email) void runAutoBackup().then((done) => done && refreshMeta());
+  };
+
+  const askAuto = (email: string) =>
+    show({
+      icon: 'cloud',
+      title: t('backup.autoAskTitle'),
+      message: t('backup.autoAskMsg'),
+      cancelLabel: t('backup.autoLater'),
+      confirmLabel: t('backup.autoEnable'),
+      onConfirm: () => setAuto(email),
+    });
+
+  /** Sesudah akun tersambung: tawarkan pulihkan bila Drive sudah berisi, baru tanya soal otomatis. */
+  const afterConnect = async (email: string) => {
+    const connected = () =>
+      show({
+        icon: 'done',
+        title: t('backup.connectedTitle'),
+        message: t('backup.connectedMsg', { email }),
+        confirmLabel: t('backup.finish'),
+      });
+    let latest;
+    setBusy(true);
+    try {
+      latest = (await listDriveBackups())[0];
+    } catch {
+      connected();
+      return;
+    } finally {
+      setBusy(false);
+    }
+    if (getAutoBackupAccount() === email) return connected();
+    if (!latest) return askAuto(email);
+    show({
+      icon: 'restore',
+      title: t('backup.foundTitle'),
+      message: t('backup.foundMsg', {
+        date: formatDateIndoMedium(localTodayStr(Date.parse(latest.createdTime))),
+      }),
+      cancelLabel: t('backup.autoLater'),
+      confirmLabel: t('backup.foundRestore'),
+      onCancel: () => askAuto(email),
+      onConfirm: () =>
+        show({
+          icon: 'alert',
+          danger: true,
+          title: t('backup.overwriteTitle'),
+          message: t('backup.overwriteMsg'),
+          cancelLabel: t('actions.cancel'),
+          confirmLabel: t('backup.overwriteYes'),
+          onCancel: () => askAuto(email),
+          onConfirm: () => void restoreFromDrive(() => askAuto(email)),
+        }),
+    });
   };
 
   const connect = async () => {
@@ -85,9 +153,7 @@ export default function BackupScreen() {
       const res = await connectGoogleDrive();
       void adoptAccountPhoto(res.photo);
       setDriveAccount(res);
-      if (res.isConnected) {
-        showSuccess(t('backup.connectedTitle'), t('backup.connectedMsg', { email: res.email }));
-      }
+      if (res.isConnected && res.email) await afterConnect(res.email);
     } catch (err: any) {
       showFailure(t('backup.connectFailedTitle'), err?.message || t('driveMsg.connectFailed'));
     }
@@ -95,6 +161,7 @@ export default function BackupScreen() {
 
   const disconnect = async () => {
     await disconnectGoogleDrive();
+    setAuto(undefined);
     setDriveAccount(getDriveAccountInfo());
   };
 
@@ -176,7 +243,7 @@ export default function BackupScreen() {
     }
   };
 
-  const restoreFromBytes = async (bytes: Uint8Array, password?: string) => {
+  const restoreFromBytes = async (bytes: Uint8Array, password?: string, then?: () => void) => {
     setBusy(true);
     try {
       const result = await restoreBackupFromKbk(bytes, password);
@@ -185,7 +252,15 @@ export default function BackupScreen() {
         return;
       }
       setLocked(null);
-      if (result.success) showSuccess(t('backup.restoreOkTitle'), result.message);
+      if (result.success) {
+        show({
+          icon: 'done',
+          title: t('backup.restoreOkTitle'),
+          message: result.message,
+          confirmLabel: t('backup.finish'),
+          onConfirm: then,
+        });
+      }
       else showFailure(t('backup.restoreFailTitle'), result.message);
     } catch (err: any) {
       setLocked(null);
@@ -195,16 +270,16 @@ export default function BackupScreen() {
     }
   };
 
-  const openBackup = async (bytes: Uint8Array) => {
+  const openBackup = async (bytes: Uint8Array, then?: () => void) => {
     if (peekKbkHeader(bytes)?.encrypted) {
       setPasswordError(undefined);
       setLocked(bytes);
     } else {
-      await restoreFromBytes(bytes);
+      await restoreFromBytes(bytes, undefined, then);
     }
   };
 
-  const restoreFromDrive = async () => {
+  const restoreFromDrive = async (then?: () => void) => {
     setBusy(true);
     try {
       const latest = (await listDriveBackups())[0];
@@ -222,7 +297,7 @@ export default function BackupScreen() {
         showFailure(t('backup.restoreFailedTitle'), t('backup.unreadableMsg'));
         return;
       }
-      await openBackup(content);
+      await openBackup(content, then);
     } catch (err: any) {
       showFailure(t('backup.restoreFailTitle'), err?.message || t('backup.restoreFetchFailed'));
     } finally {
@@ -294,6 +369,8 @@ export default function BackupScreen() {
         <DriveCard
           account={driveAccount}
           lastBackup={driveDate && `${driveDate}, ${driveMeta.formattedSize}`}
+          autoOn={autoAccount !== undefined && autoAccount === driveAccount.email}
+          onToggleAuto={(on) => setAuto(on ? driveAccount.email : undefined)}
           syncing={syncing}
           busy={busy}
           onAccount={handleAccount}

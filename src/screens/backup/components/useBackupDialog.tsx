@@ -19,6 +19,8 @@ export interface BackupDialogOptions {
   /** Jika diisi, muncul tombol batal di bawah tombol utama. */
   cancelLabel?: string;
   onConfirm?: () => void;
+  /** Hanya untuk tombol batal, bukan ketukan di luar dialog. */
+  onCancel?: () => void;
 }
 
 export type ShowBackupDialog = (options: BackupDialogOptions) => void;
@@ -59,7 +61,15 @@ export function useBackupDialog() {
         }}
       />
       {options?.cancelLabel !== undefined && (
-        <AppButton title={options.cancelLabel} variant="secondary" size="sm" onPress={close} />
+        <AppButton
+          title={options.cancelLabel}
+          variant="secondary"
+          size="sm"
+          onPress={() => {
+            close();
+            options.onCancel?.();
+          }}
+        />
       )}
     </AppDialog>
   );

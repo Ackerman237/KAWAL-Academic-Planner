@@ -3,6 +3,7 @@ import { Stack, Redirect, SplashScreen, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../src/i18n/index.ts';
+import { useAutoBackup } from '../src/features/backup/useAutoBackup.ts';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider.tsx';
 import { useOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
 import { useMotion } from '../src/features/device/useMotion.ts';
@@ -80,6 +81,8 @@ function RootLayoutContent() {
     }
     reconcileAlarmQueue();
   }, [splashDone]);
+
+  useAutoBackup(splashDone && status === 'done');
 
   useEffect(() => {
     if (status === 'loading' || !fontsReady) return;

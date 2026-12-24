@@ -61,6 +61,8 @@ export const createStyles = ({ kawal }: AppTheme) => {
     accountPhoto: { width: backup.accountPhoto, height: backup.accountPhoto, borderRadius: radius.pill },
     accountTexts: { flex: 1 },
     accountText: { ...text.chip, color: colors.primary },
+    autoRow: { flexDirection: 'row', alignItems: 'center', gap: backup.boxIconGap, paddingHorizontal: backup.boxPadding },
+    autoLabel: { ...text.meta, color: colors.text, flex: 1 },
     lastBox: {
       flexDirection: 'row',
       gap: backup.boxIconGap,

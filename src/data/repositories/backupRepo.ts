@@ -8,6 +8,7 @@ import {
   type BackupData,
   type BackupSummary,
 } from '../../domain/backup.ts';
+import { fingerprintOf } from '../../domain/autoBackup.ts';
 import { getDb } from '../db/client.ts';
 import i18n from '../../i18n/index.ts';
 import { getCoursesFromDb, insertCourseToDb } from './coursesRepo.ts';
@@ -33,6 +34,30 @@ import { getSemestersFromDb, upsertSemesterToDb } from './semestersRepo.ts';
 const LAST_BACKUP_KEY = 'backup.lastMeta';
 /** Dicatat terpisah, supaya cadangan ke berkas tidak dikira sudah ada di Drive. */
 const LAST_DRIVE_BACKUP_KEY = 'backup.lastDriveMeta';
+
+const AUTO_ACCOUNT_KEY = 'backup.autoAccount';
+const LAST_FINGERPRINT_KEY = 'backup.lastFingerprint';
+
+/** Email akun yang menyalakan cadangan otomatis; kosong berarti mati. */
+export function getAutoBackupAccount(): string | undefined {
+  return appStorage.getString(AUTO_ACCOUNT_KEY) || undefined;
+}
+
+export function setAutoBackupAccount(email: string | undefined): void {
+  appStorage.setString(AUTO_ACCOUNT_KEY, email ?? '');
+}
+
+export function getLastBackupFingerprint(): string | undefined {
+  return appStorage.getString(LAST_FINGERPRINT_KEY) || undefined;
+}
+
+/** Hitungan hari buka berubah sendiri tiap hari, jadi tidak dihitung sebagai perubahan data. */
+export function getBackupFingerprint(): string {
+  const profile = getProfile();
+  const data = selectBackupData(collectBackupData(), getBackupSections(), profile);
+  const rewards = data.rewards ? { ...data.rewards, streak: undefined } : undefined;
+  return fingerprintOf(JSON.stringify({ ...data, rewards, photo: profile.photoUri }));
+}
 
 /** Disimpan yang TIDAK dipilih, supaya bagian baru di versi berikutnya ikut dengan sendirinya. */
 const SKIPPED_KEY = 'backup.skipped';
@@ -74,7 +99,10 @@ async function writePhoto(base64: string): Promise<void> {
 export function recordLastBackup(sizeBytes: number, toDrive = false): void {
   const meta = JSON.stringify({ timestamp: Date.now(), sizeBytes });
   appStorage.setString(LAST_BACKUP_KEY, meta);
-  if (toDrive) appStorage.setString(LAST_DRIVE_BACKUP_KEY, meta);
+  if (toDrive) {
+    appStorage.setString(LAST_DRIVE_BACKUP_KEY, meta);
+    appStorage.setString(LAST_FINGERPRINT_KEY, getBackupFingerprint());
+  }
 }
 
 function readLastBackup(key: string): { timestamp: number; sizeBytes: number } {
