@@ -139,7 +139,7 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   daySelected: { backgroundColor: kawal.colors.primary, borderColor: kawal.colors.primary },
   dayNumber: { ...kawal.text.dayNumber, color: kawal.colors.text },
   sunday: { color: kawal.colors.danger },
-  dayOutside: { color: kawal.colors.line },
+  dayOutside: { color: kawal.colors.textMuted },
   dayNumberSelected: { color: kawal.colors.onPrimary },
   dayDot: {
     position: 'absolute',

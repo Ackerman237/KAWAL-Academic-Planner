@@ -214,11 +214,9 @@ export default function TabsLayoutScreen() {
         tabBar={(props: NavBarProps) => <NavBar {...props} hidden={navHidden || navCovered} />}
         screenOptions={{
           headerShown: false,
-          animation: motion.enabled ? 'fade' : 'none',
-          transitionSpec: {
-            animation: 'timing',
-            config: { duration: motion.ms(THEME.kawal.motion.fast) },
-          },
+          // Tab diganti seketika: pudaran membuat latar terang bawaan navigasi tembus, terlihat sebagai kedipan.
+          animation: 'none',
+          sceneStyle: { backgroundColor: THEME.kawal.colors.bg },
         }}
       >
         {SCROLL_TOP_TABS.slice(0, 2).map((name) => (

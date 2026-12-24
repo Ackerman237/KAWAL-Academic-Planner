@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { View, Text, ScrollView, DeviceEventEmitter, BackHandler } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderTop } from '../../components/ui/kawal/useHeaderTop.ts';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +55,9 @@ export default function TasksScreen() {
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
-  const headerTop = useHeaderTop() - useSafeAreaInsets().top;
+  // Jarak atas dipasang dari nilai yang sudah diketahui; SafeAreaView baru memasangnya sesudah bingkai pertama (isi melompat).
+  const insets = useSafeAreaInsets();
+  const headerTop = useHeaderTop() - insets.top;
   const [activeTab, setActiveTab] = useState<TasksTab>('ALL');
   const [isSelecting, setIsSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -330,7 +332,7 @@ export default function TasksScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <View style={[styles.safeArea, { paddingTop: insets.top }]}>
       <View style={[styles.top, { paddingTop: headerTop }]}>
         {isSelecting ? (
           <View style={styles.header}>
@@ -479,6 +481,6 @@ export default function TasksScreen() {
         bottomClearance={navClearance}
       />
       {alertElement}
-    </SafeAreaView>
+    </View>
   );
 }

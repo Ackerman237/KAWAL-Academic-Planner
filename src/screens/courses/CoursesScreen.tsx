@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { View, Text, ScrollView, DeviceEventEmitter } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, BookOpen, ChevronDown, Plus, Search } from 'lucide-react-native';
@@ -31,7 +31,9 @@ export default function CoursesScreen() {
   const { t } = useTranslation();
   const { showAlert, alertElement } = useKawalAlert();
   const router = useRouter();
-  const headerTop = useHeaderTop() - useSafeAreaInsets().top;
+  // Jarak atas dipasang dari nilai yang sudah diketahui; SafeAreaView baru memasangnya sesudah bingkai pertama (isi melompat).
+  const insets = useSafeAreaInsets();
+  const headerTop = useHeaderTop() - insets.top;
   const [refreshKey, setRefreshKey] = useState(0);
 
   useFocusEffect(
@@ -98,7 +100,7 @@ export default function CoursesScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <View style={[styles.safeArea, { paddingTop: insets.top }]}>
       <ScrollView ref={scrollRef} contentContainerStyle={[styles.content, { paddingTop: headerTop }]} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View style={styles.headerText}>
@@ -189,6 +191,6 @@ export default function CoursesScreen() {
         onClose={() => setIsSemesterModalOpen(false)}
       />
       {alertElement}
-    </SafeAreaView>
+    </View>
   );
 }

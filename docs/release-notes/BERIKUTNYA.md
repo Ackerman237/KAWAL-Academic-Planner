@@ -11,10 +11,10 @@
 - **Masukan**: Laporkan masalah atau beri saran dari Pengaturan > Bantuan. Info HP-mu tidak pernah ikut.
 
 ## Yang diubah
-- **Desain baru**: Semua layar utama didesain ulang supaya lebih tenang dan mudah dibaca, terang maupun gelap. Menu Pengaturan dikelompokkan menurut keperluan, dan ganti tema, warna, atau font tidak lagi berkedip.
+- **Desain baru**: Semua layar utama didesain ulang supaya lebih tenang dan mudah dibaca, terang maupun gelap. Menu Pengaturan dikelompokkan menurut keperluan, dan ganti tema, warna, font, atau tab tidak lagi berkedip.
 - **Beranda**: Kartu geser menampilkan kelas berikutnya dan tugas terdekat, dan berputar terus ke arah yang sama. Sapaannya mengikuti jam, dan kalimatnya berganti tiap beberapa menit.
 - **Centang tugas**: Di layar Tugas, tugas yang dicentang langsung pindah ke Selesai tanpa notifikasi. Salah centang bisa dikembalikan dari sana.
-- **Kalender**: Tampilan bulan mengikuti jari, hari Minggu berwarna merah, garis jam sekarang tersambung ke jadwal di bawahnya, dan pengaturan jeda istirahat lebih rapi.
+- **Kalender**: Tampilan bulan mengikuti jari, hari Minggu berwarna merah, tanggal bulan lain terbaca di mode gelap, garis jam sekarang tersambung ke jadwal di bawahnya, dan pengaturan jeda istirahat lebih rapi.
 - **Ikon atas dan navbar**: Ikon di atas layar kini sejajar, dan navbar melayang turun halus setelah 30 detik tidak disentuh dan sorotannya bergeser saat pindah tab.
 - **Tugas**: Dibagi jadi Aktif, Mendesak, dan Selesai. Mendesak berisi tugas terlambat, prioritas tinggi, dan yang tenggatnya sudah dekat.
 - **Animasi pembuka dan ikon**: Logo K baru, cerita pembuka baru, dan animasi harian yang menyambung ke Beranda.
