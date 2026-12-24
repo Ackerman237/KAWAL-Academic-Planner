@@ -269,7 +269,7 @@ export default function TabsLayoutScreen() {
         cancelLabel={t('tabs.later')}
         onConfirm={() => {
           setNoCourseModalVisible(false);
-          router.push('/(tabs)/courses');
+          router.push('/course-form');
         }}
         onCancel={() => setNoCourseModalVisible(false)}
       />

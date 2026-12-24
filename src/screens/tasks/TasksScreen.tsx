@@ -449,7 +449,7 @@ export default function TasksScreen() {
         onConfirm={() => {
           setIsNoFilterModalOpen(false);
           if (allCourses.length === 0) {
-            router.push('/(tabs)/courses');
+            router.push('/course-form');
             return;
           }
           router.push('/(tabs)/add?type=task');

@@ -257,7 +257,7 @@ export default function HomeScreen() {
         }}
       >
         {data.events.length === 0 ? (
-          <EmptySchedule onAddCourse={hasCourses ? undefined : () => router.push('/(tabs)/courses')} />
+          <EmptySchedule onAddCourse={hasCourses ? undefined : () => router.push('/course-form')} />
         ) : (
           <NextClassCard
             label={
