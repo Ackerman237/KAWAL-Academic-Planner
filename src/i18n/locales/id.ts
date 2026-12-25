@@ -475,7 +475,7 @@ export const id = {
     supportTitle: 'Traktir kopi',
     supportBody:
       'KAWAL gratis dan tanpa iklan. Kalau aplikasi ini membantumu, kamu bisa mentraktir developer secangkir kopi untuk mendukung pengembangannya. Tidak wajib, semua fitur tetap terbuka.',
-    supportButton: 'Dukung lewat Saweria',
+    supportButton: 'Beri dukungan',
     supportFailed: 'Tidak dapat membuka halaman Saweria di perangkat ini.',
     githubLabel: 'Repositori GitHub',
     githubSub: 'Lihat kode sumber & rilisan proyek',

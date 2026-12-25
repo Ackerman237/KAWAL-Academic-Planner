@@ -483,7 +483,7 @@ export const en: Widen<typeof id> = {
     supportTitle: 'Buy me a coffee',
     supportBody:
       'KAWAL is free and has no ads. If it helps you, you can buy the developer a coffee to support its development. It is optional, and every feature stays open.',
-    supportButton: 'Support on Saweria',
+    supportButton: 'Give support',
     supportFailed: 'Could not open the Saweria page on this device.',
     githubLabel: 'GitHub Repository',
     githubSub: 'View source code & project releases',
