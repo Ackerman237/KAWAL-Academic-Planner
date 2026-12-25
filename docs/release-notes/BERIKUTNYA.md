@@ -39,7 +39,7 @@
 - **Tugas terlambat**: Jumlah harinya dihitung sesuai tanggal di kalender.
 - **Catatan tugas**: Catatan yang sedang diketik ikut tersimpan saat tugas ditandai selesai.
 - **Mode performa rendah**: Pindah layar, pencarian, dan kartu Beranda sekarang benar-benar tanpa animasi.
-- **Ubah data diri**: Tombol Simpan tidak lagi tertutup keyboard.
+- **Ubah data diri**: Tombol Simpan tidak lagi tertutup keyboard. Setelah keyboard ditutup, tombolnya kembali ke bawah layar tanpa celah.
 - **Pemberitahuan gagal**: Kini merah dengan ikon peringatan.
 - **Buka pertama kali**: Kayo menyapa lebih dulu, lalu isi data diri, baru cerita pembuka. Pembukanya menyambung ke layar isian, dan Kayo menemani tiap langkah: memakai topi atau toga sesuai pilihanmu. Pengguna lama bisa membuka layar "Selamat datang kembali" untuk memulihkan data lewat Google atau berkas.
 - **Kartu tugas terlambat**: Lama terlambat dan judul tugasnya lebih mudah dibaca.

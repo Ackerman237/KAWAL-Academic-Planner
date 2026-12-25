@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, ScrollView, Text, TextInput, View } from 'react-native';
+import { Keyboard, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { AppKeyboardView } from '../../../components/ui/kawal/AppKeyboardView.tsx';
 import { useTranslation } from 'react-i18next';
 import {
   AlarmClock,
@@ -264,7 +265,7 @@ export default function FeedbackScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView style={styles.safe} behavior="padding">
+      <AppKeyboardView style={styles.safe}>
         <FadeScrollView
           ref={scrollRef}
           contentContainerStyle={styles.content}
@@ -377,7 +378,7 @@ export default function FeedbackScreen() {
             />
           </View>
         )}
-      </KeyboardAvoidingView>
+      </AppKeyboardView>
 
       <AppSheet
         visible={choosing}

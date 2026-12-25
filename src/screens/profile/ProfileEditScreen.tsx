@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { AppKeyboardView } from '../../components/ui/kawal/AppKeyboardView.tsx';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, User } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
@@ -51,7 +52,7 @@ function EditForm({ field }: { field: EditableField }) {
   const title = t(`profile.fields.${field}`, { context });
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView style={styles.avoider} behavior="padding">
+      <AppKeyboardView style={styles.avoider}>
       <FadeScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Pressable
           onPress={() => router.back()}
@@ -97,7 +98,7 @@ function EditForm({ field }: { field: EditableField }) {
         <View style={styles.spacer} />
         <AppButton title={t('profile.save')} onPress={save} disabled={!valid} />
       </FadeScrollView>
-      </KeyboardAvoidingView>
+      </AppKeyboardView>
     </SafeAreaView>
   );
 }

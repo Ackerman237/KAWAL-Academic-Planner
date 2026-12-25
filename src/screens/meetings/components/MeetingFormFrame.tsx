@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppKeyboardView } from '../../../components/ui/kawal/AppKeyboardView.tsx';
 import { useTranslation } from 'react-i18next';
 import { AppButton, AppTopBar } from '../../../components/ui/kawal/index.ts';
 import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
@@ -49,11 +50,11 @@ export function MeetingFormFrame({ title, saveLabel, savedToast, isDirty, onSave
 
   return (
     <SafeAreaView style={styles.screen}>
-      <KeyboardAvoidingView style={styles.form} behavior="padding">
+      <AppKeyboardView style={styles.form}>
         <AppTopBar variant="form" title={title} onBack={exit.requestExit} backLabel={t('actions.back')} />
         <View style={styles.formBody}>{children}</View>
         <AppButton title={saveLabel} onPress={save} />
-      </KeyboardAvoidingView>
+      </AppKeyboardView>
       <ExitDialog title={t('meetings.exitTitle')} {...exit.dialog} onConfirm={() => { setDone(true); exit.dialog.onConfirm(); }} />
       <MessageDialog title={t('tasks.saveFailed')} message={error} onDone={() => setError(null)} />
     </SafeAreaView>
