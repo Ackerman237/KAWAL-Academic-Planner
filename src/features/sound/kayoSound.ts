@@ -1,5 +1,5 @@
 import { getSoundPackPreference } from '../../data/repositories/soundRepo.ts';
-import { createPlayer, type PlayerLike } from './soundEngine.ts';
+import { createPlayer, disposePlayer, type PlayerLike } from './soundEngine.ts';
 
 export interface KayoSound {
   /**
@@ -30,7 +30,7 @@ export function createKayoSound(track: 'opening' | 'story'): KayoSound {
     const { KAYO_TRACKS } = require('./soundAssets.ts');
     const made = await createPlayer(KAYO_TRACKS[track]);
     if (released) {
-      made?.remove();
+      disposePlayer(made);
       return;
     }
     player = made;
@@ -74,11 +74,7 @@ export function createKayoSound(track: 'opening' | 'story'): KayoSound {
     release: () => {
       released = true;
       ticket++;
-      try {
-        player?.pause();
-        player?.remove();
-      } catch {
-      }
+      disposePlayer(player);
       player = null;
     },
   };

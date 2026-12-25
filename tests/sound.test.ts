@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SOUND_PACK, SOUND_PACK_IDS, isSoundPackId } from '../src/domain/sound.ts';
 import { getSoundPackPreference, setSoundPackPreference } from '../src/data/repositories/soundRepo.ts';
-import { playSound, playSoundFromPack } from '../src/features/sound/soundEngine.ts';
+import { disposePlayer, playSound, playSoundFromPack } from '../src/features/sound/soundEngine.ts';
 import { resources } from '../src/i18n/index.ts';
 
 test('sound: default pack is digital and ids are validated', () => {
@@ -36,4 +36,23 @@ test('sound: every pack has labels in id and en', () => {
       assert.ok(s[`${id}Sub`], `${lang}.sound.${id}Sub`);
     }
   }
+});
+
+test('soundEngine: pemutar yang dibuang dilepas di sisi Android, sesudah dicoret dari daftar', () => {
+  const calls: string[] = [];
+  const player = {
+    isLoaded: true,
+    currentTime: 0,
+    play: () => undefined,
+    seekTo: () => undefined,
+    pause: () => {
+      calls.push('pause');
+      throw new Error('sudah berhenti');
+    },
+    remove: () => void calls.push('remove'),
+    release: () => void calls.push('release'),
+  };
+  assert.doesNotThrow(() => disposePlayer(player));
+  assert.deepEqual(calls, ['pause', 'remove', 'release']);
+  assert.doesNotThrow(() => disposePlayer(null));
 });
