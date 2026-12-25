@@ -326,6 +326,92 @@ export const id = {
       kindTask: 'Tenggat tugas',
       openTask: 'Lihat tugas',
       startChip: 'Mulai {{time}} · {{lead}}',
+      shout: {
+        callMorning: [
+          "Oi, bangun!\nSudah pagi!",
+          "Halo? Matanya\ndibuka dulu, yuk!",
+          "Tok, tok, tok!\nKamu sudah bangun?",
+        ],
+        callEvent: [
+          "Oi, oi! Lihat sini\nsebentar!",
+          "Halo? Ini Kayo,\npenting!",
+          "Hei, jangan\nsampai lupa!",
+        ],
+        callNow: [
+          "Sekarang,\nsekarang!",
+          "Oi, sudah\nwaktunya!",
+          "Halo? Jangan\nsampai terlewat!",
+        ],
+        callTask: [
+          "Halo! Ada tugas\nyang menunggu!",
+          "Eh, tugasmu\nmemanggil!",
+          "Oi, yang ini\nbelum dicentang!",
+        ],
+        callTaskSoon: [
+          "Gawat, gawat!\nAda tenggat!",
+          "Eh, tugasmu\nmemanggil!",
+          "Oi, yang ini\nbelum dicentang!",
+        ],
+        factEventLead: "{{lead}}\n{{title}} mulai!",
+        factEventNow: "{{title}}\nmulai sekarang!",
+        factStart: "Jadwalnya jam {{time}},\nlho!",
+        factRoom: "{{title}}\ndi {{room}}!",
+        factTaskLead: "{{title}}\ntinggal {{lead}}!",
+        factTaskNow: "{{title}}\nsudah batasnya!",
+        factTask: [
+          "Ingat, ya,\n{{due}}!",
+          "{{title}}\nmenunggumu!",
+        ],
+        factTest: [
+          "Ini cuma tes,\ntenang saja!",
+          "Suaraku terdengar\njelas, kan?",
+        ],
+        goMorning: [
+          "Ayo siap-siap,\njangan tidur lagi!",
+          "Cuci muka dulu,\nbiar segar!",
+          "Yuk bangun,\nkamu pasti bisa!",
+        ],
+        goEvent: [
+          "Yuk, siap-siap\nberangkat!",
+          "Cek tasmu dulu,\nada yang tertinggal?",
+          "Jangan sampai\nterlambat, ya!",
+        ],
+        goLater: [
+          "Siapkan dari\nsekarang, yuk!",
+          "Biar nanti\ntidak buru-buru!",
+        ],
+        goNow: [
+          "Ayo, cepat!",
+          "Masih keburu,\nyuk!",
+        ],
+        goTask: [
+          "Masih sempat.\nYuk, kerjakan!",
+          "Sedikit lagi,\npasti bisa!",
+          "Kalau selesai,\ncentang, ya!",
+        ],
+        goTest: [
+          "Tekan Matikan\nkalau sudah!",
+        ],
+        bye: "Pesannya kutaruh\ndi notifikasi, ya.",
+        stop: [
+          "Mantap!",
+          "Nah, gitu dong!",
+          "Hore, berhasil!",
+          "Siap, laksanakan!",
+        ],
+        napAsk: [
+          "Yah, masa ditunda?",
+          "Hah, {{min}} menit?",
+          "Lagi? Hmm...",
+          "Kayo ikut\nmengantuk, nih...",
+        ],
+        napYes: [
+          "Oke deh,\n{{min}} menit saja, ya.",
+          "Baiklah,\nnanti kupanggil lagi.",
+          "Ya sudah, {{min}} menit\nlagi beneran, ya!",
+          "Hoaam...\njangan kelamaan, ya.",
+        ],
+      },
       eventLine: '{{lead}} {{title}} mulai',
       taskLine: '{{lead}} tenggat {{title}}',
       voice: {
@@ -416,7 +502,7 @@ export const id = {
       },
     },
     previewBadge: 'PRATINJAU',
-    previewTitle: 'Contoh: Kuliah Pagi',
+    previewTitle: 'Kuliah Pagi',
     previewBody: 'Pemrograman Web · Lab 3.2',
     customTooLargeTitle: 'Berkas Tidak Bisa Dipakai',
     customTooLarge: 'Ukuran berkas terlalu besar. Pilih berkas yang ukurannya maksimal 2 MB.',

@@ -44,6 +44,8 @@ object AlarmScheduler {
         fireAt = now + data.snoozeMinutes * 60_000L,
         // Keterangan "30 menit lagi" sudah tidak benar setelah ditunda.
         chip = "",
+        notifBody = data.lateBody.ifEmpty { data.notifBody },
+        snoozeCount = data.snoozeCount + 1,
       ),
     )
   }

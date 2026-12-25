@@ -42,7 +42,7 @@ Sekarang kata KAWAL mengecil jadi judul 104 titik, dan layar isian hanya muncul.
 | Bantuan | berpikir; kaca pembesar, juga saat topik tidak ditemukan |
 | Layar kosong (jadwal, tugas, pertemuan) | mengantuk atau santai |
 
-Tidak dipasang di: daftar yang sudah berisi, formulir tambah, alarm, dialog hapus, dan pesan gagal. Saat keyboard terbuka, Kayo disembunyikan supaya isian tidak terdesak.
+Tidak dipasang di: daftar yang sudah berisi, formulir tambah, dialog hapus, dan pesan gagal. Saat keyboard terbuka, Kayo disembunyikan supaya isian tidak terdesak.
 
 ## 3. Gerak di Tentang KAWAL
 Memakai `PanResponder` dan `Animated` bawaan React Native.

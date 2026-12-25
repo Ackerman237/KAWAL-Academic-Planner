@@ -21,11 +21,19 @@ class AlarmService : Service() {
     const val ACTION_STOPPED_BROADCAST = "com.syukron.academicplanner.alarm.STOPPED"
     private const val NOTIFICATION_ID = 7001
     private const val MAX_RING_MS = 60 * 1000L
+    private var running: AlarmService? = null
+
+    /**
+     * Dipanggil layar alarm saat gambarnya mulai tampil. Getar dan batas 60 detik disamakan dengan
+     * gerak Kayo; layar yang dibuka lagi meneruskan waktu yang sama. Kembaliannya waktu mulai.
+     */
+    fun syncScreen(now: Long): Long = running?.alignTo(now) ?: now
   }
 
   private var player: MediaPlayer? = null
   private var wakeLock: PowerManager.WakeLock? = null
   private var current: AlarmData? = null
+  private var screenStart = 0L
   private val handler = android.os.Handler(android.os.Looper.getMainLooper())
   private val autoStop = Runnable {
     current?.let { AlarmNotifications.showMissed(this, it) }
@@ -57,6 +65,8 @@ class AlarmService : Service() {
       AlarmNotifications.showMissed(this, it)
     }
     current = data
+    running = this
+    screenStart = 0L
 
     val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
     wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "kawal:alarm").apply {
@@ -95,8 +105,20 @@ class AlarmService : Service() {
       getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
     }
 
-  private fun startVibration() {
-    val effect = VibrationEffect.createWaveform(longArrayOf(0, 800, 600), 0)
+  private fun alignTo(now: Long): Long {
+    if (screenStart == 0L) {
+      screenStart = now
+      vibrate(KayoTimeline.vibration(), 1)
+      handler.removeCallbacks(autoStop)
+      handler.postDelayed(autoStop, MAX_RING_MS)
+    }
+    return screenStart
+  }
+
+  private fun startVibration() = vibrate(longArrayOf(0, 800, 600), 0)
+
+  private fun vibrate(pattern: LongArray, repeat: Int) {
+    val effect = VibrationEffect.createWaveform(pattern, repeat)
     val attrs = AudioAttributes.Builder()
       .setUsage(AudioAttributes.USAGE_ALARM)
       .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -110,6 +132,7 @@ class AlarmService : Service() {
   }
 
   private fun finishAlarm() {
+    running = null
     handler.removeCallbacks(autoStop)
     AlarmSound.stop(player)
     player = null
@@ -122,6 +145,7 @@ class AlarmService : Service() {
   }
 
   override fun onDestroy() {
+    if (running === this) running = null
     handler.removeCallbacks(autoStop)
     player?.release()
     player = null

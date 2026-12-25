@@ -2,7 +2,7 @@
 
 Figma "New KAWAL": `24:9648`/`24:9678` (layar alarm), `24:9708` (notifikasi Android), `24:9742` (Nada & Layar Alarm), `24:9836`/`24:9876`/`24:9933` (Notifikasi). Catatan perilaku: `docs/notes/layar-kelompok-1-alarm.md`.
 
-Angka: `KAWAL_NOTIF`, `KAWAL_ALARM` (`tokens.ts`); layar alarm native di `AlarmActivity.kt`, `AlarmWaveView.kt`, warna di `res/values/kawal_alarm.xml`.
+Angka: `KAWAL_NOTIF`, `KAWAL_ALARM` (`tokens.ts`); layar alarm native di `AlarmActivity.kt`, `KayoAlarmView.kt` (gambar) dan `KayoTimeline.kt` (gerak dan getar; acuan `design-refs/kayo/contoh-alarm.html`), warna di `res/values/kawal_alarm.xml`.
 
 ## Keputusan pemilik (2026-12-24)
 - Alarm yang dibiarkan berbunyi 60 detik, lalu jadi notifikasi biasa (Tunda, Buka).

@@ -334,6 +334,92 @@ export const en: Widen<typeof id> = {
       kindTask: 'Task deadline',
       openTask: 'View task',
       startChip: 'Starts {{time}} · {{lead}}',
+      shout: {
+        callMorning: [
+          "Hey, wake up!\nGood morning!",
+          "Hello? Open\nyour eyes, please!",
+          "Knock, knock!\nAre you awake?",
+        ],
+        callEvent: [
+          "Hey, hey!\nLook over here!",
+          "Hello? It's Kayo,\nthis is important!",
+          "Hey, don't\nforget this!",
+        ],
+        callNow: [
+          "It's now,\nit's now!",
+          "Hey, it's time!",
+          "Hello? Don't\nmiss this!",
+        ],
+        callTask: [
+          "Hi! A task is\nwaiting for you!",
+          "Hey, your task\nis calling!",
+          "Hey, this one\nisn't checked yet!",
+        ],
+        callTaskSoon: [
+          "Uh-oh, uh-oh!\nA deadline!",
+          "Hey, your task\nis calling!",
+          "Hey, this one\nisn't checked yet!",
+        ],
+        factEventLead: "{{title}}\nstarts {{lead}}!",
+        factEventNow: "{{title}}\nstarts now!",
+        factStart: "It's scheduled\nfor {{time}}!",
+        factRoom: "{{title}}\nin {{room}}!",
+        factTaskLead: "{{title}}\nis due {{lead}}!",
+        factTaskNow: "{{title}}\nis due now!",
+        factTask: [
+          "Remember,\nit's {{due}}!",
+          "{{title}}\nis waiting for you!",
+        ],
+        factTest: [
+          "This is just a test,\nno worries!",
+          "Can you hear me\nloud and clear?",
+        ],
+        goMorning: [
+          "Let's get ready,\nno more sleeping!",
+          "Wash your face\nfirst!",
+          "Up you get,\nyou can do it!",
+        ],
+        goEvent: [
+          "Let's get ready\nto go!",
+          "Check your bag,\nanything missing?",
+          "Let's not\nbe late!",
+        ],
+        goLater: [
+          "Let's prepare\nfrom now!",
+          "So you won’t\nhave to rush!",
+        ],
+        goNow: [
+          "Come on, quick!",
+          "You can still\nmake it!",
+        ],
+        goTask: [
+          "There's still time.\nLet's do it!",
+          "Almost there,\nyou can do it!",
+          "When it’s done,\ncheck it off!",
+        ],
+        goTest: [
+          "Press Stop\nwhen you're done!",
+        ],
+        bye: "I'll leave a note\nin your notifications.",
+        stop: [
+          "Awesome!",
+          "That's the spirit!",
+          "Hooray, you did it!",
+          "Yes, on it!",
+        ],
+        napAsk: [
+          "Aww, snooze?",
+          "What, {{min}} minutes?",
+          "Again? Hmm...",
+          "Now Kayo is\nsleepy too...",
+        ],
+        napYes: [
+          "Okay then,\njust {{min}} minutes.",
+          "All right,\nI'll call you again.",
+          "Fine, {{min}} minutes,\nfor real this time!",
+          "Yaaawn...\ndon't be too long.",
+        ],
+      },
       eventLine: '{{lead}}: {{title}}',
       taskLine: 'Due {{lead}}: {{title}}',
       voice: {
@@ -424,7 +510,7 @@ export const en: Widen<typeof id> = {
       },
     },
     previewBadge: 'PREVIEW',
-    previewTitle: 'Example: Morning class',
+    previewTitle: 'Morning class',
     previewBody: 'Web Programming · Lab 3.2',
     customTooLargeTitle: 'File Cannot Be Used',
     customTooLarge: 'The file is too large. Pick a file of 2 MB or less.',

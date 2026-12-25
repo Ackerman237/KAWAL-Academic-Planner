@@ -20,6 +20,7 @@ import { filterActiveTasks, filterOverdueTasks } from '../../data/repositories/t
 import { greetingPick } from '../../data/repositories/greetingRepo.ts';
 import { greetingCount, greetingState, saluteKey } from '../../domain/homeGreeting.ts';
 import { checkTomorrow, markFlameSeen, refreshFlame } from '../../data/repositories/flameRepo.ts';
+import { FullScreenPrompt } from '../../features/alarm/FullScreenPrompt.tsx';
 import { useFlame } from '../../features/flame/useFlame.ts';
 import { useSplashDone } from '../../features/splash/SplashGate.tsx';
 import { refreshFrameRewards, selectFrame } from '../../data/repositories/avatarFrameRepo.ts';
@@ -129,9 +130,10 @@ export default function HomeScreen() {
   }, [refreshKey]);
 
   // Lembar api muncul sendiri saat apinya menyala atau naik tingkat; menunggu Urungkan dan jendela lain selesai.
-  const celebrateFlame =
-    flame.celebrate && focused && splashDone && selectedTask === null && undoTasks.length === 0 && newFrames.length === 0 &&
+  const calm =
+    focused && splashDone && selectedTask === null && undoTasks.length === 0 && newFrames.length === 0 &&
     !isSearchOpen && !isProfileOpen && tutorialRepo.hasSeenTutorial();
+  const celebrateFlame = flame.celebrate && calm;
   const openFlame = () => {
     setFlameBusy(true);
     setFlameOpen(true);
@@ -392,6 +394,7 @@ export default function HomeScreen() {
         }}
         onClose={() => setNewFrames([])}
       />
+      <FullScreenPrompt ready={calm && !flame.celebrate && !flameBusy} />
       {alertElement}
     </View>
   );

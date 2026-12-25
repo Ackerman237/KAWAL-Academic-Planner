@@ -171,12 +171,9 @@ function previewTexts(): AlarmTexts {
       channel: 'ALARM',
       title: i18n.t('notif.previewTitle'),
       targetType: 'EVENT',
+      context: { offsetMin: 30, startMin: 480 },
     }),
     body: i18n.t('notif.previewBody'),
-    chip: i18n.t('notif.alarm.startChip', {
-      time: '08:00',
-      lead: i18n.t('notif.alarm.lead.minutes', { count: 30 }),
-    }),
     kindLabel: i18n.t('notif.previewBadge'),
     dateLabel: alarmDateLabel(now),
   };

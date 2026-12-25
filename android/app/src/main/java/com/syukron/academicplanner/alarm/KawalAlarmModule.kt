@@ -327,6 +327,8 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
       title = text("title"),
       body = text("body"),
       chip = text("chip"),
+      lateBody = text("lateBody"),
+      voice = text("voice"),
       kind = text("kind"),
       kindLabel = text("kindLabel"),
       dateLabel = text("dateLabel"),

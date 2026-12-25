@@ -39,11 +39,15 @@ export default function NotificationsScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const [items, setItems] = useState<ReadinessItem[] | null>(null);
-  const [fullScreen, setFullScreen] = useState(true);
+  const [fullScreenWanted, setFullScreenWanted] = useState(true);
   const [flameReminder, setFlameReminderOn] = useState(isFlameReminderOn);
   const [queueCount, setQueueCount] = useState(() => getActiveAlarmQueue().length);
   const [testScheduled, setTestScheduled] = useState(false);
   const [dialog, setDialog] = useState<DialogKind>(null);
+  const fullScreenAllowed = items?.find((item) => item.id === 'fullScreen')?.ok ?? true;
+  // Baru menyala bila izin Android juga ada; tanpa izin itu layar penuhnya tidak akan muncul.
+  const fullScreen = fullScreenWanted && fullScreenAllowed;
+  const status = items?.map((item) => (item.id === 'fullScreen' ? { ...item, ok: fullScreen } : item)) ?? null;
 
   const refresh = useCallback(() => {
     void checkAlarmReadiness().then(setItems);
@@ -51,7 +55,7 @@ export default function NotificationsScreen() {
 
   useEffect(() => {
     refresh();
-    void isFullScreenAlarmEnabled().then(setFullScreen);
+    void isFullScreenAlarmEnabled().then(setFullScreenWanted);
     // Izin bisa berubah selagi pengguna berada di Setelan HP.
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') refresh();
@@ -61,13 +65,14 @@ export default function NotificationsScreen() {
 
   const fix = (id: ReadinessId) => {
     if (id === 'notifications') setDialog('permission');
-    else openFullScreenAlarmSettings();
+    else changeFullScreen(true);
   };
 
-  const toggleFullScreen = () => {
-    const next = !fullScreen;
-    setFullScreen(next);
+  const changeFullScreen = (next: boolean) => {
+    setFullScreenWanted(next);
     void setFullScreenAlarm(next);
+    // Android hanya mengizinkannya lewat Setelan HP; sepulangnya, status dibaca ulang.
+    if (next && !fullScreenAllowed) openFullScreenAlarmSettings();
   };
 
   const toggleFlameReminder = () => {
@@ -78,7 +83,7 @@ export default function NotificationsScreen() {
   };
 
   const testAlarm = async () => {
-    if (fullScreen && !(await canShowFullScreenAlarm())) {
+    if (fullScreenWanted && !(await canShowFullScreenAlarm())) {
       setDialog('fullScreen');
       return;
     }
@@ -105,11 +110,11 @@ export default function NotificationsScreen() {
       <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppTopBar title={t('settings.notifications')} onBack={() => router.back()} backLabel={t('settings.back')} />
 
-        <ReadinessCard items={items} onFix={fix} />
+        <ReadinessCard items={status} onFix={fix} />
 
         <Pressable
           style={[styles.card, styles.switchCard]}
-          onPress={toggleFullScreen}
+          onPress={() => changeFullScreen(!fullScreen)}
           accessibilityRole="switch"
           accessibilityState={{ checked: fullScreen }}
           accessibilityLabel={t('notif.fullScreenCardTitle')}

@@ -14,6 +14,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -32,11 +33,15 @@ class AlarmActivity : Activity() {
 
   private val closeReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-      finish()
+      // Saat Kayo sedang membalas, layar menutup sendiri setelah reaksinya selesai.
+      if (!reacting) finish()
     }
   }
 
   private var previewPlayer: MediaPlayer? = null
+  private var reacting = false
+  private lateinit var kayo: KayoAlarmView
+  private lateinit var screen: FrameLayout
 
   private fun dp(v: Float): Int = (v * resources.displayMetrics.density).toInt()
 
@@ -100,13 +105,12 @@ class AlarmActivity : Activity() {
       return
     }
     val preview = intent.getBooleanExtra(EXTRA_PREVIEW, false)
-    val isTask = data.kind == AlarmData.KIND_TASK
+    val seed = data.id.hashCode() xor (data.fireAt / 60_000).toInt()
     window.statusBarColor = color(R.color.kawal_alarm_bg)
     window.navigationBarColor = color(R.color.kawal_alarm_bg)
 
     val root = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
-      setBackgroundColor(color(R.color.kawal_alarm_bg))
       setPadding(dp(20f), dp(32f), dp(20f), dp(22f))
       clipToPadding = false
       clipChildren = false
@@ -136,11 +140,9 @@ class AlarmActivity : Activity() {
     root.addView(label(now, 76f, R.font.kawal_poppins_semibold, color(R.color.kawal_alarm_text)), row(top = 40f))
     root.addView(label(data.dateLabel, 15f, R.font.kawal_dmsans_medium, color(R.color.kawal_alarm_soft)), row())
 
-    val icon = ContextCompat.getDrawable(this, if (isTask) R.drawable.kawal_ic_flag else R.drawable.kawal_ic_bell)
-    root.addView(
-      AlarmWaveView(this, icon),
-      LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f),
-    )
+    // Ruang kosong untuk Kayo; gambarnya ada di belakang seluruh tulisan.
+    val stage = View(this)
+    root.addView(stage, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
     root.addView(label(data.title, 28f, R.font.kawal_poppins_semibold, color(R.color.kawal_alarm_text)), row())
     if (data.body.isNotEmpty()) {
@@ -160,31 +162,52 @@ class AlarmActivity : Activity() {
       label(data.stopLabel, 17f, R.font.kawal_dmsans_semibold, color(R.color.kawal_alarm_bg)).apply {
         background = pill(fill = color(R.color.kawal_alarm_accent))
         minHeight = dp(56f)
-        setOnClickListener { if (preview) finish() else sendToService(AlarmService.ACTION_STOP) }
+        setOnClickListener { answer(preview, AlarmService.ACTION_STOP, seed, data.snoozeCount) }
       },
-      row(top = 44f),
+      row(top = STOP_MARGIN),
     )
 
     val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
     actions.addView(
-      outlineButton(data.snoozeLabel) { if (preview) finish() else sendToService(AlarmService.ACTION_SNOOZE) },
+      outlineButton(data.snoozeLabel) { answer(preview, AlarmService.ACTION_SNOOZE, seed, data.snoozeCount) },
       LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
     )
     if (preview || data.deepLink.isNotEmpty()) {
       actions.addView(
         outlineButton(data.openLabel) {
-          if (preview) {
-            finish()
-          } else {
+          if (!preview) {
             sendToService(AlarmService.ACTION_STOP)
             startActivity(AlarmNotifications.openIntent(this, data.deepLink))
           }
+          finish()
         },
         LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10f) },
       )
     }
     root.addView(actions, row(top = 12f))
-    setContentView(root)
+
+    kayo = KayoAlarmView(
+      this,
+      KayoVoice(data.voice, seed, data.snoozeCount > 0),
+      AlarmFonts.typeface(this, AlarmFonts.TITLE, BUBBLE_FONT_SP) ?: ResourcesCompat.getFont(this, R.font.kawal_poppins_semibold),
+      endless = preview,
+      startAt = { now -> if (preview) now else AlarmService.syncScreen(now) },
+      onShake = { x, y ->
+        root.translationX = x
+        root.translationY = y
+      },
+    )
+    stage.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+      kayo.setStage(
+        view.left.toFloat(), view.top + dp(STAGE_GAP).toFloat(), view.right.toFloat(), view.bottom - dp(STAGE_GAP).toFloat(),
+      )
+    }
+    screen = FrameLayout(this).apply {
+      setBackgroundColor(color(R.color.kawal_alarm_bg))
+      addView(kayo)
+      addView(root)
+    }
+    setContentView(screen)
 
     if (preview) {
       previewPlayer = AlarmSound.start(
@@ -206,7 +229,24 @@ class AlarmActivity : Activity() {
 
   private fun sendToService(action: String) {
     startService(Intent(this, AlarmService::class.java).setAction(action))
-    finish()
+  }
+
+  /** Bunyi berhenti seketika; layar menunggu Kayo membalas sebentar. Ketuk di mana saja untuk melewatinya. */
+  private fun answer(preview: Boolean, action: String, seed: Int, snoozeCount: Int) {
+    if (reacting) return finish()
+    reacting = true
+    if (preview) AlarmSound.stop(previewPlayer).also { previewPlayer = null } else sendToService(action)
+    val turn = if (preview) previewTurn++ else seed
+    val stop = action == AlarmService.ACTION_STOP
+    if (stop) {
+      kayo.stop(Math.floorMod(turn, KayoReaction.STOP))
+    } else {
+      // Tunda pertama punya dua versi; berikutnya mengikuti jumlah tundanya.
+      val kind = if (preview) Math.floorMod(turn, KayoReaction.NAP) else if (snoozeCount == 0) Math.floorMod(turn, 2) else snoozeCount + 1
+      kayo.snooze(kind.coerceAtMost(KayoReaction.NAP - 1))
+    }
+    screen.setOnClickListener { finish() }
+    screen.postDelayed({ finish() }, if (stop) KayoReaction.STOP_MS else KayoReaction.NAP_MS)
   }
 
   override fun onDestroy() {
@@ -220,6 +260,10 @@ class AlarmActivity : Activity() {
   }
 
   companion object {
+    private const val STAGE_GAP = 8f
+    private const val STOP_MARGIN = 32f
+    private const val BUBBLE_FONT_SP = 19f
+    private var previewTurn = 0
     const val EXTRA_PREVIEW = "preview"
     const val EXTRA_PREVIEW_SOURCE = "previewSource"
     const val EXTRA_PREVIEW_VALUE = "previewValue"

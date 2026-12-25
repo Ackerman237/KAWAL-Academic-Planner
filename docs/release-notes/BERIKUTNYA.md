@@ -6,7 +6,7 @@
 - **Tampilan pilihanmu**: Dua belas palet warna dengan warna sorot yang jelas, enam pilihan font (berlaku di judul, isi, dan layar alarm), dan gaya navbar baru. Di semua palet, merah berarti terlambat atau gagal, kuning tenggat dalam 24 jam, dan hijau berhasil.
 - **Profil**: Isi data diri, pasang foto, dan pilih dari 10 cincin dan 23 bingkai foto yang terbuka lewat pencapaian, termasuk bingkai khas SD, SMP, SMA, SMK, dan toga untuk yang lulus kuliah. Cadangan data kini memuat foto dan data diri, dan isinya bisa dipilih. Nama berkasnya juga lebih rapi. Nama panggilanmu muncul di Beranda.
 - **Runtutan**: Selesaikan satu tugas atau pakai app 2 menit tiap hari. Makin beruntun, apinya makin besar, dan warnanya berubah di hari kamu menuntaskan 3 atau 5 tugas. Hari libur aman, dan Pelindung menjaga saat terlewat sehari. Pengingatnya bisa dimatikan di Pengaturan > Notifikasi.
-- **Kenalan dengan Kayo**: Maskot KAWAL ini jadi tokoh cerita pembuka: tertimbun jadwal, membaginya, lalu menuntaskannya satu per satu. Ceritanya bersuara, memakai nama panggilanmu, dan istilahnya mengikuti pelajar atau mahasiswa. Kayo juga menemani tur awal, tips, Misi pertama, Bantuan, dan layar kosong. Notifikasi pun kini disampaikan Kayo dengan kalimat yang berganti-ganti.
+- **Kenalan dengan Kayo**: Maskot KAWAL ini jadi tokoh cerita pembuka: tertimbun jadwal, membaginya, lalu menuntaskannya satu per satu. Ceritanya bersuara, memakai nama panggilanmu, dan istilahnya mengikuti pelajar atau mahasiswa. Kayo juga menemani tur awal, tips, Misi pertama, Bantuan, dan layar kosong. Notifikasi pun disampaikan Kayo, dan saat alarm berbunyi ia mengetuk layar memanggilmu.
 - **Perkenalan, tur, dan Bantuan**: Perkenalan awal baru untuk mahasiswa dan pelajar sekolah, tur singkat saat mulai, tips di tiap layar, dan Pusat bantuan yang bisa dicari.
 - **Masukan**: Laporkan masalah, beri saran, atau nilai kepuasan tiap fitur dari Pengaturan > Bantuan, lalu kirim langsung dari aplikasi. Info HP-mu tidak pernah ikut.
 
@@ -22,7 +22,7 @@
 - **Tentang KAWAL**: Sekarang dibuka dari foto profil di Beranda, lengkap dengan penanda bila ada versi baru. Ada juga asal nama KAWAL (KAlender dan jadWAL) dan perkenalan Kayo, yang bisa diketuk, dielus, dan ditahan. Kalau mau mendukung pengembangannya, ada tombol traktir kopi lewat Saweria (tidak wajib).
 - **Ganti semester**: Pemilih semester di Mata kuliah lebih ringkas. Tambah, ubah, dan hapus semester ada di Pengaturan > Semester.
 - **Jadwal di Detail mata kuliah**: Jenis jadwal (kuliah atau praktikum) kini jadi label kecil di atas hari, dengan jam dan ruang di bawahnya.
-- **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru, dengan enam set suara (bawaannya Digital bersih) dan lima nada alarm baru (kini bawaan alarm, menggantikan nada HP). Contoh nada alarm diputar penuh dan bisa dijeda, dan volume HP diatur di layar yang sama. Keterangan tiap Mode performa juga diperjelas.
+- **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru, dengan enam set suara (bawaannya Digital bersih) dan lima nada alarm baru (kini bawaan alarm, menggantikan nada HP). Contoh nada alarm diputar penuh dan bisa dijeda, dan volume HP diatur di layar yang sama. Alarm layar penuh langsung mengantarmu ke halaman izinnya.
 - **Pop up pembaruan**: Lebih besar dan menjelaskan apa saja yang baru.
 ## Yang diperbaiki
 - **Jadwal dini hari**: Kelas dan kegiatan pukul 00.00 sampai 07.00 sekarang terlihat di Kalender.
