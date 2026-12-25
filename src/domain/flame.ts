@@ -5,7 +5,7 @@ import { localDateStr, mondayOf } from './time.ts';
 import type { Event, EventException, Meeting, Semester, Task } from './types.ts';
 
 /**
- * Api Kayo: hitungan hari berturut-turut. Aturannya di `docs/notes/rencana-kayo-di-app.md`, bagian 5.
+ * Runtutan: hitungan hari berturut-turut. Aturannya di `docs/notes/rencana-kayo-di-app.md`, bagian 5.
  * Hari yang sudah lewat ditutup sekali; hari ini selalu dihitung ulang dari keadaan tugas, jadi centang
  * yang dibatalkan ikut menurunkan apinya.
  */
@@ -220,7 +220,7 @@ export const FLAME_BOOST = { red: 3, purple: 5 } as const;
 /** 0 belum menyala, 1 menyala, 2 merah, 3 ungu. Selama masih percikan paling tinggi 1. */
 export type FlameLevel = 0 | 1 | 2 | 3;
 
-/** Keadaan yang menentukan tulisan di lembar Api Kayo. */
+/** Keadaan yang menentukan tulisan di lembar Runtutan. */
 export type FlameNote =
   | 'waiting' | 'fresh' | 'out' | 'shield' | 'rest' | 'break' | 'dimmed'
   | 'lit' | 'spark' | 'born' | 'thirty' | 'hundred' | 'red' | 'purple' | 'tomorrow' | 'adjusted';

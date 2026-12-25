@@ -3,7 +3,7 @@ import { View, Text, ScrollView, DeviceEventEmitter } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ChevronDown, Plus, Search } from 'lucide-react-native';
+import { AlertTriangle, ChevronDown, Search } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppKayoEmpty } from '../../components/ui/kawal/AppKayo.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
@@ -140,7 +140,6 @@ export default function CoursesScreen() {
             accessibilityLabel={t('courses.addNewA11y')}
             accessibilityHint={t('courses.addNewHint')}
           >
-            <Plus size={layout.metaIcon} strokeWidth={2} color={colors.onPrimary} />
             <Text style={styles.addText}>{t('courses.addShort')}</Text>
           </Pressable>
         </View>

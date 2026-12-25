@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -15,6 +16,8 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.bridge.WritableMap
+import com.facebook.react.modules.core.DeviceEventManagerModule
 
 class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext), ActivityEventListener {
@@ -24,8 +27,6 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   private var customMaxBytes = 0L
   private var customMaxMs = 0L
   private var samplePlayer: android.media.MediaPlayer? = null
-  private val sampleHandler = android.os.Handler(android.os.Looper.getMainLooper())
-  private val stopSampleRunnable = Runnable { stopSample() }
 
   init {
     reactContext.addActivityEventListener(this)
@@ -187,8 +188,32 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun previewSound(source: String, value: String, promise: Promise) {
     stopSample()
-    samplePlayer = AlarmSound.start(reactContext, source, value)
-    if (samplePlayer != null) sampleHandler.postDelayed(stopSampleRunnable, SAMPLE_MS)
+    samplePlayer = AlarmSound.start(reactContext, source, value, loop = false)?.apply {
+      setOnCompletionListener { ended ->
+        if (ended !== samplePlayer) return@setOnCompletionListener
+        stopSample()
+        val sound = Arguments.createMap().apply {
+          putString("source", source)
+          putString("value", value)
+        }
+        reactContext
+          .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+          .emit(EVENT_SAMPLE_ENDED, sound)
+      }
+    }
+    promise.resolve(samplePlayer != null)
+  }
+
+  @ReactMethod
+  fun pausePreviewSound(promise: Promise) {
+    samplePlayer?.let { if (it.isPlaying) it.pause() }
+    promise.resolve(samplePlayer != null)
+  }
+
+  /** Lanjut dari tempat jedanya. */
+  @ReactMethod
+  fun resumePreviewSound(promise: Promise) {
+    samplePlayer?.start()
     promise.resolve(samplePlayer != null)
   }
 
@@ -198,10 +223,44 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     promise.resolve(true)
   }
 
+  override fun invalidate() {
+    stopSample()
+    super.invalidate()
+  }
+
   private fun stopSample() {
-    sampleHandler.removeCallbacks(stopSampleRunnable)
     AlarmSound.stop(samplePlayer)
     samplePlayer = null
+  }
+
+  private val audio get() = reactContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+  private fun volumes(): WritableMap = Arguments.createMap().apply {
+    for ((name, stream) in VOLUME_STREAMS) {
+      putMap(name, Arguments.createMap().apply {
+        putInt("value", audio.getStreamVolume(stream))
+        putInt("min", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) audio.getStreamMinVolume(stream) else 0)
+        putInt("max", audio.getStreamMaxVolume(stream))
+      })
+    }
+    putBoolean("silenced", audio.ringerMode != AudioManager.RINGER_MODE_NORMAL)
+  }
+
+  @ReactMethod
+  fun getVolumes(promise: Promise) {
+    promise.resolve(volumes())
+  }
+
+  /** Mengembalikan volume yang benar-benar berlaku, karena HP bisa menolak saat mode senyap. */
+  @ReactMethod
+  fun setVolume(name: String, value: Double, promise: Promise) {
+    VOLUME_STREAMS[name]?.let {
+      try {
+        audio.setStreamVolume(it, value.toInt(), 0)
+      } catch (e: SecurityException) {
+      }
+    }
+    promise.resolve(volumes())
   }
 
   @ReactMethod
@@ -253,7 +312,11 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   companion object {
     private const val REQUEST_RINGTONE = 7101
     private const val REQUEST_CUSTOM = 7102
-    private const val SAMPLE_MS = 5_000L
+    private val VOLUME_STREAMS = mapOf(
+      "alarm" to AudioManager.STREAM_ALARM,
+      "notification" to AudioManager.STREAM_NOTIFICATION,
+    )
+    private const val EVENT_SAMPLE_ENDED = "KawalAlarmSoundEnded"
   }
 
   private fun alarmData(id: String, fireAt: Long, content: ReadableMap): AlarmData {
@@ -264,6 +327,8 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
       title = text("title"),
       body = text("body"),
       chip = text("chip"),
+      lateBody = text("lateBody"),
+      voice = text("voice"),
       kind = text("kind"),
       kindLabel = text("kindLabel"),
       dateLabel = text("dateLabel"),

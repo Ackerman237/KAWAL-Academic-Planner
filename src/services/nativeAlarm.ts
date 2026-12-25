@@ -7,6 +7,7 @@ import {
   type AlarmSoundChoice,
   type CustomSoundPick,
 } from '../domain/alarmSound.ts';
+import type { DeviceVolumes, VolumeStream } from '../domain/volume.ts';
 import { alarmDateLabel, alarmTexts, type AlarmTexts } from './alarmText.ts';
 
 interface KawalAlarmNative {
@@ -19,7 +20,11 @@ interface KawalAlarmNative {
   pickCustomSound(maxBytes: number, maxSeconds: number): Promise<unknown>;
   previewSound(source: string, value: string): Promise<boolean>;
   setAlarmFonts(title: string, medium: string, semibold: string, minSize: number): Promise<boolean>;
+  pausePreviewSound(): Promise<boolean>;
+  resumePreviewSound(): Promise<boolean>;
   stopPreviewSound(): Promise<boolean>;
+  getVolumes(): Promise<DeviceVolumes>;
+  setVolume(stream: VolumeStream, value: number): Promise<DeviceVolumes>;
   previewAlarm(source: string, value: string, content: AlarmTexts): Promise<boolean>;
   cancel(id: string): Promise<boolean>;
   listIds(): Promise<string[]>;
@@ -106,6 +111,47 @@ export async function stopNativeSoundPreview(): Promise<void> {
   }
 }
 
+export async function pauseNativeSoundPreview(): Promise<boolean> {
+  try {
+    return (await getNative()?.pausePreviewSound()) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/** Melanjutkan dari tempat jedanya. */
+export async function resumeNativeSoundPreview(): Promise<boolean> {
+  try {
+    return (await getNative()?.resumePreviewSound()) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/** Dipanggil saat contoh nada selesai diputar penuh. */
+export function onNativeSoundPreviewEnded(listener: (sound: { source: string; value: string }) => void): () => void {
+  const { DeviceEventEmitter } = require('react-native');
+  const subscription = DeviceEventEmitter.addListener('KawalAlarmSoundEnded', listener);
+  return () => subscription.remove();
+}
+
+export async function getDeviceVolumes(): Promise<DeviceVolumes | null> {
+  try {
+    return (await getNative()?.getVolumes()) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Mengembalikan volume yang benar-benar berlaku sesudahnya. */
+export async function setDeviceVolume(stream: VolumeStream, value: number): Promise<DeviceVolumes | null> {
+  try {
+    return (await getNative()?.setVolume(stream, value)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getRingtoneTitle(uri: string): Promise<string | null> {
   try {
     return (await getNative()?.getRingtoneTitle(uri)) ?? null;
@@ -125,12 +171,9 @@ function previewTexts(): AlarmTexts {
       channel: 'ALARM',
       title: i18n.t('notif.previewTitle'),
       targetType: 'EVENT',
+      context: { offsetMin: 30, startMin: 480 },
     }),
     body: i18n.t('notif.previewBody'),
-    chip: i18n.t('notif.alarm.startChip', {
-      time: '08:00',
-      lead: i18n.t('notif.alarm.lead.minutes', { count: 30 }),
-    }),
     kindLabel: i18n.t('notif.previewBadge'),
     dateLabel: alarmDateLabel(now),
   };

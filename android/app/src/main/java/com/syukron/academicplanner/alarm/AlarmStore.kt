@@ -19,6 +19,11 @@ data class AlarmData(
   val snoozeLabel: String = "Snooze",
   val openLabel: String = "Open",
   val snoozeMinutes: Int = DEFAULT_SNOOZE_MINUTES,
+  /** Isi notifikasi setelah ditunda, tanpa sisa waktu. */
+  val lateBody: String = "",
+  /** JSON isi balon Kayo, lihat [KayoVoice]. */
+  val voice: String = "",
+  val snoozeCount: Int = 0,
 ) {
   fun toJson(): String = JSONObject()
     .put("id", id)
@@ -36,6 +41,9 @@ data class AlarmData(
     .put("snoozeLabel", snoozeLabel)
     .put("openLabel", openLabel)
     .put("snoozeMinutes", snoozeMinutes)
+    .put("lateBody", lateBody)
+    .put("voice", voice)
+    .put("snoozeCount", snoozeCount)
     .toString()
 
   companion object {
@@ -61,6 +69,9 @@ data class AlarmData(
         snoozeLabel = o.optString("snoozeLabel", "Snooze"),
         openLabel = o.optString("openLabel", "Open"),
         snoozeMinutes = o.optInt("snoozeMinutes", DEFAULT_SNOOZE_MINUTES),
+        lateBody = o.optString("lateBody"),
+        voice = o.optString("voice"),
+        snoozeCount = o.optInt("snoozeCount"),
       )
     } catch (e: Exception) {
       null

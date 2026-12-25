@@ -21,5 +21,6 @@ Dibuat 2026-12-20, mengikuti `inventaris-layar-dan-perilaku.md` (kelompok 1 dari
 - Setelah ponsel dinyalakan ulang atau waktu sistem berubah, semua pengingat dijadwalkan ulang (receiver boot). Android 12+: izin alarm tepat; Android 13+: izin notifikasi; panduan baterai per merek ditampilkan di Notifikasi bila terdeteksi.
 - Pratinjau di Nada dan layar alarm memakai layar alarm penuh dengan badge PRATINJAU dan tombol yang hanya menutup.
 - Pilihan suara: enam suara KAWAL (satu terpilih, dengan tombol putar sekali), Bawaan HP, Nada dering HP, File suaraku (maks. 2 MB, 30 detik; galat berkas ditampilkan dialog). Mengganti suara langsung berlaku untuk alarm berikutnya.
-- Hemat gerak: gelombang pada layar alarm tidak berdenyut (statis).
+- Kayo menggantikan ikon lonceng (2026-12-25): memanggil, mengetuk kaca, dan bereaksi saat alarm dimatikan atau ditunda; lingkaran latar jadi riak air.
+- Izin layar penuh Android hanya bisa diberikan lewat Setelan HP. Toggle "Alarm layar penuh" membuka halaman itu dan baru menyala bila izinnya ada; Beranda mengajak sekali saja saat sudah ada alarm terjadwal. Mematikan toggle tidak mencabut izin, KAWAL hanya berhenti memakainya.
 - Mode gelap: layar alarm sudah gelap (hijau tua); kartu Notifikasi mengikuti token.

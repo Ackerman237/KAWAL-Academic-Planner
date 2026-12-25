@@ -11,6 +11,7 @@ import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
 import { AppDateSheet } from '../../components/ui/kawal/AppDateSheet.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import type { Task } from '../../domain/types.ts';
+import { postponedDue } from '../../domain/taskForm.ts';
 import { localDateStr } from '../../domain/time.ts';
 import {
   deleteTaskInDb,
@@ -106,6 +107,8 @@ export function TaskDetailModal({
     applyUpdate({ dueAt });
   };
 
+  const postpone = (days: number) => saveDue(postponedDue(activeTask.dueAt, days, Date.now()));
+
   const handlePickDueDate = (dateStr: string) => {
     const [year, month, day] = dateStr.split('-').map(Number);
     if (!year || !month || !day) return;
@@ -162,9 +165,9 @@ export function TaskDetailModal({
   };
 
   const dueButtons = [
-    { key: 'minus', label: t('tasks.minusDay'), a11y: t('tasks.minusDayA11y'), onPress: () => saveDue(activeTask.dueAt - 86_400_000) },
+    { key: 'day', label: t('tasks.plusDay'), a11y: t('tasks.plusDayA11y'), onPress: () => postpone(1) },
+    { key: 'week', label: t('tasks.plusWeek'), a11y: t('tasks.plusWeekA11y'), onPress: () => postpone(7) },
     { key: 'pick', label: t('tasks.changeDate'), a11y: t('tasks.changeDate'), onPress: () => setIsDatePickerOpen(true) },
-    { key: 'plus', label: t('tasks.plusDay'), a11y: t('tasks.plusDayA11y'), onPress: () => saveDue(activeTask.dueAt + 86_400_000) },
   ];
 
   return (

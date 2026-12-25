@@ -93,3 +93,8 @@ export function splashVariantFor(onboarded: boolean, storyDue: boolean): SplashV
   if (!onboarded) return 'opening';
   return storyDue ? 'story' : 'launch';
 }
+
+/** Dibuka dari widget atau tautan lain: tujuannya sudah jelas, jadi animasi pembuka harian dilewati. */
+export function skipsSplash(variant: SplashVariant, launchUrl: string | null): boolean {
+  return variant === 'launch' && launchUrl !== null;
+}

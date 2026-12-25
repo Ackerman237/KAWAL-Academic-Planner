@@ -131,6 +131,8 @@ androidComponents {
 
 dependencies {
     implementation("com.facebook.react:react-android")
+    // Menggambar Kayo dan bingkai foto (SVG yang sama dengan app) di widget layar utama.
+    implementation("com.caverock:androidsvg-aar:1.4")
 
     def isGifEnabled = (findProperty('expo.gif.enabled') ?: "") == "true";
     def isWebpEnabled = (findProperty('expo.webp.enabled') ?: "") == "true";

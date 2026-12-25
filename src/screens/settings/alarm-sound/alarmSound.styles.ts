@@ -90,15 +90,30 @@ export const createStyles = ({ kawal }: AppTheme) => {
       justifyContent: 'center',
       backgroundColor: colors.primarySoft,
     },
+    rowPlayIcon: { position: 'absolute' },
 
     // Dari HP-mu
+    deviceRow: { flexDirection: 'row', alignItems: 'center' },
+    devicePlay: { paddingRight: alarm.devicePaddingX },
     device: {
+      flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       gap: alarm.deviceGap,
       paddingVertical: alarm.devicePaddingY,
       paddingHorizontal: alarm.devicePaddingX,
     },
+    // Volume HP
+    volumeRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: alarm.deviceGap,
+      paddingVertical: alarm.devicePaddingY,
+      paddingHorizontal: alarm.devicePaddingX,
+    },
+    volumeBody: { flex: 1 },
+    volumeHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    volumeNote: { ...text.timeLabel, color: colors.textMuted, marginTop: alarm.volumeNoteTop },
     deviceDivider: { marginHorizontal: alarm.listPadding },
     deviceTile: {
       width: alarm.deviceTile,

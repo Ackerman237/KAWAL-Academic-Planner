@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Info, Plus } from 'lucide-react-native';
+import { Info } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
 import { AppDialog } from '../../../components/ui/kawal/AppDialog.tsx';
@@ -162,7 +162,6 @@ export default function SemesterScreen() {
         <AppButton
           title={t('semesterPage.add')}
           variant="outline"
-          icon={<Plus size={semester.addIcon} color={colors.text} />}
           style={styles.add}
           labelStyle={styles.addText}
           onPress={() => openForm()}

@@ -1,11 +1,14 @@
 import { getFlameView, isFlameReminderOn } from '../data/repositories/flameRepo.ts';
 import { FLAME_NOTIFICATION_PREFIX } from '../domain/alarmOsSync.ts';
 import { FLAME_REMINDER_HOUR } from '../domain/flame.ts';
+import { pickByDay } from '../domain/kayoVoice.ts';
+import { localDateStr } from '../domain/time.ts';
 import i18n from '../i18n/index.ts';
 import { KAWAL_LIGHT } from '../theme/tokens.ts';
 import { getNotifications } from './alarmScheduler.ts';
 
 const CHANNEL = 'kawal-flame';
+const BODIES = ['short', 'task', 'grow'] as const;
 /** Hari ini dan besok; sesudah itu app tidak mengingatkan lagi. */
 const IDS = [0, 1].map((i) => `${FLAME_NOTIFICATION_PREFIX}${i}`);
 
@@ -32,10 +35,16 @@ async function sync(): Promise<void> {
       name: i18n.t('flame.channel'),
       importance: N.AndroidImportance.DEFAULT,
     });
+    const titles = i18n.t('flame.remindTitles', { returnObjects: true }) as unknown as string[];
     for (const [i, date] of times.entries()) {
+      const day = localDateStr(date.getTime());
       await N.scheduleNotificationAsync({
         identifier: IDS[i]!,
-        content: { title: i18n.t('flame.remindTitle'), body: i18n.t('flame.remindBody', { count }), color: KAWAL_LIGHT.primary },
+        content: {
+          title: pickByDay(titles, day),
+          body: i18n.t(`flame.remindBody.${pickByDay(BODIES, day)}`, { count }),
+          color: KAWAL_LIGHT.primary,
+        },
         trigger: { type: N.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL },
       });
     }

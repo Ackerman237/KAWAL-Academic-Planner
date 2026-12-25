@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useMemo, useEffect, useLayoutEffe
 import { Animated, View, ScrollView, BackHandler, Platform, Keyboard, DeviceEventEmitter } from 'react-native';
 import { useMinuteClock } from '../../features/device/useMinuteClock.ts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import { filterActiveTasks, filterOverdueTasks } from '../../data/repositories/t
 import { greetingPick } from '../../data/repositories/greetingRepo.ts';
 import { greetingCount, greetingState, saluteKey } from '../../domain/homeGreeting.ts';
 import { checkTomorrow, markFlameSeen, refreshFlame } from '../../data/repositories/flameRepo.ts';
+import { FullScreenPrompt } from '../../features/alarm/FullScreenPrompt.tsx';
 import { useFlame } from '../../features/flame/useFlame.ts';
 import { useSplashDone } from '../../features/splash/SplashGate.tsx';
 import { refreshFrameRewards, selectFrame } from '../../data/repositories/avatarFrameRepo.ts';
@@ -46,6 +47,7 @@ import { getMission } from '../../data/repositories/missionRepo.ts';
 import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
 import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import { ADD_ACTION_EVENT } from '../../features/device/navEvents.ts';
+import { useWidgetDone } from '../../features/widget/useWidgetDone.ts';
 import { spanText } from './spanText.ts';
 import { createStyles } from './home.styles.ts';
 import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
@@ -110,6 +112,8 @@ export default function HomeScreen() {
     }, [])
   );
 
+  useWidgetDone(useCallback(() => setRefreshKey((k) => k + 1), []));
+
   const data = useMemo(() => {
     const semester = getSemestersFromDb().find((s) => s.isActive);
     const courses = getCoursesFromDb(semester?.id);
@@ -129,9 +133,10 @@ export default function HomeScreen() {
   }, [refreshKey]);
 
   // Lembar api muncul sendiri saat apinya menyala atau naik tingkat; menunggu Urungkan dan jendela lain selesai.
-  const celebrateFlame =
-    flame.celebrate && focused && splashDone && selectedTask === null && undoTasks.length === 0 && newFrames.length === 0 &&
+  const calm =
+    focused && splashDone && selectedTask === null && undoTasks.length === 0 && newFrames.length === 0 &&
     !isSearchOpen && !isProfileOpen && tutorialRepo.hasSeenTutorial();
+  const celebrateFlame = flame.celebrate && calm;
   const openFlame = () => {
     setFlameBusy(true);
     setFlameOpen(true);
@@ -142,6 +147,14 @@ export default function HomeScreen() {
     openFlame();
     markFlameSeen();
   }, [celebrateFlame]);
+
+  // Widget Runtutan membuka "/?open=flame"; menunggu pembuka dan jendela lain selesai.
+  const { open } = useLocalSearchParams<{ open?: string }>();
+  useEffect(() => {
+    if (open !== 'flame' || !calm) return;
+    router.setParams({ open: undefined });
+    if (!flameOpen) openFlame();
+  }, [open, calm]);
 
   // Catat hari ini dan rayakan sekali bila ada bingkai foto yang baru terbuka.
   useEffect(() => {
@@ -392,6 +405,7 @@ export default function HomeScreen() {
         }}
         onClose={() => setNewFrames([])}
       />
+      <FullScreenPrompt ready={calm && !flame.celebrate && !flameBusy} />
       {alertElement}
     </View>
   );

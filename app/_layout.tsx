@@ -2,10 +2,12 @@ import { View } from 'react-native';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Stack, Redirect, SplashScreen, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { getLinkingURL } from 'expo-linking';
 import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../src/i18n/index.ts';
 import { noteTouch, useFlameKeeper } from '../src/features/flame/useFlameKeeper.ts';
+import { useWidgetSync } from '../src/features/widget/useWidgetSync.ts';
 import { useAutoBackup } from '../src/features/backup/useAutoBackup.ts';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider.tsx';
 import { useOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
@@ -30,7 +32,7 @@ import { SplashGateContext } from '../src/features/splash/SplashGate.tsx';
 import { SplashScreen as AnimatedSplash, SplashCover } from '../src/screens/splash/index.ts';
 import { KAWAL_ALARM } from '../src/theme/tokens.ts';
 import { useBlurOnKeyboardHide } from '../src/features/keyboard/useBlurOnKeyboardHide.ts';
-import { splashVariantFor, type SplashVariant } from '../src/domain/splashTimeline.ts';
+import { skipsSplash, splashVariantFor, type SplashVariant } from '../src/domain/splashTimeline.ts';
 import { finishFirstStory, isFirstStoryDue, subscribeFirstStory } from '../src/features/splash/firstStory.ts';
 
 let splashAlreadyShown = false;
@@ -50,7 +52,7 @@ export default function RootLayout() {
 }
 
 function RootLayoutContent() {
-  const { theme, look } = useTheme();
+  const { theme, look, preference } = useTheme();
   const router = useRouter();
   const motion = useMotion();
   useBlurOnKeyboardHide();
@@ -87,6 +89,8 @@ function RootLayoutContent() {
 
   useAutoBackup(splashDone && status === 'done');
   useFlameKeeper(splashDone && status === 'done');
+  // Sebelum layar pertama: centang dari widget harus sudah masuk.
+  useWidgetSync(status === 'done', look, preference);
 
   useEffect(() => {
     if (status === 'loading' || !fontsReady) return;
@@ -100,6 +104,10 @@ function RootLayoutContent() {
 
   if (splashVariant.current === null && status !== 'loading') {
     splashVariant.current = splashVariantFor(status === 'done', isFirstStoryDue());
+    if (!splashDone && skipsSplash(splashVariant.current, getLinkingURL())) {
+      splashAlreadyShown = true;
+      setSplashDone(true);
+    }
   }
   if (!splashDone && splashVariant.current !== null) splashAlreadyShown = true;
 
@@ -141,6 +149,7 @@ function RootLayoutContent() {
         <Stack.Screen name="settings/index" options={{ headerShown: false }} />
         <Stack.Screen name="settings/backup" options={{ headerShown: false }} />
         <Stack.Screen name="settings/appearance" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/widgets" options={{ headerShown: false }} />
         <Stack.Screen name="settings/language" options={{ headerShown: false }} />
         <Stack.Screen name="settings/sound" options={{ headerShown: false }} />
         <Stack.Screen name="settings/performance" options={{ headerShown: false }} />
