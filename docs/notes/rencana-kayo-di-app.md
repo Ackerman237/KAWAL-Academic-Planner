@@ -110,6 +110,7 @@ Supaya tidak menekan pengguna:
   - Tidak memakai lama waktu di app: bisa dipenuhi dengan membiarkan layar menyala, dan menahan orang di app tanpa guna.
   - Batas mingguan yang menjaga dari kecurangan: tugas palsu sebanyak apa pun tetap hanya memberi 1.
 - Libur semester (tidak ada semester berjalan): api tidur, hitungan tidak putus.
+- Pengingat malam boleh bercerita Kayo sedih atau kedinginan (permintaan pemilik 2026-12-25), tetapi tidak menyalahkan pengguna.
 - Api padam: Kayo tidak sedih atau marah, rekor tetap tersimpan, bingkai yang terbuka tidak hilang.
 - Pengingat paling banyak sekali sehari, sore atau malam, hanya bila api belum menyala, dan bisa dimatikan.
 

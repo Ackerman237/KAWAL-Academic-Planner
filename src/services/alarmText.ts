@@ -1,6 +1,7 @@
 import i18n, { getLocaleTag } from '../i18n/index.ts';
 import { leadParts, snoozeMinutesFor } from '../domain/alarmOsSync.ts';
 import { formatClock } from '../domain/alarmPlan.ts';
+import { pickBySeed, voiceMoment } from '../domain/kayoVoice.ts';
 import { localTodayStr } from '../domain/time.ts';
 import type { AlarmDraft } from '../domain/types.ts';
 
@@ -41,6 +42,17 @@ function dueText(dueAt: number, fireAt: number): string {
   return i18n.t('notif.alarm.dueDate', { date, time });
 }
 
+/** Judulnya suara Kayo, isinya fakta; sisa waktu ditaruh di depan supaya tidak terpotong. */
+function kayoNotif(d: AlarmDraft, offsetMin: number, lead: string, details: (string | undefined)[]) {
+  const kind = d.targetType === 'TASK' ? 'task' : 'event';
+  const lines = i18n.t(`notif.alarm.voice.${voiceMoment(kind, offsetMin)}`, { returnObjects: true }) as unknown as string[];
+  const fact = i18n.t(`notif.alarm.${kind}Line`, { title: d.title, lead });
+  return {
+    notifTitle: pickBySeed(lines, `${d.reminderId}|${d.occurrenceKey}`),
+    notifBody: [fact[0]!.toUpperCase() + fact.slice(1), ...details].filter(Boolean).join(' • '),
+  };
+}
+
 export function alarmTexts(d: AlarmDraft): AlarmTexts {
   const task = d.targetType === 'TASK';
   const minutes = snoozeMinutesFor(d.targetType);
@@ -73,8 +85,7 @@ export function alarmTexts(d: AlarmDraft): AlarmTexts {
       ...base,
       body: [courseName, dueText(due, d.fireAt)].filter(Boolean).join(' · '),
       chip: lead,
-      notifTitle: i18n.t('notif.alarm.taskTitle', { title: d.title, lead }),
-      notifBody: [courseName, clockOf(due)].filter(Boolean).join(' • '),
+      ...kayoNotif(d, context.offsetMin, lead, [clockOf(due), courseName]),
     };
   }
 
@@ -83,7 +94,6 @@ export function alarmTexts(d: AlarmDraft): AlarmTexts {
     ...base,
     body: [courseName, context.room].filter(Boolean).join(' · '),
     chip: i18n.t('notif.alarm.startChip', { time: start, lead }),
-    notifTitle: i18n.t('notif.alarm.eventTitle', { title: d.title, lead }),
-    notifBody: [start, context.room].filter(Boolean).join(' • '),
+    ...kayoNotif(d, context.offsetMin, lead, [start, context.room]),
   };
 }
