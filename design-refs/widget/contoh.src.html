@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usulan widget KAWAL</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box;margin:0}
+body{font:400 13px/1.4 DM,sans-serif;background:#DDE3DC;color:#1E2A23;padding:20px 16px 48px}
+body.dark{background:#0C110E;color:#EDEBE0}
+main{max-width:1040px;margin:auto}
+h1,h2,.t{font-family:Poppins,sans-serif;font-weight:600;line-height:1.25}
+h1{font-size:22px}h2{font-size:16px;margin:28px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.bar>span{width:64px}
+button{font:inherit;color:inherit;border:1px solid currentColor;background:none;border-radius:18px;min-height:36px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:#264236;color:#F7F4EA;border-color:#264236}
+.dark button[aria-pressed=true]{background:#A9C4A0;color:#14201A}
+.dotbtn{width:36px;padding:0;border:3px solid transparent;background-clip:padding-box}
+button.dotbtn[aria-pressed=true]{background:var(--dot);background-clip:padding-box;border-color:currentColor;color:inherit}
+.dotbtn{background-color:var(--dot)}
+.grid{display:flex;flex-wrap:wrap;gap:20px}
+figure{width:320px;max-width:100%}figure.small{width:152px}
+figcaption{margin:8px 4px 0}
+.w{height:152px;border-radius:26px;padding:16px;position:relative;overflow:hidden}
+.card{background:var(--surface);color:var(--text)}.card .m{color:var(--textMuted)}
+.hero{background:var(--hero);color:#F7F4EA}.hero .m{color:var(--heroSoft)}
+.spot{color:var(--spot)}
+.m{font-size:12px}.b{font-weight:600}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:12px;padding:3px 10px;font-size:12px}
+.hero .pill{background:#F7F4EA24}.card .pill{background:var(--primarySoft)}
+.face{position:relative;flex:none}.face>*{position:absolute}.face svg{display:block;width:100%;height:100%}
+.photo{border-radius:50%;overflow:hidden}
+.fl{display:inline-block;width:14px;height:17px}.fl svg,.kayo svg{display:block;width:100%;height:100%}
+.kayo{position:absolute}
+.track{height:8px;border-radius:4px;background:var(--surfaceSunken);overflow:hidden}.track i{display:block;height:100%;background:var(--primary);border-radius:4px}
+.line{width:4px;height:32px;border-radius:2px;flex:none}
+.ring{width:20px;height:20px;border-radius:50%;border:2px solid var(--primary);flex:none}
+.locked{filter:grayscale(1);opacity:.55}
+</style>
+</head>
+<body>
+<main>
+<h1>Usulan widget KAWAL</h1>
+<div class="bar" id="frames"><span>Bingkai</span></div>
+<div class="bar" id="palettes"><span>Warna</span></div>
+<div class="bar"><span>Mode</span><button id="mode" aria-pressed="false">Gelap</button></div>
+
+<h2>Baru, dengan foto dan bingkaimu</h2>
+<div class="grid">
+<figure><div class="w hero row" style="gap:14px"><div class="face" data-face="116"></div>
+<div class="grow"><div class="t" style="font-size:20px">Raka</div><div class="m">Kelas 11, SMA</div>
+<div style="display:grid;gap:6px;justify-items:start;margin-top:10px"><span class="pill"><span class="fl"></span>9 hari runtutan</span><span class="pill">6 tugas beres pekan ini</span></div></div></div>
+<figcaption>6. Kartu saya, 4×2</figcaption></figure>
+
+<figure><div class="w card"><div class="row" style="height:100%;gap:12px"><div class="grow"><div class="m">Selamat pagi, Raka</div>
+<div class="t" style="font-size:17px;margin-top:2px">Statistika Dasar</div><div><span class="b">09:30</span> <span class="m">di Ruang 204</span></div>
+<div class="m" style="margin-top:12px">3 kegiatan, 2 tugas hari ini</div></div><div class="face" data-face="104"></div></div></div>
+<figcaption>7. Sapaan, 4×2</figcaption></figure>
+
+<figure><div class="w card"><div class="row"><div class="face" data-face="76"></div>
+<div class="grow" style="text-align:center"><div class="t" style="font-size:20px">5 hari lagi</div><div class="m">ke bingkai berikutnya</div></div>
+<div class="face locked" data-face="76" data-frame="owl"></div></div>
+<div class="track" style="margin-top:12px"><i style="width:64%"></i></div>
+<div class="row" style="margin-top:6px"><span class="grow b m">Burung hantu</span><span class="m">9 dari 14 hari</span></div></div>
+<figcaption>8. Bingkai berikutnya, 4×2</figcaption></figure>
+
+<figure class="small"><div class="w" style="padding:0;border-radius:0;overflow:visible"><div class="face" data-face="152"></div></div>
+<figcaption>9. Foto berbingkai, 2×2, tanpa latar</figcaption></figure>
+</div>
+
+<h2>Lima yang sudah kamu setujui</h2>
+<div class="grid">
+<figure><div class="w hero"><div class="m">Berikutnya</div><div class="t" style="font-size:19px;margin-top:2px">Statistika Dasar</div><div class="m">Ruang 204</div>
+<div style="position:absolute;left:16px;bottom:14px"><span class="t spot" style="font-size:24px">09:30</span> <span class="m">sampai 11:10</span></div><div class="kayo" data-kayo="calm" style="right:12px;bottom:0;width:88px;height:88px"></div></div>
+<figcaption>1. Berikutnya, 4×2</figcaption></figure>
+
+<figure><div class="w card"><div class="row"><span class="t grow" style="font-size:15px">Tugas terdekat</span><span class="m">4 tugas</span></div>
+<div class="row" style="margin-top:12px"><span class="ring"></span><span class="grow">Laporan praktikum</span><span class="m" style="color:var(--danger)">Hari ini 21:00</span></div>
+<div class="row" style="margin-top:12px"><span class="ring"></span><span class="grow">Esai Bahasa Inggris</span><span class="m">Besok</span></div>
+<div class="row" style="margin-top:12px"><span class="ring"></span><span class="grow">Latihan bab 4</span><span class="m">Senin</span></div></div>
+<figcaption>3. Tugas terdekat, 4×2</figcaption></figure>
+
+<figure class="small"><div class="w hero"><div class="row" style="gap:6px"><span class="fl" style="width:22px;height:26px"></span><span class="t" style="font-size:26px">9</span></div><div class="m">hari runtutan</div><div class="kayo" data-kayo="happy" style="right:8px;bottom:0;width:78px;height:78px"></div></div>
+<figcaption>4. Runtutan, 2×2</figcaption></figure>
+
+<figure><div class="w card" style="height:236px"><div class="row"><span class="t grow" style="font-size:15px">Sabtu, 26 Desember</span><span class="m">3 kegiatan</span></div>
+<div class="row" style="margin-top:14px"><span class="line" style="background:var(--line)"></span><span class="m grow"><s>Kalkulus</s><br>Selesai 08:40</span></div>
+<div class="row" style="margin:10px -8px;padding:9px 8px;border-radius:14px;background:var(--primarySoft)"><span class="line" style="background:var(--primary)"></span><span class="grow"><span class="b">Statistika Dasar</span><br><span class="m">09:30, Ruang 204</span></span><span class="b m" style="color:var(--text)">Berikutnya</span></div>
+<div class="row"><span class="line" style="background:var(--accent)"></span><span class="grow">Pemrograman Web<br><span class="m">13:00, Lab 3.2</span></span></div></div>
+<figcaption>2. Hari ini, 4×3</figcaption></figure>
+
+<figure><div class="w hero row" style="height:72px;justify-content:space-around;text-align:center"><span><b class="t spot" style="font-size:20px">+</b> Tugas</span><span><b class="t spot" style="font-size:20px">+</b> Jadwal</span><span><b class="t spot" style="font-size:20px">+</b> Ujian</span></div>
+<figcaption>5. Tambah cepat, 4×1</figcaption></figure>
+</div>
+</main>
+<script>
+/*DATA*/
+const state={frame:'cat',palette:'HUTAN',dark:false};
+const $=(q)=>[...document.querySelectorAll(q)];
+const PERSON='<svg viewBox="0 0 72 72"><rect width="72" height="72" fill="#A9CBD6"/><path d="M8 78Q8 50 36 50T64 78Z" fill="#33596A"/><path d="M29 40h14v13q-7 6-14 0Z" fill="#D9A67E"/><circle cx="36" cy="31" r="14.500" fill="#EDBE97"/><path d="M20 31Q18 12 37 13Q55 13 52 32Q49 24 42 22Q32 26 25 23Q22 26 20 31Z" fill="#3A2A22"/><circle cx="31" cy="32" r="1.700" fill="#2B211C"/><circle cx="41.500" cy="32" r="1.700" fill="#2B211C"/><path d="M32 38.500q4 3.500 8 0" fill="none" stroke="#2B211C" stroke-width="1.600" stroke-linecap="round"/></svg>';
+function drawFace(el){
+  const f=FRAMES[el.dataset.frame||state.frame],s=el.dataset.face/100,p=f.photo*s,d=p*152/72,x=f.left*s,y=f.top*s;
+  el.style.width=el.style.height=el.dataset.face+'px';
+  const layer=(svg)=>'<div style="left:'+(x-(d-p)/2)+'px;top:'+(y-(d-p)/2)+'px;width:'+d+'px;height:'+d+'px">'+svg+'</div>';
+  el.innerHTML=layer(f.back)+'<div class="photo" style="left:'+x+'px;top:'+y+'px;width:'+p+'px;height:'+p+'px">'+PERSON+'</div>'+layer(f.front);
+}
+function render(){
+  const p=PALETTES[state.palette],c=p[state.dark?'dark':'light'],r=document.documentElement.style;
+  for(const k in c)r.setProperty('--'+k,c[k]);
+  r.setProperty('--hero',p.light.primary);r.setProperty('--heroSoft',p.light.primarySoft);r.setProperty('--spot',p.spot);
+  document.body.classList.toggle('dark',state.dark);
+  $('[data-face]').forEach(drawFace);
+  $('#frames button').forEach((b)=>b.setAttribute('aria-pressed',b.value===state.frame));
+  $('#palettes button').forEach((b)=>b.setAttribute('aria-pressed',b.value===state.palette));
+  document.getElementById('mode').setAttribute('aria-pressed',state.dark);
+}
+function choice(box,key,id,setup){const b=document.createElement('button');b.value=id;setup(b);b.onclick=()=>{state[key]=id;render()};document.getElementById(box).append(b)}
+for(const id in FRAMES)if(id!=='owl')choice('frames','frame',id,(b)=>{b.textContent=FRAMES[id].name});
+for(const id in PALETTES)choice('palettes','palette',id,(b)=>{b.className='dotbtn';b.setAttribute('aria-label',id);b.style.setProperty('--dot',PALETTES[id].light.primary)});
+document.getElementById('mode').onclick=()=>{state.dark=!state.dark;render()};
+$('.fl').forEach((e)=>{e.innerHTML=ART.flame});
+$('[data-kayo]').forEach((e)=>{e.innerHTML=ART[e.dataset.kayo]});
+render();
+</script>
+</body>
+</html>
