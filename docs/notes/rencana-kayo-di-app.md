@@ -1,6 +1,6 @@
 # Rencana: Kayo di seluruh app
 
-Dibuat 2026-12-25 dari permintaan pemilik. **Status: usulan, belum disetujui dan belum dikerjakan.**
+Dibuat 2026-12-25 dari permintaan pemilik. **Status: disetujui 2026-12-25, dipasang bertahap menurut urutan kerja.**
 
 ## Permintaan pemilik
 - Kayo hadir di tutorial, misi, informasi, isi data diri, dan pilihan pulihkan data. Gambar diam cukup, ekspresi dan bendanya berganti sesuai langkah.
@@ -70,7 +70,7 @@ Digambar ulang 2026-12-25 supaya setara dengan bingkai Kucing dan Burung Hantu. 
 Wajah pengguna harus tetap terlihat: bagian yang tertutup paling banyak seperlima bawah foto. Dicek juga di ukuran kecil Beranda.
 
 ## 5. Api Kayo (streak)
-**Konsep, gambar, dan bingkainya disetujui pemilik 2026-12-25; tinggal cara mendapat Pelindung.** Contohnya di bagian 6 `design-refs/kayo/contoh-pose.html`.
+**Konsep, gambar, dan bingkainya disetujui pemilik 2026-12-25; termasuk Pelindung. Pemasangan dimulai.** Contohnya di bagian 6 `design-refs/kayo/contoh-pose.html`.
 
 Yang sudah ada: app diam-diam menghitung hari berturut-turut dibuka (`nextStreak` di `src/domain/avatarFrame.ts`) untuk bingkai Tunas 3, Kucing 7, Burung Hantu 14 hari. Hitungan itu dilanjutkan jadi Api Kayo, bukan dibuat hitungan kedua.
 
@@ -90,9 +90,16 @@ Warna kembali biasa besoknya. Ukuran naik di hari 7, 30, dan 100.
 
 **Tugas sah**, untuk penguat dan bingkai: dibuat paling lambat sehari sebelum diselesaikan, selesai sebelum tenggat, tidak dihapus. Dibaca dari `createdAt`, `completedAt`, dan `dueAt`. Menyalakan api cukup tugas apa saja. Karena app bekerja tanpa server, kecurangan hanya bisa dipersulit, tidak bisa dicegah penuh.
 
+**Penangkal akal-akalan** (diminta pemilik 2026-12-25). Hadiah dihitung ulang dari keadaan tugas, bukan dari angka yang hanya bertambah:
+- Tugas yang dibuat berdekatan (selisih di bawah 10 menit) **dan** dicentang berdekatan dihitung sebagai satu. Mengisi banyak tugas di awal semester lalu menyelesaikannya di hari berbeda tetap dihitung penuh; mencentang malam hari beberapa tugas yang dibuat di hari berbeda juga penuh.
+- Centang dibatalkan atau tugasnya dihapus di hari yang sama: warna api langsung turun. Bila syarat hari itu jadi tidak terpenuhi, api hari itu ikut padam dan hitungannya mundur satu.
+- Bingkai dan bonus Pelindung baru diberikan esok harinya, dari tugas yang masih tercentang.
+- Dibatalkan atau dihapus dalam 7 hari sesudahnya: Pelindung bonus ditarik. Kalau sudah terpakai, Pelindung bonus berikutnya yang dipotong; api yang sudah lewat tidak diputus.
+- Lewat 7 hari semuanya tetap, supaya merapikan tugas lama tidak menghilangkan hadiah. Bingkai yang sudah terbuka tidak ditarik.
+- Tidak ada tuduhan curang di layar. Tulisannya netral, misalnya "Apimu menyesuaikan tugas hari ini."
 Bentuk api: aura yang menyelimuti Kayo, tiga lapis bentuk yang sama. Hanya skala, geser, dan miring yang dianimasikan supaya ringan; di HP lemah auranya diam.
 Supaya tidak menekan pengguna:
-- Pelindung (usulan, menunggu persetujuan pemilik):
+- Pelindung (disetujui 2026-12-25):
   - Jatah gratis: 1 tiap Senin. Pengguna baru langsung punya 1.
   - Bonus, paling banyak 1 per minggu, dari salah satu: semua tugas yang jatuh tempo minggu itu selesai tepat waktu (minimal 2 tugas sah); atau catatan terisi di 3 pertemuan berbeda, masing-masing pada hari kelasnya.
   - Simpan paling banyak 3. Satu Pelindung menutup satu hari terlewat dan terpakai sendiri.
