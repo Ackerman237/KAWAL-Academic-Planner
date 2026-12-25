@@ -1,6 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FRAME_IDS, countFinishedSemesters, countOnTime, earnedFrames, mergeRewards, nextStreak } from '../src/domain/avatarFrame.ts';
+import {
+  FRAME_IDS,
+  FRAME_RULES,
+  countFinishedSemesters,
+  countPassedExams,
+  countTasks,
+  earnedFrames,
+  mergeRewards,
+  nextStreak,
+  visibleFrames,
+} from '../src/domain/avatarFrame.ts';
+import { FRAME_ART, frameSvg } from '../src/theme/frameArt.ts';
 import { resources } from '../src/i18n/index.ts';
 
 test('hitungan harian: sama hari tetap, besoknya naik, terlewat mulai lagi', () => {
@@ -13,14 +24,45 @@ test('hitungan harian: sama hari tetap, besoknya naik, terlewat mulai lagi', () 
 
 test('tugas tepat waktu dan semester selesai', () => {
   const task = { status: 'DONE', dueAt: 100, completedAt: 100 } as any;
-  assert.equal(countOnTime([task, { ...task, completedAt: 101 }, { ...task, deletedAt: 1 }, { ...task, status: 'TODO' }]), 1);
+  assert.equal(countTasks([task, { ...task, completedAt: 101 }, { ...task, deletedAt: 1 }, { ...task, status: 'TODO' }]).onTime, 1);
   const semesters = [{ id: 'a', endDate: '2026-06-30' }, { id: 'b', endDate: '2026-06-30' }, { id: 'c', endDate: '2027-06-30' }] as any;
   assert.equal(countFinishedSemesters(semesters, [{ semesterId: 'a' }, { semesterId: 'c' }] as any, '2026-12-25'), 1);
 });
 
 test('bingkai terbuka sesuai syarat', () => {
-  assert.deepEqual(earnedFrames({ streak: 0, semesters: 0, onTime: 0 }), ['plain']);
-  assert.deepEqual(earnedFrames({ streak: 7, semesters: 1, onTime: 19 }), ['plain', 'sprout', 'cat', 'toga']);
+  const none = { streak: 0, days: 0, semesters: 0, onTime: 0, early: 0, morning: 0, exams: 0, done: 0, graduated: 0 };
+  assert.deepEqual(earnedFrames(none, 'college'), ['plain']);
+  // Selesai satu semester membuka Puncak, bukan toga.
+  assert.deepEqual(earnedFrames({ ...none, streak: 7, semesters: 1, onTime: 19 }, 'college'), ['plain', 'sprout', 'cat', 'summit']);
+  assert.deepEqual(earnedFrames({ ...none, done: 10 }, 'college'), ['plain']);
+  assert.deepEqual(earnedFrames({ ...none, done: 10 }, 'smp'), ['plain', 'plane']);
+});
+
+test('tugas lebih awal, tugas pagi, dan ujian lewat', () => {
+  const due = new Date(2026, 11, 25, 23, 59).getTime();
+  const done = (day: number, hour: number) => ({ status: 'DONE', dueAt: due, completedAt: new Date(2026, 11, day, hour).getTime() }) as any;
+  assert.deepEqual(countTasks([done(23, 7), done(24, 2), done(25, 8), done(26, 4)]), { onTime: 3, early: 1, morning: 2, done: 4 });
+  const exam = { kind: 'EXAM', date: '2026-12-24' } as any;
+  assert.equal(countPassedExams([exam, { ...exam, date: '2026-12-25' }, { ...exam, kind: 'LECTURE' }, { ...exam, deletedAt: 1 }], '2026-12-25'), 1);
+});
+
+test('bingkai jenjang sendiri di depan, jenjang lain tersembunyi kecuali sudah terbuka', () => {
+  const school = visibleFrames('sma', ['plain', 'plane']);
+  assert.deepEqual(school.slice(0, 2), ['plain', 'headphone']);
+  assert.ok(school.includes('plane') && !school.includes('rocket') && !school.includes('toga'));
+  assert.equal(visibleFrames('college', ['plain']).length, 12);
+});
+
+test('tiap bingkai punya gambar, syarat, dan ucapan', () => {
+  for (const id of FRAME_IDS) {
+    if (id !== 'plain') assert.ok(FRAME_ART[id].front, id);
+    const svg = `${frameSvg(id, 'back') ?? ''}${frameSvg(id, 'front', '#FFD84D') ?? ''}`;
+    assert.ok(!/NaN|undefined/.test(svg), id);
+    for (const dict of [resources.id.translation, resources.en.translation] as any[]) {
+      const { stat } = FRAME_RULES[id];
+      if (stat) assert.ok(dict.frames.rule[stat] && dict.frames.reward[id], id);
+    }
+  }
 });
 
 test('tiap bingkai punya nama di dua bahasa', () => {
@@ -37,8 +79,9 @@ test('pulihkan cadangan: hitungan bersambung dan yang sudah diraih tidak hilang'
     ring: 'green',
     unlocked: ['plain', 'sprout', 'cat', 'toga'],
     streak: { day: '2026-12-25', count: 15 },
+    days: 14,
   });
   // Cadangan lama atau isi rusak tidak mengubah apa pun.
   assert.deepEqual(mergeRewards(local, undefined), local);
-  assert.deepEqual(mergeRewards(local, { frame: 'naga', ring: 1, unlocked: 'semua', streak: { day: 'x', count: -1 } }), local);
+  assert.deepEqual(mergeRewards(local, { frame: 'naga', ring: 1, unlocked: 'semua', streak: { day: 'x', count: -1 }, days: 'x' }), { ...local, days: 0 });
 });

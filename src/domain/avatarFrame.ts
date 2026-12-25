@@ -1,7 +1,13 @@
 import { addDays } from './homeSummary.ts';
-import type { Course, Semester, Task } from './types.ts';
+import type { Stage } from './profile.ts';
+import type { Course, Event, Semester, Task } from './types.ts';
 
-export const FRAME_IDS = ['plain', 'sprout', 'cat', 'owl', 'toga', 'diligent'] as const;
+/** Urutan di layar pilihan: dari yang paling cepat terbuka. */
+export const FRAME_IDS = [
+  'plain', 'sprout', 'cat', 'owl', 'ember', 'stars',
+  'rabbit', 'dawn', 'pencil', 'diligent', 'summit',
+  'rocket', 'plane', 'headphone', 'gear', 'toga',
+] as const;
 export type FrameId = (typeof FRAME_IDS)[number];
 
 export const RING_IDS = ['yellow', 'white', 'black', 'green', 'none'] as const;
@@ -10,15 +16,29 @@ export type RingId = (typeof RING_IDS)[number];
 export interface FrameStats {
   /** Hari berturut-turut aplikasi dibuka, sampai hari ini. */
   streak: number;
+  /** Jumlah hari aplikasi pernah dibuka, tidak harus berurutan. */
+  days: number;
   /** Semester yang sudah berakhir dan ada mata kuliahnya. */
   semesters: number;
   /** Tugas yang selesai sebelum tenggat. */
   onTime: number;
+  /** Tugas yang selesai paling lambat dua hari sebelum tenggat. */
+  early: number;
+  /** Tugas yang diselesaikan pagi-pagi. */
+  morning: number;
+  /** Ujian yang tanggalnya sudah lewat. */
+  exams: number;
+  /** Semua tugas yang selesai. */
+  done: number;
+  /** 1 bila pengguna menyatakan sudah lulus. */
+  graduated: number;
 }
 
 export interface FrameRule {
   stat: keyof FrameStats | null;
   goal: number;
+  /** Hanya untuk jenjang ini. */
+  stage?: Stage;
 }
 
 export const FRAME_RULES: Record<FrameId, FrameRule> = {
@@ -26,8 +46,18 @@ export const FRAME_RULES: Record<FrameId, FrameRule> = {
   sprout: { stat: 'streak', goal: 3 },
   cat: { stat: 'streak', goal: 7 },
   owl: { stat: 'streak', goal: 14 },
-  toga: { stat: 'semesters', goal: 1 },
+  ember: { stat: 'days', goal: 30 },
+  stars: { stat: 'days', goal: 100 },
+  rabbit: { stat: 'early', goal: 5 },
+  dawn: { stat: 'morning', goal: 5 },
+  pencil: { stat: 'exams', goal: 3 },
   diligent: { stat: 'onTime', goal: 20 },
+  summit: { stat: 'semesters', goal: 1 },
+  rocket: { stat: 'done', goal: 10, stage: 'sd' },
+  plane: { stat: 'done', goal: 10, stage: 'smp' },
+  headphone: { stat: 'done', goal: 10, stage: 'sma' },
+  gear: { stat: 'done', goal: 10, stage: 'smk' },
+  toga: { stat: 'graduated', goal: 1, stage: 'college' },
 };
 
 export interface OpenStreak {
@@ -41,10 +71,26 @@ export function nextStreak(last: OpenStreak | undefined, today: string): OpenStr
   return { day: today, count: last && addDays(last.day, 1) === today ? last.count + 1 : 1 };
 }
 
-export function countOnTime(tasks: Task[]): number {
-  return tasks.filter(
-    (t) => !t.deletedAt && t.status === 'DONE' && t.completedAt !== undefined && t.completedAt <= t.dueAt
-  ).length;
+const EARLY_MS = 2 * 86_400_000;
+/** Fajar dimulai pukul 4, supaya begadang tidak dihitung bangun pagi. */
+const MORNING_HOURS = { from: 4, until: 8 };
+
+export function countTasks(tasks: Task[]): Pick<FrameStats, 'onTime' | 'early' | 'morning' | 'done'> {
+  const count = { onTime: 0, early: 0, morning: 0, done: 0 };
+  for (const task of tasks) {
+    if (task.deletedAt || task.status !== 'DONE') continue;
+    count.done++;
+    if (task.completedAt === undefined) continue;
+    if (task.completedAt <= task.dueAt) count.onTime++;
+    if (task.completedAt <= task.dueAt - EARLY_MS) count.early++;
+    const hour = new Date(task.completedAt).getHours();
+    if (hour >= MORNING_HOURS.from && hour < MORNING_HOURS.until) count.morning++;
+  }
+  return count;
+}
+
+export function countPassedExams(events: Event[], today: string): number {
+  return events.filter((e) => !e.deletedAt && e.kind === 'EXAM' && e.date !== undefined && e.date < today).length;
 }
 
 export function countFinishedSemesters(semesters: Semester[], courses: Course[], today: string): number {
@@ -59,6 +105,8 @@ export interface FrameRewards {
   ring: RingId;
   unlocked: FrameId[];
   streak?: OpenStreak;
+  /** Jumlah hari dibuka; tidak ada di cadangan lama. */
+  days?: number;
 }
 
 /** Gabungkan dua hitungan harian; kalau tanggalnya bersambung (kemarin lalu hari ini), diteruskan. */
@@ -89,6 +137,7 @@ export function mergeRewards(local: FrameRewards, saved: unknown): FrameRewards 
     ring: s.ring !== undefined && RING_IDS.includes(s.ring) ? s.ring : local.ring,
     unlocked,
     streak: mergeStreak(local.streak, streak),
+    days: Math.max(local.days ?? 0, Number.isInteger(s.days) ? s.days! : 0, streak?.count ?? 0),
   };
 }
 
@@ -98,6 +147,18 @@ export function frameProgress(id: FrameId, stats: FrameStats): number {
   return stat === null ? 0 : Math.min(stats[stat], goal);
 }
 
-export function earnedFrames(stats: FrameStats): FrameId[] {
-  return FRAME_IDS.filter((id) => frameProgress(id, stats) >= FRAME_RULES[id].goal);
+const forStage = (id: FrameId, stage: Stage) => (FRAME_RULES[id].stage ?? stage) === stage;
+
+export function earnedFrames(stats: FrameStats, stage: Stage): FrameId[] {
+  return FRAME_IDS.filter((id) => forStage(id, stage) && frameProgress(id, stats) >= FRAME_RULES[id].goal);
+}
+
+/**
+ * Yang tampil di layar pilihan: bingkai khas jenjang sendiri tepat sesudah Polos. Bingkai jenjang lain
+ * disembunyikan karena tidak mungkin diraih, kecuali yang sudah terbuka.
+ */
+export function visibleFrames(stage: Stage, unlocked: readonly FrameId[]): FrameId[] {
+  const own = FRAME_IDS.filter((id) => FRAME_RULES[id].stage === stage);
+  const rest = FRAME_IDS.filter((id) => !own.includes(id) && (FRAME_RULES[id].stage === undefined || unlocked.includes(id)));
+  return [...rest.slice(0, 1), ...own, ...rest.slice(1)];
 }

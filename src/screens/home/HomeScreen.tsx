@@ -19,8 +19,8 @@ import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { filterActiveTasks, filterOverdueTasks } from '../../data/repositories/tasksRepo.ts';
 import { greetingPick } from '../../data/repositories/greetingRepo.ts';
 import { greetingCount, greetingState, saluteKey } from '../../domain/homeGreeting.ts';
-import { refreshFrameRewards } from '../../data/repositories/avatarFrameRepo.ts';
-import { showToast } from '../../features/feedback/toast.ts';
+import { refreshFrameRewards, selectFrame } from '../../data/repositories/avatarFrameRepo.ts';
+import type { FrameId } from '../../domain/avatarFrame.ts';
 import { getProfile } from '../../data/repositories/profileRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { localDateStr, localTodayStr } from '../../domain/time.ts';
@@ -31,6 +31,7 @@ import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailMo
 import { CustomToast } from './components/CustomToast.tsx';
 import { HomeHero } from './components/HomeHero.tsx';
 import { ProfileCard } from './components/ProfileCard.tsx';
+import { FrameRewardDialog } from './components/FrameRewardDialog.tsx';
 import { HomeCards } from './components/HomeCards.tsx';
 import { NearestTasks } from './components/NearestTasks.tsx';
 import { EmptySchedule } from './components/EmptySchedule.tsx';
@@ -72,6 +73,7 @@ export default function HomeScreen() {
   const [toast, setToast] = useState<string | null>(null);
   const [undoTasks, setUndoTasks] = useState<{ id: string; title: string }[]>([]);
   const [refreshKey, setRefreshKey] = useState<number>(0);
+  const [newFrames, setNewFrames] = useState<FrameId[]>([]);
 
   useFocusEffect(
     useCallback(() => {
@@ -114,10 +116,10 @@ export default function HomeScreen() {
     };
   }, [refreshKey]);
 
-  // Catat hari ini dan beri tahu sekali bila ada bingkai foto yang baru terbuka.
+  // Catat hari ini dan rayakan sekali bila ada bingkai foto yang baru terbuka.
   useEffect(() => {
-    const [first] = refreshFrameRewards(todayStr);
-    if (first) showToast(t('frames.unlocked', { name: t(`frames.name.${first}`) }));
+    const fresh = refreshFrameRewards(todayStr);
+    if (fresh.length > 0) setNewFrames((shown) => [...shown, ...fresh]);
   }, [todayStr, refreshKey]);
 
   // Dihitung dari semua semester, supaya semester baru tidak memunculkannya lagi.
@@ -337,6 +339,19 @@ export default function HomeScreen() {
         message={undoMessage}
         onUndo={handleUndo}
         onDismiss={() => setUndoTasks([])}
+      />
+      <FrameRewardDialog
+        frames={focused && selectedTask === null ? newFrames : []}
+        profile={data.profile}
+        onUse={(id) => {
+          selectFrame(id);
+          setNewFrames([]);
+        }}
+        onSeeAll={() => {
+          setNewFrames([]);
+          router.push('/avatar-frame');
+        }}
+        onClose={() => setNewFrames([])}
       />
       {alertElement}
     </View>

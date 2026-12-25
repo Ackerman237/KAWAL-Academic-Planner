@@ -920,16 +920,10 @@ export const KAWAL_FRAME = {
   photo: 72,
   ringWidth: 7,
   ring: { yellow: '#FFD84D', white: '#F7F4EA', black: '#1C1C1C', green: '#A9C9A4' },
-  art: {
-    leaf: '#6FA85B',
-    fur: '#E59A52',
-    feather: '#8A6A4F',
-    paper: '#F7F4EA',
-    ink: '#264236',
-    gold: '#FFD84D',
-  },
-  /** Di Beranda bingkai muat selebar tombol di sebelahnya: cincin lebih tipis, hiasan diperkecil. */
-  compact: { ringWidth: 5, decorScale: 0.86, hitSlop: 4 },
+  /** Di Beranda foto dikecilkan supaya cincinnya selebar tombol di sebelahnya. */
+  compact: { hitSlop: 4 },
+  /** Di dialog bingkai baru: satu bingkai, atau beberapa sekaligus. */
+  reward: { single: 88, many: 48, max: 3 },
   preview: 128,
   thumb: 64,
   swatch: 36,

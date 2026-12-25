@@ -1,0 +1,363 @@
+/**
+ * Gambar bingkai foto (2026-12-25, rancangan disetujui pemilik; tidak ada di Figma).
+ * Ilustrasi SVG di bidang 120 x 120, foto bulat bergaris tengah 72 di tengah. Tiap bingkai punya lapisan
+ * di belakang dan di depan foto; warnanya bagian dari gambar, jadi sama di semua palet dan mode.
+ */
+import type { FrameId } from '../domain/avatarFrame.ts';
+
+export interface FrameArt {
+  back?: string;
+  front?: string;
+  /** Cincinnya sudah jadi bagian gambar, jadi warna cincin pilihan pengguna tidak dipakai. */
+  ownRing?: boolean;
+}
+
+const C = 60;
+/** Tengah garis cincin: tepat di luar foto. */
+const RING = 39.5;
+
+const at = (deg: number, r: number): [number, number] => {
+  const rad = (deg * Math.PI) / 180;
+  return [C + r * Math.cos(rad), C + r * Math.sin(rad)];
+};
+const xy = (deg: number, r: number) => at(deg, r).map((n) => n.toFixed(1)).join(' ');
+const arc = (from: number, to: number, r: number) =>
+  `M${xy(from, r)}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${xy(to, r)}`;
+const line = (d: string, color: string, width: number) =>
+  `<path d="${d}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+/** Busur berujung rata, untuk sambungan yang harus pas. */
+const band = (from: number, to: number, r: number, color: string, width: number) =>
+  `<path d="${arc(from, to, r)}" stroke="${color}" stroke-width="${width}" fill="none"/>`;
+const fill = (d: string, color: string) => `<path d="${d}" fill="${color}"/>`;
+const dot = (x: number, y: number, r: number, color: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
+const ring = (color: string, width: number, r = RING) =>
+  `<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
+const flip = (art: string) => `<g transform="translate(120 0) scale(-1 1)">${art}</g>`;
+const both = (art: string) => art + flip(art);
+const star = (x: number, y: number, r: number, color: string) =>
+  fill(`M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`, color);
+/** Daun dua nada; pangkalnya di (sudut, jarak) dari tengah foto. */
+const leaf = (deg: number, r: number, rotate: number, scale: number, light: string, dark: string) =>
+  `<g transform="translate(${xy(deg, r)}) rotate(${rotate}) scale(${scale})">` +
+  fill('M0 0C3 -8 13 -10 21 -4C16 5 6 7 0 0Z', light) +
+  fill('M0 0C6 -2 14 -4 21 -4C16 5 6 7 0 0Z', dark) +
+  '</g>';
+const range = (from: number, to: number, step: number) =>
+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+
+function sprout(): FrameArt {
+  const [stem, light, dark, tip] = ['#4F8A48', '#8CC46F', '#5E9E52', '#A6D77F'];
+  const vine = range(95, 430, 5).map((deg, i) => `${i ? 'L' : 'M'}${xy(deg, RING + 1 + 3.2 * Math.sin((deg * 7 * Math.PI) / 180))}`);
+  const leaves = [
+    [118, 130, 0.62], [150, 165, 0.7], [178, 205, 0.8], [208, 232, 0.72],
+    [318, -10, 0.72], [350, 20, 0.8], [18, 45, 0.7], [48, 72, 0.6],
+  ].map(([deg, rotate, scale]) => leaf(deg!, 43, rotate!, scale!, light, dark));
+  return {
+    front:
+      line(vine.join(''), stem, 3.2) +
+      leaves.join('') +
+      line('M60 23C59 18 60 14 61 11', stem, 3.4) +
+      leaf(-88, 48, -28, 1.05, tip, '#6DB058') +
+      flip(leaf(-90, 46, -14, 0.85, light, dark)) +
+      dot(22, 83, 4.5, '#FBE3EA') +
+      dot(22, 83, 1.8, '#FFD84D'),
+  };
+}
+
+function cat(): FrameArt {
+  const [fur, stripe, cream, page, rule] = ['#E59A52', '#B96F30', '#FBEAD2', '#FBF6E8', '#C9BFA6'];
+  const ear = fill('M23 47C17 30 19 13 26 8C35 9 47 16 55 24Z', fur) + fill('M28 34C25 25 26 17 29 15C35 17 41 21 45 25Z', '#F6C6B4');
+  const paw = `<ellipse cx="32" cy="92" rx="8" ry="6.5" fill="${cream}"/>` + line('M29 94v3M33 95v3', '#C97F3C', 1.4);
+  return {
+    ownRing: true,
+    back: line('M95 82C113 84 116 64 106 55', '#C97F3C', 8) + line('M107 58L106 55', cream, 8) + both(ear),
+    front:
+      ring(fur, 8) +
+      line('M60 17v8M51 19l2 7M69 19l-2 7M19 56l7 1M19 65l7-1M101 56l-7 1M101 65l-7-1', stripe, 3) +
+      fill('M60 96C52 89 40 88 30 91V108C40 105 52 106 60 112C68 106 80 105 90 108V91C80 88 68 89 60 96Z', '#54796B') +
+      fill('M60 95C52 88 42 87 33 89V104C42 102 52 103 60 109C68 103 78 102 87 104V89C78 87 68 88 60 95Z', page) +
+      line('M60 95v14M39 94q8-1 15 3M39 99q8-1 15 3M81 94q-8-1-15 3M81 99q-8-1-15 3', rule, 1.5) +
+      both(paw),
+  };
+}
+
+function owl(): FrameArt {
+  const [feather, dark, mid, light, gold] = ['#8A6A4F', '#6E5140', '#B08D6B', '#C9A884', '#F2B63C'];
+  const wing = fill('M25 44C7 54 5 82 27 101C31 92 27 86 24 78C20 66 21 54 25 44Z', dark) + line('M14 63C15 74 19 82 26 88M11 72C13 82 18 90 25 95', '#9A7759', 2);
+  const down = range(25, 155, 13).map((deg, i) => {
+    const [x, y] = at(deg, 41);
+    return dot(+x.toFixed(1), +y.toFixed(1), 5.2, i % 2 ? mid : light);
+  });
+  const face =
+    dot(45, 25, 8.5, '#FBF6E8') + dot(46.5, 26, 4.6, '#2B211B') + dot(48, 24, 1.5, '#FFFFFF') +
+    fill('M36.5 24C38 14 52 14 53.5 23C48 20 42 20 36.5 24Z', dark) +
+    line('M49 103v5M53 104v5', gold, 3.4);
+  return {
+    ownRing: true,
+    back: both(wing),
+    front:
+      ring(feather, 8) +
+      down.join('') +
+      fill('M24 41C20 25 21 13 25 6C33 14 44 16 60 16C76 16 87 14 95 6C99 13 100 25 96 41C88 30 74 31 60 38C46 31 32 30 24 41Z', feather) +
+      fill('M33 17C42 21 52 22 60 29C68 22 78 21 87 17C80 27 70 28 60 35C50 28 40 27 33 17Z', mid) +
+      both(face) +
+      fill('M60 28C64 30 64 35 60 39C56 35 56 30 60 28Z', gold),
+  };
+}
+
+function toga(): FrameArt {
+  const [paper, gold, red] = ['#FBF6E8', '#FFD84D', '#C4524A'];
+  return {
+    front:
+      ring('#D9A928', 1.6, 36.8) +
+      '<g transform="rotate(-9 60 20)">' +
+      fill('M38 20V32C46 40 74 40 82 32V20Z', '#1B3129') +
+      fill('M22 15C22 17 57 30 60 30C63 30 98 17 98 15V18C97 20 63 33 60 33C57 33 23 20 22 18Z', '#16281F') +
+      fill('M60 2C62 2 97 13 98 15C98 17 63 30 60 30C57 30 22 17 22 15C23 13 58 2 60 2Z', '#2F5446') +
+      line('M60 2C62 2 97 13 98 15M60 2C58 2 23 13 22 15', '#6F9A86', 1.2) +
+      line('M60 15C74 16 86 18 90 21C94 27 90 34 93 41', gold, 2.4) +
+      fill('M89 40L97 39L99 52C95 54 91 54 88 53Z', '#F2B63C') +
+      `<ellipse cx="60" cy="15" rx="4" ry="2.2" fill="${gold}"/></g>` +
+      '<g transform="rotate(-14 60 101)">' +
+      `<rect x="36" y="94" width="48" height="14" rx="7" fill="${paper}" stroke="#C9BC94" stroke-width="1.2"/><ellipse cx="80" cy="101" rx="4" ry="7" fill="#E4D9BC"/>` +
+      line('M80 98a2.5 3.5 0 1 0 1 5', '#B9A97F', 1.3) +
+      fill('M57 106L52 117L59 113L64 118L62 106Z', '#A83F38') +
+      `<rect x="55" y="93.5" width="8" height="15" fill="${red}"/></g>`,
+  };
+}
+
+function diligent(): FrameArt {
+  const [light, mid, dark] = ['#A9CF6B', '#7FB04E', '#578A3C'];
+  const branch = [
+    [108, 0.62], [124, 0.76], [141, 0.86], [158, 0.92], [175, 0.9], [192, 0.84], [209, 0.74], [225, 0.6],
+  ].map(([deg, scale]) => leaf(deg!, 40, deg! + 58, scale!, light, mid) + leaf(deg! + 7, 40, deg! + 128, scale! * 0.86, mid, dark));
+  return {
+    front:
+      both(line(arc(98, 228, 40), dark, 2.4) + branch.join('')) +
+      fill('M48 98L41 117L50 114L55 119L60 104L65 119L70 114L79 117L72 98Z', '#C4524A') +
+      dot(60, 98, 13, '#E3A92E') +
+      dot(60, 98, 10.5, '#FFD84D') +
+      line('M54 98.5L58.5 103L67 94', '#7A5510', 3.2),
+  };
+}
+
+function ember(): FrameArt {
+  const [red, orange, yellow, wood, lightWood] = ['#D9482B', '#F58A2E', '#FFD84D', '#7B5236', '#99694A'];
+  /** Lidah api dari kiri bawah lewat atas ke kanan bawah, paling tinggi di puncak. */
+  const flames = (height: number, color: string, lean: number) => {
+    const [from, count, base] = [150, 11, 41];
+    const step = 240 / count;
+    let d = `M${xy(from, base)}`;
+    for (let i = 0; i < count; i++) {
+      const deg = from + i * step;
+      const h = height * (1 - Math.abs((i + 0.5) / count - 0.5) * 1.1) * (i % 2 ? 0.72 : 1);
+      d += `Q${xy(deg + step * 0.15, base + h * 0.55)} ${xy(deg + step * lean, base + h)}`;
+      d += `Q${xy(deg + step * 0.72, base + h * 0.4)} ${xy(deg + step, base)}`;
+    }
+    return fill(`${d}A${base} ${base} 0 1 0 ${xy(from, base)}Z`, color);
+  };
+  return {
+    ownRing: true,
+    back: flames(24, red, 0.62) + flames(16, orange, 0.5) + flames(9, yellow, 0.42),
+    front:
+      ring(orange, 7) +
+      band(20, 160, RING, red, 7) +
+      line('M39 99L83 111', wood, 8) +
+      line('M81 99L37 111', lightWood, 8) +
+      dot(37, 111, 2.4, '#E4C39F') + dot(83, 111, 2.4, '#E4C39F') +
+      dot(16, 36, 2, orange) + dot(103, 30, 1.7, orange),
+  };
+}
+
+function stars(): FrameArt {
+  const points: [number, number][] = [[100, 45], [128, 42], [152, 47], [180, 42], [205, 46]];
+  const small: [number, number][] = [[20, 44], [45, 41], [72, 46], [240, 44], [262, 41], [345, 44]];
+  return {
+    ownRing: true,
+    front:
+      ring('#8FA0DC', 1.5, 50.2) +
+      ring('#2C3A6B', 13, 43.2) +
+      ring('#4A5C9C', 5, 38.8) +
+      line(`M${points.map(([deg, r]) => xy(deg, r)).join('L')}`, '#9FB0E6', 1.3) +
+      points.map(([deg, r], i) => star(+at(deg, r)[0].toFixed(1), +at(deg, r)[1].toFixed(1), i % 2 ? 4.5 : 6.5, '#FFE99A')).join('') +
+      small.map(([deg, r]) => dot(+at(deg, r)[0].toFixed(1), +at(deg, r)[1].toFixed(1), 1.5, '#DDE4FF')).join('') +
+      fill('M88 6C76 10 72 26 82 35C91 43 106 39 110 28C103 33 94 31 90 25C86 19 85 12 88 6Z', '#FFD84D') +
+      fill('M82 35C91 43 106 39 110 28C104 35 91 37 82 35Z', '#E3A92E') +
+      star(103, 13, 6, '#FFE99A'),
+  };
+}
+
+function rabbit(): FrameArt {
+  const [fur, cream, pink] = ['#B7A08F', '#F4ECE2', '#F3C9C4'];
+  const paw = (x: number, y: number) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="6.5" fill="${cream}" stroke="#CDB9A6" stroke-width="1.2"/>`;
+  return {
+    ownRing: true,
+    back:
+      fill('M41 28C28 14 28 -1 36 1C45 3 51 14 52 25Z', fur) +
+      fill('M42 22C35 13 34 6 37 6C42 8 46 15 47 22Z', pink) +
+      fill('M68 25C69 12 76 3 84 4C93 6 99 18 100 28C93 27 88 22 85 17C83 21 80 25 77 28Z', fur) +
+      fill('M84 5C93 7 99 18 100 28C93 27 87 21 84 14Z', '#D9C7B8') +
+      dot(99, 84, 9.8, '#CDB9A6') +
+      dot(99, 84, 8.6, cream),
+    front:
+      ring(fur, 8) +
+      band(65, 115, RING, cream, 8) +
+      '<g transform="rotate(-24 60 100)">' +
+      fill('M40 100C44 92 66 92 84 100C66 108 44 108 40 100Z', '#EE8A3C') +
+      line('M52 95v4M61 101v4M68 96v3', '#C96A22', 1.6) +
+      fill('M41 100C32 91 27 94 27 97C32 98 32 100 27 103C29 108 36 107 41 100Z', '#6DB058') +
+      '</g>' +
+      paw(45, 98) +
+      paw(74, 97),
+  };
+}
+
+function dawn(): FrameArt {
+  const [orange, yellow] = ['#F6A93B', '#FFD84D'];
+  const rays = range(-180, 0, 15).map((deg, i) => {
+    const long = i % 2 === 0;
+    const [side, tip] = long ? [54, 58] : [49, 51];
+    return fill(`M${xy(deg - 4.5, 42)}Q${xy(deg - 2, side)} ${xy(deg, tip)}Q${xy(deg + 2, side)} ${xy(deg + 4.5, 42)}Z`, long ? orange : yellow);
+  });
+  const cloud = (d: string, color: string, edge: string) => `<path d="${d}" fill="${color}" stroke="${edge}" stroke-width="1.5"/>`;
+  return {
+    ownRing: true,
+    back: rays.join(''),
+    front:
+      ring(yellow, 8) +
+      ring(orange, 1.8, 43) +
+      cloud('M10 96C6 86 17 80 22 85C26 75 41 77 42 86C50 82 57 90 53 97C50 102 14 103 10 96Z', '#FFFFFF', '#CBDCE6') +
+      cloud('M58 104C54 97 63 91 68 94C72 84 88 86 89 94C98 89 108 97 103 105C99 110 62 110 58 104Z', '#E6F0F6', '#B9CEDB'),
+  };
+}
+
+function pencil(): FrameArt {
+  const [body, shine, shade, metal, metalDark] = ['#F2B63C', '#FFD84D', '#D08F22', '#AEB9BD', '#7F8C91'];
+  return {
+    ownRing: true,
+    front:
+      band(70, 340, 41, body, 12) +
+      band(70, 340, 44.5, shine, 5) +
+      band(70, 340, 37, shade, 3) +
+      band(56, 70, 41, metal, 13) +
+      band(61, 63, 41, metalDark, 13) +
+      band(66, 68, 41, metalDark, 13) +
+      band(44, 56, 41, '#EE9AA2', 12) +
+      fill(
+        `M${xy(340, 47)}Q${xy(350, 46.5)} ${xy(364, 40)}Q${xy(350, 36.5)} ${xy(340, 35)}Q${xy(344, 38)} ${xy(341, 41)}Q${xy(344, 44)} ${xy(340, 47)}Z`,
+        '#F3D9B1'
+      ) +
+      fill(`M${xy(355, 44.5)}Q${xy(360, 43)} ${xy(364, 40)}Q${xy(359, 38)} ${xy(355, 37.5)}Z`, '#33302C'),
+  };
+}
+
+function summit(): FrameArt {
+  const snow = '#FBF6E8';
+  return {
+    front:
+      fill('M6 106C14 92 22 84 30 74C36 82 40 86 45 92C52 100 60 101 66 95C74 86 82 76 90 66C98 80 108 94 114 106C90 118 30 118 6 106Z', '#4C8073') +
+      fill('M90 66C98 80 108 94 114 106C106 110 98 112 90 113C94 98 88 86 90 66ZM30 74C36 82 40 86 45 92C48 96 52 98 56 98C52 106 46 112 40 113C40 98 34 88 30 74Z', '#386256') +
+      fill('M90 66C85 72 81 77 77 82C82 81 84 86 88 83C92 87 95 81 100 83C96 77 93 71 90 66ZM30 74C26 79 23 82 20 86C25 85 27 89 30 86C34 89 36 85 40 86C36 82 33 78 30 74Z', snow) +
+      line('M90 67V40', '#7A5B3E', 2.6) +
+      fill('M91 41C98 37 103 46 112 42C109 47 110 51 113 55C104 58 99 50 91 54Z', '#E0655B'),
+  };
+}
+
+function rocket(): FrameArt {
+  const [sky, orange, yellow, red, white] = ['#5FA8D8', '#F58A2E', '#FFD84D', '#C4524A', '#FBF6E8'];
+  return {
+    ownRing: true,
+    back: star(18, 30, 7, yellow) + star(30, 14, 4, yellow),
+    front:
+      ring(sky, 8) +
+      band(75, 300, RING, orange, 8) +
+      line(arc(120, 300, 41.5), yellow, 4) +
+      dot(24, 92, 8, '#E3EAEE') + dot(49, 106, 8, '#E3EAEE') + dot(35, 101, 10, '#F7FAFB') +
+      '<g transform="translate(99 21) rotate(45) scale(0.82)">' +
+      fill('M-8 12C-17 14 -17 23 -15 27C-11 22 -8 21 -5 20ZM8 12C17 14 17 23 15 27C11 22 8 21 5 20Z', red) +
+      fill('M-5 20C-7 27 -2 29 0 35C2 29 7 27 5 20Z', yellow) +
+      `<path d="M0 -25C11 -16 13 4 7 20H-7C-13 4 -11 -16 0 -25Z" fill="${white}" stroke="#CFC6AE" stroke-width="1"/>` +
+      fill('M0 -25C5 -21 8 -15 9.5 -8H-9.5C-8 -15 -5 -21 0 -25Z', '#E0655B') +
+      `<circle cx="0" cy="2" r="5" fill="${sky}" stroke="#2F5A8A" stroke-width="2"/></g>`,
+  };
+}
+
+function plane(): FrameArt {
+  const [paper, fold] = ['#FBF6E8', '#C5BDA8'];
+  return {
+    front:
+      `<path d="M8 84C2 50 20 16 54 12C70 10 78 18 74 25C70 31 60 27 64 20C68 13 80 12 88 15" stroke="#4FA79F" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round" fill="none"/>` +
+      `<path d="M84 23L118 3L105 42L97 30Z" fill="${paper}" stroke="${fold}" stroke-width="1"/>` +
+      fill('M118 3L97 30L95 43L102 35Z', '#CFC6AE') +
+      `<path d="M118 3L84 23L97 30Z" fill="#FFFFFF" stroke="${fold}" stroke-width="1"/>` +
+      `<path d="M10 102C8 94 18 90 23 95C27 87 40 89 41 97C48 95 51 105 45 107H14C11 107 10 105 10 102Z" fill="#E3F0F0" stroke="#A9CFCB" stroke-width="1.3"/>`,
+  };
+}
+
+function headphone(): FrameArt {
+  const [shell, shine, pad, note] = ['#3D4470', '#7C86C2', '#F2A65A', '#E0655B'];
+  const cup =
+    `<rect x="5" y="49" width="19" height="34" rx="9" fill="${shell}" stroke="${shine}" stroke-width="1.2"/>` +
+    `<rect x="19" y="52" width="8" height="28" rx="4" fill="${pad}"/>` +
+    line('M10.500 58v11', '#A6AEDD', 3);
+  return {
+    front:
+      line(arc(184, 356, 45), shine, 11.5) +
+      line(arc(184, 356, 45), shell, 9.5) +
+      line(arc(200, 340, 47), shine, 3) +
+      line('M106 83C107 98 96 108 80 104', shine, 4.4) +
+      line('M106 83C107 98 96 108 80 104', shell, 2.8) +
+      both(cup) +
+      `<rect x="69" y="98" width="14" height="8" rx="4" fill="${shine}"/>` +
+      line('M30 107V95L42 92V104', note, 2.6) +
+      `<ellipse cx="27" cy="107" rx="4" ry="3" fill="${note}"/><ellipse cx="39" cy="104" rx="4" ry="3" fill="${note}"/>`,
+  };
+}
+
+function gear(): FrameArt {
+  const [light, dark, steel] = ['#8FA3AD', '#748993', '#5B6F79'];
+  const teeth = range(0, 330, 30).map((deg) =>
+    fill(`M${xy(deg - 8, 42)}L${xy(deg - 5.5, 53)}Q${xy(deg, 55)} ${xy(deg + 5.5, 53)}L${xy(deg + 8, 42)}Z`, deg >= 180 ? light : dark)
+  );
+  return {
+    ownRing: true,
+    back: teeth.join(''),
+    front:
+      ring(light, 9, 40.5) +
+      ring(steel, 2, 37) +
+      line(arc(190, 330, 42), '#C3D0D6', 2.5) +
+      '<g transform="rotate(-32 60 102)">' +
+      '<rect x="42" y="97.5" width="42" height="9" rx="4.5" fill="#F2B63C"/>' +
+      fill('M46 91C36 88 27 94 27 102C27 110 36 116 46 113L40 107V97Z', '#F2B63C') +
+      line('M50 100.500H78', '#FFE08A', 2) +
+      dot(79, 102, 1.8, '#A8761A') +
+      '</g>',
+  };
+}
+
+export const FRAME_ART: Record<FrameId, FrameArt> = {
+  plain: {},
+  sprout: sprout(),
+  cat: cat(),
+  owl: owl(),
+  toga: toga(),
+  diligent: diligent(),
+  ember: ember(),
+  stars: stars(),
+  rabbit: rabbit(),
+  dawn: dawn(),
+  pencil: pencil(),
+  summit: summit(),
+  rocket: rocket(),
+  plane: plane(),
+  headphone: headphone(),
+  gear: gear(),
+};
+
+/** Berkas SVG utuh satu lapisan; `ringColor` kosong berarti tanpa cincin pilihan pengguna. */
+export function frameSvg(id: FrameId, layer: 'back' | 'front', ringColor?: string, ringWidth = 7): string | null {
+  const art = FRAME_ART[id];
+  const own = layer === 'front' && ringColor && !art.ownRing ? ring(ringColor, ringWidth) : '';
+  const body = own + (art[layer] ?? '');
+  return body ? `<svg viewBox="0 0 120 120">${body}</svg>` : null;
+}

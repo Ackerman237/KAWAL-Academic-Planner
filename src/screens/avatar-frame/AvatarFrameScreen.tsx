@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppAvatar } from '../../components/ui/kawal/AppAvatar.tsx';
 import { AppAvatarFrame } from '../../components/ui/kawal/AppAvatarFrame.tsx';
+import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
+import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
 import { AppTopBar } from '../../components/ui/kawal/AppTopBar.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { KAWAL_FRAME } from '../../theme/tokens.ts';
@@ -15,10 +17,12 @@ import {
   getRing,
   getSelectedFrame,
   getUnlockedFrames,
+  graduate,
   selectFrame,
   selectRing,
 } from '../../data/repositories/avatarFrameRepo.ts';
-import { FRAME_IDS, FRAME_RULES, RING_IDS, frameProgress } from '../../domain/avatarFrame.ts';
+import { FRAME_RULES, RING_IDS, frameProgress, visibleFrames } from '../../domain/avatarFrame.ts';
+import { FRAME_ART } from '../../theme/frameArt.ts';
 import { localTodayStr } from '../../domain/time.ts';
 import { createStyles } from './avatarFrame.styles.ts';
 import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
@@ -31,9 +35,12 @@ export default function AvatarFrameScreen() {
   const router = useRouter();
   const [profile] = useState(getProfile);
   const [stats] = useState(() => getFrameStats(localTodayStr(Date.now())));
-  const [unlocked] = useState(getUnlockedFrames);
+  const [unlocked, setUnlocked] = useState(getUnlockedFrames);
+  const [askGraduate, setAskGraduate] = useState(false);
   const [frame, setFrame] = useState(getSelectedFrame);
   const [ring, setRing] = useState(getRing);
+
+  const ownRing = FRAME_ART[frame].ownRing === true;
 
   const avatar = (size: number) => (
     <View style={[styles.avatar, { width: size, height: size }]}>
@@ -51,7 +58,8 @@ export default function AvatarFrameScreen() {
         </View>
 
         <Text style={styles.section}>{t('frames.ringTitle')}</Text>
-        <View style={styles.rings}>
+        {ownRing && <Text style={styles.ringNote}>{t('frames.ownRing')}</Text>}
+        <View style={[styles.rings, ownRing && styles.locked]} pointerEvents={ownRing ? 'none' : 'auto'}>
           {RING_IDS.map((id) => (
             <Pressable
               key={id}
@@ -61,7 +69,8 @@ export default function AvatarFrameScreen() {
               }}
               style={[styles.swatchOuter, ring === id && styles.swatchSelected]}
               accessibilityRole="radio"
-              accessibilityState={{ checked: ring === id }}
+              disabled={ownRing}
+              accessibilityState={{ checked: ring === id, disabled: ownRing }}
               accessibilityLabel={t(`frames.ring.${id}`)}
             >
               <View style={[styles.swatch, id !== 'none' && { backgroundColor: KAWAL_FRAME.ring[id] }]}>
@@ -73,21 +82,27 @@ export default function AvatarFrameScreen() {
 
         <Text style={styles.section}>{t('frames.shapeTitle')}</Text>
         <View style={styles.grid}>
-          {FRAME_IDS.map((id) => {
+          {visibleFrames(profile.stage, unlocked).map((id) => {
             const open = unlocked.includes(id);
             const { stat, goal } = FRAME_RULES[id];
+            // Kelulusan tidak bisa dihitung aplikasi, jadi kartunya bertanya.
+            const asks = !open && stat === 'graduated';
             return (
               <Pressable
                 key={id}
-                disabled={!open}
+                disabled={!open && !asks}
                 onPress={() => {
+                  if (asks) {
+                    setAskGraduate(true);
+                    return;
+                  }
                   selectFrame(id);
                   setFrame(id);
                 }}
                 style={[styles.card, frame === id && styles.cardSelected]}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: frame === id, disabled: !open }}
-                accessibilityLabel={t(`frames.name.${id}`)}
+                accessibilityState={{ checked: frame === id, disabled: !open && !asks }}
+                accessibilityLabel={`${t(`frames.name.${id}`)}, ${open || stat === null ? t('frames.open') : t(`frames.rule.${stat}`, { goal })}`}
               >
                 <View style={!open && styles.locked}>
                   <AppAvatarFrame size={KAWAL_FRAME.thumb} frame={id}>{avatar(KAWAL_FRAME.thumb)}</AppAvatarFrame>
@@ -96,7 +111,8 @@ export default function AvatarFrameScreen() {
                 <Text style={styles.hint}>
                   {open || stat === null ? t('frames.open') : t(`frames.rule.${stat}`, { goal })}
                 </Text>
-                {!open && stat !== null && (
+                {asks && <Text style={styles.progress}>{t('frames.graduated')}</Text>}
+                {!open && !asks && stat !== null && (
                   <Text style={styles.progress}>
                     {t(`frames.progress.${stat}`, { current: frameProgress(id, stats), goal })}
                   </Text>
@@ -106,6 +122,26 @@ export default function AvatarFrameScreen() {
           })}
         </View>
       </FadeScrollView>
+
+      <AppDialog
+        visible={askGraduate}
+        onClose={() => setAskGraduate(false)}
+        closeLabel={t('frames.notYet')}
+        title={t('frames.graduateTitle')}
+        message={t('frames.graduateBody')}
+      >
+        <AppButton
+          title={t('frames.graduated')}
+          size="md"
+          onPress={() => {
+            graduate();
+            setUnlocked(getUnlockedFrames());
+            setFrame('toga');
+            setAskGraduate(false);
+          }}
+        />
+        <AppButton title={t('frames.notYet')} variant="secondary" size="md" onPress={() => setAskGraduate(false)} />
+      </AppDialog>
     </SafeAreaView>
   );
 }

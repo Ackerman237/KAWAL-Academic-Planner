@@ -14,6 +14,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
       backgroundColor: colors.primary,
     },
     section: { ...text.sectionTitle, color: colors.text },
+    ringNote: { ...text.label, color: colors.textMuted },
     rings: { flexDirection: 'row', justifyContent: 'space-between' },
     swatchOuter: {
       padding: space.s4,

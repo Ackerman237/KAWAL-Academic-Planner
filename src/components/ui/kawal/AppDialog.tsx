@@ -14,6 +14,8 @@ export interface AppDialogProps {
   dismissOnScrim?: boolean;
   /** Ikon di ubin lembut di atas judul (dialog Cadangan, 26:12329). */
   icon?: React.ReactNode;
+  /** Gambar besar di tengah, sebagai ganti ubin ikon. */
+  art?: React.ReactNode;
   tone?: 'primary' | 'danger' | 'warning' | 'success';
   /** Tombol aksi, ditumpuk ke bawah (`AppButton` ukuran `md`). */
   children: React.ReactNode;
@@ -27,6 +29,7 @@ export const AppDialog: React.FC<AppDialogProps> = ({
   message,
   dismissOnScrim = true,
   icon,
+  art,
   tone = 'primary',
   children,
 }) => {
@@ -50,9 +53,10 @@ export const AppDialog: React.FC<AppDialogProps> = ({
           {icon !== undefined && (
             <View style={[styles.tile, tone === 'danger' && styles.tileDanger, tone === 'warning' && styles.tileWarning, tone === 'success' && styles.tileSuccess]}>{icon}</View>
           )}
-          <Text style={[styles.title, icon !== undefined && styles.iconTitle]} accessibilityRole="header">{title}</Text>
+          {art}
+          <Text style={[styles.title, art !== undefined && styles.centered, icon !== undefined && styles.iconTitle]} accessibilityRole="header">{title}</Text>
           {message !== undefined && (
-            <Text style={[styles.message, icon !== undefined && styles.iconMessage]}>{message}</Text>
+            <Text style={[styles.message, art !== undefined && styles.centered, icon !== undefined && styles.iconMessage]}>{message}</Text>
           )}
           {icon !== undefined ? <View style={styles.actions}>{children}</View> : children}
         </View>
@@ -79,6 +83,7 @@ const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     padding: 22,
     gap: 10,
   },
+  centered: { textAlign: 'center' },
   title: { ...kawal.text.sectionTitle, color: kawal.colors.text },
   message: { ...kawal.text.bodyMedium, color: kawal.colors.textMuted },
   iconCard: { padding: kawal.backup.dialogPadding, gap: 0, ...kawal.shadows.dialog },
