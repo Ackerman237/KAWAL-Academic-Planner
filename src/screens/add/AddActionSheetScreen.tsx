@@ -27,12 +27,6 @@ export default function AddActionSheetScreen() {
     [activeSemester, refreshKey]
   );
 
-  // Mata kuliah yang diminta (mis. dari pencarian) ditaruh di depan supaya terpilih sejak awal.
-  const taskCourses = useMemo(
-    () => [...availableCourses].sort((a, b) => Number(b.id === courseId) - Number(a.id === courseId)),
-    [availableCourses, courseId]
-  );
-
   const handleBack = () => {
     if (router.canGoBack()) {
       router.back();
@@ -75,7 +69,8 @@ export default function AddActionSheetScreen() {
   return (
     <TaskFormView
       key={courseId ?? 'new'}
-      availableCourses={taskCourses}
+      availableCourses={availableCourses}
+      courseId={courseId}
       onBack={handleBack}
       onSaved={() => router.replace('/(tabs)/tasks')}
     />

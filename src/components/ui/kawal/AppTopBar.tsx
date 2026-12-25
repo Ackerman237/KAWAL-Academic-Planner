@@ -9,11 +9,9 @@ export interface AppTopBarProps {
   title: string;
   onBack: () => void;
   backLabel: string;
-  /** `page`: judul besar di kiri. `form`: judul di tengah dengan aksi teks di kanan. */
+  /** `page`: judul besar di kiri. `form`: judul di tengah. */
   variant?: 'page' | 'form';
-  actionLabel?: string;
-  onAction?: () => void;
-  /** Tombol ikon di kanan, sebagai ganti aksi teks. */
+  /** Tombol ikon di kanan. */
   right?: React.ReactNode;
 }
 
@@ -22,8 +20,6 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   onBack,
   backLabel,
   variant = 'page',
-  actionLabel,
-  onAction,
   right,
 }) => {
   const styles = useThemedStyles(createStyles);
@@ -48,11 +44,6 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
         <Text style={styles.pageTitle} numberOfLines={1}>
           {title}
         </Text>
-      )}
-      {actionLabel !== undefined && onAction !== undefined && (
-        <Pressable onPress={onAction} accessibilityRole="button" style={styles.actionSlot}>
-          <Text style={styles.action}>{actionLabel}</Text>
-        </Pressable>
       )}
       {right !== undefined && <View style={styles.actionSlot}>{right}</View>}
     </View>
@@ -80,5 +71,4 @@ const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     textAlign: 'center',
   },
   actionSlot: { height: kawal.size.touch, justifyContent: 'center', marginLeft: 'auto' },
-  action: { ...kawal.text.buttonSmall, color: kawal.colors.textMuted },
 });

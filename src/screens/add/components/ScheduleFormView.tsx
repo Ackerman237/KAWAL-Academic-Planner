@@ -16,6 +16,7 @@ import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import type { Course, Event } from '../../../domain/types.ts';
 import { formatMinutesToTime, localTodayStr } from '../../../domain/time.ts';
 import { formatCourseLabel } from '../../../domain/courseLabel.ts';
+import { pickedCourse } from '../../../domain/coursePick.ts';
 import { findWeeklyConflict } from '../../../domain/scheduleEdit.ts';
 import {
   moveStart,
@@ -56,15 +57,24 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
   const [initial, setInitial] = useState<ScheduleDraft>(() => (event ? scheduleToDraft(event) : newScheduleDraft()));
   const [draft, setDraft] = useState(initial);
   const [courseOpen, setCourseOpen] = useState(false);
+  const [courseError, setCourseError] = useState(false);
+  // Jam bawaan bukan pilihan pengguna, jadi bentroknya belum diumumkan sampai hari atau jam disentuh.
+  const [timeTouched, setTimeTouched] = useState(false);
   const [needCourseOpen, setNeedCourseOpen] = useState(false);
   const [confirmClash, setConfirmClash] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const savingRef = useRef(false);
 
-  const course = availableCourses.find((c) => c.id === draft.courseId) ?? (event ? undefined : availableCourses[0]);
+  const course = event
+    ? availableCourses.find((c) => c.id === draft.courseId)
+    : pickedCourse(availableCourses, draft.courseId);
   const duration = (course?.credits || 2) * MINUTES_PER_SKS;
   const set = (patch: Partial<ScheduleDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
+  const setTime = (change: (prev: ScheduleDraft) => Partial<ScheduleDraft>) => {
+    setTimeTouched(true);
+    setDraft((prev) => ({ ...prev, ...change(prev) }));
+  };
   const today = localTodayStr(Date.now());
 
   const clash = useMemo(
@@ -85,6 +95,8 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
     const next = event ? scheduleToDraft(event) : newScheduleDraft();
     setInitial(next);
     setDraft(next);
+    setCourseError(false);
+    setTimeTouched(false);
     setDone(false);
     savingRef.current = false;
   }, [event]);
@@ -94,7 +106,11 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
   const save = (ignoreClash = false) => {
     if (savingRef.current || draft.endMin <= draft.startMin) return;
     if (!course && !event) {
-      setNeedCourseOpen(true);
+      if (availableCourses.length === 0) setNeedCourseOpen(true);
+      else {
+        setCourseError(true);
+        setCourseOpen(true);
+      }
       return;
     }
     if (event && !isDirty) {
@@ -167,27 +183,27 @@ export function ScheduleFormView({ availableCourses, event, onBack, onSaved }: S
           title={t(event ? 'scheduleForm.editTitle' : 'scheduleForm.newSchedule')}
           onBack={exit.requestExit}
           backLabel={t('actions.back')}
-          actionLabel={t('actions.reset')}
-          onAction={reset}
         />
 
         <AppSelect
           label={t('form.courseRequired')}
-          value={course ? formatCourseLabel(course) : (event?.title ?? t('form.noCourseYet'))}
+          value={course ? formatCourseLabel(course) : (event?.title ?? t(availableCourses.length ? 'form.pickCourse' : 'form.noCourseYet'))}
+          empty={!course && !event}
+          error={courseError && !course ? t('form.courseMissing') : undefined}
           onPress={() => (availableCourses.length ? setCourseOpen(true) : setNeedCourseOpen(true))}
         />
 
-        <WeekdayField value={draft.weekday} onChange={(weekday) => set({ weekday })} />
+        <WeekdayField value={draft.weekday} onChange={(weekday) => setTime(() => ({ weekday }))} />
 
         <TimeRangeField
           startMin={draft.startMin}
           endMin={draft.endMin}
-          onStart={(startMin) => setDraft((prev) => ({ ...prev, ...moveStart(prev, startMin, duration) }))}
-          onEnd={(endMin) => set({ endMin })}
+          onStart={(startMin) => setTime((prev) => moveStart(prev, startMin, duration))}
+          onEnd={(endMin) => setTime(() => ({ endMin }))}
           startA11y={t('scheduleForm.pickStartA11y')}
           endA11y={t('scheduleForm.pickEndA11y')}
         >
-          {clash && <Notice tone="danger" title={t('scheduleForm.conflictTitle')} body={clashText} />}
+          {clash && (event || timeTouched) && <Notice tone="danger" title={t('scheduleForm.conflictTitle')} body={clashText} />}
         </TimeRangeField>
 
         <AppField

@@ -18,6 +18,7 @@ import { layoutAnimateNext } from '../../../features/device/motion.ts';
 import type { Course, Event } from '../../../domain/types.ts';
 import { formatDateIndoShort, localTodayStr } from '../../../domain/time.ts';
 import { formatCourseLabel } from '../../../domain/courseLabel.ts';
+import { pickedCourse } from '../../../domain/coursePick.ts';
 import {
   EXAM_MINUTES,
   examTiming,
@@ -70,12 +71,15 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
   const [draft, setDraft] = useState(initial);
   const [picker, setPicker] = useState<'course' | 'date' | null>(null);
   const [titleError, setTitleError] = useState(false);
+  const [courseError, setCourseError] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [titleEdited, setTitleEdited] = useState(false);
   const savingRef = useRef(false);
 
-  const course = availableCourses.find((c) => c.id === draft.courseId) ?? (event ? undefined : availableCourses[0]);
+  const course = event
+    ? availableCourses.find((c) => c.id === draft.courseId)
+    : pickedCourse(availableCourses, draft.courseId);
   const set = (patch: Partial<ExamDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
   const practicum = draft.kind === 'PRACTICUM';
   const recurring = isRecurringExam(draft);
@@ -96,6 +100,7 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
     setInitial(next);
     setDraft(next);
     setTitleError(false);
+    setCourseError(false);
     setTitleEdited(false);
     setDone(false);
     savingRef.current = false;
@@ -105,11 +110,18 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
 
   const save = () => {
     if (savingRef.current) return;
+    // Tanpa satu pun mata kuliah, agenda tetap boleh disimpan (ada pemberitahuannya di atas).
+    const needsCourse = !event && !course && availableCourses.length > 0;
+    setCourseError(needsCourse);
     if (!title.trim()) {
       setTitleError(true);
       return;
     }
     if (draft.endMin <= draft.startMin) return;
+    if (needsCourse) {
+      setPicker('course');
+      return;
+    }
     if (event && !isDirty) {
       onSaved();
       return;
@@ -179,8 +191,6 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
           title={t(heading)}
           onBack={exit.requestExit}
           backLabel={t('actions.back')}
-          actionLabel={t('actions.reset')}
-          onAction={reset}
         />
 
         {availableCourses.length === 0 && <Notice tone="warning" body={t('examForm.noCourseMsg')} />}
@@ -204,6 +214,8 @@ export function ExamFormView({ availableCourses, kind = 'EXAM', event, onBack, o
           <AppSelect
             label={t('form.courseRequired')}
             value={course ? formatCourseLabel(course) : t('form.pickCourse')}
+            empty={!course}
+            error={courseError && !course ? t('form.courseMissing') : undefined}
             onPress={() => setPicker('course')}
           />
         )}

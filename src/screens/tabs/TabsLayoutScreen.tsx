@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { Tabs, useRouter, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { View, Animated, StatusBar, TouchableWithoutFeedback, Easing, DeviceEventEmitter, useWindowDimensions } from 'react-native';
+import { View, Animated, StatusBar, TouchableWithoutFeedback, Easing, BackHandler, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
 import { ADD_ACTION_EVENT, NAV_COVERED_EVENT, OPEN_ADD_MENU_EVENT } from '../../features/device/navEvents.ts';
 import { useIdleNav } from './useIdleNav.ts';
@@ -176,6 +176,16 @@ export default function TabsLayoutScreen() {
 
   // Bilah jam di luar jangkauan tirai, jadi warnanya disamakan dengan bagian atas layar yang meredup.
   const tourVisible = tour !== null && TAB_PATHS.includes(pathname) && rootHeight > 0;
+  // Dipasang saat menu dibuka, jadi didahulukan dari "tekan sekali lagi untuk keluar" milik Beranda.
+  // Selama tur, tombol kembali diurus sorotan tur.
+  useEffect(() => {
+    if (!isMenuOpen || tourVisible) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      closeMenu();
+      return true;
+    });
+    return () => sub.remove();
+  }, [isMenuOpen, tourVisible, closeMenu]);
   const barDimmed = (isMenuOpen && pathname === '/') || tourVisible;
   const barColor = [
     isMenuOpen && ([THEME.kawal.colors.bg, THEME.kawal.nav.scrimOpacity] as const),

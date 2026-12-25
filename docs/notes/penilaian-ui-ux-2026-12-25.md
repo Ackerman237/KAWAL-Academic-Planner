@@ -1,6 +1,6 @@
 # Penilaian UI dan UX KAWAL (2026-12-25)
 
-Status: B1, B6, B7, dan B8 sudah dikerjakan 2026-12-25 bersama empat palet baru (`design-refs/kawal-tampilan-4.6.md`). Angka di bawah adalah keadaan sebelum itu. Usulan lain belum dikerjakan.
+Status: A1 sampai A5 sudah dikerjakan (bila mata kuliahnya hanya satu, tetap terpilih sendiri). B1, B6, B7, dan B8 juga sudah, 2026-12-25 bersama empat palet baru (`design-refs/kawal-tampilan-4.6.md`). Angka di bawah adalah keadaan sebelum itu. Usulan lain belum dikerjakan.
 
 Sasaran dari pemilik: rapi dan estetik untuk mahasiswa Gen Z, tidak norak, tetap nyaman untuk milenial, mata minus, dan buta warna. Dukungan penuh untuk tunanetra dan tuli adalah rencana ke depan.
 

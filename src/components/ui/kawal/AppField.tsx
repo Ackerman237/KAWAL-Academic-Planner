@@ -72,10 +72,13 @@ export const AppField: React.FC<AppFieldProps> = ({ label, error, optional, icon
 export interface AppSelectProps {
   label: string;
   value: string;
+  /** Belum ada pilihan: `value` ditulis redup seperti contoh isian. */
+  empty?: boolean;
+  error?: string;
   onPress: () => void;
 }
 
-export const AppSelect: React.FC<AppSelectProps> = ({ label, value, onPress }) => {
+export const AppSelect: React.FC<AppSelectProps> = ({ label, value, empty, error, onPress }) => {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   return (
@@ -84,11 +87,12 @@ export const AppSelect: React.FC<AppSelectProps> = ({ label, value, onPress }) =
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value}`}
-        style={[styles.box, styles.select]}
+        style={[styles.box, styles.select, error !== undefined && styles.invalid]}
       >
-        <Text style={styles.selectValue} numberOfLines={1}>{value}</Text>
+        <Text style={[styles.selectValue, empty && styles.selectEmpty]} numberOfLines={1}>{value}</Text>
         <ChevronDown size={16} strokeWidth={2.4} color={theme.kawal.colors.textMuted} />
       </Pressable>
+      {error !== undefined && <Text style={styles.error}>{error}</Text>}
     </AppFieldGroup>
   );
 };
@@ -118,4 +122,5 @@ const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   },
   select: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   selectValue: { ...kawal.text.input, color: kawal.colors.text, flex: 1 },
+  selectEmpty: { color: kawal.colors.textMuted },
 });

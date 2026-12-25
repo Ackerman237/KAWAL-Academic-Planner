@@ -23,6 +23,7 @@ import type { Course, Task, TaskPriority } from '../../../domain/types.ts';
 import { toAcademicTitleCase } from '../../../domain/sanitizer.ts';
 import { formatDateIndoShort, formatMinutesToTime, getLocalTimezoneLabel, localTodayStr } from '../../../domain/time.ts';
 import { formatCourseLabel } from '../../../domain/courseLabel.ts';
+import { pickedCourse } from '../../../domain/coursePick.ts';
 import { draftDueAt, isDraftChanged, newTaskDraft, type TaskDraft } from '../../../domain/taskForm.ts';
 import { insertTaskSeriesToDb, insertTaskToDb, updateTaskInDb } from '../../../data/repositories/tasksRepo.ts';
 import { saveTaskReminders } from '../../../data/repositories/remindersRepo.ts';
@@ -50,6 +51,8 @@ const MAX_SERIES = 16;
 
 export interface TaskFormViewProps {
   availableCourses: Course[];
+  /** Mata kuliah tugas baru bila form dibuka dari mata kuliah itu. */
+  courseId?: string;
   /** Tugas yang sedang diubah; kosong berarti tugas baru. */
   task?: Task;
   /** Isian awal form ubah (dari `taskToDraft`). */
@@ -60,26 +63,27 @@ export interface TaskFormViewProps {
   onSaved: () => void;
 }
 
-export function TaskFormView({ availableCourses, task, initialDraft, meeting, onBack, onSaved }: TaskFormViewProps) {
+export function TaskFormView({ availableCourses, courseId, task, initialDraft, meeting, onBack, onSaved }: TaskFormViewProps) {
   const { theme } = useTheme();
   const { colors, form } = theme.kawal;
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const router = useRouter();
 
-  const [initial, setInitial] = useState<TaskDraft>(() => initialDraft ?? newTaskDraft(Date.now()));
+  const [initial, setInitial] = useState<TaskDraft>(() => initialDraft ?? newTaskDraft(Date.now(), courseId));
   const [draft, setDraft] = useState<TaskDraft>(initial);
   const [repeat, setRepeat] = useState(false);
   const [repeatWeeks, setRepeatWeeks] = useState<1 | 2>(1);
   const [repeatCount, setRepeatCount] = useState(2);
   const [picker, setPicker] = useState<'course' | 'meeting' | 'date' | 'time' | null>(null);
   const [titleError, setTitleError] = useState(false);
+  const [courseError, setCourseError] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [needCourseOpen, setNeedCourseOpen] = useState(false);
   const savingRef = useRef(false);
 
-  const course = availableCourses.find((c) => c.id === draft.courseId) ?? availableCourses[0];
+  const course = pickedCourse(availableCourses, draft.courseId);
   const canPickMeeting = !meeting && !!course;
   const isPickingMeeting = picker === 'meeting';
   // Dibaca ulang saat lembarnya dibuka: layar ini tetap hidup selama tab lain dipakai.
@@ -98,27 +102,33 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
   const isDirty = !done && (isDraftChanged(initial, draft) || repeat);
 
   const reset = useCallback(() => {
-    const next = initialDraft ?? newTaskDraft(Date.now());
+    const next = initialDraft ?? newTaskDraft(Date.now(), courseId);
     setInitial(next);
     setDraft(next);
     setRepeat(false);
     setRepeatWeeks(1);
     setRepeatCount(2);
     setTitleError(false);
+    setCourseError(false);
     setDone(false);
     savingRef.current = false;
-  }, [initialDraft]);
+  }, [initialDraft, courseId]);
 
   const exit = useExitGuard(isDirty, onBack, reset);
 
   const save = () => {
     if (savingRef.current) return;
-    if (!course) {
+    if (availableCourses.length === 0) {
       setNeedCourseOpen(true);
       return;
     }
+    setCourseError(!course);
     if (!draft.title.trim()) {
       setTitleError(true);
+      return;
+    }
+    if (!course) {
+      setPicker('course');
       return;
     }
 
@@ -174,8 +184,6 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
           title={t(task ? 'taskForm.editTitle' : 'taskForm.title')}
           onBack={exit.requestExit}
           backLabel={t('actions.back')}
-          actionLabel={t('actions.reset')}
-          onAction={reset}
         />
 
         <AppField
@@ -197,8 +205,10 @@ export function TaskFormView({ availableCourses, task, initialDraft, meeting, on
 
         <AppSelect
           label={t('taskForm.course')}
-          value={course ? formatCourseLabel(course) : t('form.noCourseYet')}
-          onPress={() => (course ? setPicker('course') : setNeedCourseOpen(true))}
+          value={course ? formatCourseLabel(course) : t(availableCourses.length ? 'form.pickCourse' : 'form.noCourseYet')}
+          empty={!course}
+          error={courseError && !course ? t('form.courseMissing') : undefined}
+          onPress={() => (availableCourses.length ? setPicker('course') : setNeedCourseOpen(true))}
         />
 
         {canPickMeeting && meetings.length > 0 && (
