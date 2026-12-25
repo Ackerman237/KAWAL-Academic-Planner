@@ -1,8 +1,10 @@
+import { View } from 'react-native';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Stack, Redirect, SplashScreen, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../src/i18n/index.ts';
+import { noteTouch, useFlameKeeper } from '../src/features/flame/useFlameKeeper.ts';
 import { useAutoBackup } from '../src/features/backup/useAutoBackup.ts';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider.tsx';
 import { useOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
@@ -83,6 +85,7 @@ function RootLayoutContent() {
   }, [splashDone]);
 
   useAutoBackup(splashDone && status === 'done');
+  useFlameKeeper(splashDone && status === 'done');
 
   useEffect(() => {
     if (status === 'loading' || !fontsReady) return;
@@ -112,6 +115,7 @@ function RootLayoutContent() {
         backgroundColor={splashDone || appRevealed ? theme.kawal.colors.bg : KAWAL_ALARM.screen.bg}
       />
       {status === 'pending' && <OnboardingRedirect />}
+      <View style={{ flex: 1 }} onStartShouldSetResponderCapture={noteTouch}>
       <Stack
         screenOptions={{
           headerShown: false,
@@ -156,6 +160,7 @@ function RootLayoutContent() {
         <Stack.Screen name="meeting/form" options={{ headerShown: false }} />
         <Stack.Screen name="meeting/task" options={{ headerShown: false }} />
       </Stack>
+      </View>
       
       <AppToastHost />
       <UpdatePrompt enabled={splashDone && status === 'done'} />

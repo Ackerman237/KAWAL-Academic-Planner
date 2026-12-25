@@ -55,7 +55,7 @@ export function getLastBackupFingerprint(): string | undefined {
 export function getBackupFingerprint(): string {
   const profile = getProfile();
   const data = selectBackupData(collectBackupData(), getBackupSections(), profile);
-  const rewards = data.rewards ? { ...data.rewards, streak: undefined } : undefined;
+  const rewards = data.rewards ? { ...data.rewards, streak: undefined, flame: undefined } : undefined;
   return fingerprintOf(JSON.stringify({ ...data, rewards, photo: profile.photoUri }));
 }
 

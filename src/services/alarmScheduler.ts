@@ -24,7 +24,7 @@ type NotificationsModule = typeof import('expo-notifications');
 
 let cached: NotificationsModule | null | undefined;
 
-function getNotifications(): NotificationsModule | null {
+export function getNotifications(): NotificationsModule | null {
   if (cached !== undefined) return cached;
   try {
     const { requireOptionalNativeModule } = require('expo-modules-core');

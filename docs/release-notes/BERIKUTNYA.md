@@ -5,9 +5,9 @@
 - **Batalkan atau pindahkan kelas**: Satu pertemuan bisa dibatalkan atau dipindah tanpa mengubah jadwal mingguan. Kalau dipindah ke online, tautan Meet atau Zoom bisa disimpan dan dibuka lewat tombol Gabung kelas.
 - **Tampilan pilihanmu**: Dua belas palet warna dengan warna sorot yang jelas, enam pilihan font (berlaku di judul, isi, dan layar alarm), dan gaya navbar baru. Di semua palet, merah berarti terlambat atau gagal, kuning tenggat dalam 24 jam, dan hijau berhasil.
 - **Profil**: Isi data diri, pasang foto, dan pilih dari 10 cincin dan 23 bingkai foto yang terbuka lewat pencapaian, termasuk bingkai khas SD, SMP, SMA, SMK, dan toga untuk yang lulus kuliah. Cadangan data kini memuat foto dan data diri, dan isinya bisa dipilih. Nama berkasnya juga lebih rapi. Nama panggilanmu muncul di Beranda.
+- **Api Kayo**: Selesaikan satu tugas atau pakai app 2 menit tiap hari. Hari ke-3 apinya lahir, lalu makin besar, dan berubah warna di hari kamu menuntaskan 3 atau 5 tugas. Hari libur aman, dan Pelindung menjaga saat terlewat sehari. Pengingatnya bisa dimatikan di Pengaturan > Notifikasi.
 - **Kenalan dengan Kayo**: Maskot KAWAL ini jadi tokoh cerita pembuka: tertimbun jadwal, membaginya, lalu menuntaskannya satu per satu. Ceritanya bersuara, memakai nama panggilanmu, dan istilahnya mengikuti pelajar atau mahasiswa. Kayo juga menemani tur awal, tips, Misi pertama (hadiahnya bingkai Kayo), Bantuan, dan layar yang masih kosong.
-- **Untuk pelajar juga**: Perkenalan awal yang baru, bisa dipakai mahasiswa maupun pelajar sekolah.
-- **Tur, tips, dan Bantuan**: Tur singkat saat mulai, tips di tiap layar, dan Pusat bantuan yang bisa dicari.
+- **Perkenalan, tur, dan Bantuan**: Perkenalan awal baru untuk mahasiswa dan pelajar sekolah, tur singkat saat mulai, tips di tiap layar, dan Pusat bantuan yang bisa dicari.
 - **Masukan**: Laporkan masalah atau beri saran dari Pengaturan > Bantuan. Info HP-mu tidak pernah ikut.
 
 ## Yang diubah

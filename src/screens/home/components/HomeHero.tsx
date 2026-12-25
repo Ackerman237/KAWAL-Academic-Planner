@@ -4,13 +4,15 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
-import { KAWAL_FRAME } from '../../../theme/tokens.ts';
+import { KAWAL_FLAME, KAWAL_FRAME } from '../../../theme/tokens.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts';
 import { heroHeight, heroPush, useHeroDropping } from '../../../features/splash/heroDrop.ts';
 import { splitHighlight } from '../../../domain/homeGreeting.ts';
 import { AppAvatar } from '../../../components/ui/kawal/AppAvatar.tsx';
 import { useMotion } from '../../../features/device/useMotion.ts';
+import { AppFlameIcon } from '../../../components/ui/kawal/AppFlame.tsx';
+import { FLAME_BORN_DAY, flameLook, type FlameView } from '../../../domain/flame.ts';
 import { AppAvatarFrame, useFrameReach } from '../../../components/ui/kawal/AppAvatarFrame.tsx';
 import { useHeaderTop } from '../../../components/ui/kawal/useHeaderTop.ts';
 import type { Profile } from '../../../domain/profile.ts';
@@ -24,13 +26,15 @@ interface HomeHeroProps {
   salute: string;
   date: string;
   chips: string[];
+  flame: FlameView;
   profile: Profile;
   hasUpdate: boolean;
+  onFlame: () => void;
   onSearch: () => void;
   onProfile: () => void;
 }
 
-export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, onSearch, onProfile }: HomeHeroProps) {
+export function HomeHero({ greeting, salute, date, chips, flame, profile, hasUpdate, onFlame, onSearch, onProfile }: HomeHeroProps) {
   const styles = useThemedStyles(createStyles);
   const { theme } = useTheme();
   const { t } = useTranslation();
@@ -99,6 +103,16 @@ export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, on
         </Animated.View>
       </HeroRow>
       <HeroRow order={0} style={styles.heroChips}>
+        <Pressable
+          onPress={onFlame}
+          hitSlop={KAWAL_FLAME.chipHitSlop}
+          style={[styles.heroChip, styles.heroFlame]}
+          accessibilityRole="button"
+          accessibilityLabel={t('flame.chipA11y', { count: flame.count })}
+        >
+          <AppFlameIcon tone={flame.lit ? flameLook(flame.count, flame.level).tone : 'off'} height={flame.lit && flame.count < FLAME_BORN_DAY ? KAWAL_FLAME.chipSpark : KAWAL_FLAME.chipIcon} />
+          <Text style={styles.heroChipText}>{flame.count}</Text>
+        </Pressable>
         {chips.map((chip) => (
           <View key={chip} style={styles.heroChip}>
             <Text style={styles.heroChipText}>{chip}</Text>

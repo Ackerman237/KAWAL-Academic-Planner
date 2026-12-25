@@ -7,17 +7,17 @@ import {
   countTasks,
   earnedFrames,
   mergeRewards,
-  nextStreak,
   parseRing,
   type FrameId,
   type FrameRewards,
   type FrameStats,
-  type OpenStreak,
   type RingId,
 } from '../../domain/avatarFrame.ts';
+import { addDays } from '../../domain/homeSummary.ts';
 import { appStorage } from '../storage/appStorage.ts';
 import { getEventsFromDb } from './calendarRepo.ts';
 import { getCoursesFromDb } from './coursesRepo.ts';
+import { getFlame, getFlameView, getLegacyStreak, restoreFlame } from './flameRepo.ts';
 import { getMeetingFilesFromDb, getMeetingsFromDb } from './meetingsRepo.ts';
 import { getMission } from './missionRepo.ts';
 import { getProfile } from './profileRepo.ts';
@@ -26,9 +26,9 @@ import { getTasksFromDb } from './tasksRepo.ts';
 
 const FRAME_KEY = 'avatarFrame';
 const RING_KEY = 'avatarRing';
-const STREAK_KEY = 'openStreak';
 const UNLOCKED_KEY = 'avatarFramesUnlocked';
 const DAYS_KEY = 'openDays';
+const LAST_DAY_KEY = 'lastOpenDay';
 
 const listeners = new Set<() => void>();
 
@@ -62,25 +62,29 @@ export function getUnlockedFrames(): FrameId[] {
   return FRAME_IDS.filter((id) => id === 'plain' || stored.includes(id));
 }
 
-function readStreak(): OpenStreak | undefined {
-  const [day, count] = (appStorage.getString(STREAK_KEY) ?? '').split(',');
-  return day && count ? { day, count: Number(count) } : undefined;
-}
-
 /** Sebelum dihitung sendiri, jumlah harinya dimulai dari hitungan berturut-turut yang sudah ada. */
 function readDays(): number {
-  return Number(appStorage.getString(DAYS_KEY)) || readStreak()?.count || 0;
+  return Number(appStorage.getString(DAYS_KEY)) || getLegacyStreak()?.count || 0;
 }
 
 export function getFrameRewards(): FrameRewards {
-  return { frame: getSelectedFrame(), ring: getRing(), unlocked: getUnlockedFrames(), streak: readStreak(), days: readDays() };
+  const { day, lit, count } = getFlameView();
+  return {
+    frame: getSelectedFrame(),
+    ring: getRing(),
+    unlocked: getUnlockedFrames(),
+    streak: count > 0 ? { day: lit ? day : addDays(day, -1), count } : undefined,
+    flame: getFlame(),
+    days: readDays(),
+  };
 }
 
 export function restoreFrameRewards(saved: unknown): void {
   const next = mergeRewards(getFrameRewards(), saved);
   appStorage.setString(UNLOCKED_KEY, next.unlocked.join(','));
-  if (next.streak) appStorage.setString(STREAK_KEY, `${next.streak.day},${next.streak.count}`);
   if (next.days) appStorage.setString(DAYS_KEY, String(next.days));
+  const { flame, streak } = (saved ?? {}) as Partial<FrameRewards>;
+  restoreFlame(flame, streak);
   selectFrame(next.frame);
   selectRing(next.ring);
 }
@@ -89,7 +93,6 @@ export function getFrameStats(today: string): FrameStats {
   const semesters = getSemestersFromDb();
   const courses = semesters.flatMap((s) => getCoursesFromDb(s.id));
   const tasks = semesters.flatMap((s) => getTasksFromDb(s.id));
-  const streak = readStreak();
   return {
     ...countTasks(tasks),
     ...countFairTasks(tasks, today),
@@ -99,18 +102,16 @@ export function getFrameStats(today: string): FrameStats {
     exams: countPassedExams(semesters.flatMap((s) => getEventsFromDb(s.id)), today),
     // Aplikasi tidak bisa tahu sendiri kapan pengguna lulus; toga dibuka lewat `graduate`.
     graduated: 0,
-    // Hitungan yang sudah putus tidak ditampilkan sebagai kemajuan.
-    streak: streak && nextStreak(streak, today).count >= streak.count ? streak.count : 0,
+    streak: getFlameView().count,
     semesters: countFinishedSemesters(semesters, courses, today),
   };
 }
 
 /** Catat hari ini, buka bingkai yang syaratnya terpenuhi, dan kembalikan yang baru terbuka. */
 export function refreshFrameRewards(today: string): FrameId[] {
-  const last = readStreak();
-  const streak = nextStreak(last, today);
-  appStorage.setString(DAYS_KEY, String(readDays() + (last?.day === today ? 0 : 1)));
-  appStorage.setString(STREAK_KEY, `${streak.day},${streak.count}`);
+  const last = appStorage.getString(LAST_DAY_KEY) ?? getLegacyStreak()?.day;
+  appStorage.setString(DAYS_KEY, String(readDays() + (last === today ? 0 : 1)));
+  appStorage.setString(LAST_DAY_KEY, today);
   const had = getUnlockedFrames();
   const fresh = earnedFrames(getFrameStats(today), getProfile().stage).filter((id) => !had.includes(id));
   if (fresh.length > 0) appStorage.setString(UNLOCKED_KEY, [...had, ...fresh].join(','));

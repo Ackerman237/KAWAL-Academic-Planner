@@ -10,6 +10,8 @@ import { AppDialog } from '../../../components/ui/kawal/AppDialog.tsx';
 import { AppSwitch } from '../../../components/ui/kawal/AppSwitch.tsx';
 import { AppTopBar } from '../../../components/ui/kawal/AppTopBar.tsx';
 import { createAndRegisterTestAlarm, getActiveAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
+import { isFlameReminderOn, setFlameReminder } from '../../../data/repositories/flameRepo.ts';
+import { syncFlameReminder } from '../../../services/flameReminder.ts';
 import type { ReadinessId, ReadinessItem } from '../../../domain/alarmReadiness.ts';
 import { showToast } from '../../../features/feedback/toast.ts';
 import { getLocaleTag } from '../../../i18n/index.ts';
@@ -38,6 +40,7 @@ export default function NotificationsScreen() {
   const { t } = useTranslation();
   const [items, setItems] = useState<ReadinessItem[] | null>(null);
   const [fullScreen, setFullScreen] = useState(true);
+  const [flameReminder, setFlameReminderOn] = useState(isFlameReminderOn);
   const [queueCount, setQueueCount] = useState(() => getActiveAlarmQueue().length);
   const [testScheduled, setTestScheduled] = useState(false);
   const [dialog, setDialog] = useState<DialogKind>(null);
@@ -65,6 +68,13 @@ export default function NotificationsScreen() {
     const next = !fullScreen;
     setFullScreen(next);
     void setFullScreenAlarm(next);
+  };
+
+  const toggleFlameReminder = () => {
+    const next = !flameReminder;
+    setFlameReminderOn(next);
+    setFlameReminder(next);
+    void syncFlameReminder();
   };
 
   const testAlarm = async () => {
@@ -109,6 +119,20 @@ export default function NotificationsScreen() {
             <Text style={styles.cardBody}>{t('notif.fullScreenCardDesc')}</Text>
           </View>
           <AppSwitch value={fullScreen} size="lg" />
+        </Pressable>
+
+        <Pressable
+          style={[styles.card, styles.switchCard]}
+          onPress={toggleFlameReminder}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: flameReminder }}
+          accessibilityLabel={t('flame.settingTitle')}
+        >
+          <View style={styles.switchTexts}>
+            <Text style={styles.cardTitle}>{t('flame.settingTitle')}</Text>
+            <Text style={styles.cardBody}>{t('flame.settingDesc')}</Text>
+          </View>
+          <AppSwitch value={flameReminder} size="lg" />
         </Pressable>
 
         <View style={styles.card}>

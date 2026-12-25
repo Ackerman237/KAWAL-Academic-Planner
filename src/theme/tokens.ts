@@ -997,6 +997,23 @@ export const KAWAL_TOAST = { durationMs: 3000, fadeMs: 180, rise: 16, icon: 18, 
 // Kayo di layar app (design-refs/kayo/contoh-pose.html).
 export const KAWAL_KAYO = { headroom: 22, hop: 18, duckMs: 170, hopMs: 560, smileMs: 1100, emptyWidth: 172 } as const;
 
+// Api Kayo (design-refs/kayo/contoh-pose.html bagian 6). `stage` = bidang gambar dan lebarnya di layar.
+export const KAWAL_FLAME = {
+  stage: { x: -92, y: -92, w: 288, h: 222, width: 276 },
+  count: { fontSize: 44, lineHeight: 50 },
+  bar: 6,
+  cell: 32,
+  futureOpacity: 0.35,
+  chipIcon: 16,
+  chipSpark: 10,
+  chipGap: 5,
+  chipHitSlop: 10,
+  burstDelayMs: 800,
+  flickerMs: 1300,
+  riseMs: 1900,
+  happyMs: 2000,
+} as const;
+
 // Splash buka pertama dan cerita pembuka (design-refs/kayo). Selalu hijau tua, juga di mode gelap.
 // Angka dalam satuan bingkai 390 x 844.
 export const KAWAL_STORY = {

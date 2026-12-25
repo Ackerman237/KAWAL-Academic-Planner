@@ -78,6 +78,8 @@ Api hari ini menyala bila salah satu terjadi (masukan pemilik 2026-12-25):
 - menyelesaikan satu tugas; atau
 - memakai app 2 menit. Dijumlah dari beberapa kali buka, berhenti menghitung bila app di latar atau layar tidak disentuh 30 detik.
 
+**Lahirnya api** (usul pemilik 2026-12-25, seperti di TikTok): hari 1 dan 2 berturut-turut baru percikan di kepala Kayo ("2 hari lagi jadi api"), tanpa aura dan tanpa warna penguat. Auranya menyala mulai hari ke-3, bersamaan dengan bingkai Tunas. Kalau putus, mulai lagi dari percikan.
+
 Hari libur: hari tanpa kelas di jadwal dan tanpa tenggat. Tidak dibuka pun hitungan tidak putus (tetap, tidak bertambah). Dibuka lalu menekan "Cek besok", hitungan bertambah. App belum punya data tanggal merah, jadi dikenali dari jadwal; berlaku hanya bila pengguna sudah punya jadwal.
 
 Penguat harian (ide pemilik): ukuran api dari jumlah hari, warna dari tugas sah yang beres hari itu.
@@ -108,6 +110,8 @@ Supaya tidak menekan pengguna:
 - Libur semester (tidak ada semester berjalan): api tidur, hitungan tidak putus.
 - Api padam: Kayo tidak sedih atau marah, rekor tetap tersimpan, bingkai yang terbuka tidak hilang.
 - Pengingat paling banyak sekali sehari, sore atau malam, hanya bila api belum menyala, dan bisa dimatikan.
+
+Dipasang 2026-12-25: aturan di `src/domain/flame.ts`, simpanan di `flameRepo.ts`, gambar di `src/theme/flameArt.ts`, lembar di `FlameSheet.tsx`, pengingat jam 19.00 di `flameReminder.ts` (hanya hari ini dan besok). Angka apinya jadi keping pertama di baris bawah kepala Beranda, karena baris atas sudah terisi pencarian dan foto.
 
 Tampilan: angka api kecil di kepala Beranda (abu-abu sebelum menyala), dan lembar bawah berisi Kayo, tujuh hari, rekor, serta Pelindung. Lembar muncul sendiri hanya sekali sehari saat api menyala. Lembar muncul lagi saat tugas sah ke-3 dan ke-5.
 

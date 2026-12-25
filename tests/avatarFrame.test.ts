@@ -10,20 +10,11 @@ import {
   countTasks,
   earnedFrames,
   mergeRewards,
-  nextStreak,
   parseRing,
   visibleFrames,
 } from '../src/domain/avatarFrame.ts';
 import { FRAME_ART, FRAME_BOUNDS, fitFrame, frameReach, frameSvg, ringSwatchSvg } from '../src/theme/frameArt.ts';
 import { resources } from '../src/i18n/index.ts';
-
-test('hitungan harian: sama hari tetap, besoknya naik, terlewat mulai lagi', () => {
-  const first = nextStreak(undefined, '2026-12-31');
-  assert.equal(first.count, 1);
-  assert.equal(nextStreak(first, '2026-12-31'), first);
-  assert.equal(nextStreak(first, '2027-01-01').count, 2);
-  assert.equal(nextStreak(first, '2027-01-02').count, 1);
-});
 
 test('tugas tepat waktu dan semester selesai', () => {
   const task = { status: 'DONE', dueAt: 100, completedAt: 100 } as any;
@@ -116,14 +107,13 @@ test('cincin: semua tergambar, pilihan lama pindah ke penggantinya', () => {
   assert.equal(parseRing('toString'), undefined);
 });
 
-test('pulihkan cadangan: hitungan bersambung dan yang sudah diraih tidak hilang', () => {
-  const local = { frame: 'plain', ring: 'gold', unlocked: ['plain', 'toga'], streak: { day: '2026-12-25', count: 1 } } as any;
+test('pulihkan cadangan: yang sudah diraih tidak hilang', () => {
+  const local = { frame: 'plain', ring: 'gold', unlocked: ['plain', 'toga'] } as any;
   const saved = { frame: 'cat', ring: 'green', unlocked: ['plain', 'sprout', 'cat'], streak: { day: '2026-12-24', count: 14 } };
   assert.deepEqual(mergeRewards(local, saved), {
     frame: 'cat',
     ring: 'leaf',
     unlocked: ['plain', 'sprout', 'cat', 'toga'],
-    streak: { day: '2026-12-25', count: 15 },
     days: 14,
   });
   // Cadangan lama atau isi rusak tidak mengubah apa pun.

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useRef, useCallback, useMemo, useEffect, useLayoutEffect } from 'react';
 import { Animated, View, ScrollView, BackHandler, Platform, Keyboard, DeviceEventEmitter } from 'react-native';
 import { useMinuteClock } from '../../features/device/useMinuteClock.ts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,9 @@ import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { filterActiveTasks, filterOverdueTasks } from '../../data/repositories/tasksRepo.ts';
 import { greetingPick } from '../../data/repositories/greetingRepo.ts';
 import { greetingCount, greetingState, saluteKey } from '../../domain/homeGreeting.ts';
+import { checkTomorrow, markFlameSeen, refreshFlame } from '../../data/repositories/flameRepo.ts';
+import { useFlame } from '../../features/flame/useFlame.ts';
+import { useSplashDone } from '../../features/splash/SplashGate.tsx';
 import { refreshFrameRewards, selectFrame } from '../../data/repositories/avatarFrameRepo.ts';
 import type { FrameId } from '../../domain/avatarFrame.ts';
 import { getProfile } from '../../data/repositories/profileRepo.ts';
@@ -33,6 +36,7 @@ import { CustomToast } from './components/CustomToast.tsx';
 import { HomeHero } from './components/HomeHero.tsx';
 import { ProfileCard } from './components/ProfileCard.tsx';
 import { FrameRewardDialog } from './components/FrameRewardDialog.tsx';
+import { FlameSheet, type FlameBurst } from './components/FlameSheet.tsx';
 import { HomeCards } from './components/HomeCards.tsx';
 import { NearestTasks } from './components/NearestTasks.tsx';
 import { EmptySchedule } from './components/EmptySchedule.tsx';
@@ -76,6 +80,12 @@ export default function HomeScreen() {
   const [undoTasks, setUndoTasks] = useState<{ id: string; title: string }[]>([]);
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [newFrames, setNewFrames] = useState<FrameId[]>([]);
+  const flame = useFlame();
+  const splashDone = useSplashDone();
+  const [flameOpen, setFlameOpen] = useState(false);
+  /** Tetap benar sampai lembarnya benar-benar hilang, supaya dialog bingkai tidak menimpanya. */
+  const [flameBusy, setFlameBusy] = useState(false);
+  const [burst, setBurst] = useState<FlameBurst | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -118,11 +128,27 @@ export default function HomeScreen() {
     };
   }, [refreshKey]);
 
+  // Lembar api muncul sendiri saat apinya menyala atau naik tingkat; menunggu Urungkan dan jendela lain selesai.
+  const celebrateFlame =
+    flame.celebrate && focused && splashDone && selectedTask === null && undoTasks.length === 0 && newFrames.length === 0 &&
+    !isSearchOpen && !isProfileOpen && tutorialRepo.hasSeenTutorial();
+  const openFlame = () => {
+    setFlameBusy(true);
+    setFlameOpen(true);
+  };
+  useLayoutEffect(() => {
+    if (!celebrateFlame) return;
+    setBurst((last) => ({ id: (last?.id ?? 0) + 1, from: flame.seen }));
+    openFlame();
+    markFlameSeen();
+  }, [celebrateFlame]);
+
   // Catat hari ini dan rayakan sekali bila ada bingkai foto yang baru terbuka.
   useEffect(() => {
+    refreshFlame(todayStr);
     const fresh = refreshFrameRewards(todayStr);
     if (fresh.length > 0) setNewFrames((shown) => [...shown, ...fresh]);
-  }, [todayStr, refreshKey]);
+  }, [todayStr, refreshKey, flame.count]);
 
   const mission = useMemo(() => (tutorialRepo.isMissionClosed() ? null : getMission()), [refreshKey]);
   const missionOpen = mission !== null && mission.done < mission.total;
@@ -233,6 +259,11 @@ export default function HomeScreen() {
       <HomeHero
         greeting={greeting}
         chips={chips}
+        flame={flame}
+        onFlame={() => {
+          setBurst(null);
+          openFlame();
+        }}
         salute={nickname ? t(`home.saluteName.${salute}`, { name: nickname }) : t(`home.salute.${salute}`)}
         date={formatHomeDateHeader(nowTime)}
         profile={data.profile}
@@ -336,8 +367,20 @@ export default function HomeScreen() {
         onUndo={handleUndo}
         onDismiss={() => setUndoTasks([])}
       />
+      <FlameSheet
+        visible={flameOpen}
+        flame={flame}
+        burst={burst}
+        onClose={() => setFlameOpen(false)}
+        onClosed={() => setFlameBusy(false)}
+        onTasks={() => {
+          setFlameOpen(false);
+          router.push('/(tabs)/tasks');
+        }}
+        onCheck={checkTomorrow}
+      />
       <FrameRewardDialog
-        frames={focused && selectedTask === null ? newFrames : []}
+        frames={focused && selectedTask === null && !flameBusy ? newFrames : []}
         profile={data.profile}
         onUse={(id) => {
           selectFrame(id);

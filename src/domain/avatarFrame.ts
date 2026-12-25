@@ -1,5 +1,5 @@
-import { addDays } from './homeSummary.ts';
 import { bestRun, bestWeek, settledTasks } from './fairTasks.ts';
+import type { Flame } from './flame.ts';
 import type { Stage } from './profile.ts';
 import { isPhoto } from './meetings.ts';
 import type { Course, Event, Meeting, MeetingFile, Semester, Task } from './types.ts';
@@ -32,7 +32,7 @@ export function parseRing(value: unknown): RingId | undefined {
 }
 
 export interface FrameStats {
-  /** Hari berturut-turut aplikasi dibuka, sampai hari ini. */
+  /** Hari berturut-turut Api Kayo menyala. */
   streak: number;
   /** Jumlah hari aplikasi pernah dibuka, tidak harus berurutan. */
   days: number;
@@ -97,17 +97,6 @@ export const FRAME_RULES: Record<FrameId, FrameRule> = {
   toga: { stat: 'graduated', goal: 1, stage: 'college' },
 };
 
-export interface OpenStreak {
-  day: string;
-  count: number;
-}
-
-/** Catat aplikasi dibuka: hari yang sama tidak menambah, hari terlewat mulai lagi dari 1. */
-export function nextStreak(last: OpenStreak | undefined, today: string): OpenStreak {
-  if (last?.day === today) return last;
-  return { day: today, count: last && addDays(last.day, 1) === today ? last.count + 1 : 1 };
-}
-
 const EARLY_MS = 2 * 86_400_000;
 /** Fajar dimulai pukul 4, supaya begadang tidak dihitung bangun pagi. */
 const MORNING_HOURS = { from: 4, until: 8 };
@@ -154,40 +143,31 @@ export interface FrameRewards {
   frame: FrameId;
   ring: RingId;
   unlocked: FrameId[];
-  streak?: OpenStreak;
+  /** Dibaca versi app sebelum Api Kayo. */
+  streak?: { day: string; count: number };
+  /** Digabung sendiri oleh `restoreFlame`. */
+  flame?: Flame;
   /** Jumlah hari dibuka; tidak ada di cadangan lama. */
   days?: number;
 }
 
-/** Gabungkan dua hitungan harian; kalau tanggalnya bersambung (kemarin lalu hari ini), diteruskan. */
-export function mergeStreak(a: OpenStreak | undefined, b: OpenStreak | undefined): OpenStreak | undefined {
-  if (!a || !b) return a ?? b;
-  const [early, late] = a.day <= b.day ? [a, b] : [b, a];
-  if (early.day === late.day) return { day: late.day, count: Math.max(early.count, late.count) };
-  if (addDays(early.day, 1) === late.day) return { day: late.day, count: Math.max(late.count, early.count + 1) };
-  return late;
-}
+const whole = (value: unknown) => (Number.isInteger(value) ? (value as number) : 0);
 
 /**
  * Pulihkan dari cadangan tanpa menghilangkan yang sudah diraih di HP ini.
  * Isi berkas tidak dipercaya: nilai yang tidak dikenal diabaikan.
  */
-export function mergeRewards(local: FrameRewards, saved: unknown): FrameRewards {
+export function mergeRewards(local: FrameRewards, saved: unknown): Omit<FrameRewards, 'streak' | 'flame'> {
   if (!saved || typeof saved !== 'object') return local;
   const s = saved as Partial<FrameRewards>;
   const unlocked = FRAME_IDS.filter(
     (id) => local.unlocked.includes(id) || (Array.isArray(s.unlocked) && s.unlocked.includes(id))
   );
-  const streak =
-    s.streak && /^\d{4}-\d{2}-\d{2}$/.test(String(s.streak.day)) && Number.isInteger(s.streak.count) && s.streak.count > 0
-      ? s.streak
-      : undefined;
   return {
     frame: s.frame !== undefined && unlocked.includes(s.frame) ? s.frame : local.frame,
     ring: parseRing(s.ring) ?? local.ring,
     unlocked,
-    streak: mergeStreak(local.streak, streak),
-    days: Math.max(local.days ?? 0, Number.isInteger(s.days) ? s.days! : 0, streak?.count ?? 0),
+    days: Math.max(local.days ?? 0, whole(s.days), whole(s.streak?.count)),
   };
 }
 

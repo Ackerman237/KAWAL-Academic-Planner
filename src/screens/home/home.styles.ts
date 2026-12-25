@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import type { AppTheme } from '../../theme/tokens.ts';
+import { KAWAL_FLAME, type AppTheme } from '../../theme/tokens.ts';
 
 export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: kawal.colors.bg },
@@ -42,6 +42,7 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     borderRadius: kawal.radius.pill,
     backgroundColor: kawal.home.heroFaint,
   },
+  heroFlame: { flexDirection: 'row', alignItems: 'center', gap: KAWAL_FLAME.chipGap },
   heroChipText: { ...kawal.text.label, color: kawal.alarm.screen.text },
   heroActions: { flexDirection: 'row', gap: kawal.space.s12 },
   iconButton: {
