@@ -399,6 +399,7 @@ export const en: Widen<typeof id> = {
   },
   alarmSound: {
     playLabel: 'Play {{name}}',
+    pauseLabel: 'Pause {{name}}',
     kawalPickHint: 'Pick one as your alarm sound',
     previewTime: '07:30',
     previewHint: 'Tap to see the full-screen alarm and hear its sound',

@@ -463,8 +463,6 @@ export const KAWAL_SEARCH = {
   tileHeight: 84,
   tileHeightBare: 76,
   buttonHeight: 50,
-  emptyTile: 72,
-  emptyIcon: 32,
 } as const;
 
 // Daftar mata kuliah (15:1168) dan keadaan kosongnya (23:9259).
@@ -982,6 +980,7 @@ export const KAWAL_ALARM = {
   radioIcon: 14,
   rowPlay: 36,
   rowPlayIcon: 14,
+  playSwapMs: 180,
   devicePaddingX: 14,
   devicePaddingY: 12,
   deviceTile: 44,

@@ -19,6 +19,8 @@ interface KawalAlarmNative {
   pickCustomSound(maxBytes: number, maxSeconds: number): Promise<unknown>;
   previewSound(source: string, value: string): Promise<boolean>;
   setAlarmFonts(title: string, medium: string, semibold: string, minSize: number): Promise<boolean>;
+  pausePreviewSound(): Promise<boolean>;
+  resumePreviewSound(): Promise<boolean>;
   stopPreviewSound(): Promise<boolean>;
   previewAlarm(source: string, value: string, content: AlarmTexts): Promise<boolean>;
   cancel(id: string): Promise<boolean>;
@@ -104,6 +106,30 @@ export async function stopNativeSoundPreview(): Promise<void> {
     await getNative()?.stopPreviewSound();
   } catch {
   }
+}
+
+export async function pauseNativeSoundPreview(): Promise<boolean> {
+  try {
+    return (await getNative()?.pausePreviewSound()) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/** Melanjutkan dari tempat jedanya. */
+export async function resumeNativeSoundPreview(): Promise<boolean> {
+  try {
+    return (await getNative()?.resumePreviewSound()) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/** Dipanggil saat contoh nada selesai diputar penuh. */
+export function onNativeSoundPreviewEnded(listener: (sound: { source: string; value: string }) => void): () => void {
+  const { DeviceEventEmitter } = require('react-native');
+  const subscription = DeviceEventEmitter.addListener('KawalAlarmSoundEnded', listener);
+  return () => subscription.remove();
 }
 
 export async function getRingtoneTitle(uri: string): Promise<string | null> {

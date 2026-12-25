@@ -22,11 +22,11 @@ import {
   pickCustomSound,
   pickSystemRingtone,
   previewNativeAlarm,
-  previewNativeSound,
-  stopNativeSoundPreview,
   syncNativeAlarmSound,
 } from '../../../services/nativeAlarm.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { SoundPlayButton } from './components/SoundPlayButton.tsx';
+import { useSoundPreview } from './useSoundPreview.ts';
 import { createStyles } from './alarmSound.styles.ts';
 import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
@@ -38,24 +38,25 @@ export default function AlarmSoundScreen() {
   const { t } = useTranslation();
   const [choice, setChoice] = useState<AlarmSoundChoice>(() => getAlarmSoundPreference());
   const [kawalOpen, setKawalOpen] = useState(choice.source === 'kawal');
+  const preview = useSoundPreview();
   const [soundError, setSoundError] = useState<string | null>(null);
 
   useEffect(() => {
     void syncNativeAlarmSound(getAlarmSoundPreference());
-    return () => void stopNativeSoundPreview();
   }, []);
 
-  const apply = async (next: AlarmSoundChoice) => {
+  const apply = async (next: AlarmSoundChoice, restart = false) => {
     setAlarmSoundPreference(next);
     setChoice(next);
     await syncNativeAlarmSound(next);
-    void previewNativeSound(next);
+    if (restart) void preview.play(next);
+    else if (!preview.isPlaying(next)) void preview.toggle(next);
   };
 
   const pickRingtone = async () => {
     const picked = await pickSystemRingtone(choice.source === 'ringtone' ? choice.value : '');
     if (!picked) return;
-    await apply({ source: 'ringtone', value: picked.uri, label: picked.title || undefined });
+    await apply({ source: 'ringtone', value: picked.uri, label: picked.title || undefined }, true);
   };
 
   const pickFile = async () => {
@@ -66,7 +67,7 @@ export default function AlarmSoundScreen() {
       setSoundError(t(errorKey ?? 'notif.customUnreadable'));
       return;
     }
-    await apply({ source: 'custom', value: pick.uri, label: pick.title || undefined });
+    await apply({ source: 'custom', value: pick.uri, label: pick.title || undefined }, true);
   };
 
   const devices: { key: string; icon: LucideIcon; title: string; sub: string; selected: boolean; onPress: () => void }[] = [
@@ -96,6 +97,17 @@ export default function AlarmSoundScreen() {
     },
   ];
 
+  const playButton = (option: AlarmSoundChoice, name: string) => {
+    const playing = preview.isPlaying(option);
+    return (
+      <SoundPlayButton
+        playing={playing}
+        label={t(playing ? 'alarmSound.pauseLabel' : 'alarmSound.playLabel', { name })}
+        onPress={() => void preview.toggle(option)}
+      />
+    );
+  };
+
   return (
     <SafeAreaView style={styles.safe}>
       <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -104,7 +116,7 @@ export default function AlarmSoundScreen() {
         <Pressable
           style={styles.preview}
           onPress={() => {
-            void stopNativeSoundPreview();
+            preview.stop();
             void previewNativeAlarm(choice);
           }}
           accessibilityRole="button"
@@ -162,14 +174,7 @@ export default function AlarmSoundScreen() {
                         <Text style={styles.optionSub}>{t(`alarmSound.kawal.${id}.sub`)}</Text>
                       </View>
                     </Pressable>
-                    <Pressable
-                      style={styles.rowPlay}
-                      onPress={() => void previewNativeSound(option)}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('alarmSound.playLabel', { name })}
-                    >
-                      <Play size={alarm.rowPlayIcon} color={colors.primary} />
-                    </Pressable>
+                    {playButton(option, name)}
                   </View>
                 </View>
               );
@@ -182,27 +187,30 @@ export default function AlarmSoundScreen() {
           {devices.map(({ key, icon: Icon, title, sub, selected, onPress }, index) => (
             <View key={key}>
               {index > 0 && <View style={[styles.divider, styles.deviceDivider]} />}
-              <Pressable
-                style={styles.device}
-                onPress={onPress}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-              >
-                <View style={styles.deviceTile}>
-                  <Icon size={alarm.deviceTileIcon} color={colors.primary} />
-                </View>
-                <View style={styles.optionTexts}>
-                  <Text style={styles.optionTitle}>{title}</Text>
-                  <Text style={styles.optionSub} numberOfLines={1}>
-                    {sub}
-                  </Text>
-                </View>
-                {selected ? (
-                  <Check size={alarm.chevron} color={colors.primary} strokeWidth={3} />
-                ) : (
-                  <ChevronRight size={alarm.chevron} color={colors.textMuted} />
-                )}
-              </Pressable>
+              <View style={styles.deviceRow}>
+                <Pressable
+                  style={styles.device}
+                  onPress={onPress}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                >
+                  <View style={styles.deviceTile}>
+                    <Icon size={alarm.deviceTileIcon} color={colors.primary} />
+                  </View>
+                  <View style={styles.optionTexts}>
+                    <Text style={styles.optionTitle}>{title}</Text>
+                    <Text style={styles.optionSub} numberOfLines={1}>
+                      {sub}
+                    </Text>
+                  </View>
+                  {selected ? (
+                    <Check size={alarm.chevron} color={colors.primary} strokeWidth={3} />
+                  ) : (
+                    <ChevronRight size={alarm.chevron} color={colors.textMuted} />
+                  )}
+                </Pressable>
+                {selected && <View style={styles.devicePlay}>{playButton(choice, title)}</View>}
+              </View>
             </View>
           ))}
         </View>

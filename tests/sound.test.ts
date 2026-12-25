@@ -7,7 +7,8 @@ import { resources } from '../src/i18n/index.ts';
 
 test('sound: default pack is digital and ids are validated', () => {
   assert.equal(DEFAULT_SOUND_PACK, 'digital');
-  assert.deepEqual(SOUND_PACK_IDS, ['marimba', 'digital', 'kaca', 'main', 'soft', 'bubble', 'off']);
+  assert.deepEqual(SOUND_PACK_IDS, ['digital', 'marimba', 'kaca', 'main', 'soft', 'bubble', 'off']);
+  assert.equal(SOUND_PACK_IDS[0], DEFAULT_SOUND_PACK);
   assert.equal(isSoundPackId('kaca'), true);
   assert.equal(isSoundPackId('nope'), false);
 });

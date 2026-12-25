@@ -391,6 +391,7 @@ export const id = {
   },
   alarmSound: {
     playLabel: 'Putar {{name}}',
+    pauseLabel: 'Jeda {{name}}',
     kawalPickHint: 'Pilih satu sebagai nada alarm',
     previewTime: '07:30',
     previewHint: 'Ketuk untuk melihat layar alarm penuh beserta suaranya',

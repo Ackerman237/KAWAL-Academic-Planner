@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { BookOpen, Calendar, Clock, ListChecks, MapPin, Search, X } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
+import { AppKayoEmpty } from '../../components/ui/kawal/AppKayo.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { modalAnimation } from '../../features/device/motion.ts';
 import { daysFull, monthsAbbr } from '../../i18n/dateNames.ts';
@@ -42,6 +43,7 @@ export function SearchModal(props: SearchModalProps) {
   const { theme } = useTheme();
   // Jendela Modal menyalin warna ikon status bar saat dibuka, jadi warnanya diganti sesaat sebelumnya:
   // Beranda memakai ikon putih yang tidak terbaca di latar pencarian.
+  // Latarnya jangan ikut diganti: halaman ini sudah menutupi area jam, dan memutih duluan terlihat berkedip.
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!props.visible) return undefined;
@@ -56,7 +58,7 @@ export function SearchModal(props: SearchModalProps) {
   if (!props.visible) return null;
   return (
     <>
-      <StatusBar style={theme.isDark ? 'light' : 'dark'} backgroundColor={theme.kawal.colors.bg} />
+      <StatusBar style={theme.isDark ? 'light' : 'dark'} />
       {ready && <SearchContent {...props} />}
     </>
   );
@@ -169,9 +171,7 @@ function SearchContent({ onClose, semesterId }: SearchModalProps) {
   const renderNotFound = () => (
     <>
       <View style={styles.notFound}>
-        <View style={styles.notFoundTile}>
-          <Search size={search.emptyIcon} color={colors.primary} strokeWidth={2} />
-        </View>
+        <AppKayoEmpty mood="calm" item="magnifier" />
         <Text style={styles.notFoundTitle}>{t('pickers.noResults', { query })}</Text>
         <Text style={styles.notFoundBody}>{t('search.notFoundBody')}</Text>
       </View>

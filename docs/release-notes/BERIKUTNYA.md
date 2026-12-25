@@ -22,7 +22,7 @@
 - **Tentang KAWAL**: Sekarang dibuka dari foto profil di Beranda, lengkap dengan penanda bila ada versi baru. Ada juga asal nama KAWAL (KAlender dan jadWAL) dan perkenalan Kayo, yang bisa diketuk, dielus, dan ditahan. Kalau mau mendukung pengembangannya, ada tombol traktir kopi lewat Saweria (tidak wajib).
 - **Ganti semester**: Pemilih semester di Mata kuliah lebih ringkas. Tambah, ubah, dan hapus semester ada di Pengaturan > Semester.
 - **Jadwal di Detail mata kuliah**: Jenis jadwal (kuliah atau praktikum) kini jadi label kecil di atas hari, dengan jam dan ruang di bawahnya.
-- **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru, dengan enam set suara (bawaannya Digital bersih) dan lima nada alarm baru (kini bawaan alarm, menggantikan nada HP). Keterangan tiap Mode performa juga diperjelas.
+- **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru, dengan enam set suara (bawaannya Digital bersih) dan lima nada alarm baru (kini bawaan alarm, menggantikan nada HP). Contoh nada alarm diputar penuh, bisa dijeda lalu dilanjutkan. Keterangan tiap Mode performa juga diperjelas.
 - **Pop up pembaruan**: Lebih besar dan menjelaskan apa saja yang baru.
 ## Yang diperbaiki
 - **Jadwal dini hari**: Kelas dan kegiatan pukul 00.00 sampai 07.00 sekarang terlihat di Kalender.

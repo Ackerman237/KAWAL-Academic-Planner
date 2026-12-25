@@ -23,7 +23,7 @@ object AlarmSound {
     else -> null
   }
 
-  private fun createPlayer(ctx: Context, uri: Uri): MediaPlayer = MediaPlayer().apply {
+  private fun createPlayer(ctx: Context, uri: Uri, loop: Boolean): MediaPlayer = MediaPlayer().apply {
     setAudioAttributes(
       AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ALARM)
@@ -31,20 +31,21 @@ object AlarmSound {
         .build()
     )
     setDataSource(ctx, uri)
-    isLooping = true
+    isLooping = loop
     prepare()
     start()
   }
 
-  fun start(ctx: Context, source: String, value: String): MediaPlayer? {
+  /** `loop` = false untuk contoh: nadanya diputar penuh sekali. */
+  fun start(ctx: Context, source: String, value: String, loop: Boolean = true): MediaPlayer? {
     resolve(ctx, source, value)?.let { uri ->
       try {
-        return createPlayer(ctx, uri)
+        return createPlayer(ctx, uri, loop)
       } catch (e: Exception) {
       }
     }
     return try {
-      createPlayer(ctx, systemUri(ctx))
+      createPlayer(ctx, systemUri(ctx), loop)
     } catch (e: Exception) {
       null
     }

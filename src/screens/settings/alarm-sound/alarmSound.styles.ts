@@ -90,9 +90,13 @@ export const createStyles = ({ kawal }: AppTheme) => {
       justifyContent: 'center',
       backgroundColor: colors.primarySoft,
     },
+    rowPlayIcon: { position: 'absolute' },
 
     // Dari HP-mu
+    deviceRow: { flexDirection: 'row', alignItems: 'center' },
+    devicePlay: { paddingRight: alarm.devicePaddingX },
     device: {
+      flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       gap: alarm.deviceGap,

@@ -10,8 +10,6 @@ import android.graphics.drawable.GradientDrawable
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -39,11 +37,6 @@ class AlarmActivity : Activity() {
   }
 
   private var previewPlayer: MediaPlayer? = null
-  private val previewHandler = Handler(Looper.getMainLooper())
-  private val stopPreviewSound = Runnable {
-    AlarmSound.stop(previewPlayer)
-    previewPlayer = null
-  }
 
   private fun dp(v: Float): Int = (v * resources.displayMetrics.density).toInt()
 
@@ -198,8 +191,8 @@ class AlarmActivity : Activity() {
         this,
         intent.getStringExtra(EXTRA_PREVIEW_SOURCE) ?: "system",
         intent.getStringExtra(EXTRA_PREVIEW_VALUE) ?: "",
+        loop = false,
       )
-      previewHandler.postDelayed(stopPreviewSound, PREVIEW_SOUND_MS)
     }
 
     val filter = IntentFilter(AlarmService.ACTION_STOPPED_BROADCAST)
@@ -217,8 +210,8 @@ class AlarmActivity : Activity() {
   }
 
   override fun onDestroy() {
-    previewHandler.removeCallbacks(stopPreviewSound)
-    stopPreviewSound.run()
+    AlarmSound.stop(previewPlayer)
+    previewPlayer = null
     try {
       unregisterReceiver(closeReceiver)
     } catch (e: Exception) {
@@ -230,6 +223,5 @@ class AlarmActivity : Activity() {
     const val EXTRA_PREVIEW = "preview"
     const val EXTRA_PREVIEW_SOURCE = "previewSource"
     const val EXTRA_PREVIEW_VALUE = "previewValue"
-    private const val PREVIEW_SOUND_MS = 8_000L
   }
 }
