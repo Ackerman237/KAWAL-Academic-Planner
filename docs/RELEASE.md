@@ -40,6 +40,7 @@ Tanpa keystore, build berhenti dengan pesan jelas. `-LocalDebugSigning` hanya un
 - `app.config.ts` -> `version`
 - `src/config/appVersion.ts` -> `APP_VERSION` (dibandingkan dengan rilis GitHub oleh popup pembaruan)
 - `android/app/build.gradle` -> `versionCode` (harus naik tiap rilis, kalau tidak update ditolak Android) dan `versionName`
+- `site/js/config.js` -> tambah versinya di `versi` (pilihan di form masukan website)
 
 `tests/appUpdate.test.ts` gagal bila `APP_VERSION`, `version`, dan `versionName` tidak sama.
 

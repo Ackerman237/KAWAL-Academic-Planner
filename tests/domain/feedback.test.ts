@@ -10,6 +10,7 @@ import {
   githubIssueUrl,
   reportAnswers,
 } from '../../src/domain/feedback.ts';
+import { APP_VERSION } from '../../src/config/appVersion.ts';
 import { sendToServer } from '../../src/services/feedbackApi.ts';
 import { resources } from '../../src/i18n/index.ts';
 
@@ -80,4 +81,10 @@ test('masukan: kiriman ke server hanya versi dan jawaban; gagal dilaporkan', asy
     throw new TypeError('offline');
   }) as typeof fetch;
   assert.equal(await sendToServer('1.0.0', answers, offline), false);
+});
+
+test('masukan: versi aplikasi sekarang bisa dipilih di form situs', () => {
+  const window: { KAWAL_CONFIG?: { versi: string[] } } = {};
+  runInNewContext(readFileSync(new URL('../../site/js/config.js', import.meta.url), 'utf8'), { window });
+  assert.ok(window.KAWAL_CONFIG?.versi.includes(APP_VERSION));
 });
