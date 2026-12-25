@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View, Animated, StatusBar, TouchableWithoutFeedback, Easing, BackHandler, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
 import { ADD_ACTION_EVENT, NAV_COVERED_EVENT, OPEN_ADD_MENU_EVENT } from '../../features/device/navEvents.ts';
+import { useRouterReady } from '../../features/device/routerReady.ts';
 import { useIdleNav } from './useIdleNav.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
@@ -70,9 +71,10 @@ export default function TabsLayoutScreen() {
   // Hanya gaya melayang; saat tutorial navbar tetap ada.
   const navHidden = idleNav.idle && THEME.kawal.look.navStyle === 'FLOATING' && !tour;
   const tourRoute = tour?.route;
+  const routerReady = useRouterReady();
   useEffect(() => {
-    if (tourRoute) router.navigate(tourRoute as never);
-  }, [tourIndex, tourRoute]);
+    if (tourRoute && routerReady) router.navigate(tourRoute as never);
+  }, [tourIndex, tourRoute, routerReady]);
   const [rootHeight, setRootHeight] = useState<number>(0);
   const { width: screenWidth } = useWindowDimensions();
   const rootRef = useRef<View>(null);
@@ -177,13 +179,13 @@ export default function TabsLayoutScreen() {
   // Tombol di widget membuka "/?add=task"; "menu" membuka menunya.
   const { add } = useGlobalSearchParams<{ add?: string }>();
   useEffect(() => {
-    if (!add || pathname !== '/') return;
+    if (!add || pathname !== '/' || !routerReady) return;
     router.setParams({ add: undefined });
     if (!onboardingRepo.hasCompletedOnboarding()) return;
     const action = ADD_ACTIONS.find((id) => id === add);
     if (action) selectAction.current(action);
     else if (!isMenuOpenRef.current) openMenu();
-  }, [add, pathname, router, openMenu]);
+  }, [add, pathname, router, openMenu, routerReady]);
 
   // Bilah jam di luar jangkauan tirai, jadi warnanya disamakan dengan bagian atas layar yang meredup.
   const tourVisible = tour !== null && TAB_PATHS.includes(pathname) && rootHeight > 0;
