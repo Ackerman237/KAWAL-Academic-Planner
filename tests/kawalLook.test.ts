@@ -102,15 +102,32 @@ test('tema memakai palet dan font terpilih', () => {
   assert.equal(kawal.look, look);
 });
 
-test('warna sorot: hanya Hutan yang kuning, semua terbaca di atas warna utama', () => {
+/** Jarak OKLab: beda yang terasa di mata, 0 berarti sama. */
+function colorGap(a: string, b: string): number {
+  const lab = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    const l = Math.cbrt(0.4122 * r + 0.5363 * g + 0.0514 * bl);
+    const m = Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * bl);
+    const s = Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * bl);
+    return [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.978 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s];
+  };
+  const [x, y] = [lab(a), lab(b)];
+  return Math.hypot(...x.map((v, i) => v - y[i]!));
+}
+
+test('warna sorot jelas beda dari tulisan putih dan terbaca di atas warna utama', () => {
   const lum = (hex: string) =>
     [1, 3, 5]
       .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
       .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
       .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i]!, 0);
   for (const id of KAWAL_PALETTE_IDS) {
-    const { hero } = buildKawalTheme(false, { ...DEFAULT_KAWAL_LOOK, palette: id });
-    assert.equal(hero.accent === '#FFD84D', id === 'HUTAN', id);
+    const { hero, alarm } = buildKawalTheme(false, { ...DEFAULT_KAWAL_LOOK, palette: id });
+    const gap = colorGap(hero.accent, alarm.screen.text);
+    assert.ok(gap >= 0.12, `${id} beda dari putih ${gap.toFixed(3)}`);
     const contrast = (lum(hero.accent) + 0.05) / (lum(hero.bg) + 0.05);
     assert.ok(contrast >= 4.5, `${id} ${contrast.toFixed(2)}`);
   }

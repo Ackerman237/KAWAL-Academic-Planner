@@ -22,6 +22,7 @@ Permintaan pemilik: warna langsung memberi arti sebelum tulisannya dibaca, pilih
 - Merah: bahaya, terlambat, gagal. Kuning: segera (tenggat dalam 24 jam) atau perlu perhatian. Hijau (`success`): berhasil atau selesai. Ketiganya tidak ikut warna palet. Tulisan dan ikon tetap ada sebagai penegas.
 - Hijau berhasil condong ke biru supaya beda dari merah bagi buta warna merah-hijau (selisih 15 sampai 19; mata normal 52 sampai 53). Latar lembut merah dan hijau hanya 6 sampai 9, jadi jangan dipakai tanpa ikon atau kata.
 - Palet baru: Tosca, Langit, Malam, Anggur. Dirancang lewat hitungan, tidak ada di Figma. Warna utamanya berjarak minimal 18 dari merah bahaya di semua simulasi.
+- Warna sorot (`KAWAL_SPOT`) diganti atas permintaan pemilik karena "1 tugas" di sapaan nyaris sama dengan tulisan putihnya. Selisih dari putih kini 22 sampai 27 (tadinya 6 sampai 22), kontras tetap minimal 4,5. Latar sedang hanya menyisakan kuning, jingga muda, dan hijau muda sebagai warna yang cukup terang sekaligus beda dari putih, jadi kuning tidak lagi khusus Hutan.
 - Jingga terang digelapkan dan warna lembut Zaitun serta Jingga dimudakan supaya lolos 4,5.
 - Masih dekat dengan merah bahaya bagi buta warna: Zaitun, Jingga, Mawar gelap, Hutan gelap. Dibiarkan karena itu ciri paletnya.
 - `tests/kawalLook.test.ts` menjaga kontras 4,5 untuk semua pasangan ini di 12 palet, terang dan gelap.

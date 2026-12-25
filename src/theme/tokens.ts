@@ -1129,22 +1129,22 @@ export const KAWAL_SHADOWS = {
 } as const;
 
 /**
- * Warna sorot (10%) di atas warna utama palet, dipilih per palet (2026-12-25): senada
- * (rona sama, lebih terang) atau lawan yang dilembutkan. Hanya Hutan yang tetap kuning.
+ * Warna sorot (10%) di atas warna utama palet. Harus jelas beda dari tulisan putih di sebelahnya
+ * ("*1 tugas* lewat tenggat"), jadi cerah dan pekat: warna senada yang pucat tidak terbaca sebagai sorotan.
  */
 export const KAWAL_SPOT: Record<KawalPaletteId, string> = {
   HUTAN: '#FFD84D',
-  LAUT: '#BCE4F1',
-  ZAITUN: '#E5F1BC',
-  MAWAR: '#ADEBDF',
-  BIRU: '#BCD5F1',
-  UNGU: '#DBEBAD',
-  JINGGA: '#FBEBDD',
-  BATU: '#EBCCAD',
-  TOSCA: '#FBE3D3',
-  LANGIT: '#E3F1FC',
-  MALAM: '#F4C9B0',
-  ANGGUR: '#F3CDE6',
+  LAUT: '#FFC46B',
+  ZAITUN: '#C4F56B',
+  MAWAR: '#FFDB70',
+  BIRU: '#FFC94D',
+  UNGU: '#C5EA5A',
+  JINGGA: '#FFEB55',
+  BATU: '#FFB454',
+  TOSCA: '#FFE45C',
+  LANGIT: '#FFE45C',
+  MALAM: '#FFA96B',
+  ANGGUR: '#FFB454',
 };
 
 export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL_LOOK) {

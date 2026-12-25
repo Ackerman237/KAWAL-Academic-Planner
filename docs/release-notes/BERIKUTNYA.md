@@ -3,7 +3,7 @@
 ## Fitur baru
 - **Pertemuan per mata kuliah**: Tiap pertemuan punya catatan, tautan, file, dan tugasnya sendiri.
 - **Batalkan atau pindahkan kelas**: Satu pertemuan bisa dibatalkan atau dipindah tanpa mengubah jadwal mingguan. Kalau dipindah ke online, tautan Meet atau Zoom bisa disimpan dan dibuka lewat tombol Gabung kelas.
-- **Tampilan pilihanmu**: Dua belas palet warna dengan warna sorot yang serasi, enam pilihan font (berlaku di judul, isi, dan layar alarm), dan gaya navbar baru. Di semua palet, merah berarti terlambat atau gagal, kuning tenggat dalam 24 jam, dan hijau berhasil.
+- **Tampilan pilihanmu**: Dua belas palet warna dengan warna sorot yang jelas, enam pilihan font (berlaku di judul, isi, dan layar alarm), dan gaya navbar baru. Di semua palet, merah berarti terlambat atau gagal, kuning tenggat dalam 24 jam, dan hijau berhasil.
 - **Profil**: Isi data diri, pasang foto, dan pilih bingkai foto yang terbuka lewat pencapaian. Cadangan data kini memuat foto dan data diri, dan isinya bisa dipilih. Nama berkasnya juga lebih rapi. Nama panggilanmu muncul di Beranda.
 - **Cerita pembuka menyapamu**: Memakai nama panggilanmu, dan istilahnya mengikuti pelajar atau mahasiswa.
 - **Untuk pelajar juga**: Perkenalan awal yang baru, bisa dipakai mahasiswa maupun pelajar sekolah.
