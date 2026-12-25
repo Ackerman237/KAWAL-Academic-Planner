@@ -53,7 +53,7 @@ Gerakan naik turun tetap untuk menggulir layar.
 
 ## 4. Bingkai foto Kayo
 Memakai sistem bingkai yang ada (lapisan belakang dan depan, dialog hadiah).
-- **Kayo mengintip**: terbuka setelah tiga langkah Misi pertama selesai. Kepalanya muncul dari tepi bawah dan menimpa sedikit foto. Pengguna lama yang datanya sudah memenuhi langsung mendapatkannya.
+- **Kayo mengintip**: terbuka setelah tiga langkah Misi pertama selesai. Kayo muncul dari pojok kanan bawah, sedikit miring, dan menimpa sedikit foto (dipilih pemilik 2026-12-25; gambarnya `corner` di `design-refs/kayo/contoh-pose.html`). Pengguna lama yang datanya sudah memenuhi langsung mendapatkannya.
 - **Kayo memeluk**: terbuka setelah 50 tugas selesai. Badannya di belakang foto dan kedua sisinya menjepit lingkaran.
 Wajah pengguna harus tetap terlihat: bagian yang tertutup paling banyak seperlima bawah foto. Dicek juga di ukuran kecil Beranda.
 
