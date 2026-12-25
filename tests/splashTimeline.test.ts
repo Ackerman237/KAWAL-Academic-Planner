@@ -203,6 +203,12 @@ test('cerita: sapaan di atas tombol berulang tanpa sambungan, balonnya hanya saa
   assert.equal(STORY.storyKayo(STORY.STORY_STILL).happy, 1, 'tampilan hemat gerak: sedang menyapa');
 });
 
+test('cerita: zoom kamera kembali ke ukuran asli sebelum kata KAWAL mendarat', () => {
+  const [shake, zoom, drop] = STORY.storyCamera(STORY.CAMERA_REST);
+  assert.ok(near(shake, 0, 0.01) && near(zoom, 1, 1e-6) && near(drop, 0, 1e-6));
+  assert.ok(STORY.CAMERA_REST < STORY.STORY_LEAP.land);
+});
+
 test('mata Kayo: melebur jadi huruf K tanpa putus', () => {
   const numbers = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
   let prev = numbers(kayoEyes({ ...KAYO_IDLE, open: 0.5 })[0]);

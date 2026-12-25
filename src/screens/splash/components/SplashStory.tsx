@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { getProfile } from '../../../data/repositories/profileRepo.ts';
 import { clamp01, easeOut, kayoShadow, ring, smooth, springUp } from '../../../domain/kayo.ts';
 import {
-  BIG_LAND, BLOCKS, BURST, BUTTON_AT, CAPTIONS, GREETINGS, LANDS, PEEK_AT, STORY_DUST, STORY_LAYOUT as L, STORY_LEAP,
+  BIG_LAND, BLOCKS, BURST, BUTTON_AT, CAMERA_REST, CAPTIONS, GREETINGS, LANDS, PEEK_AT, STORY_DUST, STORY_LAYOUT as L, STORY_LEAP,
   TAGLINE_AT, blockPose, storyCamera, storyKayo, storySink,
 } from '../../../domain/splashStory.ts';
 import { KAWAL_ALARM, KAWAL_SPACE } from '../../../theme/tokens.ts';
@@ -94,6 +94,7 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
   // Sikap Kayo dan jadwalnya dihitung sekali per bingkai.
   const kayo = useDerivedValue(() => storyKayo(time.value));
   const before = useClip(time, 0, STORY_LEAP.leap);
+  const cameraTime = useClip(time, 0, CAMERA_REST);
   const blocks = useDerivedValue(() => BLOCKS.map((_, i) => blockPose(i, before.value)));
   // Tertimbun: di belakang tumpukan. Sesudah meledak: di depan semuanya.
   const buried = useDerivedValue(() => time.value < BURST);
@@ -143,7 +144,7 @@ export const SplashStory: React.FC<SplashStoryProps> = ({ replay = false, onReve
         <StoryExit u={u} />
 
         <SplashStage width={width} height={height}>
-          <SplashLayer time={before} frame={worldFrame} style={stageStyles.fill}>
+          <SplashLayer time={cameraTime} frame={worldFrame} style={stageStyles.fill}>
             <StoryClockFace time={time} />
             <StageGround time={time} sinkAt={STORY_LEAP.leap} sink={storySink} />
             <StoryBlast time={time} />

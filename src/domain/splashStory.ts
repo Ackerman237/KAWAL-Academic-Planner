@@ -444,6 +444,8 @@ export function storyKayo(t: number): KayoPose {
 // ---------------------------------------------------------------------------
 // Panggung
 
+/** Zoom kamera sudah kembali ke 1; kata KAWAL dan tagline baru sejajar sesudah ini. */
+export const CAMERA_REST = STORY_LEAP.leap + 0.32;
 /** [geser Y, zoom, geser ke bawah saat zoom] */
 export function storyCamera(t: number): [number, number, number] {
   'worklet';
