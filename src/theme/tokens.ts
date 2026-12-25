@@ -526,6 +526,9 @@ export const KAWAL_SETTINGS = {
 } as const;
 
 // Onboarding (22:6317 sampai 22:6590).
+/** Warna resmi logo Google, dipakai tombol "Lanjutkan dengan Google". */
+export const GOOGLE_MARK = { red: '#EA4335', blue: '#4285F4', yellow: '#FBBC05', green: '#34A853' } as const;
+
 export const KAWAL_ONBOARDING = {
   top: 4,
   progressGap: 12,

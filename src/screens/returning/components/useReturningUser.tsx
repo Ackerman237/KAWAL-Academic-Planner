@@ -16,7 +16,7 @@ interface Options {
   onNoSemester: () => void;
 }
 
-/** Jalur "Sudah pernah pakai" di langkah pertama: pulihkan dari akun Google atau berkas. */
+/** Aksi layar "Selamat datang kembali": pulihkan dari akun Google atau berkas. */
 export function useReturningUser({ onDone, onNoSemester }: Options) {
   const { t } = useTranslation();
   const { show, dialog } = useBackupDialog();
@@ -92,19 +92,6 @@ export function useReturningUser({ onDone, onNoSemester }: Options) {
     });
   };
 
-  const open = () => {
-    if (busy) return;
-    show({
-      icon: 'restore',
-      title: t('onboarding.returningTitle'),
-      message: t('onboarding.returningMsg'),
-      confirmLabel: t('onboarding.returningDrive'),
-      cancelLabel: t('onboarding.returningFile'),
-      onConfirm: confirmed(() => void fromDrive()),
-      onCancel: confirmed(() => void restoreFromFile()),
-    });
-  };
-
   const views = (
     <>
       {restoreViews}
@@ -112,5 +99,10 @@ export function useReturningUser({ onDone, onNoSemester }: Options) {
     </>
   );
 
-  return { open, views };
+  return {
+    busy,
+    fromDrive: confirmed(() => void fromDrive()),
+    fromFile: confirmed(() => void restoreFromFile()),
+    views,
+  };
 }

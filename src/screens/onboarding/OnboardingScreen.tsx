@@ -18,7 +18,7 @@ import { choosePhoto, removePhoto, type PhotoSource } from '../../features/profi
 import { activateReminders, markRemindersAsked } from '../../features/onboarding/reminders.ts';
 import { isNotificationPermissionGranted } from '../../services/alarmScheduler.ts';
 import { showToast } from '../../features/feedback/toast.ts';
-import { finishFirstStory, requestFirstStory } from '../../features/splash/firstStory.ts';
+import { requestFirstStory } from '../../features/splash/firstStory.ts';
 import { TOTAL_STEPS, draftStage, suggestPeriod, type OnboardingDraft } from '../../domain/onboarding.ts';
 import { profileInitial, type Profile } from '../../domain/profile.ts';
 import { validateSemesterPeriod } from '../../domain/validation.ts';
@@ -28,7 +28,6 @@ import { GradeStep, KindStep } from './components/LevelSteps.tsx';
 import { NameStep, PhotoStep, SchoolStep } from './components/ProfileSteps.tsx';
 import { PeriodStep, ReminderStep, SummaryStep } from './components/FinishSteps.tsx';
 import { createStyles } from './onboarding.styles.ts';
-import { useReturningUser } from './components/useReturningUser.tsx';
 import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 const SKIPPABLE = [4, 5, 6, 7];
@@ -65,17 +64,6 @@ export default function OnboardingScreen() {
   const editProfile = (patch: Partial<Profile>) => setProfile(saveProfile(patch));
   const goTo = (target: number) => update({ step: target });
 
-  const returning = useReturningUser({
-    onDone: () => {
-      onboardingRepo.clearDraft();
-      // Pengguna lama tidak perlu cerita pembuka lagi.
-      finishFirstStory();
-      completeOnboarding();
-      router.replace('/(tabs)');
-    },
-    onNoSemester: () => setProfile(getProfile()),
-  });
-
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -88,6 +76,7 @@ export default function OnboardingScreen() {
         }
         return true;
       });
+      setProfile(getProfile());
       // Status pengingat bisa berubah di layar izin Android.
       isNotificationPermissionGranted().then(setReminders);
       return () => subscription.remove();
@@ -291,7 +280,7 @@ export default function OnboardingScreen() {
           />
         </Reveal>
         {step === 1 && (
-          <Pressable onPress={returning.open} style={styles.link} accessibilityRole="button">
+          <Pressable onPress={() => router.push('/onboarding/returning')} style={styles.link} accessibilityRole="button">
             <Text style={styles.linkText}>{t('onboarding.returning')}</Text>
           </Pressable>
         )}
@@ -308,7 +297,6 @@ export default function OnboardingScreen() {
         onChange={(value) => picking && update(picking === 'start' ? { startDate: value } : { endDate: value })}
         onClose={() => setPicking(null)}
       />
-      {returning.views}
       <PhotoSheet
         visible={photoOpen}
         hasPhoto={profile.photoUri !== ''}
