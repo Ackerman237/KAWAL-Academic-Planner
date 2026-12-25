@@ -1,12 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="KAWAL App Icon">
   <title>KAWAL - Kalender &amp; Jadwal Akademik</title>
   <desc>Official Academic Neo-Brutalist logomark for KAWAL mobile app</desc>
-  <!-- Mechanical Hard Shadow -->
   <rect x="98" y="98" width="844" height="844" rx="182" fill="#171717"/>
-  <!-- Periwinkle Squircle Base -->
   <rect id="base" x="74" y="74" width="844" height="844" rx="182" fill="#B8C9FF" stroke="#171717" stroke-width="20"/>
 
-  <!-- Yellow Ruler Stem -->
   <g id="bar">
     <rect x="240" y="206" width="140" height="580" rx="16" fill="#FFD84D" stroke="#171717" stroke-width="20"/>
     <g stroke="#171717" stroke-width="14" stroke-linecap="round">
@@ -17,9 +14,7 @@
     </g>
   </g>
 
-  <!-- White Chevron Arm -->
   <polygon id="chev" points="440,497 554,322 704,322 590,497 778,786 628,786" fill="#FFFFFF" stroke="#171717" stroke-width="20" stroke-linejoin="round"/>
 
-  <!-- Coral Alert Dot -->
   <circle id="dot" cx="662" cy="226" r="42" fill="#FF705D" stroke="#171717" stroke-width="20"/>
 </svg>

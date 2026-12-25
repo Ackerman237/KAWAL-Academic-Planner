@@ -1,465 +1,169 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { X } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
-import { Check } from 'lucide-react-native';
-import type { AppTheme } from '../../../theme/tokens.ts';
+import { AppSheet } from '../../../components/ui/kawal/AppSheet.tsx';
+import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
+import { AppChip } from '../../../components/ui/kawal/AppChip.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
-import { isTactileEnabled } from '../../../features/device/motion.ts';
-import { KawalSheet } from '../../../components/ui/KawalSheet.tsx';
-import { ModalActions } from '../../../components/ui/ModalActions.tsx';
-import type { TaskPriority } from '../../../domain/types.ts';
-
-export interface TaskFilterOptions {
-  courseId: string | null;
-  priority: TaskPriority | null;
-  sortBy: 'deadline' | 'priority' | 'course';
-}
+import type { Course, TaskPriority, TaskType } from '../../../domain/types.ts';
+import {
+  DEFAULT_TASK_FILTERS,
+  isTaskFilterActive,
+  type TaskDueWindow,
+  type TaskFilterOptions,
+  type TaskSort,
+} from '../../../domain/taskFilter.ts';
+import { createStyles } from './taskFilterModal.styles.ts';
 
 export interface TaskFilterModalProps {
   visible: boolean;
-  courses: { id: string; name: string; colorKey: string }[];
+  courses: Course[];
   filters: TaskFilterOptions;
+  /** Jumlah tugas yang akan tampil dengan pilihan tersebut. */
+  countResults: (filters: TaskFilterOptions) => number;
   onApply: (filters: TaskFilterOptions) => void;
   onClose: () => void;
 }
 
-const DEFAULT_FILTERS: TaskFilterOptions = {
-  courseId: null,
-  priority: null,
-  sortBy: 'deadline',
-};
+interface Option<T> {
+  value: T;
+  label: string;
+}
 
-export const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
-  visible,
-  courses,
-  filters,
-  onApply,
-  onClose,
-}) => {
-  const { theme: THEME } = useTheme();
+export function TaskFilterModal({ visible, courses, filters, countResults, onApply, onClose }: TaskFilterModalProps) {
   const styles = useThemedStyles(createStyles);
+  const { theme } = useTheme();
+  const { colors, filter: layout } = theme.kawal;
   const { t } = useTranslation();
-  const [localFilters, setLocalFilters] = useState<TaskFilterOptions>(filters);
+  const [draft, setDraft] = useState<TaskFilterOptions>(filters);
 
   useEffect(() => {
-    if (visible) {
-      if (filters.courseId !== null && !courses.some((c) => c.id === filters.courseId)) {
-        setLocalFilters({ ...filters, courseId: null });
-      } else {
-        setLocalFilters(filters);
-      }
-    }
-  }, [visible, filters, courses]);
+    if (visible) setDraft(filters);
+  }, [visible, filters]);
 
-  const handleReset = () => {
-    setLocalFilters(DEFAULT_FILTERS);
-  };
+  const renderGroup = <K extends keyof TaskFilterOptions>(
+    title: string,
+    key: K,
+    options: Option<TaskFilterOptions[K]>[]
+  ) => (
+    <View style={styles.group}>
+      <Text style={styles.groupLabel}>{title}</Text>
+      <View style={styles.pills}>
+        {options.map((option, index) => {
+          const selected = draft[key] === option.value;
+          return (
+            <AppChip
+              key={String(option.value)}
+              label={option.label}
+              selected={selected}
+              onPress={() => setDraft((prev) => ({ ...prev, [key]: option.value }))}
+              style={isOrphan(key, index, options.length) ? styles.pillNatural : styles.pill}
+              labelStyle={selected ? undefined : styles.pillIdle}
+            />
+          );
+        })}
+      </View>
+    </View>
+  );
 
-  const handleApply = () => {
-    onApply(localFilters);
-    onClose();
-  };
+  // Pil yang sendirian di baris terakhir tidak diregangkan (44:2329).
+  const isOrphan = (key: keyof TaskFilterOptions, index: number, count: number) =>
+    index === count - 1 && (key === 'sortBy' || (key === 'courseId' && count % 2 === 1));
+
+  const sortOptions: Option<TaskSort>[] = [
+    { value: 'deadline', label: t('tasks.sortDeadline') },
+    { value: 'priority', label: t('tasks.sortPriority') },
+    { value: 'course', label: t('tasks.sortCourse') },
+    { value: 'newest', label: t('tasks.sortNewest') },
+  ];
+  const typeOptions: Option<TaskType | null>[] = [
+    { value: null, label: t('status.all') },
+    ...(['ASSIGNMENT', 'REPORT', 'QUIZ', 'PROJECT'] as TaskType[]).map((type) => ({
+      value: type,
+      label: t(`tasks.kind${type}`),
+    })),
+  ];
+  const priorityOptions: Option<TaskPriority | null>[] = [
+    { value: null, label: t('status.all') },
+    { value: 2, label: t('priority.high') },
+    { value: 1, label: t('priority.medium') },
+    { value: 0, label: t('priority.low') },
+  ];
+  const courseOptions: Option<string | null>[] = [
+    { value: null, label: t('tasks.allCourses') },
+    ...courses.map((course) => ({ value: course.id, label: course.name })),
+  ];
+  const windowOptions: Option<TaskDueWindow>[] = [
+    { value: 'ALL', label: t('tasks.windowAll') },
+    { value: 'TODAY', label: t('tasks.windowToday') },
+    { value: 'WEEK', label: t('tasks.windowWeek') },
+  ];
 
   return (
-    <KawalSheet
+    <AppSheet
       visible={visible}
       onClose={onClose}
-      title={t('tasks.filterTitle')}
-      closeLabel={t('tasks.close')}
+      closeLabel={t('tasks.closeFilterA11y')}
       footer={
-        <ModalActions>
-          <Pressable
-            style={({ pressed }) => [
-              styles.resetButton,
-              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-            onPress={handleReset}
-            accessibilityRole="button"
-            accessibilityLabel={t('tasks.resetA11y')}
-          >
-            <Text style={styles.resetButtonText}>{t('actions.reset')}</Text>
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [
-              styles.applyButton,
-              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-            onPress={handleApply}
-            accessibilityRole="button"
-            accessibilityLabel={t('tasks.applyA11y')}
-          >
-            <Text style={styles.applyButtonText}>{t('tasks.apply')}</Text>
-          </Pressable>
-        </ModalActions>
+        <>
+          <AppButton
+            title={t('actions.reset')}
+            variant="secondary"
+            onPress={() => setDraft(DEFAULT_TASK_FILTERS)}
+            style={styles.reset}
+          />
+          <AppButton
+            title={isTaskFilterActive(draft) ? t('tasks.applyCount', { count: countResults(draft) }) : t('tasks.apply')}
+            onPress={() => {
+              onApply(draft);
+              onClose();
+            }}
+            style={styles.apply}
+          />
+        </>
       }
     >
-            {/* 1. Urutkan Berdasarkan */}
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>{t('tasks.sortBy')}</Text>
-              <View style={styles.gridRow3}>
-                {[
-                  { key: 'deadline' as const, label: t('tasks.sortDeadline') },
-                  { key: 'priority' as const, label: t('tasks.sortPriority') },
-                  { key: 'course' as const, label: t('tasks.sortCourse') },
-                ].map((item) => {
-                  const isSelected = localFilters.sortBy === item.key;
-                  return (
-                    <Pressable
-                      key={item.key}
-                      style={[styles.gridBtn, isSelected && styles.gridBtnActive]}
-                      onPress={() => setLocalFilters((prev) => ({ ...prev, sortBy: item.key }))}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: isSelected }}
-                    >
-                      <Text style={[styles.gridBtnText, isSelected && styles.gridBtnTextActive]}>
-                        {item.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
+      <View style={styles.header}>
+        <Text style={styles.title} accessibilityRole="header">{t('tasks.filterTitle')}</Text>
+        <Pressable
+          style={styles.close}
+          onPress={onClose}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t('tasks.closeFilterA11y')}
+        >
+          <X size={layout.closeIcon} color={colors.textMuted} strokeWidth={2} />
+        </Pressable>
+      </View>
 
-            {/* 2. Filter Prioritas */}
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>{t('tasks.priorityHeader')}</Text>
-              <View style={styles.gridRow4}>
-                <Pressable
-                  style={[styles.gridBtn, localFilters.priority === null && styles.gridBtnActive]}
-                  onPress={() => setLocalFilters((prev) => ({ ...prev, priority: null }))}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: localFilters.priority === null }}
-                >
-                  <Text
-                    style={[
-                      styles.gridBtnText,
-                      localFilters.priority === null && styles.gridBtnTextActive,
-                    ]}
-                  >
-                    {t('status.all')}
-                  </Text>
-                </Pressable>
-                {[
-                  { value: 2 as TaskPriority, label: t('priority.high'), color: THEME.colors.coral },
-                  { value: 1 as TaskPriority, label: t('priority.medium'), color: THEME.colors.primary },
-                  { value: 0 as TaskPriority, label: t('priority.low'), color: THEME.colors.tintPeriwinkle },
-                ].map((item) => {
-                  const isSelected = localFilters.priority === item.value;
-                  return (
-                    <Pressable
-                      key={item.value}
-                      style={[styles.gridBtn, isSelected && styles.gridBtnActive]}
-                      onPress={() => setLocalFilters((prev) => ({ ...prev, priority: item.value }))}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: isSelected }}
-                    >
-                      <View style={[styles.priorityDot, { backgroundColor: item.color }]} />
-                      <Text style={[styles.gridBtnText, isSelected && styles.gridBtnTextActive]}>
-                        {item.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* 3. Filter Mata Kuliah */}
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>{t('tasks.courseHeader')}</Text>
-              <ScrollView
-                style={styles.courseScrollContainer}
-                nestedScrollEnabled
-                showsVerticalScrollIndicator={true}
-              >
-                <View style={styles.courseListWrapper}>
-                  {/* Opsi: Semua Mata Kuliah (Hanya tampil jika ada mata kuliah di semester aktif) */}
-                  {courses.length > 0 && (
-                    <Pressable
-                      style={[
-                        styles.courseRowCard,
-                        localFilters.courseId === null && styles.courseRowCardSelected,
-                      ]}
-                      onPress={() => setLocalFilters((prev) => ({ ...prev, courseId: null }))}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: localFilters.courseId === null }}
-                    >
-                      <View style={styles.courseRowLeft}>
-                        <View style={[styles.courseDot, { backgroundColor: THEME.colors.ink }]} />
-                        <Text
-                          style={[
-                            styles.courseRowText,
-                            localFilters.courseId === null && styles.courseRowTextSelected,
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {t('tasks.allCourses')}
-                        </Text>
-                      </View>
-                      <View
-                        style={[
-                          styles.radioCircle,
-                          localFilters.courseId === null && styles.radioCircleSelected,
-                        ]}
-                      >
-                        {localFilters.courseId === null && (
-                          <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
-                        )}
-                      </View>
-                    </Pressable>
-                  )}
-
-                  {/* Opsi per mata kuliah */}
-                  {courses.length === 0 ? (
-                    <View style={styles.emptyCoursesContainer}>
-                      <Text style={styles.emptyCoursesText}>
-                        {t('tasks.noCourses')}
-                      </Text>
-                    </View>
-                  ) : (
-                    courses.map((c) => {
-                      const isSelected = localFilters.courseId === c.id;
-                      const courseColor =
-                        THEME.colors.course[
-                          (c.colorKey as keyof typeof THEME.colors.course) ?? 'periwinkle'
-                        ] ?? THEME.colors.periwinkle;
-                      const displayText = (c as any).code ? `${(c as any).code} · ${c.name}` : c.name;
-
-                      return (
-                        <Pressable
-                          key={c.id}
-                          style={[
-                            styles.courseRowCard,
-                            isSelected && styles.courseRowCardSelected,
-                          ]}
-                          onPress={() =>
-                            setLocalFilters((prev) => ({
-                              ...prev,
-                              courseId: prev.courseId === c.id ? null : c.id,
-                            }))
-                          }
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: isSelected }}
-                        >
-                          <View style={styles.courseRowLeft}>
-                            <View style={[styles.courseDot, { backgroundColor: courseColor }]} />
-                            <Text
-                              style={[
-                                styles.courseRowText,
-                                isSelected && styles.courseRowTextSelected,
-                              ]}
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >
-                              {displayText}
-                            </Text>
-                          </View>
-                          <View
-                            style={[
-                              styles.radioCircle,
-                              isSelected && styles.radioCircleSelected,
-                            ]}
-                          >
-                            {isSelected && (
-                              <Check size={11} color={THEME.colors.ink} strokeWidth={3} />
-                            )}
-                          </View>
-                        </Pressable>
-                      );
-                    })
-                  )}
-                </View>
-              </ScrollView>
-            </View>
-    </KawalSheet>
+      {renderGroup(t('tasks.sortBy'), 'sortBy', sortOptions)}
+      {renderGroup(t('tasks.typeHeader'), 'taskType', typeOptions)}
+      <View style={styles.group}>
+        <Text style={styles.groupLabel}>{t('tasks.windowHeader')}</Text>
+        <View style={styles.pills}>
+          {windowOptions.map((option) => (
+            <AppChip
+              key={option.value}
+              label={option.label}
+              selected={draft.dueWindow === option.value}
+              onPress={() => setDraft((prev) => ({ ...prev, dueWindow: option.value }))}
+              style={styles.pill}
+              labelStyle={draft.dueWindow === option.value ? undefined : styles.pillIdle}
+            />
+          ))}
+          <AppChip
+            label={t('tasks.hasNotesOnly')}
+            selected={draft.hasNotesOnly}
+            onPress={() => setDraft((prev) => ({ ...prev, hasNotesOnly: !prev.hasNotesOnly }))}
+            style={styles.pillNatural}
+            labelStyle={draft.hasNotesOnly ? undefined : styles.pillIdle}
+          />
+        </View>
+      </View>
+      {renderGroup(t('tasks.priorityHeader'), 'priority', priorityOptions)}
+      {renderGroup(t('tasks.courseHeader'), 'courseId', courseOptions)}
+    </AppSheet>
   );
-};
-
-const createStyles = (THEME: AppTheme) => StyleSheet.create({
-  section: {
-  },
-  sectionLabel: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.colors.mutedStrong,
-    letterSpacing: 0.5,
-    marginBottom: 8,
-  },
-  gridRow3: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  gridRow4: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  gridBtn: {
-    flex: 1,
-    height: 38,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surface,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: 4,
-  },
-  gridBtnActive: {
-    backgroundColor: THEME.colors.primary,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 1.5, height: 1.5 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  gridBtnText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-    textAlign: 'center',
-  },
-  gridBtnTextActive: {
-    color: THEME.colors.onPrimary,
-    fontWeight: '800',
-  },
-  priorityDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    borderWidth: 1,
-    borderColor: THEME.colors.line,
-  },
-  courseScrollContainer: {
-    maxHeight: 200,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surfacePure,
-  },
-  courseListWrapper: {
-    padding: 6,
-    gap: 6,
-  },
-  courseRowCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 9,
-    paddingHorizontal: 10,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-    backgroundColor: THEME.colors.surface,
-  },
-  courseRowCardSelected: {
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.primary,
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 1.5, height: 1.5 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 1,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  courseRowLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flex: 1,
-    marginRight: 8,
-  },
-  courseDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    borderWidth: 1,
-    borderColor: THEME.colors.line,
-    flexShrink: 0,
-  },
-  courseRowText: {
-    fontFamily: THEME.typography.fonts.body,
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-    flex: 1,
-  },
-  courseRowTextSelected: {
-    color: THEME.colors.onPrimary,
-    fontFamily: THEME.typography.fonts.headline,
-    fontWeight: '600',
-  },
-  radioCircle: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  radioCircleSelected: {
-    backgroundColor: THEME.colors.surfacePure,
-  },
-  resetButton: {
-    flex: 1,
-    height: 42,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  resetButtonText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.colors.ink,
-  },
-  applyButton: {
-    flex: 2,
-    height: 42,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: THEME.colors.line,
-    backgroundColor: THEME.colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: THEME.colors.shadow,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 2,
-    boxShadow: THEME.shadows.sm.boxShadow,
-  },
-  applyButtonText: {
-    fontFamily: THEME.typography.fonts.headline,
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.colors.onPrimary,
-  },
-  emptyCoursesContainer: {
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: THEME.colors.surfaceAlt,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: THEME.colors.lineSandDeep,
-    marginVertical: 4,
-  },
-  emptyCoursesText: {
-    fontFamily: THEME.typography.fonts.body,
-    fontSize: 12,
-    color: THEME.colors.muted,
-  },
-});
+}

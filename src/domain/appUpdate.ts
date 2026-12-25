@@ -1,24 +1,27 @@
-/**
- * Logika murni pembaruan aplikasi: membaca rilis GitHub, membandingkan versi, memilih APK,
- * dan memutuskan kapan popup muncul. Tanpa jaringan/penyimpanan supaya bisa diuji langsung.
- */
-
 export interface ReleaseAsset {
   name: string;
   url: string;
   sizeBytes: number;
 }
 
+export type ReleaseNoteKind = 'added' | 'changed' | 'fixed';
+
 export interface ReleaseNote {
-  /** Judul tebal di awal poin (mis. "Mode Gelap"), bila ada. */
   title?: string;
   text: string;
+  /** Kelompok dari judul di catatan rilis; kosong untuk rilis lama yang belum berkelompok. */
+  kind?: ReleaseNoteKind;
 }
 
+/** Judul wajib di catatan rilis GitHub (docs/RELEASE.md). */
+const NOTE_HEADINGS: Record<string, ReleaseNoteKind> = {
+  'fitur baru': 'added',
+  'yang diubah': 'changed',
+  'yang diperbaiki': 'fixed',
+};
+
 export interface UpdateInfo {
-  /** Tag rilis apa adanya, mis. "v1.1.0". */
   tag: string;
-  /** Versi tanpa awalan "v", mis. "1.1.0". */
   version: string;
   publishedAt: string;
   notes: ReleaseNote[];
@@ -26,7 +29,6 @@ export interface UpdateInfo {
   apks: ReleaseAsset[];
 }
 
-/** Jeda minimum antar pengecekan otomatis. */
 export const UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 const MAX_NOTES = 40;
@@ -38,7 +40,6 @@ export function parseVersion(raw: string): [number, number, number] | null {
   return [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)];
 }
 
-/** true bila `remote` lebih baru dari `installed`. Versi yang tak terbaca dianggap bukan pembaruan. */
 export function isNewerVersion(remote: string, installed: string): boolean {
   const a = parseVersion(remote);
   const b = parseVersion(installed);
@@ -51,7 +52,6 @@ export function isNewerVersion(remote: string, installed: string): boolean {
   return false;
 }
 
-/** Alamat API rilis terbaru dari alamat repositori GitHub. */
 export function latestReleaseApiUrl(repoUrl: string): string | null {
   const m = /^https:\/\/github\.com\/([^/\s]+)\/([^/\s]+?)\/?$/.exec(repoUrl.trim());
   return m ? `https://api.github.com/repos/${m[1]}/${m[2]}/releases/latest` : null;
@@ -66,13 +66,18 @@ function cleanInline(s: string): string {
     .trim();
 }
 
-/** Mengubah isi rilis (markdown) menjadi daftar poin sederhana. */
 export function parseReleaseNotes(body: string | null | undefined): ReleaseNote[] {
   if (!body) return [];
   const notes: ReleaseNote[] = [];
+  let kind: ReleaseNoteKind | undefined;
   for (const rawLine of body.split(/\r?\n/)) {
     let line = rawLine.trim();
-    if (!line || /^#{1,6}\s/.test(line) || /^(\*\*)?full changelog/i.test(line)) continue;
+    const heading = /^#{1,6}\s+(.*)$/.exec(line);
+    if (heading) {
+      kind = NOTE_HEADINGS[cleanInline(heading[1] ?? '').toLowerCase()];
+      continue;
+    }
+    if (!line || /^(\*\*)?full changelog/i.test(line)) continue;
     line = line.replace(/^(?:[-*+•]\s+|\d+[.)]\s+)/, '');
     const lead = /^\*\*(.+?)\*\*\s*[:：-]?\s*(.*)$/.exec(line);
     let note: ReleaseNote;
@@ -85,20 +90,28 @@ export function parseReleaseNotes(body: string | null | undefined): ReleaseNote[
     }
     if (!note.text) continue;
     note.text = note.text.slice(0, MAX_NOTE_CHARS);
+    if (kind) note.kind = kind;
     notes.push(note);
     if (notes.length >= MAX_NOTES) break;
   }
   return notes;
 }
 
+/** Butir berurutan dengan kelompok yang sama digabung, urutan catatan dipertahankan. */
+export function groupReleaseNotes(notes: readonly ReleaseNote[]): { kind?: ReleaseNoteKind; notes: ReleaseNote[] }[] {
+  const groups: { kind?: ReleaseNoteKind; notes: ReleaseNote[] }[] = [];
+  for (const note of notes) {
+    const last = groups[groups.length - 1];
+    if (last && last.kind === note.kind) last.notes.push(note);
+    else groups.push({ kind: note.kind, notes: [note] });
+  }
+  return groups;
+}
+
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null;
 }
 
-/**
- * Membaca respons `releases/latest` GitHub. Hanya menerima alamat di dalam repositori sendiri,
- * sehingga isi rilis tidak bisa mengarahkan unduhan ke tempat lain.
- */
 export function parseLatestRelease(json: unknown, repoUrl: string): UpdateInfo | null {
   if (!isRecord(json) || typeof json.tag_name !== 'string') return null;
   if (json.draft === true || json.prerelease === true) return null;
@@ -135,10 +148,6 @@ export function parseLatestRelease(json: unknown, repoUrl: string): UpdateInfo |
   };
 }
 
-/**
- * Memilih APK sesuai CPU HP: arm64 untuk HP 64-bit, armv7 untuk HP 32-bit, selain itu universal.
- * Kalau nama berkas tidak mengikuti pola, jatuh ke berkas yang tersedia.
- */
 export function pickApkAsset(apks: readonly ReleaseAsset[], abis: readonly string[]): ReleaseAsset | null {
   if (apks.length === 0) return null;
   const find = (needle: string) => apks.find((a) => a.name.toLowerCase().includes(needle));
@@ -150,12 +159,10 @@ export function pickApkAsset(apks: readonly ReleaseAsset[], abis: readonly strin
 
 export function shouldRunAutoCheck(lastCheckMs: number | null, nowMs: number): boolean {
   if (lastCheckMs === null || !Number.isFinite(lastCheckMs)) return true;
-  // Jam HP yang mundur tidak boleh membuat pengecekan terkunci.
   if (lastCheckMs > nowMs) return true;
   return nowMs - lastCheckMs >= UPDATE_CHECK_INTERVAL_MS;
 }
 
-/** 3.5 MB; kosong bila ukuran tidak diketahui. */
 export function formatApkSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '';
   const mb = bytes / (1024 * 1024);

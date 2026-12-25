@@ -1,6 +1,5 @@
 name: Tayangkan situs masukan
 
-# Menayangkan folder site/ ke GitHub Pages setiap ada perubahan di main.
 on:
   push:
     branches: [main]

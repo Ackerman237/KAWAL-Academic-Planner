@@ -1,4 +1,3 @@
-// Halaman selesai.html: ringkasan jawaban dan pengiriman ke Supabase (hanya setelah tombol ditekan).
 (function () {
   const FITUR = window.KAWAL_FITUR;
   const CONFIG = window.KAWAL_CONFIG;
@@ -28,6 +27,15 @@
   const status = document.getElementById('status');
   const perangkap = document.getElementById('website');
 
+  const versi = document.getElementById('versi');
+  const pilihan = CONFIG.versi.slice();
+  if (data.versi && data.versi !== 'tidak tahu' && pilihan.indexOf(data.versi) < 0) pilihan.unshift(data.versi);
+  versi.add(new Option('Pilih versi', ''));
+  pilihan.forEach(function (v) { versi.add(new Option('Versi ' + v, v)); });
+  versi.add(new Option('Tidak tahu', 'tidak tahu'));
+  versi.value = data.versi || '';
+  versi.addEventListener('change', function () { window.KawalStore.setVersi(versi.value); });
+
   if (terisi.length === 0) {
     tombol.disabled = true;
     status.className = 'note';
@@ -35,10 +43,16 @@
   }
 
   tombol.addEventListener('click', function () {
-    if (perangkap && perangkap.value) return; // jebakan bot
+    if (perangkap && perangkap.value) return;
     if (!CONFIG.supabaseUrl || !CONFIG.supabaseAnonKey) {
       status.className = 'alert';
       status.textContent = 'Penyimpanan belum disambungkan, jadi masukan belum terkirim. Jawabanmu tetap aman di peramban ini.';
+      return;
+    }
+    if (!versi.value) {
+      status.className = 'alert';
+      status.textContent = 'Pilih dulu versi KAWAL yang kamu pakai.';
+      versi.focus();
       return;
     }
     tombol.disabled = true;
@@ -46,7 +60,7 @@
     status.textContent = 'Mengirim...';
 
     const badan = {
-      versi_app: data.versi || 'tidak diketahui',
+      versi_app: versi.value,
       jawaban: jawaban,
     };
 
@@ -54,7 +68,6 @@
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        // Kunci sb_publishable_... bukan JWT: kirim hanya lewat header apikey.
         apikey: CONFIG.supabaseAnonKey,
         Prefer: 'return=minimal',
       },

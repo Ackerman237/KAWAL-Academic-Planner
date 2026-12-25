@@ -1,8 +1,5 @@
-/** Mode developer dibuka dengan mengetuk versi di layar Tentang beberapa kali berturut-turut. */
 export const DEV_MODE_TAPS = 7;
-/** Petunjuk "n ketukan lagi" baru muncul setelah ketukan ke-4, supaya tidak mengganggu ketukan biasa. */
 export const DEV_MODE_HINT_FROM = 4;
-/** Jeda maksimum antar ketukan; lebih lama dari ini hitungan mulai dari awal. */
 export const DEV_MODE_TAP_GAP_MS = 2000;
 
 export interface VersionTapState {
@@ -12,7 +9,6 @@ export interface VersionTapState {
 
 export interface VersionTapResult extends VersionTapState {
   unlocked: boolean;
-  /** Sisa ketukan bila petunjuk perlu ditampilkan, selain itu null. */
   hintRemaining: number | null;
 }
 

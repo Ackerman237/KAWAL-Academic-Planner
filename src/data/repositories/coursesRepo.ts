@@ -1,27 +1,30 @@
 import type { Course, Event, Task } from '../../domain/types.ts';
-import { formatMinutesToTime } from '../../domain/time.ts';
+import { overlaps } from '../../domain/conflicts.ts';
+import { currentEvents } from '../../domain/scheduleEdit.ts';
+import { isScheduleDone } from '../../domain/scheduleActive.ts';
+import { formatMinutesToTime, localTodayStr } from '../../domain/time.ts';
 import i18n from '../../i18n/index.ts';
 import { daysShort } from '../../i18n/dateNames.ts';
 import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
-import { getDb } from '../db/client.ts';
+import { getDb, runInTransaction } from '../db/client.ts';
 import { MOCK_COURSES } from '../mockData.ts';
 
 export interface EnrichedCourseItem extends Course {
   activeTaskCount: number;
   scheduleSummary: string;
   room?: string;
+  isConflicted: boolean;
 }
 
 export interface CoursesViewData {
   totalCourses: number;
   totalCredits: number;
+  conflictCount: number;
+  conflictSummary: string;
+  firstConflictWeekday?: number;
   courses: EnrichedCourseItem[];
 }
 
-
-/**
- * Mengambil daftar mata kuliah dari database SQLite (atau mock fallback).
- */
 export function getCoursesFromDb(semesterId?: string): Course[] {
   const targetSemesterId = semesterId ?? getActiveSemesterIdFromDb();
   const db = getDb();
@@ -30,7 +33,6 @@ export function getCoursesFromDb(semesterId?: string): Course[] {
   }
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const rows = expoDb.getAllSync(
@@ -107,15 +109,11 @@ function insertEventRow(expoDb: any, event: Event): void {
   );
 }
 
-/**
- * Menyimpan mata kuliah baru ke dalam database SQLite.
- */
 export function insertCourseToDb(course: Course): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     insertCourseRow(expoDb, course);
@@ -125,31 +123,23 @@ export function insertCourseToDb(course: Course): void {
   }
 }
 
-/**
- * Menyimpan mata kuliah + jadwal pertamanya dalam SATU transaksi.
- * Jika insert jadwal gagal, mata kuliah ikut di-rollback (tidak ada data yatim).
- */
-export function insertCourseWithScheduleToDb(course: Course, event?: Event): void {
+export function insertCourseWithScheduleToDb(course: Course, events: Event[] = []): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
 
     expoDb.execSync('BEGIN IMMEDIATE;');
     try {
       insertCourseRow(expoDb, course);
-      if (event) {
-        insertEventRow(expoDb, event);
-      }
+      events.forEach((event) => insertEventRow(expoDb, event));
       expoDb.execSync('COMMIT;');
     } catch (err) {
       try {
         expoDb.execSync('ROLLBACK;');
       } catch {
-        // Transaksi sudah tidak valid — error asli tetap dilempar di bawah.
       }
       throw err;
     }
@@ -160,14 +150,54 @@ export function insertCourseWithScheduleToDb(course: Course, event?: Event): voi
 }
 
 /**
- * Soft delete mata kuliah di dalam database SQLite.
+ * Simpan "Ubah mata kuliah". Judul jadwal dan pengingat yang menyalin nama lama ikut diganti.
+ * `events` adalah jadwal mingguan tambahan dari sakelar di form.
  */
+export function updateCourseInDb(course: Course, previous: Course, events: Event[] = []): void {
+  const db = getDb();
+  if (!db) return;
+
+  const { openDatabaseSync } = require('expo-sqlite');
+  const expoDb = openDatabaseSync('app.db');
+  runInTransaction(() => {
+    expoDb.runSync(
+      `UPDATE courses SET name = ?, code = ?, lecturer = ?, class_name = ?, credits = ?, updated_at = ? WHERE id = ?;`,
+      [
+        course.name,
+        course.code ?? null,
+        course.lecturer ?? null,
+        course.className ?? null,
+        course.credits,
+        course.updatedAt,
+        course.id,
+      ]
+    );
+    if (course.name !== previous.name) {
+      expoDb.runSync(
+        `UPDATE reminders SET title = ?, updated_at = ? WHERE title = ? AND event_id IN (SELECT id FROM events WHERE course_id = ?);`,
+        [course.name, course.updatedAt, previous.name, course.id]
+      );
+      expoDb.runSync(
+        `UPDATE events SET title = ?, updated_at = ? WHERE course_id = ? AND title = ?;`,
+        [course.name, course.updatedAt, course.id, previous.name]
+      );
+    }
+    if ((course.className ?? null) !== (previous.className ?? null)) {
+      // Hanya kuliah yang masih memakai ruang lama; ruang yang diatur sendiri tetap.
+      expoDb.runSync(
+        `UPDATE events SET room = ?, updated_at = ? WHERE course_id = ? AND kind = 'LECTURE' AND room IS ? AND deleted_at IS NULL;`,
+        [course.className ?? null, course.updatedAt, course.id, previous.className ?? null]
+      );
+    }
+    events.forEach((event) => insertEventRow(expoDb, event));
+  });
+}
+
 export function deleteCourseInDb(courseId: string): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const now = Date.now();
@@ -175,12 +205,10 @@ export function deleteCourseInDb(courseId: string): void {
       `UPDATE courses SET deleted_at = ?, updated_at = ? WHERE id = ?;`,
       [now, now, courseId]
     );
-    // Hapus seluruh tugas terkait dari tampilan awal & pindahkan ke arsip
     expoDb.runSync(
       `UPDATE tasks SET deleted_at = ?, updated_at = ? WHERE course_id = ? AND deleted_at IS NULL;`,
       [now, now, courseId]
     );
-    // Hapus seluruh jadwal kalender terkait
     expoDb.runSync(
       `UPDATE events SET deleted_at = ?, updated_at = ? WHERE course_id = ? AND deleted_at IS NULL;`,
       [now, now, courseId]
@@ -191,19 +219,32 @@ export function deleteCourseInDb(courseId: string): void {
   }
 }
 
-/**
- * Filter mata kuliah aktif untuk satu semester (belum dihapus), terurut sortOrder ASC.
- */
+/** Baris keterangan "IF2101 · Kelas A · 3 SKS" di kartu dan detail mata kuliah. */
+export function formatCourseInfo(course: Pick<Course, 'code' | 'className' | 'credits'>): string {
+  return [course.code, course.className, i18n.t('courses.sks', { count: course.credits })]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** Mata kuliah dari periode mana pun (detail juga dibuka dari periode lama). */
+export function getCourseByIdFromDb(courseId: string): Course | undefined {
+  const db = getDb();
+  if (!db) return MOCK_COURSES.find((c) => c.id === courseId);
+
+  const { openDatabaseSync } = require('expo-sqlite');
+  const row = openDatabaseSync('app.db').getFirstSync(
+    'SELECT semester_id FROM courses WHERE id = ? AND deleted_at IS NULL;',
+    [courseId]
+  ) as { semester_id: string } | null;
+  return row ? getCoursesFromDb(row.semester_id).find((c) => c.id === courseId) : undefined;
+}
+
 export function filterActiveCourses(courses: Course[], semesterId: string): Course[] {
   return courses
     .filter((c) => c.semesterId === semesterId && !c.deletedAt)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
-/**
- * Membuat Map pencarian cepat O(1) berdasarkan CourseId.
- * Mencegah loop N+1 saat memetakan relasi ke jadwal atau tugas.
- */
 export function createCourseMap(courses: Course[]): Map<string, Course> {
   const map = new Map<string, Course>();
   for (const c of courses) {
@@ -212,25 +253,25 @@ export function createCourseMap(courses: Course[]): Map<string, Course> {
   return map;
 }
 
-/**
- * Bulk Orchestrator untuk Layar Mata Kuliah.
- * Menggabungkan informasi SKS, jadwal gabungan mingguan, dan jumlah tugas aktif
- * tanpa loop query N+1.
- */
 export function buildCoursesViewData(params: {
   allCourses: Course[];
   allEvents: Event[];
   allTasks: Task[];
   semesterId: string;
+  semesterEnd?: string;
+  today?: string;
 }): CoursesViewData {
-  const { allCourses, allEvents, allTasks, semesterId } = params;
+  const { allCourses, allEvents, allTasks, semesterId, semesterEnd, today = localTodayStr(Date.now()) } = params;
 
   const activeCourses = filterActiveCourses(allCourses, semesterId);
 
-  // Group events by courseId
   const eventsByCourse = new Map<string, Event[]>();
-  for (const e of allEvents) {
-    if (!e.courseId || e.deletedAt) continue;
+  // Jadwal yang ditandai selesai tidak ikut diringkas atau dianggap bentrok.
+  const current = currentEvents(allEvents);
+  const events = current.filter((e) => !isScheduleDone(e, semesterEnd, today));
+  const scheduledCourseIds = new Set(current.map((e) => e.courseId));
+  for (const e of events) {
+    if (!e.courseId) continue;
     const list = eventsByCourse.get(e.courseId);
     if (list) {
       list.push(e);
@@ -239,7 +280,6 @@ export function buildCoursesViewData(params: {
     }
   }
 
-  // Count active tasks by courseId
   const taskCountByCourse = new Map<string, number>();
   for (const t of allTasks) {
     if (!t.courseId || t.status === 'DONE' || t.deletedAt) continue;
@@ -247,6 +287,32 @@ export function buildCoursesViewData(params: {
       t.courseId,
       (taskCountByCourse.get(t.courseId) ?? 0) + 1
     );
+  }
+
+  const activeCourseIds = new Set(activeCourses.map((c) => c.id));
+  const weeklyEvents = events.filter(
+    (e) => e.courseId && activeCourseIds.has(e.courseId) && e.repeat === 'WEEKLY' && e.weekday
+  );
+  const conflictedCourseIds = new Set<string>();
+  const summaryParts: string[] = [];
+  let firstConflictWeekday: number | undefined;
+
+  for (let i = 0; i < weeklyEvents.length; i++) {
+    for (let j = i + 1; j < weeklyEvents.length; j++) {
+      const a = weeklyEvents[i]!;
+      const b = weeklyEvents[j]!;
+      if (a.courseId === b.courseId || a.weekday !== b.weekday) continue;
+      if (overlaps({ startMin: a.startMin, endMin: a.endMin }, { startMin: b.startMin, endMin: b.endMin })) {
+        conflictedCourseIds.add(a.courseId!);
+        conflictedCourseIds.add(b.courseId!);
+        if (summaryParts.length === 0) {
+          firstConflictWeekday = a.weekday;
+          const dayName = daysShort()[(a.weekday ?? 1) - 1] ?? '';
+          const overlapStart = Math.max(a.startMin, b.startMin);
+          summaryParts.push(`${dayName} ${formatMinutesToTime(overlapStart)} · ${a.title} & ${b.title}`);
+        }
+      }
+    }
   }
 
   let totalCredits = 0;
@@ -262,37 +328,41 @@ export function buildCoursesViewData(params: {
 
     const activeTaskCount = taskCountByCourse.get(c.id) ?? 0;
 
-    // Format schedule summary (e.g. "Sen 07:30 - 09:10 · Kam 10:00 - 11:40")
     const scheduleParts: string[] = [];
-    // Ruang diambil dari jadwal, BUKAN dari nama kelas. Bila ruang sama persis dengan
-    // nama kelas (sudah tampil di chip kartu), jangan ditampilkan dua kali.
     let primaryRoom: string | undefined;
 
     for (const ev of courseEvents) {
       if (ev.weekday) {
         const dayName = daysShort()[ev.weekday - 1] ?? '';
-        const timeRange = `${formatMinutesToTime(ev.startMin)} - ${formatMinutesToTime(ev.endMin)}`;
+        const timeRange = `${formatMinutesToTime(ev.startMin)} – ${formatMinutesToTime(ev.endMin)}`;
         scheduleParts.push(`${dayName} ${timeRange}`);
       }
-      if (ev.room && !primaryRoom && ev.room !== c.className) {
+      // Ruang ujian atau praktikum bukan ruang kelasnya.
+      if (ev.kind === 'LECTURE' && ev.room && !primaryRoom && ev.room !== c.className) {
         primaryRoom = ev.room;
       }
     }
 
     const scheduleSummary =
-      scheduleParts.length > 0 ? scheduleParts.join(' · ') : i18n.t('courses.scheduleUnset');
+      scheduleParts.length > 0
+        ? scheduleParts.join(' · ')
+        : i18n.t(courseEvents.length === 0 && scheduledCourseIds.has(c.id) ? 'courses.scheduleDone' : 'courses.scheduleUnset');
 
     enrichedCourses.push({
       ...c,
       activeTaskCount,
       scheduleSummary,
       room: primaryRoom,
+      isConflicted: conflictedCourseIds.has(c.id),
     });
   }
 
   return {
     totalCourses: activeCourses.length,
     totalCredits,
+    conflictCount: conflictedCourseIds.size,
+    conflictSummary: summaryParts[0] ?? '',
+    firstConflictWeekday,
     courses: enrichedCourses,
   };
 }

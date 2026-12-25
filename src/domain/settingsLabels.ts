@@ -18,7 +18,6 @@ const TIER_KEY: Record<DeviceTierPreference, 'auto' | 'lowEnd' | 'standard' | 'h
 const THEME_ORDER: ThemePreference[] = ['LIGHT', 'DARK', 'SYSTEM'];
 const TIER_ORDER: DeviceTierPreference[] = ['AUTO', 'LOW_END', 'STANDARD', 'HIGH_END'];
 
-/** Pilihan tema sesuai bahasa aktif (dibaca saat dipanggil, bukan saat modul dimuat). */
 export function getThemePreferenceOptions(): Array<{
   key: ThemePreference;
   title: string;
@@ -31,7 +30,6 @@ export function getThemePreferenceOptions(): Array<{
   }));
 }
 
-/** Pilihan mode performa sesuai bahasa aktif. */
 export function getDeviceTierOptions(): Array<{
   key: DeviceTierPreference;
   title: string;

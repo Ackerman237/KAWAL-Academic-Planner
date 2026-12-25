@@ -54,9 +54,8 @@ test('alarmReadiness: labels exist in id and en', () => {
     const n = resources[lang].translation.notif as unknown as Record<string, any>;
     for (const id of ['notifications', 'fullScreen']) {
       assert.ok(n.ready[id].label, `${lang}.notif.ready.${id}.label`);
-      assert.ok(n.ready[id].hint, `${lang}.notif.ready.${id}.hint`);
     }
-    for (const k of ['readyTitle', 'readyDesc', 'readyAllOk', 'readyOn', 'readyOff', 'readyFix', 'devTestTitle']) {
+    for (const k of ['readyTitle', 'readyDesc', 'readyAllOk', 'readyOn', 'readyOff', 'readyFix']) {
       assert.ok(n[k], `${lang}.notif.${k}`);
     }
   }

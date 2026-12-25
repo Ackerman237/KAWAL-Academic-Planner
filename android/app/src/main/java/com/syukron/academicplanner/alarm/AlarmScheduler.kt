@@ -7,9 +7,9 @@ import android.content.Intent
 import android.net.Uri
 import com.syukron.academicplanner.MainActivity
 
-/** Menjadwalkan alarm lewat AlarmManager.setAlarmClock: tepat waktu, menembus Doze, dan tampil ikon alarm di status bar. */
 object AlarmScheduler {
   const val EXTRA_ID = "alarm_id"
+  const val EXTRA_DATA = "alarm_data"
 
   private fun alarmIntent(ctx: Context, id: String): PendingIntent {
     val intent = Intent(ctx, AlarmReceiver::class.java)
@@ -35,13 +35,25 @@ object AlarmScheduler {
     am.setAlarmClock(AlarmManager.AlarmClockInfo(data.fireAt, showIntent), alarmIntent(ctx, data.id))
   }
 
+  fun snooze(ctx: Context, data: AlarmData) {
+    val now = System.currentTimeMillis()
+    schedule(
+      ctx,
+      data.copy(
+        id = data.id.substringBefore("|snooze:") + "|snooze:" + now,
+        fireAt = now + data.snoozeMinutes * 60_000L,
+        // Keterangan "30 menit lagi" sudah tidak benar setelah ditunda.
+        chip = "",
+      ),
+    )
+  }
+
   fun cancel(ctx: Context, id: String) {
     val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     am.cancel(alarmIntent(ctx, id))
     AlarmStore.remove(ctx, id)
   }
 
-  /** Jadwalkan ulang semua alarm yang belum lewat (setelah HP restart atau app diperbarui). */
   fun rescheduleAll(ctx: Context) {
     val now = System.currentTimeMillis()
     for (data in AlarmStore.all(ctx)) {

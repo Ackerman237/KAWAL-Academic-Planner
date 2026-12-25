@@ -13,11 +13,12 @@ import { resources } from '../src/i18n/index.ts';
 import { getAlarmSoundPreference, setAlarmSoundPreference } from '../src/data/repositories/alarmSoundRepo.ts';
 
 test('alarmSound: default is the phone system alarm', () => {
-  assert.deepEqual(DEFAULT_ALARM_SOUND, { source: 'system', value: '' });
+  assert.deepEqual(DEFAULT_ALARM_SOUND, { source: 'kawal', value: 'dering-santai' });
+  assert.deepEqual(normalizeAlarmSound({ source: 'system' }), { source: 'system', value: '' });
 });
 
 test('alarmSound: normalize keeps valid choices', () => {
-  assert.deepEqual(normalizeAlarmSound({ source: 'kawal', value: 'kentongan' }), { source: 'kawal', value: 'kentongan' });
+  assert.deepEqual(normalizeAlarmSound({ source: 'kawal', value: 'melodi-kecil' }), { source: 'kawal', value: 'melodi-kecil' });
   assert.deepEqual(normalizeAlarmSound({ source: 'custom', value: 'file:///a.mp3' }), {
     source: 'custom',
     value: 'file:///a.mp3',
@@ -31,7 +32,7 @@ test('alarmSound: normalize keeps valid choices', () => {
 test('alarmSound: normalize falls back to system for invalid data', () => {
   assert.deepEqual(normalizeAlarmSound(null), DEFAULT_ALARM_SOUND);
   assert.deepEqual(normalizeAlarmSound('x'), DEFAULT_ALARM_SOUND);
-  assert.deepEqual(normalizeAlarmSound({ source: 'kawal', value: 'tidak-ada' }), DEFAULT_ALARM_SOUND);
+  assert.deepEqual(normalizeAlarmSound({ source: 'kawal', value: 'bel-kampus' }), { source: 'kawal', value: 'dering-santai' });
   assert.deepEqual(normalizeAlarmSound({ source: 'custom', value: '' }), DEFAULT_ALARM_SOUND);
   assert.deepEqual(normalizeAlarmSound({ source: 'aneh', value: 'x' }), DEFAULT_ALARM_SOUND);
 });
@@ -46,9 +47,9 @@ test('alarmSound: label is kept for ringtone/custom and dropped elsewhere', () =
     source: 'custom',
     value: 'file:///a.mp3',
   });
-  assert.deepEqual(normalizeAlarmSound({ source: 'kawal', value: 'kentongan', label: 'x' }), {
+  assert.deepEqual(normalizeAlarmSound({ source: 'kawal', value: 'melodi-kecil', label: 'x' }), {
     source: 'kawal',
-    value: 'kentongan',
+    value: 'melodi-kecil',
   });
 });
 
@@ -57,8 +58,8 @@ test('alarmSound: isSameAlarmSound ignores the label', () => {
     isSameAlarmSound({ source: 'custom', value: 'a', label: 'X' }, { source: 'custom', value: 'a' }),
     true
   );
-  assert.equal(isSameAlarmSound({ source: 'kawal', value: 'kentongan' }, { source: 'kawal', value: 'gong-tegas' }), false);
-  assert.equal(isSameAlarmSound(DEFAULT_ALARM_SOUND, { source: 'system', value: '' }), true);
+  assert.equal(isSameAlarmSound({ source: 'kawal', value: 'melodi-kecil' }, { source: 'kawal', value: 'mars-pagi' }), false);
+  assert.equal(isSameAlarmSound(DEFAULT_ALARM_SOUND, { source: 'kawal', value: 'dering-santai' }), true);
 });
 
 test('alarmSound: custom size limit', () => {
@@ -98,9 +99,9 @@ test('alarmSound: error keys map to texts that exist in id and en', () => {
 });
 
 test('alarmSoundRepo: stores and retrieves the choice', () => {
-  setAlarmSoundPreference({ source: 'kawal', value: 'gong-tegas' });
-  assert.deepEqual(getAlarmSoundPreference(), { source: 'kawal', value: 'gong-tegas' });
+  setAlarmSoundPreference({ source: 'kawal', value: 'mars-pagi' });
+  assert.deepEqual(getAlarmSoundPreference(), { source: 'kawal', value: 'mars-pagi' });
   setAlarmSoundPreference({ source: 'kawal', value: 'bukan-id' } as never);
-  assert.deepEqual(getAlarmSoundPreference(), DEFAULT_ALARM_SOUND);
+  assert.deepEqual(getAlarmSoundPreference(), { source: 'kawal', value: 'dering-santai' });
   setAlarmSoundPreference(DEFAULT_ALARM_SOUND);
 });

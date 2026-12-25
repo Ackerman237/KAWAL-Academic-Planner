@@ -13,16 +13,6 @@ import {
 } from '../src/domain/validation.ts';
 import type { Semester } from '../src/domain/types.ts';
 
-/**
- * Regresi bug: membuat semester baru dengan "Jadikan semester aktif saat ini"
- * pernah gagal dengan "FOREIGN KEY constraint failed".
- *
- * Penyebabnya `INSERT OR REPLACE` + partial unique index `ux_semesters_one_active`:
- * REPLACE menghapus baris aktif lama lebih dulu, lalu ditolak FK RESTRICT dari
- * courses/events/tasks. Test ini menjalankan DDL & SQL yang sama dengan
- * produksi memakai SQLite murni (node:sqlite).
- */
-
 function createDb(): DatabaseSync {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON;');
@@ -47,7 +37,6 @@ function sampleSemester(overrides: Partial<Semester> = {}): Semester {
   };
 }
 
-/** Meniru kondisi perangkat: semester aktif hasil seed sudah punya mata kuliah. */
 function seedActiveSemesterWithCourse(db: DatabaseSync) {
   db.prepare(SEMESTER_UPSERT_SQL).run('sem-5', 'Semester 5', null, null, 1, null, 1000, 1000);
   db.prepare(
@@ -121,7 +110,6 @@ test('semester: upsert yang menabrak aturan satu-aktif gagal bersih tanpa mengha
 
   assert.throws(
     () =>
-      // Menulis is_active = 1 untuk id baru: menabrak unique index parsial.
       db.prepare(SEMESTER_UPSERT_SQL).run('sem-lain', 'Semester Lain', null, null, 1, null, 3000, 3000),
     /UNIQUE constraint failed/
   );

@@ -66,3 +66,10 @@ test('normalizeSemesterName: normalizes semester names and digits', () => {
   assert.equal(normalizeSemesterName('4'), 'Semester 4');
   assert.equal(normalizeSemesterName('ganjil 2026/2027'), 'Ganjil 2026/2027');
 });
+
+test('huruf besar yang diketik sendiri tidak diubah', () => {
+  assert.equal(toAcademicTitleCase('Pemrograman Web'), 'Pemrograman Web');
+  assert.equal(toAcademicTitleCase('pemrograman PHP'), 'Pemrograman PHP');
+  assert.equal(toAcademicTitleCase('PEMROGRAMAN MOBILE'), 'Pemrograman Mobile');
+  assert.equal(sanitizeLecturerName('H.M. Yusuf, M.Hum.'), 'H.M. Yusuf, M.Hum.');
+});

@@ -1,0 +1,7 @@
+<resources>
+  <!-- Layar alarm penuh (24:9648); tetap hijau tua di mode terang maupun gelap. -->
+  <color name="kawal_alarm_bg">#264236</color>
+  <color name="kawal_alarm_text">#F7F4EA</color>
+  <color name="kawal_alarm_soft">#D8DEC9</color>
+  <color name="kawal_alarm_accent">#FFD84D</color>
+</resources>

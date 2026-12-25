@@ -28,14 +28,12 @@ export const deviceTierRepo = {
   },
 
   getCapabilities(): DeviceCapabilities {
-    // Dibaca sangat sering (setiap render kartu/modal), jadi di-cache sampai preferensi berubah.
     if (!cachedCapabilities) {
       cachedCapabilities = resolveDeviceCapabilities(getHardwareSpecs(), this.getPreference());
     }
     return cachedCapabilities;
   },
 
-  /** Daftarkan pendengar perubahan preferensi; mengembalikan fungsi untuk berhenti. */
   subscribe(listener: Listener): () => void {
     listeners.add(listener);
     return () => {

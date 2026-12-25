@@ -3,15 +3,13 @@ import { daysShort, monthsFull } from '../../i18n/dateNames.ts';
 import type { Course, Event, EventCategory, EventException, EventKind, Occurrence } from '../../domain/types.ts';
 import { expandOccurrences } from '../../domain/occurrences.ts';
 import { overlaps } from '../../domain/conflicts.ts';
-import { eachDate, isoWeekday, mondayOf, formatMinutesToTime, buildMonthGridMatrix, type MonthGridCell } from '../../domain/time.ts';
+import { seriesRootId } from '../../domain/scheduleEdit.ts';
+import { eachDate, isoWeekday, mondayOf, formatMinutesToTime, buildMonthGridMatrix, getLocalTimezoneLabel, type MonthGridCell } from '../../domain/time.ts';
 import { createCourseMap } from './coursesRepo.ts';
 import { getActiveSemesterIdFromDb } from './semestersRepo.ts';
 import { getDb } from '../db/client.ts';
 import { MOCK_EVENTS, MOCK_EXCEPTIONS } from '../mockData.ts';
 
-/**
- * Mengambil daftar events dari database SQLite (atau mock fallback).
- */
 export function getEventsFromDb(semesterId?: string): Event[] {
   const targetSemesterId = semesterId ?? getActiveSemesterIdFromDb();
   const db = getDb();
@@ -20,7 +18,6 @@ export function getEventsFromDb(semesterId?: string): Event[] {
   }
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const rows = expoDb.getAllSync(
@@ -57,15 +54,11 @@ export function getEventsFromDb(semesterId?: string): Event[] {
   }
 }
 
-/**
- * Mengambil seluruh event exceptions dari SQLite (atau mock fallback).
- */
 export function getExceptionsFromDb(): EventException[] {
   const db = getDb();
   if (!db) return MOCK_EXCEPTIONS;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const rows = expoDb.getAllSync(
@@ -83,6 +76,7 @@ export function getExceptionsFromDb(): EventException[] {
       newStartMin: r.new_start_min ?? undefined,
       newEndMin: r.new_end_min ?? undefined,
       newRoom: r.new_room ?? undefined,
+      newLink: r.new_link ?? undefined,
       note: r.note ?? undefined,
       createdAt: r.created_at,
     }));
@@ -106,6 +100,7 @@ export interface CalendarOccurrence extends Occurrence {
   isConflicted?: boolean;
   conflictDetails?: string;
   exceptionNote?: string;
+  exceptionLink?: string;
 }
 
 export interface ConflictPair {
@@ -117,8 +112,8 @@ export interface ConflictPair {
 
 export interface DayStripItem {
   isoDate: string;
-  dayName: string; // 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'
-  dayNumber: string; // '16', '17', dst.
+  dayName: string;
+  dayNumber: string;
   dotCount: number;
   hasConflict: boolean;
 }
@@ -132,7 +127,7 @@ export interface DayIndicators {
 
 export interface CalendarViewData {
   selectedDate: string;
-  monthTitle: string; // 'November 2026'
+  monthTitle: string;
   weekDays: DayStripItem[];
   dayOccurrences: CalendarOccurrence[];
   conflicts: ConflictPair[];
@@ -144,14 +139,8 @@ export interface CalendarViewData {
   monthIndicators: Record<string, DayIndicators>;
 }
 
-/**
- * Format menit ke string jam HH:MM (diexport ulang dari domain/time.ts)
- */
 export { formatMinutesToTime };
 
-/**
- * Parsing string jam HH:MM ke menit-dalam-hari (0 - 1439).
- */
 export function parseTimeToMinutes(timeStr: string): number {
   const parts = timeStr.split(':');
   const h = parseInt(parts[0] ?? '0', 10);
@@ -159,15 +148,11 @@ export function parseTimeToMinutes(timeStr: string): number {
   return (isNaN(h) ? 0 : h) * 60 + (isNaN(m) ? 0 : m);
 }
 
-/**
- * Menyimpan event/jadwal baru ke dalam database SQLite.
- */
 export function insertEventToDb(event: Event): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
@@ -200,20 +185,69 @@ export function insertEventToDb(event: Event): void {
   }
 }
 
-/**
- * Menyimpan pengecualian event (CANCELLED/MOVED) ke database SQLite.
- */
+export function updateEventInDb(event: Event): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    expoDb.runSync(
+      `UPDATE events SET course_id = ?, kind = ?, category = ?, title = ?, room = ?, notes = ?, repeat = ?, weekday = ?, interval_weeks = ?, date = ?, valid_from = ?, valid_until = ?, start_min = ?, end_min = ?, updated_at = ? WHERE id = ?;`,
+      [
+        event.courseId ?? null,
+        event.kind,
+        event.category ?? null,
+        event.title,
+        event.room ?? null,
+        event.notes ?? null,
+        event.repeat,
+        event.weekday ?? null,
+        event.intervalWeeks,
+        event.date ?? null,
+        event.validFrom ?? null,
+        event.validUntil ?? null,
+        event.startMin,
+        event.endMin,
+        event.updatedAt,
+        event.id,
+      ]
+    );
+  } catch (err) {
+    console.error('Failed to update event in SQLite:', err);
+    throw err;
+  }
+}
+
+/** Hapus seluruh jadwal (semua pertemuan), termasuk versi sebelum diubah. */
+export function deleteEventInDb(id: string, now: number = Date.now()): void {
+  const db = getDb();
+  if (!db) return;
+
+  try {
+    const { openDatabaseSync } = require('expo-sqlite');
+    const expoDb = openDatabaseSync('app.db');
+    const root = seriesRootId(id);
+    expoDb.runSync(
+      `UPDATE events SET deleted_at = ?, updated_at = ? WHERE id = ? OR substr(id, 1, ?) = ?;`,
+      [now, now, root, root.length + 1, `${root}@`]
+    );
+  } catch (err) {
+    console.error('Failed to delete event from SQLite:', err);
+    throw err;
+  }
+}
+
 export function insertEventExceptionToDb(exc: EventException): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(
-      `INSERT OR REPLACE INTO event_exceptions (id, event_id, date, type, new_date, new_start_min, new_end_min, new_room, note, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      `INSERT OR REPLACE INTO event_exceptions (id, event_id, date, type, new_date, new_start_min, new_end_min, new_room, new_link, note, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [
         exc.id,
         exc.eventId,
@@ -223,6 +257,7 @@ export function insertEventExceptionToDb(exc: EventException): void {
         exc.newStartMin ?? null,
         exc.newEndMin ?? null,
         exc.newRoom ?? null,
+        exc.newLink ?? null,
         exc.note ?? null,
         exc.createdAt,
       ]
@@ -233,15 +268,11 @@ export function insertEventExceptionToDb(exc: EventException): void {
   }
 }
 
-/**
- * Menghapus pengecualian event (memulihkan jadwal normal) dari SQLite.
- */
 export function deleteEventExceptionToDb(id: string): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(`DELETE FROM event_exceptions WHERE id = ?;`, [id]);
@@ -251,15 +282,11 @@ export function deleteEventExceptionToDb(id: string): void {
   }
 }
 
-/**
- * Menghapus pengecualian event berdasarkan eventId dan date (memulihkan jadwal normal).
- */
 export function deleteEventExceptionByEventDateToDb(eventId: string, date: string): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(`DELETE FROM event_exceptions WHERE event_id = ? AND date = ?;`, [eventId, date]);
@@ -269,9 +296,6 @@ export function deleteEventExceptionByEventDateToDb(eventId: string, date: strin
   }
 }
 
-/**
- * Format string YYYY-MM-DD ke 'Bulan YYYY'
- */
 export function formatMonthYear(isoDate: string): string {
   const parts = isoDate.split('-');
   const year = parts[0];
@@ -280,9 +304,6 @@ export function formatMonthYear(isoDate: string): string {
   return `${monthName} ${year}`;
 }
 
-/**
- * Mendeteksi jadwal bentrok pada daftar occurrence harian.
- */
 export function detectDayConflicts(occurrences: CalendarOccurrence[]): {
   conflicts: ConflictPair[];
   conflictedIds: Set<string>;
@@ -304,7 +325,8 @@ export function detectDayConflicts(occurrences: CalendarOccurrence[]): {
         const overlapEnd = Math.min(a.endMin, b.endMin);
         const overlapMinutes = overlapEnd - overlapStart;
 
-        const timeRangeFormatted = `Pukul ${formatMinutesToTime(overlapStart)} - ${formatMinutesToTime(overlapEnd)} WIB`;
+        const tzLabel = getLocalTimezoneLabel();
+        const timeRangeFormatted = `Pukul ${formatMinutesToTime(overlapStart)} - ${formatMinutesToTime(overlapEnd)}${tzLabel ? ` ${tzLabel}` : ''}`;
 
         conflicts.push({
           occA: a,
@@ -328,16 +350,12 @@ export function detectDayConflicts(occurrences: CalendarOccurrence[]): {
   return { conflicts, conflictedIds, summary };
 }
 
-/**
- * Bulk Orchestrator untuk Layar Kalender.
- * Menghitung week strip, occurrence harian, filter kategori, dan status bentrok dalam memori.
- */
 export function buildCalendarViewData(params: {
   allEvents: Event[];
   allExceptions: EventException[];
   allCourses: Course[];
   selectedDate: string;
-  filterKind?: EventKind | 'ALL';
+  filterKind?: EventKind | 'CLASS' | 'ALL';
 }): CalendarViewData {
   const {
     allEvents,
@@ -353,18 +371,15 @@ export function buildCalendarViewData(params: {
     eventMap.set(e.id, e);
   }
 
-  // 1. Dapatkan 7 hari dalam minggu (Senin - Minggu)
   const mondayStr = mondayOf(selectedDate);
   const sundayDate = new Date(Date.parse(mondayStr + 'T00:00:00Z') + 6 * 86_400_000);
   const sundayStr = sundayDate.toISOString().split('T')[0]!;
   const weekIsoDates = eachDate(mondayStr, sundayStr);
 
-  // 2. Ekspansi seminggu untuk indikator titik & deteksi bentrok pada strip
   const weekRawOccs = expandOccurrences(allEvents, allExceptions, mondayStr, sundayStr, {
     includeCancelled: true,
   });
 
-  // Pengecualian map untuk catatan
   const exceptionMap = new Map<string, EventException>();
   for (const ex of allExceptions) {
     exceptionMap.set(`${ex.eventId}|${ex.date}`, ex);
@@ -378,11 +393,12 @@ export function buildCalendarViewData(params: {
   for (const occ of weekRawOccs) {
     const parent = eventMap.get(occ.eventId);
     const course = parent?.courseId ? courseMap.get(parent.courseId) : undefined;
-    const ex = exceptionMap.get(`${occ.eventId}|${occ.date}`);
+    // Pertemuan yang dipindah membawa catatan dari tanggal asalnya.
+    const ex = exceptionMap.get(`${occ.eventId}|${occ.originalDate ?? occ.date}`);
 
     const item: CalendarOccurrence = {
       ...occ,
-      id: `${occ.eventId}_${occ.date}_${occ.startMin}`,
+      id: `${occ.eventId}_${occ.originalDate ?? occ.date}_${occ.startMin}`,
       title: parent?.title ?? '',
       kind: parent?.kind ?? 'LECTURE',
       category: parent?.category,
@@ -392,6 +408,7 @@ export function buildCalendarViewData(params: {
       courseColorKey: course?.colorKey ?? 'periwinkle',
       lecturer: course?.lecturer,
       exceptionNote: ex?.note,
+      exceptionLink: ex?.newLink,
       notes: parent?.notes,
     };
 
@@ -401,14 +418,12 @@ export function buildCalendarViewData(params: {
     }
   }
 
-  // 3. Bangun day strip item
   const weekDays: DayStripItem[] = weekIsoDates.map((d) => {
     const dayOccs = occurrencesByDate.get(d) ?? [];
     const weekdayNum = isoWeekday(d);
     const dayNumber = d.split('-')[2] ?? '';
     const dayName = daysShort()[weekdayNum - 1] ?? '';
 
-    // Cek bentrok pada hari tersebut
     const { conflicts } = detectDayConflicts(dayOccs);
 
     return {
@@ -420,11 +435,9 @@ export function buildCalendarViewData(params: {
     };
   });
 
-  // 4. Occurrence hari yang dipilih (selectedDate)
   const selectedRawOccs = occurrencesByDate.get(selectedDate) ?? [];
   const { conflicts, conflictedIds, summary } = detectDayConflicts(selectedRawOccs);
 
-  // Hitung jumlah per kategori (untuk label chip filter)
   const kindCounts: Record<EventKind | 'ALL', number> = {
     ALL: selectedRawOccs.length,
     LECTURE: 0,
@@ -437,7 +450,6 @@ export function buildCalendarViewData(params: {
     kindCounts[o.kind] = (kindCounts[o.kind] ?? 0) + 1;
   }
 
-  // Beri flag isConflicted & conflictDetails
   const enrichedDayOccs: CalendarOccurrence[] = selectedRawOccs
     .map((o) => {
       const isConflicted = conflictedIds.has(o.id);
@@ -462,13 +474,13 @@ export function buildCalendarViewData(params: {
     })
     .sort((a, b) => a.startMin - b.startMin);
 
-  // Terapkan filterKind
   const dayOccurrences =
     filterKind === 'ALL'
       ? enrichedDayOccs
-      : enrichedDayOccs.filter((o) => o.kind === filterKind);
+      : filterKind === 'CLASS'
+        ? enrichedDayOccs.filter((o) => o.kind === 'LECTURE' || o.kind === 'PRACTICUM')
+        : enrichedDayOccs.filter((o) => o.kind === filterKind);
 
-  // 5. Ringkasan kalender bulanan (untuk mode expand grid)
   const dObj = new Date(`${selectedDate}T00:00:00Z`);
   const year = dObj.getUTCFullYear();
   const monthIdx = dObj.getUTCMonth();

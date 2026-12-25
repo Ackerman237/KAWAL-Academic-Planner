@@ -1,15 +1,27 @@
 import type { AlarmDraft } from './types.ts';
 
-/** Kunci occurrence untuk alarm uji diagnostik (lihat createTestAlarm). */
 export const TEST_OCCURRENCE_KEY = 'test';
 
-/** Lama tunda dari tombol notifikasi (acuan desain: lockscreen "Tunda 10 mnt"). */
-export const SNOOZE_MINUTES = 10;
+/** Lama tunda per jenis pengingat (24:9648 dan 24:9678). */
+export const SNOOZE_MINUTES = { EVENT: 5, TASK: 10 } as const;
 
-/** Penanda ID alarm hasil tunda; tidak ikut dibatalkan oleh rekonsiliasi. */
+export function snoozeMinutesFor(targetType?: AlarmDraft['targetType']): number {
+  return SNOOZE_MINUTES[targetType ?? 'TASK'];
+}
+
+export type LeadUnit = 'now' | 'minutes' | 'hours' | 'days' | 'weeks';
+
+/** Jarak pengingat dalam satuan terbesar yang pas: 30 menit, 1 jam, 1 hari. */
+export function leadParts(offsetMin: number): { unit: LeadUnit; count: number } {
+  if (offsetMin <= 0) return { unit: 'now', count: 0 };
+  for (const [unit, size] of [['weeks', 10_080], ['days', 1_440], ['hours', 60]] as const) {
+    if (offsetMin % size === 0) return { unit, count: offsetMin / size };
+  }
+  return { unit: 'minutes', count: offsetMin };
+}
+
 const SNOOZE_MARKER = '|snooze:';
 
-/** ID unik per alarm di OS; pengenal yang sama otomatis menimpa jadwal lama. */
 export function alarmIdentifier(d: Pick<AlarmDraft, 'reminderId' | 'occurrenceKey'>): string {
   return `${d.reminderId}|${d.occurrenceKey}`;
 }
@@ -23,15 +35,13 @@ export interface OsSyncPlan {
   toCancel: string[];
 }
 
+/** Pengingat Api Kayo diatur sendiri, bukan bagian dari antrean alarm. */
+export const FLAME_NOTIFICATION_PREFIX = 'flame|';
+
 function isProtectedId(id: string): boolean {
-  return id.endsWith(`|${TEST_OCCURRENCE_KEY}`) || id.includes(SNOOZE_MARKER);
+  return id.startsWith(FLAME_NOTIFICATION_PREFIX) || id.endsWith(`|${TEST_OCCURRENCE_KEY}`) || id.includes(SNOOZE_MARKER);
 }
 
-/**
- * Hitung selisih antara draft alarm yang diinginkan dan alarm yang sudah
- * terdaftar di OS. Alarm uji dan alarm tunda tidak pernah dibatalkan oleh
- * rekonsiliasi karena tidak punya padanan di rencana alarm.
- */
 export function planOsSync(
   drafts: AlarmDraft[],
   scheduledIds: string[],
@@ -45,7 +55,6 @@ export function planOsSync(
 
 export type NotificationActionId = 'snooze' | 'open';
 
-/** Peta deep link notifikasi ke rute app; null bila tidak dikenali. */
 export function routeForDeepLink(deepLink?: string): string | null {
   if (!deepLink) return null;
   const host = deepLink.split('://')[1]?.split('/')[0];

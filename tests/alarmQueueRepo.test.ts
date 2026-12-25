@@ -35,11 +35,10 @@ test('remindersRepo: can read fallback reminders safely and insert new reminder'
 });
 
 test('alarmQueueRepo: reconcileAlarmQueue calculates and returns valid alarm drafts', () => {
-  const now = 1794960000000; // Epoch uji
+  const now = 1794960000000;
   const drafts = reconcileAlarmQueue(now);
 
   assert.ok(Array.isArray(drafts));
-  // Tiap draft harus memiliki reminderId, fireAt, dan title
   for (const draft of drafts) {
     assert.ok(draft.reminderId);
     assert.ok(draft.fireAt > now);

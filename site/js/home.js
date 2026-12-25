@@ -1,8 +1,6 @@
-// Beranda: tombol unduh, versi dari link aplikasi, dan kartu daftar fitur.
 (function () {
   document.getElementById('unduh').href = window.KAWAL_CONFIG.unduhUrl;
 
-  // Link dari aplikasi bisa membawa versi: index.html?v=1.0.0
   const v = new URLSearchParams(location.search).get('v');
   if (v && /^[0-9A-Za-z.\-]{1,20}$/.test(v)) window.KawalStore.setVersi(v);
 

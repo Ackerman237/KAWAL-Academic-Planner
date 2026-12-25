@@ -1,7 +1,3 @@
-/**
- * Adapter penyimpanan lokal persisten (MMKV) dengan fallback in-memory untuk test runner.
- */
-
 export interface StorageAdapter {
   getBoolean(key: string): boolean | undefined;
   setBoolean(key: string, value: boolean): void;
@@ -14,7 +10,6 @@ export interface StorageAdapter {
 let storage: StorageAdapter;
 
 try {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { MMKV } = require('react-native-mmkv');
   const mmkv = new MMKV();
   storage = {

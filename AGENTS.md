@@ -11,6 +11,17 @@ Tugasmu meniru desain itu semirip mungkin. Kamu BUKAN desainer di proyek ini.
 
 Jika sumber bertentangan, ikuti urutan di atas.
 
+## Redesain besar (berlaku sejak 2026-12-20)
+App sedang didesain ulang secara besar-besaran. Untuk layar baru, sumber kebenaran adalah file Figma "New KAWAL", dibaca langsung lewat plugin FigCraft (angka pasti, bukan perkiraan gambar). Acuan yang dipakai tiap layar disimpan di `/design-refs/`. Perilaku yang tidak terlihat di gambar ada di `docs/notes/`, urutan kerja di `docs/notes/rencana-redesain.md`.
+- Untuk layar baru, "export Stitch" di aturan nomor 1 dibaca sebagai "frame Figma".
+- Token: `theme.kawal` di `src/theme/tokens.ts`. Komponen bersama: `src/components/ui/kawal/`. Token dan komponen lama sudah dihapus (2026-12-24); tidak ada lagi layar legacy.
+- Branch kerja redesain: `redesign/hijau`. Tidak merge ke `dev` dan tidak rilis sampai diminta.
+- Isi `/design-refs/` yang lama (export Stitch Neo-Brutalism: `code/`, `screens/`, `raw-stitch/`, `DESIGN-stitch.md`) berstatus LEGACY. Pakai hanya untuk layar yang belum punya referensi baru. Jika bertentangan dengan referensi baru, referensi baru menang.
+- Aturan keras nomor 9 (Neo-Brutalism) hanya berlaku untuk layar legacy. Untuk layar yang sudah punya referensi baru, ikuti gaya di referensi baru, bukan nomor 9.
+- Aturan lain (nomor 1-8: tanpa menebak, token di `src/theme/tokens.ts`, komponen `ui/` dipakai ulang, SVG asli, pemisahan style dan skrip, tanpa duplikasi) tetap berlaku penuh.
+- Tiap layar yang selesai didesain ulang: perbarui `tokens.ts` dulu, lalu layar, satu layar per sesi. Jangan campur dua gaya dalam satu layar.
+- Detail yang belum ada di referensi baru: TANYA pemilik, jangan mengarang.
+
 ## Aturan keras
 1. Jangan menebak. Nilai warna, ukuran, spasi, radius, border, dan font harus diambil dari export Stitch, bukan dari perkiraan screenshot.
 2. Jangan berimprovisasi. Jangan menambah, mengurangi, atau "memperbaiki" elemen desain, warna, atau gaya.
@@ -45,6 +56,9 @@ SEDANG (logika atau komponen):
 
 BESAR (screen baru, database, navigasi):
 - Baca design-refs, bandingkan hasilnya, jalankan tsc + npm test.
+
+## Catatan rilis
+- Perubahan yang terasa oleh pengguna wajib ditulis di `docs/release-notes/BERIKUTNYA.md` di commit yang sama (aturan di `docs/RELEASE.md`).
 
 ## Git
 - Merge ke dev dan screen/* hanya kalau saya bilang "sinkronkan",

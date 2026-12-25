@@ -1,133 +1,180 @@
-import React, { useState } from 'react';
-import { View, Text } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AppState, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Button } from '../../../components/ui/Button.tsx';
-import { Bell, Timer, BatteryCharging } from 'lucide-react-native';
-import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
-import { Card } from '../../../components/ui/Card.tsx';
-import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
-import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
+import { TriangleAlert } from 'lucide-react-native';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
+import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
+import { AppDialog } from '../../../components/ui/kawal/AppDialog.tsx';
+import { AppSwitch } from '../../../components/ui/kawal/AppSwitch.tsx';
+import { AppTopBar } from '../../../components/ui/kawal/AppTopBar.tsx';
 import { createAndRegisterTestAlarm, getActiveAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
-import { openAppSettings, openBatterySettings } from '../../../services/phoneSettings.ts';
-import { canShowFullScreenAlarm, openFullScreenAlarmSettings } from '../../../services/nativeAlarm.ts';
+import { isFlameReminderOn, setFlameReminder } from '../../../data/repositories/flameRepo.ts';
+import { syncFlameReminder } from '../../../services/flameReminder.ts';
+import type { ReadinessId, ReadinessItem } from '../../../domain/alarmReadiness.ts';
+import { showToast } from '../../../features/feedback/toast.ts';
 import { getLocaleTag } from '../../../i18n/index.ts';
-import { isDeveloperModeEnabled } from '../../../data/repositories/developerModeRepo.ts';
-import { AlarmReadinessCard } from '../components/AlarmReadinessCard.tsx';
+import { checkAlarmReadiness } from '../../../services/alarmReadiness.ts';
+import {
+  canShowFullScreenAlarm,
+  isFullScreenAlarmEnabled,
+  openFullScreenAlarmSettings,
+  setFullScreenAlarm,
+} from '../../../services/nativeAlarm.ts';
+import { openAppSettings } from '../../../services/phoneSettings.ts';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { BatteryCard } from './components/BatteryCard.tsx';
+import { ReadinessCard } from './components/ReadinessCard.tsx';
+import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
 import { createStyles } from './notifications.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
-const BRAND_TIPS = [
-  { brand: 'Xiaomi / POCO (MIUI / HyperOS)', tipKey: 'notif.tipXiaomi' },
-  { brand: 'Oppo / Realme (ColorOS / RealmeUI)', tipKey: 'notif.tipOppo' },
-  { brand: 'Vivo / iQOO (Funtouch OS)', tipKey: 'notif.tipVivo' },
-  { brand: 'Samsung (One UI)', tipKey: 'notif.tipSamsung' },
-] as const;
+type DialogKind = 'permission' | 'fullScreen' | null;
+
+/** Layar Notifikasi (24:9836; izin ditolak 24:9876). */
 export default function NotificationsScreen() {
-  const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const { showAlert, alertElement } = useKawalAlert();
+  const { colors, backup } = useTheme().theme.kawal;
+  const router = useRouter();
   const { t } = useTranslation();
-  const [activeQueueCount, setActiveQueueCount] = useState<number>(() => getActiveAlarmQueue().length);
+  const [items, setItems] = useState<ReadinessItem[] | null>(null);
+  const [fullScreen, setFullScreen] = useState(true);
+  const [flameReminder, setFlameReminderOn] = useState(isFlameReminderOn);
+  const [queueCount, setQueueCount] = useState(() => getActiveAlarmQueue().length);
   const [testScheduled, setTestScheduled] = useState(false);
+  const [dialog, setDialog] = useState<DialogKind>(null);
 
-  const handleTestAlarm = async () => {
-    if (!(await canShowFullScreenAlarm())) {
-      showAlert({
-        title: t('notif.fullScreenTitle'),
-        message: t('notif.fullScreenMessage'),
-        variant: 'info',
-        cancelLabel: t('actions.cancel'),
-        confirmLabel: t('notif.fullScreenOpen'),
-        onConfirm: openFullScreenAlarmSettings,
-      });
+  const refresh = useCallback(() => {
+    void checkAlarmReadiness().then(setItems);
+  }, []);
+
+  useEffect(() => {
+    refresh();
+    void isFullScreenAlarmEnabled().then(setFullScreen);
+    // Izin bisa berubah selagi pengguna berada di Setelan HP.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh();
+    });
+    return () => sub.remove();
+  }, [refresh]);
+
+  const fix = (id: ReadinessId) => {
+    if (id === 'notifications') setDialog('permission');
+    else openFullScreenAlarmSettings();
+  };
+
+  const toggleFullScreen = () => {
+    const next = !fullScreen;
+    setFullScreen(next);
+    void setFullScreenAlarm(next);
+  };
+
+  const toggleFlameReminder = () => {
+    const next = !flameReminder;
+    setFlameReminderOn(next);
+    setFlameReminder(next);
+    void syncFlameReminder();
+  };
+
+  const testAlarm = async () => {
+    if (fullScreen && !(await canShowFullScreenAlarm())) {
+      setDialog('fullScreen');
       return;
     }
     const { draft, registered } = await createAndRegisterTestAlarm(60_000, 'ALARM');
-    setActiveQueueCount(getActiveAlarmQueue().length);
+    setQueueCount(getActiveAlarmQueue().length);
+    refresh();
     if (!registered) {
-      showAlert({
-        title: t('notif.permissionDeniedTitle'),
-        message: t('notif.permissionDeniedMessage'),
-        variant: 'warning',
-      });
+      setDialog('permission');
       return;
     }
     setTestScheduled(true);
-    showAlert({
-      title: t('notif.testDoneTitle'),
-      message: t('notif.testDoneMessage', {
-        title: draft.title,
-        time: new Date(draft.fireAt).toLocaleTimeString(getLocaleTag(), { hour: '2-digit', minute: '2-digit' }),
-      }),
-      variant: 'success',
-    });
+    const time = new Date(draft.fireAt).toLocaleTimeString(getLocaleTag(), { hour: '2-digit', minute: '2-digit' });
+    showToast(t('notif.testDoneMessage', { time }));
+  };
+
+  const confirmDialog = () => {
+    if (dialog === 'permission') void openAppSettings();
+    else openFullScreenAlarmSettings();
+    setDialog(null);
   };
 
   return (
-    <SettingsPage
-      title={t('settings.notifications')}
-      subtitle={t('settings.notificationsSub')}
-      overlay={alertElement}
-    >
-      <Card backgroundColor={THEME.colors.surfacePure}>
-        <View style={styles.titleRow}>
-          <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          <Text style={styles.sectionTitle}>{t('notif.queueTitle')}</Text>
-        </View>
-        <Text style={styles.sectionDesc}>
-          {t('notif.queueDesc')}
-        </Text>
-        <View style={styles.queueInfo}>
-          <Text style={styles.queueInfoText}>{t('notif.queueActive')}</Text>
-          <View style={styles.queueBadge}>
-            <Text style={styles.queueBadgeText}>{t('notif.queueCount', { count: activeQueueCount })}</Text>
+    <SafeAreaView style={styles.safe}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <AppTopBar title={t('settings.notifications')} onBack={() => router.back()} backLabel={t('settings.back')} />
+
+        <ReadinessCard items={items} onFix={fix} />
+
+        <Pressable
+          style={[styles.card, styles.switchCard]}
+          onPress={toggleFullScreen}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: fullScreen }}
+          accessibilityLabel={t('notif.fullScreenCardTitle')}
+        >
+          <View style={styles.switchTexts}>
+            <Text style={styles.cardTitle}>{t('notif.fullScreenCardTitle')}</Text>
+            <Text style={styles.cardBody}>{t('notif.fullScreenCardDesc')}</Text>
+          </View>
+          <AppSwitch value={fullScreen} size="lg" />
+        </Pressable>
+
+        <Pressable
+          style={[styles.card, styles.switchCard]}
+          onPress={toggleFlameReminder}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: flameReminder }}
+          accessibilityLabel={t('flame.settingTitle')}
+        >
+          <View style={styles.switchTexts}>
+            <Text style={styles.cardTitle}>{t('flame.settingTitle')}</Text>
+            <Text style={styles.cardBody}>{t('flame.settingDesc')}</Text>
+          </View>
+          <AppSwitch value={flameReminder} size="lg" />
+        </Pressable>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{t('notif.queueTitle')}</Text>
+          <Text style={styles.cardBody}>{t('notif.queueDesc')}</Text>
+          <View style={styles.countPill}>
+            <Text style={styles.countText}>{t('notif.queueCount', { count: queueCount })}</Text>
           </View>
         </View>
-      </Card>
 
-      <Card backgroundColor={THEME.colors.surfacePure}>
-        <AlarmReadinessCard />
-      </Card>
-
-      {isDeveloperModeEnabled() && (
-        <Card backgroundColor={THEME.colors.surfacePure}>
-          <View style={styles.titleRow}>
-            <Timer size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            <Text style={styles.sectionTitle}>{t('notif.devTestTitle')}</Text>
-          </View>
-          <Text style={styles.sectionDesc}>
-            {t('notif.testDesc')}
-          </Text>
-          <Button
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{t('notif.testTitle')}</Text>
+          <Text style={styles.cardBody}>{t('notif.testDesc')}</Text>
+          <AppButton
             title={testScheduled ? t('notif.testReschedule') : t('notif.testSchedule')}
-            onPress={handleTestAlarm}
+            variant="secondary"
+            onPress={() => void testAlarm()}
           />
-        </Card>
-      )}
+        </View>
 
-      <Card backgroundColor={THEME.colors.surfacePure}>
-        <View style={styles.titleRow}>
-          <BatteryCharging size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          <Text style={styles.sectionTitle}>{t('notif.batteryTitle')}</Text>
-        </View>
-        <Text style={styles.sectionDesc}>
-          {t('notif.batteryDesc')}
-        </Text>
-        <View style={styles.actionRow}>
-          <Button title={t('notif.openBattery')} variant="secondary" onPress={openBatterySettings} />
-          <Button title={t('notif.openAppSettings')} variant="secondary" onPress={openAppSettings} />
-        </View>
-        <View style={styles.brandList}>
-          {BRAND_TIPS.map((item) => (
-            <View key={item.brand} style={styles.brandItem}>
-              <View style={styles.brandDot} />
-              <View style={styles.brandTextGroup}>
-                <Text style={styles.brandName}>{item.brand}</Text>
-                <Text style={styles.brandTip}>{t(item.tipKey)}</Text>
-              </View>
-            </View>
-          ))}
-        </View>
-      </Card>
-    </SettingsPage>
+        <BatteryCard />
+      </FadeScrollView>
+
+      <AppDialog
+        visible={dialog !== null}
+        onClose={() => setDialog(null)}
+        closeLabel={t('actions.cancel')}
+        title={t(dialog === 'fullScreen' ? 'notif.fullScreenTitle' : 'notif.permissionDeniedTitle')}
+        message={t(dialog === 'fullScreen' ? 'notif.fullScreenMessage' : 'notif.permissionDeniedMessage')}
+        icon={<TriangleAlert size={backup.dialogIcon} color={colors.warning} />}
+        tone="warning"
+      >
+        <AppButton
+          title={t(dialog === 'fullScreen' ? 'notif.fullScreenOpen' : 'notif.openAppSettings')}
+          size="md"
+          onPress={confirmDialog}
+        />
+        <Pressable style={styles.later} onPress={() => setDialog(null)} accessibilityRole="button">
+          <Text style={styles.laterText}>{t('notif.later')}</Text>
+        </Pressable>
+      </AppDialog>
+      <ScreenTips screen="notifications" paused={dialog !== null} />
+    </SafeAreaView>
   );
 }

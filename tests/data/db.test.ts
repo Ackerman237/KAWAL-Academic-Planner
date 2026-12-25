@@ -5,7 +5,7 @@ import { getCoursesFromDb } from '../../src/data/repositories/coursesRepo.ts';
 import { getTasksFromDb, insertTaskToDb, toggleTaskDoneInDb } from '../../src/data/repositories/tasksRepo.ts';
 import { getEventsFromDb, getExceptionsFromDb } from '../../src/data/repositories/calendarRepo.ts';
 
-test('init: CREATE_TABLES_SQL defines all 7 required tables', () => {
+test('init: CREATE_TABLES_SQL defines all 10 required tables', () => {
   const requiredTables = [
     'semesters',
     'courses',
@@ -13,6 +13,9 @@ test('init: CREATE_TABLES_SQL defines all 7 required tables', () => {
     'event_exceptions',
     'tasks',
     'reminders',
+    'meetings',
+    'meeting_links',
+    'meeting_files',
     'alarm_queue',
   ];
 

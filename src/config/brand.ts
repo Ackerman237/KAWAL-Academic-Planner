@@ -1,8 +1,3 @@
-/**
- * Konfigurasi identitas merek terpusat.
- * Seluruh identifier, nama tampilan aplikasi, skema URL, dan nama folder backup
- * merujuk ke token placeholder di sini sampai nama final ditentukan oleh pemilik proyek.
- */
 export const BRAND = {
   appName: 'KAWAL',
   appFullName: 'KAWAL: Academic Planner (Kalender & Jadwal Akademik)',
@@ -18,6 +13,8 @@ export const BRAND = {
   backupExtension: '.kbk',
   backupMagicHeader: 'APP_BACKUP_V1',
   repoUrl: 'https://github.com/Ackerman237/KAWAL-Academic-Planner',
+  /** Halaman dukungan, Saweria. Selama kosong, kartunya tidak tampil di versi rilis. */
+  supportUrl: 'https://saweria.co/vkaxfyfimlgs' as string,
 } as const;
 
 export type BrandConfig = typeof BRAND;

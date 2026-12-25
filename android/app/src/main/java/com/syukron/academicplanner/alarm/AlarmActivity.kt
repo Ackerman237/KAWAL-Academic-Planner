@@ -1,30 +1,37 @@
 package com.syukron.academicplanner.alarm
 
 import android.app.Activity
+import com.syukron.academicplanner.DisplayScale
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.graphics.Color
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.MediaPlayer
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
+import com.syukron.academicplanner.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Layar alarm penuh: muncul di atas layar kunci, menyalakan layar, dan punya tombol Matikan / Tunda. */
 class AlarmActivity : Activity() {
+  override fun attachBaseContext(base: Context) {
+    super.attachBaseContext(DisplayScale.wrap(base))
+  }
+
   private val closeReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
       finish()
@@ -38,28 +45,48 @@ class AlarmActivity : Activity() {
     previewPlayer = null
   }
 
-  private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+  private fun dp(v: Float): Int = (v * resources.displayMetrics.density).toInt()
 
-  private fun box(fill: Int, radius: Int): GradientDrawable = GradientDrawable().apply {
-    setColor(fill)
-    cornerRadius = dp(radius).toFloat()
-    setStroke(dp(2), INK)
+  private fun color(id: Int, alpha: Float = 1f): Int {
+    val base = ContextCompat.getColor(this, id)
+    return if (alpha == 1f) base else ColorUtils.setAlphaComponent(base, (alpha * 255).toInt())
   }
 
-  private fun button(label: String, fill: Int, onClick: () -> Unit): TextView =
+  private fun pill(fill: Int? = null, stroke: Int? = null, strokeDp: Float = 0f): GradientDrawable =
+    GradientDrawable().apply {
+      cornerRadius = dp(999f).toFloat()
+      if (fill != null) setColor(fill)
+      if (stroke != null) setStroke(dp(strokeDp), stroke)
+    }
+
+  private fun roleOf(font: Int): String = when (font) {
+    R.font.kawal_poppins_semibold -> AlarmFonts.TITLE
+    R.font.kawal_dmsans_medium -> AlarmFonts.MEDIUM
+    else -> AlarmFonts.SEMIBOLD
+  }
+
+  private fun label(value: String, sizeSp: Float, font: Int, textColor: Int): TextView =
     TextView(this).apply {
-      text = label
-      textSize = 18f
-      setTypeface(typeface, Typeface.BOLD)
-      setTextColor(INK)
+      text = value
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+      typeface = AlarmFonts.typeface(this@AlarmActivity, roleOf(font), sizeSp)
+        ?: ResourcesCompat.getFont(this@AlarmActivity, font)
+      setTextColor(textColor)
       gravity = Gravity.CENTER
-      background = box(fill, 12)
-      setPadding(dp(16), dp(18), dp(16), dp(18))
+      includeFontPadding = false
+    }
+
+  private fun row(width: Int = LinearLayout.LayoutParams.MATCH_PARENT, top: Float = 0f) =
+    LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+      topMargin = dp(top)
+      gravity = Gravity.CENTER_HORIZONTAL
+    }
+
+  private fun outlineButton(value: String, onClick: () -> Unit): TextView =
+    label(value, 15f, R.font.kawal_dmsans_semibold, color(R.color.kawal_alarm_text)).apply {
+      background = pill(stroke = color(R.color.kawal_alarm_soft, 0.6f), strokeDp = 1.4f)
+      minHeight = dp(50f)
       setOnClickListener { onClick() }
-      layoutParams = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-      ).apply { topMargin = dp(12) }
     }
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,93 +102,98 @@ class AlarmActivity : Activity() {
     }
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-    val title = intent.getStringExtra("title") ?: ""
-    val body = intent.getStringExtra("body") ?: ""
-    val deepLink = intent.getStringExtra("deepLink") ?: ""
-    val stopLabel = intent.getStringExtra("stopLabel") ?: "Stop"
-    val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: "Snooze"
-    val openLabel = intent.getStringExtra("openLabel") ?: "Open"
-
+    val data = AlarmData.fromJson("screen", intent.getStringExtra(AlarmScheduler.EXTRA_DATA) ?: "") ?: run {
+      finish()
+      return
+    }
     val preview = intent.getBooleanExtra(EXTRA_PREVIEW, false)
-    val previewLabel = intent.getStringExtra(EXTRA_PREVIEW_LABEL) ?: "PREVIEW"
+    val isTask = data.kind == AlarmData.KIND_TASK
+    window.statusBarColor = color(R.color.kawal_alarm_bg)
+    window.navigationBarColor = color(R.color.kawal_alarm_bg)
 
     val root = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
-      gravity = Gravity.CENTER_HORIZONTAL
-      setBackgroundColor(PAPER)
-      setPadding(dp(24), dp(72), dp(24), dp(40))
-    }
-    if (preview) {
-      // Penanda jelas bahwa ini hanya contoh tampilan, bukan alarm sungguhan.
-      root.addView(TextView(this).apply {
-        text = previewLabel
-        textSize = 13f
-        setTypeface(typeface, Typeface.BOLD)
-        setTextColor(INK)
-        gravity = Gravity.CENTER
-        background = box(PRIMARY, 8)
-        setPadding(dp(14), dp(6), dp(14), dp(6))
-        layoutParams = LinearLayout.LayoutParams(
-          LinearLayout.LayoutParams.WRAP_CONTENT,
-          LinearLayout.LayoutParams.WRAP_CONTENT,
-        ).apply { bottomMargin = dp(12) }
-      })
+      setBackgroundColor(color(R.color.kawal_alarm_bg))
+      setPadding(dp(20f), dp(32f), dp(20f), dp(22f))
+      clipToPadding = false
+      clipChildren = false
     }
 
-    val time = TextView(this).apply {
-      text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-      textSize = 72f
-      setTypeface(typeface, Typeface.BOLD)
-      setTextColor(INK)
-      gravity = Gravity.CENTER
+    val header = LinearLayout(this).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER_VERTICAL
     }
-    val card = LinearLayout(this).apply {
-      orientation = LinearLayout.VERTICAL
-      background = box(Color.WHITE, 16)
-      setPadding(dp(20), dp(20), dp(20), dp(20))
-      layoutParams = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-      ).apply { topMargin = dp(32) }
+    header.addView(
+      ImageView(this).apply { setImageResource(R.drawable.kawal_logo_mark) },
+      LinearLayout.LayoutParams(dp(30f), dp(34f)),
+    )
+    header.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f))
+    if (data.kindLabel.isNotEmpty()) {
+      header.addView(
+        label(data.kindLabel, 12f, R.font.kawal_dmsans_semibold, color(R.color.kawal_alarm_soft)).apply {
+          background = pill(stroke = color(R.color.kawal_alarm_soft, 0.5f), strokeDp = 1.2f)
+          setPadding(dp(33f), 0, dp(33f), 0)
+        },
+        LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(30f)),
+      )
     }
-    card.addView(TextView(this).apply {
-      text = title
-      textSize = 24f
-      setTypeface(typeface, Typeface.BOLD)
-      setTextColor(INK)
-    })
-    if (body.isNotEmpty()) {
-      card.addView(TextView(this).apply {
-        text = body
-        textSize = 16f
-        setTextColor(0xFF4A4A4A.toInt())
-        setPadding(0, dp(8), 0, 0)
-      })
+    root.addView(header, row())
+
+    val now = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+    root.addView(label(now, 76f, R.font.kawal_poppins_semibold, color(R.color.kawal_alarm_text)), row(top = 40f))
+    root.addView(label(data.dateLabel, 15f, R.font.kawal_dmsans_medium, color(R.color.kawal_alarm_soft)), row())
+
+    val icon = ContextCompat.getDrawable(this, if (isTask) R.drawable.kawal_ic_flag else R.drawable.kawal_ic_bell)
+    root.addView(
+      AlarmWaveView(this, icon),
+      LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f),
+    )
+
+    root.addView(label(data.title, 28f, R.font.kawal_poppins_semibold, color(R.color.kawal_alarm_text)), row())
+    if (data.body.isNotEmpty()) {
+      root.addView(label(data.body, 15f, R.font.kawal_dmsans_medium, color(R.color.kawal_alarm_soft)), row(top = 6f))
     }
-    root.addView(time)
-    root.addView(card)
-    root.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f))
-    // Mode preview: tombol hanya menutup layar; tidak menyentuh service alarm sungguhan.
-    root.addView(button(stopLabel, PRIMARY) {
-      if (preview) finish() else sendToService(AlarmService.ACTION_STOP)
-    })
-    root.addView(button(snoozeLabel, Color.WHITE) {
-      if (preview) finish() else sendToService(AlarmService.ACTION_SNOOZE)
-    })
-    if (!preview && deepLink.isNotEmpty()) {
-      root.addView(button(openLabel, Color.WHITE) {
-        sendToService(AlarmService.ACTION_STOP)
-        startActivity(
-          Intent(Intent.ACTION_VIEW, Uri.parse(deepLink))
-            .setPackage(packageName)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
-      })
+    if (data.chip.isNotEmpty()) {
+      root.addView(
+        label(data.chip, 13f, R.font.kawal_dmsans_semibold, color(R.color.kawal_alarm_text)).apply {
+          background = pill(fill = color(R.color.kawal_alarm_text, 0.14f))
+          setPadding(dp(14f), dp(6f), dp(14f), dp(6f))
+        },
+        row(LinearLayout.LayoutParams.WRAP_CONTENT, 14f),
+      )
     }
+
+    root.addView(
+      label(data.stopLabel, 17f, R.font.kawal_dmsans_semibold, color(R.color.kawal_alarm_bg)).apply {
+        background = pill(fill = color(R.color.kawal_alarm_accent))
+        minHeight = dp(56f)
+        setOnClickListener { if (preview) finish() else sendToService(AlarmService.ACTION_STOP) }
+      },
+      row(top = 44f),
+    )
+
+    val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+    actions.addView(
+      outlineButton(data.snoozeLabel) { if (preview) finish() else sendToService(AlarmService.ACTION_SNOOZE) },
+      LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+    )
+    if (preview || data.deepLink.isNotEmpty()) {
+      actions.addView(
+        outlineButton(data.openLabel) {
+          if (preview) {
+            finish()
+          } else {
+            sendToService(AlarmService.ACTION_STOP)
+            startActivity(AlarmNotifications.openIntent(this, data.deepLink))
+          }
+        },
+        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10f) },
+      )
+    }
+    root.addView(actions, row(top = 12f))
     setContentView(root)
 
     if (preview) {
-      // Suara contoh: sesuai pilihan yang sedang dipratinjau, berhenti sendiri atau saat layar ditutup.
       previewPlayer = AlarmSound.start(
         this,
         intent.getStringExtra(EXTRA_PREVIEW_SOURCE) ?: "system",
@@ -190,20 +222,14 @@ class AlarmActivity : Activity() {
     try {
       unregisterReceiver(closeReceiver)
     } catch (e: Exception) {
-      // sudah dilepas
     }
     super.onDestroy()
   }
 
   companion object {
     const val EXTRA_PREVIEW = "preview"
-    const val EXTRA_PREVIEW_LABEL = "previewLabel"
     const val EXTRA_PREVIEW_SOURCE = "previewSource"
     const val EXTRA_PREVIEW_VALUE = "previewValue"
-    /** Suara contoh berhenti sendiri setelah beberapa detik agar tidak mengganggu. */
     private const val PREVIEW_SOUND_MS = 8_000L
-    private const val INK = 0xFF171717.toInt()
-    private const val PAPER = 0xFFF5F0E6.toInt()
-    private const val PRIMARY = 0xFFFFD84D.toInt()
   }
 }

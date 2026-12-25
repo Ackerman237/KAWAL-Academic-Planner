@@ -1,9 +1,6 @@
-# Build rilis KAWAL: 3 APK (universal, arm64-v8a, armeabi-v7a) + AAB untuk Play Store.
-# Pakai:  powershell -File scripts\build-release.ps1 [-Aab] [-LocalDebugSigning]
-# Hasil disalin ke release-out\ (di-ignore git) dengan nama siap unggah ke GitHub Release.
 param(
   [switch]$Aab,
-  [switch]$LocalDebugSigning  # hanya uji lokal; JANGAN diunggah ke publik
+  [switch]$LocalDebugSigning
 )
 
 $ErrorActionPreference = 'Stop'

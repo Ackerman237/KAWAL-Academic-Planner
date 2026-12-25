@@ -1,4 +1,3 @@
-// Daftar halaman masukan. Satu fitur = satu halaman. Teks fitur diambil dari README aplikasi.
 window.KAWAL_FITUR = [
   {
     id: 'beranda',
@@ -142,7 +141,6 @@ window.KAWAL_FITUR = [
   },
 ];
 
-// Tanya jawab umum (tampil di beranda dan halaman masukan).
 window.KAWAL_FAQ = [
   {
     t: 'Apa itu KAWAL?',
@@ -158,7 +156,7 @@ window.KAWAL_FAQ = [
   },
   {
     t: 'Perlu internet untuk memakainya?',
-    j: 'Tidak. KAWAL berjalan offline, termasuk alarm pengingat. Internet hanya dipakai saat kamu memeriksa atau mengunduh pembaruan.',
+    j: 'Tidak. KAWAL berjalan offline, termasuk alarm pengingat. Internet dipakai saat kamu memeriksa atau mengunduh pembaruan, mencadangkan ke Google Drive, atau mengirim masukan.',
   },
   {
     t: 'Di perangkat apa KAWAL bisa dipasang?',
@@ -190,7 +188,7 @@ window.KAWAL_FAQ = [
   },
   {
     t: 'Data apa yang dikirim lewat form masukan ini?',
-    j: 'Hanya nilai 1 sampai 5 dan teks yang kamu tulis sendiri. Tidak ada nama, email, atau data pribadi yang diminta. Tidak ada yang dikirim sebelum kamu menekan tombol Kirim di akhir.',
+    j: 'Hanya nilai 1 sampai 5, teks yang kamu tulis sendiri, dan versi KAWAL yang kamu pilih. Tidak ada nama, email, atau data pribadi yang diminta. Tidak ada yang dikirim sebelum kamu menekan tombol Kirim di akhir.',
   },
   {
     t: 'Saya belum pernah memakai sebagian fitur. Apakah harus diisi semua?',
@@ -202,7 +200,6 @@ window.KAWAL_FAQ = [
   },
 ];
 
-// Label ujung skala 1 sampai 5.
 window.KAWAL_SKALA = {
   puas: ['Kecewa', 'Sangat puas'],
   nyaman: ['Membingungkan', 'Sangat nyaman'],

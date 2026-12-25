@@ -1,26 +1,15 @@
-import type { Course, Event, Semester } from './types.ts';
+import type { Course, Event, EventException, EventKind, Semester } from './types.ts';
 import { localTodayStr } from './time.ts';
+import { currentEvents } from './scheduleEdit.ts';
 import i18n from '../i18n/index.ts';
 import { MINUTES_PER_DAY, MINUTES_PER_SKS } from './constants.ts';
 
-/**
- * Logika murni pembuatan jadwal mingguan dari form Tambah Mata Kuliah.
- * Dipisah dari repository agar bisa diuji tanpa SQLite.
- */
-
 export interface CourseScheduleInput {
-  /** ISO weekday: 1 = Senin, ..., 7 = Minggu. */
   weekday: number;
-  /** Menit dalam hari (0 - 1439). */
   startMin: number;
-  /** Menit selesai opsional jika dikustomisasi secara manual. */
   endMin?: number;
 }
 
-/**
- * Jam selesai = jam mulai + (SKS × 50 menit).
- * Melempar error alih-alih memotong diam-diam jika melewati 24:00.
- */
 export function resolveCourseEndMin(startMin: number, credits: number): number {
   if (!Number.isInteger(startMin) || startMin < 0 || startMin >= MINUTES_PER_DAY) {
     throw new Error(i18n.t('validation.startInvalid'));
@@ -36,10 +25,6 @@ export function resolveCourseEndMin(startMin: number, credits: number): number {
   return endMin;
 }
 
-/**
- * Membangun Event mingguan lengkap dari course + jadwal.
- * `validFrom` wajib ada — tanpa itu expandOccurrences mengabaikan event.
- */
 export function buildWeeklyCourseEvent(params: {
   course: Course;
   schedule: CourseScheduleInput;
@@ -86,4 +71,116 @@ export function buildWeeklyCourseEvent(params: {
     createdAt: now,
     updatedAt: now,
   };
+}
+
+export interface CourseEventHistoryItem {
+  id: string;
+  kind: EventKind;
+  title: string;
+  date: string;
+  startMin: number;
+  endMin: number;
+  room?: string;
+  status: 'COMPLETED' | 'CANCELLED' | 'MOVED';
+  note?: string;
+}
+
+export interface PartitionedCourseEvents {
+  routineSchedules: Event[];
+  upcomingExams: Event[];
+  historyItems: CourseEventHistoryItem[];
+}
+
+function isPastOneTimeEvent(ev: Event, todayStr: string, nowMin: number): boolean {
+  if (!ev.date) return false;
+  if (ev.date < todayStr) return true;
+  return ev.date === todayStr && ev.endMin <= nowMin;
+}
+
+export function partitionCourseEvents(
+  events: Event[],
+  exceptions: EventException[] = [],
+  now: number = Date.now()
+): PartitionedCourseEvents {
+  const todayStr = localTodayStr(now);
+  const nowDate = new Date(now);
+  const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+
+  const routineSchedules: Event[] = [];
+  const upcomingExams: Event[] = [];
+  const historyItems: CourseEventHistoryItem[] = [];
+  const eventById = new Map<string, Event>();
+
+  // Versi lama jadwal yang sudah diubah tetap dipakai untuk riwayat pengecualian saja.
+  for (const ev of events) {
+    if (!ev.deletedAt) eventById.set(ev.id, ev);
+  }
+
+  for (const ev of currentEvents(events)) {
+    if (ev.kind === 'EXAM') {
+      if (ev.repeat === 'NONE' && isPastOneTimeEvent(ev, todayStr, nowMin)) {
+        historyItems.push({
+          id: ev.id,
+          kind: ev.kind,
+          title: ev.title,
+          date: ev.date!,
+          startMin: ev.startMin,
+          endMin: ev.endMin,
+          room: ev.room,
+          status: 'COMPLETED',
+        });
+      } else {
+        upcomingExams.push(ev);
+      }
+      continue;
+    }
+
+    if (ev.repeat === 'NONE' && isPastOneTimeEvent(ev, todayStr, nowMin)) {
+      historyItems.push({
+        id: ev.id,
+        kind: ev.kind,
+        title: ev.title,
+        date: ev.date!,
+        startMin: ev.startMin,
+        endMin: ev.endMin,
+        room: ev.room,
+        status: 'COMPLETED',
+      });
+    } else {
+      routineSchedules.push(ev);
+    }
+  }
+
+  for (const exc of exceptions) {
+    const ev = eventById.get(exc.eventId);
+    if (!ev || exc.type === 'DELETED') continue;
+    historyItems.push({
+      id: exc.id,
+      kind: ev.kind,
+      title: ev.title,
+      date: exc.date,
+      startMin: exc.newStartMin ?? ev.startMin,
+      endMin: exc.newEndMin ?? ev.endMin,
+      room: exc.newRoom ?? ev.room,
+      status: exc.type,
+      note: exc.note,
+    });
+  }
+
+  routineSchedules.sort(
+    (a, b) =>
+      (a.weekday ?? 8) - (b.weekday ?? 8) ||
+      (a.date ?? '').localeCompare(b.date ?? '') ||
+      a.startMin - b.startMin
+  );
+  upcomingExams.sort(
+    (a, b) =>
+      (a.date ?? '9999-99-99').localeCompare(b.date ?? '9999-99-99') ||
+      a.startMin - b.startMin
+  );
+  historyItems.sort(
+    (a, b) => b.date.localeCompare(a.date) || b.startMin - a.startMin
+  );
+
+  return { routineSchedules, upcomingExams, historyItems };
 }

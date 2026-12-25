@@ -1,4 +1,3 @@
-/** Syarat agar alarm bisa berbunyi dan tampil penuh; dicek pengguna lewat kartu status, bukan tes manual. */
 export type ReadinessId = 'notifications' | 'fullScreen';
 
 export interface ReadinessInput {

@@ -1,9 +1,5 @@
 import i18n from '../i18n/index.ts';
 
-/**
- * Label penanda istirahat disimpan sebagai teks Indonesia (nilai lama di database).
- * Pilihan bawaan ditampilkan sesuai bahasa aktif; label kustom ditampilkan apa adanya.
- */
 export const BREAK_PRESETS = [
   { stored: 'Jeda Istirahat Siang', key: 'breakCfg.presetLunch' },
   { stored: 'Istirahat & Ishoma', key: 'breakCfg.presetIshoma' },

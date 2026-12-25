@@ -1,733 +1,351 @@
-import { useTranslation } from 'react-i18next';
-import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { View, Text, ScrollView, BackHandler, Platform } from 'react-native';
-import { Pressable } from '../../../components/ui/KawalPressable.tsx';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useNavigation, usePreventRemove } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
+import { useRouter } from 'expo-router';
+import { Calendar as CalendarIcon, Clock } from 'lucide-react-native';
+import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import {
-  ArrowLeft,
-  Calendar as CalendarIcon,
-  Clock,
-  Bell,
-  AlarmClock,
-  Save,
-  ChevronDown,
-  Minus,
-  Plus,
-} from 'lucide-react-native';
+  AppButton,
+  AppChip,
+  AppDateSheet,
+  AppField,
+  AppFieldGroup,
+  AppReminderField,
+  AppSelect,
+  AppSquareCheck,
+  AppStepper,
+  AppTimeSheet,
+  AppTopBar,
+} from '../../../components/ui/kawal/index.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
-import { Checkbox } from '../../../components/ui/Checkbox.tsx';
-import { KawalConfirmModal } from '../../../components/ui/KawalConfirmModal.tsx';
-import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
-import { Input } from '../../../components/ui/Input.tsx';
-import { KawalCourseDropdownModal } from '../../../components/ui/KawalCourseDropdownModal.tsx';
-import { KawalDatePickerModal } from '../../../components/ui/KawalDatePickerModal.tsx';
-import { KawalTimePickerModal } from '../../../components/ui/KawalTimePickerModal.tsx';
-import type { Task, TaskPriority, Course, Reminder } from '../../../domain/types.ts';
+import type { Course, Task, TaskPriority } from '../../../domain/types.ts';
 import { toAcademicTitleCase } from '../../../domain/sanitizer.ts';
-import {
-  formatMinutesToTime,
-  formatDateIndoShort,
-  localDateStr,
-} from '../../../domain/time.ts';
-import { insertTaskToDb, insertTaskSeriesToDb } from '../../../data/repositories/tasksRepo.ts';
-import { insertReminderToDb } from '../../../data/repositories/remindersRepo.ts';
+import { formatDateIndoShort, formatMinutesToTime, getLocalTimezoneLabel, localTodayStr } from '../../../domain/time.ts';
+import { formatCourseLabel } from '../../../domain/courseLabel.ts';
+import { pickedCourse } from '../../../domain/coursePick.ts';
+import { draftDueAt, isDraftChanged, newTaskDraft, type TaskDraft } from '../../../domain/taskForm.ts';
+import { insertTaskSeriesToDb, insertTaskToDb, updateTaskInDb } from '../../../data/repositories/tasksRepo.ts';
+import { saveTaskReminders } from '../../../data/repositories/remindersRepo.ts';
 import { reconcileAlarmQueue } from '../../../data/repositories/alarmQueueRepo.ts';
+import { ensureMeetingInDb, getCourseMeetings } from '../../../data/repositories/meetingsRepo.ts';
+import { pickableMeetings, type MeetingItem } from '../../../domain/meetings.ts';
 import { runInTransaction } from '../../../data/db/client.ts';
-import { isTaskFormDirty } from '../../../domain/validation.ts';
-import { createStyles } from '../add.styles.ts';
+import { useExitGuard } from '../useExitGuard.ts';
+import { meetingLabel } from '../../meetings/meetingText.ts';
+import { CourseSheet } from './CourseSheet.tsx';
+import { MeetingSheet } from './MeetingSheet.tsx';
+import { showToast } from '../../../features/feedback/toast.ts';
+import { ExitDialog, MessageDialog, NeedCourseDialog } from './FormDialogs.tsx';
+import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
+import { createStyles } from '../taskForm.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
-interface TaskFormViewProps {
+const PRIORITIES: { value: TaskPriority; key: string }[] = [
+  { value: 0, key: 'priority.low' },
+  { value: 1, key: 'priority.medium' },
+  { value: 2, key: 'priority.high' },
+];
+
+const MAX_SERIES = 16;
+
+export interface TaskFormViewProps {
   availableCourses: Course[];
+  /** Mata kuliah tugas baru bila form dibuka dari mata kuliah itu. */
+  courseId?: string;
+  /** Tugas yang sedang diubah; kosong berarti tugas baru. */
+  task?: Task;
+  /** Isian awal form ubah (dari `taskToDraft`). */
+  initialDraft?: TaskDraft;
+  /** Pertemuan asal yang sudah pasti (tugas dibuat dari detail pertemuan). */
+  meeting?: MeetingItem;
   onBack: () => void;
   onSaved: () => void;
 }
 
-export function TaskFormView({
-  availableCourses,
-  onBack,
-  onSaved,
-}: TaskFormViewProps) {
-  const { theme: THEME } = useTheme();
+export function TaskFormView({ availableCourses, courseId, task, initialDraft, meeting, onBack, onSaved }: TaskFormViewProps) {
+  const { theme } = useTheme();
+  const { colors, form } = theme.kawal;
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
-  const navigation = useNavigation();
   const router = useRouter();
 
-  // Form State
-  const [title, setTitle] = useState('');
-  const [selectedCourseIndex, setSelectedCourseIndex] = useState(0);
-  const [allDay, setAllDay] = useState(false);
-  const [priority, setPriority] = useState<TaskPriority>(1); // Sedang
-  const [notes, setNotes] = useState('');
-  const [reminderType, setReminderType] = useState<'notif' | 'alarm'>('notif');
-  const [reminderTiming, setReminderTiming] = useState<'1hari' | '3jam' | '30menit'>('3jam');
-  const [isSaved, setIsSaved] = useState(false);
-  const isSavingRef = useRef(false);
-  const { showAlert, alertElement } = useKawalAlert();
+  const [initial, setInitial] = useState<TaskDraft>(() => initialDraft ?? newTaskDraft(Date.now(), courseId));
+  const [draft, setDraft] = useState<TaskDraft>(initial);
+  const [repeat, setRepeat] = useState(false);
+  const [repeatWeeks, setRepeatWeeks] = useState<1 | 2>(1);
+  const [repeatCount, setRepeatCount] = useState(2);
+  const [picker, setPicker] = useState<'course' | 'meeting' | 'date' | 'time' | null>(null);
+  const [titleError, setTitleError] = useState(false);
+  const [courseError, setCourseError] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const [needCourseOpen, setNeedCourseOpen] = useState(false);
+  const savingRef = useRef(false);
 
-  // Seri Pengulangan Tugas
-  const [isRecurring, setIsRecurring] = useState(false);
-  const [recurringInterval, setRecurringInterval] = useState<1 | 2>(1);
-  const [recurringCount, setRecurringCount] = useState<number>(8);
-
-  // Tenggat riil (default: besok 23:59, sesuai referensi desain tugas-baru)
-  const [dueDate, setDueDate] = useState<string>(() => localDateStr(Date.now() + 86_400_000));
-  const [dueMinutes, setDueMinutes] = useState<number>(23 * 60 + 59);
-
-  // Modal picker & dialog keluar form
-  const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
-  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
-  const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
-  const [confirmExitVisible, setConfirmExitVisible] = useState(false);
-  const [isNoCourseModalOpen, setIsNoCourseModalOpen] = useState(false);
-  const pendingExitActionRef = useRef<
-    Parameters<Parameters<typeof usePreventRemove>[1]>[0]['data']['action'] | null
-  >(null);
-
-  const selectedCourse = availableCourses[selectedCourseIndex] ?? availableCourses[0];
+  const course = pickedCourse(availableCourses, draft.courseId);
+  const canPickMeeting = !meeting && !!course;
+  const isPickingMeeting = picker === 'meeting';
+  // Dibaca ulang saat lembarnya dibuka: layar ini tetap hidup selama tab lain dipakai.
+  const meetings = useMemo(() => {
+    if (!canPickMeeting) return [];
+    const now = Date.now();
+    return pickableMeetings(getCourseMeetings(course.id, now)?.items ?? [], localTodayStr(now), draft.meetingId);
+  }, [canPickMeeting, course?.id, draft.meetingId, isPickingMeeting]);
+  const source = meeting ?? meetings.find((item) => item.id === draft.meetingId);
+  const set = (patch: Partial<TaskDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
   useEffect(() => {
-    if (availableCourses.length === 0) {
-      setIsNoCourseModalOpen(true);
-    }
+    if (availableCourses.length === 0) setNeedCourseOpen(true);
   }, [availableCourses.length]);
 
-  const isDirty = !isSaved && isTaskFormDirty({
-    title,
-    notes,
-    selectedCourseIndex,
-    priority,
-    allDay,
-  });
+  const isDirty = !done && (isDraftChanged(initial, draft) || repeat);
 
-  // Minta keluar dari form: jika dirty, tampilkan dialog konfirmasi in-app
-  // (Alert.alert rawan gagal saat transisi navigasi: "not attached to an Activity").
-  const requestExit = useCallback(
-    (action?: Parameters<Parameters<typeof usePreventRemove>[1]>[0]['data']['action']) => {
-      if (!isDirty) {
-        if (action) navigation.dispatch(action);
-        else {
-          handleReset();
-          onBack();
-        }
-        return;
-      }
-      pendingExitActionRef.current = action ?? null;
-      setConfirmExitVisible(true);
-    },
-    [isDirty, navigation, onBack]
-  );
+  const reset = useCallback(() => {
+    const next = initialDraft ?? newTaskDraft(Date.now(), courseId);
+    setInitial(next);
+    setDraft(next);
+    setRepeat(false);
+    setRepeatWeeks(1);
+    setRepeatCount(2);
+    setTitleError(false);
+    setCourseError(false);
+    setDone(false);
+    savingRef.current = false;
+  }, [initialDraft, courseId]);
 
-  const confirmExit = () => {
-    setConfirmExitVisible(false);
-    const action = pendingExitActionRef.current;
-    pendingExitActionRef.current = null;
-    if (action) {
-      navigation.dispatch(action);
-    } else {
-      handleReset();
-      onBack();
-    }
-  };
+  const exit = useExitGuard(isDirty, onBack, reset);
 
-  // Pencegahan navigasi rute keluar jika form dirty
-  usePreventRemove(isDirty, ({ data }) => {
-    requestExit(data.action);
-  });
-
-  // Back button handler saat di dalam form tugas
-  useFocusEffect(
-    useCallback(() => {
-      if (Platform.OS !== 'android') return;
-
-      const onBackPress = () => {
-        requestExit();
-        return true;
-      };
-
-      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
-      return () => subscription.remove();
-    }, [requestExit])
-  );
-
-  const handleReset = () => {
-    setTitle('');
-    setAllDay(false);
-    setPriority(1);
-    setNotes('');
-    setSelectedCourseIndex(0);
-    setReminderType('notif');
-    setReminderTiming('3jam');
-    setIsRecurring(false);
-    setRecurringInterval(1);
-    setRecurringCount(8);
-    setDueDate(localDateStr(Date.now() + 86_400_000));
-    setDueMinutes(23 * 60 + 59);
-    setIsSaved(false);
-  };
-
-  const handleSaveTask = () => {
-    // Cegah simpan ganda (tap cepat / tap lagi saat form belum bersih).
-    if (isSavingRef.current) return;
-    if (!selectedCourse) {
-      setIsNoCourseModalOpen(true);
+  const save = () => {
+    if (savingRef.current) return;
+    if (availableCourses.length === 0) {
+      setNeedCourseOpen(true);
       return;
     }
-    if (!title.trim()) {
-      showAlert({ title: t('semesterPage.attention'), message: t('taskForm.titleRequired') });
+    setCourseError(!course);
+    if (!draft.title.trim()) {
+      setTitleError(true);
+      return;
+    }
+    if (!course) {
+      setPicker('course');
       return;
     }
 
-    // Gabungkan tanggal + jam terpilih menjadi timestamp lokal.
-    // "Sepanjang hari" menyembunyikan jam, jadi tenggatnya akhir hari (23:59),
-    // bukan jam yang mungkin sempat dipilih sebelum checkbox dicentang.
-    const [y, mo, d] = dueDate.split('-').map(Number);
-    const effectiveMinutes = allDay ? 23 * 60 + 59 : dueMinutes;
-    const dueTimestamp = new Date(
-      y ?? 2026,
-      (mo ?? 1) - 1,
-      d ?? 1,
-      Math.floor(effectiveMinutes / 60),
-      effectiveMinutes % 60
-    ).getTime();
-
-    const sanitizedTitle = toAcademicTitleCase(title);
-
-    const newTask: Task = {
-      id: `task-${Date.now()}`,
-      semesterId: selectedCourse.semesterId,
-      courseId: selectedCourse.id,
-      title: sanitizedTitle,
-      notes: notes.trim() || undefined,
+    const now = Date.now();
+    const next: Task = {
       type: 'ASSIGNMENT',
-      dueAt: dueTimestamp,
-      dueHasTime: !allDay,
-      priority,
       status: 'TODO',
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
+      createdAt: now,
+      ...task,
+      id: task?.id ?? `task-${now}`,
+      semesterId: course.semesterId,
+      courseId: course.id,
+      meetingId: source?.id,
+      title: toAcademicTitleCase(draft.title),
+      notes: draft.notes.trim() || undefined,
+      dueAt: draftDueAt(draft),
+      dueHasTime: !draft.allDay,
+      priority: draft.priority,
+      updatedAt: now,
     };
 
-    isSavingRef.current = true;
+    savingRef.current = true;
     try {
-      const offsetMin = reminderTiming === '1hari' ? 1440 : reminderTiming === '3jam' ? 180 : 30;
-
-      // Tugas + pengingatnya tersimpan bersama atau tidak sama sekali,
-      // agar simpan ulang setelah gagal tidak membuat tugas dobel.
       runInTransaction(() => {
-        if (isRecurring) {
-          const createdTasks = insertTaskSeriesToDb(newTask, recurringCount, recurringInterval);
-          for (const t of createdTasks) {
-            const newReminder: Reminder = {
-              id: `rem-${t.id}`,
-              targetType: 'TASK',
-              taskId: t.id,
-              title: t.title,
-              channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
-              offsetMin,
-              isEnabled: true,
-              createdAt: Date.now(),
-              updatedAt: Date.now(),
-            };
-            insertReminderToDb(newReminder);
-          }
-        } else {
-          insertTaskToDb(newTask);
-          const newReminder: Reminder = {
-            id: `rem-${newTask.id}`,
-            targetType: 'TASK',
-            taskId: newTask.id,
-            title: newTask.title,
-            channel: reminderType === 'alarm' ? 'ALARM' : 'NOTIFICATION',
-            offsetMin,
-            isEnabled: true,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          };
-          insertReminderToDb(newReminder);
-        }
+        let saved = [next];
+        if (source) ensureMeetingInDb(source);
+        if (task) updateTaskInDb(next);
+        else if (repeat) saved = insertTaskSeriesToDb(next, repeatCount, repeatWeeks);
+        else insertTaskToDb(next);
+        saved.forEach((item) => saveTaskReminders(item, draft.reminders));
       });
-
       reconcileAlarmQueue();
     } catch (err: any) {
-      isSavingRef.current = false;
-      showAlert({
-        title: t('tasks.saveFailed'),
-        message: err?.message || t('taskForm.saveFailed'),
-        variant: 'danger',
-      });
+      savingRef.current = false;
+      setSaveError(err?.message || t('taskForm.saveFailed'));
       return;
     }
 
-    const successMsg = isRecurring
-      ? t('taskForm.savedSeries', { count: recurringCount, course: selectedCourse.name })
-      : t('taskForm.savedOne', { title: title.trim(), course: selectedCourse.name });
-
-    // Tab form tetap ter-mount setelah simpan, jadi kosongkan seluruh isian
-    // agar pembukaan berikutnya tidak membawa data lama (dan tidak bisa tersimpan dobel).
-    handleReset();
-    isSavingRef.current = false;
-
-    showAlert({
-      title: t('form.saved'),
-      message: successMsg,
-      variant: 'success',
-      onClose: onSaved,
-    });
+    // Kosongkan penjaga keluar dulu, baru tutup form; notifikasinya tampil di layar tujuan.
+    setDone(true);
+    setTimeout(() => {
+      if (!task) reset();
+      onSaved();
+      showToast(task ? t('toast.changes') : repeat ? t('toast.taskSeries', { count: repeatCount }) : t('toast.task'));
+    }, 0);
   };
 
   return (
-    <SafeAreaView style={styles.formContainer}>
-      {/* Form Sub-Header Bar */}
-      <View style={styles.formHeader}>
-        <View style={styles.formHeaderLeft}>
-          <Pressable
-            style={styles.backButton}
-            onPress={() => requestExit()}
-            accessibilityLabel={t('form.backA11y')}
-          >
-            <ArrowLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-          <Text style={styles.formHeaderTitle}>{t('taskForm.title')}</Text>
-        </View>
-        <Pressable
-          style={styles.resetButton}
-          onPress={handleReset}
-          accessibilityLabel={t('form.resetA11y')}
-        >
-          <Text style={styles.resetButtonText}>{t('actions.reset')}</Text>
-        </Pressable>
-      </View>
+    <SafeAreaView style={styles.screen} edges={['top']}>
+      <FadeScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <AppTopBar
+          variant="form"
+          title={t(task ? 'taskForm.editTitle' : 'taskForm.title')}
+          onBack={exit.requestExit}
+          backLabel={t('actions.back')}
+        />
 
-      <ScrollView
-        contentContainerStyle={styles.formScroll}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Field 1: Judul Tugas */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>
-            {t('taskForm.fieldTitle')} <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          <Input
-            placeholder={t('taskForm.titlePh')}
-            value={title}
-            onChangeText={setTitle}
-            spellCheck={false}
-            autoComplete="off"
-            importantForAutofill="no"
+        <AppField
+          label={t('taskForm.fieldTitle')}
+          placeholder={t('taskForm.titlePh')}
+          value={draft.title}
+          onChangeText={(title) => {
+            setTitleError(false);
+            set({ title });
+          }}
+          error={titleError ? t('taskForm.titleRequired') : undefined}
+          multiline
+          submitBehavior="blurAndSubmit"
+          style={styles.titleInput}
+          spellCheck={false}
+          autoComplete="off"
+          importantForAutofill="no"
+        />
+
+        <AppSelect
+          label={t('taskForm.course')}
+          value={course ? formatCourseLabel(course) : t(availableCourses.length ? 'form.pickCourse' : 'form.noCourseYet')}
+          empty={!course}
+          error={courseError && !course ? t('form.courseMissing') : undefined}
+          onPress={() => (availableCourses.length ? setPicker('course') : setNeedCourseOpen(true))}
+        />
+
+        {canPickMeeting && meetings.length > 0 && (
+          <AppSelect
+            label={t('taskForm.fromMeeting')}
+            value={source ? meetingLabel(t, source) : t('taskForm.noMeeting')}
+            onPress={() => setPicker('meeting')}
           />
-        </View>
+        )}
 
-        {/* Field 2: Mata Kuliah */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>
-            {t('form.course')} <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          <Pressable
-            style={styles.courseSelector}
-            onPress={() => {
-              if (availableCourses.length === 0) {
-                setIsNoCourseModalOpen(true);
-                return;
-              }
-              setIsCourseModalOpen(true);
-            }}
-          >
-            <View style={styles.courseSelectorLeft}>
-              <View
-                style={[
-                  styles.courseDot,
-                  {
-                    backgroundColor:
-                      THEME.colors.course[
-                        (selectedCourse?.colorKey as keyof typeof THEME.colors.course) ??
-                          'periwinkle'
-                      ] ?? THEME.colors.periwinkle,
-                  },
-                ]}
-              />
-              <Text style={styles.courseSelectorText} numberOfLines={1}>
-                {selectedCourse
-                  ? `${selectedCourse.code} - ${selectedCourse.name}`
-                  : t('form.noCourseYet')}
-              </Text>
-            </View>
-            <ChevronDown size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-        </View>
-
-        {/* Field 3: Tenggat Waktu */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>
-            {t('taskForm.due')} <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          <View style={styles.dateTimeRow}>
+        <AppFieldGroup label={t('taskForm.due')}>
+          <View style={styles.dueRow}>
             <Pressable
-              style={styles.pickerButton}
-              onPress={() => setIsDatePickerOpen(true)}
+              style={styles.dueBox}
+              onPress={() => setPicker('date')}
+              accessibilityRole="button"
               accessibilityLabel={t('taskForm.pickDateA11y')}
             >
-              <CalendarIcon size={18} color={THEME.colors.ink} strokeWidth={2} />
-              <View style={styles.pickerTextGroup}>
-                <Text style={styles.pickerMiniLabel}>{t('taskForm.date')}</Text>
-                <Text style={styles.pickerValueText}>{formatDateIndoShort(dueDate)}</Text>
+              <CalendarIcon size={form.icon} color={colors.textMuted} />
+              <View>
+                <Text style={styles.dueLabel}>{t('taskForm.date')}</Text>
+                <Text style={styles.dueValue}>{formatDateIndoShort(draft.dueDate)}</Text>
               </View>
             </Pressable>
-
             <Pressable
-              style={[styles.pickerButton, allDay && styles.pickerDisabled]}
-              disabled={allDay}
-              onPress={() => setIsTimePickerOpen(true)}
+              style={[styles.dueBox, draft.allDay && styles.disabled]}
+              disabled={draft.allDay}
+              onPress={() => setPicker('time')}
+              accessibilityRole="button"
               accessibilityLabel={t('taskForm.pickTimeA11y')}
             >
-              <Clock
-                size={18}
-                color={allDay ? THEME.colors.mutedFaint : THEME.colors.ink}
-                strokeWidth={2}
-              />
-              <View style={styles.pickerTextGroup}>
-                <Text style={styles.pickerMiniLabel}>{t('taskForm.at')}</Text>
-                <Text
-                  style={[
-                    styles.pickerValueText,
-                    allDay && { color: THEME.colors.mutedFaint },
-                  ]}
-                >
-                  {allDay ? '-- : --' : `${formatMinutesToTime(dueMinutes)} WIB`}
+              <Clock size={form.icon} color={colors.textMuted} />
+              <View>
+                <Text style={styles.dueLabel}>{t('taskForm.at')}</Text>
+                <Text style={styles.dueValue}>
+                  {draft.allDay ? '--:--' : `${formatMinutesToTime(draft.dueMinutes)} ${getLocalTimezoneLabel()}`}
                 </Text>
               </View>
             </Pressable>
           </View>
+          <AppSquareCheck label={t('taskForm.allDay')} checked={draft.allDay} onPress={() => set({ allDay: !draft.allDay })} />
+        </AppFieldGroup>
 
-          <View style={styles.allDayRow}>
-            <Checkbox checked={allDay} onToggle={() => setAllDay(!allDay)} />
-            <Text style={styles.allDayText}>{t('taskForm.allDay')}</Text>
+        <AppFieldGroup label={t('taskForm.priority')}>
+          <View style={styles.priorityRow}>
+            {PRIORITIES.map((option) => (
+              <AppChip
+                key={option.value}
+                size="md"
+                fill
+                label={t(option.key)}
+                selected={draft.priority === option.value}
+                onPress={() => set({ priority: option.value })}
+              />
+            ))}
           </View>
-        </View>
+        </AppFieldGroup>
 
-        {/* Field: Pengulangan Tugas (Recurring / Praktikum Mingguan) */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>{t('taskForm.repeat')}</Text>
-          <View style={styles.recurringBox}>
-            <View style={styles.recurringSegment}>
-              <Pressable
-                style={[styles.recurringBtn, !isRecurring && styles.recurringBtnActive]}
-                onPress={() => setIsRecurring(false)}
-                accessibilityRole="button"
-                accessibilityLabel={t('taskForm.onceA11y')}
-              >
-                <Text
-                  style={[
-                    styles.recurringBtnText,
-                    !isRecurring && styles.recurringBtnTextActive,
-                  ]}
-                >
-                  {t('taskForm.once')}
+        <AppField
+          label={t('taskForm.notes')}
+          placeholder={t('taskForm.notesPh')}
+          value={draft.notes}
+          onChangeText={(notes) => set({ notes })}
+          multiline
+          spellCheck={false}
+          autoComplete="off"
+          importantForAutofill="no"
+        />
+
+        {!task && (
+          <View style={styles.repeat}>
+            <AppSquareCheck label={t('taskForm.weekly')} checked={repeat} onPress={() => setRepeat(!repeat)} />
+            {repeat && (
+              <>
+                <View style={styles.priorityRow}>
+                  <AppChip fill label={t('form.everyWeek')} selected={repeatWeeks === 1} onPress={() => setRepeatWeeks(1)} />
+                  <AppChip fill label={t('form.everyTwoWeeks')} selected={repeatWeeks === 2} onPress={() => setRepeatWeeks(2)} />
+                </View>
+                <AppStepper
+                  value={repeatCount}
+                  min={2}
+                  max={MAX_SERIES}
+                  onChange={setRepeatCount}
+                  lessLabel={t('taskForm.lessA11y')}
+                  moreLabel={t('taskForm.moreA11y')}
+                  valueLabel={t('taskForm.moduleCount')}
+                  suffix={t('taskForm.countSuffix')}
+                />
+                <Text style={styles.repeatInfo}>
+                  {t('taskForm.info', {
+                    count: repeatCount,
+                    title: draft.title.trim() || t('taskForm.defaultName'),
+                    every: t(repeatWeeks === 1 ? 'taskForm.everyWeekLower' : 'taskForm.everyTwoWeeksLower'),
+                  })}
                 </Text>
-              </Pressable>
-              <Pressable
-                style={[styles.recurringBtn, isRecurring && styles.recurringBtnActive]}
-                onPress={() => setIsRecurring(true)}
-                accessibilityRole="button"
-                accessibilityLabel={t('taskForm.weeklyA11y')}
-              >
-                <Text
-                  style={[
-                    styles.recurringBtnText,
-                    isRecurring && styles.recurringBtnTextActive,
-                  ]}
-                >
-                  {t('taskForm.weekly')}
-                </Text>
-              </Pressable>
-            </View>
-
-            {isRecurring && (
-              <View style={styles.recurringSubCard}>
-                <Text style={styles.recurringSubLabel}>{t('taskForm.frequency')}</Text>
-                <View style={styles.recurringChipRow}>
-                  <Pressable
-                    style={[
-                      styles.recurringChip,
-                      recurringInterval === 1 && styles.recurringChipActive,
-                    ]}
-                    onPress={() => setRecurringInterval(1)}
-                  >
-                    <Text style={[styles.recurringChipText, recurringInterval === 1 && styles.recurringChipTextActive]}>{t('form.everyWeek')}</Text>
-                  </Pressable>
-                  <Pressable
-                    style={[
-                      styles.recurringChip,
-                      recurringInterval === 2 && styles.recurringChipActive,
-                    ]}
-                    onPress={() => setRecurringInterval(2)}
-                  >
-                    <Text style={[styles.recurringChipText, recurringInterval === 2 && styles.recurringChipTextActive]}>{t('form.everyTwoWeeks')}</Text>
-                  </Pressable>
-                </View>
-
-                <View style={styles.stepperRow}>
-                  <Text style={styles.pickerMiniLabel}>{t('taskForm.moduleCount')}</Text>
-                  <View style={styles.stepperControls}>
-                    <Pressable
-                      style={styles.stepperBtn}
-                      onPress={() => setRecurringCount((prev) => Math.max(2, prev - 1))}
-                      accessibilityLabel={t('taskForm.lessA11y')}
-                    >
-                      <Minus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-                    <Text style={styles.stepperValueText}>{t('taskForm.countTasks', { count: recurringCount })}</Text>
-                    <Pressable
-                      style={styles.stepperBtn}
-                      onPress={() => setRecurringCount((prev) => Math.min(16, prev + 1))}
-                      accessibilityLabel={t('taskForm.moreA11y')}
-                    >
-                      <Plus size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-                  </View>
-                </View>
-
-                <View style={styles.recurringInfoBox}>
-                  <Text style={styles.recurringInfoText}>
-                    {t('taskForm.info', {
-                      count: recurringCount,
-                      title: title.trim() || t('taskForm.defaultName'),
-                      every: recurringInterval === 1 ? t('taskForm.everyWeekLower') : t('taskForm.everyTwoWeeksLower'),
-                    })}
-                  </Text>
-                </View>
-              </View>
+              </>
             )}
           </View>
-        </View>
+        )}
 
-        {/* Field 4: Prioritas */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>{t('taskForm.priority')}</Text>
-          <View style={styles.priorityGrid}>
-            <Pressable
-              style={[
-                styles.priorityBtn,
-                priority === 0 && styles.priorityBtnActiveRendah,
-              ]}
-              onPress={() => setPriority(0)}
-            >
-              <Text
-                style={[
-                  styles.priorityBtnText,
-                  priority === 0 && styles.priorityBtnTextActive,
-                ]}
-              >
-                {t('priority.low')}
-              </Text>
-            </Pressable>
-            <Pressable
-              style={[
-                styles.priorityBtn,
-                priority === 1 && styles.priorityBtnActiveSedang,
-              ]}
-              onPress={() => setPriority(1)}
-            >
-              <Text
-                style={[
-                  styles.priorityBtnText,
-                  priority === 1 && styles.priorityBtnTextActiveSedang,
-                ]}
-              >
-                {t('priority.medium')}
-              </Text>
-            </Pressable>
-            <Pressable
-              style={[
-                styles.priorityBtn,
-                priority === 2 && styles.priorityBtnActiveTinggi,
-              ]}
-              onPress={() => setPriority(2)}
-            >
-              <Text
-                style={[
-                  styles.priorityBtnText,
-                  priority === 2 && styles.priorityBtnTextActive,
-                ]}
-              >
-                {t('priority.high')}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
+        <AppReminderField value={draft.reminders} onChange={(reminders) => set({ reminders })} />
 
-        {/* Field 5: Catatan Tambahan */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>{t('taskForm.notes')}</Text>
-          <Input
-            placeholder={t('taskForm.notesPh')}
-            multiline
-            numberOfLines={3}
-            value={notes}
-            onChangeText={setNotes}
-            spellCheck={false}
-            autoComplete="off"
-            importantForAutofill="no"
-          />
-        </View>
+        <AppButton title={t(task ? 'taskForm.saveEdit' : 'taskForm.save')} onPress={save} />
+      </FadeScrollView>
 
-        {/* Section: Pengingat & Alarm */}
-        <View style={styles.reminderBox}>
-          <View style={styles.reminderHeader}>
-            <View style={styles.reminderTitleRow}>
-              {reminderType === 'alarm' ? (
-                <AlarmClock size={18} color={THEME.colors.coral} strokeWidth={2.5} />
-              ) : (
-                <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-              )}
-              <Text style={styles.reminderTitle}>{t('taskForm.reminder')}</Text>
-            </View>
-
-            <View style={styles.typeToggleSegment}>
-              <Pressable
-                style={[
-                  styles.typeToggleBtn,
-                  reminderType === 'notif' && styles.typeToggleBtnActive,
-                ]}
-                onPress={() => setReminderType('notif')}
-              >
-                <Text style={[styles.typeToggleText, reminderType === 'notif' && styles.typeToggleTextActive]}>{t('taskForm.notif')}</Text>
-              </Pressable>
-              <Pressable
-                style={[
-                  styles.typeToggleBtn,
-                  reminderType === 'alarm' && styles.typeToggleBtnActive,
-                ]}
-                onPress={() => setReminderType('alarm')}
-              >
-                <Text style={[styles.typeToggleText, reminderType === 'alarm' && styles.typeToggleTextActive]}>{t('taskForm.alarm')}</Text>
-              </Pressable>
-            </View>
-          </View>
-
-          <View style={styles.chipsRow}>
-            <Pressable
-              style={[
-                styles.timingChip,
-                reminderTiming === '1hari' && styles.timingChipActive,
-              ]}
-              onPress={() => setReminderTiming('1hari')}
-            >
-              <Text
-                style={[
-                  styles.timingChipText,
-                  reminderTiming === '1hari' && styles.timingChipTextActive,
-                ]}
-              >
-                {t('taskForm.before1d')}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              style={[
-                styles.timingChip,
-                reminderTiming === '3jam' && styles.timingChipActive,
-              ]}
-              onPress={() => setReminderTiming('3jam')}
-            >
-              <Text
-                style={[
-                  styles.timingChipText,
-                  reminderTiming === '3jam' && styles.timingChipTextActive,
-                ]}
-              >
-                {t('taskForm.before3h')}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              style={[
-                styles.timingChip,
-                reminderTiming === '30menit' && styles.timingChipActive,
-              ]}
-              onPress={() => setReminderTiming('30menit')}
-            >
-              <Text
-                style={[
-                  styles.timingChipText,
-                  reminderTiming === '30menit' && styles.timingChipTextActive,
-                ]}
-              >
-                {t('taskForm.before30m')}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Save Button */}
-        <Pressable
-          style={styles.saveButton}
-          onPress={handleSaveTask}
-          accessibilityLabel={t('taskForm.save')}
-        >
-          <Save size={18} color={THEME.colors.onPrimary} strokeWidth={2.5} />
-          <Text style={styles.saveButtonText}>{t('taskForm.save')}</Text>
-        </Pressable>
-      </ScrollView>
-
-      {/* Modal pilih mata kuliah */}
-      <KawalCourseDropdownModal
-        visible={isCourseModalOpen}
+      <CourseSheet
+        visible={picker === 'course'}
         courses={availableCourses}
-        selectedId={selectedCourse?.id}
-        onSelect={(course) => {
-          const idx = availableCourses.findIndex((c) => c.id === course.id);
-          if (idx >= 0) setSelectedCourseIndex(idx);
-          setIsCourseModalOpen(false);
-        }}
-        onClose={() => setIsCourseModalOpen(false)}
+        selectedId={course?.id}
+        onSelect={(c) => set({ courseId: c.id, meetingId: c.id === course?.id ? draft.meetingId : undefined })}
+        onClose={() => setPicker(null)}
       />
+      <MeetingSheet
+        visible={isPickingMeeting}
+        meetings={meetings}
+        selectedId={source?.id}
+        onSelect={(meetingId) => set({ meetingId })}
+        onClose={() => setPicker(null)}
+      />
+      <AppDateSheet visible={picker === 'date'} value={draft.dueDate} onChange={(dueDate) => set({ dueDate })} onClose={() => setPicker(null)} />
+      <AppTimeSheet visible={picker === 'time'} value={draft.dueMinutes} onChange={(dueMinutes) => set({ dueMinutes })} onClose={() => setPicker(null)} />
 
-      {/* Modal pilih tanggal & jam tenggat */}
-      <KawalDatePickerModal
-        visible={isDatePickerOpen}
-        value={dueDate}
-        onChange={setDueDate}
-        onClose={() => setIsDatePickerOpen(false)}
-      />
-      <KawalTimePickerModal
-        visible={isTimePickerOpen}
-        value={dueMinutes}
-        onChange={setDueMinutes}
-        onClose={() => setIsTimePickerOpen(false)}
-      />
-
-      {/* Dialog konfirmasi keluar form (pengganti Alert.alert) */}
-      <KawalConfirmModal
-        visible={confirmExitVisible}
-        title={t('taskForm.cancelTitle')}
-        message={t('form.unsaved')}
-        cancelLabel={t('form.continueFilling')}
-        confirmLabel={t('form.cancelExit')}
-        onCancel={() => setConfirmExitVisible(false)}
-        onConfirm={confirmExit}
-      />
-
-      {/* Modal Peringatan: Tidak Ada Mata Kuliah */}
-      <KawalConfirmModal
-        visible={isNoCourseModalOpen}
-        title={t('form.courseNeeded')}
+      <ExitDialog title={t('taskForm.cancelTitle')} {...exit.dialog} />
+      <NeedCourseDialog
+        visible={needCourseOpen}
         message={t('taskForm.needCourseMsg')}
-        variant="warning"
-        confirmLabel={t('form.createCourse')}
-        cancelLabel={t('actions.back')}
-        onConfirm={() => {
-          setIsNoCourseModalOpen(false);
+        onCreate={() => {
+          setNeedCourseOpen(false);
           router.replace('/(tabs)/courses');
         }}
-        onCancel={() => {
-          setIsNoCourseModalOpen(false);
+        onClose={() => {
+          setNeedCourseOpen(false);
           onBack();
         }}
       />
-      {alertElement}
+      <ScreenTips screen="task-form" paused={picker !== null || needCourseOpen} />
+      <MessageDialog title={t('tasks.saveFailed')} message={saveError} onDone={() => setSaveError(null)} />
     </SafeAreaView>
   );
 }

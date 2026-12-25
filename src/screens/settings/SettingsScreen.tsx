@@ -1,185 +1,188 @@
 import React from 'react';
-import { View, Text, ScrollView } from 'react-native';
-import { Pressable } from '../../components/ui/KawalPressable.tsx';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowLeft,
-  Palette,
-  Languages,
-  Bell,
   AlarmClock,
+  Archive,
+  Bell,
   Calendar,
-  Info,
-  ChevronRight,
+  CircleHelp,
+  CloudUpload,
   Cpu,
+  Languages,
+  Palette,
   Volume2,
-  Play,
+  type LucideIcon,
 } from 'lucide-react-native';
-import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
-import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
-import { PressableCard } from '../../components/ui/Card.tsx';
-import { UpdateDot } from '../../components/ui/UpdateDot.tsx';
-import { useAvailableUpdate } from '../../features/update/updateStore.ts';
-import { BRAND } from '../../config/brand.ts';
+import { AppMenuRow } from '../../components/ui/kawal/AppMenuRow.tsx';
+import { AppTopBar } from '../../components/ui/kawal/AppTopBar.tsx';
+import { useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { APP_VERSION } from '../../config/appVersion.ts';
 import { useDeviceTier } from '../../features/device/useDeviceTier.ts';
-import { getThemePreference } from '../../data/repositories/themeRepo.ts';
 import { getLanguagePreference } from '../../data/repositories/languageRepo.ts';
 import { getSoundPackPreference } from '../../data/repositories/soundRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { getThemePreferenceLabel, getDeviceTierLabel } from '../../domain/settingsLabels.ts';
+import { getTaskArchivePreference } from '../../data/repositories/taskArchiveRepo.ts';
+import { getLastBackupMetadata } from '../../data/repositories/backupRepo.ts';
+import { getDeviceTierLabel } from '../../domain/settingsLabels.ts';
+import { getLocaleTag } from '../../i18n/index.ts';
 import { createStyles } from './settings.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
-interface SettingsMenuItem {
+interface SettingsRow {
   id: string;
+  icon: LucideIcon;
   title: string;
   subtitle: string;
-  icon: React.ReactNode;
-  route: string;
-  /** Aksi khusus; bila ada dipakai menggantikan perpindahan ke `route`. */
-  onPress?: () => void;
+  onPress: () => void;
 }
 
 export default function SettingsScreen() {
-  const { theme: THEME } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const ICON_PROPS = { size: 20, color: THEME.colors.ink, strokeWidth: 2.5 } as const;
   const router = useRouter();
   const { t } = useTranslation();
-  const hasUpdate = useAvailableUpdate() !== null;
   const { preference } = useDeviceTier();
-  // Paksa render ulang saat layar kembali fokus agar subjudul ikut berubah setelah pilihan diubah.
   const [, setTick] = React.useState(0);
   useFocusEffect(
     React.useCallback(() => {
-      setTick((t) => t + 1);
+      setTick((tick) => tick + 1);
     }, [])
   );
 
   const activeSemester = getSemestersFromDb().find((s) => s.isActive);
+  const { timestamp } = getLastBackupMetadata();
+  const lastBackup =
+    timestamp === 0
+      ? t('settings.noBackup')
+      : t('settings.lastBackup', {
+          date: new Date(timestamp).toLocaleDateString(getLocaleTag(), {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          }),
+        });
 
-  const menuItems: SettingsMenuItem[] = [
+  const open = (route: string) => () => router.push(route as never);
+
+  // Dikelompokkan menurut keperluan (keputusan pemilik, menggantikan urutan frame 31:1345).
+  // Tentang hanya ada di kartu profil, supaya tidak dobel dan pembaruan cepat dicapai (keputusan pemilik).
+  const groups: { id: string; rows: SettingsRow[] }[] = [
     {
-      id: 'performance',
-      title: t('settings.performance'),
-      subtitle: getDeviceTierLabel(preference),
-      icon: <Cpu {...ICON_PROPS} />,
-      route: '/settings/performance',
+      id: 'academic',
+      rows: [
+        {
+          id: 'semester',
+          icon: Calendar,
+          title: t('settings.semester'),
+          subtitle: activeSemester?.name ?? t('settings.noSemester'),
+          onPress: open('/settings/semester'),
+        },
+        {
+          id: 'taskArchive',
+          icon: Archive,
+          title: t('settings.taskArchive'),
+          subtitle: t(`taskArchive.options.${getTaskArchivePreference()}.title`),
+          onPress: open('/settings/task-archive'),
+        },
+      ],
+    },
+    {
+      id: 'reminders',
+      rows: [
+        {
+          id: 'notifications',
+          icon: Bell,
+          title: t('settings.notificationsShort'),
+          subtitle: t('settings.notificationsShortSub'),
+          onPress: open('/settings/notifications'),
+        },
+        {
+          id: 'alarmSound',
+          icon: AlarmClock,
+          title: t('settings.alarmSound'),
+          subtitle: t('settings.alarmSoundSub'),
+          onPress: open('/settings/alarm-sound'),
+        },
+        {
+          id: 'sound',
+          icon: Volume2,
+          title: t('settings.sound'),
+          subtitle: t(`sound.${getSoundPackPreference()}`),
+          onPress: open('/settings/sound'),
+        },
+      ],
     },
     {
       id: 'appearance',
-      title: t('settings.appearance'),
-      subtitle: getThemePreferenceLabel(getThemePreference()),
-      icon: <Palette {...ICON_PROPS} />,
-      route: '/settings/appearance',
+      rows: [
+        {
+          id: 'appearance',
+          icon: Palette,
+          title: t('settings.appearance'),
+          subtitle: t('settings.appearanceSub'),
+          onPress: open('/settings/appearance'),
+        },
+        {
+          id: 'language',
+          icon: Languages,
+          title: t('settings.language'),
+          subtitle: t(`language.options.${getLanguagePreference()}.title`),
+          onPress: open('/settings/language'),
+        },
+        {
+          id: 'performance',
+          icon: Cpu,
+          title: t('settings.performance'),
+          subtitle: getDeviceTierLabel(preference),
+          onPress: open('/settings/performance'),
+        },
+      ],
     },
     {
-      id: 'language',
-      title: t('settings.language'),
-      subtitle: getLanguagePreference() === 'id' ? 'Bahasa Indonesia' : 'English',
-      icon: <Languages {...ICON_PROPS} />,
-      route: '/settings/language',
-    },
-    {
-      id: 'sound',
-      title: t('settings.sound'),
-      subtitle: t(`sound.${getSoundPackPreference()}`),
-      icon: <Volume2 {...ICON_PROPS} />,
-      route: '/settings/sound',
-    },
-    {
-      id: 'notifications',
-      title: t('settings.notifications'),
-      subtitle: t('settings.notificationsSub'),
-      icon: <Bell {...ICON_PROPS} />,
-      route: '/settings/notifications',
-    },
-    {
-      id: 'alarmSound',
-      title: t('settings.alarmSound'),
-      subtitle: t('settings.alarmSoundSub'),
-      icon: <AlarmClock {...ICON_PROPS} />,
-      route: '/settings/alarm-sound',
-    },
-    {
-      id: 'semester',
-      title: t('settings.semester'),
-      subtitle: activeSemester?.name ?? t('settings.noSemester'),
-      icon: <Calendar {...ICON_PROPS} />,
-      route: '/settings/semester',
-    },
-    {
-      id: 'tutorial',
-      title: t('settings.tutorial'),
-      subtitle: t('settings.tutorialSub'),
-      icon: <Play {...ICON_PROPS} />,
-      route: '/(tabs)',
-      onPress: () => {
-        // Reset status; layout tab memulai tutorial saat Beranda tampil.
-        tutorialRepo.resetTutorial();
-        router.navigate('/(tabs)' as never);
-      },
-    },
-    {
-      id: 'about',
-      title: t('settings.about'),
-      subtitle: BRAND.appName,
-      icon: <Info {...ICON_PROPS} />,
-      route: '/settings/about',
+      id: 'data',
+      rows: [
+        {
+          id: 'backup',
+          icon: CloudUpload,
+          title: t('settings.backup'),
+          subtitle: lastBackup,
+          onPress: open('/settings/backup'),
+        },
+        {
+          id: 'help',
+          icon: CircleHelp,
+          title: t('settings.help'),
+          subtitle: t('settings.helpSub'),
+          onPress: open('/settings/help'),
+        },
+      ],
     },
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Header Pengaturan */}
-        <View style={styles.headerRow}>
-          <View style={styles.backButtonContainer}>
-            <View style={styles.backButtonShadow} />
-            <Pressable
-              onPress={() => router.back()}
-              style={styles.backButton}
-              accessibilityLabel={t('settings.back')}
-            >
-              <ArrowLeft size={20} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-          <Text style={styles.headerTitle}>{t('settings.title').toUpperCase()}</Text>
-        </View>
-
-        {/* Menu Items */}
-        <View style={styles.menuList}>
-          {menuItems.map((item) => (
-            <PressableCard
-              key={item.id}
-              backgroundColor={THEME.colors.surfacePure}
-              style={styles.menuItemCard}
-              onPress={item.onPress ?? (() => router.push(item.route as never))}
-            >
-              <View style={styles.menuItemInner}>
-                <View style={styles.menuItemLeft}>
-                  <View style={styles.menuIconBox}>
-                    {item.icon}
-                    {item.id === 'about' && hasUpdate && <UpdateDot />}
-                  </View>
-                  <View style={styles.menuTextContainer}>
-                    <Text style={styles.menuItemTitle}>{item.title}</Text>
-                    <Text style={styles.menuItemSubtitle}>{item.subtitle}</Text>
-                  </View>
+    <SafeAreaView style={styles.safe}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <AppTopBar title={t('settings.title')} onBack={() => router.back()} backLabel={t('settings.back')} />
+        {groups.map((group) => (
+          <View key={group.id} style={styles.group}>
+            <Text style={styles.groupLabel} accessibilityRole="header">
+              {t(`settings.groups.${group.id}`)}
+            </Text>
+            <View style={styles.card}>
+              {group.rows.map(({ id, ...row }, index) => (
+                <View key={id} style={index > 0 && styles.divider}>
+                  <AppMenuRow {...row} grouped />
                 </View>
-                <ChevronRight size={22} color={THEME.colors.ink} strokeWidth={2.5} />
-              </View>
-            </PressableCard>
-          ))}
-        </View>
-
-        {/* Versi Aplikasi */}
-        <View style={styles.versionContainer}>
+              ))}
+            </View>
+          </View>
+        ))}
+        <View style={styles.version}>
           <Text style={styles.versionText}>{t('settings.version', { version: APP_VERSION })}</Text>
         </View>
-      </ScrollView>
+      </FadeScrollView>
     </SafeAreaView>
   );
 }

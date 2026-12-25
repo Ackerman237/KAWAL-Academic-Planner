@@ -1,6 +1,6 @@
 import i18n from '../i18n/index.ts';
 import type { AlarmDraft } from '../domain/types.ts';
-import { THEME } from '../theme/tokens.ts';
+import { KAWAL_LIGHT } from '../theme/tokens.ts';
 import { cancelNativeAlarm, listNativeAlarmIds, scheduleNativeAlarm } from './nativeAlarm.ts';
 import {
   alarmIdentifier,
@@ -8,7 +8,9 @@ import {
   snoozeIdentifier,
   routeForDeepLink,
   SNOOZE_MINUTES,
+  snoozeMinutesFor,
 } from '../domain/alarmOsSync.ts';
+import { alarmTexts } from './alarmText.ts';
 
 const CHANNEL_NOTIFICATION = 'kawal-reminder';
 const CHANNEL_ALARM = 'kawal-alarm-v3';
@@ -16,21 +18,15 @@ const PREVIOUS_CHANNEL_ALARM = 'kawal-alarm-v2';
 const LEGACY_CHANNEL_ALARM = 'kawal-alarm';
 const CATEGORY_NOTIFICATION = 'kawal-reminder-actions';
 const CATEGORY_ALARM = 'kawal-alarm-actions';
+const CATEGORY_TASK = 'kawal-task-actions';
 
 type NotificationsModule = typeof import('expo-notifications');
 
 let cached: NotificationsModule | null | undefined;
 
-/**
- * Modul native dimuat lazy: di lingkungan uji (node) atau build tanpa modul
- * ini, penjadwalan OS menjadi no-op dan antrean SQLite tetap berfungsi.
- */
-function getNotifications(): NotificationsModule | null {
+export function getNotifications(): NotificationsModule | null {
   if (cached !== undefined) return cached;
   try {
-    // Cek modul native dulu agar Metro dev-mode tidak memicu RedBox di guardedLoadModule
-    // saat build APK belum memuat expo-notifications.
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { requireOptionalNativeModule } = require('expo-modules-core');
     const hasNative =
       typeof requireOptionalNativeModule === 'function' &&
@@ -39,7 +35,6 @@ function getNotifications(): NotificationsModule | null {
       cached = null;
       return cached;
     }
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     cached = require('expo-notifications') as NotificationsModule;
   } catch {
     cached = null;
@@ -47,7 +42,6 @@ function getNotifications(): NotificationsModule | null {
   return cached;
 }
 
-/** Atur tampilan notifikasi saat aplikasi sedang terbuka. */
 export function configureNotificationHandler(): void {
   const N = getNotifications();
   if (!N) return;
@@ -61,7 +55,6 @@ export function configureNotificationHandler(): void {
 }
 
 async function ensureChannels(N: NotificationsModule): Promise<void> {
-  // setNotificationChannelAsync adalah no-op di iOS, jadi aman dipanggil tanpa cek platform.
   await N.setNotificationChannelAsync(CHANNEL_NOTIFICATION, {
     name: i18n.t('notif.channelReminder'),
     importance: N.AndroidImportance.HIGH,
@@ -75,21 +68,19 @@ async function ensureChannels(N: NotificationsModule): Promise<void> {
     lockscreenVisibility: N.AndroidNotificationVisibility.PUBLIC,
     bypassDnd: true,
     sound: 'default',
-    // Aliran ALARM: selalu berbunyi dan bergetar tepat waktu walau HP senyap atau layar terkunci.
     audioAttributes: {
       usage: N.AndroidAudioUsage.ALARM,
       contentType: N.AndroidAudioContentType.SONIFICATION,
       flags: { enforceAudibility: true, requestHardwareAudioVideoSynchronization: false },
     },
   });
-  // Pengaturan suara channel tidak bisa diubah setelah dibuat; buang channel lama.
   await N.deleteNotificationChannelAsync(LEGACY_CHANNEL_ALARM);
   await N.deleteNotificationChannelAsync(PREVIOUS_CHANNEL_ALARM);
-  // Tombol aksi sesuai desain: alarm "Tunda 10 mnt" + "Buka Jadwal", pengingat "Tunda" + "Lihat".
-  await N.setNotificationCategoryAsync(CATEGORY_ALARM, [
+  // Saluran Pengingat: Tunda dan Buka Jadwal; tugas hanya "Lihat" (24:9708).
+  const eventActions = [
     {
       identifier: 'snooze',
-      buttonTitle: i18n.t('notif.actionSnoozeAlarm', { min: SNOOZE_MINUTES }),
+      buttonTitle: i18n.t('notif.actionSnoozeAlarm', { min: SNOOZE_MINUTES.EVENT }),
       options: { opensAppToForeground: false },
     },
     {
@@ -97,24 +88,16 @@ async function ensureChannels(N: NotificationsModule): Promise<void> {
       buttonTitle: i18n.t('notif.actionOpenSchedule'),
       options: { opensAppToForeground: true },
     },
-  ]);
-  await N.setNotificationCategoryAsync(CATEGORY_NOTIFICATION, [
-    {
-      identifier: 'snooze',
-      buttonTitle: i18n.t('notif.actionSnooze'),
-      options: { opensAppToForeground: false },
-    },
-    {
-      identifier: 'open',
-      buttonTitle: i18n.t('notif.actionView'),
-      options: { opensAppToForeground: true },
-    },
+  ];
+  await N.setNotificationCategoryAsync(CATEGORY_ALARM, eventActions);
+  await N.setNotificationCategoryAsync(CATEGORY_NOTIFICATION, eventActions);
+  await N.setNotificationCategoryAsync(CATEGORY_TASK, [
+    { identifier: 'open', buttonTitle: i18n.t('notif.actionView'), options: { opensAppToForeground: true } },
   ]);
 }
 
-/** Tugas tampil tanpa tombol aksi (sesuai desain); jadwal dan alarm uji memakainya. */
-function categoryFor(d: Pick<AlarmDraft, 'channel' | 'targetType'>): string | undefined {
-  if (d.targetType === 'TASK') return undefined;
+function categoryFor(d: Pick<AlarmDraft, 'channel' | 'targetType'>): string {
+  if (d.targetType === 'TASK') return CATEGORY_TASK;
   return d.channel === 'ALARM' ? CATEGORY_ALARM : CATEGORY_NOTIFICATION;
 }
 
@@ -125,11 +108,6 @@ interface NotificationData {
   targetType?: AlarmDraft['targetType'];
 }
 
-/**
- * Dengarkan ketukan notifikasi dan tombol aksinya.
- * "Tunda" menjadwalkan ulang SNOOZE_MINUTES ke depan; selain itu membuka rute terkait.
- * @returns fungsi untuk berhenti mendengarkan.
- */
 export function registerNotificationActions(navigate: (route: string) => void): () => void {
   const N = getNotifications();
   if (!N) return () => {};
@@ -140,10 +118,11 @@ export function registerNotificationActions(navigate: (route: string) => void): 
     if (response.actionIdentifier === 'snooze') {
       void N.dismissNotificationAsync(identifier);
       const now = Date.now();
+      const minutes = snoozeMinutesFor(data.targetType);
       void scheduleOne(N, {
         reminderId: data.reminderId ?? 'snooze',
         occurrenceKey: 'snooze',
-        fireAt: now + SNOOZE_MINUTES * 60_000,
+        fireAt: now + minutes * 60_000,
         channel: data.channel ?? 'NOTIFICATION',
         title: content.title ?? '',
         body: content.body ?? undefined,
@@ -159,21 +138,15 @@ export function registerNotificationActions(navigate: (route: string) => void): 
   return () => sub.remove();
 }
 
-/**
- * Minta izin notifikasi (Android 13+ / iOS) dan siapkan channel.
- * @returns true bila izin diberikan.
- */
 let permissionInFlight: Promise<boolean> | null = null;
 
 export function ensureAlarmPermission(): Promise<boolean> {
-  // Panggilan bersamaan berbagi satu permintaan, supaya dialog izin tidak muncul dua kali.
   permissionInFlight ??= requestAlarmPermission().finally(() => {
     permissionInFlight = null;
   });
   return permissionInFlight;
 }
 
-/** Cek izin notifikasi tanpa memunculkan dialog permintaan. */
 export async function isNotificationPermissionGranted(): Promise<boolean> {
   const N = getNotifications();
   if (!N) return false;
@@ -198,10 +171,6 @@ async function requestAlarmPermission(): Promise<boolean> {
   }
 }
 
-/**
- * Sinkronkan draft alarm ke OS: jadwalkan yang baru/berubah, batalkan yang
- * sudah tidak relevan. Idempoten dan tidak pernah melempar error.
- */
 export async function syncAlarmsToOs(
   drafts: AlarmDraft[],
   now: number = Date.now()
@@ -236,8 +205,6 @@ async function scheduleOne(
   d: AlarmDraft,
   identifier: string = alarmIdentifier(d)
 ): Promise<string> {
-  // Alarm sungguhan (layar penuh + bunyi berulang) lewat modul native; bila tidak tersedia
-  // jatuh ke notifikasi biasa.
   if (d.channel === 'ALARM' && (await scheduleNativeAlarm(identifier, d))) return identifier;
   const data: NotificationData = {
     deepLink: d.deepLink,
@@ -245,13 +212,14 @@ async function scheduleOne(
     channel: d.channel,
     targetType: d.targetType,
   };
+  const texts = alarmTexts(d);
   return N.scheduleNotificationAsync({
     identifier,
     content: {
-      title: d.title,
-      body: d.body,
+      title: texts.notifTitle,
+      body: texts.notifBody,
       sound: true,
-      color: THEME.colors.primary,
+      color: KAWAL_LIGHT.primary,
       categoryIdentifier: categoryFor(d),
       data: data as Record<string, unknown>,
     },
@@ -263,10 +231,6 @@ async function scheduleOne(
   });
 }
 
-/**
- * Jadwalkan satu alarm tanpa menyentuh alarm lain (dipakai alarm uji).
- * @returns true bila berhasil terdaftar di OS.
- */
 export async function scheduleAlarmToOs(draft: AlarmDraft): Promise<boolean> {
   const N = getNotifications();
   if (!N) return false;
