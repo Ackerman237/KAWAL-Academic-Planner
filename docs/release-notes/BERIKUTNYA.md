@@ -17,7 +17,7 @@
 - **Kalender**: Tampilan bulan mengikuti jari, hari Minggu berwarna merah, tanggal bulan lain terbaca di mode gelap, garis jam sekarang tersambung ke jadwal di bawahnya, dan pengaturan jeda istirahat lebih rapi.
 - **Ikon atas dan navbar**: Ikon di atas layar kini sejajar, dan navbar melayang turun halus setelah 30 detik tidak disentuh dan sorotannya bergeser saat pindah tab.
 - **Tugas**: Dibagi jadi Aktif, Mendesak, dan Selesai. Mendesak berisi tugas terlambat, prioritas tinggi, dan yang tenggatnya sudah dekat.
-- **Animasi pembuka dan ikon**: Logo K baru, cerita pembuka baru, dan animasi harian yang menyambung ke Beranda.
+- **Animasi pembuka dan ikon**: Logo K baru, cerita pembuka baru, dan animasi harian yang menyambung ke Beranda: kartu jatuh, berputar jadi huruf K, lalu sapaan mendarat.
 - **Cadangan**: Cadangan baru tidak lagi meminta kata sandi. Cadangan lama yang terkunci tetap bisa dipulihkan.
 - **Tentang KAWAL**: Sekarang dibuka dari foto profil di Beranda, lengkap dengan penanda bila ada versi baru.
 - **Ganti semester**: Pemilih semester di Mata kuliah lebih ringkas. Tambah, ubah, dan hapus semester ada di Pengaturan > Semester.

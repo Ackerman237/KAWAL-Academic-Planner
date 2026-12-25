@@ -1,16 +1,20 @@
-import React, { useCallback, useEffect, useRef } from 'react';
-import { View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
-import Animated, { FadeOut, ReduceMotion, interpolateColor, runOnJS, useAnimatedReaction, useReducedMotion } from 'react-native-reanimated';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { type LayoutChangeEvent, type ViewStyle } from 'react-native';
+import Animated, { FadeOut, ReduceMotion, interpolateColor, runOnJS, useAnimatedReaction, useReducedMotion, type SharedValue } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
-import { LogoCard } from '../../../components/ui/kawal/AppLogo.tsx';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { KShape } from '../../../domain/kMorph.ts';
 import { logoWordLayout } from '../../../domain/logoWord.ts';
 import {
   DAILY,
+  DAILY_DUST,
   DAILY_LAYOUT as L,
   dailyBulge,
   dailyCard,
+  dailyDust,
+  dailyFlip,
   dailyLeap,
+  dailyRings,
   dailyShadow,
 } from '../../../domain/splashDaily.ts';
 import { dropHero, heroHeight, holdHero, settleHero } from '../../../features/splash/heroDrop.ts';
@@ -30,7 +34,25 @@ const STATIC_HOLD_MS = 700;
 /** Mode hemat gerak: tampilan kata KAWAL lalu pudar ke Beranda. */
 const STATIC_FADE = FadeOut.duration(250).reduceMotion(ReduceMotion.Never);
 
-/** Splash buka harian: kartu kalender K jatuh, memantul, lalu jadi kata KAWAL (22:6109). */
+/** Bilah status; dipisah supaya pergantian warnanya tidak menggambar ulang seluruh splash. */
+const DailyBar: React.FC<{ time: SharedValue<number>; dark: boolean; liftedColor: string; lightColor: string }> = ({ time, dark, liftedColor, lightColor }) => {
+  const [lifted, setLifted] = useState(false);
+  useAnimatedReaction(
+    () => time.value >= DAILY.barAt,
+    (now, before) => {
+      if (now && before === false) runOnJS(setLifted)(true);
+    }
+  );
+  return (
+    <StatusBar
+      style={dark ? 'light' : 'dark'}
+      // Tanpa `animated`: animasi warnanya selesai sesudah splash dilepas dan menimpa warna layar tujuan.
+      backgroundColor={dark ? (lifted ? liftedColor : DAILY_COLORS.bg) : lightColor}
+    />
+  );
+};
+
+/** Splash buka harian: kartu kalender K jatuh, memantul, berputar jadi huruf K, lalu kata KAWAL (22:6109). */
 export const SplashDaily: React.FC<SplashVariantProps & { toHome?: boolean }> = ({ toHome = true, onReveal, onFinish }) => {
   const { width, height, onLayout } = useSplashSize();
   // Tirainya sewarna Beranda, supaya sambungannya mulus di semua palet.
@@ -84,15 +106,16 @@ export const SplashDaily: React.FC<SplashVariantProps & { toHome?: boolean }> = 
   const layout = logoWordLayout(width, height, L.wordCenterY);
   const { u, frameTop, logoBox, logoW } = layout;
   const logoH = logoBox.height;
+  const streakHeight = L.speed.length * u;
   const { width: wordW, height: wordH, left: wordLeft, top: wordTop } = layout.wordBox;
   const x = (v: number) => v * u;
   const y = (v: number) => frameTop + v * u;
   const darkHeight = height + x(L.overhang);
   const restBottom = x(L.restBottom);
 
-  const moveFrame = (lag: number) => (t: number): ViewStyle => {
+  const moveFrame = (t: number): ViewStyle => {
     'worklet';
-    const v = dailyCard(t - lag);
+    const v = dailyCard(t);
     // Tumpuan di dasar kartu supaya gepengnya tetap menempel di lantai.
     const foot = logoH / 2;
     return {
@@ -102,24 +125,17 @@ export const SplashDaily: React.FC<SplashVariantProps & { toHome?: boolean }> = 
       ] as ViewStyle['transform'],
     };
   };
-  // Fungsi biasa tidak boleh dipanggil di dalam worklet: siapkan hasilnya di sini.
-  const ghostMove = moveFrame(L.ghostLag);
-  const ghostFrame = (t: number): ViewStyle => {
-    'worklet';
-    return { ...ghostMove(t), opacity: sample(t, DAILY.ghost)[0]! };
-  };
   const card = (t: number) => {
     'worklet';
     return {
-      scale: sample(t, DAILY.swallow)[0]!,
+      scale: 1,
       opacity: 1,
-      rings: sample(t, DAILY.rings)[0]!,
-      letter: sample(t, DAILY.stamp)[0]!,
+      rings: dailyRings(t),
     };
   };
   const shape = (t: number): KShape => {
     'worklet';
-    return { short: 1, long: 1, logo: 1, word: sample(t, DAILY.place)[0]! };
+    return { short: 1, long: 1, logo: 1, word: dailyFlip(t).p };
   };
   const clock = (t: number): number => {
     'worklet';
@@ -164,14 +180,25 @@ export const SplashDaily: React.FC<SplashVariantProps & { toHome?: boolean }> = 
     const v = dailyShadow(t);
     return { opacity: v[1], transform: [{ scaleX: (v[0] * u) / shadowWidth }] };
   };
-  const dustFrame = (side: number) => (t: number): ViewStyle => {
+  const dustFrame = (index: number) => (t: number): ViewStyle => {
     'worklet';
-    const v = sample(t, DAILY.dust);
-    return { opacity: v[0]!, transform: [{ translateX: side * v[1]! * u }] };
+    const v = dailyDust(index, t);
+    return { opacity: v[3], transform: [{ translateX: v[0] * u }, { translateY: v[1] * u }, { scale: v[2] }] };
   };
-  const speedFrame = (t: number): ViewStyle => {
+  // Garis laju menempel di belakang kartu: memanjang bersama lajunya, habis saat mendarat.
+  const speedFrame = (reach: number) => (t: number): ViewStyle => {
     'worklet';
-    return { opacity: sample(t, DAILY.speed)[0]! };
+    const v = dailyCard(t);
+    const length = v[0] < -40 && t < DAILY.landed ? Math.max(0.01, v[4] * reach) : 0;
+    return {
+      opacity: length > 0 ? 0.55 : 0,
+      transform: [
+        { translateY: v[0] * u - logoH * v[2] },
+        { translateY: streakHeight / 2 },
+        { scaleY: Math.max(0.01, length) },
+        { translateY: -streakHeight / 2 },
+      ],
+    };
   };
   const pageFrame = (t: number): ViewStyle => {
     'worklet';
@@ -207,11 +234,7 @@ export const SplashDaily: React.FC<SplashVariantProps & { toHome?: boolean }> = 
       onLayout={handleLayout}
       exiting={reduceMotion ? STATIC_FADE : undefined}
     >
-      <StatusBar
-        style={darkBar ? 'light' : 'dark'}
-        // Tanpa `animated`: animasi warnanya selesai sesudah splash dilepas dan menimpa warna layar tujuan.
-        backgroundColor={darkBar ? DAILY_COLORS.bg : veil}
-      />
+      <DailyBar time={time} dark={darkBar} liftedColor={toHome ? heroBg : DAILY_COLORS.bg} lightColor={toHome ? heroBg : veil} />
 
       {toHome ? (
         <>
@@ -242,41 +265,44 @@ export const SplashDaily: React.FC<SplashVariantProps & { toHome?: boolean }> = 
           },
         ]}
       />
-      {[L.dust.left, L.dust.right].map((left, i) => (
+      {DAILY_DUST.map((grain, i) => (
         <SplashLayer
-          key={left}
+          key={i}
           time={time}
-          frame={dustFrame(i === 0 ? -1 : 1)}
+          frame={dustFrame(i)}
           style={[
             styles.dust,
             {
-              left: x(left),
-              top: y(L.dust.y),
-              width: x(L.dust.width),
-              height: x(L.dust.height),
-              borderRadius: x(L.dust.height / 2),
-              borderWidth: x(L.dust.stroke),
+              left: x(grain.x - grain.r),
+              top: y(L.floor - grain.r * 2),
+              width: x(grain.r * 2),
+              height: x(grain.r * 2),
+              borderRadius: x(grain.r),
             },
           ]}
         />
       ))}
-      {L.speed.x.map((left, i) => (
+      {L.speed.x.map((dx, i) => (
         <SplashLayer
-          key={left}
+          key={dx}
           time={time}
-          frame={speedFrame}
+          frame={speedFrame(L.speed.reach[i]!)}
           style={[
-            styles.speed,
-            { left: x(left), top: y(L.speed.y[i]!), width: x(L.speed.width), height: x(L.speed.height) },
+            styles.absolute,
+            { left: x(SPLASH_FRAME.w / 2 + dx), top: y(L.floor - L.speed.length - L.speed.gap), width: x(L.speed.width), height: streakHeight },
           ]}
-        />
+        >
+          <Svg width="100%" height="100%">
+            <Defs>
+              <LinearGradient id="streak" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={DAILY_COLORS.accent} stopOpacity={0} />
+                <Stop offset="1" stopColor={DAILY_COLORS.accent} stopOpacity={1} />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" rx={x(L.speed.width / 2)} fill="url(#streak)" />
+          </Svg>
+        </SplashLayer>
       ))}
-
-      <SplashLayer time={time} frame={ghostFrame} style={[styles.absolute, logoBox]}>
-        <View style={styles.fill}>
-          <LogoCard width={logoW} />
-        </View>
-      </SplashLayer>
 
       <SplashLayer
         time={time}
@@ -292,8 +318,8 @@ export const SplashDaily: React.FC<SplashVariantProps & { toHome?: boolean }> = 
           </SplashLayer>
         )}
       </SplashLayer>
-      <SplashLayer time={time} frame={moveFrame(0)} style={[styles.absolute, logoBox]}>
-        <LogoCardGroup time={time} layout={layout} shape={shape} card={card} />
+      <SplashLayer time={time} frame={moveFrame} style={[styles.absolute, logoBox]}>
+        <LogoCardGroup time={time} layout={layout} shape={shape} clock={clock} card={card} />
       </SplashLayer>
     </Animated.View>
   );

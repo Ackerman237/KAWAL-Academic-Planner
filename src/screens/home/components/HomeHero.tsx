@@ -1,5 +1,5 @@
-import React from 'react';
-import { Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated as NativeAnimated, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react-native';
@@ -7,7 +7,7 @@ import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { KAWAL_FRAME } from '../../../theme/tokens.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts';
-import { heroHeight } from '../../../features/splash/heroDrop.ts';
+import { heroHeight, heroPush, useHeroDropping } from '../../../features/splash/heroDrop.ts';
 import { splitHighlight } from '../../../domain/homeGreeting.ts';
 import { AppAvatar } from '../../../components/ui/kawal/AppAvatar.tsx';
 import { useMotion } from '../../../features/device/useMotion.ts';
@@ -36,6 +36,12 @@ export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, on
   const { t } = useTranslation();
   const headerTop = useHeaderTop();
   const motion = useMotion();
+  const dropping = useHeroDropping();
+  // Baris sapaan dipasang ulang sesudah turun; kalimat yang sama tidak boleh memudar masuk lagi.
+  const shownGreeting = useRef('');
+  useEffect(() => {
+    shownGreeting.current = greeting;
+  }, [greeting]);
   const avatarRef = useTutorialTarget<View>('home-avatar');
   const { alarm, hero, size } = theme.kawal;
 
@@ -46,6 +52,8 @@ export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, on
         heroHeight.value = e.nativeEvent.layout.height;
       }}
     >
+      {/* Tepi bawah kartu hijau melendut sebentar tiap baris sapaan mendarat. */}
+      {dropping && <NativeAnimated.View style={[styles.heroLip, { transform: [{ translateY: heroPush }] }]} />}
       <HeroRow order={2} style={styles.heroTopRow}>
         <View style={styles.heroIntro}>
           <Text style={styles.salute} numberOfLines={1}>{salute}</Text>
@@ -78,7 +86,7 @@ export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, on
       </HeroRow>
       <HeroRow order={1}>
         {/* Kunci baru = kalimat baru, jadi muncul dengan pudar halus. */}
-        <Animated.View key={greeting} entering={motion.enabled ? FadeIn : undefined}>
+        <Animated.View key={greeting} entering={motion.enabled && shownGreeting.current !== greeting ? FadeIn : undefined}>
           <Text style={styles.greeting} numberOfLines={3} accessibilityRole="header">
             {splitHighlight(greeting).map((part, i) => (
               <Text key={i} style={part.highlight ? styles.greetingHighlight : undefined}>{part.text}</Text>

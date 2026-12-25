@@ -22,10 +22,9 @@ export const StoryLogo: React.FC<StoryLogoProps> = ({ time, width, height }) => 
     'worklet';
     const enter = sample(t, LOGO_IN);
     return {
-      scale: enter[0]! * sample(t, CARD_POP)[0]! * sample(wordTime(t), DAILY.swallow)[0]!,
+      scale: enter[0]! * sample(t, CARD_POP)[0]!,
       opacity: enter[1]!,
       rings: 0,
-      letter: 1,
     };
   };
   const wordFrame = (t: number): ViewStyle => {
@@ -38,7 +37,7 @@ export const StoryLogo: React.FC<StoryLogoProps> = ({ time, width, height }) => 
         <WordGroup time={time} layout={layout} shape={storyK} clock={wordTime} />
       </SplashLayer>
       <View pointerEvents="none" style={[styles.absolute, layout.logoBox]}>
-        <LogoCardGroup time={time} layout={layout} shape={storyK} card={card} />
+        <LogoCardGroup time={time} layout={layout} shape={storyK} clock={wordTime} card={card} />
       </View>
     </>
   );

@@ -9,7 +9,7 @@
  */
 import type { KShape } from './kMorph.ts';
 import { LOGO } from './logoMark.ts';
-import { DAILY } from './splashDaily.ts';
+import { DAILY, dailyFlip } from './splashDaily.ts';
 import { points, sample, type Bezier, type Key } from './splashTimeline.ts';
 
 /** Detik mulai tiap adegan. */
@@ -447,7 +447,7 @@ const WORD_SLOW = 1.9;
 /** Waktu cerita ke waktu splash harian. */
 export function wordTime(t: number): number {
   'worklet';
-  return DAILY.swallow[0]!.t + (t - WORD_AT) / WORD_SLOW;
+  return DAILY.flipAt + (t - WORD_AT) / WORD_SLOW;
 }
 
 /** [skala, opacity] kartu logo (beserta gantungannya) muncul dari dalam bingkai benang. */
@@ -485,7 +485,7 @@ export function storyK(t: number): KShape {
     short: draw[0]!,
     long: draw[1]!,
     logo: sample(t, CHECK_TO_K)[0]!,
-    word: sample(wordTime(t), DAILY.place)[0]!,
+    word: dailyFlip(wordTime(t)).p,
   };
 }
 

@@ -3,6 +3,8 @@ import type { AppTheme } from '../../theme/tokens.ts';
 
 export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: kawal.colors.bg },
+  /** Isi di bawah kepala hijau; terdorong sedikit saat sapaan mendarat. */
+  body: { flex: 1 },
   content: {
     paddingHorizontal: kawal.space.s20,
     paddingTop: kawal.home.contentTop,
@@ -14,6 +16,12 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     paddingHorizontal: kawal.space.s20,
     paddingBottom: kawal.home.heroBottom,
     gap: kawal.space.s12,
+    backgroundColor: kawal.hero.bg,
+    borderBottomLeftRadius: kawal.radius.lg,
+    borderBottomRightRadius: kawal.radius.lg,
+  },
+  heroLip: {
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: kawal.hero.bg,
     borderBottomLeftRadius: kawal.radius.lg,
     borderBottomRightRadius: kawal.radius.lg,

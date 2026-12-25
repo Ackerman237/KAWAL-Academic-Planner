@@ -23,6 +23,5 @@ export const dailyStyles = StyleSheet.create({
   /** Perut lengkung di tepi bawah halaman. */
   belly: { position: 'absolute', left: 0, backgroundColor: DAILY_COLORS.bg },
   shadow: { position: 'absolute', backgroundColor: DAILY_COLORS.shadow },
-  dust: { position: 'absolute', borderColor: DAILY_COLORS.cream },
-  speed: { position: 'absolute', backgroundColor: DAILY_COLORS.accent },
+  dust: { position: 'absolute', backgroundColor: DAILY_COLORS.cream },
 });

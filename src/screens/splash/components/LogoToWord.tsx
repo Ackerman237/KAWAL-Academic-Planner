@@ -6,8 +6,8 @@ import { LogoRings } from '../../../components/ui/kawal/AppLogo.tsx';
 import { kPath, type KShape } from '../../../domain/kMorph.ts';
 import { LOGO, WORD } from '../../../domain/logoMark.ts';
 import { GLYPH_PAD, kFlight, letterPivot, type LogoWordLayout } from '../../../domain/logoWord.ts';
-import { DAILY } from '../../../domain/splashDaily.ts';
-import { sample } from '../../../domain/splashTimeline.ts';
+import { DAILY, DAILY_LAYOUT, dailyFlip } from '../../../domain/splashDaily.ts';
+import { mix, sample } from '../../../domain/splashTimeline.ts';
 import { DAILY_COLORS, dailyStyles as styles } from '../dailySplash.styles.ts';
 import { SplashLayer, pivot } from './SplashLayer.tsx';
 import { WordGlyph } from './WordGlyph.tsx';
@@ -50,36 +50,60 @@ export interface LogoCardGroupProps {
   time: SharedValue<number>;
   layout: LogoWordLayout;
   shape: (t: number) => KShape;
-  /** Skala kartu, opacity, geser cincin (satuan bingkai), dan skala huruf di dalamnya. */
-  card: (t: number) => { scale: number; opacity: number; rings: number; letter: number };
+  /** Waktu splash ini ke waktu `DAILY`. */
+  clock: (t: number) => number;
+  /** Skala kartu, opacity, dan geser cincin (satuan bingkai). */
+  card: (t: number) => { scale: number; opacity: number; rings: number };
 }
 
+/** Tinggi huruf K terhadap tinggi kartu. */
+const K_IN_CARD = 0.58;
+
 /**
- * Kartu kalender, gantungannya, dan huruf di dalamnya sebagai satu benda. Saat kartu mengecil,
- * huruf gelap terpotong tepi kartu dan huruf kuning di belakangnya langsung tersingkap.
+ * Kartu kalender, gantungannya, dan huruf di dalamnya: sisi depan keping yang dilempar (`dailyFlip`).
+ * Tepat menyamping, tingginya sama dengan huruf K di sisi baliknya, jadi pertukarannya tidak terlihat.
  */
-export const LogoCardGroup: React.FC<LogoCardGroupProps> = ({ time, layout, shape, card }) => {
-  const { logoW, cardCenterDy, em, k, u } = layout;
+export const LogoCardGroup: React.FC<LogoCardGroupProps> = ({ time, layout, shape, clock, card }) => {
+  const { logoW, logoBox, cardCenterDy, em, k, u } = layout;
   const unit = logoW / LOGO.width;
   const size = LOGO.card.w * unit;
+  const foot = logoBox.height / 2;
+  const cardTop = LOGO.card.y * unit - foot;
+  const edgeOn = (K_IN_CARD * (k.fromScale + 1)) / 2 / k.fromScale;
 
   const groupFrame = (t: number): ViewStyle => {
     'worklet';
     const c = card(t);
+    const flip = dailyFlip(clock(t));
+    const f = kFlight(flip.p, k);
+    const scale = c.scale * mix(1, edgeOn, Math.min(1, flip.p * 2));
     return {
-      opacity: c.scale < 0.02 ? 0 : c.opacity,
-      transform: pivot(0, cardCenterDy, [{ scale: Math.max(0.02, c.scale) }]),
+      opacity: flip.front ? c.opacity : 0,
+      transform: [
+        { translateX: f.x - k.fromX },
+        { translateY: f.y - k.fromY + flip.rise * u },
+        ...pivot(0, cardCenterDy, [
+          { rotate: `${flip.lean}deg` },
+          { scaleX: scale * Math.max(flip.face, (DAILY_LAYOUT.edge * u) / (size * scale)) },
+          { scaleY: scale },
+        ]),
+        ...pivot(0, foot, [{ scaleX: 1 - (flip.tall - 1) * 0.85 }, { scaleY: flip.tall }]),
+      ] as ViewStyle['transform'],
     };
   };
   const ringsFrame = (t: number): ViewStyle => {
     'worklet';
-    return { transform: [{ translateY: card(t).rings * u }] };
+    // Gantungan tertarik masuk ke kartu sebelum kepingnya tepat menyamping.
+    const tucked = Math.max(0.01, 1 - Math.max(0, dailyFlip(clock(t)).p - 0.2) / 0.25);
+    return { transform: [{ translateY: card(t).rings * u }, ...pivot(0, cardTop, [{ scaleY: tucked }])] as ViewStyle['transform'] };
   };
   // Huruf tetap seukuran semula walau kartunya mengecil.
   const letterFrame = (t: number): ViewStyle => {
     'worklet';
-    const c = card(t);
-    return { transform: [{ scale: c.letter / Math.max(0.02, Math.min(1, c.scale)) }] };
+    // Menutup menjelang kepingnya menyamping, supaya sisinya garis utuh tanpa celah.
+    const slit = Math.max(0.01, Math.min(1, (dailyFlip(clock(t)).face - 0.12) / 0.4));
+    const scale = 1 / Math.max(0.02, Math.min(1, card(t).scale));
+    return { transform: [{ scaleX: scale * slit }, { scaleY: scale }] };
   };
 
   return (
@@ -117,24 +141,29 @@ export interface WordGroupProps {
   leap?: (index: number, t: number) => [number, number, number];
 }
 
-/** K kuning yang terbang dari kartu ke tempatnya, disusul huruf A, W, A, L. */
+/** K kuning, sisi balik kartu yang mendarat di tempatnya, disusul huruf A, W, A, L. */
 export const WordGroup: React.FC<WordGroupProps> = ({ time, layout, shape, clock, leap }) => {
   const { em, k, u, wordSize, wordBox } = layout;
+  const kWidth = WORD.kInk.w * em;
+  const baseline = (WORD.kInk.h * em * k.fromScale) / 2;
   const kFrame = (t: number): ViewStyle => {
     'worklet';
     const d = clock(t);
     const out = leap ? leap(0, t) : null;
-    const f = kFlight(sample(d, DAILY.place)[0]!, k);
+    const flip = dailyFlip(d);
+    const f = kFlight(flip.p, k);
+    const face = Math.max(flip.face, (DAILY_LAYOUT.edge * u) / (kWidth * f.scale));
     return {
-      // Muncul di balik kartu, jadi tidak pernah terlihat memudar.
-      opacity: d >= DAILY.swallow[0]!.t ? 1 : 0,
+      opacity: flip.front ? 0 : 1,
       transform: [
         { translateX: f.x },
-        { translateY: f.y + (out ? out[0] * u : 0) },
+        { translateY: f.y + flip.rise * u + (out ? out[0] * u : 0) },
+        { rotate: `${flip.lean}deg` },
         { scale: f.scale / k.fromScale },
-        { scaleX: out ? out[1] : 1 },
+        { scaleX: (out ? out[1] : 1) * face },
         { scaleY: out ? out[2] : 1 },
-      ],
+        ...pivot(0, baseline, [{ scaleX: 1 - (flip.tall - 1) * 0.7 }, { scaleY: flip.tall }]),
+      ] as ViewStyle['transform'],
     };
   };
   const letterFrame = (i: number) => {

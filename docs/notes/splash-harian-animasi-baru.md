@@ -5,15 +5,18 @@ Dibuat 2026-12-20. Konsep sama dengan sekarang (`src/domain/splashDaily.ts`):
 Yang diganti: cara logo muncul, animasi masuk, animasi keluar. Logo memakai K kalender (lihat `logo-brief-kawal.md`).
 Storyboard visual: frame Figma `Storyboard splash harian` `22:5072` (x20400). Semua angka di bawah adalah USULAN, belum disetujui.
 
-## YANG BERLAKU SEKARANG (2026-12-24, disetujui pemilik)
-Menggantikan garis waktu usulan di bawah. Angka pasti ada di `DAILY` (`src/domain/splashDaily.ts`).
-1. Kartu logo jatuh dan membal, lalu menjadi K dan kata KAWAL (sampai 2,45 detik).
-2. Huruf K, A, W, A, L melompat keluar satu per satu ke atas (mulai 2,5).
-3. Halaman hijau terangkat dengan tepi bawah melengkung, lalu berhenti tepat sebesar kepala hijau Beranda (tinggi asli diukur, sekitar 3,2). Tidak lagi keluar layar.
-4. Isi sapaan turun dari atas dengan sedikit membal: label, kalimat sapaan, lalu tanggal, tombol cari, dan foto (sekitar 0,85 detik).
+## YANG BERLAKU SEKARANG (2026-12-25, disetujui pemilik)
+Menggantikan garis waktu usulan di bawah dan versi 2026-12-24. Angka pasti ada di `src/domain/splashDaily.ts`. Total sekitar 3,6 detik (sebelumnya 4,0).
+Prinsipnya: tiap gerak punya sebab. Jatuh selalu makin cepat, dan yang kena hentakan ikut bergerak.
+1. Kartu logo jatuh miring dengan garis laju di belakangnya. Sudut kiri kena lantai dulu (debu terpental dari situ, gantungan terlonjak), memantul rendah ke sudut kanan, bergoyang, lalu diam.
+2. Kartu jongkok lalu melompat setengah putaran seperti koin. Tepat menyamping ia tinggal garis setinggi huruf K, dan sisi baliknya membuka sebagai huruf K. Kartu TIDAK menciut masuk ke huruf K (ditolak pemilik).
+3. Hentakan K memunculkan A, W, A, L bergiliran.
+4. Huruf melompat keluar satu per satu, halaman hijau terangkat dengan tepi melengkung, lalu berhenti tepat sebesar kepala Beranda (mulai 2,3). Bilah status ikut berganti warna.
+5. Isi sapaan jatuh: label, kalimat, lalu tanggal dan tombol. Berhenti tepat di tempatnya dan memantul kecil ke atas, tidak pernah turun melewatinya. Tepi hijau dan isi Beranda ikut terdorong sedikit.
 
+Cerita pembuka memakai putaran kartu ke K yang sama, diperlambat.
 Hemat gerak: sapaan langsung tampil di tempatnya.
-Catatan teknis: `HeroRow` memakai View beranimasi hanya selama turun, lalu kembali ke View biasa. Saat View beranimasi dibiarkan terpasang, kartu profil (Modal) terbuka tetapi tidak terlihat.
+Catatan teknis: `HeroRow` memakai View beranimasi hanya selama turun, lalu kembali ke View biasa. Saat View beranimasi dibiarkan terpasang, kartu profil (Modal) terbuka tetapi tidak terlihat. Dorongan ke isi Beranda karena itu memakai Animated bawaan (`heroPush`).
 ## Perbandingan dengan yang sekarang
 | Tahap | Sekarang | Usulan baru |
 |---|---|---|

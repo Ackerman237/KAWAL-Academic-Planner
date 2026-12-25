@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import { View, ScrollView, BackHandler, Platform, Keyboard, DeviceEventEmitter } from 'react-native';
+import { Animated, View, ScrollView, BackHandler, Platform, Keyboard, DeviceEventEmitter } from 'react-native';
 import { useMinuteClock } from '../../features/device/useMinuteClock.ts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -26,6 +26,7 @@ import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { localDateStr, localTodayStr } from '../../domain/time.ts';
 import { addDays } from '../../domain/homeSummary.ts';
 import type { Occurrence } from '../../domain/types.ts';
+import { heroPush } from '../../features/splash/heroDrop.ts';
 import { useAvailableUpdate } from '../../features/update/updateStore.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
 import { CustomToast } from './components/CustomToast.tsx';
@@ -259,6 +260,7 @@ export default function HomeScreen() {
         }}
       />
 
+      <Animated.View style={[styles.body, { transform: [{ translateY: heroPush }] }]}>
       <FadeScrollView
         ref={mainScrollRef}
         contentContainerStyle={styles.content}
@@ -311,6 +313,7 @@ export default function HomeScreen() {
           />
         )}
       </FadeScrollView>
+      </Animated.View>
 
       <SearchModal
         visible={isSearchOpen}
