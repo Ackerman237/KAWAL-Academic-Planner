@@ -50,6 +50,18 @@ export function normalizeAlarmSound(raw: unknown): AlarmSoundChoice {
   return DEFAULT_ALARM_SOUND;
 }
 
+/** Contoh nada yang sedang dibuka di layar Nada alarm. */
+export interface SoundPreview {
+  choice: AlarmSoundChoice;
+  paused: boolean;
+}
+
+/** Yang terjadi saat tombol putar sebuah nada diketuk. */
+export function soundPreviewAction(current: SoundPreview | null, tapped: AlarmSoundChoice): 'play' | 'pause' | 'resume' {
+  if (!current || !isSameAlarmSound(current.choice, tapped)) return 'play';
+  return current.paused ? 'resume' : 'pause';
+}
+
 export function isSameAlarmSound(a: AlarmSoundChoice, b: AlarmSoundChoice): boolean {
   return a.source === b.source && a.value === b.value;
 }

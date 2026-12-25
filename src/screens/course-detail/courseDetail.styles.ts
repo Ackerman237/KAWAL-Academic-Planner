@@ -78,6 +78,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
     history: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     historyText: { ...text.buttonSmall, color: colors.textMuted },
 
-    notFound: { padding: space.s20, gap: space.s16 },
+    notFound: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.s20, gap: space.s16 },
+    notFoundText: { textAlign: 'center' },
   });
 };

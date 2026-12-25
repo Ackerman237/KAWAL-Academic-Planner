@@ -65,7 +65,7 @@ export default function AvatarFrameScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <AppTopBar title={t('frames.title')} onBack={() => router.back()} backLabel={t('settings.back')} />
+        <AppTopBar title={t('frames.title')} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} backLabel={t('settings.back')} />
 
         <View style={styles.hero}>
           {showcase(frame, KAWAL_FRAME.preview)}

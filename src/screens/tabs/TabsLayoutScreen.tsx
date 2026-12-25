@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import { Tabs, useRouter, usePathname } from 'expo-router';
+import { Tabs, useGlobalSearchParams, useRouter, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View, Animated, StatusBar, TouchableWithoutFeedback, Easing, BackHandler, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
@@ -15,10 +15,11 @@ import { TOUR_KAYO } from '../../features/tutorial/tipIcons.ts';
 import { useMeasuredTarget } from '../../features/tutorial/useMeasuredTarget.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
+import { onboardingRepo } from '../../data/repositories/onboardingRepo.ts';
 import { blendHex } from '../../theme/scheme.ts';
 import { NavBar, type NavBarProps } from './components/NavBar.tsx';
 import { AddButton } from './components/AddButton.tsx';
-import { AddPanel, type AddAction } from './components/AddPanel.tsx';
+import { ADD_ACTIONS, AddPanel, type AddAction } from './components/AddPanel.tsx';
 import { createStyles } from './tabs.styles.ts';
 
 const SCROLL_TOP_TABS = ['index', 'calendar', 'tasks', 'courses'] as const;
@@ -172,6 +173,17 @@ export default function TabsLayoutScreen() {
     const sub = DeviceEventEmitter.addListener(ADD_ACTION_EVENT, (action: AddAction) => selectAction.current(action));
     return () => sub.remove();
   }, []);
+
+  // Tombol di widget membuka "/?add=task"; "menu" membuka menunya.
+  const { add } = useGlobalSearchParams<{ add?: string }>();
+  useEffect(() => {
+    if (!add || pathname !== '/') return;
+    router.setParams({ add: undefined });
+    if (!onboardingRepo.hasCompletedOnboarding()) return;
+    const action = ADD_ACTIONS.find((id) => id === add);
+    if (action) selectAction.current(action);
+    else if (!isMenuOpenRef.current) openMenu();
+  }, [add, pathname, router, openMenu]);
 
   // Bilah jam di luar jangkauan tirai, jadi warnanya disamakan dengan bagian atas layar yang meredup.
   const tourVisible = tour !== null && TAB_PATHS.includes(pathname) && rootHeight > 0;

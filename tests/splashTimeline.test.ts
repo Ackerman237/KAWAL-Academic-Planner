@@ -7,6 +7,7 @@ import {
   track,
   points,
   EASE_LINEAR,
+  skipsSplash,
   splashVariantFor,
   type Key,
 } from '../src/domain/splashTimeline.ts';
@@ -225,6 +226,11 @@ test('varian: isi data diri dulu, lalu cerita, lalu splash harian', () => {
   assert.equal(splashVariantFor(false, false), 'opening');
   assert.equal(splashVariantFor(true, true), 'story');
   assert.equal(splashVariantFor(true, false), 'launch');
+  // Hanya animasi harian yang dilewati saat dibuka dari widget.
+  assert.deepEqual(
+    [skipsSplash('launch', 'academicplanner:///tasks'), skipsSplash('launch', null), skipsSplash('story', 'academicplanner:///tasks')],
+    [true, false, false]
+  );
 });
 
 test('huruf K: berubah bentuk tanpa putus, berakhir di kotak huruf K kata', () => {

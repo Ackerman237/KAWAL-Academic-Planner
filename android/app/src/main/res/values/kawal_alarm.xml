@@ -4,4 +4,11 @@
   <color name="kawal_alarm_text">#F7F4EA</color>
   <color name="kawal_alarm_soft">#D8DEC9</color>
   <color name="kawal_alarm_accent">#FFD84D</color>
+  <!-- Kayo di layar alarm; sama dengan KAWAL_STORY dan kayoArt.ts. -->
+  <color name="kawal_kayo_shade">#D9AE26</color>
+  <color name="kawal_kayo_tongue">#C4524A</color>
+  <color name="kawal_kayo_paper">#FBF9F3</color>
+  <color name="kawal_kayo_ground">#14261D</color>
+  <color name="kawal_kayo_confetti_green">#7FA88B</color>
+  <color name="kawal_kayo_confetti_blue">#4F7F8F</color>
 </resources>

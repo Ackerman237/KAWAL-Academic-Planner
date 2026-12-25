@@ -3,4 +3,5 @@
   <color name="iconBackground">#264236</color>
   <color name="colorPrimary">#023c69</color>
   <color name="colorPrimaryDark">#F5F0E6</color>
+  <color name="kawal_widget_text">#F7F4EA</color>
 </resources>

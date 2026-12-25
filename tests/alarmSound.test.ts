@@ -7,6 +7,7 @@ import {
   isCustomSoundSizeOk,
   isSameAlarmSound,
   normalizeAlarmSound,
+  soundPreviewAction,
   normalizeCustomSoundPick,
 } from '../src/domain/alarmSound.ts';
 import { resources } from '../src/i18n/index.ts';
@@ -104,4 +105,13 @@ test('alarmSoundRepo: stores and retrieves the choice', () => {
   setAlarmSoundPreference({ source: 'kawal', value: 'bukan-id' } as never);
   assert.deepEqual(getAlarmSoundPreference(), { source: 'kawal', value: 'dering-santai' });
   setAlarmSoundPreference(DEFAULT_ALARM_SOUND);
+});
+
+test('alarmSound: tombol putar menjeda, melanjutkan, atau memutar nada lain', () => {
+  const santai = { source: 'kawal', value: 'dering-santai' } as const;
+  const mars = { source: 'kawal', value: 'mars-pagi' } as const;
+  assert.equal(soundPreviewAction(null, santai), 'play');
+  assert.equal(soundPreviewAction({ choice: santai, paused: false }, santai), 'pause');
+  assert.equal(soundPreviewAction({ choice: santai, paused: true }, santai), 'resume');
+  assert.equal(soundPreviewAction({ choice: santai, paused: true }, mars), 'play');
 });

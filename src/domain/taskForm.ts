@@ -54,6 +54,17 @@ export function draftDueAt(draft: Pick<TaskDraft, 'dueDate' | 'dueMinutes' | 'al
   return new Date(year!, month! - 1, day!, Math.floor(minutes / 60), minutes % 60).getTime();
 }
 
+/** Tunda sekian hari dengan jam yang sama. Yang sudah terlambat dihitung dari hari ini, supaya tidak tetap terlambat. */
+export function postponedDue(dueAt: number, days: number, now: number): number {
+  const due = new Date(dueAt);
+  if (dueAt < now) {
+    const today = new Date(now);
+    due.setFullYear(today.getFullYear(), today.getMonth(), today.getDate());
+  }
+  due.setDate(due.getDate() + days);
+  return due.getTime();
+}
+
 export function isDraftChanged(initial: TaskDraft, current: TaskDraft): boolean {
   const shape = (d: TaskDraft) =>
     JSON.stringify([

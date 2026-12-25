@@ -73,7 +73,7 @@ Namanya juga singkatan dari **KA**lender dan jad**WAL**. Aplikasi ini dibangun u
 5. **Tugas**: dibagi jadi Aktif, Mendesak, dan Selesai, dengan prioritas, penanda terlambat, dan jadwal ulang.
 6. **Ujian, praktikum, dan kegiatan pribadi**: tampil bersama jadwal kuliah dan ikut dicek bentrok.
 7. **Pengingat dan alarm**: alarm layar penuh atau notifikasi biasa, terjadwal di HP untuk 14 hari ke depan, dengan pilihan nada.
-8. **Kayo dan Api Kayo**: maskot KAWAL menemani cerita pembuka, tur, dan tips. Selesaikan satu tugas atau pakai aplikasi 2 menit tiap hari supaya apinya tetap menyala.
+8. **Kayo dan Runtutan**: maskot KAWAL menemani cerita pembuka, tur, dan tips. Selesaikan satu tugas atau pakai aplikasi 2 menit tiap hari supaya runtutanmu makin kuat.
 9. **Profil**: data diri, foto, serta cincin dan bingkai foto yang terbuka lewat pencapaian.
 10. **Tampilan pilihanmu**: mode terang dan gelap, 12 palet warna, 6 pilihan font, dan 2 gaya navigasi.
 11. **Cadangan**: ke berkas `.kbk` atau Google Drive milikmu sendiri, dengan pilihan isi yang ikut dicadangkan.

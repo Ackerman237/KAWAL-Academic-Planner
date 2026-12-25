@@ -6,6 +6,8 @@ export interface PlayerLike {
   pause: () => void;
   seekTo: (seconds: number) => unknown;
   remove: () => void;
+  /** Melepas pemutar di sisi Android; sesudahnya tidak boleh dipakai lagi. */
+  release?: () => void;
   readonly isLoaded: boolean;
   readonly currentTime: number;
 }
@@ -20,6 +22,24 @@ export async function createPlayer(source: number | undefined): Promise<PlayerLi
   const uri: string = asset.localUri ?? asset.uri;
   const path = uri.startsWith('file://') ? uri.slice('file://'.length) : uri;
   return createAudioPlayer({ uri: path }) as PlayerLike;
+}
+
+/** Kiriman status yang sudah antre masih butuh objeknya sebentar. */
+const LINGER_MS = 1000;
+
+/**
+ * Buang pemutar yang tidak dipakai lagi. `remove()` saja tidak cukup: pemutarnya tetap mengirim status, dan
+ * begitu objek JS-nya dibersihkan memori, kiriman itu jadi galat fatal "Value is undefined, expected an Object".
+ */
+export function disposePlayer(player: PlayerLike | null): void {
+  if (!player) return;
+  for (const step of ['pause', 'remove', 'release'] as const) {
+    try {
+      player[step]?.();
+    } catch {
+    }
+  }
+  setTimeout(() => void player, LINGER_MS);
 }
 
 const ROLES: readonly SoundRole[] = ['tap', 'done', 'warn'];

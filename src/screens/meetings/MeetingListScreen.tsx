@@ -3,10 +3,9 @@ import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react-native';
 import { AppButton } from '../../components/ui/kawal/index.ts';
 import { AppDetailBar } from '../../components/ui/kawal/AppDetailBar.tsx';
-import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
+import { useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { EMPTY_CONTENT } from '../../data/repositories/meetingsRepo.ts';
 import { EmptyMeetings } from './components/EmptyMeetings.tsx';
 import { MeetingRow } from './components/MeetingRow.tsx';
@@ -16,7 +15,6 @@ import { createStyles } from './meetings.styles.ts';
 /** Daftar pertemuan satu mata kuliah (41:1279, kosong 41:1575). */
 export function MeetingListScreen() {
   const styles = useThemedStyles(createStyles);
-  const { colors, meeting: layout } = useTheme().theme.kawal;
   const { t } = useTranslation();
   const router = useRouter();
   const goBack = useGoBack();
@@ -46,7 +44,6 @@ export function MeetingListScreen() {
           <AppButton
             title={t('meetings.add')}
             size="md"
-            icon={<Plus size={layout.plus} strokeWidth={2} color={colors.onPrimary} />}
             onPress={() => router.push({ pathname: '/meeting/form', params: { courseId: course.id } })}
           />
         }

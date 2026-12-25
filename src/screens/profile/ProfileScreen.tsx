@@ -103,7 +103,7 @@ export default function ProfileScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           style={styles.back}
           accessibilityRole="button"
           accessibilityLabel={t('actions.back')}

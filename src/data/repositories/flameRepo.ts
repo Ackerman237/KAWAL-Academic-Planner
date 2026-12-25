@@ -18,7 +18,7 @@ import { getTasksFromDb } from './tasksRepo.ts';
 
 const FLAME_KEY = 'flame';
 const REMINDER_OFF_KEY = 'flameReminderOff';
-/** Hitungan hari buka dari versi sebelum Api Kayo: "tanggal,jumlah". */
+/** Hitungan hari buka dari versi sebelum Runtutan: "tanggal,jumlah". */
 const LEGACY_KEY = 'openStreak';
 /** Bilah kemajuan dua menit bergerak per langkah ini, supaya Beranda tidak digambar ulang terus. */
 const PROGRESS_STEPS = 8;

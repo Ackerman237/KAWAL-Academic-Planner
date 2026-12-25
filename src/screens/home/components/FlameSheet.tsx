@@ -34,7 +34,7 @@ const CELL: Record<FlameCell, CellArt> = {
 };
 const IDLE_MOOD: Partial<Record<FlameNote, KayoMood>> = { shield: 'calm', out: 'calm', dimmed: 'calm', fresh: 'calm' };
 
-/** Lembar Api Kayo: hitungan, tujuh hari, rekor, dan Pelindung. */
+/** Lembar Runtutan: hitungan, tujuh hari, rekor, dan Pelindung. */
 export function FlameSheet({ visible, flame, burst, onClose, onClosed, onTasks, onCheck }: FlameSheetProps) {
   const styles = useThemedStyles(createStyles);
   const { colors } = useTheme().theme.kawal;

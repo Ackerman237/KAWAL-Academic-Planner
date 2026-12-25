@@ -3,10 +3,11 @@ import { Linking, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Check, CirclePlay, ExternalLink, Link as LinkIcon, Pencil, Plus, Star, Trash2 } from 'lucide-react-native';
+import { Check, CirclePlay, ExternalLink, Link as LinkIcon, Pencil, Star, Trash2 } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppButton, AppChip, AppDialog, AppSheet } from '../../components/ui/kawal/index.ts';
 import { AppDetailBar } from '../../components/ui/kawal/AppDetailBar.tsx';
+import { AppKayoEmpty } from '../../components/ui/kawal/AppKayo.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { deleteMeetingLinkInDb, saveMeetingToDb, type MeetingPatch } from '../../data/repositories/meetingsRepo.ts';
@@ -65,7 +66,10 @@ export function MeetingDetailScreen() {
       <SafeAreaView style={styles.screen}>
         <View style={styles.detail}>
           <AppDetailBar title={t('meetings.detailTitle')} onBack={goBack} backLabel={t('actions.back')} />
-          <Text style={styles.emptyBody}>{t('meetings.notFound')}</Text>
+          <View style={styles.empty}>
+            <AppKayoEmpty mood="calm" item="magnifier" />
+            <Text style={styles.emptyBody}>{t('meetings.notFound')}</Text>
+          </View>
         </View>
       </SafeAreaView>
     );
@@ -261,7 +265,6 @@ export function MeetingDetailScreen() {
         <AppButton
           title={t('meetings.addTo')}
           size="md"
-          icon={<Plus size={layout.plus} strokeWidth={2} color={colors.onPrimary} />}
           onPress={() => setAdding(true)}
         />
       </FadeScrollView>
