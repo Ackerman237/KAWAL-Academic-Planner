@@ -474,7 +474,7 @@ export const id = {
     kayoJobBody: 'Menemanimu membagi waktu, menjaga tenggat, dan ikut senang setiap ada tugas yang tuntas.',
     supportTitle: 'Traktir kopi',
     supportBody:
-      'KAWAL gratis dan tanpa iklan. Kalau aplikasi ini membantumu, kamu bisa mentraktir developer secangkir kopi untuk mendukung pengembangannya. Tidak wajib, semua fitur tetap terbuka.',
+      'KAWAL gratis dan tanpa iklan. Kalau aplikasi ini membantumu, kamu bisa mentraktir developer secangkir kopi supaya KAWAL terus berkembang. Tidak wajib, semua fitur tetap terbuka.',
     supportButton: 'Beri dukungan',
     supportFailed: 'Tidak dapat membuka halaman Saweria di perangkat ini.',
     githubLabel: 'Repositori GitHub',

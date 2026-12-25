@@ -121,7 +121,7 @@ export default function AboutScreen() {
               <Coffee size={about.supportIcon} strokeWidth={2} color={colors.primary} />
               <Text style={styles.cardTitle}>{t('about.supportTitle')}</Text>
             </View>
-            <Text style={styles.supportBody}>{t('about.supportBody')}</Text>
+            <Text style={styles.supportBody} textBreakStrategy="simple">{t('about.supportBody')}</Text>
             <AppButton
               title={t('about.supportButton')}
               size="md"
