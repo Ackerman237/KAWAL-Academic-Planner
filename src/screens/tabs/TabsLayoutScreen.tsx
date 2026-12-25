@@ -223,8 +223,8 @@ export default function TabsLayoutScreen() {
         tabBar={(props: NavBarProps) => <NavBar {...props} hidden={navHidden || navCovered} />}
         screenOptions={{
           headerShown: false,
-          // Tab diganti seketika: pudaran membuat latar terang bawaan navigasi tembus, terlihat sebagai kedipan.
-          animation: 'none',
+          // Geser-pudar pendek; latar navigasi sewarna tema (app/_layout) jadi tidak berkedip.
+          animation: motion.enabled ? 'shift' : 'none',
           sceneStyle: { backgroundColor: THEME.kawal.colors.bg },
         }}
       >

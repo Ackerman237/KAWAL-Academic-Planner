@@ -5,8 +5,8 @@ import { getSoundPackPreference, setSoundPackPreference } from '../src/data/repo
 import { playSound, playSoundFromPack } from '../src/features/sound/soundEngine.ts';
 import { resources } from '../src/i18n/index.ts';
 
-test('sound: default pack is marimba and ids are validated', () => {
-  assert.equal(DEFAULT_SOUND_PACK, 'marimba');
+test('sound: default pack is digital and ids are validated', () => {
+  assert.equal(DEFAULT_SOUND_PACK, 'digital');
   assert.deepEqual(SOUND_PACK_IDS, ['marimba', 'digital', 'kaca', 'main', 'soft', 'bubble', 'off']);
   assert.equal(isSoundPackId('kaca'), true);
   assert.equal(isSoundPackId('nope'), false);

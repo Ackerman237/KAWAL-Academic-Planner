@@ -15,14 +15,14 @@
 - **Beranda**: Kartu geser menampilkan kelas berikutnya dan tugas terdekat, dan berputar terus ke arah yang sama. Sapaannya mengikuti jam, dan kalimatnya berganti tiap beberapa menit.
 - **Centang tugas**: Di layar Tugas, tugas yang dicentang langsung pindah ke Selesai tanpa notifikasi. Salah centang bisa dikembalikan dari sana.
 - **Kalender**: Tampilan bulan mengikuti jari, hari Minggu berwarna merah, tanggal bulan lain terbaca di mode gelap, garis jam sekarang tersambung ke jadwal di bawahnya, dan pengaturan jeda istirahat lebih rapi.
-- **Ikon atas dan navbar**: Ikon di atas layar kini sejajar, dan navbar melayang turun halus setelah 30 detik tidak disentuh dan sorotannya bergeser saat pindah tab.
+- **Ikon atas dan navbar**: Ikon di atas layar kini sejajar, dan navbar melayang turun halus setelah 30 detik tidak disentuh dan sorotannya bergeser saat pindah tab. Pindah tab dan membuka layar juga bergeser halus, kecuali di mode Hemat Daya.
 - **Tugas**: Dibagi jadi Aktif, Mendesak, dan Selesai. Mendesak berisi tugas terlambat, prioritas tinggi, dan yang tenggatnya sudah dekat.
 - **Animasi pembuka dan ikon**: Logo K baru dan animasi harian yang menyambung ke Beranda: kartu jatuh, berputar jadi huruf K, lalu sapaan mendarat.
 - **Cadangan**: Cadangan baru tidak lagi meminta kata sandi. Cadangan lama yang terkunci tetap bisa dipulihkan.
 - **Tentang KAWAL**: Sekarang dibuka dari foto profil di Beranda, lengkap dengan penanda bila ada versi baru. Ada juga asal nama KAWAL (KAlender dan jadWAL) dan perkenalan Kayo, yang bisa diketuk, dielus, dan ditahan.
 - **Ganti semester**: Pemilih semester di Mata kuliah lebih ringkas. Tambah, ubah, dan hapus semester ada di Pengaturan > Semester.
 - **Jadwal di Detail mata kuliah**: Jenis jadwal (kuliah atau praktikum) kini jadi label kecil di atas hari, dengan jam dan ruang di bawahnya.
-- **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru, dengan enam set suara dan lima nada alarm baru (kini bawaan alarm, menggantikan nada HP).
+- **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru, dengan enam set suara (bawaannya Digital bersih) dan lima nada alarm baru (kini bawaan alarm, menggantikan nada HP).
 - **Pop up pembaruan**: Lebih besar dan menjelaskan apa saja yang baru.
 ## Yang diperbaiki
 - **Jadwal dini hari**: Kelas dan kegiatan pukul 00.00 sampai 07.00 sekarang terlihat di Kalender.

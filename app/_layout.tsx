@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Stack, Redirect, SplashScreen, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../src/i18n/index.ts';
 import { noteTouch, useFlameKeeper } from '../src/features/flame/useFlameKeeper.ts';
@@ -106,6 +107,13 @@ function RootLayoutContent() {
     return splashDone ? null : <SplashCover />;
   }
 
+  // Latar bawaan navigasi terang; disamakan dengan tema supaya tidak berkedip saat layar bertransisi.
+  const navBase = theme.isDark ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...navBase,
+    colors: { ...navBase.colors, background: theme.kawal.colors.bg, card: theme.kawal.colors.bg },
+  };
+
   return (
     <SafeAreaProvider style={{ backgroundColor: theme.kawal.colors.bg }}>
       <SplashGateContext.Provider value={(splashDone || appRevealed) && (!storyDue || storyRevealed)}>
@@ -116,12 +124,13 @@ function RootLayoutContent() {
       />
       {status === 'pending' && <OnboardingRedirect />}
       <View style={{ flex: 1 }} onStartShouldSetResponderCapture={noteTouch}>
+      <NavigationThemeProvider value={navTheme}>
       <Stack
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: theme.kawal.colors.bg },
           // Mode performa rendah: layar langsung berganti tanpa geser.
-          animation: motion.enabled ? 'default' : 'none',
+          animation: motion.enabled ? 'slide_from_right' : 'none',
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -146,7 +155,7 @@ function RootLayoutContent() {
             headerShown: false,
             // Layar Tentang tetap tergambar di belakang, terlihat saat cerita ditarik keluar.
             presentation: 'transparentModal',
-            animation: 'fade',
+            animation: motion.enabled ? 'fade' : 'none',
             contentStyle: { backgroundColor: 'transparent' },
           }} />
         <Stack.Screen name="course/[id]" options={{ headerShown: false }} />
@@ -160,6 +169,7 @@ function RootLayoutContent() {
         <Stack.Screen name="meeting/form" options={{ headerShown: false }} />
         <Stack.Screen name="meeting/task" options={{ headerShown: false }} />
       </Stack>
+      </NavigationThemeProvider>
       </View>
       
       <AppToastHost />
