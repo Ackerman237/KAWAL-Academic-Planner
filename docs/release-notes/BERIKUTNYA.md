@@ -31,7 +31,7 @@
 - **Nama mata kuliah**: Singkatan dan gelar seperti PHP atau M.Kom. tidak lagi diubah huruf besarnya.
 - **Ujian di Kalender dan Beranda**: Nama mata kuliahnya ikut tampil.
 - **Ruang di kartu mata kuliah**: Ruang ujian tidak lagi tampil sebagai ruang kelas.
-- **Cadangan terakhir di kartu Google Drive**: Cadangan ke berkas tidak lagi tercatat sebagai cadangan Drive. Kartunya menampilkan nama dan foto akun Google, yang dipakai bila profilmu belum berfoto. Ada juga cadangan otomatis (paling banyak sekali sehari), dan tawaran pulihkan saat akunmu sudah punya cadangan. Pulihkan tidak lagi menghapus lampiran di HP, dan menampilkan animasi K selama berjalan.
+- **Cadangkan & pulihkan**: Drive dan berkas jadi satu kartu dengan pilihan di atas. Cadangan berkas tidak lagi tercatat sebagai cadangan Drive. Kartunya menampilkan nama dan foto akun Google, yang dipakai bila profilmu belum berfoto. Ada juga cadangan otomatis (paling banyak sekali sehari), dan tawaran pulihkan saat akunmu sudah punya cadangan. Pulihkan tidak lagi menghapus lampiran di HP, dan menampilkan animasi K selama berjalan.
 - **Tanggal kosong di Kalender**: Teksnya tidak lagi menyebut hari ini di tanggal lain.
 - **Ubah ruang mata kuliah**: Jadwal kuliahnya ikut memakai ruang yang baru.
 - **Tambah mata kuliah**: Masuk ke semester yang sedang dilihat.

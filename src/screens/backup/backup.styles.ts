@@ -46,6 +46,9 @@ export const createStyles = ({ kawal }: AppTheme) => {
     dimPrimary: { opacity: backup.dimPrimary },
     dimSecondary: { opacity: backup.dimSecondary },
 
+    // Pilihan tempat simpan
+    targets: { marginTop: backup.headSpace, flexDirection: 'row', gap: space.s8 },
+
     // Kartu Google Drive
     driveBody: { marginTop: backup.headSpace, gap: backup.cardGap },
     driveBodyOff: { marginTop: backup.headSpace, gap: backup.disconnectedGap },
@@ -81,8 +84,6 @@ export const createStyles = ({ kawal }: AppTheme) => {
       overflow: 'hidden',
     },
     barFill: { height: backup.barHeight, borderRadius: radius.pill, backgroundColor: colors.primary },
-    emptyTexts: { gap: backup.emptyGap },
-    emptyTitle: { ...text.fieldLabel, color: colors.text },
     emptyNote: { ...text.label, color: colors.textMuted },
 
     // Kartu Cadangan ke berkas

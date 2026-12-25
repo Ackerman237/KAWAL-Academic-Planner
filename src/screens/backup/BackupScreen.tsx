@@ -26,7 +26,7 @@ import { adoptAccountPhoto } from '../../features/profile/photo.ts';
 import { runAutoBackup } from '../../features/backup/autoBackup.ts';
 import { shareBackupFile } from '../../services/backupFileService.ts';
 import { formatDateIndoMedium, localTodayStr } from '../../domain/time.ts';
-import { BackupCard } from './components/BackupCard.tsx';
+import { TransferCard } from './components/TransferCard.tsx';
 import { DriveCard } from './components/DriveCard.tsx';
 import { ContentsCard } from './components/ContentsCard.tsx';
 import { StorageCard } from './components/StorageCard.tsx';
@@ -287,47 +287,46 @@ export default function BackupScreen() {
 
         <ContentsCard />
 
-        <DriveCard
-          account={driveAccount}
-          lastBackup={driveDate && `${driveDate}, ${driveMeta.formattedSize}`}
-          autoOn={autoAccount !== undefined && autoAccount === driveAccount.email}
-          onToggleAuto={(on) => setAuto(on ? driveAccount.email : undefined)}
-          syncing={syncing}
-          busy={busy}
-          onAccount={handleAccount}
-          onBackup={() => void uploadToDrive()}
-          onRestore={() =>
-            askRestore(t('backup.restoreTitle'), t('backup.restoreMsg'), () => void restoreFromDrive())
-          }
-        />
-
-        <BackupCard
-          icon={<File size={backup.tileIcon} color={colors.primary} />}
-          title={t('backup.localTitle')}
-          subtitle={t('backup.localSub')}
-        >
-          <View style={styles.fileBody}>
-            <AppButton
-              title={t('backup.localSave')}
-              icon={<File size={backup.buttonIcon} color={colors.onPrimary} />}
-              style={styles.button}
-              labelStyle={styles.buttonText}
-              disabled={busy}
-              onPress={() => void saveToFile()}
-            />
-            <AppButton
-              title={t('backup.localRestore')}
-              variant="secondary"
-              style={styles.button}
-              labelStyle={styles.buttonText}
-              disabled={busy}
-              onPress={() =>
-                askRestore(t('backup.restoreFileTitle'), t('backup.restoreFileMsg'), () => void restoreFromFile())
+        <TransferCard
+          drive={
+            <DriveCard
+              account={driveAccount}
+              lastBackup={driveDate && `${driveDate}, ${driveMeta.formattedSize}`}
+              autoOn={autoAccount !== undefined && autoAccount === driveAccount.email}
+              onToggleAuto={(on) => setAuto(on ? driveAccount.email : undefined)}
+              syncing={syncing}
+              busy={busy}
+              onAccount={handleAccount}
+              onBackup={() => void uploadToDrive()}
+              onRestore={() =>
+                askRestore(t('backup.restoreTitle'), t('backup.restoreMsg'), () => void restoreFromDrive())
               }
             />
-            <Text style={styles.fileHint}>{t('backup.localHint')}</Text>
-          </View>
-        </BackupCard>
+          }
+          file={
+            <View style={styles.fileBody}>
+              <AppButton
+                title={t('backup.localSave')}
+                icon={<File size={backup.buttonIcon} color={colors.onPrimary} />}
+                style={styles.button}
+                labelStyle={styles.buttonText}
+                disabled={busy}
+                onPress={() => void saveToFile()}
+              />
+              <AppButton
+                title={t('backup.localRestore')}
+                variant="secondary"
+                style={styles.button}
+                labelStyle={styles.buttonText}
+                disabled={busy}
+                onPress={() =>
+                  askRestore(t('backup.restoreFileTitle'), t('backup.restoreFileMsg'), () => void restoreFromFile())
+                }
+              />
+              <Text style={styles.fileHint}>{t('backup.localHint')}</Text>
+            </View>
+          }
+        />
 
         <StorageCard lastBackupText={lastDate ?? t('backup.storageLastNone')} showDialog={show} />
 
