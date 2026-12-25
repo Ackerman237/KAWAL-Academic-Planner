@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Stack, Redirect, SplashScreen, useRouter } from 'expo-router';
+import { Stack, Redirect, SplashScreen, useNavigationContainerRef, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { getLinkingURL } from 'expo-linking';
 import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
@@ -12,6 +12,7 @@ import { useAutoBackup } from '../src/features/backup/useAutoBackup.ts';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider.tsx';
 import { useOnboardingStatus } from '../src/hooks/useOnboardingStatus.ts';
 import { useMotion } from '../src/features/device/useMotion.ts';
+import { whenRouterReady } from '../src/features/device/routerReady.ts';
 import { useAppFonts } from '../src/hooks/useAppFonts.ts';
 import {
   configureNotificationHandler,
@@ -54,6 +55,7 @@ export default function RootLayout() {
 function RootLayoutContent() {
   const { theme, look, preference } = useTheme();
   const router = useRouter();
+  const navigationRef = useNavigationContainerRef();
   const motion = useMotion();
   useBlurOnKeyboardHide();
   const { status } = useOnboardingStatus();
@@ -70,8 +72,8 @@ function RootLayoutContent() {
     warmUpSounds();
     // Samakan nada di sisi Android dengan pilihan aplikasi, juga bila layar nada belum pernah dibuka.
     void syncNativeAlarmSound(getAlarmSoundPreference());
-    return registerNotificationActions((route) => router.push(route as never));
-  }, [router]);
+    return registerNotificationActions((route) => whenRouterReady(navigationRef, () => router.push(route as never)));
+  }, [router, navigationRef]);
 
   useEffect(() => {
     void syncAlarmFonts(look.font);

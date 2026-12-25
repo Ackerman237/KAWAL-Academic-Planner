@@ -39,6 +39,7 @@ Tautannya ada di awal `WidgetDesigns.kt`. "/?open=flame" dibaca Beranda, "/?add=
 ## Membuka app dari widget
 - Animasi pembuka harian dilewati (`skipsSplash`): app langsung ke layar tujuan. Onboarding dan cerita pembuka pertama tetap tampil.
 - `MainActivity.onNewIntent` menyimpan tautan terbaru, supaya app yang dihidupkan ulang Android tidak membuka layar lama.
+- Efek yang memanggil `router` saat layar baru dipasang wajib menunggu `useRouterReady`; saat app dihidupkan dari widget, navigasi belum siap dan expo-router melempar galat.
 - Pergantian palet, font, dan mode dikirim ke widget begitu dipilih, bukan saat app ditinggalkan.
 
 ## Mencatat tugas dari widget

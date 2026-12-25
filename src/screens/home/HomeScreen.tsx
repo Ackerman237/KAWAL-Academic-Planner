@@ -47,6 +47,7 @@ import { getMission } from '../../data/repositories/missionRepo.ts';
 import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
 import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import { ADD_ACTION_EVENT } from '../../features/device/navEvents.ts';
+import { useRouterReady } from '../../features/device/routerReady.ts';
 import { useWidgetDone } from '../../features/widget/useWidgetDone.ts';
 import { spanText } from './spanText.ts';
 import { createStyles } from './home.styles.ts';
@@ -150,11 +151,12 @@ export default function HomeScreen() {
 
   // Widget Runtutan membuka "/?open=flame"; menunggu pembuka dan jendela lain selesai.
   const { open } = useLocalSearchParams<{ open?: string }>();
+  const routerReady = useRouterReady();
   useEffect(() => {
-    if (open !== 'flame' || !calm) return;
+    if (open !== 'flame' || !calm || !routerReady) return;
     router.setParams({ open: undefined });
     if (!flameOpen) openFlame();
-  }, [open, calm]);
+  }, [open, calm, routerReady]);
 
   // Catat hari ini dan rayakan sekali bila ada bingkai foto yang baru terbuka.
   useEffect(() => {
