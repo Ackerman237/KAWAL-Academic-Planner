@@ -49,6 +49,8 @@ Memakai `PanResponder` dan `Animated` bawaan React Native.
 - Didiamkan: mengantuk, bangun saat disentuh.
 Gerakan naik turun tetap untuk menggulir layar.
 
+**Catatan pemilik (2026-12-25), belum dikerjakan:** tulisan di Tentang KAWAL masih rata kiri, ubah jadi rata kiri kanan. Hanya untuk paragraf panjang; judul dan teks pendek tetap. Cek jarak antarkata di HP, id dan en.
+
 ## 4. Bingkai foto Kayo
 Memakai sistem bingkai yang ada (lapisan belakang dan depan, dialog hadiah).
 - **Kayo mengintip**: terbuka setelah tiga langkah Misi pertama selesai. Kepalanya muncul dari tepi bawah dan menimpa sedikit foto. Pengguna lama yang datanya sudah memenuhi langsung mendapatkannya.
