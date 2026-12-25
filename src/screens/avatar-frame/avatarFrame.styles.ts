@@ -6,7 +6,8 @@ export const createStyles = ({ kawal }: AppTheme) => {
   return StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg },
     content: { paddingHorizontal: space.s20, paddingBottom: space.s24, gap: space.s16 },
-    hero: { alignItems: 'center', paddingVertical: space.s24 },
+    hero: { alignItems: 'center' },
+    placed: { position: 'absolute' },
     avatar: {
       borderRadius: radius.pill,
       alignItems: 'center',
@@ -41,16 +42,20 @@ export const createStyles = ({ kawal }: AppTheme) => {
       alignItems: 'center',
       gap: space.s4,
       paddingHorizontal: space.s8,
-      paddingTop: space.s24,
+      paddingTop: space.s12,
       paddingBottom: space.s12,
       borderRadius: radius.card,
       borderWidth: border.strong,
       borderColor: colors.line,
       backgroundColor: colors.surface,
     },
+    /** Kartu terakhir yang sendirian ditaruh di tengah. */
+    cardAlone: { marginHorizontal: '26%' },
     cardSelected: { borderColor: colors.primary },
     locked: { opacity: KAWAL_FRAME.lockedOpacity },
-    name: { ...text.buttonSmall, color: colors.text, textAlign: 'center', marginTop: (KAWAL_FRAME.thumb * KAWAL_FRAME.overhang) / KAWAL_FRAME.photo - space.s4 },
+    name: { ...text.buttonSmall, color: colors.text, textAlign: 'center' },
+    /** Dua baris syarat dan satu baris kemajuan, supaya semua kartu sama tinggi. */
+    status: { minHeight: KAWAL_FRAME.statusHeight, alignItems: 'center', gap: space.s4 },
     hint: { ...text.label, color: colors.textMuted, textAlign: 'center' },
     progress: { ...text.label, color: colors.primary },
   });

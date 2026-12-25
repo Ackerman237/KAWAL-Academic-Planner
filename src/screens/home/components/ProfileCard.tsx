@@ -8,7 +8,7 @@ import { BRAND } from '../../../config/brand.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { modalAnimation } from '../../../features/device/motion.ts';
 import { AppAvatar } from '../../../components/ui/kawal/AppAvatar.tsx';
-import { AppAvatarFrame } from '../../../components/ui/kawal/AppAvatarFrame.tsx';
+import { AppAvatarFrame, useFrameReach } from '../../../components/ui/kawal/AppAvatarFrame.tsx';
 import { PROFILE_FIELDS, filledCount, type Profile } from '../../../domain/profile.ts';
 import { createStyles } from './profileCard.styles.ts';
 
@@ -30,6 +30,7 @@ export function ProfileCard({ visible, semesterName, profile: person, hasUpdate,
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, home, profile, space } = theme.kawal;
+  const reach = useFrameReach(profile.avatar);
 
   const name = person.fullName || person.nickname;
   const filled = filledCount(person);
@@ -51,7 +52,7 @@ export function ProfileCard({ visible, semesterName, profile: person, hasUpdate,
       <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={t('profileCard.close')} />
       <View style={[styles.card, { top }]}>
         <View style={styles.identity}>
-          <View style={styles.photo}>
+          <View style={{ marginTop: Math.max(0, reach.top - space.s12), marginBottom: reach.bottom }}>
           <AppAvatarFrame size={profile.avatar}>
               <View style={styles.avatar}>
                 <AppAvatar profile={person} size={profile.avatar} color={colors.onPrimary} />

@@ -22,8 +22,8 @@ import {
   selectFrame,
   selectRing,
 } from '../../data/repositories/avatarFrameRepo.ts';
-import { FRAME_RULES, RING_IDS, frameProgress, visibleFrames } from '../../domain/avatarFrame.ts';
-import { FRAME_ART, ringSwatchSvg } from '../../theme/frameArt.ts';
+import { FRAME_RULES, RING_IDS, frameProgress, visibleFrames, type FrameId } from '../../domain/avatarFrame.ts';
+import { FRAME_ART, fitFrame, ringSwatchSvg } from '../../theme/frameArt.ts';
 import { localTodayStr } from '../../domain/time.ts';
 import { createStyles } from './avatarFrame.styles.ts';
 import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
@@ -49,13 +49,26 @@ export default function AvatarFrameScreen() {
     </View>
   );
 
+  /** Satu bingkai utuh di tengah kotak yang ukurannya sama untuk semua. */
+  const showcase = (id: FrameId, { box, photo: maxPhoto }: { box: number; photo: number }) => {
+    const { photo, left, top } = fitFrame(id, ring, box, maxPhoto);
+    return (
+      <View style={{ width: box, height: box }}>
+        <View style={[styles.placed, { left, top }]}>
+          <AppAvatarFrame size={photo} frame={id}>{avatar(photo)}</AppAvatarFrame>
+        </View>
+      </View>
+    );
+  };
+  const shapes = visibleFrames(profile.stage, unlocked);
+
   return (
     <SafeAreaView style={styles.safe}>
       <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppTopBar title={t('frames.title')} onBack={() => router.back()} backLabel={t('settings.back')} />
 
         <View style={styles.hero}>
-          <AppAvatarFrame size={KAWAL_FRAME.preview}>{avatar(KAWAL_FRAME.preview)}</AppAvatarFrame>
+          {showcase(frame, KAWAL_FRAME.preview)}
         </View>
 
         <Text style={styles.section}>{t('frames.ringTitle')}</Text>
@@ -89,7 +102,7 @@ export default function AvatarFrameScreen() {
         <Text style={styles.section}>{t('frames.shapeTitle')}</Text>
         <Text style={styles.ringNote}>{t('frames.countNote')}</Text>
         <View style={styles.grid}>
-          {visibleFrames(profile.stage, unlocked).map((id) => {
+          {shapes.map((id, i) => {
             const open = unlocked.includes(id);
             const { stat, goal } = FRAME_RULES[id];
             // Kelulusan tidak bisa dihitung aplikasi, jadi kartunya bertanya.
@@ -106,24 +119,26 @@ export default function AvatarFrameScreen() {
                   selectFrame(id);
                   setFrame(id);
                 }}
-                style={[styles.card, frame === id && styles.cardSelected]}
+                style={[styles.card, i === shapes.length - 1 && i % 2 === 0 && styles.cardAlone, frame === id && styles.cardSelected]}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: frame === id, disabled: !open && !asks }}
                 accessibilityLabel={`${t(`frames.name.${id}`)}, ${open || stat === null ? t('frames.open') : t(`frames.rule.${stat}`, { goal })}`}
               >
                 <View style={!open && styles.locked}>
-                  <AppAvatarFrame size={KAWAL_FRAME.thumb} frame={id}>{avatar(KAWAL_FRAME.thumb)}</AppAvatarFrame>
+                  {showcase(id, KAWAL_FRAME.thumb)}
                 </View>
                 <Text style={styles.name}>{t(`frames.name.${id}`)}</Text>
-                <Text style={styles.hint}>
-                  {open || stat === null ? t('frames.open') : t(`frames.rule.${stat}`, { goal })}
-                </Text>
-                {asks && <Text style={styles.progress}>{t('frames.graduated')}</Text>}
-                {!open && !asks && stat !== null && (
-                  <Text style={styles.progress}>
-                    {t(`frames.progress.${stat}`, { current: frameProgress(id, stats), goal })}
+                <View style={styles.status}>
+                  <Text style={styles.hint}>
+                    {open || stat === null ? t('frames.open') : t(`frames.rule.${stat}`, { goal })}
                   </Text>
-                )}
+                  {asks && <Text style={styles.progress}>{t('frames.graduated')}</Text>}
+                  {!open && !asks && stat !== null && (
+                    <Text style={styles.progress}>
+                      {t(`frames.progress.${stat}`, { current: frameProgress(id, stats), goal })}
+                    </Text>
+                  )}
+                </View>
               </Pressable>
             );
           })}

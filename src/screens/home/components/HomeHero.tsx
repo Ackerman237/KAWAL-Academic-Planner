@@ -11,7 +11,7 @@ import { heroHeight, heroPush, useHeroDropping } from '../../../features/splash/
 import { splitHighlight } from '../../../domain/homeGreeting.ts';
 import { AppAvatar } from '../../../components/ui/kawal/AppAvatar.tsx';
 import { useMotion } from '../../../features/device/useMotion.ts';
-import { AppAvatarFrame } from '../../../components/ui/kawal/AppAvatarFrame.tsx';
+import { AppAvatarFrame, useFrameReach } from '../../../components/ui/kawal/AppAvatarFrame.tsx';
 import { useHeaderTop } from '../../../components/ui/kawal/useHeaderTop.ts';
 import type { Profile } from '../../../domain/profile.ts';
 import { createStyles } from '../home.styles.ts';
@@ -44,6 +44,8 @@ export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, on
   }, [greeting]);
   const avatarRef = useTutorialTarget<View>('home-avatar');
   const { alarm, hero, size } = theme.kawal;
+  // Bingkai lebar menggeser foto ke kiri: tepi kanannya tetap sejajar kartu di bawah, dan tombol cari ikut memberi jalan.
+  const reach = useFrameReach(size.touch, true);
 
   return (
     <View
@@ -68,6 +70,7 @@ export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, on
           >
             <Search size={20} strokeWidth={2.1} color={alarm.screen.text} />
           </Pressable>
+          <View style={{ marginLeft: reach.left, marginRight: reach.right }}>
           <AppAvatarFrame size={size.touch} compact>
           <Pressable
             ref={avatarRef}
@@ -82,6 +85,7 @@ export function HomeHero({ greeting, salute, date, chips, profile, hasUpdate, on
             {hasUpdate && <View style={styles.updateDot} />}
           </Pressable>
           </AppAvatarFrame>
+          </View>
         </View>
       </HeroRow>
       <HeroRow order={1}>

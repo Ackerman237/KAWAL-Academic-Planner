@@ -14,7 +14,7 @@ import {
   parseRing,
   visibleFrames,
 } from '../src/domain/avatarFrame.ts';
-import { FRAME_ART, frameSvg, ringSwatchSvg } from '../src/theme/frameArt.ts';
+import { FRAME_ART, FRAME_BOUNDS, fitFrame, frameReach, frameSvg, ringSwatchSvg } from '../src/theme/frameArt.ts';
 import { resources } from '../src/i18n/index.ts';
 
 test('hitungan harian: sama hari tetap, besoknya naik, terlewat mulai lagi', () => {
@@ -75,6 +75,27 @@ test('tiap bingkai punya gambar, syarat, dan ucapan', () => {
       const { stat } = FRAME_RULES[id];
       if (stat) assert.ok(dict.frames.rule[stat] && dict.frames.reward[id], id);
     }
+  }
+});
+
+test('jarak mengikuti bingkai: polos rapat, yang besar diberi ruang', () => {
+  assert.deepEqual(frameReach('plain', 'none', 56), { left: 0, top: 0, right: 0, bottom: 0 });
+  assert.ok(frameReach('plain', 'gold', 56).bottom < 6);
+  assert.ok(frameReach('magnifier', 'gold', 56).bottom > 20);
+  // Di Beranda cincin polos muat di kotaknya, jadi foto tidak bergeser.
+  assert.ok(frameReach('plain', 'gold', 44, true).right < 0.1);
+  assert.ok(frameReach('magnifier', 'gold', 44, true).right > 10);
+});
+
+test('di etalase semua bingkai utuh di dalam kotak dan tepat di tengah', () => {
+  for (const id of FRAME_IDS) {
+    const { photo, left, top } = fitFrame(id, 'gold', 100, 64);
+    const [l, t, r, b] = FRAME_BOUNDS[id];
+    const scale = photo / 72;
+    const edges = [left - (24 - l) * scale, top - (24 - t) * scale, 100 - left - photo - (r - 96) * scale, 100 - top - photo - (b - 96) * scale];
+    for (const edge of edges) assert.ok(edge >= -0.01, id);
+    assert.ok(Math.abs(edges[0]! - edges[2]!) < 0.01 && Math.abs(edges[1]! - edges[3]!) < 0.01, id);
+    assert.ok(photo > 55 && photo <= 64, id);
   }
 });
 

@@ -528,6 +528,72 @@ export const FRAME_ART: Record<FrameId, FrameArt> = {
   gear: gear(),
 };
 
+/**
+ * Batas gambar tiap bingkai di bidang 120: kiri, atas, kanan, bawah; diukur dari hasil gambarnya.
+ * Dipakai untuk memberi jarak, jadi ukur ulang bila gambarnya berubah.
+ */
+export const FRAME_BOUNDS: Record<FrameId, readonly [number, number, number, number]> = {
+  plain: [17, 17, 103, 103],
+  peek: [4, 6, 119.3, 118.8],
+  rocket: [11.4, 6, 114, 114],
+  plane: [5.6, 1.9, 118.9, 107.8],
+  headphone: [4.4, 9.1, 115.6, 110],
+  gear: [6, 6, 114, 124.6],
+  sprout: [0.4, -2.4, 119.3, 109.6],
+  cat: [16.5, 8, 115.8, 112],
+  owl: [10, 6, 110, 110.8],
+  rabbit: [16.5, 0.8, 108.9, 117.6],
+  dawn: [2, 2, 118, 109.4],
+  pencil: [12.9, 12.9, 104.6, 107],
+  magnifier: [14, 13.1, 125.5, 125.5],
+  camera: [3, 3, 117, 111],
+  diligent: [5.1, 17, 114.9, 119],
+  clock: [4.3, 0, 115.8, 116],
+  bulb: [7.6, -1, 112.4, 120],
+  ember: [8.6, 0.9, 113.6, 115],
+  torch: [-4.6, -13.5, 117.9, 112.3],
+  hug: [1.5, -5.1, 118.5, 118],
+  stars: [9, 6, 111, 111],
+  summit: [6, 17, 114, 115],
+  toga: [17, 1.6, 103.5, 118.5],
+};
+const PHOTO = [C - KAWAL_FRAME.photo / 2, C + KAWAL_FRAME.photo / 2] as const;
+const boundsOf = (id: FrameId, choice: RingId) =>
+  id === 'plain' && choice === 'none' ? ([PHOTO[0], PHOTO[0], PHOTO[1], PHOTO[1]] as const) : FRAME_BOUNDS[id];
+
+export interface FrameReach {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * Seberapa jauh bingkai keluar dari kotak avatar selebar `size`. `compact` = foto dikecilkan supaya
+ * cincinnya muat di kotak itu.
+ */
+export function frameReach(id: FrameId, choice: RingId, size: number, compact = false): FrameReach {
+  const [left, top, right, bottom] = boundsOf(id, choice);
+  const scale = compact ? compactScale(id, choice) : 1;
+  const inset = (size * (1 - scale)) / 2;
+  const out = (units: number) => Math.max(0, (units * size * scale) / KAWAL_FRAME.photo - inset);
+  return { left: out(PHOTO[0] - left), top: out(PHOTO[0] - top), right: out(right - PHOTO[1]), bottom: out(bottom - PHOTO[1]) };
+}
+
+/** Tanpa cincin dan hiasan, foto tetap penuh. */
+export function compactScale(id: FrameId, choice: RingId): number {
+  const { photo, ringWidth } = KAWAL_FRAME;
+  return id === 'plain' && choice === 'none' ? 1 : photo / (photo + 2 * ringWidth);
+}
+
+/** Muatkan bingkai utuh di kotak `box` dan taruh di tengahnya; fotonya paling besar `maxPhoto`. */
+export function fitFrame(id: FrameId, choice: RingId, box: number, maxPhoto: number): { photo: number; left: number; top: number } {
+  const [left, top, right, bottom] = boundsOf(id, choice);
+  const scale = Math.min(maxPhoto / KAWAL_FRAME.photo, box / Math.max(right - left, bottom - top));
+  const place = (from: number, to: number) => box / 2 + (PHOTO[0] - (from + to) / 2) * scale;
+  return { photo: KAWAL_FRAME.photo * scale, left: place(left, right), top: place(top, bottom) };
+}
+
 const shine = (r: number, w: number) =>
   line(arc(-152, -98, r + w * 0.23), '#FFFFFF', w * 0.23) + line(arc(-86, -81, r + w * 0.23), '#FFFFFF', w * 0.23);
 
