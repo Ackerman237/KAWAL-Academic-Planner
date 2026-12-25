@@ -8,7 +8,7 @@
 - **Api Kayo**: Selesaikan satu tugas atau pakai app 2 menit tiap hari. Hari ke-3 apinya lahir, lalu makin besar, dan berubah warna di hari kamu menuntaskan 3 atau 5 tugas. Hari libur aman, dan Pelindung menjaga saat terlewat sehari. Pengingatnya bisa dimatikan di Pengaturan > Notifikasi.
 - **Kenalan dengan Kayo**: Maskot KAWAL ini jadi tokoh cerita pembuka: tertimbun jadwal, membaginya, lalu menuntaskannya satu per satu. Ceritanya bersuara, memakai nama panggilanmu, dan istilahnya mengikuti pelajar atau mahasiswa. Kayo juga menemani tur awal, tips, Misi pertama (hadiahnya bingkai Kayo), Bantuan, dan layar yang masih kosong.
 - **Perkenalan, tur, dan Bantuan**: Perkenalan awal baru untuk mahasiswa dan pelajar sekolah, tur singkat saat mulai, tips di tiap layar, dan Pusat bantuan yang bisa dicari.
-- **Masukan**: Laporkan masalah atau beri saran dari Pengaturan > Bantuan. Info HP-mu tidak pernah ikut.
+- **Masukan**: Laporkan masalah, beri saran, atau nilai kepuasan tiap fitur dari Pengaturan > Bantuan, lalu kirim langsung dari aplikasi. Info HP-mu tidak pernah ikut.
 
 ## Yang diubah
 - **Desain baru**: Semua layar utama didesain ulang supaya lebih tenang dan mudah dibaca, terang maupun gelap. Menu Pengaturan dikelompokkan menurut keperluan, dan ganti tema, warna, font, atau tab tidak lagi berkedip. Isi yang digeser memudar halus di tepinya.

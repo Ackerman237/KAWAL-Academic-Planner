@@ -6,16 +6,6 @@ import { githubIssueUrl, type FeedbackMessage } from '../domain/feedback.ts';
 /** Satu-satunya keterangan yang ditambahkan aplikasi. Info HP pengguna tidak boleh ikut (keputusan pemilik). */
 export const APP_LINE = `${BRAND.appName} ${APP_VERSION}`;
 
-export type DirectSendResult = 'sent' | 'failed' | 'unavailable';
-
-/**
- * Kirim langsung ke tempat penampungan masukan milik KAWAL. Servernya dibuat setelah aplikasi
- * selesai (keputusan pemilik): sambungkan di sini, layarnya sudah menangani ketiga hasil.
- */
-export async function sendToServer(_message: FeedbackMessage): Promise<DirectSendResult> {
-  return 'unavailable';
-}
-
 /** `false` bila tidak ada aplikasi yang bisa membukanya. */
 export async function sendToGithub(message: FeedbackMessage): Promise<boolean> {
   try {

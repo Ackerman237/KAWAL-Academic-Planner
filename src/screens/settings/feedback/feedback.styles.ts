@@ -60,6 +60,18 @@ export const createStyles = ({ kawal }: AppTheme) => {
     divider: { height: border.thin, marginHorizontal: feedback.cardPadding, backgroundColor: colors.line },
     error: { ...text.label, color: colors.danger },
 
+    scale: { flexDirection: 'row', gap: space.s8 },
+    score: {
+      ...centered,
+      flex: 1,
+      height: feedback.tile,
+      borderRadius: radius.tile,
+      backgroundColor: colors.surfaceSunken,
+    },
+    scoreText: { ...text.buttonSmall, color: colors.textMuted },
+    scoreTextSelected: { color: colors.onPrimary },
+    gridError: { borderColor: colors.danger },
+
     footer: {
       gap: space.s12,
       paddingHorizontal: space.s20,

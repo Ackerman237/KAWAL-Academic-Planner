@@ -11,5 +11,7 @@ Tidak ada frame Figma. Pemilik meminta langsung dibuat dengan konsep aplikasi se
 - **Kirim lewat** (aplikasi lain, GitHub) terpisah di titik tiga kanan atas, tidak muncul saat menekan Kirim.
 - **Tentang KAWAL** hanya di kartu profil, dihapus dari Pengaturan. Titik merah pembaruan: foto profil di Beranda, baris Tentang di kartu profil, lalu "Periksa pembaruan". Ini menggantikan jalur lama lewat Pengaturan (`20:2985`, `20:3072`).
 
-## Sebelum rilis
-- Selama server belum ada, tombol Kirim belum mengirim apa pun. Sambungkan dulu, atau putuskan bersama pemilik apa yang tampil di versi rilis.
+## Tersambung (2026-12-25)
+- Tombol Kirim menambah satu baris ke tabel Supabase `masukan` yang juga dipakai situs (`site/`), tanpa mengubah tabel atau aturannya. Konfigurasi: `src/config/feedbackServer.ts`; pengirim: `src/services/feedbackApi.ts`. Ini menggantikan rencana server khusus.
+- Kolom `versi_app` diisi "<versi> (aplikasi)" supaya terbedakan dari kiriman situs. Laporan dan saran masuk dengan kunci `masalah` dan `saran` tanpa nilai; penilaian memakai id fitur situs.
+- Pilihan ketiga **Nilai** (tanpa frame Figma, memakai gaya layar ini): kisi 3x3 sembilan fitur situs, dua skala 1 sampai 5 (puas, nyaman), satu isian pendapat.

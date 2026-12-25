@@ -17,6 +17,7 @@ import {
   Repeat,
   Undo2,
   type LucideIcon,
+  Star,
 } from 'lucide-react-native';
 import type { TutorialTargetId } from '../../domain/tutorial.ts';
 import type { KayoLook } from '../../theme/kayoArt.ts';
@@ -57,6 +58,7 @@ export const TIP_ICONS: Record<TipId, LucideIcon> = {
 export const FEEDBACK_ICONS: Record<FeedbackKind, LucideIcon> = {
   bug: Bug,
   idea: MessageSquare,
+  rate: Star,
 };
 
 export const TOPIC_ICONS: Record<HelpTopicId, LucideIcon> = {
