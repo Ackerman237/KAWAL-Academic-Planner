@@ -21,6 +21,9 @@ Sekarang kata KAWAL mengecil jadi judul 104 titik, dan layar isian hanya muncul.
 - Tepi hijau yang berhenti mendorong isi layar: kartu pilihan terpental kecil, lalu Kayo muncul dari balik tepi hijau.
 - Saat "Lanjut" ditekan, kepala hijau menciut jadi judul kecil yang sekarang, supaya langkah berikutnya lega.
 
+- Tiap pindah langkah, Kayo sembunyi lalu muncul dengan benda baru; tiap pilihan membuatnya melompat senang. Lihat bagian 1 di `design-refs/kayo/contoh-pose.html` (dipoles 2026-12-25 atas permintaan pemilik).
+- Di tur, mata Kayo melihat ke arah yang disorot. Benda punya sisi bawah lebih gelap dan bayangan di badan Kayo; topi hanya menutup gantungan kanan.
+
 ## 2. Kayo di tiap layar
 | Tempat | Ekspresi dan benda |
 |---|---|
