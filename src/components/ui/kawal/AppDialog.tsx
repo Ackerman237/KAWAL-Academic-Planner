@@ -14,7 +14,7 @@ export interface AppDialogProps {
   dismissOnScrim?: boolean;
   /** Ikon di ubin lembut di atas judul (dialog Cadangan, 26:12329). */
   icon?: React.ReactNode;
-  tone?: 'primary' | 'danger' | 'warning';
+  tone?: 'primary' | 'danger' | 'warning' | 'success';
   /** Tombol aksi, ditumpuk ke bawah (`AppButton` ukuran `md`). */
   children: React.ReactNode;
 }
@@ -48,7 +48,7 @@ export const AppDialog: React.FC<AppDialogProps> = ({
         />
         <View style={[styles.card, icon !== undefined && styles.iconCard]}>
           {icon !== undefined && (
-            <View style={[styles.tile, tone === 'danger' && styles.tileDanger, tone === 'warning' && styles.tileWarning]}>{icon}</View>
+            <View style={[styles.tile, tone === 'danger' && styles.tileDanger, tone === 'warning' && styles.tileWarning, tone === 'success' && styles.tileSuccess]}>{icon}</View>
           )}
           <Text style={[styles.title, icon !== undefined && styles.iconTitle]} accessibilityRole="header">{title}</Text>
           {message !== undefined && (
@@ -92,6 +92,7 @@ const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   },
   tileDanger: { backgroundColor: kawal.colors.dangerSoft },
   tileWarning: { backgroundColor: kawal.colors.warningSoft },
+  tileSuccess: { backgroundColor: kawal.colors.successSoft },
   iconTitle: { ...kawal.text.sheetTitle, marginTop: kawal.backup.dialogTitleTop },
   iconMessage: { ...kawal.text.emptyBody, marginTop: kawal.backup.dialogMessageTop },
   actions: { marginTop: kawal.backup.dialogActionsTop, gap: kawal.backup.dialogActionsGap },

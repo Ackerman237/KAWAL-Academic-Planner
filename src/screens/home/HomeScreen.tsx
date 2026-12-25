@@ -301,6 +301,7 @@ export default function HomeScreen() {
         {hasCourses && (
           <NearestTasks
             tasks={nearestTasks}
+            now={nowTime}
             emptyText={data.tasks.length === 0 ? t('home.noTasksSub') : t('home.allDoneSub')}
             dueText={dueText}
             onOpen={setSelectedTask}

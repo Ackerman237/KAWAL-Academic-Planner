@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DEFAULT_KAWAL_LOOK, KAWAL_FONT_IDS, KAWAL_PALETTE_IDS, parseLook } from '../src/theme/look.ts';
 import { edgeShadowStrokes, pillGap } from '../src/domain/navShape.ts';
 import { blendHex } from '../src/theme/scheme.ts';
-import { KAWAL_FONTS, KAWAL_FONT_SETS, KAWAL_LIGHT, KAWAL_PALETTES, KAWAL_TEXT, buildKawalTheme, buildTheme, kawalTextFor } from '../src/theme/tokens.ts';
+import { KAWAL_FONTS, KAWAL_FONT_SETS, KAWAL_PALETTES, KAWAL_TEXT, buildKawalTheme, buildTheme, kawalTextFor } from '../src/theme/tokens.ts';
 
 function contrast(a: string, b: string): number {
   const lum = (hex: string) => {
@@ -28,14 +28,22 @@ test('pilihan tampilan yang rusak atau tidak dikenal kembali ke bawaan', () => {
   });
 });
 
-test('teks semua palet seterbaca palet Hutan, terang dan gelap', () => {
-  const floor = contrast(KAWAL_LIGHT.textMuted, KAWAL_LIGHT.bg) - 0.02;
+test('teks dan warna status terbaca (4,5) di semua palet, terang dan gelap', () => {
   for (const id of KAWAL_PALETTE_IDS) {
     for (const scheme of ['light', 'dark'] as const) {
       const c = KAWAL_PALETTES[id][scheme];
-      assert.ok(contrast(c.textMuted, c.bg) >= floor, `${id} ${scheme} textMuted`);
+      const check = (fg: keyof typeof c, bg: keyof typeof c) =>
+        assert.ok(contrast(c[fg], c[bg]) >= 4.5, `${id} ${scheme} ${fg}/${bg} ${contrast(c[fg], c[bg]).toFixed(2)}`);
+      for (const bg of ['bg', 'surface', 'surfaceSunken', 'noteBg'] as const) {
+        for (const fg of ['textMuted', 'danger', 'warning', 'success'] as const) check(fg, bg);
+      }
+      check('textMuted', 'primarySoft');
+      check('primary', 'primarySoft');
+      check('danger', 'dangerSoft');
+      check('warning', 'warningSoft');
+      check('success', 'successSoft');
+      for (const bg of ['primary', 'danger', 'success'] as const) check('onPrimary', bg);
       assert.ok(contrast(c.text, c.bg) >= 7, `${id} ${scheme} text`);
-      assert.ok(contrast(c.onPrimary, c.primary) >= 4, `${id} ${scheme} onPrimary`);
     }
   }
 });
@@ -104,6 +112,6 @@ test('warna sorot: hanya Hutan yang kuning, semua terbaca di atas warna utama', 
     const { hero } = buildKawalTheme(false, { ...DEFAULT_KAWAL_LOOK, palette: id });
     assert.equal(hero.accent === '#FFD84D', id === 'HUTAN', id);
     const contrast = (lum(hero.accent) + 0.05) / (lum(hero.bg) + 0.05);
-    assert.ok(contrast >= (id === 'JINGGA' ? 3.5 : 4.5), `${id} ${contrast.toFixed(2)}`);
+    assert.ok(contrast >= 4.5, `${id} ${contrast.toFixed(2)}`);
   }
 });

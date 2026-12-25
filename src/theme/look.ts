@@ -1,6 +1,10 @@
 // Pilihan tampilan redesain: palet, font, dan gaya navigasi.
 
-export const KAWAL_PALETTE_IDS = ['HUTAN', 'LAUT', 'ZAITUN', 'MAWAR', 'BIRU', 'UNGU', 'JINGGA', 'BATU'] as const;
+export const KAWAL_PALETTE_IDS = [
+  'HUTAN', 'LAUT', 'ZAITUN', 'MAWAR',
+  'BIRU', 'UNGU', 'JINGGA', 'BATU',
+  'TOSCA', 'LANGIT', 'MALAM', 'ANGGUR',
+] as const;
 export const KAWAL_FONT_IDS = ['DEFAULT', 'NUNITO', 'MANROPE', 'LORA', 'MONO', 'READABLE'] as const;
 /** FLOATING = pil melayang, MERGED = bilah menempel dengan cekungan untuk tombol tambah. */
 export const NAV_STYLE_IDS = ['FLOATING', 'MERGED'] as const;

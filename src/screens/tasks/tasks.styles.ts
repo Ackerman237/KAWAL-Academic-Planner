@@ -93,6 +93,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
     dueRow: { flexDirection: 'row', alignItems: 'center', gap: tasks.dueGap },
     due: { ...text.label, flexShrink: 1, color: colors.textMuted },
     dueOverdue: { ...text.meta, color: colors.danger },
+    dueSoon: { ...text.meta, color: colors.warning },
     doneOn: { ...text.label, color: colors.textMuted },
 
     rescheduleButton: {

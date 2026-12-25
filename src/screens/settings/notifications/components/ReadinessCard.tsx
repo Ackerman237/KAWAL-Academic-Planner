@@ -26,8 +26,8 @@ export const ReadinessCard: React.FC<{ items: ReadinessItem[] | null; onFix: (id
         const Icon = item.ok ? Check : MISSING_ICON[item.id];
         return (
           <View key={item.id} style={styles.statusRow}>
-            <View style={[styles.tile, !item.ok && styles.tileMissing]}>
-              <Icon size={notif.tileIcon} color={colors.primary} />
+            <View style={[styles.tile, item.ok ? styles.tileReady : styles.tileMissing]}>
+              <Icon size={notif.tileIcon} color={item.ok ? colors.success : colors.warning} />
             </View>
             <View style={styles.statusTexts}>
               <Text style={styles.statusLabel}>{t(`notif.ready.${item.id}.label`)}</Text>

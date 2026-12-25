@@ -131,7 +131,7 @@ export const en: Widen<typeof id> = {
   look: {
     palette: 'Color palette',
     defaultName: '{{name}} (default)',
-    palettes: { HUTAN: 'Forest', LAUT: 'Sea', ZAITUN: 'Olive', MAWAR: 'Rose', BIRU: 'Blue', UNGU: 'Purple', JINGGA: 'Orange', BATU: 'Stone' },
+    palettes: { HUTAN: 'Forest', LAUT: 'Sea', ZAITUN: 'Olive', MAWAR: 'Rose', BIRU: 'Blue', UNGU: 'Purple', JINGGA: 'Orange', BATU: 'Stone', TOSCA: 'Teal', LANGIT: 'Sky', MALAM: 'Night', ANGGUR: 'Grape' },
     paletteNote: 'The palette applies to every screen and adapts to light or dark mode.',
     font: 'Font',
     fonts: { DEFAULT: 'Default', NUNITO: 'Nunito', MANROPE: 'Manrope', LORA: 'Lora', MONO: 'Mono', READABLE: 'Easy to read' },

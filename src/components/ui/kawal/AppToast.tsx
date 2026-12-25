@@ -66,7 +66,8 @@ const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     paddingHorizontal: kawal.space.s20,
     paddingVertical: kawal.space.s12,
     borderRadius: kawal.radius.pill,
-    backgroundColor: kawal.colors.primary,
+    // Hijau berhasil, bukan warna utama: di palet Mawar warna utamanya kemerahan.
+    backgroundColor: kawal.colors.success,
     ...kawal.shadows.floating,
   },
   // Gagal: merah, supaya tidak terbaca berhasil.

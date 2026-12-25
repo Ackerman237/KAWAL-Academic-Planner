@@ -69,6 +69,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
     taskInfo: { flexDirection: 'row', justifyContent: 'space-between', gap: space.s8 },
     taskDue: { ...text.label, flexShrink: 1, color: colors.textMuted },
     taskDueOverdue: { color: colors.danger },
+    taskDueSoon: { color: colors.warning },
     priority: text.sectionLabel,
     priorityHigh: { color: colors.danger },
     priorityMid: { color: colors.warning },

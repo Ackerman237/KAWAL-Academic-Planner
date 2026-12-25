@@ -8,9 +8,12 @@ import { KAWAL_PALETTES } from '../../../../theme/tokens.ts';
 import { useTheme, useThemedStyles } from '../../../../theme/ThemeProvider.tsx';
 import { createStyles } from '../appearance.styles.ts';
 
-const ROWS = [KAWAL_PALETTE_IDS.slice(0, 4), KAWAL_PALETTE_IDS.slice(4)];
+const COLUMNS = 4;
+const ROWS = Array.from({ length: Math.ceil(KAWAL_PALETTE_IDS.length / COLUMNS) }, (_, row) =>
+  KAWAL_PALETTE_IDS.slice(row * COLUMNS, (row + 1) * COLUMNS)
+);
 
-/** Delapan palet warna, tiap contoh dibagi tiga: utama, lembut, dan nada tengah (20:3631). */
+/** Palet warna, tiap contoh dibagi tiga: utama, lembut, dan nada tengah (20:3631). */
 export function PalettePicker() {
   const styles = useThemedStyles(createStyles);
   const { theme, look, setLook, scheme } = useTheme();

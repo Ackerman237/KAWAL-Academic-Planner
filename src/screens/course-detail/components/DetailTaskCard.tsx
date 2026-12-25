@@ -10,7 +10,7 @@ import {
   formatTaskDueDate,
   formatTaskDueLine,
 } from '../../../data/repositories/tasksRepo.ts';
-import { effectivePriority } from '../../../domain/urgency.ts';
+import { dueTone, effectivePriority } from '../../../domain/urgency.ts';
 import type { Task } from '../../../domain/types.ts';
 import { createStyles } from '../courseDetail.styles.ts';
 
@@ -51,7 +51,7 @@ export function DetailTaskCard({ task, now, onOpen, onToggle }: DetailTaskCardPr
       >
         <Text style={[styles.taskTitle, done && styles.taskTitleDone]}>{task.title}</Text>
         <View style={styles.taskInfo}>
-          <Text style={[styles.taskDue, overdue && styles.taskDueOverdue]}>{due}</Text>
+          <Text style={[styles.taskDue, overdue && styles.taskDueOverdue, !done && dueTone(task.dueAt, now) === 'soon' && styles.taskDueSoon]}>{due}</Text>
           {!done && (
             <Text
               style={[

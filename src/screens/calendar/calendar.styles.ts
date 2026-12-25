@@ -192,7 +192,7 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: kawal.space.s8 },
   titleFill: { flex: 1 },
   doneTag: { flexDirection: 'row', alignItems: 'center', gap: kawal.space.s4 },
-  doneText: { ...kawal.text.label, color: kawal.colors.text },
+  doneText: { ...kawal.text.label, color: kawal.colors.success },
   nowRow: { flexDirection: 'row', alignItems: 'center', gap: kawal.space.s12 },
   // Jarak dan garis putus-putus ke titik jadwal berikutnya, supaya terbaca satu linimasa.
   nowRowLinked: { marginBottom: kawal.calendar.nowSpace },

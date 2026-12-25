@@ -15,6 +15,9 @@ export interface KawalColors {
   textMuted: string;
   line: string;
   accent: string;
+  /** Berhasil atau selesai. Hijau yang sama di semua palet, bukan warna utama. */
+  success: string;
+  successSoft: string;
   danger: string;
   dangerSoft: string;
   warning: string;
@@ -34,13 +37,17 @@ export const KAWAL_LIGHT: KawalColors = {
   onPrimaryFaint: '#F7F4EA24',
   onPrimaryTile: '#F7F4EA29',
   text: '#1E2A23',
-  textMuted: '#6F776B',
+  textMuted: '#5A6358',
   line: '#E2DDCD',
   accent: '#C98A4B',
-  danger: '#B5473A',
-  dangerSoft: '#F2D9D2',
-  warning: '#8A6414',
-  warningSoft: '#F3E3B5',
+  // Warna status sama di semua palet: merah bahaya, kuning segera, hijau berhasil (2026-12-25). Hijaunya
+  // condong ke biru supaya tetap beda dari merah bagi yang sulit melihat merah-hijau; tetap sertakan ikon.
+  success: '#1F6B57',
+  successSoft: '#D6F3DF',
+  danger: '#A3221F',
+  dangerSoft: '#EFC6C6',
+  warning: '#8A5A00',
+  warningSoft: '#FCEBAE',
   info: '#2F5D6B',
   infoSoft: '#CFE0EA',
   noteBg: '#E9E5D8',
@@ -59,10 +66,12 @@ export const KAWAL_DARK: KawalColors = {
   textMuted: '#9AA597',
   line: '#2C3A33',
   accent: '#D9A066',
-  danger: '#E0867A',
-  dangerSoft: '#3A2420',
-  warning: '#E0B45A',
-  warningSoft: '#3A3018',
+  success: '#8FD9BE',
+  successSoft: '#1C4436',
+  danger: '#EE7F78',
+  dangerSoft: '#4A2020',
+  warning: '#F7D07A',
+  warningSoft: '#40360F',
   // Belum ada warna gelap untuk "info" di Figma: sementara memakai textMuted dan surfaceSunken gelap.
   info: '#9AA597',
   infoSoft: '#222F29',
@@ -76,7 +85,8 @@ export interface KawalPalette {
   mid: { light: string; dark: string };
 }
 
-// Delapan palet (20:3613 terang, 20:3679 gelap). Dari Figma: bg, primary, primarySoft, mid.
+// Delapan palet pertama dari Figma (20:3613 terang, 20:3679 gelap): bg, primary, primarySoft, mid. Tosca, Langit,
+// Malam, dan Anggur dirancang lewat hitungan kontras dan simulasi buta warna (design-refs/kawal-tampilan-4.6.md).
 // Kartu, garis, dan teks diturunkan dari Hutan: selisih terang dan kontrasnya sama, nuansanya ikut bg.
 // Mode gelap memakai latar Hutan untuk semua palet, seperti di Figma.
 export const KAWAL_PALETTES: Record<KawalPaletteId, KawalPalette> = {
@@ -84,7 +94,7 @@ export const KAWAL_PALETTES: Record<KawalPaletteId, KawalPalette> = {
   LAUT: {
     light: {
       ...KAWAL_LIGHT, bg: '#EEF5F6', surface: '#F9FDFD', surfaceSunken: '#E4EDEE', line: '#D8E2E4', noteBg: '#E2EAEC',
-      text: '#1E272A', textMuted: '#5D7C86', primary: '#2F5D6B', primarySoft: '#CFE3E8',
+      text: '#1E272A', textMuted: '#4D676F', primary: '#2F5D6B', primarySoft: '#CFE3E8',
     },
     dark: { ...KAWAL_DARK, primary: '#8FC1CF', primarySoft: '#22343A' },
     mid: { light: '#6B8A94', dark: '#5F8793' },
@@ -92,7 +102,7 @@ export const KAWAL_PALETTES: Record<KawalPaletteId, KawalPalette> = {
   ZAITUN: {
     light: {
       ...KAWAL_LIGHT, bg: '#F4F5EA', surface: '#FDFEF8', surfaceSunken: '#ECEDE0', line: '#E2E3D4', noteBg: '#EAEBDE',
-      text: '#272A1E', textMuted: '#737C4E', primary: '#5E6B2E', primarySoft: '#E0E5C2',
+      text: '#272A1E', textMuted: '#626A43', primary: '#5E6B2E', primarySoft: '#E3E8C8',
     },
     dark: { ...KAWAL_DARK, primary: '#BCC87E', primarySoft: '#2E3420' },
     mid: { light: '#8A9560', dark: '#7E8A52' },
@@ -100,7 +110,7 @@ export const KAWAL_PALETTES: Record<KawalPaletteId, KawalPalette> = {
   MAWAR: {
     light: {
       ...KAWAL_LIGHT, bg: '#F8EEF0', surface: '#FEF9FA', surfaceSunken: '#F0E4E6', line: '#E6D8DB', noteBg: '#EEE2E5',
-      text: '#2A1E20', textMuted: '#966972', primary: '#8E4A57', primarySoft: '#F0D9DD',
+      text: '#2A1E20', textMuted: '#7E5860', primary: '#8E4A57', primarySoft: '#F0D9DD',
     },
     dark: { ...KAWAL_DARK, primary: '#D9929F', primarySoft: '#3A2A2E' },
     mid: { light: '#B58891', dark: '#A5707A' },
@@ -108,7 +118,7 @@ export const KAWAL_PALETTES: Record<KawalPaletteId, KawalPalette> = {
   BIRU: {
     light: {
       ...KAWAL_LIGHT, bg: '#EEF3F9', surface: '#F8FBFE', surfaceSunken: '#E4EAF1', line: '#D8DFE7', noteBg: '#E2E8EF',
-      text: '#1E242A', textMuted: '#647892', primary: '#2F5A8A', primarySoft: '#D3E1F1',
+      text: '#1E242A', textMuted: '#536479', primary: '#2F5A8A', primarySoft: '#D3E1F1',
     },
     dark: { ...KAWAL_DARK, primary: '#8DB4E0', primarySoft: '#222F3F' },
     mid: { light: '#6E8DB3', dark: '#5F86B3' },
@@ -116,7 +126,7 @@ export const KAWAL_PALETTES: Record<KawalPaletteId, KawalPalette> = {
   UNGU: {
     light: {
       ...KAWAL_LIGHT, bg: '#F1EFF8', surface: '#FAF9FE', surfaceSunken: '#E7E5F0', line: '#DCD9E6', noteBg: '#E6E3EE',
-      text: '#211E2A', textMuted: '#796E9C', primary: '#5B4B8A', primarySoft: '#DDD7EF',
+      text: '#211E2A', textMuted: '#635A80', primary: '#5B4B8A', primarySoft: '#DDD7EF',
     },
     dark: { ...KAWAL_DARK, primary: '#B3A6E0', primarySoft: '#2D2840' },
     mid: { light: '#8B80B0', dark: '#7F72B0' },
@@ -124,7 +134,7 @@ export const KAWAL_PALETTES: Record<KawalPaletteId, KawalPalette> = {
   JINGGA: {
     light: {
       ...KAWAL_LIGHT, bg: '#F8F1EA', surface: '#FFFBF7', surfaceSunken: '#F1E8DF', line: '#E7DDD3', noteBg: '#EEE6DE',
-      text: '#2A231E', textMuted: '#8A715C', primary: '#A8632F', primarySoft: '#F1DCC6',
+      text: '#2A231E', textMuted: '#7A6451', primary: '#985827', primarySoft: '#F6E6D6',
     },
     dark: { ...KAWAL_DARK, primary: '#E0A574', primarySoft: '#3C2E22' },
     mid: { light: '#C79A74', dark: '#B07C52' },
@@ -132,10 +142,42 @@ export const KAWAL_PALETTES: Record<KawalPaletteId, KawalPalette> = {
   BATU: {
     light: {
       ...KAWAL_LIGHT, bg: '#EFF1F3', surface: '#FAFBFC', surfaceSunken: '#E5E8EB', line: '#DADDE0', noteBg: '#E4E6E8',
-      text: '#1E242A', textMuted: '#6C7781', primary: '#3F4B57', primarySoft: '#D9DEE3',
+      text: '#1E242A', textMuted: '#59636C', primary: '#3F4B57', primarySoft: '#D9DEE3',
     },
     dark: { ...KAWAL_DARK, primary: '#A9B6C2', primarySoft: '#2A3139' },
     mid: { light: '#7C8791', dark: '#7C8791' },
+  },
+  TOSCA: {
+    light: {
+      ...KAWAL_LIGHT, bg: '#EBF5F5', surface: '#F8FBFB', surfaceSunken: '#E1ECEC', line: '#D4E1E1', noteBg: '#DFEAEA',
+      text: '#1C2526', textMuted: '#4A6C6C', primary: '#0B7075', primarySoft: '#CDEBEA',
+    },
+    dark: { ...KAWAL_DARK, primary: '#5FD0C8', primarySoft: '#17393B' },
+    mid: { light: '#519698', dark: '#488D8F' },
+  },
+  LANGIT: {
+    light: {
+      ...KAWAL_LIGHT, bg: '#EDF3F9', surface: '#F8FBFD', surfaceSunken: '#E3EAF1', line: '#D7DFE7', noteBg: '#E1E8EF',
+      text: '#1E242A', textMuted: '#53687B', primary: '#0A6A9F', primarySoft: '#D3EAF8',
+    },
+    dark: { ...KAWAL_DARK, primary: '#5CC1F5', primarySoft: '#173649' },
+    mid: { light: '#658EB1', dark: '#5C85A8' },
+  },
+  MALAM: {
+    light: {
+      ...KAWAL_LIGHT, bg: '#EEF3F9', surface: '#F9FBFD', surfaceSunken: '#E4EAF2', line: '#D9DFE8', noteBg: '#E2E8F0',
+      text: '#1F242A', textMuted: '#546378', primary: '#1F3350', primarySoft: '#D5DFEC',
+    },
+    dark: { ...KAWAL_DARK, primary: '#CBD8F0', primarySoft: '#2A3548' },
+    mid: { light: '#6F8BB4', dark: '#6682AA' },
+  },
+  ANGGUR: {
+    light: {
+      ...KAWAL_LIGHT, bg: '#F6F0F6', surface: '#FCFAFC', surfaceSunken: '#EEE7EE', line: '#E3DBE3', noteBg: '#ECE5EC',
+      text: '#272127', textMuted: '#725E72', primary: '#5F2C5E', primarySoft: '#EDDCED',
+    },
+    dark: { ...KAWAL_DARK, primary: '#D8A8D8', primarySoft: '#3B2A3D' },
+    mid: { light: '#A07A9F', dark: '#977296' },
   },
 };
 
@@ -1099,6 +1141,10 @@ export const KAWAL_SPOT: Record<KawalPaletteId, string> = {
   UNGU: '#DBEBAD',
   JINGGA: '#FBEBDD',
   BATU: '#EBCCAD',
+  TOSCA: '#FBE3D3',
+  LANGIT: '#E3F1FC',
+  MALAM: '#F4C9B0',
+  ANGGUR: '#F3CDE6',
 };
 
 export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL_LOOK) {

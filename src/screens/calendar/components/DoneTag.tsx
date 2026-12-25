@@ -12,7 +12,7 @@ export function DoneTag() {
   const { t } = useTranslation();
   return (
     <View style={styles.doneTag}>
-      <Check size={calendar.doneIcon} strokeWidth={2.4} color={colors.text} />
+      <Check size={calendar.doneIcon} strokeWidth={2.4} color={colors.success} />
       <Text style={styles.doneText}>{t('calendar.doneTag')}</Text>
     </View>
   );

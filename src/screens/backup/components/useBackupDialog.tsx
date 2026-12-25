@@ -42,7 +42,7 @@ export function useBackupDialog() {
   const close = () => setVisible(false);
 
   const Icon = ICONS[options?.icon ?? 'done'];
-  const red = Boolean(options?.danger || options?.failed);
+  const tone = options?.danger || options?.failed ? 'danger' : options?.icon === 'done' ? 'success' : 'primary';
   const dialog = (
     <AppDialog
       visible={visible}
@@ -53,8 +53,8 @@ export function useBackupDialog() {
       closeLabel={options?.cancelLabel ?? t('backup.close')}
       title={options?.title ?? ''}
       message={options?.message ?? ''}
-      tone={red ? 'danger' : 'primary'}
-      icon={<Icon size={backup.dialogIcon} color={red ? colors.danger : colors.primary} />}
+      tone={tone}
+      icon={<Icon size={backup.dialogIcon} color={colors[tone]} />}
     >
       <AppButton
         title={options?.confirmLabel ?? ''}

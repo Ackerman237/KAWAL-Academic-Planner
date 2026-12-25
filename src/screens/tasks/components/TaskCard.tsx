@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Check, Clock } from 'lucide-react-native';
+import { Check, Clock, TriangleAlert } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { AppCheck } from '../../../components/ui/kawal/AppCheck.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
@@ -10,6 +10,7 @@ import {
   formatTaskDueLine,
   type EnrichedTaskItem,
 } from '../../../data/repositories/tasksRepo.ts';
+import { dueTone } from '../../../domain/urgency.ts';
 import { createStyles } from '../tasks.styles.ts';
 
 interface TaskCardProps {
@@ -25,7 +26,9 @@ export function TaskCard({ task, onOpen, onToggle, onReschedule }: TaskCardProps
   const { theme } = useTheme();
   const { colors, tasks } = theme.kawal;
   const { t } = useTranslation();
-  const overdue = Boolean(task.overdueText);
+  const tone = task.overdueText ? 'overdue' : dueTone(task.dueAt, Date.now());
+  const DueIcon = tone === 'overdue' ? TriangleAlert : Clock;
+  const dueColor = { overdue: colors.danger, soon: colors.warning, normal: colors.textMuted }[tone];
   const priority = task.effectivePriority;
 
   return (
@@ -53,8 +56,8 @@ export function TaskCard({ task, onOpen, onToggle, onReschedule }: TaskCardProps
       >
         <Text style={styles.cardTitle}>{task.title}</Text>
         <View style={styles.dueRow}>
-          <Clock size={tasks.dueIcon} strokeWidth={2} color={overdue ? colors.danger : colors.textMuted} />
-          <Text style={[styles.due, overdue && styles.dueOverdue]}>{formatTaskDueLine(task)}</Text>
+          <DueIcon size={tasks.dueIcon} strokeWidth={2} color={dueColor} />
+          <Text style={[styles.due, tone === 'overdue' && styles.dueOverdue, tone === 'soon' && styles.dueSoon]}>{formatTaskDueLine(task)}</Text>
         </View>
       </Pressable>
 

@@ -3,7 +3,7 @@
 ## Fitur baru
 - **Pertemuan per mata kuliah**: Tiap pertemuan punya catatan, tautan, file, dan tugasnya sendiri.
 - **Batalkan atau pindahkan kelas**: Satu pertemuan bisa dibatalkan atau dipindah tanpa mengubah jadwal mingguan. Kalau dipindah ke online, tautan Meet atau Zoom bisa disimpan dan dibuka lewat tombol Gabung kelas.
-- **Tampilan pilihanmu**: Delapan palet warna dengan warna sorot yang serasi, enam pilihan font (berlaku di judul, isi, dan layar alarm), dan gaya navbar baru.
+- **Tampilan pilihanmu**: Dua belas palet warna dengan warna sorot yang serasi, enam pilihan font (berlaku di judul, isi, dan layar alarm), dan gaya navbar baru.
 - **Profil**: Isi data diri, pasang foto, dan pilih bingkai foto yang terbuka lewat pencapaian. Cadangan data kini memuat foto dan data diri, dan isinya bisa dipilih. Nama berkasnya juga lebih rapi. Nama panggilanmu muncul di Beranda.
 - **Cerita pembuka menyapamu**: Memakai nama panggilanmu, dan istilahnya mengikuti pelajar atau mahasiswa.
 - **Untuk pelajar juga**: Perkenalan awal yang baru, bisa dipakai mahasiswa maupun pelajar sekolah.
@@ -24,6 +24,7 @@
 - **Jadwal di Detail mata kuliah**: Jenis jadwal (kuliah atau praktikum) kini jadi label kecil di atas hari, dengan jam dan ruang di bawahnya.
 - **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru, dengan enam set suara dan lima nada alarm baru (kini bawaan alarm, menggantikan nada HP).
 - **Pop up pembaruan**: Lebih besar dan menjelaskan apa saja yang baru.
+- **Warna yang langsung berarti**: Merah untuk terlambat atau gagal, kuning untuk tenggat dalam 24 jam, dan hijau untuk berhasil, sama di semua palet. Teks kecil di mode terang juga lebih jelas.
 ## Yang diperbaiki
 - **Jadwal dini hari**: Kelas dan kegiatan pukul 00.00 sampai 07.00 sekarang terlihat di Kalender.
 - **Keyboard**: Tidak lagi muncul sendiri setelah ditutup.

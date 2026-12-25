@@ -123,7 +123,7 @@ export const id = {
   look: {
     palette: 'Palet warna',
     defaultName: '{{name}} (bawaan)',
-    palettes: { HUTAN: 'Hutan', LAUT: 'Laut', ZAITUN: 'Zaitun', MAWAR: 'Mawar', BIRU: 'Biru', UNGU: 'Ungu', JINGGA: 'Jingga', BATU: 'Batu' },
+    palettes: { HUTAN: 'Hutan', LAUT: 'Laut', ZAITUN: 'Zaitun', MAWAR: 'Mawar', BIRU: 'Biru', UNGU: 'Ungu', JINGGA: 'Jingga', BATU: 'Batu', TOSCA: 'Tosca', LANGIT: 'Langit', MALAM: 'Malam', ANGGUR: 'Anggur' },
     paletteNote: 'Palet berlaku di semua layar dan menyesuaikan mode terang atau gelap.',
     font: 'Font',
     fonts: { DEFAULT: 'Bawaan', NUNITO: 'Nunito', MANROPE: 'Manrope', LORA: 'Lora', MONO: 'Mono', READABLE: 'Mudah dibaca' },

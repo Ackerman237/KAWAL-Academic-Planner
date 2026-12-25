@@ -74,9 +74,13 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
   },
   taskCardFirst: { backgroundColor: kawal.colors.primarySoft },
   taskCardNext: { backgroundColor: kawal.colors.surfaceSunken },
+  taskCard_overdue: { backgroundColor: kawal.colors.dangerSoft },
+  taskCard_soon: { backgroundColor: kawal.colors.warningSoft },
   taskSpacer: { flex: 1 },
   dueRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dueText: { ...kawal.text.label, color: kawal.colors.primary, flexShrink: 1 },
+  dueText_overdue: { color: kawal.colors.danger },
+  dueText_soon: { color: kawal.colors.warning },
   taskTitle: { ...kawal.text.bodyStrong, color: kawal.colors.text },
 
   emptyCard: {

@@ -14,8 +14,17 @@ Sumber: Figma "New KAWAL". Layar Tampilan `20:3613` (terang) dan `20:3679` (gela
 ## Cara warna diturunkan
 - Dari Figma: latar (warna kotak contoh), `primary`, `primarySoft`, dan nada tengah.
 - `surface`, `surfaceSunken`, `line`, `noteBg`: selisih terang dari latar sama dengan Hutan, rona ikut latar palet.
-- `textMuted`: rona nada tengah, digelapkan sampai kontrasnya sama dengan Hutan (4,04).
-- Warna status (danger, warning, info) dan `onPrimary` sama untuk semua palet.
+- `textMuted`: rona nada tengah, digelapkan sampai kontrasnya minimal 4,5 di latar, kartu, bidang cekung, dan `primarySoft` (sejak 2026-12-25; sebelumnya 4,04).
+- Warna status (danger, warning, success, info) dan `onPrimary` sama untuk semua palet.
+
+## Warna berarti dan palet tambahan (2026-12-25)
+Permintaan pemilik: warna langsung memberi arti sebelum tulisannya dibaca, pilihan palet lebih banyak, dan tanpa label untuk siapa palet itu dibuat. Angka dihitung dari token, belum dilihat di HP.
+- Merah: bahaya, terlambat, gagal. Kuning: segera (tenggat dalam 24 jam) atau perlu perhatian. Hijau (`success`): berhasil atau selesai. Ketiganya tidak ikut warna palet. Tulisan dan ikon tetap ada sebagai penegas.
+- Hijau berhasil condong ke biru supaya beda dari merah bagi buta warna merah-hijau (selisih 15 sampai 19; mata normal 52 sampai 53). Latar lembut merah dan hijau hanya 6 sampai 9, jadi jangan dipakai tanpa ikon atau kata.
+- Palet baru: Tosca, Langit, Malam, Anggur. Dirancang lewat hitungan, tidak ada di Figma. Warna utamanya berjarak minimal 18 dari merah bahaya di semua simulasi.
+- Jingga terang digelapkan dan warna lembut Zaitun serta Jingga dimudakan supaya lolos 4,5.
+- Masih dekat dengan merah bahaya bagi buta warna: Zaitun, Jingga, Mawar gelap, Hutan gelap. Dibiarkan karena itu ciri paletnya.
+- `tests/kawalLook.test.ts` menjaga kontras 4,5 untuk semua pasangan ini di 12 palet, terang dan gelap.
 
 ## Tidak digambar, pilihan saat implementasi
 - Kepala hijau tua di Beranda memakai `primary` terang dari palet terpilih, di kedua mode. Splash dan alarm tetap hijau merek; splash harian berubah warna saat menyambung ke Beranda.
