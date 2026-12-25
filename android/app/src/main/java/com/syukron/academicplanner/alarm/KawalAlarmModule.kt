@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -15,6 +16,7 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.bridge.WritableMap
 import com.facebook.react.modules.core.DeviceEventManagerModule
 
 class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
@@ -231,6 +233,36 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
     samplePlayer = null
   }
 
+  private val audio get() = reactContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+  private fun volumes(): WritableMap = Arguments.createMap().apply {
+    for ((name, stream) in VOLUME_STREAMS) {
+      putMap(name, Arguments.createMap().apply {
+        putInt("value", audio.getStreamVolume(stream))
+        putInt("min", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) audio.getStreamMinVolume(stream) else 0)
+        putInt("max", audio.getStreamMaxVolume(stream))
+      })
+    }
+    putBoolean("silenced", audio.ringerMode != AudioManager.RINGER_MODE_NORMAL)
+  }
+
+  @ReactMethod
+  fun getVolumes(promise: Promise) {
+    promise.resolve(volumes())
+  }
+
+  /** Mengembalikan volume yang benar-benar berlaku, karena HP bisa menolak saat mode senyap. */
+  @ReactMethod
+  fun setVolume(name: String, value: Double, promise: Promise) {
+    VOLUME_STREAMS[name]?.let {
+      try {
+        audio.setStreamVolume(it, value.toInt(), 0)
+      } catch (e: SecurityException) {
+      }
+    }
+    promise.resolve(volumes())
+  }
+
   @ReactMethod
   fun getRingtoneTitle(uri: String, promise: Promise) {
     promise.resolve(ringtoneTitle(uri))
@@ -280,6 +312,10 @@ class KawalAlarmModule(private val reactContext: ReactApplicationContext) :
   companion object {
     private const val REQUEST_RINGTONE = 7101
     private const val REQUEST_CUSTOM = 7102
+    private val VOLUME_STREAMS = mapOf(
+      "alarm" to AudioManager.STREAM_ALARM,
+      "notification" to AudioManager.STREAM_NOTIFICATION,
+    )
     private const val EVENT_SAMPLE_ENDED = "KawalAlarmSoundEnded"
   }
 

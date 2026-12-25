@@ -103,6 +103,17 @@ export const createStyles = ({ kawal }: AppTheme) => {
       paddingVertical: alarm.devicePaddingY,
       paddingHorizontal: alarm.devicePaddingX,
     },
+    // Volume HP
+    volumeRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: alarm.deviceGap,
+      paddingVertical: alarm.devicePaddingY,
+      paddingHorizontal: alarm.devicePaddingX,
+    },
+    volumeBody: { flex: 1 },
+    volumeHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    volumeNote: { ...text.timeLabel, color: colors.textMuted, marginTop: alarm.volumeNoteTop },
     deviceDivider: { marginHorizontal: alarm.listPadding },
     deviceTile: {
       width: alarm.deviceTile,

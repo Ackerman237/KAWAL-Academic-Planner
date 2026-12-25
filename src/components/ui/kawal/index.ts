@@ -14,4 +14,5 @@ export * from './AppTimeSheet.tsx';
 export * from './AppReminders.tsx';
 export * from './AppSwitch.tsx';
 export * from './AppTimePair.tsx';
+export * from './AppSlider.tsx';
 export * from './AppToast.tsx';

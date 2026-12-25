@@ -7,6 +7,7 @@ import {
   type AlarmSoundChoice,
   type CustomSoundPick,
 } from '../domain/alarmSound.ts';
+import type { DeviceVolumes, VolumeStream } from '../domain/volume.ts';
 import { alarmDateLabel, alarmTexts, type AlarmTexts } from './alarmText.ts';
 
 interface KawalAlarmNative {
@@ -22,6 +23,8 @@ interface KawalAlarmNative {
   pausePreviewSound(): Promise<boolean>;
   resumePreviewSound(): Promise<boolean>;
   stopPreviewSound(): Promise<boolean>;
+  getVolumes(): Promise<DeviceVolumes>;
+  setVolume(stream: VolumeStream, value: number): Promise<DeviceVolumes>;
   previewAlarm(source: string, value: string, content: AlarmTexts): Promise<boolean>;
   cancel(id: string): Promise<boolean>;
   listIds(): Promise<string[]>;
@@ -130,6 +133,23 @@ export function onNativeSoundPreviewEnded(listener: (sound: { source: string; va
   const { DeviceEventEmitter } = require('react-native');
   const subscription = DeviceEventEmitter.addListener('KawalAlarmSoundEnded', listener);
   return () => subscription.remove();
+}
+
+export async function getDeviceVolumes(): Promise<DeviceVolumes | null> {
+  try {
+    return (await getNative()?.getVolumes()) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Mengembalikan volume yang benar-benar berlaku sesudahnya. */
+export async function setDeviceVolume(stream: VolumeStream, value: number): Promise<DeviceVolumes | null> {
+  try {
+    return (await getNative()?.setVolume(stream, value)) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getRingtoneTitle(uri: string): Promise<string | null> {

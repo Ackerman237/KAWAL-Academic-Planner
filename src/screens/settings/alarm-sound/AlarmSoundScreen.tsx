@@ -26,6 +26,7 @@ import {
 } from '../../../services/nativeAlarm.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { SoundPlayButton } from './components/SoundPlayButton.tsx';
+import { VolumeCard } from './components/VolumeCard.tsx';
 import { useSoundPreview } from './useSoundPreview.ts';
 import { createStyles } from './alarmSound.styles.ts';
 import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
@@ -214,6 +215,8 @@ export default function AlarmSoundScreen() {
             </View>
           ))}
         </View>
+
+        <VolumeCard />
       </FadeScrollView>
 
       <AppDialog

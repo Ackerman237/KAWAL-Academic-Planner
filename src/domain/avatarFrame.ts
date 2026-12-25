@@ -32,7 +32,7 @@ export function parseRing(value: unknown): RingId | undefined {
 }
 
 export interface FrameStats {
-  /** Hari berturut-turut Api Kayo menyala. */
+  /** Hari berturut-turut Runtutan. */
   streak: number;
   /** Jumlah hari aplikasi pernah dibuka, tidak harus berurutan. */
   days: number;
@@ -143,7 +143,7 @@ export interface FrameRewards {
   frame: FrameId;
   ring: RingId;
   unlocked: FrameId[];
-  /** Dibaca versi app sebelum Api Kayo. */
+  /** Dibaca versi app sebelum Runtutan. */
   streak?: { day: string; count: number };
   /** Digabung sendiri oleh `restoreFlame`. */
   flame?: Flame;

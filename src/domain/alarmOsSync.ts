@@ -35,7 +35,7 @@ export interface OsSyncPlan {
   toCancel: string[];
 }
 
-/** Pengingat Api Kayo diatur sendiri, bukan bagian dari antrean alarm. */
+/** Pengingat Runtutan diatur sendiri, bukan bagian dari antrean alarm. */
 export const FLAME_NOTIFICATION_PREFIX = 'flame|';
 
 function isProtectedId(id: string): boolean {

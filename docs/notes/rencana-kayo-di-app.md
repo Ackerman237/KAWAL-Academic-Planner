@@ -69,7 +69,9 @@ Bingkai berbentuk benda (ide pemilik 2026-12-25), syaratnya masih usulan:
 Digambar ulang 2026-12-25 supaya setara dengan bingkai Kucing dan Burung Hantu. Khusus di bingkai, Kayo boleh punya tangan kecil untuk berpegangan.
 Wajah pengguna harus tetap terlihat: bagian yang tertutup paling banyak seperlima bawah foto. Dicek juga di ukuran kecil Beranda.
 
-## 5. Api Kayo (streak)
+## 5. Runtutan (streak)
+Namanya "Runtutan" ("Streak" di bahasa Inggris) sejak 2026-12-25 atas permintaan pemilik; sebelumnya "Api Kayo". Gambarnya tetap api.
+
 **Konsep, gambar, dan bingkainya disetujui pemilik 2026-12-25; termasuk Pelindung. Pemasangan dimulai.** Contohnya di bagian 6 `design-refs/kayo/contoh-pose.html`.
 
 Yang sudah ada: app diam-diam menghitung hari berturut-turut dibuka (`nextStreak` di `src/domain/avatarFrame.ts`) untuk bingkai Tunas 3, Kucing 7, Burung Hantu 14 hari. Hitungan itu dilanjutkan jadi Api Kayo, bukan dibuat hitungan kedua.

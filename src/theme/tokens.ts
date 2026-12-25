@@ -981,6 +981,7 @@ export const KAWAL_ALARM = {
   rowPlay: 36,
   rowPlayIcon: 14,
   playSwapMs: 180,
+  volumeNoteTop: 8,
   devicePaddingX: 14,
   devicePaddingY: 12,
   deviceTile: 44,
@@ -989,6 +990,9 @@ export const KAWAL_ALARM = {
   chevron: 18,
   divider: 1,
 } as const;
+
+// Penggeser (tidak ada di Figma; diminta pemilik 2026-12-25 untuk volume HP).
+export const KAWAL_SLIDER = { touch: 36, track: 8, knob: 22, knobBorder: 3 } as const;
 
 // Notifikasi kecil "tersimpan" (tidak ada di Figma; disetujui pemilik 2026-12-24).
 export const KAWAL_TOAST = { durationMs: 3000, fadeMs: 180, rise: 16, icon: 18, undoMs: 4000, undoHeight: 52, undoTrack: 3 } as const;
@@ -1224,6 +1228,7 @@ export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL
     archive: KAWAL_ARCHIVE,
     semester: KAWAL_SEMESTER,
     breakSheet: KAWAL_BREAK,
+    slider: KAWAL_SLIDER,
     toast: KAWAL_TOAST,
     notif: KAWAL_NOTIF,
     alarm: KAWAL_ALARM,
