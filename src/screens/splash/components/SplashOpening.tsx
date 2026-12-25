@@ -3,6 +3,7 @@ import { Pressable, Text, View, type LayoutChangeEvent, type ViewStyle } from 'r
 import Animated, {
   Easing,
   FadeOut,
+  interpolateColor,
   ReduceMotion,
   useAnimatedStyle,
   useDerivedValue,
@@ -21,6 +22,8 @@ import {
 import { createKayoSound, type KayoSound } from '../../../features/sound/kayoSound.ts';
 import { KAWAL_ALARM, KAWAL_RADIUS, KAWAL_SPACE, KAWAL_STORY as S } from '../../../theme/tokens.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import { onboardingRepo } from '../../../data/repositories/onboardingRepo.ts';
+import { useHeroBox } from '../../onboarding/heroBox.ts';
 import { createStoryTextStyles, stageStyles, storyStyles as styles } from '../story.styles.ts';
 import { useHideNativeSplash } from '../useHideNativeSplash.ts';
 import { useSplashClock } from '../useSplashClock.ts';
@@ -77,13 +80,17 @@ const Stars: React.FC<{ time: SharedValue<number>; back: boolean }> = ({ time, b
   );
 };
 
-/** Splash buka pertama: Kayo jatuh, pusing, menyapa, lalu jadi judul KAWAL di layar isian. */
+/**
+ * Splash buka pertama: Kayo jatuh, pusing, menyapa, lalu jadi judul KAWAL di layar isian.
+ * Halaman hijaunya berhenti jadi kepala langkah 1. Bila isian dilanjutkan dari langkah lain, halamannya
+ * naik sampai habis dan katanya jadi judul kecil.
+ */
 export const SplashOpening: React.FC<SplashVariantProps> = ({ onReveal, onFinish }) => {
   const { t } = useTranslation();
   const textStyles = useThemedStyles(createStoryTextStyles);
   const insets = useSafeAreaInsets();
   const { width, height, onLayout } = useSplashSize();
-  const { colors, onboarding } = useTheme().theme.kawal;
+  const { colors, hero, onboarding } = useTheme().theme.kawal;
   const { isDark } = useTheme().theme;
   const hideNativeSplash = useHideNativeSplash();
   const reduceMotion = useReducedMotion();
@@ -134,19 +141,22 @@ export const SplashOpening: React.FC<SplashVariantProps> = ({ onReveal, onFinish
   };
 
   const kayo = useDerivedValue(() => openingKayo(time.value));
+  const heroBox = useHeroBox();
+  const [onHero] = useState(() => onboardingRepo.getDraft().step === 1);
+  const stop = onHero ? heroBox.height : 0;
   const lift = useDerivedValue(() => LIFT_EASE(clamp01((time.value - F.lift) / F.liftTime)));
   const curtain = useAnimatedStyle(() => {
     const p = lift.value;
     const radius = KAWAL_RADIUS.lg * Math.min(1, p * 5);
-    return { height: height * (1 - p), borderBottomLeftRadius: radius, borderBottomRightRadius: radius };
+    return { height: height + (stop - height) * p, borderBottomLeftRadius: radius, borderBottomRightRadius: radius, backgroundColor: interpolateColor(p, [0, 1], [KAWAL_ALARM.screen.bg, onHero ? hero.bg : KAWAL_ALARM.screen.bg]) };
   });
 
   // Kata KAWAL naik dan mengecil tepat jadi judul di layar isian.
   const box = stageBox(width, height);
   const wordY = box.top + (WORD_BOX.top + WORD_BOX.height / 2) * box.u;
   // Panggungnya mulai dari balik bilah status, sedangkan judul diukur dari bawahnya.
-  const headY = insets.top + onboarding.wordmarkCenterY;
-  const headScale = onboarding.wordmarkWidth / (WORD_BOX.width * box.u);
+  const headY = onHero ? heroBox.wordY : insets.top + onboarding.wordmarkCenterY;
+  const headScale = (onHero ? heroBox.wordWidth : onboarding.wordmarkWidth) / (WORD_BOX.width * box.u);
   const half = (WORD_BOX.height * box.u) / 4;
   const wordStyle = useAnimatedStyle(() => ({
     transform: [
@@ -156,6 +166,7 @@ export const SplashOpening: React.FC<SplashVariantProps> = ({ onReveal, onFinish
   }));
   /** 0 = kata masih di atas hijau, 1 = tepi halaman sudah melewatinya. */
   const crossed = useDerivedValue(() => {
+    if (onHero) return 0;
     const p = lift.value;
     const h = half * (1 + (headScale - 1) * p);
     return clamp01((wordY + (headY - wordY) * p + h - height * (1 - p)) / (h * 2));

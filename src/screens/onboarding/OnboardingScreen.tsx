@@ -1,13 +1,18 @@
-import React, { useCallback, useState } from 'react';
-import { BackHandler, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, BackHandler, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaView, useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
+import { AppKayoPeek } from '../../components/ui/kawal/AppKayo.tsx';
 import { Wordmark } from '../splash/components/Wordmark.tsx';
+import { OnboardingHero } from './components/OnboardingHero.tsx';
 import { Reveal } from './components/Reveal.tsx';
+import { StepIn } from './components/StepIn.tsx';
+import { useHeroBox } from './heroBox.ts';
 import { AppDateSheet } from '../../components/ui/kawal/AppDateSheet.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useOnboardingStatus } from '../../hooks/useOnboardingStatus.ts';
@@ -19,6 +24,9 @@ import { activateReminders, markRemindersAsked } from '../../features/onboarding
 import { isNotificationPermissionGranted } from '../../services/alarmScheduler.ts';
 import { showToast } from '../../features/feedback/toast.ts';
 import { requestFirstStory } from '../../features/splash/firstStory.ts';
+import { useSplashDone } from '../../features/splash/SplashGate.tsx';
+import { useMotion } from '../../features/device/useMotion.ts';
+import type { KayoLook } from '../../theme/kayoArt.ts';
 import { TOTAL_STEPS, draftStage, suggestPeriod, type OnboardingDraft } from '../../domain/onboarding.ts';
 import { profileInitial, type Profile } from '../../domain/profile.ts';
 import { validateSemesterPeriod } from '../../domain/validation.ts';
@@ -32,12 +40,31 @@ import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 
 const SKIPPABLE = [4, 5, 6, 7];
 
+/** Ekspresi dan benda Kayo di sebelah judul, langkah 2 sampai 8. */
+const KAYO_STEPS: Record<number, KayoLook> = {
+  2: { mood: 'thinking', item: 'books', lookX: -0.5, lookY: -0.2 },
+  3: { mood: 'eager', item: 'pencil' },
+  4: { mood: 'happy', item: 'school' },
+  5: { mood: 'calm', item: 'calendar', lookX: 0.7, lookY: 0.4 },
+  6: { mood: 'happy', item: 'camera' },
+  7: { mood: 'surprised', item: 'bell' },
+  8: { mood: 'happy', item: 'flag', tilt: -4 },
+};
+/** Saat tepi hijau pembuka berhenti, sejak app mulai terlihat. */
+const HERO_LANDS_MS = 620;
+
 /** Onboarding delapan langkah (22:6317 sampai 22:6590). */
 export default function OnboardingScreen() {
   const styles = useThemedStyles(createStyles);
-  const { colors, onboarding } = useTheme().theme.kawal;
+  const { theme } = useTheme();
+  const { colors, hero, onboarding } = theme.kawal;
   const { t } = useTranslation();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const frame = useSafeAreaFrame();
+  const heroBox = useHeroBox();
+  const motion = useMotion();
+  const revealed = useSplashDone();
   const { status, completeOnboarding } = useOnboardingStatus();
   const [draft, setDraft] = useState(onboardingRepo.getDraft);
   const [profile, setProfile] = useState(getProfile);
@@ -47,6 +74,29 @@ export default function OnboardingScreen() {
   const [reminders, setReminders] = useState(false);
 
   const { step } = draft;
+  const kayoWidth = Math.min(onboarding.kayo.width, frame.width * onboarding.kayo.part);
+  const first = step === 1;
+  // Kepala hijau tetap digambar sampai selesai menciut; selama itu judul kecilnya disembunyikan.
+  const [heroOpen, setHeroOpen] = useState(first);
+  const folding = heroOpen !== first;
+  const walk = useRef({ step, from: 0 });
+  if (walk.current.step !== step) walk.current = { step, from: step > walk.current.step ? 1 : -1 };
+  const { from } = walk.current;
+
+  // Tepi hijau pembuka yang berhenti ikut mendorong isi layar.
+  const [nudge] = useState(() => new Animated.Value(0));
+  const startedHidden = useRef(!revealed);
+  useEffect(() => {
+    if (!revealed || !startedHidden.current || !motion.enabled) return undefined;
+    startedHidden.current = false;
+    const push = Animated.sequence([
+      Animated.delay(HERO_LANDS_MS),
+      Animated.timing(nudge, { toValue: onboarding.hero.nudge, duration: 80, useNativeDriver: true }),
+      Animated.spring(nudge, { toValue: 0, friction: 4, tension: 120, useNativeDriver: true }),
+    ]);
+    push.start();
+    return () => push.stop();
+  }, [revealed, motion.enabled, nudge, onboarding.hero.nudge]);
   const school = draft.kind === 'school';
   const context = school ? 'school' : undefined;
   const stage = draftStage(draft) ?? 'college';
@@ -226,48 +276,75 @@ export default function OnboardingScreen() {
   const primaryLabel =
     step === 5 ? 'usePeriod' : step === 7 ? 'activate' : 'next';
 
+  // Berubah saat pengguna memilih atau mulai mengisi; Kayo ikut melompat.
+  const cheer = [
+    draft.school, draft.grade, draft.startDate, draft.endDate, profile.photoUri,
+    profile.nickname.trim() !== '', profile.campus.trim() !== '', profile.major.trim() !== '',
+  ].join('|');
+
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+      {revealed && (
+        <StatusBar
+          style={first || theme.isDark ? 'light' : 'dark'}
+          backgroundColor={first ? hero.bg : colors.bg}
+        />
+      )}
+      {first && <View style={{ height: heroBox.height - insets.top }} />}
       <FadeScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.topRow}>
-          <View style={styles.wordmark} pointerEvents="none">
+        {!first && <View style={styles.topRow}>
+          <View style={[styles.wordmark, folding && styles.hidden]} pointerEvents="none">
             <Wordmark width={onboarding.wordmarkWidth} color={colors.primary} />
           </View>
-          {step > 1 && (
-            <Pressable
-              onPress={() => goTo(step - 1)}
-              style={styles.back}
-              accessibilityRole="button"
-              accessibilityLabel={t('actions.back')}
-            >
-              <ArrowLeft size={24} color={colors.text} />
-            </Pressable>
-          )}
+          <Pressable
+            onPress={() => goTo(step - 1)}
+            style={styles.back}
+            accessibilityRole="button"
+            accessibilityLabel={t('actions.back')}
+          >
+            <ArrowLeft size={24} color={colors.text} />
+          </Pressable>
           {SKIPPABLE.includes(step) && (
             <Pressable onPress={skip} style={styles.skip} accessibilityRole="button">
               <Text style={styles.skipText}>{t('onboarding.skip')}</Text>
             </Pressable>
           )}
-        </View>
-        <Reveal order={0} style={styles.progress}>
+        </View>}
+        <Animated.View style={{ transform: [{ translateY: nudge }] }}>
+        <Reveal order={0} style={[styles.progress, first && styles.firstProgress]}>
           {Array.from({ length: TOTAL_STEPS }, (_, i) => (
             <View key={i} style={[styles.segment, i < step && styles.segmentDone]} />
           ))}
         </Reveal>
         <Reveal order={1}>
-          <Text style={styles.stepLabel}>{t('onboarding.stepOf', { step, total: TOTAL_STEPS })}</Text>
-          <Text style={styles.title} accessibilityRole="header">
-            {t(`onboarding.${titleKey}`, { name: profile.nickname.trim() })}
-          </Text>
-          <Text style={styles.subtitle}>{t(`onboarding.${subtitleKey}`)}</Text>
+          <StepIn key={step} from={from}>
+            <View style={!first && { paddingRight: kayoWidth * onboarding.kayo.room }}>
+              <Text style={styles.stepLabel}>{t('onboarding.stepOf', { step, total: TOTAL_STEPS })}</Text>
+              <Text style={styles.title} accessibilityRole="header">
+                {t(`onboarding.${titleKey}`, { name: profile.nickname.trim() })}
+              </Text>
+              <Text style={styles.subtitle}>{t(`onboarding.${subtitleKey}`)}</Text>
+            </View>
+          </StepIn>
+          {!first && (
+            <AppKayoPeek
+              {...KAYO_STEPS[step]}
+              width={kayoWidth}
+              visible={revealed}
+              delay={onboarding.hero.kayoDelay}
+              cheer={cheer}
+              style={styles.kayo}
+            />
+          )}
         </Reveal>
         <Reveal order={2} style={styles.body}>
-          {content()}
+          <StepIn key={step} from={from}>{content()}</StepIn>
         </Reveal>
+        </Animated.View>
 
         <View style={styles.spacer} />
         <Reveal order={3}>
@@ -290,6 +367,7 @@ export default function OnboardingScreen() {
           </Pressable>
         )}
       </FadeScrollView>
+      {(first || folding) && <OnboardingHero open={first} settled={heroOpen} kind={draft.kind} onSettled={setHeroOpen} />}
 
       <AppDateSheet
         visible={picking !== null}

@@ -5,6 +5,7 @@ import { BookOpen, Check, GraduationCap } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { SCHOOL_STAGES, gradesFor, type OnboardingDraft } from '../../../domain/onboarding.ts';
+import { useHeroBox } from '../heroBox.ts';
 import { createStyles } from '../onboarding.styles.ts';
 
 interface StepProps {
@@ -22,6 +23,7 @@ export function KindStep({ draft, onChange }: StepProps) {
   const styles = useThemedStyles(createStyles);
   const { colors, onboarding } = useTheme().theme.kawal;
   const { t } = useTranslation();
+  const { choiceHeight } = useHeroBox();
   return (
     <View style={styles.choices}>
       {KINDS.map(({ kind, icon: Icon }) => {
@@ -30,15 +32,17 @@ export function KindStep({ draft, onChange }: StepProps) {
           <Pressable
             key={kind}
             onPress={() => !selected && onChange({ kind, grade: null })}
-            style={[styles.choice, selected && styles.selected]}
+            style={[styles.choice, { minHeight: choiceHeight }, selected && styles.selected]}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
           >
             <View style={[styles.choiceTile, selected && styles.choiceTileSelected]}>
               <Icon size={onboarding.choice.icon} color={colors.primary} strokeWidth={2} />
             </View>
-            <Text style={styles.choiceTitle}>{t(`onboarding.${kind}`)}</Text>
-            <Text style={styles.choiceHint}>{t(`onboarding.${kind}Hint`)}</Text>
+            <View style={styles.choiceText}>
+              <Text style={styles.choiceTitle}>{t(`onboarding.${kind}`)}</Text>
+              <Text style={styles.choiceHint}>{t(`onboarding.${kind}Hint`)}</Text>
+            </View>
             {selected && (
               <View style={styles.choiceCheck}>
                 <Check size={onboarding.choice.checkIcon} color={colors.onPrimary} strokeWidth={2.6} />

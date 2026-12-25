@@ -579,13 +579,25 @@ export const KAWAL_ONBOARDING = {
   /** Tulisan KAWAL di atas garis langkah; `wordmarkCenterY` = tengahnya dari bawah status bar (top + tinggi topRow / 2). */
   wordmarkWidth: 104,
   wordmarkCenterY: 26,
+  /**
+   * Kepala hijau di langkah 1 (design-refs/kayo/contoh-pose.html). `below` = tinggi isi di bawahnya
+   * tanpa kedua kartu, sudah termasuk ruang kosong di tepi bawah layar,
+   * `wordAt` = letak kata KAWAL (bagian dari tinggi), `kayoGap` = ruang kata di atas Kayo,
+   * `kayoCut` = batas badan Kayo yang terlihat (satuan gambar).
+   */
+  hero: {
+    min: 132, max: 216, below: 320, wordAt: 0.23, wordWidth: 196,
+    kayoMax: 122, kayoGap: 46, kayoCut: 95, kayoDelay: 250, kayoAfterSplash: 1050, nudge: 10,
+  },
+  /** Kayo di sebelah judul, berdiri di tepi atas kartu pertama. `part` = lebar terbesar, `room` = ruang judul. */
+  kayo: { width: 172, part: 0.38, room: 0.77 },
   titleSize: 28,
   titleGap: 6,
   subtitleGap: 8,
   bodyTop: 28,
   chipsTop: 24,
   icon: 24,
-  choice: { height: 148, gap: 14, tile: 56, tileRadius: 18, icon: 28, titleSize: 22, check: 28, checkIcon: 16 },
+  choice: { minHeight: 80, maxHeight: 116, gap: 14, tile: 56, tileRadius: 18, icon: 28, titleSize: 22, check: 28, checkIcon: 16 },
   stageHeight: 52,
   gradeHeight: 84,
   semester: { height: 60, gapX: 10, gapY: 12, columns: 4 },
@@ -602,6 +614,21 @@ export const KAWAL_ONBOARDING = {
   galleryTop: 40,
   permission: { height: 92, gap: 12, tile: 56, icon: 26 },
   summary: { paddingY: 18, dividerTop: 12, dividerBottom: 4 },
+} as const;
+
+// Layar "Selamat datang kembali": kepala hijau dengan pola Kayo samar.
+export const KAWAL_RETURNING = {
+  heroPart: 0.4,
+  heroMin: 230,
+  heroMax: 350,
+  kayoWidth: 260,
+  patternWidth: 104,
+  patternOpacity: 0.12,
+  /** Letak (bagian dari lebar dan tinggi kepala) dan miringnya. */
+  pattern: [
+    { x: -0.08, y: 0.1, tilt: -14 }, { x: 0.62, y: 0.02, tilt: 12 }, { x: 0.84, y: 0.42, tilt: -10 },
+    { x: -0.12, y: 0.6, tilt: 10 }, { x: 0.27, y: 0.0, tilt: 6 },
+  ],
 } as const;
 
 // Kartu profil di Beranda (15:662).
@@ -970,6 +997,9 @@ export const KAWAL_ALARM = {
 export const KAWAL_TOAST = { durationMs: 3000, fadeMs: 180, rise: 16, icon: 18, undoMs: 4000, undoHeight: 52, undoTrack: 3 } as const;
 
 // Bayangan lembut navbar dan tombol tambah.
+// Kayo di layar app (design-refs/kayo/contoh-pose.html).
+export const KAWAL_KAYO = { headroom: 22, hop: 18, duckMs: 170, hopMs: 560, smileMs: 1100 } as const;
+
 // Splash buka pertama dan cerita pembuka (design-refs/kayo). Selalu hijau tua, juga di mode gelap.
 // Angka dalam satuan bingkai 390 x 844.
 export const KAWAL_STORY = {
@@ -1198,6 +1228,8 @@ export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL
     profile: KAWAL_PROFILE,
     profileData: KAWAL_PROFILE_DATA,
     onboarding: KAWAL_ONBOARDING,
+    story: KAWAL_STORY,
+    returning: KAWAL_RETURNING,
     courses: KAWAL_COURSES,
     courseDetail: KAWAL_COURSE_DETAIL,
     meeting: KAWAL_MEETING,

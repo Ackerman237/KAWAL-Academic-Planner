@@ -1,12 +1,13 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, File } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
-import { AppLogo } from '../../components/ui/kawal/AppLogo.tsx';
+import { AppKayo, AppKayoPeek } from '../../components/ui/kawal/AppKayo.tsx';
 import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
 import { onboardingRepo } from '../../data/repositories/onboardingRepo.ts';
 import { finishFirstStory } from '../../features/splash/firstStory.ts';
@@ -20,7 +21,10 @@ import { createStyles } from './returning.styles.ts';
 /** "Selamat datang kembali": pengguna lama mengambil datanya sebelum onboarding. */
 export default function ReturningScreen() {
   const styles = useThemedStyles(createStyles);
-  const { colors, backup } = useTheme().theme.kawal;
+  const { colors, backup, hero, onboarding, returning } = useTheme().theme.kawal;
+  const insets = useSafeAreaInsets();
+  const frame = useSafeAreaFrame();
+  const heroHeight = Math.max(returning.heroMin, Math.min(returning.heroMax, frame.height * returning.heroPart));
   const { t } = useTranslation();
   const router = useRouter();
   const { completeOnboarding } = useOnboardingStatus();
@@ -39,19 +43,36 @@ export default function ReturningScreen() {
   });
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
-      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <SafeAreaView style={styles.screen} edges={['bottom']}>
+      <StatusBar style="light" backgroundColor={hero.bg} />
+      <View style={[styles.header, { height: heroHeight }]}>
+        {returning.pattern.map(({ x, y, tilt }) => (
+          <View
+            key={`${x}`}
+            style={[
+              styles.pattern,
+              {
+                left: x * frame.width,
+                top: insets.top + y * (heroHeight - insets.top),
+                transform: [{ rotate: `${tilt}deg` }],
+              },
+            ]}
+          >
+            <AppKayo width={returning.patternWidth} mood="happy" />
+          </View>
+        ))}
+        <AppKayoPeek width={returning.kayoWidth} mood="happy" item="box" centered delay={onboarding.hero.kayoDelay} />
         <Pressable
           onPress={() => router.back()}
-          style={styles.back}
+          style={[styles.back, { top: insets.top + onboarding.top }]}
           accessibilityRole="button"
           accessibilityLabel={t('actions.back')}
         >
-          <ArrowLeft size={24} color={colors.text} />
+          <ArrowLeft size={24} color={styles.backIcon.color} />
         </Pressable>
-
-        <Reveal order={0} style={styles.hero}>
-          <AppLogo />
+      </View>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Reveal order={0} style={styles.intro}>
           <Text style={styles.title} accessibilityRole="header">{t('onboarding.returningTitle')}</Text>
           <Text style={styles.subtitle}>{t('onboarding.returningMsg')}</Text>
         </Reveal>

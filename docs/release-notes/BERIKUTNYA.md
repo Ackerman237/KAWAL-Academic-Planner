@@ -41,6 +41,6 @@
 - **Mode performa rendah**: Pindah layar, pencarian, dan kartu Beranda sekarang benar-benar tanpa animasi.
 - **Ubah data diri**: Tombol Simpan tidak lagi tertutup keyboard.
 - **Pemberitahuan gagal**: Kini merah dengan ikon peringatan.
-- **Buka pertama kali**: Kayo menyapa lebih dulu, lalu isi data diri, baru cerita pembuka. Tulisan KAWAL naik jadi judul di layar isian. Pengguna lama bisa membuka layar "Selamat datang kembali" untuk memulihkan data lewat Google atau berkas.
+- **Buka pertama kali**: Kayo menyapa lebih dulu, lalu isi data diri, baru cerita pembuka. Pembukanya menyambung ke layar isian, dan Kayo menemani tiap langkah: memakai topi atau toga sesuai pilihanmu. Pengguna lama bisa membuka layar "Selamat datang kembali" untuk memulihkan data lewat Google atau berkas.
 - **Kartu tugas terlambat**: Lama terlambat dan judul tugasnya lebih mudah dibaca.
 - **Ukuran aplikasi**: Berkas unduhan lebih kecil.
