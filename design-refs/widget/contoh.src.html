@@ -38,6 +38,13 @@ figcaption{margin:8px 4px 0}
 .track{height:8px;border-radius:4px;background:var(--surfaceSunken);overflow:hidden}.track i{display:block;height:100%;background:var(--primary);border-radius:4px}
 .line{width:4px;height:32px;border-radius:2px;flex:none}
 .ring{width:20px;height:20px;border-radius:50%;border:2px solid var(--primary);flex:none}
+.bar1{height:80px;padding:0 12px;gap:4px;justify-content:space-between}
+.act{flex:1;display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:600;line-height:16px}
+.act i,.main i{display:block}.act svg,.main svg{display:block;width:100%;height:100%}
+.act i{width:42px;height:42px;padding:10px;border-radius:14px;background:var(--primarySoft);color:var(--primary)}
+.hero .act i{background:var(--spot);color:var(--hero)}
+.act.solo{flex:none}.act.solo i{width:48px;height:52px;padding:14px 12px;border-radius:16px}
+.main{flex:1;height:52px;border-radius:16px;background:var(--primary);color:var(--onPrimary);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px}.main i{width:20px;height:20px}
 .locked{filter:grayscale(1);opacity:.55}
 </style>
 </head>
@@ -92,8 +99,18 @@ figcaption{margin:8px 4px 0}
 <div class="row"><span class="line" style="background:var(--accent)"></span><span class="grow">Pemrograman Web<br><span class="m">13:00, Lab 3.2</span></span></div></div>
 <figcaption>2. Hari ini, 4×3</figcaption></figure>
 
-<figure><div class="w hero row" style="height:72px;justify-content:space-around;text-align:center"><span><b class="t spot" style="font-size:20px">+</b> Tugas</span><span><b class="t spot" style="font-size:20px">+</b> Jadwal</span><span><b class="t spot" style="font-size:20px">+</b> Ujian</span></div>
-<figcaption>5. Tambah cepat, 4×1</figcaption></figure>
+</div>
+
+<h2>5. Tambah cepat, 4×1, tiga pilihan bentuk</h2>
+<div class="grid">
+<figure><div class="w card row bar1"><span class="act"><i data-icon="task"></i>Tugas</span><span class="act"><i data-icon="practicum"></i>Praktikum</span><span class="act"><i data-icon="exam"></i>Ujian</span><span class="act"><i data-icon="personal"></i>Pribadi</span></div>
+<figcaption>A. Empat tombol berikon</figcaption></figure>
+
+<figure><div class="w hero row bar1" style="padding-left:92px"><div class="kayo" data-kayo="adding" style="left:4px;bottom:-8px;width:92px;height:80px"></div><span class="act"><i data-icon="task"></i>Tugas</span><span class="act"><i data-icon="exam"></i>Ujian</span><span class="act"><i data-icon="personal"></i>Pribadi</span></div>
+<figcaption>B. Ditemani Kayo</figcaption></figure>
+
+<figure><div class="w card row bar1" style="gap:8px;padding:0 12px"><span class="main"><i data-icon="plus"></i>Catat tugas</span><span class="act solo"><i data-icon="practicum"></i></span><span class="act solo"><i data-icon="exam"></i></span><span class="act solo"><i data-icon="personal"></i></span></div>
+<figcaption>C. Tugas jadi tombol utama</figcaption></figure>
 </div>
 </main>
 <script>
@@ -122,6 +139,7 @@ for(const id in FRAMES)if(id!=='owl')choice('frames','frame',id,(b)=>{b.textCont
 for(const id in PALETTES)choice('palettes','palette',id,(b)=>{b.className='dotbtn';b.setAttribute('aria-label',id);b.style.setProperty('--dot',PALETTES[id].light.primary)});
 document.getElementById('mode').onclick=()=>{state.dark=!state.dark;render()};
 $('.fl').forEach((e)=>{e.innerHTML=ART.flame});
+$('[data-icon]').forEach((e)=>{e.innerHTML=ICONS[e.dataset.icon]});
 $('[data-kayo]').forEach((e)=>{e.innerHTML=ART[e.dataset.kayo]});
 render();
 </script>

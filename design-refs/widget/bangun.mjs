@@ -30,8 +30,18 @@ const palettes = Object.fromEntries(
 const art = {
   calm: kayoSvg({ mood: 'calm', frame: 'bust' }),
   happy: kayoSvg({ mood: 'happy', frame: 'bust' }),
+  adding: kayoSvg({ mood: 'eager', item: 'plus' }),
   flame: flameIconSvg('orange'),
 };
+
+/** Ikon yang sama dengan menu Tambah di app (AddPanel.tsx). */
+function lucide(name) {
+  const code = readFileSync(join(root, `node_modules/lucide-react-native/dist/esm/icons/${name}.js`), 'utf8');
+  const nodes = Function(`return ${/createLucideIcon\("\w+", (\[[\s\S]*\])\);/.exec(code)[1]}`)();
+  const body = nodes.map(([tag, { key: _, ...attrs }]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('');
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+}
+const icons = { task: lucide('square-check'), practicum: lucide('flask-conical'), exam: lucide('file-pen'), personal: lucide('user'), plus: lucide('plus') };
 
 function font(name) {
   const base = join(root, 'node_modules/@expo-google-fonts');
@@ -44,6 +54,6 @@ const fonts = [face('Poppins', 600, 'Poppins_600SemiBold'), face('DM', 400, 'DMS
 
 const html = readFileSync(join(here, 'contoh.src.html'), 'utf8')
   .replace('/*FONTS*/', () => fonts)
-  .replace('/*DATA*/', () => `const FRAMES=${JSON.stringify(frames)},PALETTES=${JSON.stringify(palettes)},ART=${JSON.stringify(art)};`);
+  .replace('/*DATA*/', () => `const FRAMES=${JSON.stringify(frames)},PALETTES=${JSON.stringify(palettes)},ART=${JSON.stringify(art)},ICONS=${JSON.stringify(icons)};`);
 writeFileSync(join(here, 'contoh-widget.html'), html);
 console.log('contoh-widget.html', Math.round(html.length / 1024), 'KB');
