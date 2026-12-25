@@ -13,8 +13,8 @@ export const BRAND = {
   backupExtension: '.kbk',
   backupMagicHeader: 'APP_BACKUP_V1',
   repoUrl: 'https://github.com/Ackerman237/KAWAL-Academic-Planner',
-  /** Halaman dukungan, mis. https://saweria.co/nama. Selama kosong, kartunya tidak tampil di versi rilis. */
-  supportUrl: '' as string,
+  /** Halaman dukungan, Saweria. Selama kosong, kartunya tidak tampil di versi rilis. */
+  supportUrl: 'https://saweria.co/vkaxfyfimlgs' as string,
 } as const;
 
 export type BrandConfig = typeof BRAND;
