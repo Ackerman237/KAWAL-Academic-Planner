@@ -60,6 +60,12 @@ Memakai sistem bingkai yang ada (lapisan belakang dan depan, dialog hadiah).
 - **Kayo memeluk**: terbuka setelah 50 tugas selesai. Badannya di belakang foto, kedua lengannya melingkar di depan sambil memegang hati.
 - **Kayo pembawa api**: terbuka saat Api Kayo menyala 30 hari berturut-turut. Kayo di kanan atas, lidah api makin besar ke arahnya.
 
+Bingkai berbentuk benda (ide pemilik 2026-12-25), syaratnya masih usulan:
+- **Kaca pembesar**, gagang miring ke kanan bawah: 10 tugas sah dalam 7 hari.
+- **Jam weker**: 20 tugas berturut-turut selesai sebelum tenggat.
+- **Kamera**: foto lampiran di 10 pertemuan berbeda.
+- **Lampu ide**: catatan terisi di 20 pertemuan berbeda.
+
 Digambar ulang 2026-12-25 supaya setara dengan bingkai Kucing dan Burung Hantu. Khusus di bingkai, Kayo boleh punya tangan kecil untuk berpegangan.
 Wajah pengguna harus tetap terlihat: bagian yang tertutup paling banyak seperlima bawah foto. Dicek juga di ukuran kecil Beranda.
 
@@ -68,20 +74,30 @@ Wajah pengguna harus tetap terlihat: bagian yang tertutup paling banyak seperlim
 
 Yang sudah ada: app diam-diam menghitung hari berturut-turut dibuka (`nextStreak` di `src/domain/avatarFrame.ts`) untuk bingkai Tunas 3, Kucing 7, Burung Hantu 14 hari. Hitungan itu dilanjutkan jadi Api Kayo, bukan dibuat hitungan kedua.
 
-Aturan yang diusulkan, api hari ini menyala bila salah satu terjadi:
-- menyelesaikan satu tugas;
-- mencatat sesuatu yang baru (tugas, jadwal, ujian, atau catatan);
-- tidak ada tugas yang jatuh tempo hari ini, lalu menekan "Cek besok".
+Api hari ini menyala bila salah satu terjadi (masukan pemilik 2026-12-25):
+- menyelesaikan satu tugas; atau
+- memakai app 2 menit. Dijumlah dari beberapa kali buka, berhenti menghitung bila app di latar atau layar tidak disentuh 30 detik.
 
-Tidak memakai "berada di app 5 menit": KAWAL justru bagus kalau urusannya cepat selesai, dan waktu bisa dipenuhi dengan membiarkan layar menyala.
+Hari libur: hari tanpa kelas di jadwal dan tanpa tenggat. Tidak dibuka pun hitungan tidak putus (tetap, tidak bertambah). Dibuka lalu menekan "Cek besok", hitungan bertambah. App belum punya data tanggal merah, jadi dikenali dari jadwal; berlaku hanya bila pengguna sudah punya jadwal.
 
+Penguat harian (ide pemilik): ukuran api dari jumlah hari, warna dari tugas sah yang beres hari itu.
+| Tugas beres hari itu | Api |
+|---|---|
+| 1 atau 2 | jingga (biru mulai hari ke-100) |
+| 3 | merah membara, sedikit lebih besar |
+| 5 | ungu, lebih besar, berpetir |
+Warna kembali biasa besoknya. Ukuran naik di hari 7, 30, dan 100.
+
+**Tugas sah**, untuk penguat dan bingkai: dibuat paling lambat sehari sebelum diselesaikan, selesai sebelum tenggat, tidak dihapus. Dibaca dari `createdAt`, `completedAt`, dan `dueAt`. Menyalakan api cukup tugas apa saja. Karena app bekerja tanpa server, kecurangan hanya bisa dipersulit, tidak bisa dicegah penuh.
+
+Bentuk api: aura yang menyelimuti Kayo, tiga lapis bentuk yang sama. Hanya skala, geser, dan miring yang dianimasikan supaya ringan; di HP lemah auranya diam.
 Supaya tidak menekan pengguna:
 - Pelindung: dapat 1 tiap 7 hari menyala, simpan paling banyak 2, terpakai sendiri saat satu hari terlewat.
 - Libur semester (tidak ada semester berjalan): api tidur, hitungan tidak putus.
 - Api padam: Kayo tidak sedih atau marah, rekor tetap tersimpan, bingkai yang terbuka tidak hilang.
 - Pengingat paling banyak sekali sehari, sore atau malam, hanya bila api belum menyala, dan bisa dimatikan.
 
-Tampilan: angka api kecil di kepala Beranda (abu-abu sebelum menyala), dan lembar bawah berisi Kayo, tujuh hari, rekor, serta Pelindung. Lembar muncul sendiri hanya sekali sehari saat api menyala. Api membesar di hari 7 dan 30, lalu biru di hari 100.
+Tampilan: angka api kecil di kepala Beranda (abu-abu sebelum menyala), dan lembar bawah berisi Kayo, tujuh hari, rekor, serta Pelindung. Lembar muncul sendiri hanya sekali sehari saat api menyala. Lembar muncul lagi saat tugas sah ke-3 dan ke-5.
 
 Saat dipasang: pengguna lama meneruskan hitungan yang ada; hitungan, rekor, dan Pelindung ikut cadangan; pakai tanggal setempat; tes untuk hari terlewat, Pelindung, libur, dan gabung cadangan.
 
@@ -93,6 +109,6 @@ Pose diam sama di semua HP. Hati, pantulan, dan dorongan isi dimatikan bila hema
 2. Komponen `KayoPose`, lalu isi data diri, pulihkan data, dan sambungan dua sisi.
 3. Tur, tips, misi, Bantuan, layar kosong.
 4. Gerak elus di Tentang.
-5. Tiga bingkai.
+5. Tujuh bingkai: tiga Kayo dan empat berbentuk benda.
 6. Api Kayo, setelah aturannya disetujui.
 Tiap tahap diuji di HP dan di-commit sendiri.
