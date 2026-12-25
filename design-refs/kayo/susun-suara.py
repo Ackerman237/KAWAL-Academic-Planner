@@ -60,7 +60,7 @@ put(a, 7.4, stretch(), .15); put(a, 7.58, pop(0), .26)
 word(a, 8.03, 8.6); put(a, 9.63, whoosh(.6, 300, 1300), .1)
 
 # ---- 2. cerita
-b = track(21.2)
+b = track(24.6)
 for t, f in [(.2, 230), (.82, 250), (1.36, 270)]: put(b, t, boing(f), .13)
 for t in (.68, 1.22, 1.74): put(b, t, pop(-6), .2)
 LAND = [2.5, 2.86, 3.2, 3.5, 3.86]
@@ -87,6 +87,8 @@ for i, n in enumerate([79, 84, 88, 91]): put(b, 15.9 + i * .07, mar(n, 1), .2)
 for i in range(9): put(b, 15.95 + i * .07 + rng.random() * .03, pop(10 + rng.integers(0, 6)), .05)
 put(b, 16.85, stretch(), .15); put(b, 17.02, pop(0), .26)
 word(b, 17.95, 18.52); put(b, 19.55, pop(-3), .16); put(b, 20.18, boing(330, .16), .09); put(b, 20.5, pop(-5), .17)
+# sapaan pertama di atas tombol; putaran berikutnya sengaja tanpa bunyi
+put(b, 22.55, boing(330, .16), .09); put(b, 22.97, pop(-3), .15); talk(b, 23.05, [76, 72, 74, 79, 84], .13); put(b, 23.4, mar(84, .8), .11)
 
 for name, tr in (('pertama', a), ('cerita', b)):
     wet = np.zeros_like(tr)  # ruang tipis supaya tidak kering
