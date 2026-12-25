@@ -1,6 +1,12 @@
 import type { SoundPackId, SoundRole } from '../../domain/sound.ts';
 
 // Asal dan lisensi tiap berkas: assets/sounds/SUMBER.md.
+/** Jalur suara animasi Kayo; disusun `design-refs/kayo/susun-suara.py`. */
+export const KAYO_TRACKS = {
+  opening: require('../../../assets/sounds/kayo-pembuka.wav') as number,
+  story: require('../../../assets/sounds/kayo-cerita.wav') as number,
+};
+
 export const SOUND_ASSETS: Record<Exclude<SoundPackId, 'off'>, Record<SoundRole, number>> = {
   marimba: {
     tap: require('../../../assets/sounds/marimba-tap.wav'),

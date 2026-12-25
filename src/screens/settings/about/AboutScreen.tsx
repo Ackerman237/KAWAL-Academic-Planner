@@ -16,6 +16,7 @@ import { useAppUpdate } from '../../../features/update/useAppUpdate.ts';
 import { UpdateSheet } from '../../../features/update/UpdateSheet.tsx';
 import { useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import { createStyles } from './about.styles.ts';
+import { KayoHello } from './components/KayoHello.tsx';
 import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
 /** Layar Tentang (20:3152). */
@@ -94,6 +95,20 @@ export default function AboutScreen() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t('about.namePhilosophyTitle')}</Text>
           <Text style={styles.cardBody}>{t('about.namePhilosophyBody')}</Text>
+        </View>
+
+        <View style={styles.card}>
+          <KayoHello />
+          <Text style={styles.kayoTitle}>{t('about.kayoTitle')}</Text>
+          <Text style={styles.kayoSub}>{t('about.kayoSub')}</Text>
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{t('about.kayoNameTitle')}</Text>
+          <Text style={styles.cardBody}>{t('about.kayoNameBody')}</Text>
+          <Text style={styles.cardTitle}>{t('about.kayoFromTitle')}</Text>
+          <Text style={styles.cardBody}>{t('about.kayoFromBody')}</Text>
+          <Text style={styles.cardTitle}>{t('about.kayoJobTitle')}</Text>
+          <Text style={styles.cardBody}>{t('about.kayoJobBody')}</Text>
         </View>
 
         <AppMenuRow

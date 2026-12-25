@@ -5,20 +5,15 @@ import { SPLASH_FRAME, mix } from './splashTimeline.ts';
 /** Ruang di atas huruf kapital agar lengkung atas glif tidak terpotong. */
 export const GLYPH_PAD = 60;
 
-/** Ukuran logo K kalender dan kata KAWAL di layar, dipakai kedua splash. */
-export function logoWordLayout(
-  width: number,
-  height: number,
-  wordCenterY: number,
-  logo: { width: number; left: number; top: number } = { width: L.logoWidth, left: L.logoLeft, top: L.logoTop }
-) {
+/** Ukuran logo K kalender dan kata KAWAL di layar splash harian. */
+export function logoWordLayout(width: number, height: number, wordCenterY: number) {
   const u = width / SPLASH_FRAME.w;
   const frameTop = (height - SPLASH_FRAME.h * u) / 2;
-  const logoW = logo.width * u;
+  const logoW = L.logoWidth * u;
   const unit = logoW / LOGO.width;
   const logoH = LOGO.height * unit;
-  const logoLeft = logo.left * u;
-  const logoTop = frameTop + logo.top * u;
+  const logoLeft = L.logoLeft * u;
+  const logoTop = frameTop + L.logoTop * u;
   const cardCenterDy = (LOGO.card.y + LOGO.card.h / 2) * unit - logoH / 2;
 
   // Satuan font ke piksel.

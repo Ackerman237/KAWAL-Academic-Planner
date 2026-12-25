@@ -30,6 +30,8 @@ export interface SplashClock {
   /** false = mode hemat gerak, hanya tampilan diam. */
   animate: boolean;
   finish: () => void;
+  /** Lompat ke detik ini lalu lanjut sampai selesai (tombol Lewati). */
+  jump: (to: number) => void;
 }
 
 export function useSplashClock(o: SplashClockOptions): SplashClock {
@@ -75,6 +77,18 @@ export function useSplashClock(o: SplashClockOptions): SplashClock {
     return () => cancelAnimation(time);
   }, [ready, animate, finish, settled, staticHoldMs, staticDarkBar, time, total]);
 
+  const jump = useCallback(
+    (to: number) => {
+      if (!animate) return;
+      cancelAnimation(time);
+      time.value = to;
+      time.value = withTiming(total, { duration: (total - to) * 1000, easing: Easing.linear }, (done) => {
+        if (done) runOnJS(finish)();
+      });
+    },
+    [animate, finish, time, total]
+  );
+
   const revealAt = o.reveal;
   const darkUntil = o.darkUntil;
   useAnimatedReaction(
@@ -90,5 +104,5 @@ export function useSplashClock(o: SplashClockOptions): SplashClock {
     }
   );
 
-  return { time, darkBar, animate, finish };
+  return { time, darkBar, animate, finish, jump };
 }

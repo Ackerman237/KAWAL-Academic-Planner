@@ -14,7 +14,7 @@ Prinsipnya: tiap gerak punya sebab. Jatuh selalu makin cepat, dan yang kena hent
 4. Huruf melompat keluar satu per satu, halaman hijau terangkat dengan tepi melengkung, lalu berhenti tepat sebesar kepala Beranda (mulai 2,3). Bilah status ikut berganti warna.
 5. Isi sapaan jatuh: label, kalimat, lalu tanggal dan tombol. Berhenti tepat di tempatnya dan memantul kecil ke atas, tidak pernah turun melewatinya. Tepi hijau dan isi Beranda ikut terdorong sedikit.
 
-Cerita pembuka memakai putaran kartu ke K yang sama, diperlambat.
+Cerita pembuka dan pembuka sebelum isi data diri memakai putaran kartu ke K yang sama, tetapi tokohnya Kayo; lihat `design-refs/kayo/README.md`.
 Hemat gerak: sapaan langsung tampil di tempatnya.
 Catatan teknis: `HeroRow` memakai View beranimasi hanya selama turun, lalu kembali ke View biasa. Saat View beranimasi dibiarkan terpasang, kartu profil (Modal) terbuka tetapi tidak terlihat. Dorongan ke isi Beranda karena itu memakai Animated bawaan (`heroPush`).
 ## Perbandingan dengan yang sekarang

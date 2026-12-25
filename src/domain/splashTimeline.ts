@@ -86,8 +86,10 @@ export function sample(t: number, keys: readonly Key[]): number[] {
 
 export const SPLASH_FRAME = { w: 390, h: 844 } as const;
 
-export type SplashVariant = 'first' | 'launch';
+/** `opening` = belum isi data diri, `story` = cerita pembuka, `launch` = buka harian. */
+export type SplashVariant = 'opening' | 'story' | 'launch';
 
-export function splashVariantFor(storyDue: boolean): SplashVariant {
-  return storyDue ? 'first' : 'launch';
+export function splashVariantFor(onboarded: boolean, storyDue: boolean): SplashVariant {
+  if (!onboarded) return 'opening';
+  return storyDue ? 'story' : 'launch';
 }

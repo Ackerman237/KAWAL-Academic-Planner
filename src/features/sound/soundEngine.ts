@@ -1,10 +1,25 @@
 import type { SoundPackId, SoundRole } from '../../domain/sound.ts';
 import { getSoundPackPreference } from '../../data/repositories/soundRepo.ts';
 
-interface PlayerLike {
+export interface PlayerLike {
   play: () => void;
   pause: () => void;
   seekTo: (seconds: number) => unknown;
+  remove: () => void;
+  readonly isLoaded: boolean;
+  readonly currentTime: number;
+}
+
+/** Pemutar dari berkas aset, atau null bila modul suaranya tidak ada. */
+export async function createPlayer(source: number | undefined): Promise<PlayerLike | null> {
+  const nativeModules = (globalThis as { expo?: { modules?: Record<string, unknown> } }).expo?.modules;
+  if (source == null || (nativeModules && nativeModules.ExpoAudio == null)) return null;
+  const { createAudioPlayer } = require('expo-audio');
+  const { Asset } = require('expo-asset');
+  const asset = await Asset.fromModule(source).downloadAsync();
+  const uri: string = asset.localUri ?? asset.uri;
+  const path = uri.startsWith('file://') ? uri.slice('file://'.length) : uri;
+  return createAudioPlayer({ uri: path }) as PlayerLike;
 }
 
 const ROLES: readonly SoundRole[] = ['tap', 'done', 'warn'];
@@ -25,20 +40,9 @@ function loadPlayer(pack: Exclude<SoundPackId, 'off'>, role: SoundRole): Promise
   if (pending) return pending;
 
   const task = (async () => {
-    const nativeModules = (globalThis as { expo?: { modules?: Record<string, unknown> } }).expo
-      ?.modules;
-    if (nativeModules && nativeModules.ExpoAudio == null) return;
-
-    const { createAudioPlayer } = require('expo-audio');
-    const { Asset } = require('expo-asset');
     const { SOUND_ASSETS } = require('./soundAssets.ts');
-    const source = SOUND_ASSETS[pack]?.[role];
-    if (source == null) return;
-
-    const asset = await Asset.fromModule(source).downloadAsync();
-    const uri: string = asset.localUri ?? asset.uri;
-    const path = uri.startsWith('file://') ? uri.slice('file://'.length) : uri;
-    players.set(key, createAudioPlayer({ uri: path }) as PlayerLike);
+    const player = await createPlayer(SOUND_ASSETS[pack]?.[role]);
+    if (player) players.set(key, player);
   })()
     .catch(() => undefined)
     .finally(() => {

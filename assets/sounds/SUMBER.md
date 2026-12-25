@@ -27,6 +27,7 @@ Semua berlisensi CC0 (bebas dipakai, tanpa wajib mencantumkan nama). Diolah deng
 | alarm_melodi_kecil | [A little melody](https://freesound.org/s/730330/) oleh doomlordisdead |
 | alarm_mars_pagi | [March On Alarm](https://freesound.org/s/844252/) oleh Foxfire- |
 | alarm_alam_mimpi | [come out of the dream](https://freesound.org/s/648757/) oleh tripjazz |
+| kayo-pembuka, kayo-cerita | Disusun dari suara CC0 di folder ini dan nada buatan sendiri, dengan `design-refs/kayo/susun-suara.py` |
 
 ## Mencari suara baru
 

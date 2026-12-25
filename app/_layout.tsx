@@ -95,7 +95,7 @@ function RootLayoutContent() {
   }, [status, fontsReady, splashDone]);
 
   if (splashVariant.current === null && status !== 'loading') {
-    splashVariant.current = splashVariantFor(status === 'done' && isFirstStoryDue());
+    splashVariant.current = splashVariantFor(status === 'done', isFirstStoryDue());
   }
   if (!splashDone && splashVariant.current !== null) splashAlreadyShown = true;
 
@@ -164,17 +164,16 @@ function RootLayoutContent() {
       {!splashDone && (
         <AnimatedSplash
           variant={splashVariant.current}
-          toHome={status === 'done'}
           onReveal={() => setAppRevealed(true)}
           onFinish={() => {
-            if (splashVariant.current === 'first') finishFirstStory();
+            if (splashVariant.current === 'story') finishFirstStory();
             setSplashDone(true);
           }}
         />
       )}
       {splashDone && storyDue && (
         <AnimatedSplash
-          variant="first"
+          variant="story"
           onReveal={() => setStoryRevealed(true)}
           onFinish={() => {
             finishFirstStory();

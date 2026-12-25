@@ -578,7 +578,7 @@ export const KAWAL_ONBOARDING = {
   stepGap: 20,
   /** Tulisan KAWAL di atas garis langkah; `wordmarkCenterY` = tengahnya dari bawah status bar (top + tinggi topRow / 2). */
   wordmarkWidth: 104,
-  wordmarkCenterY: 28,
+  wordmarkCenterY: 26,
   titleSize: 28,
   titleGap: 6,
   subtitleGap: 8,
@@ -852,6 +852,7 @@ export const KAWAL_ABOUT = {
   cardPadding: 18,
   cardGap: 8,
   versionPaddingY: 16,
+  kayo: { width: 210, height: 158, scale: 0.92, floor: 12, shadowWidth: 92, shadowHeight: 12 },
 } as const;
 
 // Popup pembaruan (20:2935) dan lembar unduhan (20:3181, 20:3350, 20:3422, 20:3494).
@@ -969,25 +970,41 @@ export const KAWAL_ALARM = {
 export const KAWAL_TOAST = { durationMs: 3000, fadeMs: 180, rise: 16, icon: 18, undoMs: 4000, undoHeight: 52, undoTrack: 3 } as const;
 
 // Bayangan lembut navbar dan tombol tambah.
-// Cerita pembuka (22:5774). Selalu hijau tua, juga di mode gelap. Angka dalam satuan bingkai 390 x 844.
+// Splash buka pertama dan cerita pembuka (design-refs/kayo). Selalu hijau tua, juga di mode gelap.
+// Angka dalam satuan bingkai 390 x 844.
 export const KAWAL_STORY = {
   text: '#F3EFE4',
   line: '#FFD84D',
-  tag: { quiz: '#FBF9F3', practicum: '#F3E3B5', task: '#F2D9D2', meeting: '#D8DEC9', exam: '#FFD84D' },
-  tool: { pen: '#F2D9D2', cap: '#D8DEC9', nib: '#FBF9F3', ruler: '#F3E3B5', ink: '#264236' },
-  tagInk: '#1E2A23',
-  tagDot: '#264236',
-  captionSize: 30,
-  captionOpacity: 0.95,
-  tagIcon: 17,
-  tagGap: 5,
-  tagTextSize: 14.4,
-  hourSize: 17,
-  hourOpacity: 0.9,
-  taglineSize: 21,
-  taglineOpacity: 0.85,
-  buttonSize: 20,
-  linkSize: 17,
+  /** Sisi bawah badan Kayo dan tombol. */
+  lineShade: '#D9AE26',
+  ink: '#1E2A23',
+  ground: '#1F382D',
+  shadow: '#14261D',
+  shadowOnLight: '#1E2A2324',
+  paper: '#FBF9F3',
+  paperShade: '#CFCDBF',
+  clock: { face: '#2B4B3D', mark: '#37604E' },
+  rail: '#42695A',
+  railDot: '#6B8F80',
+  dust: { soft: '#5B8070', hard: '#8BA898', spark: '#FFD84D' },
+  star: ['#F2C9BE', '#FBF9F3'],
+  block: {
+    quiz: { fill: '#FBF9F3', edge: '#CFCDBF' },
+    practicum: { fill: '#F3E3B5', edge: '#CDB97F' },
+    task: { fill: '#F2C9BE', edge: '#C99788' },
+    meeting: { fill: '#CBD8B8', edge: '#9BAC86' },
+    exam: { fill: '#F29C7E', edge: '#BF6D51' },
+  },
+  captionSize: 27,
+  captionLine: 40,
+  captionGap: 7,
+  bubbleSize: 20,
+  blockTextSize: 24,
+  rowTextSize: 20,
+  timeSize: 15,
+  taglineSize: 18,
+  buttonSize: 18,
+  linkSize: 16,
   skipOpacity: 0.7,
   skipHeight: 44,
 } as const;

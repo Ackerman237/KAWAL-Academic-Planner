@@ -1,5 +1,7 @@
 # Splash cerita pertama kali: benang kusut jadi garis lurus
 
+**DIGANTIKAN 2026-12-25** oleh cerita Kayo (`design-refs/kayo/`). Isi di bawah tinggal riwayat; kode benang, pulpen, gunting, dan penggaris sudah dihapus.
+
 Sumber: Figma "New KAWAL" frame `22:5774` (panel 1-11, digambar 1/3 dari bingkai 390 x 844).
 Konsep dan garis waktu: `docs/notes/splash-harian-animasi-baru.md`.
 

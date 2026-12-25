@@ -10,7 +10,7 @@ export interface StoryExitProps {
 }
 
 /**
- * Tepi kiri halaman hijau yang bergelombang dengan benang kuning. Saat keluar, seluruh halaman
+ * Tepi kiri halaman hijau yang bergelombang dengan garis kuning. Saat keluar, seluruh halaman
  * ditarik ke kanan sehingga layar tujuan terlihat langsung di belakangnya.
  */
 export const StoryExit: React.FC<StoryExitProps> = ({ u }) => {

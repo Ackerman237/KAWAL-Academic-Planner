@@ -7,11 +7,9 @@ export const id = {
     again: 'Putar lagi',
     capBusy: 'Jadwal padat?',
     capBusyNamed: 'Jadwal padat, {{name}}?',
-    ready: 'Siap, {{name}}. Ayo mulai.',
-    capLate: 'Jadwal tertunda?',
-    capKnot: 'Susah atur waktu?',
-    capSplit: 'Mulai dari membagi waktu.',
-    capPlan: 'Lalu atur rencananya.',
+    capAll: 'Semua minta duluan.',
+    capSplit: 'Tenang. Bagi waktunya.',
+    capDone: 'Tuntas satu per satu.',
     tagQuiz: 'Kuis',
     tagPracticum: 'Praktik',
     tagTask: 'Tugas',
@@ -20,6 +18,10 @@ export const id = {
     tagTask_school: 'PR',
     tagMeeting_school: 'Ekskul',
     tagExam_school: 'Ulangan',
+    // Kata di antara bintang disorot kuning.
+    kayoHello: 'Hai, aku *Kayo!*',
+    kayoDuty: 'Aku *pengawal* jadwalmu.',
+    kayoStart: 'Ayo, kita *mulai!*',
   },
   nav: {
     home: 'Home',
@@ -362,13 +364,24 @@ export const id = {
   },
   about: {
     replayStory: 'Putar cerita pembuka',
-    replayStorySub: 'Tonton lagi animasi perkenalan',
+    replayStorySub: 'Tonton lagi kisah Kayo dan jadwalnya',
     tagline: 'Kawal studimu, tuntas tepat waktu.',
     description:
       'Aplikasi manajemen jadwal dan agenda perkuliahan yang dirancang untuk menjaga ritme belajarmu tetap pada jalurnya. Bebas distraksi, tegas, dan berfokus pada ketepatan waktu.',
     namePhilosophyTitle: 'Makna nama "KAWAL"',
     namePhilosophyBody:
-      'Dalam bahasa Indonesia, "kawal" berarti menjaga, mendampingi, dan memastikan perjalanan sampai ke tujuan dengan aman. KAWAL hadir untuk mengawal jadwal kuliah, praktikum, ujian, dan tenggat tugasmu agar semuanya tuntas tepat waktu tanpa ada yang terlewat.',
+      'KAWAL diambil dari KAlender dan jadWAL. Pas sekali, karena dalam bahasa Indonesia "kawal" berarti menjaga, mendampingi, dan memastikan perjalanan sampai ke tujuan dengan aman. KAWAL hadir untuk mengawal jadwal kuliah, praktikum, ujian, dan tenggat tugasmu agar semuanya tuntas tepat waktu tanpa ada yang terlewat.',
+    kayoTitle: 'Kenalan dengan Kayo',
+    kayoSub: 'Maskot KAWAL yang menjaga jadwalmu. Coba ketuk dia.',
+    kayoLabel: 'Kayo, maskot KAWAL. Ketuk untuk menyapa.',
+    kayoNameTitle: 'Arti nama Kayo',
+    kayoNameBody:
+      'Kayo adalah gabungan KAWAL dan koyomi, kata bahasa Jepang untuk kalender. Kalau diucapkan, bunyinya seperti "Kak, ayo!"',
+    kayoFromTitle: 'Inspirasinya',
+    kayoFromBody:
+      'Bentuknya dari logo KAWAL: kalender dengan dua gantungan di atasnya. Kalau diperhatikan, kedua matanya bisa berubah jadi huruf K.',
+    kayoJobTitle: 'Tugasnya',
+    kayoJobBody: 'Menemanimu membagi waktu, menjaga tenggat, dan ikut senang setiap ada tugas yang tuntas.',
     githubLabel: 'Repositori GitHub',
     githubSub: 'Lihat kode sumber & rilisan proyek',
     openRepoFailed: 'Tidak dapat membuka tautan repositori di perangkat ini.',

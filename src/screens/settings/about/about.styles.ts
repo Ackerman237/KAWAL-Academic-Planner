@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
-import type { AppTheme } from '../../../theme/tokens.ts';
+import { KAYO_BODY } from '../../../domain/kayo.ts';
+import { KAWAL_STORY, type AppTheme } from '../../../theme/tokens.ts';
 
 export const createStyles = ({ kawal }: AppTheme) => {
   const { colors, radius, border, space, about, text } = kawal;
@@ -25,6 +26,28 @@ export const createStyles = ({ kawal }: AppTheme) => {
     description: { ...text.bodyMedium, color: colors.text },
     cardTitle: { ...text.itemTitle, color: colors.text },
     cardBody: { ...text.bodySmall, color: colors.textMuted },
+    kayoTitle: { ...text.cardTitle, color: colors.text, textAlign: 'center' },
+    kayoSub: { ...text.bodySmall, color: colors.textMuted, textAlign: 'center' },
+    kayoStage: { alignSelf: 'center', width: about.kayo.width, height: about.kayo.height },
+    /** Titik di lantai; badan Kayo berdiri tepat di atasnya. */
+    kayoFloor: {
+      position: 'absolute',
+      left: about.kayo.width / 2,
+      bottom: about.kayo.floor,
+      transform: [{ scale: about.kayo.scale }],
+    },
+    kayoBody: { left: -KAYO_BODY.w / 2, top: -KAYO_BODY.h, transformOrigin: 'bottom' },
+    kayoEyes: { marginTop: -KAYO_BODY.shade / 2 },
+    kayoFill: StyleSheet.absoluteFillObject,
+    kayoShadow: {
+      position: 'absolute',
+      left: (about.kayo.width - about.kayo.shadowWidth) / 2,
+      bottom: about.kayo.floor - about.kayo.shadowHeight / 2,
+      width: about.kayo.shadowWidth,
+      height: about.kayo.shadowHeight,
+      borderRadius: about.kayo.shadowHeight / 2,
+      backgroundColor: KAWAL_STORY.shadowOnLight,
+    },
     version: {
       flexDirection: 'row',
       justifyContent: 'space-between',

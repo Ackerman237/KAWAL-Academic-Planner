@@ -3,7 +3,7 @@ import { View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedProps, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { LogoRings } from '../../../components/ui/kawal/AppLogo.tsx';
-import { kPath, type KShape } from '../../../domain/kMorph.ts';
+import { kPath } from '../../../domain/kMorph.ts';
 import { LOGO, WORD } from '../../../domain/logoMark.ts';
 import { GLYPH_PAD, kFlight, letterPivot, type LogoWordLayout } from '../../../domain/logoWord.ts';
 import { DAILY, DAILY_LAYOUT, dailyFlip } from '../../../domain/splashDaily.ts';
@@ -19,7 +19,7 @@ const BOX = { w: WORD.kInk.w + PAD * 2, h: WORD.kInk.h + PAD * 2 };
 
 interface KCanvasProps {
   time: SharedValue<number>;
-  shape: (t: number) => KShape;
+  shape: (t: number) => number;
   frame: (t: number) => ViewStyle;
   color: string;
   /** Piksel per satuan font. */
@@ -49,7 +49,7 @@ const KCanvas: React.FC<KCanvasProps> = ({ time, shape, frame, color, unit, cx, 
 export interface LogoCardGroupProps {
   time: SharedValue<number>;
   layout: LogoWordLayout;
-  shape: (t: number) => KShape;
+  shape: (t: number) => number;
   /** Waktu splash ini ke waktu `DAILY`. */
   clock: (t: number) => number;
   /** Skala kartu, opacity, dan geser cincin (satuan bingkai). */
@@ -134,7 +134,7 @@ export const LogoCardGroup: React.FC<LogoCardGroupProps> = ({ time, layout, shap
 export interface WordGroupProps {
   time: SharedValue<number>;
   layout: LogoWordLayout;
-  shape: (t: number) => KShape;
+  shape: (t: number) => number;
   /** Waktu splash ini ke waktu `DAILY`. */
   clock: (t: number) => number;
   /** Gerak keluar huruf ke-0..4: [geser satuan bingkai, skalaX, skalaY]. */

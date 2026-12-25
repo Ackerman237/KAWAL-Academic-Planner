@@ -15,11 +15,9 @@ export const en: Widen<typeof id> = {
     again: 'Play again',
     capBusy: 'Packed schedule?',
     capBusyNamed: 'Packed schedule, {{name}}?',
-    ready: 'Ready, {{name}}. Let\'s go.',
-    capLate: 'Plans slipping?',
-    capKnot: 'Hard to manage time?',
-    capSplit: 'Start by dividing your time.',
-    capPlan: 'Then plan it out.',
+    capAll: 'Everything wants to go first.',
+    capSplit: 'Easy. Divide your time.',
+    capDone: 'Done, one by one.',
     tagQuiz: 'Quiz',
     tagPracticum: 'Lab',
     tagTask: 'Task',
@@ -28,6 +26,10 @@ export const en: Widen<typeof id> = {
     tagTask_school: 'Homework',
     tagMeeting_school: 'Club',
     tagExam_school: 'Test',
+    // Kata di antara bintang disorot kuning.
+    kayoHello: 'Hi, I\'m *Kayo!*',
+    kayoDuty: 'I *guard* your schedule.',
+    kayoStart: 'Come on, let\'s *start!*',
   },
   nav: {
     home: 'Home',
@@ -370,13 +372,24 @@ export const en: Widen<typeof id> = {
   },
   about: {
     replayStory: 'Replay the intro story',
-    replayStorySub: 'Watch the intro animation again',
+    replayStorySub: 'Watch Kayo tame the schedule again',
     tagline: 'Guard your studies, finish on time.',
     description:
       'A class schedule and agenda manager built to keep your study rhythm on track. Distraction-free, firm, and focused on punctuality.',
     namePhilosophyTitle: 'Why the Name "KAWAL"',
     namePhilosophyBody:
-      'In Indonesian, "kawal" means to guard, escort, and ensure a journey reaches its destination safely. KAWAL serves as your study companion—guarding your lectures, labs, exams, and assignment deadlines so nothing slips through the cracks.',
+      'KAWAL comes from two Indonesian words: KAlender (calendar) and jadWAL (schedule). It fits, because "kawal" itself means to guard, escort, and ensure a journey reaches its destination safely. KAWAL serves as your study companion—guarding your lectures, labs, exams, and assignment deadlines so nothing slips through the cracks.',
+    kayoTitle: 'Meet Kayo',
+    kayoSub: 'The KAWAL mascot who guards your schedule. Give Kayo a tap.',
+    kayoLabel: 'Kayo, the KAWAL mascot. Tap to say hi.',
+    kayoNameTitle: 'What the name Kayo means',
+    kayoNameBody:
+      'Kayo blends KAWAL and koyomi, the Japanese word for calendar. Said out loud, it sounds like "Kak, ayo!", Indonesian for "Come on, friend!"',
+    kayoFromTitle: 'The inspiration',
+    kayoFromBody:
+      'The shape comes from the KAWAL logo: a calendar with two rings on top. Look closely and both eyes can turn into the letter K.',
+    kayoJobTitle: 'The job',
+    kayoJobBody: 'Helping you divide your time, guarding your deadlines, and celebrating every task you finish.',
     githubLabel: 'GitHub Repository',
     githubSub: 'View source code & project releases',
     openRepoFailed: 'Could not open the repository link on this device.',

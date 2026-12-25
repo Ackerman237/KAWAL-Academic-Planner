@@ -5,7 +5,7 @@
 - **Batalkan atau pindahkan kelas**: Satu pertemuan bisa dibatalkan atau dipindah tanpa mengubah jadwal mingguan. Kalau dipindah ke online, tautan Meet atau Zoom bisa disimpan dan dibuka lewat tombol Gabung kelas.
 - **Tampilan pilihanmu**: Dua belas palet warna dengan warna sorot yang jelas, enam pilihan font (berlaku di judul, isi, dan layar alarm), dan gaya navbar baru. Di semua palet, merah berarti terlambat atau gagal, kuning tenggat dalam 24 jam, dan hijau berhasil.
 - **Profil**: Isi data diri, pasang foto, dan pilih dari 10 cincin dan 16 bingkai foto yang terbuka lewat pencapaian, termasuk bingkai khas SD, SMP, SMA, SMK, dan toga untuk yang lulus kuliah. Cadangan data kini memuat foto dan data diri, dan isinya bisa dipilih. Nama berkasnya juga lebih rapi. Nama panggilanmu muncul di Beranda.
-- **Cerita pembuka menyapamu**: Memakai nama panggilanmu, dan istilahnya mengikuti pelajar atau mahasiswa.
+- **Kenalan dengan Kayo**: Maskot KAWAL ini jadi tokoh cerita pembuka: tertimbun jadwal, membaginya, lalu menuntaskannya satu per satu. Ceritanya bersuara, memakai nama panggilanmu, dan istilahnya mengikuti pelajar atau mahasiswa.
 - **Untuk pelajar juga**: Perkenalan awal yang baru, bisa dipakai mahasiswa maupun pelajar sekolah.
 - **Tur, tips, dan Bantuan**: Tur singkat saat mulai, tips di tiap layar, dan Pusat bantuan yang bisa dicari.
 - **Masukan**: Laporkan masalah atau beri saran dari Pengaturan > Bantuan. Info HP-mu tidak pernah ikut.
@@ -17,9 +17,9 @@
 - **Kalender**: Tampilan bulan mengikuti jari, hari Minggu berwarna merah, tanggal bulan lain terbaca di mode gelap, garis jam sekarang tersambung ke jadwal di bawahnya, dan pengaturan jeda istirahat lebih rapi.
 - **Ikon atas dan navbar**: Ikon di atas layar kini sejajar, dan navbar melayang turun halus setelah 30 detik tidak disentuh dan sorotannya bergeser saat pindah tab.
 - **Tugas**: Dibagi jadi Aktif, Mendesak, dan Selesai. Mendesak berisi tugas terlambat, prioritas tinggi, dan yang tenggatnya sudah dekat.
-- **Animasi pembuka dan ikon**: Logo K baru, cerita pembuka baru, dan animasi harian yang menyambung ke Beranda: kartu jatuh, berputar jadi huruf K, lalu sapaan mendarat.
+- **Animasi pembuka dan ikon**: Logo K baru dan animasi harian yang menyambung ke Beranda: kartu jatuh, berputar jadi huruf K, lalu sapaan mendarat.
 - **Cadangan**: Cadangan baru tidak lagi meminta kata sandi. Cadangan lama yang terkunci tetap bisa dipulihkan.
-- **Tentang KAWAL**: Sekarang dibuka dari foto profil di Beranda, lengkap dengan penanda bila ada versi baru.
+- **Tentang KAWAL**: Sekarang dibuka dari foto profil di Beranda, lengkap dengan penanda bila ada versi baru. Ada juga asal nama KAWAL (KAlender dan jadWAL) dan perkenalan Kayo.
 - **Ganti semester**: Pemilih semester di Mata kuliah lebih ringkas. Tambah, ubah, dan hapus semester ada di Pengaturan > Semester.
 - **Jadwal di Detail mata kuliah**: Jenis jadwal (kuliah atau praktikum) kini jadi label kecil di atas hari, dengan jam dan ruang di bawahnya.
 - **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru, dengan enam set suara dan lima nada alarm baru (kini bawaan alarm, menggantikan nada HP).
@@ -41,6 +41,6 @@
 - **Mode performa rendah**: Pindah layar, pencarian, dan kartu Beranda sekarang benar-benar tanpa animasi.
 - **Ubah data diri**: Tombol Simpan tidak lagi tertutup keyboard.
 - **Pemberitahuan gagal**: Kini merah dengan ikon peringatan.
-- **Buka pertama kali**: Isi data diri dulu, baru cerita pembuka. Tulisan KAWAL dari animasi awal naik jadi judul di layar isian. Pengguna lama bisa membuka layar "Selamat datang kembali" untuk memulihkan data lewat Google atau berkas.
+- **Buka pertama kali**: Kayo menyapa lebih dulu, lalu isi data diri, baru cerita pembuka. Tulisan KAWAL naik jadi judul di layar isian. Pengguna lama bisa membuka layar "Selamat datang kembali" untuk memulihkan data lewat Google atau berkas.
 - **Kartu tugas terlambat**: Lama terlambat dan judul tugasnya lebih mudah dibaca.
 - **Ukuran aplikasi**: Berkas unduhan lebih kecil.
