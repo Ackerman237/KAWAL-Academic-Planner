@@ -27,3 +27,9 @@ Semua berlisensi CC0 (bebas dipakai, tanpa wajib mencantumkan nama). Diolah deng
 | alarm_melodi_kecil | [A little melody](https://freesound.org/s/730330/) oleh doomlordisdead |
 | alarm_mars_pagi | [March On Alarm](https://freesound.org/s/844252/) oleh Foxfire- |
 | alarm_alam_mimpi | [come out of the dream](https://freesound.org/s/648757/) oleh tripjazz |
+
+## Mencari suara baru
+
+Pakai [Openverse](https://openverse.org) (pilihan pemilik), saring lisensi CC0, lalu tambahkan barisnya ke tabel di atas.
+Tanpa akun, API-nya hanya 10 pencarian per hari: cari satu per satu, jangan sekaligus.
+Selera: ketukan pelan dan tidak nyaring; berhasil dan gagal harus jelas beda.
