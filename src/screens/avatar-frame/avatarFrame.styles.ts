@@ -15,7 +15,9 @@ export const createStyles = ({ kawal }: AppTheme) => {
     },
     section: { ...text.sectionTitle, color: colors.text },
     ringNote: { ...text.label, color: colors.textMuted },
-    rings: { flexDirection: 'row', justifyContent: 'space-between' },
+    rings: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.s8 },
+    /** Enam pilihan per baris. */
+    ringCell: { width: `${100 / 6}%`, alignItems: 'center' },
     swatchOuter: {
       padding: space.s4,
       borderRadius: radius.pill,
@@ -23,7 +25,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
       borderColor: 'transparent',
     },
     swatchSelected: { borderColor: colors.primary },
-    swatch: {
+    swatchNone: {
       width: KAWAL_FRAME.swatch,
       height: KAWAL_FRAME.swatch,
       borderRadius: radius.pill,
@@ -32,7 +34,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    swatchNone: { ...text.itemTitle, color: colors.textMuted },
+    swatchNoneText: { ...text.itemTitle, color: colors.textMuted },
     grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.s12 },
     card: {
       width: '48%',

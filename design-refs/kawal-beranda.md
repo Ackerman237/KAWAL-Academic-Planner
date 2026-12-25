@@ -21,7 +21,7 @@ Kartu hijau tua (warna layar alarm) berisi tanggal, tombol cari dan profil (avat
 Kalimat bergantung keadaan (belum ada matkul, terlambat, tenggat hari ini, ada tugas, masih ada kelas, beres) dan berupa gabungan keterangan + ajakan yang berganti tiap 3 menit dengan pudar (`src/domain/homeGreeting.ts`, `home.hello` di kamus).
 Baris atas (2026-12-25, keputusan pemilik): sapaan menurut jam dengan nama ("Selamat malam, Abdul"; 00.00-04.00 "Masih terjaga, Abdul?"), tanggal di bawahnya.
 ## Bingkai foto (2026-12-25, keputusan pemilik; tidak ada di Figma)
-Cincin berwarna (kuning, putih, hitam, hijau, atau tanpa) dan 16 bentuk di sekeliling avatar. Dipilih dari kartu profil, tombol Bingkai. Syaratnya di `src/domain/avatarFrame.ts`, gambarnya di `src/theme/frameArt.ts`.
+Sepuluh cincin (Emas bawaan, Perak, Senja, Laut, Daun, Aurora, Sakura, Malam, Pita, Manik) atau tanpa, semuanya langsung terbuka, dan 16 bentuk di sekeliling avatar. Dipilih dari kartu profil, tombol Bingkai. Syaratnya di `src/domain/avatarFrame.ts`, gambarnya di `src/theme/frameArt.ts`.
 - Gaya gambar: cincin ikut jadi bagian gambar, ada lapisan di belakang dan di depan foto, tiap warna punya sisi terang dan gelap. Bentuk yang cincinnya sudah jadi gambar tidak memakai pilihan warna cincin.
 - Toga khusus lulus kuliah (pengakuan pengguna lewat kartu Toga), selesai satu semester membuka Puncak. Yang sudah punya toga tidak kehilangan.
 - Urutan di layar pilihan (keputusan pemilik): dari yang ringan ke pencapaian terbesar. Puncak kedua dari bawah, Toga paling bawah.

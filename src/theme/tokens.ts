@@ -919,7 +919,6 @@ export const KAWAL_FRAME = {
   box: 120,
   photo: 72,
   ringWidth: 7,
-  ring: { yellow: '#FFD84D', white: '#F7F4EA', black: '#1C1C1C', green: '#A9C9A4' },
   /** Di Beranda foto dikecilkan supaya cincinnya selebar tombol di sebelahnya. */
   compact: { hitSlop: 4 },
   /** Di dialog bingkai baru: satu bingkai, atau beberapa sekaligus. */

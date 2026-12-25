@@ -1,12 +1,12 @@
 import {
   FRAME_IDS,
-  RING_IDS,
   countFinishedSemesters,
   countPassedExams,
   countTasks,
   earnedFrames,
   mergeRewards,
   nextStreak,
+  parseRing,
   type FrameId,
   type FrameRewards,
   type FrameStats,
@@ -39,8 +39,7 @@ export function getSelectedFrame(): FrameId {
 }
 
 export function getRing(): RingId {
-  const id = appStorage.getString(RING_KEY) as RingId;
-  return RING_IDS.includes(id) ? id : 'yellow';
+  return parseRing(appStorage.getString(RING_KEY)) ?? 'gold';
 }
 
 export function selectFrame(id: FrameId): void {

@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import {
   FRAME_IDS,
   FRAME_RULES,
+  RING_IDS,
   countFinishedSemesters,
   countPassedExams,
   countTasks,
   earnedFrames,
   mergeRewards,
   nextStreak,
+  parseRing,
   visibleFrames,
 } from '../src/domain/avatarFrame.ts';
-import { FRAME_ART, frameSvg } from '../src/theme/frameArt.ts';
+import { FRAME_ART, frameSvg, ringSwatchSvg } from '../src/theme/frameArt.ts';
 import { resources } from '../src/i18n/index.ts';
 
 test('hitungan harian: sama hari tetap, besoknya naik, terlewat mulai lagi', () => {
@@ -58,7 +60,7 @@ test('urutan dari ringan ke besar, bingkai jenjang lain tersembunyi kecuali suda
 test('tiap bingkai punya gambar, syarat, dan ucapan', () => {
   for (const id of FRAME_IDS) {
     if (id !== 'plain') assert.ok(FRAME_ART[id].front, id);
-    const svg = `${frameSvg(id, 'back') ?? ''}${frameSvg(id, 'front', '#FFD84D') ?? ''}`;
+    const svg = `${frameSvg(id, 'back') ?? ''}${frameSvg(id, 'front', 'gold') ?? ''}`;
     assert.ok(!/NaN|undefined/.test(svg), id);
     for (const dict of [resources.id.translation, resources.en.translation] as any[]) {
       const { stat } = FRAME_RULES[id];
@@ -70,15 +72,26 @@ test('tiap bingkai punya gambar, syarat, dan ucapan', () => {
 test('tiap bingkai punya nama di dua bahasa', () => {
   for (const dict of [resources.id.translation, resources.en.translation] as any[]) {
     for (const id of FRAME_IDS) assert.ok(dict.frames.name[id], id);
+    for (const id of RING_IDS) assert.ok(dict.frames.ring[id], id);
   }
 });
 
+test('cincin: semua tergambar, pilihan lama pindah ke penggantinya', () => {
+  for (const id of RING_IDS) {
+    if (id === 'none') assert.equal(frameSvg('plain', 'front', id), null);
+    else assert.ok(!/NaN|undefined/.test(ringSwatchSvg(id) + frameSvg('plain', 'front', id)), id);
+  }
+  assert.deepEqual(['yellow', 'white', 'black', 'green', 'none', 'beads'].map(parseRing), ['gold', 'silver', 'night', 'leaf', 'none', 'beads']);
+  assert.equal(parseRing(undefined), undefined);
+  assert.equal(parseRing('toString'), undefined);
+});
+
 test('pulihkan cadangan: hitungan bersambung dan yang sudah diraih tidak hilang', () => {
-  const local = { frame: 'plain', ring: 'yellow', unlocked: ['plain', 'toga'], streak: { day: '2026-12-25', count: 1 } } as any;
+  const local = { frame: 'plain', ring: 'gold', unlocked: ['plain', 'toga'], streak: { day: '2026-12-25', count: 1 } } as any;
   const saved = { frame: 'cat', ring: 'green', unlocked: ['plain', 'sprout', 'cat'], streak: { day: '2026-12-24', count: 14 } };
   assert.deepEqual(mergeRewards(local, saved), {
     frame: 'cat',
-    ring: 'green',
+    ring: 'leaf',
     unlocked: ['plain', 'sprout', 'cat', 'toga'],
     streak: { day: '2026-12-25', count: 15 },
     days: 14,

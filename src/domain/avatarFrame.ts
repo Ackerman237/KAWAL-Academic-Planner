@@ -15,8 +15,18 @@ export const FRAME_IDS = [
 ] as const;
 export type FrameId = (typeof FRAME_IDS)[number];
 
-export const RING_IDS = ['yellow', 'white', 'black', 'green', 'none'] as const;
+export const RING_IDS = [
+  'gold', 'silver', 'sunset', 'ocean', 'leaf', 'aurora', 'sakura', 'night', 'ribbon', 'beads', 'none',
+] as const;
 export type RingId = (typeof RING_IDS)[number];
+
+/** Warna rata sebelum 2026-12-25; masih ada di HP pengguna dan di cadangan lama. */
+const OLD_RINGS: Record<string, RingId> = { yellow: 'gold', white: 'silver', black: 'night', green: 'leaf' };
+
+/** Baca pilihan cincin tersimpan; pilihan lama pindah ke penggantinya. */
+export function parseRing(value: unknown): RingId | undefined {
+  return RING_IDS.find((id) => id === value) ?? (Object.hasOwn(OLD_RINGS, String(value)) ? OLD_RINGS[String(value)] : undefined);
+}
 
 export interface FrameStats {
   /** Hari berturut-turut aplikasi dibuka, sampai hari ini. */
@@ -139,7 +149,7 @@ export function mergeRewards(local: FrameRewards, saved: unknown): FrameRewards 
       : undefined;
   return {
     frame: s.frame !== undefined && unlocked.includes(s.frame) ? s.frame : local.frame,
-    ring: s.ring !== undefined && RING_IDS.includes(s.ring) ? s.ring : local.ring,
+    ring: parseRing(s.ring) ?? local.ring,
     unlocked,
     streak: mergeStreak(local.streak, streak),
     days: Math.max(local.days ?? 0, Number.isInteger(s.days) ? s.days! : 0, streak?.count ?? 0),

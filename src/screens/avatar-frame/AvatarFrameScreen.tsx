@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -22,7 +23,7 @@ import {
   selectRing,
 } from '../../data/repositories/avatarFrameRepo.ts';
 import { FRAME_RULES, RING_IDS, frameProgress, visibleFrames } from '../../domain/avatarFrame.ts';
-import { FRAME_ART } from '../../theme/frameArt.ts';
+import { FRAME_ART, ringSwatchSvg } from '../../theme/frameArt.ts';
 import { localTodayStr } from '../../domain/time.ts';
 import { createStyles } from './avatarFrame.styles.ts';
 import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
@@ -61,22 +62,27 @@ export default function AvatarFrameScreen() {
         {ownRing && <Text style={styles.ringNote}>{t('frames.ownRing')}</Text>}
         <View style={[styles.rings, ownRing && styles.locked]} pointerEvents={ownRing ? 'none' : 'auto'}>
           {RING_IDS.map((id) => (
-            <Pressable
-              key={id}
-              onPress={() => {
-                selectRing(id);
-                setRing(id);
-              }}
-              style={[styles.swatchOuter, ring === id && styles.swatchSelected]}
-              accessibilityRole="radio"
-              disabled={ownRing}
-              accessibilityState={{ checked: ring === id, disabled: ownRing }}
-              accessibilityLabel={t(`frames.ring.${id}`)}
-            >
-              <View style={[styles.swatch, id !== 'none' && { backgroundColor: KAWAL_FRAME.ring[id] }]}>
-                {id === 'none' && <Text style={styles.swatchNone}>/</Text>}
-              </View>
-            </Pressable>
+            <View key={id} style={styles.ringCell}>
+              <Pressable
+                onPress={() => {
+                  selectRing(id);
+                  setRing(id);
+                }}
+                style={[styles.swatchOuter, ring === id && styles.swatchSelected]}
+                accessibilityRole="radio"
+                disabled={ownRing}
+                accessibilityState={{ checked: ring === id, disabled: ownRing }}
+                accessibilityLabel={t(`frames.ring.${id}`)}
+              >
+                {id === 'none' ? (
+                  <View style={styles.swatchNone}>
+                    <Text style={styles.swatchNoneText}>/</Text>
+                  </View>
+                ) : (
+                  <SvgXml xml={ringSwatchSvg(id)} width={KAWAL_FRAME.swatch} height={KAWAL_FRAME.swatch} />
+                )}
+              </Pressable>
+            </View>
           ))}
         </View>
 

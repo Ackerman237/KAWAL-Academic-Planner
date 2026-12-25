@@ -3,7 +3,7 @@
  * Ilustrasi SVG di bidang 120 x 120, foto bulat bergaris tengah 72 di tengah. Tiap bingkai punya lapisan
  * di belakang dan di depan foto; warnanya bagian dari gambar, jadi sama di semua palet dan mode.
  */
-import type { FrameId } from '../domain/avatarFrame.ts';
+import type { FrameId, RingId } from '../domain/avatarFrame.ts';
 
 export interface FrameArt {
   back?: string;
@@ -354,10 +354,70 @@ export const FRAME_ART: Record<FrameId, FrameArt> = {
   gear: gear(),
 };
 
-/** Berkas SVG utuh satu lapisan; `ringColor` kosong berarti tanpa cincin pilihan pengguna. */
-export function frameSvg(id: FrameId, layer: 'back' | 'front', ringColor?: string, ringWidth = 7): string | null {
+const shine = (r: number, w: number) =>
+  line(arc(-152, -98, r + w * 0.23), '#FFFFFF', w * 0.23) + line(arc(-86, -81, r + w * 0.23), '#FFFFFF', w * 0.23);
+
+/** Badan cincin dengan tepi luar terang dan tepi dalam gelap. */
+const metal = (main: string, light: string, dark: string) => (r: number, w: number) =>
+  ring(main, w, r) + ring(light, w * 0.24, r + w * 0.38) + ring(dark, w * 0.21, r - w * 0.4) + shine(r, w);
+
+/** Warna beralih dari atas ke bawah. */
+const blend = (id: RingId, colors: string[]) => (r: number, w: number) => {
+  const ref = `${id}${r}`.replace('.', '-');
+  const stops = colors.map((c, i) => `<stop offset="${i / (colors.length - 1)}" stop-color="${c}"/>`).join('');
+  return (
+    `<defs><linearGradient id="${ref}" gradientUnits="userSpaceOnUse" x1="${C + r * 0.35}" y1="${C - r}" x2="${C - r * 0.35}" y2="${C + r}">${stops}</linearGradient></defs>` +
+    ring(`url(#${ref})`, w, r) +
+    shine(r, w)
+  );
+};
+
+function ribbon(r: number, w: number): string {
+  const count = Math.round((2 * Math.PI * r) / (w * 1.45));
+  const step = 360 / count;
+  const stripes = range(0, count - 1, 1).map((i) => `M${xy(i * step, r - w / 2)}L${xy((i + 0.45) * step, r + w / 2)}`).join('');
+  return (
+    ring('#F7B9C4', w, r) +
+    `<path d="${stripes}" stroke="#FFF6F2" stroke-width="${w * 0.43}" fill="none"/>` +
+    ring('#DE8798', w * 0.15, r + w * 0.47) +
+    ring('#DE8798', w * 0.15, r - w * 0.47)
+  );
+}
+
+function beads(r: number, w: number): string {
+  const colors = ['#F28C6B', '#FFD166', '#6BB7A8', '#7C9FE0', '#C58BD6'];
+  // Kelipatan jumlah warna, supaya sambungannya tidak mengulang warna yang sama.
+  const count = colors.length * Math.ceil((2 * Math.PI * r) / (w * 1.8) / colors.length);
+  const size = Math.min(w * 0.75, (2 * Math.PI * r * 0.44) / count);
+  return range(0, count - 1, 1)
+    .map((i) => {
+      const [x, y] = at((i * 360) / count - 90, r).map((n) => +n.toFixed(1)) as [number, number];
+      return dot(x, y, +size.toFixed(1), colors[i % colors.length]!) + dot(+(x - size * 0.3).toFixed(1), +(y - size * 0.32).toFixed(1), +(size * 0.27).toFixed(1), '#FFFFFF');
+    })
+    .join('');
+}
+
+/** Cincin pilihan pengguna, digambar menurut jari-jari dan tebalnya. */
+const RING_ART: Record<Exclude<RingId, 'none'>, (r: number, w: number) => string> = {
+  gold: metal('#F2B632', '#FFE48A', '#B87A16'),
+  silver: metal('#B4C0C8', '#E6EDF1', '#76858F'),
+  sunset: blend('sunset', ['#FFB84D', '#F47C5D', '#C9568E']),
+  ocean: blend('ocean', ['#58D0C2', '#2F93CF', '#3F63BE']),
+  leaf: blend('leaf', ['#B5DB6A', '#4FA765', '#2F7F6B']),
+  aurora: blend('aurora', ['#6FE0B5', '#6C8DF0', '#B277E8']),
+  sakura: blend('sakura', ['#FFC9D6', '#F08CAB', '#E0709A']),
+  night: metal('#33406F', '#8797D6', '#1E274A'),
+  ribbon,
+  beads,
+};
+
+/** Contoh cincin untuk tombol pilihan: lebih tebal supaya coraknya terbaca di ukuran kecil. */
+export const ringSwatchSvg = (id: Exclude<RingId, 'none'>) => `<svg viewBox="38 38 44 44">${RING_ART[id](16, 8)}</svg>`;
+
+/** Berkas SVG utuh satu lapisan. */
+export function frameSvg(id: FrameId, layer: 'back' | 'front', choice: RingId = 'none', ringWidth = 7): string | null {
   const art = FRAME_ART[id];
-  const own = layer === 'front' && ringColor && !art.ownRing ? ring(ringColor, ringWidth) : '';
+  const own = layer === 'front' && choice !== 'none' && !art.ownRing ? RING_ART[choice](RING, ringWidth) : '';
   const body = own + (art[layer] ?? '');
   return body ? `<svg viewBox="0 0 120 120">${body}</svg>` : null;
 }

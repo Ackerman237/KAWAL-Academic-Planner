@@ -75,7 +75,7 @@ export const id = {
   frames: {
     title: 'Bingkai foto',
     button: 'Bingkai',
-    ringTitle: 'Warna cincin',
+    ringTitle: 'Cincin',
     shapeTitle: 'Bentuk',
     open: 'Sudah terbuka',
     unlocked: 'Bingkai baru: {{name}}',
@@ -89,7 +89,7 @@ export const id = {
     notYet: 'Belum',
     graduateTitle: 'Sudah lulus?',
     graduateBody: 'Selamat! Toga ini untuk kamu yang sudah menyelesaikan kuliah.',
-    ring: { yellow: 'Kuning', white: 'Putih', black: 'Hitam', green: 'Hijau', none: 'Tanpa cincin' },
+    ring: { gold: 'Emas', silver: 'Perak', sunset: 'Senja', ocean: 'Laut', leaf: 'Daun', aurora: 'Aurora', sakura: 'Sakura', night: 'Malam', ribbon: 'Pita', beads: 'Manik', none: 'Tanpa cincin' },
     name: { plain: 'Polos', sprout: 'Tunas', cat: 'Kucing kutu buku', owl: 'Burung hantu', ember: 'Nyala', stars: 'Rasi bintang', rabbit: 'Kelinci gesit', dawn: 'Fajar', pencil: 'Pensil', diligent: 'Rajin tepat waktu', summit: 'Puncak', rocket: 'Roket', plane: 'Pesawat kertas', headphone: 'Headphone', gear: 'Roda gigi', toga: 'Toga' },
     reward: {
       plain: '',

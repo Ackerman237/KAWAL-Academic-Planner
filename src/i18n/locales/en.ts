@@ -83,7 +83,7 @@ export const en: Widen<typeof id> = {
   frames: {
     title: 'Photo frame',
     button: 'Frame',
-    ringTitle: 'Ring colour',
+    ringTitle: 'Ring',
     shapeTitle: 'Style',
     open: 'Unlocked',
     unlocked: 'New frame: {{name}}',
@@ -97,7 +97,7 @@ export const en: Widen<typeof id> = {
     notYet: 'Not yet',
     graduateTitle: 'Graduated already?',
     graduateBody: 'Congratulations! This cap is for those who have finished university.',
-    ring: { yellow: 'Yellow', white: 'White', black: 'Black', green: 'Green', none: 'No ring' },
+    ring: { gold: 'Gold', silver: 'Silver', sunset: 'Sunset', ocean: 'Ocean', leaf: 'Leaf', aurora: 'Aurora', sakura: 'Cherry blossom', night: 'Night', ribbon: 'Ribbon', beads: 'Beads', none: 'No ring' },
     name: { plain: 'Classic', sprout: 'Sprout', cat: 'Bookworm cat', owl: 'Night owl', ember: 'Campfire', stars: 'Constellation', rabbit: 'Swift rabbit', dawn: 'Daybreak', pencil: 'Pencil', diligent: 'Right on time', summit: 'Summit', rocket: 'Rocket', plane: 'Paper plane', headphone: 'Headphones', gear: 'Gear', toga: 'Grad cap' },
     reward: {
       plain: '',

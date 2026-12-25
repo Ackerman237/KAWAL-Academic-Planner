@@ -16,7 +16,7 @@ interface AppAvatarFrameProps {
   children: React.ReactNode;
 }
 
-const { ring: RING, box, photo, ringWidth } = KAWAL_FRAME;
+const { box, photo, ringWidth } = KAWAL_FRAME;
 
 /** Bingkai di belakang dan di depan avatar bulat; tidak menangkap sentuhan. */
 export function AppAvatarFrame({ size, frame, compact = false, children }: AppAvatarFrameProps) {
@@ -30,7 +30,7 @@ export function AppAvatarFrame({ size, frame, compact = false, children }: AppAv
   const offset = (size - drawn) / 2;
 
   const layer = (name: 'back' | 'front') => {
-    const xml = frameSvg(shape, name, ring === 'none' ? undefined : RING[ring], ringWidth);
+    const xml = frameSvg(shape, name, ring, ringWidth);
     return (
       xml && (
         <View pointerEvents="none" style={{ position: 'absolute', left: offset, top: offset }}>
