@@ -472,6 +472,11 @@ export const id = {
       'Bentuknya dari logo KAWAL: kalender dengan dua gantungan di atasnya. Kalau diperhatikan, kedua matanya bisa berubah jadi huruf K.',
     kayoJobTitle: 'Tugasnya',
     kayoJobBody: 'Menemanimu membagi waktu, menjaga tenggat, dan ikut senang setiap ada tugas yang tuntas.',
+    supportTitle: 'Traktir kopi',
+    supportBody:
+      'KAWAL gratis dan tanpa iklan. Kalau aplikasi ini membantumu, kamu bisa mentraktir developer secangkir kopi untuk mendukung pengembangannya. Tidak wajib, semua fitur tetap terbuka.',
+    supportButton: 'Dukung lewat Saweria',
+    supportFailed: 'Tidak dapat membuka halaman Saweria di perangkat ini.',
     githubLabel: 'Repositori GitHub',
     githubSub: 'Lihat kode sumber & rilisan proyek',
     openRepoFailed: 'Tidak dapat membuka tautan repositori di perangkat ini.',

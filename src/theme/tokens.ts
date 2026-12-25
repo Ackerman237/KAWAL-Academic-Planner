@@ -873,6 +873,7 @@ export const KAWAL_ABOUT = {
   cardPadding: 18,
   cardGap: 8,
   versionPaddingY: 16,
+  supportIcon: 20,
   kayo: { width: 210, height: 158, scale: 0.92, floor: 12, shadowWidth: 92, shadowHeight: 12, heart: 32, heartColor: '#E0706A', snooze: 18, snoozeColor: '#8F9A92' },
 } as const;
 

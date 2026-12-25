@@ -480,6 +480,11 @@ export const en: Widen<typeof id> = {
       'The shape comes from the KAWAL logo: a calendar with two rings on top. Look closely and both eyes can turn into the letter K.',
     kayoJobTitle: 'The job',
     kayoJobBody: 'Helping you divide your time, guarding your deadlines, and celebrating every task you finish.',
+    supportTitle: 'Buy me a coffee',
+    supportBody:
+      'KAWAL is free and has no ads. If it helps you, you can buy the developer a coffee to support its development. It is optional, and every feature stays open.',
+    supportButton: 'Support on Saweria',
+    supportFailed: 'Could not open the Saweria page on this device.',
     githubLabel: 'GitHub Repository',
     githubSub: 'View source code & project releases',
     openRepoFailed: 'Could not open the repository link on this device.',

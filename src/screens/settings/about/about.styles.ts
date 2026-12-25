@@ -30,6 +30,8 @@ export const createStyles = ({ kawal }: AppTheme) => {
     description: { ...text.bodyMedium, color: colors.text, textAlign: 'justify' },
     cardTitle: { ...text.itemTitle, color: colors.text },
     cardBody: { ...text.bodySmall, color: colors.textMuted, textAlign: 'justify' },
+    supportHead: { flexDirection: 'row', alignItems: 'center', gap: about.cardGap },
+    supportBody: { ...text.bodySmall, color: colors.textMuted, marginBottom: about.cardGap },
     kayoTitle: { ...text.cardTitle, color: colors.text, textAlign: 'center' },
     kayoSub: { ...text.bodySmall, color: colors.textMuted, textAlign: 'center' },
     kayoStage: { alignSelf: 'center', width: about.kayo.width, height: about.kayo.height },
