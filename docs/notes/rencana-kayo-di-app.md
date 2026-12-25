@@ -70,7 +70,7 @@ Digambar ulang 2026-12-25 supaya setara dengan bingkai Kucing dan Burung Hantu. 
 Wajah pengguna harus tetap terlihat: bagian yang tertutup paling banyak seperlima bawah foto. Dicek juga di ukuran kecil Beranda.
 
 ## 5. Api Kayo (streak)
-**Usulan, aturannya belum disetujui pemilik.** Contohnya di bagian 6 `design-refs/kayo/contoh-pose.html`.
+**Konsep, gambar, dan bingkainya disetujui pemilik 2026-12-25; tinggal cara mendapat Pelindung.** Contohnya di bagian 6 `design-refs/kayo/contoh-pose.html`.
 
 Yang sudah ada: app diam-diam menghitung hari berturut-turut dibuka (`nextStreak` di `src/domain/avatarFrame.ts`) untuk bingkai Tunas 3, Kucing 7, Burung Hantu 14 hari. Hitungan itu dilanjutkan jadi Api Kayo, bukan dibuat hitungan kedua.
 
@@ -92,7 +92,12 @@ Warna kembali biasa besoknya. Ukuran naik di hari 7, 30, dan 100.
 
 Bentuk api: aura yang menyelimuti Kayo, tiga lapis bentuk yang sama. Hanya skala, geser, dan miring yang dianimasikan supaya ringan; di HP lemah auranya diam.
 Supaya tidak menekan pengguna:
-- Pelindung: dapat 1 tiap 7 hari menyala, simpan paling banyak 2, terpakai sendiri saat satu hari terlewat.
+- Pelindung (usulan, menunggu persetujuan pemilik):
+  - Jatah gratis: 1 tiap Senin. Pengguna baru langsung punya 1.
+  - Bonus, paling banyak 1 per minggu, dari salah satu: semua tugas yang jatuh tempo minggu itu selesai tepat waktu (minimal 2 tugas sah); atau catatan terisi di 3 pertemuan berbeda, masing-masing pada hari kelasnya.
+  - Simpan paling banyak 3. Satu Pelindung menutup satu hari terlewat dan terpakai sendiri.
+  - Tidak memakai lama waktu di app: bisa dipenuhi dengan membiarkan layar menyala, dan menahan orang di app tanpa guna.
+  - Batas mingguan yang menjaga dari kecurangan: tugas palsu sebanyak apa pun tetap hanya memberi 1.
 - Libur semester (tidak ada semester berjalan): api tidur, hitungan tidak putus.
 - Api padam: Kayo tidak sedih atau marah, rekor tetap tersimpan, bingkai yang terbuka tidak hilang.
 - Pengingat paling banyak sekali sehari, sore atau malam, hanya bila api belum menyala, dan bisa dimatikan.
