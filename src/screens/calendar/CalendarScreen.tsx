@@ -48,6 +48,7 @@ import { formatHomeDateHeader } from '../../data/repositories/homeRepo.ts';
 import { getCoursesFromDb, createCourseMap } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { getTasksFromDb, toggleTaskDoneInDb } from '../../data/repositories/tasksRepo.ts';
+import { useRouterReady } from '../../features/device/routerReady.ts';
 import { useWidgetDone } from '../../features/widget/useWidgetDone.ts';
 import { getBreakSettings } from '../../data/repositories/breakSettingsRepo.ts';
 import { monthsFull } from '../../i18n/dateNames.ts';
@@ -95,6 +96,7 @@ export default function CalendarScreen() {
   const router = useRouter();
   const { showAlert, alertElement } = useKawalAlert();
   const { date: paramDate } = useLocalSearchParams<{ date?: string }>();
+  const routerReady = useRouterReady();
 
   const [now, refreshNow] = useMinuteClock();
   const today = localTodayStr(now);
@@ -125,8 +127,8 @@ export default function CalendarScreen() {
     if (!paramDate) return;
     if (/^\d{4}-\d{2}-\d{2}$/.test(paramDate)) setSelectedDate(paramDate);
     // Dikosongkan supaya tanggal yang sama dari widget tetap dibuka lagi.
-    router.setParams({ date: undefined });
-  }, [paramDate, router]);
+    if (routerReady) router.setParams({ date: undefined });
+  }, [paramDate, router, routerReady]);
 
   useEffect(() => setEarlyOpen(false), [selectedDate]);
 
