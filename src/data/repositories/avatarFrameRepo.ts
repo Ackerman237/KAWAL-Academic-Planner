@@ -1,5 +1,7 @@
 import {
   FRAME_IDS,
+  countFairTasks,
+  countFilledMeetings,
   countFinishedSemesters,
   countPassedExams,
   countTasks,
@@ -16,6 +18,8 @@ import {
 import { appStorage } from '../storage/appStorage.ts';
 import { getEventsFromDb } from './calendarRepo.ts';
 import { getCoursesFromDb } from './coursesRepo.ts';
+import { getMeetingFilesFromDb, getMeetingsFromDb } from './meetingsRepo.ts';
+import { getMission } from './missionRepo.ts';
 import { getProfile } from './profileRepo.ts';
 import { getSemestersFromDb } from './semestersRepo.ts';
 import { getTasksFromDb } from './tasksRepo.ts';
@@ -84,9 +88,13 @@ export function restoreFrameRewards(saved: unknown): void {
 export function getFrameStats(today: string): FrameStats {
   const semesters = getSemestersFromDb();
   const courses = semesters.flatMap((s) => getCoursesFromDb(s.id));
+  const tasks = semesters.flatMap((s) => getTasksFromDb(s.id));
   const streak = readStreak();
   return {
-    ...countTasks(semesters.flatMap((s) => getTasksFromDb(s.id))),
+    ...countTasks(tasks),
+    ...countFairTasks(tasks, today),
+    ...countFilledMeetings(getMeetingsFromDb(), getMeetingFilesFromDb()),
+    mission: getMission().done,
     days: readDays(),
     exams: countPassedExams(semesters.flatMap((s) => getEventsFromDb(s.id)), today),
     // Aplikasi tidak bisa tahu sendiri kapan pengguna lulus; toga dibuka lewat `graduate`.

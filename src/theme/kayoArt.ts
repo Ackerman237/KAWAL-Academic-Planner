@@ -205,6 +205,19 @@ function itemShade([x, y, w]: [number, number, number]): string {
 const loop = (x: number) =>
   `<rect x="${x}" y="1.9" width="7.2" height="25" rx="3.6" fill="none" stroke="${S.line}" stroke-width="3.75"/>`;
 
+const FLAME = 'M0 3C-19 3 -24 -13 -17 -26C-13 -20 -9 -20 -8 -25C-8 -36 0 -44 7 -51C6 -38 22 -30 20 -12C19 -2 11 3 0 3Z';
+export const FLAME_COLORS = ['#D9482B', '#F5862B', '#FFE27A'] as const;
+/** Satu lidah api; titik 0,0 di pangkalnya. */
+export const flameTongue = (color: string) => fill(FLAME, color);
+
+/** Badan Kayo saja, untuk ditaruh di dalam gambar lain (104 x 118); `fire` menyalakan api di kepalanya. */
+export function kayoBody({ mood = 'calm', lookX = 0, lookY = 0 }: KayoLook, fire = false): string {
+  const head = fire
+    ? `<g transform="translate(49.5 19) scale(1.08)">${flameTongue(FLAME_COLORS[0])}<g transform="translate(1 1) scale(.7)">${flameTongue(FLAME_COLORS[1])}</g><g transform="translate(1 1) scale(.4)">${flameTongue(FLAME_COLORS[2])}</g></g>`
+    : '';
+  return `${loop(23.9)}${loop(67.9)}${head}${box(0, 14, 104, 104, 24, S.lineShade)}${box(0, 14, 104, 96, 24, S.line)}${eyes(mood, lookX, lookY)}`;
+}
+
 export function kayoSvg({ mood = 'calm', item = 'none', lookX = 0, lookY = 0, tilt = 0, frame }: KayoLook): string {
   const art = ITEMS[item];
   const { x, y, w, h } = kayoBox(frame, item);

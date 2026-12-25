@@ -51,11 +51,13 @@ export function ProfileCard({ visible, semesterName, profile: person, hasUpdate,
       <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={t('profileCard.close')} />
       <View style={[styles.card, { top }]}>
         <View style={styles.identity}>
+          <View style={styles.photo}>
           <AppAvatarFrame size={profile.avatar}>
-            <View style={styles.avatar}>
-              <AppAvatar profile={person} size={profile.avatar} color={colors.onPrimary} />
-            </View>
-          </AppAvatarFrame>
+              <View style={styles.avatar}>
+                <AppAvatar profile={person} size={profile.avatar} color={colors.onPrimary} />
+              </View>
+            </AppAvatarFrame>
+          </View>
           {name !== '' && <Text style={styles.name} numberOfLines={2}>{name}</Text>}
           <Text style={styles.semester} numberOfLines={1}>
             {person.semester !== null

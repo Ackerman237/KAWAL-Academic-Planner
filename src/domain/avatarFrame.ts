@@ -1,16 +1,19 @@
 import { addDays } from './homeSummary.ts';
+import { bestRun, bestWeek, settledTasks } from './fairTasks.ts';
 import type { Stage } from './profile.ts';
-import type { Course, Event, Semester, Task } from './types.ts';
+import { isPhoto } from './meetings.ts';
+import type { Course, Event, Meeting, MeetingFile, Semester, Task } from './types.ts';
 
 /**
- * Urutan di layar pilihan, dari yang paling ringan ke pencapaian terbesar: khas jenjang sekolah, hari
- * berturut-turut, tugas dan ujian, hari terkumpul, selesai satu semester, lalu lulus kuliah.
+ * Urutan di layar pilihan, dari yang paling ringan ke pencapaian terbesar: Misi pertama, khas jenjang
+ * sekolah, hari berturut-turut, tugas, ujian, dan pertemuan, hari terkumpul, selesai satu semester, lalu
+ * lulus kuliah.
  */
 export const FRAME_IDS = [
-  'plain', 'rocket', 'plane', 'headphone', 'gear',
+  'plain', 'peek', 'rocket', 'plane', 'headphone', 'gear',
   'sprout', 'cat', 'owl',
-  'rabbit', 'dawn', 'pencil', 'diligent',
-  'ember', 'stars',
+  'rabbit', 'dawn', 'pencil', 'magnifier', 'camera', 'diligent', 'clock', 'bulb',
+  'ember', 'torch', 'hug', 'stars',
   'summit', 'toga',
 ] as const;
 export type FrameId = (typeof FRAME_IDS)[number];
@@ -45,6 +48,18 @@ export interface FrameStats {
   exams: number;
   /** Semua tugas yang selesai. */
   done: number;
+  /** Langkah Misi pertama yang sudah selesai. */
+  mission: number;
+  /** Tugas selesai tanpa yang dibuat dan dicentang beruntun; dihitung mulai keesokan harinya. */
+  settled: number;
+  /** Tugas sah terbanyak dalam tujuh hari. */
+  week: number;
+  /** Rangkaian terpanjang tugas sah sebelum tenggat. */
+  run: number;
+  /** Pertemuan yang punya foto. */
+  photos: number;
+  /** Pertemuan yang catatannya terisi. */
+  notes: number;
   /** 1 bila pengguna menyatakan sudah lulus. */
   graduated: number;
 }
@@ -58,6 +73,13 @@ export interface FrameRule {
 
 export const FRAME_RULES: Record<FrameId, FrameRule> = {
   plain: { stat: null, goal: 0 },
+  peek: { stat: 'mission', goal: 3 },
+  hug: { stat: 'settled', goal: 50 },
+  torch: { stat: 'streak', goal: 30 },
+  magnifier: { stat: 'week', goal: 10 },
+  clock: { stat: 'run', goal: 20 },
+  camera: { stat: 'photos', goal: 10 },
+  bulb: { stat: 'notes', goal: 20 },
   sprout: { stat: 'streak', goal: 3 },
   cat: { stat: 'streak', goal: 7 },
   owl: { stat: 'streak', goal: 14 },
@@ -102,6 +124,19 @@ export function countTasks(tasks: Task[]): Pick<FrameStats, 'onTime' | 'early' |
     if (hour >= MORNING_HOURS.from && hour < MORNING_HOURS.until) count.morning++;
   }
   return count;
+}
+
+export function countFairTasks(tasks: Task[], today: string): Pick<FrameStats, 'settled' | 'week' | 'run'> {
+  const settled = settledTasks(tasks, today);
+  return { settled: settled.length, week: bestWeek(settled), run: bestRun(tasks, settled, today) };
+}
+
+export function countFilledMeetings(meetings: Meeting[], files: MeetingFile[]): Pick<FrameStats, 'photos' | 'notes'> {
+  const photos = new Set(files.filter((f) => f.status === 'READY' && isPhoto(f)).map((f) => f.meetingId));
+  return {
+    photos: meetings.filter((m) => photos.has(m.id)).length,
+    notes: meetings.filter((m) => m.notes?.trim()).length,
+  };
 }
 
 export function countPassedExams(events: Event[], today: string): number {

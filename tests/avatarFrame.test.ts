@@ -4,6 +4,7 @@ import {
   FRAME_IDS,
   FRAME_RULES,
   RING_IDS,
+  countFilledMeetings,
   countFinishedSemesters,
   countPassedExams,
   countTasks,
@@ -32,12 +33,13 @@ test('tugas tepat waktu dan semester selesai', () => {
 });
 
 test('bingkai terbuka sesuai syarat', () => {
-  const none = { streak: 0, days: 0, semesters: 0, onTime: 0, early: 0, morning: 0, exams: 0, done: 0, graduated: 0 };
+  const none = { streak: 0, days: 0, semesters: 0, onTime: 0, early: 0, morning: 0, exams: 0, done: 0, graduated: 0, mission: 0, settled: 0, week: 0, run: 0, photos: 0, notes: 0 };
   assert.deepEqual(earnedFrames(none, 'college'), ['plain']);
   // Selesai satu semester membuka Puncak, bukan toga.
   assert.deepEqual(earnedFrames({ ...none, streak: 7, semesters: 1, onTime: 19 }, 'college'), ['plain', 'sprout', 'cat', 'summit']);
   assert.deepEqual(earnedFrames({ ...none, done: 10 }, 'college'), ['plain']);
   assert.deepEqual(earnedFrames({ ...none, done: 10 }, 'smp'), ['plain', 'plane']);
+  assert.deepEqual(earnedFrames({ ...none, mission: 3, week: 10, notes: 19 }, 'college'), ['plain', 'peek', 'magnifier']);
 });
 
 test('tugas lebih awal, tugas pagi, dan ujian lewat', () => {
@@ -50,11 +52,18 @@ test('tugas lebih awal, tugas pagi, dan ujian lewat', () => {
 
 test('urutan dari ringan ke besar, bingkai jenjang lain tersembunyi kecuali sudah terbuka', () => {
   const school = visibleFrames('sma', ['plain', 'plane']);
-  assert.deepEqual(school.slice(0, 4), ['plain', 'plane', 'headphone', 'sprout']);
+  assert.deepEqual(school.slice(0, 5), ['plain', 'peek', 'plane', 'headphone', 'sprout']);
   assert.equal(school.at(-1), 'summit');
   assert.deepEqual(visibleFrames('college', ['plain']).slice(-2), ['summit', 'toga']);
   assert.ok(school.includes('plane') && !school.includes('rocket') && !school.includes('toga'));
-  assert.equal(visibleFrames('college', ['plain']).length, 12);
+  assert.equal(visibleFrames('college', ['plain']).length, 19);
+});
+
+test('pertemuan berfoto dan bercatatan dihitung per pertemuan', () => {
+  const meetings = [{ id: 'a', notes: 'isi' }, { id: 'b', notes: '  ' }, { id: 'c' }] as any;
+  const photo = { meetingId: 'a', mime: 'image/jpeg', status: 'READY' } as any;
+  const files = [photo, photo, { ...photo, meetingId: 'b', status: 'FAILED' }, { ...photo, meetingId: 'c', mime: 'application/pdf' }, { ...photo, meetingId: 'hilang' }];
+  assert.deepEqual(countFilledMeetings(meetings, files), { photos: 1, notes: 1 });
 });
 
 test('tiap bingkai punya gambar, syarat, dan ucapan', () => {

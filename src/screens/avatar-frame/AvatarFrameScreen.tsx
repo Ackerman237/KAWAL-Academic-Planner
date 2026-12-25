@@ -87,6 +87,7 @@ export default function AvatarFrameScreen() {
         </View>
 
         <Text style={styles.section}>{t('frames.shapeTitle')}</Text>
+        <Text style={styles.ringNote}>{t('frames.countNote')}</Text>
         <View style={styles.grid}>
           {visibleFrames(profile.stage, unlocked).map((id) => {
             const open = unlocked.includes(id);

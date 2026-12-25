@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import type { AppTheme } from '../../../theme/tokens.ts';
+import { KAWAL_FRAME, type AppTheme } from '../../../theme/tokens.ts';
 
 export const createStyles = ({ kawal }: AppTheme) => {
   const { border, colors, profile, radius, settings, shadows, space, text } = kawal;
@@ -28,6 +28,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
       justifyContent: 'center',
       backgroundColor: colors.primary,
     },
+    photo: { marginBottom: (profile.avatar * KAWAL_FRAME.overhang) / KAWAL_FRAME.photo - profile.identityGap },
     name: { ...text.itemTitle, color: colors.text, textAlign: 'center' },
     photoRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.s8 },
     photoButton: {

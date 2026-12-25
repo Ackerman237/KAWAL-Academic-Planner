@@ -937,14 +937,16 @@ export const KAWAL_NOTIF = {
 // Layar Nada & Layar Alarm (24:9742). Kartu pratinjau memakai warna layar alarm (tetap di mode gelap).
 /** Bingkai foto (2026-12-25, rancangan disetujui pemilik; tidak ada di Figma). Tetap sama di semua palet. */
 export const KAWAL_FRAME = {
-  /** Bidang gambar dan garis tengah foto di dalamnya. */
-  box: 120,
+  /** Bidang gambar (termasuk ruang lebih untuk gagang dan api) dan garis tengah foto di dalamnya. */
+  box: 152,
   photo: 72,
+  /** Hiasan paling bawah (gagang kaca pembesar) melewati foto sejauh ini; teks di bawahnya diberi jarak. */
+  overhang: 32,
   ringWidth: 7,
   /** Di Beranda foto dikecilkan supaya cincinnya selebar tombol di sebelahnya. */
   compact: { hitSlop: 4 },
   /** Di dialog bingkai baru: satu bingkai, atau beberapa sekaligus. */
-  reward: { single: 88, many: 48, max: 3 },
+  reward: { single: 88, many: 48, max: 3, confetti: 234 },
   preview: 128,
   thumb: 64,
   swatch: 36,

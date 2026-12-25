@@ -53,6 +53,10 @@ export function getMeetingLinksFromDb(): MeetingLink[] {
   return (open()?.getAllSync('SELECT * FROM meeting_links ORDER BY created_at ASC;') ?? []).map(toLink);
 }
 
+export function getMeetingFilesFromDb(): MeetingFile[] {
+  return (open()?.getAllSync('SELECT * FROM meeting_files;') ?? []).map(toFile);
+}
+
 function filesOfCourse(courseId: string): MeetingFile[] {
   const rows = open()?.getAllSync(
     `SELECT f.* FROM meeting_files f JOIN meetings m ON m.id = f.meeting_id

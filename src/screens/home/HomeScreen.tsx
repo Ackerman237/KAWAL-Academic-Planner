@@ -37,7 +37,8 @@ import { HomeCards } from './components/HomeCards.tsx';
 import { NearestTasks } from './components/NearestTasks.tsx';
 import { EmptySchedule } from './components/EmptySchedule.tsx';
 import { MissionCard } from './components/MissionCard.tsx';
-import { buildMission, type MissionStepId } from '../../domain/mission.ts';
+import type { MissionStepId } from '../../domain/mission.ts';
+import { getMission } from '../../data/repositories/missionRepo.ts';
 import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
 import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import { ADD_ACTION_EVENT } from '../../features/device/navEvents.ts';
@@ -123,15 +124,7 @@ export default function HomeScreen() {
     if (fresh.length > 0) setNewFrames((shown) => [...shown, ...fresh]);
   }, [todayStr, refreshKey]);
 
-  // Dihitung dari semua semester, supaya semester baru tidak memunculkannya lagi.
-  const mission = useMemo(() => {
-    if (tutorialRepo.isMissionClosed()) return null;
-    return buildMission({
-      course: getCoursesFromDb().length > 0,
-      schedule: getEventsFromDb().some((e) => !e.deletedAt && (e.kind === 'LECTURE' || e.kind === 'PRACTICUM')),
-      task: getTasksFromDb().some((task) => !task.deletedAt),
-    });
-  }, [refreshKey]);
+  const mission = useMemo(() => (tutorialRepo.isMissionClosed() ? null : getMission()), [refreshKey]);
   const missionOpen = mission !== null && mission.done < mission.total;
   useEffect(() => {
     if (mission && !missionOpen) tutorialRepo.closeMission();

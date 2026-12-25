@@ -50,7 +50,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
     },
     cardSelected: { borderColor: colors.primary },
     locked: { opacity: KAWAL_FRAME.lockedOpacity },
-    name: { ...text.buttonSmall, color: colors.text, textAlign: 'center', marginTop: space.s16 },
+    name: { ...text.buttonSmall, color: colors.text, textAlign: 'center', marginTop: (KAWAL_FRAME.thumb * KAWAL_FRAME.overhang) / KAWAL_FRAME.photo - space.s4 },
     hint: { ...text.label, color: colors.textMuted, textAlign: 'center' },
     progress: { ...text.label, color: colors.primary },
   });

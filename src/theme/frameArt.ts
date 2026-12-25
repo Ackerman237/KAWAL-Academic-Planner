@@ -1,9 +1,12 @@
 /**
  * Gambar bingkai foto (2026-12-25, rancangan disetujui pemilik; tidak ada di Figma).
- * Ilustrasi SVG di bidang 120 x 120, foto bulat bergaris tengah 72 di tengah. Tiap bingkai punya lapisan
+ * Ilustrasi SVG di bidang 120 x 120 (boleh lewat sampai `MARGIN` ke tiap sisi), foto bulat bergaris
+ * tengah 72 di tengah. Tiap bingkai punya lapisan
  * di belakang dan di depan foto; warnanya bagian dari gambar, jadi sama di semua palet dan mode.
  */
 import type { FrameId, RingId } from '../domain/avatarFrame.ts';
+import { FLAME_COLORS, flameTongue, kayoBody } from './kayoArt.ts';
+import { KAWAL_ALARM, KAWAL_FRAME, KAWAL_STORY } from './tokens.ts';
 
 export interface FrameArt {
   back?: string;
@@ -13,6 +16,7 @@ export interface FrameArt {
 }
 
 const C = 60;
+const MARGIN = (KAWAL_FRAME.box - 2 * C) / 2;
 /** Tengah garis cincin: tepat di luar foto. */
 const RING = 39.5;
 
@@ -335,8 +339,178 @@ function gear(): FrameArt {
   };
 }
 
+// Bingkai Kayo dan benda (acuannya `design-refs/kayo/contoh-pose.html`, bagian 4)
+const { line: YELLOW, lineShade: YELLOW_DARK, paper: PAPER } = KAWAL_STORY;
+const [RED, RED_DARK, BLUE, TAN, SAGE] = ['#C4524A', '#A63F38', '#4F7F8F', '#C98A4B', '#7FA88B'];
+
+const box = (x: number, y: number, w: number, h: number, r: number, color: string, extra = '') =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}" ${extra}/>`;
+/** Cincin tiga nada: badan, tepi dalam, tepi luar. */
+const rim = (main: string, inner: string, outer: string) => ring(main, 8.4, 40) + ring(inner, 2.2, 36.9) + ring(outer, 1.8, 43.2);
+/** Bintang gemuk bersudut lima. */
+const sticker = (x: number, y: number, scale: number, color: string, rotate = 0) =>
+  `<path transform="translate(${x} ${y}) rotate(${rotate}) scale(${scale})" d="M0 -10L2.9 -3.5L10 -3L4.5 1.6L6.2 8.6L0 4.8L-6.2 8.6L-4.5 1.6L-10 -3L-2.9 -3.5Z" fill="${color}" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+/** Tangan kecil: garis tebal dengan tepi gelap. */
+const arm = (d: string, width: number) => line(d, YELLOW_DARK, width + 3) + line(d, YELLOW, width);
+const kayoAt = (x: number, y: number, rotate: number, scale: number, art: string) =>
+  `<g transform="translate(${x} ${y}) rotate(${rotate}) scale(${scale}) translate(-52 -66)">${art}</g>`;
+/** Bayangan Kayo yang jatuh di foto. */
+const kayoShade = (id: string, x: number, y: number, rotate: number, scale: number) =>
+  `<defs><clipPath id="${id}"><circle cx="${C}" cy="${C}" r="36"/></clipPath></defs>` +
+  `<g clip-path="url(#${id})" opacity="0.16">${kayoAt(x, y, rotate, scale, box(-4, 8, 112, 112, 28, '#14261D'))}</g>`;
+/** Kilau kaca di kiri atas foto. */
+const glass = (opacity = 0.5) => `<g opacity="${opacity}">${line('M31 53Q34 38 47 32', '#FFFFFF', 4)}${dot(29.5, 61, 2.2, '#FFFFFF')}</g>`;
+
+function peek(): FrameArt {
+  return {
+    ownRing: true,
+    back: sticker(17, 25, 0.8, YELLOW, -14) + sticker(30, 11, 0.45, TAN, 10) + sticker(8, 42, 0.4, SAGE, 20),
+    front:
+      rim('#8FA5AE', '#66808B', '#DCE8EC') +
+      kayoShade('peekShade', 91.5, 92, -20, 0.45) +
+      kayoAt(94, 93.5, -20, 0.42, kayoBody({ mood: 'happy' })) +
+      arm('M70.5 96.5Q71.5 100 74.5 101.5', 6.5) +
+      arm('M97.5 69.5Q100.5 70.5 102 73.5', 6.5),
+  };
+}
+
+function hug(): FrameArt {
+  const heart = 'M0 14C-24 -4 -14 -19 0 -8C14 -19 24 -4 0 14Z';
+  const loops = [33, 79].map((x) => box(x, -3, 8, 20, 4, 'none', `stroke="${YELLOW}" stroke-width="4.2"`)).join('');
+  return {
+    ownRing: true,
+    back: loops + box(8, 5, 104, 113, 28, YELLOW_DARK) + box(8, 5, 104, 106, 28, YELLOW),
+    front:
+      ring(YELLOW_DARK, 4, 39.5) +
+      ring(PAPER, 3.4, 37) +
+      line('M29 17.5Q35 8 41 17.5M79 17.5Q85 8 91 17.5', KAWAL_ALARM.screen.bg, 4.2) +
+      arm('M9 74Q14 100 47 103', 12) +
+      arm('M111 74Q106 100 73 103', 12) +
+      `<g transform="translate(60 101)">${fill(heart, RED_DARK)}<g transform="translate(0 -1.6)">${fill(heart, RED)}</g>` +
+      `${line('M-9 -5Q-9 -9 -5.5 -9.5', '#F2B7B0', 2.6)}</g>`,
+  };
+}
+
+function torch(): FrameArt {
+  /** Lidah api makin besar dari bawah kiri ke arah Kayo di kanan atas. */
+  const tongues = (grow: number, color: string) =>
+    range(0, 10, 1)
+      .map((i) => {
+        const deg = 100 + i * 17;
+        return `<g transform="translate(${xy(deg, 41)}) rotate(${deg + 56}) scale(${((0.16 + i * 0.031) * grow).toFixed(3)})">${flameTongue(color)}</g>`;
+      })
+      .join('');
+  return {
+    ownRing: true,
+    back: tongues(1.5, FLAME_COLORS[0]) + tongues(1, FLAME_COLORS[1]),
+    front:
+      rim('#F5862B', '#D9482B', '#FFC65C') +
+      sticker(20, 103, 0.36, YELLOW) +
+      dot(9, 88, 2.2, TAN) +
+      kayoShade('torchShade', 92.5, 35, 16, 0.41) +
+      kayoAt(95, 31, 16, 0.39, kayoBody({ mood: 'eager', lookX: -0.5, lookY: 0.5 }, true)),
+  };
+}
+
+function magnifier(): FrameArt {
+  return {
+    ownRing: true,
+    back:
+      '<g transform="rotate(-45 60 60)">' +
+      box(55, 97, 10, 14, 2, '#C9CFCB') + box(60, 97, 5, 14, 2, '#98A39D') +
+      box(52, 107, 16, 40, 7.5, '#6E4526') + box(52, 107, 11, 40, 5.5, '#A06B34') + box(54.5, 112, 3, 26, 1.5, '#CF9A5E') +
+      box(51, 105, 18, 6, 3, '#F2B632') + box(51, 140, 18, 5, 2.5, '#F2B632') +
+      '</g>',
+    front:
+      ring('#33596A', 9, 41.5) +
+      ring(BLUE, 6.5, 42.5) +
+      ring('#264654', 2, 37) +
+      line('M25 38Q34 22 52 18', '#A9CBD6', 2.8) +
+      glass() +
+      sticker(97, 20, 0.62, YELLOW, 12) +
+      sticker(108, 34, 0.32, TAN, -8),
+  };
+}
+
+function clock(): FrameArt {
+  const bell = (side: number) =>
+    `<g transform="translate(${C + side * 29} 17) rotate(${side * 36})">${fill('M-17 9C-17 -13 17 -13 17 9Z', '#D9A422')}` +
+    `${fill('M-17 7C-17 -15 17 -15 17 7Z', YELLOW)}${line('M-10 1Q-9 -6 -3 -8', '#FFF0B0', 2.6)}${dot(0, -11, 3.2, RED_DARK)}</g>`;
+  const ticks = range(0, 11, 1).map((i) => box(59, 19.5, 2, i % 3 ? 3 : 5, 1, '#33443C', `transform="rotate(${i * 30} ${C} ${C})"`));
+  return {
+    ownRing: true,
+    back:
+      line('M31 95L21 112M89 95L99 112', '#6B2B27', 8) +
+      line('M31 95L22 110M89 95L98 110', RED_DARK, 5) +
+      bell(-1) +
+      bell(1) +
+      line('M60 17V5', '#6B2B27', 5) +
+      box(51, 0, 18, 8, 4, RED_DARK),
+    front:
+      `<circle cx="${C}" cy="61.5" r="41.5" fill="none" stroke="#8E332D" stroke-width="10"/>` +
+      ring(RED, 9.5, 41.5) +
+      ring(PAPER, 4, 38) +
+      ticks.join('') +
+      line('M22 40Q30 24 46 18', '#EFA39C', 2.6) +
+      line('M10 34Q5 28 6 20M110 34Q115 28 114 20', TAN, 3),
+  };
+}
+
+function camera(): FrameArt {
+  return {
+    ownRing: true,
+    back:
+      box(38, 3, 44, 20, 7, '#22302A') + box(41, 6, 38, 14, 5, '#3E5249') + box(16, 9, 15, 10, 3, RED_DARK) +
+      box(3, 15, 114, 96, 17, '#1B2822') + box(3, 15, 114, 90, 17, '#3E5249') +
+      box(3, 34, 114, 50, 0, '#2C3B34') + box(3, 34, 114, 2.5, 0, '#5A7166') +
+      box(91, 20, 17, 10, 3.5, '#DCEBEE') + box(93, 22, 6, 6, 2, '#FFFFFF') + dot(15, 26, 3.6, YELLOW) + box(8, 92, 20, 7, 3.5, RED),
+    front:
+      `<circle cx="${C}" cy="61.5" r="42.5" fill="none" stroke="#14201A" stroke-width="7"/>` +
+      ring('#C9CFCB', 7.5, 42) +
+      ring('#22302A', 4.5, 38.5) +
+      line('M24 44Q32 26 50 20', '#FFFFFF', 2.6) +
+      glass(0.4),
+  };
+}
+
+function bulb(): FrameArt {
+  const rays = range(0, 4, 1).map((i) => box(58, i % 2 ? -3 : -1, 4, i % 2 ? 10 : 8, 2, TAN, `transform="rotate(${(i - 2) * 31} 60 58)"`));
+  return {
+    ownRing: true,
+    back:
+      rays.join('') +
+      fill('M41 90H79L76 107H44Z', '#E0AE2B') +
+      box(43, 101, 34, 6, 3, '#98A39D') + box(43, 101, 34, 3.5, 1.75, '#C9CFCB') +
+      box(45, 107, 30, 6, 3, '#7F8B85') + box(45, 107, 30, 3.5, 1.75, '#B4BDB8') +
+      fill('M50 113H70Q68 120 60 120Q52 120 50 113Z', '#33443C'),
+    front:
+      `<circle cx="${C}" cy="59.5" r="42" fill="none" stroke="${YELLOW_DARK}" stroke-width="10"/>` +
+      `<circle cx="${C}" cy="58.5" r="42" fill="none" stroke="${YELLOW}" stroke-width="8"/>` +
+      ring('#FFF3BF', 3, 37) +
+      line('M24 40Q32 25 48 19', '#FFF6D2', 3.2) +
+      glass() +
+      line('M48 98V103M54 100V104M66 100V104M72 98V103', '#B98A18', 2.4),
+  };
+}
+
+/** Kertas warna di sekeliling bingkai hadiah Misi pertama. */
+export const CONFETTI_BOX = { w: 260, h: 172 } as const;
+export const confettiSvg = () =>
+  `<svg viewBox="0 0 ${CONFETTI_BOX.w} ${CONFETTI_BOX.h}">` +
+  ([[30, 40, RED], [58, 16, YELLOW], [212, 18, BLUE], [236, 52, TAN], [18, 96, SAGE], [244, 104, RED], [190, 8, SAGE], [84, 4, BLUE]] as const)
+    .map(([x, y, color], i) => box(x, y, 11, 6, 2, color, `transform="rotate(${i * 49} ${x} ${y})"`))
+    .join('') +
+  '</svg>';
+
 export const FRAME_ART: Record<FrameId, FrameArt> = {
   plain: {},
+  peek: peek(),
+  hug: hug(),
+  torch: torch(),
+  magnifier: magnifier(),
+  clock: clock(),
+  camera: camera(),
+  bulb: bulb(),
   sprout: sprout(),
   cat: cat(),
   owl: owl(),
@@ -419,5 +593,5 @@ export function frameSvg(id: FrameId, layer: 'back' | 'front', choice: RingId = 
   const art = FRAME_ART[id];
   const own = layer === 'front' && choice !== 'none' && !art.ownRing ? RING_ART[choice](RING, ringWidth) : '';
   const body = own + (art[layer] ?? '');
-  return body ? `<svg viewBox="0 0 120 120">${body}</svg>` : null;
+  return body ? `<svg viewBox="${-MARGIN} ${-MARGIN} ${KAWAL_FRAME.box} ${KAWAL_FRAME.box}">${body}</svg>` : null;
 }
