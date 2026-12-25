@@ -3,7 +3,6 @@ export type DeviceTierPreference = DeviceTier | 'AUTO';
 
 export interface DeviceHardwareSpecs {
   totalMemoryMb?: number;
-  processorCount?: number;
 }
 
 export interface DeviceCapabilities {
@@ -15,18 +14,13 @@ export interface DeviceCapabilities {
   };
   tactilePressEnabled: boolean;
   motionScale: number;
-  shadowComplexity: 'SIMPLE' | 'FULL';
-  maxCachedOccurrences: number;
 }
 
+/** Mode Otomatis hanya melihat RAM total; kalau tidak terbaca, Standar. */
 export function detectHardwareTier(specs: DeviceHardwareSpecs = {}): DeviceTier {
   const mem = specs.totalMemoryMb;
-  const cores = specs.processorCount;
 
   if (mem !== undefined && mem < 3500) {
-    return 'LOW_END';
-  }
-  if (cores !== undefined && cores <= 4) {
     return 'LOW_END';
   }
   if (mem !== undefined && mem > 6000) {
@@ -50,8 +44,6 @@ export function resolveDeviceCapabilities(
         sheetDuration: { in: 0, out: 0 },
         tactilePressEnabled: false,
         motionScale: 0,
-        shadowComplexity: 'SIMPLE',
-        maxCachedOccurrences: 14,
       };
     case 'STANDARD':
       return {
@@ -60,8 +52,6 @@ export function resolveDeviceCapabilities(
         sheetDuration: { in: 150, out: 100 },
         tactilePressEnabled: true,
         motionScale: 1,
-        shadowComplexity: 'FULL',
-        maxCachedOccurrences: 30,
       };
     case 'HIGH_END':
     default:
@@ -71,8 +61,6 @@ export function resolveDeviceCapabilities(
         sheetDuration: { in: 200, out: 150 },
         tactilePressEnabled: true,
         motionScale: 1.25,
-        shadowComplexity: 'FULL',
-        maxCachedOccurrences: 60,
       };
   }
 }

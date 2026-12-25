@@ -6,28 +6,26 @@ import {
 } from '../src/domain/deviceTier.ts';
 import { deviceTierRepo } from '../src/data/repositories/deviceTierRepo.ts';
 
-test('detectHardwareTier: categorizes memory and core limits accurately', () => {
+test('detectHardwareTier: categorizes by total memory', () => {
   assert.equal(detectHardwareTier({ totalMemoryMb: 2048 }), 'LOW_END');
   assert.equal(detectHardwareTier({ totalMemoryMb: 3072 }), 'LOW_END');
 
-  assert.equal(detectHardwareTier({ processorCount: 4 }), 'LOW_END');
-  assert.equal(detectHardwareTier({ processorCount: 2 }), 'LOW_END');
 
   assert.equal(
-    detectHardwareTier({ totalMemoryMb: 4096, processorCount: 8 }),
+    detectHardwareTier({ totalMemoryMb: 4096 }),
     'STANDARD'
   );
   assert.equal(
-    detectHardwareTier({ totalMemoryMb: 6000, processorCount: 8 }),
+    detectHardwareTier({ totalMemoryMb: 6000 }),
     'STANDARD'
   );
 
   assert.equal(
-    detectHardwareTier({ totalMemoryMb: 8192, processorCount: 8 }),
+    detectHardwareTier({ totalMemoryMb: 8192 }),
     'HIGH_END'
   );
   assert.equal(
-    detectHardwareTier({ totalMemoryMb: 12288, processorCount: 8 }),
+    detectHardwareTier({ totalMemoryMb: 12288 }),
     'HIGH_END'
   );
 
@@ -36,29 +34,25 @@ test('detectHardwareTier: categorizes memory and core limits accurately', () => 
 
 test('resolveDeviceCapabilities: respects user overrides over hardware', () => {
   const batterySaving = resolveDeviceCapabilities(
-    { totalMemoryMb: 8192, processorCount: 8 },
+    { totalMemoryMb: 8192 },
     'LOW_END'
   );
   assert.equal(batterySaving.tier, 'LOW_END');
   assert.equal(batterySaving.enableAnimations, false);
   assert.equal(batterySaving.sheetDuration.in, 0);
   assert.equal(batterySaving.tactilePressEnabled, false);
-  assert.equal(batterySaving.shadowComplexity, 'SIMPLE');
-  assert.equal(batterySaving.maxCachedOccurrences, 14);
 
   const forcedHigh = resolveDeviceCapabilities(
-    { totalMemoryMb: 2048, processorCount: 4 },
+    { totalMemoryMb: 2048 },
     'HIGH_END'
   );
   assert.equal(forcedHigh.tier, 'HIGH_END');
   assert.equal(forcedHigh.enableAnimations, true);
   assert.equal(forcedHigh.sheetDuration.in, 200);
   assert.equal(forcedHigh.tactilePressEnabled, true);
-  assert.equal(forcedHigh.shadowComplexity, 'FULL');
-  assert.equal(forcedHigh.maxCachedOccurrences, 60);
 
   const autoStandard = resolveDeviceCapabilities(
-    { totalMemoryMb: 4096, processorCount: 8 },
+    { totalMemoryMb: 4096 },
     'AUTO'
   );
   assert.equal(autoStandard.tier, 'STANDARD');

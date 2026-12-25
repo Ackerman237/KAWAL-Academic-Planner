@@ -286,12 +286,12 @@ export const id = {
   tier: {
     auto: {
       title: 'Otomatis',
-      subtitle: 'Menyesuaikan dengan kemampuan HP',
+      subtitle: 'Menyesuaikan dengan RAM HP',
       label: 'Otomatis (Menyesuaikan HP)',
     },
     lowEnd: {
       title: 'Hemat Daya',
-      subtitle: 'Animasi minimal untuk HP spek ringan',
+      subtitle: 'Tanpa animasi, untuk HP spek ringan',
       label: 'Hemat Daya (HP Spek Ringan)',
     },
     standard: {
@@ -301,8 +301,8 @@ export const id = {
     },
     highEnd: {
       title: 'Maksimal',
-      subtitle: 'Animasi penuh untuk layar 90/120Hz',
-      label: 'Maksimal (90/120Hz)',
+      subtitle: 'Gerakan sedikit lebih panjang, untuk HP kencang',
+      label: 'Maksimal (Gerakan lebih panjang)',
     },
   },
   notif: {

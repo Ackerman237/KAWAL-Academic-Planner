@@ -294,12 +294,12 @@ export const en: Widen<typeof id> = {
   tier: {
     auto: {
       title: 'Automatic',
-      subtitle: 'Adapts to your phone',
+      subtitle: "Adapts to your phone's RAM",
       label: 'Automatic (Adapts to Phone)',
     },
     lowEnd: {
       title: 'Battery Saver',
-      subtitle: 'Minimal animation for low-end phones',
+      subtitle: 'No animation, for low-end phones',
       label: 'Battery Saver (Low-End Phone)',
     },
     standard: {
@@ -309,8 +309,8 @@ export const en: Widen<typeof id> = {
     },
     highEnd: {
       title: 'Maximum',
-      subtitle: 'Full animation for 90/120Hz screens',
-      label: 'Maximum (90/120Hz)',
+      subtitle: 'Slightly longer motion, for fast phones',
+      label: 'Maximum (Longer motion)',
     },
   },
   notif: {
