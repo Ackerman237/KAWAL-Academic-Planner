@@ -873,7 +873,7 @@ export const KAWAL_ABOUT = {
   cardPadding: 18,
   cardGap: 8,
   versionPaddingY: 16,
-  kayo: { width: 210, height: 158, scale: 0.92, floor: 12, shadowWidth: 92, shadowHeight: 12 },
+  kayo: { width: 210, height: 158, scale: 0.92, floor: 12, shadowWidth: 92, shadowHeight: 12, heart: 32, heartColor: '#E0706A', snooze: 18, snoozeColor: '#8F9A92' },
 } as const;
 
 // Popup pembaruan (20:2935) dan lembar unduhan (20:3181, 20:3350, 20:3422, 20:3494).

@@ -367,12 +367,12 @@ export const id = {
     replayStorySub: 'Tonton lagi kisah Kayo dan jadwalnya',
     tagline: 'Kawal studimu, tuntas tepat waktu.',
     description:
-      'Aplikasi manajemen jadwal dan agenda perkuliahan yang dirancang untuk menjaga ritme belajarmu tetap pada jalurnya. Bebas distraksi, tegas, dan berfokus pada ketepatan waktu.',
+      'Aplikasi manajemen jadwal dan agenda kuliah yang dirancang untuk menjaga ritme belajarmu tetap pada jalurnya. Bebas distraksi, tegas, dan berfokus pada ketepatan waktu.',
     namePhilosophyTitle: 'Makna nama "KAWAL"',
     namePhilosophyBody:
       'KAWAL diambil dari KAlender dan jadWAL. Pas sekali, karena dalam bahasa Indonesia "kawal" berarti menjaga, mendampingi, dan memastikan perjalanan sampai ke tujuan dengan aman. KAWAL hadir untuk mengawal jadwal kuliah, praktikum, ujian, dan tenggat tugasmu agar semuanya tuntas tepat waktu tanpa ada yang terlewat.',
     kayoTitle: 'Kenalan dengan Kayo',
-    kayoSub: 'Maskot KAWAL yang menjaga jadwalmu. Coba ketuk dia.',
+    kayoSub: 'Maskot KAWAL yang menjaga jadwalmu. Coba ketuk, elus, atau tahan dia.',
     kayoLabel: 'Kayo, maskot KAWAL. Ketuk untuk menyapa.',
     kayoNameTitle: 'Arti nama Kayo',
     kayoNameBody:

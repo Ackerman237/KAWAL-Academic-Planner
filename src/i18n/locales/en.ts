@@ -380,7 +380,7 @@ export const en: Widen<typeof id> = {
     namePhilosophyBody:
       'KAWAL comes from two Indonesian words: KAlender (calendar) and jadWAL (schedule). It fits, because "kawal" itself means to guard, escort, and ensure a journey reaches its destination safely. KAWAL serves as your study companion—guarding your lectures, labs, exams, and assignment deadlines so nothing slips through the cracks.',
     kayoTitle: 'Meet Kayo',
-    kayoSub: 'The KAWAL mascot who guards your schedule. Give Kayo a tap.',
+    kayoSub: 'The KAWAL mascot who guards your schedule. Try a tap, a rub, or a long press.',
     kayoLabel: 'Kayo, the KAWAL mascot. Tap to say hi.',
     kayoNameTitle: 'What the name Kayo means',
     kayoNameBody:

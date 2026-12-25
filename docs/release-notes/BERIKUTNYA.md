@@ -19,7 +19,7 @@
 - **Tugas**: Dibagi jadi Aktif, Mendesak, dan Selesai. Mendesak berisi tugas terlambat, prioritas tinggi, dan yang tenggatnya sudah dekat.
 - **Animasi pembuka dan ikon**: Logo K baru dan animasi harian yang menyambung ke Beranda: kartu jatuh, berputar jadi huruf K, lalu sapaan mendarat.
 - **Cadangan**: Cadangan baru tidak lagi meminta kata sandi. Cadangan lama yang terkunci tetap bisa dipulihkan.
-- **Tentang KAWAL**: Sekarang dibuka dari foto profil di Beranda, lengkap dengan penanda bila ada versi baru. Ada juga asal nama KAWAL (KAlender dan jadWAL) dan perkenalan Kayo.
+- **Tentang KAWAL**: Sekarang dibuka dari foto profil di Beranda, lengkap dengan penanda bila ada versi baru. Ada juga asal nama KAWAL (KAlender dan jadWAL) dan perkenalan Kayo, yang bisa diketuk, dielus, dan ditahan.
 - **Ganti semester**: Pemilih semester di Mata kuliah lebih ringkas. Tambah, ubah, dan hapus semester ada di Pengaturan > Semester.
 - **Jadwal di Detail mata kuliah**: Jenis jadwal (kuliah atau praktikum) kini jadi label kecil di atas hari, dengan jam dan ruang di bawahnya.
 - **Dialog dan pemberitahuan**: Peringatan bentrok, tombol Urungkan, Efek suara, dan Mode performa memakai gaya baru, dengan enam set suara dan lima nada alarm baru (kini bawaan alarm, menggantikan nada HP).
