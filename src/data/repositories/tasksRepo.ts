@@ -206,7 +206,12 @@ export function updateTaskNotesInDb(taskId: string, notes: string): void {
   }
 }
 
-export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
+/** Tugas yang dicentang dari widget: waktunya saat dicentang, dan tanpa bunyi. Yang sudah tidak ada dilewati. */
+export function finishTasksFromWidget(done: readonly { id: string; at: number }[]): void {
+  for (const { id, at } of done) toggleTaskDoneInDb(id, true, at);
+}
+
+export function toggleTaskDoneInDb(taskId: string, isDone: boolean, doneAt?: number): void {
   const db = getDb();
   if (!db) return;
 
@@ -219,18 +224,20 @@ export function toggleTaskDoneInDb(taskId: string, isDone: boolean): void {
       'SELECT status, prev_status FROM tasks WHERE id = ?;',
       [taskId]
     ) as { status: string; prev_status: string | null } | null;
+    // Sudah selesai lebih dulu di app: waktu selesainya jangan ditimpa.
+    if (doneAt !== undefined && row?.status === 'DONE') return;
 
     const current = row?.status ?? 'TODO';
     const status = isDone ? 'DONE' : row?.prev_status ?? 'TODO';
     const prevStatus = isDone ? (current !== 'DONE' ? current : row?.prev_status ?? null) : null;
-    const completedAt = isDone ? now : null;
+    const completedAt = isDone ? doneAt ?? now : null;
 
     expoDb.runSync(
       'UPDATE tasks SET status = ?, prev_status = ?, completed_at = ?, updated_at = ? WHERE id = ?;',
       [status, prevStatus, completedAt, now, taskId]
     );
     if (isDone) {
-      playSound('done');
+      if (doneAt === undefined) playSound('done');
     } else {
       unarchiveTaskManually(taskId);
     }

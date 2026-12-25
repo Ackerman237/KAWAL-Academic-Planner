@@ -5,6 +5,7 @@ export * from './AppCheck.tsx';
 export * from './AppChip.tsx';
 export * from './AppDialog.tsx';
 export * from './AppField.tsx';
+export { AppSegments } from './AppSegments.tsx';
 export * from './AppSheet.tsx';
 export * from './AppTopBar.tsx';
 export * from './AppSquareCheck.tsx';

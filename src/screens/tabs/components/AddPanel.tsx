@@ -17,7 +17,8 @@ import { useTutorialTarget } from '../../../features/tutorial/tutorialTargets.ts
 import { PanelTail } from './PanelTail.tsx';
 import { createStyles } from './addPanel.styles.ts';
 
-export type AddAction = 'task' | 'schedule' | 'practicum' | 'exam' | 'personal';
+export const ADD_ACTIONS = ['task', 'schedule', 'practicum', 'exam', 'personal'] as const;
+export type AddAction = (typeof ADD_ACTIONS)[number];
 
 const ROWS: { action: Exclude<AddAction, 'schedule'>; icon: LucideIcon; needsCourse: boolean }[] = [
   { action: 'task', icon: SquareCheck, needsCourse: true },

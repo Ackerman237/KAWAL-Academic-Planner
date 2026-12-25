@@ -441,7 +441,12 @@ export const KAWAL_FILTER = {
   resetWidth: 110,
   chipHeight: 32,
   chipIcon: 14,
-  pillPadding: 10,
+  tileHeight: 72,
+  tileIcon: 22,
+  levelHeight: 44,
+  dot: 8,
+  rowHeight: 52,
+  rowIcon: 18,
 } as const;
 
 // Layar pencarian (44:1916, 44:2532, 44:2601).
@@ -783,7 +788,6 @@ export const KAWAL_SEMESTER = {
   datePadding: 12,
   actionPadding: 12,
   addPadding: 15,
-  addIcon: 18,
   hintIcon: 16,
   formGap: 16,
   formDateHeight: 68,
@@ -951,6 +955,15 @@ export const KAWAL_FRAME = {
   statusHeight: 52,
   swatch: 36,
   lockedOpacity: 0.35,
+};
+
+/** Galeri widget di Pengaturan: perbandingan sisi contoh menurut jumlah baris, sama dengan `WidgetKinds.kt`. */
+export const KAWAL_WIDGET = {
+  aspect: { 1: 320 / 76, 2: 320 / 152, 3: 320 / 236 } as Record<number, number>,
+  smallStage: 164,
+  check: 14,
+  icon: 20,
+  tileMinHeight: 72,
 };
 
 export const KAWAL_ALARM = {
@@ -1232,6 +1245,7 @@ export function buildKawalTheme(isDark: boolean, look: KawalLook = DEFAULT_KAWAL
     toast: KAWAL_TOAST,
     notif: KAWAL_NOTIF,
     alarm: KAWAL_ALARM,
+    widget: KAWAL_WIDGET,
     tour: {
       ...KAWAL_TOUR,
       pulseColor: `${accent}59`,

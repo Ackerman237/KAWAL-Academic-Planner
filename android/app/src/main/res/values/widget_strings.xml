@@ -1,0 +1,36 @@
+<!-- Nama widget; samakan dengan `widget` di src/i18n/locales. -->
+<resources>
+  <string name="widget_next">Jadwal: Berikutnya</string>
+  <string name="widget_next_sub">Kelas terdekat bersama Kayo</string>
+  <string name="widget_today">Jadwal: Hari ini</string>
+  <string name="widget_today_sub">Semua kegiatan hari ini, yang selesai dicoret</string>
+  <string name="widget_mini">Jadwal: Berikutnya ringkas</string>
+  <string name="widget_mini_sub">Jam, nama, dan ruang kelas terdekat</string>
+  <string name="widget_tasks">Tugas: Tugas terdekat</string>
+  <string name="widget_tasks_sub">Centang tugas langsung dari layar utama</string>
+  <string name="widget_task_kayo">Tugas: Sisa tugas</string>
+  <string name="widget_task_kayo_sub">Jumlah tugas yang menunggu bersama Kayo</string>
+  <string name="widget_card">Foto dan bingkai: Kartu saya</string>
+  <string name="widget_card_sub">Foto berbingkai, runtutan, dan tugas beres</string>
+  <string name="widget_greeting">Foto dan bingkai: Sapaan</string>
+  <string name="widget_greeting_sub">Sapaan menurut jam dan kelas berikutnya</string>
+  <string name="widget_next_frame">Foto dan bingkai: Bingkai berikutnya</string>
+  <string name="widget_next_frame_sub">Seberapa dekat bingkai baru terbuka</string>
+  <string name="widget_photo">Foto dan bingkai: Foto berbingkai</string>
+  <string name="widget_photo_sub">Hanya foto dan bingkaimu, tanpa latar</string>
+  <string name="widget_streak">Runtutan: Runtutan</string>
+  <string name="widget_streak_sub">Jumlah hari dan api Kayo</string>
+  <string name="widget_streak_week">Runtutan: Runtutan sepekan</string>
+  <string name="widget_streak_week_sub">Tujuh hari pekan ini dalam satu baris</string>
+  <string name="widget_add_kayo">Tambah cepat: Tambah bersama Kayo</string>
+  <string name="widget_add_kayo_sub">Ketuk Kayo untuk membuka menu lengkap</string>
+  <string name="widget_add_row">Tambah cepat: Empat tombol</string>
+  <string name="widget_add_row_sub">Tugas, praktikum, ujian, dan kegiatan pribadi</string>
+  <string name="widget_add_task">Tambah cepat: Catat tugas</string>
+  <string name="widget_add_task_sub">Tombol besar untuk tugas, sisanya di samping</string>
+  <string name="widget_summary">Kombinasi: Ringkasan</string>
+  <string name="widget_summary_sub">Foto, kelas berikutnya, dan tugas terdekat</string>
+  <string name="widget_next_add">Kombinasi: Jadwal dan tambah</string>
+  <string name="widget_next_add_sub">Kelas berikutnya dengan empat tombol tambah</string>
+  <string name="widget_empty">Buka KAWAL untuk mengisi widget ini</string>
+</resources>

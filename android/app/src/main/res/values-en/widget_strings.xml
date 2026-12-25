@@ -1,0 +1,36 @@
+<!-- Nama widget; samakan dengan `widget` di src/i18n/locales. -->
+<resources>
+  <string name="widget_next">Schedule: Up next</string>
+  <string name="widget_next_sub">Your nearest class, with Kayo</string>
+  <string name="widget_today">Schedule: Today</string>
+  <string name="widget_today_sub">Everything today, finished ones crossed out</string>
+  <string name="widget_mini">Schedule: Up next, compact</string>
+  <string name="widget_mini_sub">Time, name, and room of the nearest class</string>
+  <string name="widget_tasks">Tasks: Nearest tasks</string>
+  <string name="widget_tasks_sub">Tick off tasks from the home screen</string>
+  <string name="widget_task_kayo">Tasks: Tasks left</string>
+  <string name="widget_task_kayo_sub">How many tasks are waiting, with Kayo</string>
+  <string name="widget_card">Photo and frame: My card</string>
+  <string name="widget_card_sub">Framed photo, streak, and finished tasks</string>
+  <string name="widget_greeting">Photo and frame: Greeting</string>
+  <string name="widget_greeting_sub">A greeting for the hour and your next class</string>
+  <string name="widget_next_frame">Photo and frame: Next frame</string>
+  <string name="widget_next_frame_sub">How close you are to a new frame</string>
+  <string name="widget_photo">Photo and frame: Framed photo</string>
+  <string name="widget_photo_sub">Just your photo and frame, no background</string>
+  <string name="widget_streak">Streak: Streak</string>
+  <string name="widget_streak_sub">Your day count and Kayo\'s fire</string>
+  <string name="widget_streak_week">Streak: Streak this week</string>
+  <string name="widget_streak_week_sub">The seven days of this week in one row</string>
+  <string name="widget_add_kayo">Quick add: Add with Kayo</string>
+  <string name="widget_add_kayo_sub">Tap Kayo to open the full menu</string>
+  <string name="widget_add_row">Quick add: Four buttons</string>
+  <string name="widget_add_row_sub">Task, practicum, exam, and personal activity</string>
+  <string name="widget_add_task">Quick add: Note a task</string>
+  <string name="widget_add_task_sub">A big button for tasks, the rest beside it</string>
+  <string name="widget_summary">Combined: Summary</string>
+  <string name="widget_summary_sub">Photo, next class, and nearest task</string>
+  <string name="widget_next_add">Combined: Class and add</string>
+  <string name="widget_next_add_sub">Your next class with four add buttons</string>
+  <string name="widget_empty">Open KAWAL to fill this widget</string>
+</resources>

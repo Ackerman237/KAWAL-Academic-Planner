@@ -47,5 +47,108 @@
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
       </intent-filter>
     </receiver>
+    <activity android:name=".widget.QuickAddActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@style/Theme.QuickAdd" android:windowSoftInputMode="adjustResize|stateVisible"/>
+    <receiver android:name=".widget.WidgetReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.TIME_SET"/>
+        <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name=".widget.NextWidget" android:exported="true" android:label="@string/widget_next">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next"/>
+    </receiver>
+    <receiver android:name=".widget.TodayWidget" android:exported="true" android:label="@string/widget_today">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today"/>
+    </receiver>
+    <receiver android:name=".widget.MiniWidget" android:exported="true" android:label="@string/widget_mini">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_mini"/>
+    </receiver>
+    <receiver android:name=".widget.TasksWidget" android:exported="true" android:label="@string/widget_tasks">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasks"/>
+    </receiver>
+    <receiver android:name=".widget.TaskKayoWidget" android:exported="true" android:label="@string/widget_task_kayo">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_task_kayo"/>
+    </receiver>
+    <receiver android:name=".widget.CardWidget" android:exported="true" android:label="@string/widget_card">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_card"/>
+    </receiver>
+    <receiver android:name=".widget.GreetingWidget" android:exported="true" android:label="@string/widget_greeting">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_greeting"/>
+    </receiver>
+    <receiver android:name=".widget.NextFrameWidget" android:exported="true" android:label="@string/widget_next_frame">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next_frame"/>
+    </receiver>
+    <receiver android:name=".widget.PhotoWidget" android:exported="true" android:label="@string/widget_photo">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_photo"/>
+    </receiver>
+    <receiver android:name=".widget.StreakWidget" android:exported="true" android:label="@string/widget_streak">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_streak"/>
+    </receiver>
+    <receiver android:name=".widget.StreakWeekWidget" android:exported="true" android:label="@string/widget_streak_week">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_streak_week"/>
+    </receiver>
+    <receiver android:name=".widget.AddKayoWidget" android:exported="true" android:label="@string/widget_add_kayo">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_add_kayo"/>
+    </receiver>
+    <receiver android:name=".widget.AddRowWidget" android:exported="true" android:label="@string/widget_add_row">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_add_row"/>
+    </receiver>
+    <receiver android:name=".widget.AddTaskWidget" android:exported="true" android:label="@string/widget_add_task">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_add_task"/>
+    </receiver>
+    <receiver android:name=".widget.SummaryWidget" android:exported="true" android:label="@string/widget_summary">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_summary"/>
+    </receiver>
+    <receiver android:name=".widget.NextAddWidget" android:exported="true" android:label="@string/widget_next_add">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next_add"/>
+    </receiver>
   </application>
 </manifest>

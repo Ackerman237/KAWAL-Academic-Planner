@@ -12,6 +12,7 @@ import {
   CloudUpload,
   Cpu,
   Languages,
+  LayoutGrid,
   Palette,
   Volume2,
   type LucideIcon,
@@ -123,6 +124,13 @@ export default function SettingsScreen() {
           title: t('settings.appearance'),
           subtitle: t('settings.appearanceSub'),
           onPress: open('/settings/appearance'),
+        },
+        {
+          id: 'widgets',
+          icon: LayoutGrid,
+          title: t('widget.title'),
+          subtitle: t('widget.settingsSub'),
+          onPress: open('/settings/widgets'),
         },
         {
           id: 'language',

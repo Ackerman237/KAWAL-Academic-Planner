@@ -1,11 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react-native';
+import {
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  CircleHelp,
+  ClipboardList,
+  FileText,
+  FolderKanban,
+  StickyNote,
+  X,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { AppSheet } from '../../../components/ui/kawal/AppSheet.tsx';
 import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
-import { AppChip } from '../../../components/ui/kawal/AppChip.tsx';
+import { AppSegments } from '../../../components/ui/kawal/AppSegments.tsx';
+import { AppSwitch } from '../../../components/ui/kawal/AppSwitch.tsx';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import type { Course, TaskPriority, TaskType } from '../../../domain/types.ts';
 import {
@@ -27,10 +40,17 @@ export interface TaskFilterModalProps {
   onClose: () => void;
 }
 
-interface Option<T> {
-  value: T;
-  label: string;
-}
+const TYPES: readonly { value: TaskType; Icon: LucideIcon }[] = [
+  { value: 'ASSIGNMENT', Icon: ClipboardList },
+  { value: 'REPORT', Icon: FileText },
+  { value: 'QUIZ', Icon: CircleHelp },
+  { value: 'PROJECT', Icon: FolderKanban },
+];
+const LEVELS: readonly { value: TaskPriority; key: string; color: 'danger' | 'warning' | 'info' }[] = [
+  { value: 2, key: 'priority.high', color: 'danger' },
+  { value: 1, key: 'priority.medium', color: 'warning' },
+  { value: 0, key: 'priority.low', color: 'info' },
+];
 
 export function TaskFilterModal({ visible, courses, filters, countResults, onApply, onClose }: TaskFilterModalProps) {
   const styles = useThemedStyles(createStyles);
@@ -38,68 +58,38 @@ export function TaskFilterModal({ visible, courses, filters, countResults, onApp
   const { colors, filter: layout } = theme.kawal;
   const { t } = useTranslation();
   const [draft, setDraft] = useState<TaskFilterOptions>(filters);
+  const [coursesOpen, setCoursesOpen] = useState(false);
 
   useEffect(() => {
-    if (visible) setDraft(filters);
+    if (!visible) return;
+    setDraft(filters);
+    setCoursesOpen(false);
   }, [visible, filters]);
 
-  const renderGroup = <K extends keyof TaskFilterOptions>(
-    title: string,
-    key: K,
-    options: Option<TaskFilterOptions[K]>[]
-  ) => (
-    <View style={styles.group}>
-      <Text style={styles.groupLabel}>{title}</Text>
-      <View style={styles.pills}>
-        {options.map((option, index) => {
-          const selected = draft[key] === option.value;
-          return (
-            <AppChip
-              key={String(option.value)}
-              label={option.label}
-              selected={selected}
-              onPress={() => setDraft((prev) => ({ ...prev, [key]: option.value }))}
-              style={isOrphan(key, index, options.length) ? styles.pillNatural : styles.pill}
-              labelStyle={selected ? undefined : styles.pillIdle}
-            />
-          );
-        })}
-      </View>
-    </View>
-  );
+  const change = (patch: Partial<TaskFilterOptions>) => setDraft((prev) => ({ ...prev, ...patch }));
 
-  // Pil yang sendirian di baris terakhir tidak diregangkan (44:2329).
-  const isOrphan = (key: keyof TaskFilterOptions, index: number, count: number) =>
-    index === count - 1 && (key === 'sortBy' || (key === 'courseId' && count % 2 === 1));
-
-  const sortOptions: Option<TaskSort>[] = [
+  const sortOptions: { value: TaskSort; label: string }[] = [
     { value: 'deadline', label: t('tasks.sortDeadline') },
     { value: 'priority', label: t('tasks.sortPriority') },
     { value: 'course', label: t('tasks.sortCourse') },
     { value: 'newest', label: t('tasks.sortNewest') },
   ];
-  const typeOptions: Option<TaskType | null>[] = [
-    { value: null, label: t('status.all') },
-    ...(['ASSIGNMENT', 'REPORT', 'QUIZ', 'PROJECT'] as TaskType[]).map((type) => ({
-      value: type,
-      label: t(`tasks.kind${type}`),
-    })),
-  ];
-  const priorityOptions: Option<TaskPriority | null>[] = [
-    { value: null, label: t('status.all') },
-    { value: 2, label: t('priority.high') },
-    { value: 1, label: t('priority.medium') },
-    { value: 0, label: t('priority.low') },
-  ];
-  const courseOptions: Option<string | null>[] = [
-    { value: null, label: t('tasks.allCourses') },
-    ...courses.map((course) => ({ value: course.id, label: course.name })),
-  ];
-  const windowOptions: Option<TaskDueWindow>[] = [
+  const windowOptions: { value: TaskDueWindow; label: string }[] = [
     { value: 'ALL', label: t('tasks.windowAll') },
     { value: 'TODAY', label: t('tasks.windowToday') },
     { value: 'WEEK', label: t('tasks.windowWeek') },
   ];
+  const courseOptions = [{ id: null, name: t('tasks.allCourses') }, ...courses];
+  const courseName = courseOptions.find((course) => course.id === draft.courseId)?.name ?? t('tasks.allCourses');
+  const Chevron = coursesOpen ? ChevronUp : ChevronDown;
+
+  /** Judul kelompok; di kanan pilihan yang berlaku, karena mengetuk pilihan aktif mengembalikannya ke Semua. */
+  const groupHead = (title: string, picked: string | null) => (
+    <View style={styles.groupHead}>
+      <Text style={styles.groupLabel}>{title}</Text>
+      <Text style={[styles.groupValue, picked !== null && styles.groupValueOn]}>{picked ?? t('status.all')}</Text>
+    </View>
+  );
 
   return (
     <AppSheet
@@ -138,32 +128,105 @@ export function TaskFilterModal({ visible, courses, filters, countResults, onApp
         </Pressable>
       </View>
 
-      {renderGroup(t('tasks.sortBy'), 'sortBy', sortOptions)}
-      {renderGroup(t('tasks.typeHeader'), 'taskType', typeOptions)}
+      <View style={styles.group}>
+        <Text style={styles.groupLabel}>{t('tasks.sortBy')}</Text>
+        <AppSegments options={sortOptions} value={draft.sortBy} onChange={(sortBy) => change({ sortBy })} />
+      </View>
+
       <View style={styles.group}>
         <Text style={styles.groupLabel}>{t('tasks.windowHeader')}</Text>
-        <View style={styles.pills}>
-          {windowOptions.map((option) => (
-            <AppChip
-              key={option.value}
-              label={option.label}
-              selected={draft.dueWindow === option.value}
-              onPress={() => setDraft((prev) => ({ ...prev, dueWindow: option.value }))}
-              style={styles.pill}
-              labelStyle={draft.dueWindow === option.value ? undefined : styles.pillIdle}
-            />
-          ))}
-          <AppChip
-            label={t('tasks.hasNotesOnly')}
-            selected={draft.hasNotesOnly}
-            onPress={() => setDraft((prev) => ({ ...prev, hasNotesOnly: !prev.hasNotesOnly }))}
-            style={styles.pillNatural}
-            labelStyle={draft.hasNotesOnly ? undefined : styles.pillIdle}
-          />
+        <AppSegments options={windowOptions} value={draft.dueWindow} onChange={(dueWindow) => change({ dueWindow })} />
+      </View>
+
+      <View style={styles.group}>
+        {groupHead(t('tasks.typeHeader'), draft.taskType && t(`tasks.kind${draft.taskType}`))}
+        <View style={styles.row}>
+          {TYPES.map(({ value, Icon }) => {
+            const on = draft.taskType === value;
+            return (
+              <Pressable
+                key={value}
+                onPress={() => change({ taskType: on ? null : value })}
+                style={[styles.option, styles.tile, on && styles.optionOn]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+              >
+                <Icon size={layout.tileIcon} color={on ? colors.onPrimary : colors.primary} strokeWidth={2} />
+                <Text style={[styles.optionText, on && styles.optionTextOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                  {t(`tasks.kind${value}`)}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
       </View>
-      {renderGroup(t('tasks.priorityHeader'), 'priority', priorityOptions)}
-      {renderGroup(t('tasks.courseHeader'), 'courseId', courseOptions)}
+
+      <View style={styles.group}>
+        {groupHead(t('tasks.priorityHeader'), LEVELS.filter((l) => l.value === draft.priority).map((l) => t(l.key))[0] ?? null)}
+        <View style={styles.row}>
+          {LEVELS.map(({ value, key, color }) => {
+            const on = draft.priority === value;
+            return (
+              <Pressable
+                key={value}
+                onPress={() => change({ priority: on ? null : value })}
+                style={[styles.option, styles.level, on && styles.optionOn]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+              >
+                <View style={[styles.dot, { backgroundColor: on ? colors.onPrimary : colors[color] }]} />
+                <Text style={[styles.optionText, on && styles.optionTextOn]}>{t(key)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <Pressable
+          onPress={() => setCoursesOpen((open) => !open)}
+          style={styles.cardRow}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: coursesOpen }}
+          accessibilityLabel={`${t('tasks.courseHeader')}, ${courseName}`}
+        >
+          <BookOpen size={layout.rowIcon} color={colors.primary} strokeWidth={2} />
+          <Text style={styles.cardText} numberOfLines={1}>{courseName}</Text>
+          <Chevron size={layout.rowIcon} color={colors.textMuted} strokeWidth={2} />
+        </Pressable>
+        {coursesOpen && (
+          <View style={styles.courses}>
+            {courseOptions.map((course) => {
+              const on = draft.courseId === course.id;
+              return (
+                <Pressable
+                  key={course.id ?? 'all'}
+                  onPress={() => {
+                    change({ courseId: course.id });
+                    setCoursesOpen(false);
+                  }}
+                  style={[styles.cardRow, styles.cardLine]}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                >
+                  <Text style={[styles.courseText, on && styles.courseTextOn]} numberOfLines={1}>{course.name}</Text>
+                  {on && <Check size={layout.rowIcon} color={colors.primary} strokeWidth={2} />}
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+        <Pressable
+          onPress={() => change({ hasNotesOnly: !draft.hasNotesOnly })}
+          style={[styles.cardRow, styles.cardLine]}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: draft.hasNotesOnly }}
+        >
+          <StickyNote size={layout.rowIcon} color={colors.primary} strokeWidth={2} />
+          <Text style={styles.cardText}>{t('tasks.notesOnlyRow')}</Text>
+          <AppSwitch value={draft.hasNotesOnly} size="sm" />
+        </Pressable>
+      </View>
     </AppSheet>
   );
 }

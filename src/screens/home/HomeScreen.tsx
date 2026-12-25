@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useMemo, useEffect, useLayoutEffe
 import { Animated, View, ScrollView, BackHandler, Platform, Keyboard, DeviceEventEmitter } from 'react-native';
 import { useMinuteClock } from '../../features/device/useMinuteClock.ts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
@@ -47,6 +47,7 @@ import { getMission } from '../../data/repositories/missionRepo.ts';
 import { tutorialRepo } from '../../data/repositories/tutorialRepo.ts';
 import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
 import { ADD_ACTION_EVENT } from '../../features/device/navEvents.ts';
+import { useWidgetDone } from '../../features/widget/useWidgetDone.ts';
 import { spanText } from './spanText.ts';
 import { createStyles } from './home.styles.ts';
 import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
@@ -111,6 +112,8 @@ export default function HomeScreen() {
     }, [])
   );
 
+  useWidgetDone(useCallback(() => setRefreshKey((k) => k + 1), []));
+
   const data = useMemo(() => {
     const semester = getSemestersFromDb().find((s) => s.isActive);
     const courses = getCoursesFromDb(semester?.id);
@@ -144,6 +147,14 @@ export default function HomeScreen() {
     openFlame();
     markFlameSeen();
   }, [celebrateFlame]);
+
+  // Widget Runtutan membuka "/?open=flame"; menunggu pembuka dan jendela lain selesai.
+  const { open } = useLocalSearchParams<{ open?: string }>();
+  useEffect(() => {
+    if (open !== 'flame' || !calm) return;
+    router.setParams({ open: undefined });
+    if (!flameOpen) openFlame();
+  }, [open, calm]);
 
   // Catat hari ini dan rayakan sekali bila ada bingkai foto yang baru terbuka.
   useEffect(() => {

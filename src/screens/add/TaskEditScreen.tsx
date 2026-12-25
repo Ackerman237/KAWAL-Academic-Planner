@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { getTasksFromDb } from '../../data/repositories/tasksRepo.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getRemindersFromDb } from '../../data/repositories/remindersRepo.ts';
@@ -30,7 +30,8 @@ export default function TaskEditScreen() {
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/tasks'));
 
-  if (!data) return null;
+  // Tugasnya sudah dihapus, misalnya dibuka dari widget yang belum diperbarui.
+  if (!data) return <Redirect href="/(tabs)/tasks" />;
 
   return <TaskFormView availableCourses={data.courses} task={data.task} initialDraft={data.draft} onBack={goBack} onSaved={goBack} />;
 }

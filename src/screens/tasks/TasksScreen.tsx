@@ -3,6 +3,7 @@ import { View, Text, ScrollView, DeviceEventEmitter, BackHandler } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderTop } from '../../components/ui/kawal/useHeaderTop.ts';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useWidgetDone } from '../../features/widget/useWidgetDone.ts';
 import { useTranslation } from 'react-i18next';
 import { Archive, Search, SlidersHorizontal } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
@@ -116,6 +117,10 @@ export default function TasksScreen() {
   useEffect(() => {
     setTasks(getTasksFromDb(activeSemester?.id));
   }, [activeSemester?.id]);
+
+  useWidgetDone(useCallback(() => {
+    setTasks(getTasksFromDb(activeSemester?.id));
+  }, [activeSemester?.id]));
 
   // Mode pilih menutup navbar, dan tombol kembali keluar dari mode itu dulu.
   useEffect(() => {
@@ -279,8 +284,9 @@ export default function TasksScreen() {
     );
   };
   const renderList = () => {
-    // Ada tugas di tab ini tetapi semuanya tersaring.
-    if (isFilterActive && shownTasks.length === 0 && tabTasks.length > 0) return renderFilteredEmpty();
+    // Mencari dengan saringan tanpa hasil selalu Kayo berkaca pembesar, juga di tab yang memang kosong. Urutan bukan saringan.
+    const isNarrowed = isTaskFilterActive({ ...filterOptions, sortBy: 'deadline' });
+    if (isNarrowed && shownTasks.length === 0 && tasks.length > 0) return renderFilteredEmpty();
     if (activeTab === 'ALL') {
       if (overdueTasks.length + thisWeekTasks.length + laterTasks.length === 0) {
         return (

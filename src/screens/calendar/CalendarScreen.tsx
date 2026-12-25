@@ -48,6 +48,7 @@ import { formatHomeDateHeader } from '../../data/repositories/homeRepo.ts';
 import { getCoursesFromDb, createCourseMap } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { getTasksFromDb, toggleTaskDoneInDb } from '../../data/repositories/tasksRepo.ts';
+import { useWidgetDone } from '../../features/widget/useWidgetDone.ts';
 import { getBreakSettings } from '../../data/repositories/breakSettingsRepo.ts';
 import { monthsFull } from '../../i18n/dateNames.ts';
 import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
@@ -113,15 +114,19 @@ export default function CalendarScreen() {
   const [conflictOpen, setConflictOpen] = useState(false);
   const [earlyOpen, setEarlyOpen] = useState(false);
 
-  const refresh = () => setRefreshKey((k) => k + 1);
+  const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
+  useWidgetDone(refresh);
   const { clearance: navClearance } = useNavBar();
   const monthRef = useTutorialTarget<View>('calendar-month');
   const todayRef = useTutorialTarget<View>('calendar-today');
   const agendaRef = useTutorialTarget<View>('calendar-agenda');
 
   useEffect(() => {
-    if (paramDate && /^\d{4}-\d{2}-\d{2}$/.test(paramDate)) setSelectedDate(paramDate);
-  }, [paramDate]);
+    if (!paramDate) return;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(paramDate)) setSelectedDate(paramDate);
+    // Dikosongkan supaya tanggal yang sama dari widget tetap dibuka lagi.
+    router.setParams({ date: undefined });
+  }, [paramDate, router]);
 
   useEffect(() => setEarlyOpen(false), [selectedDate]);
 
@@ -518,7 +523,6 @@ export default function CalendarScreen() {
                 title={t('calendar.noScheduleTitle')}
                 body={t('calendar.noScheduleBody')}
                 actionLabel={t('calendar.addSchedule')}
-                actionAdds
                 onAction={() => DeviceEventEmitter.emit(OPEN_ADD_MENU_EVENT)}
               />
             ) : filter === 'ALL' ? (

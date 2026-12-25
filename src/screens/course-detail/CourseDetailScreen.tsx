@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
+import { AppKayoEmpty } from '../../components/ui/kawal/AppKayo.tsx';
 import { AppDetailBar } from '../../components/ui/kawal/AppDetailBar.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { layoutAnimateNext } from '../../features/device/motion.ts';
@@ -17,6 +18,7 @@ import {
 } from '../../data/repositories/coursesRepo.ts';
 import { getEventsFromDb, getExceptionsFromDb, updateEventInDb } from '../../data/repositories/calendarRepo.ts';
 import { getTasksFromDb, toggleTaskDoneInDb } from '../../data/repositories/tasksRepo.ts';
+import { useWidgetDone } from '../../features/widget/useWidgetDone.ts';
 import { reconcileAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
 import { partitionCourseEvents, type CourseEventHistoryItem } from '../../domain/courseSchedule.ts';
 import { isScheduleDone, setScheduleDone } from '../../domain/scheduleActive.ts';
@@ -61,6 +63,7 @@ export default function CourseDetailScreen() {
 
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
   useFocusEffect(refresh);
+  useWidgetDone(refresh);
 
   const data = useMemo(() => {
     const course = id ? getCourseByIdFromDb(id) : undefined;
@@ -88,13 +91,14 @@ export default function CourseDetailScreen() {
     };
   }, [id, refreshKey]);
 
-  const goBack = () => router.back();
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   if (!data) {
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.notFound}>
-          <Text style={styles.name}>{t('courses.notFound')}</Text>
+          <AppKayoEmpty mood="calm" item="magnifier" />
+          <Text style={[styles.name, styles.notFoundText]}>{t('courses.notFound')}</Text>
           <AppButton title={t('actions.back')} onPress={goBack} />
         </View>
       </SafeAreaView>
