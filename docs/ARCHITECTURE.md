@@ -12,7 +12,7 @@ Diagram alur berikut memperlihatkan pemisahan tanggung jawab (*separation of con
 graph TD
     UI[Presentation Layer: Screens & Components] --> Domain[Domain Logic: AlarmPlan, Backup, Recurrence]
     Domain --> Repo[Repository Layer: Transactions & Queries]
-    Repo --> SQLite[(Local SQLite Database: 7 Tables)]
+    Repo --> SQLite[(Local SQLite Database: 10 Tables)]
     Repo --> MMKV[(Fast Storage MMKV: Theme & Preferences)]
     Repo --> Drive[(Google Drive REST API: Cloud Backup)]
 ```
@@ -52,10 +52,10 @@ C4Container
     Person(user, "Mahasiswa", "Interaksi pengguna melalui antarmuka mobile.")
 
     Container_Boundary(kawalApp, "KAWAL Application Runtime") {
-        Container(router, "Presentation Layer (Expo Router & UI)", "React Native 0.76.6, Expo Router v4, Neo-Brutalist Theme", "Menampilkan antarmuka jadwal, bottom sheet tugas, modal bentrok, dan setelan.")
+        Container(router, "Presentation Layer (Expo Router & UI)", "React Native 0.76.6, Expo Router v4, token tema KAWAL", "Menampilkan antarmuka jadwal, bottom sheet tugas, modal bentrok, dan setelan.")
         Container(domain, "Domain Logic Engines", "TypeScript Pure Logic", "Menangani deteksi bentrok jadwal, perhitungan jendela alarm 14 hari, dan serialisasi backup.")
         Container(repos, "Data Repository Layer", "TypeScript Repositories", "Menjembatani domain logic dengan query SQL atomik dan cache state.")
-        ContainerDb(sqlite, "Local SQLite Database", "expo-sqlite, PRAGMA WAL", "Penyimpanan persisten 7 tabel: Semester, Mata Kuliah, Jadwal/Event, Tugas, dan Antrean Alarm.")
+        ContainerDb(sqlite, "Local SQLite Database", "expo-sqlite, PRAGMA WAL", "Penyimpanan persisten 10 tabel: Semester, Mata Kuliah, Jadwal/Event, Pertemuan, Tugas, Pengingat, dan Antrean Alarm.")
         ContainerDb(mmkv, "Fast Key-Value Storage", "react-native-mmkv", "Penyimpanan instan preferensi tema, status onboarding, dan token otentikasi.")
         Container(driveClient, "Cloud Backup Client", "Google Drive REST API Service", "Pengelola otentikasi Google Cloud OAuth 2.0 dan transfer berkas .kbk.")
     }
