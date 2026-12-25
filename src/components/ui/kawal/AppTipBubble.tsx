@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import type { LucideIcon } from 'lucide-react-native';
 import { Pressable } from '../KawalPressable.tsx';
+import { AppKayo } from './AppKayo.tsx';
 import { StepDots } from './StepDots.tsx';
 import { useMotion } from '../../../features/device/useMotion.ts';
 import type { AppTheme } from '../../../theme/tokens.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 
 export interface AppTipBubbleProps {
-  icon: LucideIcon;
   title: string;
   body: string;
   doneLabel: string;
@@ -23,10 +22,10 @@ export interface AppTipBubbleProps {
 
 /** Gelembung tips kontekstual (23:8766). Hijau tua di kedua mode. */
 export function AppTipBubble({
-  icon: Icon, title, body, doneLabel, index, total, tail, onDone, onHeight, style,
+  title, body, doneLabel, index, total, tail, onDone, onHeight, style,
 }: AppTipBubbleProps) {
   const styles = useThemedStyles(createStyles);
-  const { tour, hero } = useTheme().theme.kawal;
+  const { tour } = useTheme().theme.kawal;
   const motion = useMotion();
   const [enter] = useState(() => new Animated.Value(0));
 
@@ -55,8 +54,8 @@ export function AppTipBubble({
         <View style={[styles.tail, { left: tail.x - tour.tail / 2 }, tail.side === 'top' ? styles.tailTop : styles.tailBottom]} />
       )}
       <View style={styles.row} accessible accessibilityLiveRegion="polite">
-        <View style={styles.tile}>
-          <Icon size={tour.tip.icon} strokeWidth={2} color={hero.bg} />
+        <View importantForAccessibility="no-hide-descendants">
+          <AppKayo width={tour.tip.kayo} frame="bust" mood="eager" lookY={tail ? (tail.side === 'top' ? -0.6 : 0.6) : 0} />
         </View>
         <View style={styles.texts}>
           <Text style={styles.title}>{title}</Text>
@@ -89,14 +88,6 @@ const createStyles = ({ kawal }: AppTheme) => {
     tailTop: { top: -tip.tailOut },
     tailBottom: { bottom: -tip.tailOut },
     row: { flexDirection: 'row', gap: space.s12 },
-    tile: {
-      width: tip.tile,
-      height: tip.tile,
-      borderRadius: radius.tile,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: hero.accent,
-    },
     texts: { flex: 1 },
     title: { ...text.tipTitle, color: alarm.screen.text },
     body: { ...text.emptyBody, color: alarm.screen.soft },

@@ -2,11 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowRight, ChevronLeft, Pointer, type LucideIcon } from 'lucide-react-native';
+import { ArrowRight, ChevronLeft, Pointer } from 'lucide-react-native';
 import { Pressable } from '../KawalPressable.tsx';
+import { AppKayoPeek, kayoStandHeight } from './AppKayo.tsx';
 import { StepDots } from './StepDots.tsx';
 import { placeCard, scrimPath, type TutorialHighlight } from '../../../domain/tutorial.ts';
 import { useMotion } from '../../../features/device/useMotion.ts';
+import type { KayoLook } from '../../../theme/kayoArt.ts';
 import type { AppTheme } from '../../../theme/tokens.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 
@@ -14,7 +16,8 @@ export interface AppSpotlightProps {
   screen: { width: number; height: number };
   /** `null` selama sasarannya belum terukur: tirai utuh tanpa kartu. */
   hole: TutorialHighlight | null;
-  icon: LucideIcon;
+  /** Kayo yang mengintip dari tepi atas kartu; tidak tampil bila ruangnya tidak cukup. */
+  kayo?: KayoLook;
   title: string;
   body: string;
   index: number;
@@ -35,7 +38,7 @@ export interface AppSpotlightProps {
 
 /** Tur awal: tirai dengan lubang di elemen asli, cincin kuning, dan kartu penjelasan (23:8245). */
 export function AppSpotlight({
-  screen, hole, icon: Icon, title, body, index, total, skipLabel, backLabel, nextLabel, tapLabel, stepLabel,
+  screen, hole, kayo, title, body, index, total, skipLabel, backLabel, nextLabel, tapLabel, stepLabel,
   tap, touchable, onBack, onNext, onSkip,
 }: AppSpotlightProps) {
   const styles = useThemedStyles(createStyles);
@@ -80,17 +83,23 @@ export function AppSpotlight({
   }, [motion, pulse, tour.pulseMs]);
 
   const width = Math.min(tour.cardWidth, screen.width - tour.margin * 2);
+  const area = { top: insets.top + tour.margin, bottom: insets.bottom + tour.margin };
+  const stand = kayoStandHeight(tour.kayo.width);
+  const roomFor = hole ? Math.max(hole.y - tour.gap - area.top, screen.height - area.bottom - hole.y - hole.height - tour.kayo.gap) : 0;
+  const kayoTop = kayo && roomFor >= cardHeight + stand ? stand : 0;
   const place =
     hole &&
     placeCard({
       hole,
-      card: { width, height: cardHeight },
+      card: { width, height: cardHeight + kayoTop },
       screen,
-      insets: { top: insets.top + tour.margin, bottom: insets.bottom + tour.margin },
+      insets: area,
       gap: tour.gap,
       margin: tour.margin,
       tailInset: tour.cardRadius,
     });
+  // Kayo di sisi yang jauh dari ekor, dan matanya melihat ke sasaran.
+  const kayoRight = place?.side === 'below' && place.tail < width / 2 - 1;
 
   // Kotak sorotan dipecah jadi empat supaya lubangnya bisa disentuh saat diminta.
   const blockers =
@@ -140,7 +149,7 @@ export function AppSpotlight({
               {
                 width,
                 left: place.left,
-                top: place.top,
+                top: place.top + kayoTop,
                 opacity: enter,
                 transform: [
                   { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [place.side === 'below' ? -tour.rise : tour.rise, 0] }) },
@@ -148,6 +157,16 @@ export function AppSpotlight({
               },
             ]}
           >
+            {kayo && kayoTop > 0 && (
+              <AppKayoPeek
+                {...kayo}
+                lookX={kayoRight ? -0.6 : place.tail > width / 2 ? 0.7 : 0.4}
+                lookY={place.side === 'below' ? -0.7 : 0.6}
+                width={tour.kayo.width}
+                onTop
+                style={kayoRight ? { right: tour.kayo.side } : { left: -tour.kayo.side }}
+              />
+            )}
             <View
               style={[
                 styles.tail,
@@ -156,12 +175,7 @@ export function AppSpotlight({
               ]}
             />
             <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${stepLabel}. ${title}. ${body}`}>
-              <View style={styles.head}>
-                <View style={styles.tile}>
-                  <Icon size={tour.tileIcon} strokeWidth={2} color={colors.primary} />
-                </View>
-                <StepDots index={index} total={total} />
-              </View>
+              <StepDots index={index} total={total} />
               <Text style={styles.title}>{title}</Text>
               <Text style={styles.body}>{body}</Text>
             </View>
@@ -230,15 +244,6 @@ const createStyles = ({ kawal }: AppTheme) => {
     },
     tailTop: { top: -tour.tail / 2 },
     tailBottom: { bottom: -tour.tail / 2 },
-    head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    tile: {
-      width: tour.tile,
-      height: tour.tile,
-      borderRadius: tour.tileRadius,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.primarySoft,
-    },
     title: { ...text.tourTitle, color: colors.text, marginTop: tour.titleTop },
     body: { ...text.tourBody, color: colors.textMuted, marginTop: tour.bodyTop },
     actions: { flexDirection: 'row', alignItems: 'center', gap: space.s8, marginTop: space.s16 },

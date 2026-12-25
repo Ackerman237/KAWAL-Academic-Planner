@@ -233,6 +233,7 @@ export default function TasksScreen() {
         <TasksEmpty
           title={t('tasks.emptyFiltered')}
           body={t('tasks.emptyFilteredSub')}
+          kayo={{ mood: 'calm', item: 'magnifier' }}
           onReset={{ label: t('tasks.resetFilter'), onPress: resetFilters }}
         />
         {activeTab !== 'DONE' && nearest && type && (
@@ -269,12 +270,12 @@ export default function TasksScreen() {
 
   const renderActiveEmpty = () => {
     if (tasks.length > 0) {
-      return <TasksEmpty title={t('tasks.emptyAllDone')} body={t('tasks.emptyAllDoneSub')} />;
+      return <TasksEmpty title={t('tasks.emptyAllDone')} body={t('tasks.emptyAllDoneSub')} kayo={{ mood: 'happy', item: 'flag', tilt: -4 }} />;
     }
     return allCourses.length === 0 ? (
-      <TasksEmpty title={t('tasks.emptyNoCourse')} body={t('tasks.emptyNoCourseSub')} />
+      <TasksEmpty title={t('tasks.emptyNoCourse')} body={t('tasks.emptyNoCourseSub')} kayo={{ mood: 'calm', item: 'books' }} />
     ) : (
-      <TasksEmpty title={t('tasks.emptyNoTask')} body={t('tasks.emptyNoTaskSub')} />
+      <TasksEmpty title={t('tasks.emptyNoTask')} body={t('tasks.emptyNoTaskSub')} kayo={{ mood: 'eager', item: 'pencil' }} />
     );
   };
   const renderList = () => {
@@ -300,11 +301,11 @@ export default function TasksScreen() {
       return urgentTasks.length > 0 ? (
         urgentTasks.map(renderTaskCard)
       ) : (
-        <TasksEmpty title={t('tasks.urgentEmptyTitle')} body={t('tasks.urgentEmptySub')} />
+        <TasksEmpty title={t('tasks.urgentEmptyTitle')} body={t('tasks.urgentEmptySub')} kayo={{ mood: 'sleepy', item: 'cup' }} />
       );
     }
     if (doneTasks.length === 0) {
-      return <TasksEmpty title={t('tasks.doneEmptyTitle')} body={t('tasks.doneEmptySub')} />;
+      return <TasksEmpty title={t('tasks.doneEmptyTitle')} body={t('tasks.doneEmptySub')} kayo={{ mood: 'calm', item: 'check' }} />;
     }
     return (
       <>

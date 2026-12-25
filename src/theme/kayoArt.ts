@@ -6,9 +6,12 @@
  */
 import { KAWAL_ALARM, KAWAL_STORY as S } from './tokens.ts';
 
-export type KayoMood = 'calm' | 'happy' | 'eager' | 'thinking' | 'surprised';
+export type KayoMood = 'calm' | 'happy' | 'eager' | 'thinking' | 'surprised' | 'sleepy';
 export type KayoItem =
-  | 'none' | 'cap' | 'toga' | 'books' | 'pencil' | 'school' | 'calendar' | 'camera' | 'bell' | 'flag' | 'box';
+  | 'none' | 'cap' | 'toga' | 'books' | 'pencil' | 'school' | 'calendar' | 'camera' | 'bell' | 'flag' | 'box'
+  | 'magnifier' | 'cup' | 'home' | 'plus' | 'check' | 'photo' | 'alert';
+/** `snug`: tanpa ruang kosong di atas. `bust`: badannya saja, untuk ukuran ikon. */
+export type KayoFrame = 'full' | 'snug' | 'bust';
 
 export interface KayoLook {
   mood?: KayoMood;
@@ -18,6 +21,7 @@ export interface KayoLook {
   lookY?: number;
   /** Miring, derajat. */
   tilt?: number;
+  frame?: KayoFrame;
 }
 
 /**
@@ -25,6 +29,16 @@ export interface KayoLook {
  * ke tengah bidang (badannya agak ke kiri karena bendanya di kanan).
  */
 export const KAYO_ART = { x: -38, y: -46, w: 208, h: 170, feet: 118, offCenter: 14 } as const;
+
+/** Benda yang menjulang di atas kepala; bingkai `snug` memberinya ruang. */
+const TALL: Partial<Record<KayoItem, number>> = { cup: -20, flag: -42, cap: -24, toga: -26 };
+
+export function kayoBox(frame: KayoFrame = 'full', item: KayoItem = 'none') {
+  if (frame === 'bust') return { x: -2, y: -2, w: 108, h: 122 };
+  if (frame === 'full') return KAYO_ART;
+  const y = TALL[item] ?? -4;
+  return { x: KAYO_ART.x, y, w: KAYO_ART.w, h: KAYO_ART.feet + 4 - y };
+}
 
 const EYE = KAWAL_ALARM.screen.bg;
 const RED = '#C4524A';
@@ -58,6 +72,8 @@ function eyes(mood: KayoMood, lookX: number, lookY: number): string {
       );
     case 'thinking':
       return bar(37, 6.5) + bar(67, 3) + line(`M${58 + dx} ${y - 21}Q${67 + dx} ${y - 27} ${76 + dx} ${y - 22}`, EYE, 5);
+    case 'sleepy':
+      return line(`M${27 + dx} ${y}Q${36 + dx} ${y + 10} ${45 + dx} ${y}M${59 + dx} ${y}Q${68 + dx} ${y + 10} ${77 + dx} ${y}`, EYE, 6);
     default:
       return bar(37, 6.5) + bar(67, 6.5);
   }
@@ -80,6 +96,8 @@ const SCHOOL_WINDOWS = [108, 141]
 
 const CALENDAR_DAYS = Array.from({ length: 6 }, (_, i) =>
   box(7 + (i % 3) * 12, 19 + Math.floor(i / 3) * 11, 7, 7, 2, i === 4 ? RED : '#C9C5B4')).join('');
+
+const snooze = (x: number, y: number, s: number) => line(`M${x} ${y}h${s}l${-s} ${s}h${s}`, '#8F9A92', 3.4);
 
 interface ItemArt {
   back?: string;
@@ -141,6 +159,40 @@ const ITEMS: Record<KayoItem, ItemArt> = {
       fill('M-16 74L-34 91L-23 98L-9 86ZM120 74L138 91L127 98L113 86Z', '#DDBB8C') + box(33, 91, 38, 16, 4, PAPER) +
       line('M42 99H62', TAN, 3.4),
   },
+  magnifier: {
+    front:
+      line('M88 78L112 104', '#6E4526', 11) + line('M88 77L111 102', TAN_DARK, 7) +
+      `<circle cx="72" cy="61.5" r="23" fill="none" stroke="#33596A" stroke-width="7"/>` +
+      `<circle cx="72" cy="60" r="23" fill="#E4F1F3" stroke="${BLUE}" stroke-width="6"/>` +
+      line('M73 53V68', EYE, 17) + dot(76, 51, 3.6, PAPER) + line('M57 57Q58 51 62 47', '#FFFFFF', 3.6),
+  },
+  cup: {
+    shade: [90, 86, 40],
+    front:
+      line('M130 94Q144 94 143 102T130 109', '#3D6673', 5.5) + box(96, 86, 35, 32, 9, '#3D6673') + box(96, 86, 35, 27, 9, BLUE) +
+      box(96, 96, 35, 6, 0, '#DCEBEE') + line('M107 78Q102 72 107 66T107 54M120 78Q115 72 120 66T120 54', '#A9B7AC', 3.6) +
+      snooze(93, 24, 9) + snooze(108, 2, 14),
+  },
+  home: {
+    shade: [82, 82, 60],
+    front:
+      fill('M90 88L114 66L138 88V118H90Z', '#C9B48C') + fill('M90 88L114 66L138 88V113H90Z', '#EFE0C2') +
+      line('M83 93L114 66L145 93', RED_DARK, 7) + line('M83 90L114 63L145 90', RED, 7) + box(107, 97, 15, 21, 3, WOOD) +
+      dot(118, 108, 1.6, S.line) + box(94, 95, 9, 9, 2, BLUE) + box(126, 95, 9, 9, 2, BLUE),
+  },
+  plus: {
+    shade: [91, 74, 60],
+    front: dot(118, 95, 24, '#152A21') + dot(118, 91, 24, '#3E6B58') + line('M118 81V101M108 91H128', S.line, 6.5),
+  },
+  check: {
+    shade: [86, 78, 50],
+    front: box(92, 72, 47, 46, 13, '#2A6B56') + box(92, 72, 47, 40, 13, '#46A084') + line('M104 92L112.5 101L128 83', PAPER, 7),
+  },
+  photo: {
+    shade: [84, 74, 50],
+    front: `<g transform="rotate(8 116 92)">${box(90, 66, 52, 56, 7, '#BDBBAC')}${box(91, 67, 50, 51, 6, PAPER)}${box(97, 73, 38, 32, 3, '#7FA9B8')}${dot(116, 86, 7, '#F2D0B0')}${fill('M103 105Q104 94 116 94T129 105Z', RED)}</g>`,
+  },
+  alert: { front: line('M-14 24L-26 14M-18 44H-32M118 24L130 14M122 44H136', TAN, 5) },
 };
 
 const ITEM_SHADE = '#E6BD35';
@@ -153,10 +205,11 @@ function itemShade([x, y, w]: [number, number, number]): string {
 const loop = (x: number) =>
   `<rect x="${x}" y="1.9" width="7.2" height="25" rx="3.6" fill="none" stroke="${S.line}" stroke-width="3.75"/>`;
 
-export function kayoSvg({ mood = 'calm', item = 'none', lookX = 0, lookY = 0, tilt = 0 }: KayoLook): string {
+export function kayoSvg({ mood = 'calm', item = 'none', lookX = 0, lookY = 0, tilt = 0, frame }: KayoLook): string {
   const art = ITEMS[item];
+  const { x, y, w, h } = kayoBox(frame, item);
   return (
-    `<svg viewBox="${KAYO_ART.x} ${KAYO_ART.y} ${KAYO_ART.w} ${KAYO_ART.h}">${art.back ?? ''}` +
+    `<svg viewBox="${x} ${y} ${w} ${h}">${art.back ?? ''}` +
     `<g transform="rotate(${tilt} 52 118)">${loop(23.9)}${art.hat ? '' : loop(67.9)}` +
     `${box(0, 14, 104, 104, 24, S.lineShade)}${box(0, 14, 104, 96, 24, S.line)}` +
     `${art.shade ? itemShade(art.shade) : ''}${eyes(mood, lookX, lookY)}${art.hat ?? ''}</g>${art.front ?? ''}</svg>`

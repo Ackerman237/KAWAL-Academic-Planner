@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { kayoSvg, type KayoItem, type KayoMood } from '../src/theme/kayoArt.ts';
 
-const MOODS: KayoMood[] = ['calm', 'happy', 'eager', 'thinking', 'surprised'];
+const MOODS: KayoMood[] = ['calm', 'happy', 'eager', 'thinking', 'surprised', 'sleepy'];
 const ITEMS: KayoItem[] = [
   'none', 'cap', 'toga', 'books', 'pencil', 'school', 'calendar', 'camera', 'bell', 'flag', 'box',
+  'magnifier', 'cup', 'home', 'plus', 'check', 'photo', 'alert',
 ];
 
 test('Gambar Kayo utuh untuk semua ekspresi dan benda', () => {

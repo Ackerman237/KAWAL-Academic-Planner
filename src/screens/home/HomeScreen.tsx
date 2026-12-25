@@ -272,7 +272,7 @@ export default function HomeScreen() {
         }}
       >
         {mission && missionOpen && (
-          <View ref={missionRef} collapsable={false}>
+          <View ref={missionRef} collapsable={false} style={styles.mission}>
             <MissionCard
               mission={mission}
               onStart={startMission}

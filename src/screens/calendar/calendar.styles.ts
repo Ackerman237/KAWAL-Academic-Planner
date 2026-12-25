@@ -249,14 +249,6 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     borderColor: kawal.colors.line,
     backgroundColor: kawal.colors.surface,
   },
-  emptyIcon: {
-    width: kawal.calendar.emptyIcon,
-    height: kawal.calendar.emptyIcon,
-    borderRadius: kawal.radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: kawal.colors.primarySoft,
-  },
   emptyTitle: { ...kawal.text.agendaTitle, color: kawal.colors.text, textAlign: 'center' },
   emptyBody: { ...kawal.text.emptyBody, color: kawal.colors.textMuted, textAlign: 'center' },
 });

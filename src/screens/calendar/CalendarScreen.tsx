@@ -529,6 +529,7 @@ export default function CalendarScreen() {
                 body={t('calendar.emptyFilterSub')}
                 actionLabel={t('calendar.resetFilter')}
                 onAction={() => setFilter('ALL')}
+                kayo={{ mood: 'calm', item: 'magnifier' }}
               />
             )
           ) : (

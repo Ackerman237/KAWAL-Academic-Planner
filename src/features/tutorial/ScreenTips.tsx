@@ -9,7 +9,6 @@ import { isTipAllowed, nextTip, tipPosition, type Tip, type TipConditions, type 
 import { placeCard } from '../../domain/tutorial.ts';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { claimTip, hasTipQuota } from './tipSession.ts';
-import { TIP_ICONS } from './tipIcons.ts';
 import { createStyles } from './screenTips.styles.ts';
 import { useMeasuredTarget } from './useMeasuredTarget.ts';
 
@@ -133,7 +132,6 @@ export function ScreenTips({ screen, conditions = {}, paused = false, bottomClea
           )}
           <AppTipBubble
             key={tip.id}
-            icon={TIP_ICONS[tip.id]}
             title={t(`tips.${tip.id}.title`)}
             body={t(`tips.${tip.id}.body`)}
             doneLabel={t('actions.understood')}

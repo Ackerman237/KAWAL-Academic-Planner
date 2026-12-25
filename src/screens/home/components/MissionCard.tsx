@@ -4,8 +4,10 @@ import Svg, { Circle } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronRight, X } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
+import { AppKayoPeek } from '../../../components/ui/kawal/AppKayo.tsx';
 import { buildMission, type MissionStepId } from '../../../domain/mission.ts';
 import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
+import type { KayoLook } from '../../../theme/kayoArt.ts';
 import { createStyles } from './missionCard.styles.ts';
 
 interface MissionCardProps {
@@ -14,18 +16,27 @@ interface MissionCardProps {
   onClose: () => void;
 }
 
+/** Kayo makin senang tiap langkah; bendanya mengikuti langkah berikutnya. */
+const KAYO: Record<MissionStepId, KayoLook> = {
+  course: { mood: 'eager', item: 'books', lookX: -0.6, lookY: 0.5 },
+  schedule: { mood: 'eager', item: 'calendar', lookX: -0.6, lookY: 0.5 },
+  task: { mood: 'happy', item: 'pencil' },
+};
+
 /** Misi pertama untuk pengguna baru (23:8831). */
 export function MissionCard({ mission, onStart, onClose }: MissionCardProps) {
   const styles = useThemedStyles(createStyles);
   const { colors, mission: layout } = useTheme().theme.kawal;
   const { t } = useTranslation();
   const { items, done, total } = mission;
+  const next = items.find((item) => item.active)?.id ?? 'task';
   const radius = (layout.ring - layout.ringStroke) / 2;
   const length = 2 * Math.PI * radius;
   const circle = { cx: layout.ring / 2, cy: layout.ring / 2, r: radius, strokeWidth: layout.ringStroke, fill: 'none' };
 
   return (
     <View style={styles.card}>
+      <AppKayoPeek {...KAYO[next]} width={layout.kayo.width} onTop style={styles.kayo} />
       <View style={styles.head}>
         <View style={styles.ring} accessible accessibilityLabel={t('mission.progressA11y', { done, total })}>
           <Svg width={layout.ring} height={layout.ring} viewBox={`0 0 ${layout.ring} ${layout.ring}`}>

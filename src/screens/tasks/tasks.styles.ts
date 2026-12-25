@@ -116,14 +116,6 @@ export const createStyles = ({ kawal }: AppTheme) => {
       borderColor: colors.line,
       backgroundColor: colors.surface,
     },
-    emptyTile: {
-      width: tasks.emptyTile,
-      height: tasks.emptyTile,
-      borderRadius: radius.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.primarySoft,
-    },
     emptyTitle: { ...text.sheetTitle, color: colors.text, textAlign: 'center' },
     emptyBody: { ...text.emptyBody, color: colors.textMuted, textAlign: 'center' },
 

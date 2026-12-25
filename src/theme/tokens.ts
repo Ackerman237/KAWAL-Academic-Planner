@@ -409,8 +409,6 @@ export const KAWAL_TASKS = {
   dueIcon: 14,
   dueGap: 6,
   buttonPadding: 10,
-  emptyTile: 72,
-  emptyIcon: 32,
   emptyPadding: 28,
   // Mode pilih: bingkai dan tanda kartu terpilih, lalu bilah "Arsipkan".
   selectBorder: 2,
@@ -480,8 +478,6 @@ export const KAWAL_COURSES = {
   pillPaddingY: 9,
   pillPaddingX: 14,
   emptyHeight: 320,
-  emptyTile: 72,
-  emptyIcon: 32,
 } as const;
 
 // Detail mata kuliah (16:1477).
@@ -701,7 +697,6 @@ export const KAWAL_CALENDAR = {
   spineWidth: 16,
   spineDot: 14,
   rowGap: 16,
-  emptyIcon: 64,
   swipeDistance: 48,
   handleHeight: 16,
   handleIcon: 16,
@@ -738,7 +733,6 @@ export const KAWAL_HOME = {
   contentBottom: 120,
   sectionGap: 24,
   taskCardGap: 20,
-  emptyIcon: 72,
   updateDot: 14,
 } as const;
 
@@ -998,7 +992,7 @@ export const KAWAL_TOAST = { durationMs: 3000, fadeMs: 180, rise: 16, icon: 18, 
 
 // Bayangan lembut navbar dan tombol tambah.
 // Kayo di layar app (design-refs/kayo/contoh-pose.html).
-export const KAWAL_KAYO = { headroom: 22, hop: 18, duckMs: 170, hopMs: 560, smileMs: 1100 } as const;
+export const KAWAL_KAYO = { headroom: 22, hop: 18, duckMs: 170, hopMs: 560, smileMs: 1100, emptyWidth: 172 } as const;
 
 // Splash buka pertama dan cerita pembuka (design-refs/kayo). Selalu hijau tua, juga di mode gelap.
 // Angka dalam satuan bingkai 390 x 844.
@@ -1055,15 +1049,14 @@ export const KAWAL_TOUR = {
   enterMs: 220,
   rise: 8,
   cardWidth: 330,
-  cardHeight: 226,
+  cardHeight: 176,
   cardRadius: 28,
   margin: 16,
   gap: 26,
+  /** Kayo mengintip dari tepi atas kartu; `gap` = jarak sorotan ke Kayo. */
+  kayo: { width: 136, side: 8, gap: 14 },
   tail: 18,
   tailRadius: 4,
-  tile: 44,
-  tileRadius: 15,
-  tileIcon: 22,
   dot: 6,
   dotActive: 18,
   dotGap: 5,
@@ -1081,8 +1074,7 @@ export const KAWAL_TOUR = {
     height: 168,
     radius: 26,
     padding: 18,
-    tile: 40,
-    icon: 20,
+    kayo: 44,
     button: 40,
     buttonPadding: 25,
     gap: 27,
@@ -1093,6 +1085,8 @@ export const KAWAL_TOUR = {
 
 // Kartu "Misi pertama" di Beranda (23:8831).
 export const KAWAL_MISSION = {
+  /** Kayo berdiri di tepi atas kartu; `room` = ruang tambahan di atasnya. */
+  kayo: { width: 136, side: 4, room: 52 },
   padding: 12,
   rowGap: 6,
   headTop: 6,
@@ -1119,6 +1113,7 @@ export const KAWAL_HELP = {
   backIcon: 24,
   search: 48,
   searchTop: 6,
+  kayo: 144,
   searchGap: 10,
   icon: 18,
   check: 16,

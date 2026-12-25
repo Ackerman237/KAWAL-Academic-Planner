@@ -3,8 +3,9 @@ import { View, Text, ScrollView, DeviceEventEmitter } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, BookOpen, ChevronDown, Plus, Search } from 'lucide-react-native';
+import { AlertTriangle, ChevronDown, Plus, Search } from 'lucide-react-native';
 import { Pressable } from '../../components/ui/KawalPressable.tsx';
+import { AppKayoEmpty } from '../../components/ui/kawal/AppKayo.tsx';
 import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
 import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
@@ -160,9 +161,7 @@ export default function CoursesScreen() {
 
         {viewData.courses.length === 0 ? (
           <View style={styles.empty}>
-            <View style={styles.emptyTile}>
-              <BookOpen size={layout.emptyIcon} strokeWidth={2} color={colors.primary} />
-            </View>
+            <AppKayoEmpty mood="calm" item="books" />
             <Text style={styles.emptyTitle}>{t('courses.emptyTitle')}</Text>
             <Text style={styles.emptyBody}>{t('courses.emptySub')}</Text>
             <View ref={addRef} collapsable={false} style={styles.emptyAction}>

@@ -8,35 +8,33 @@ import {
   Flag,
   FlaskConical,
   GraduationCap,
-  House,
   Layers,
   ListChecks,
   MessageSquare,
   MousePointerClick,
   MoveVertical,
   Palette,
-  Plus,
   Repeat,
-  Target,
   Undo2,
-  User,
   type LucideIcon,
 } from 'lucide-react-native';
 import type { TutorialTargetId } from '../../domain/tutorial.ts';
+import type { KayoLook } from '../../theme/kayoArt.ts';
 import type { FeedbackKind } from '../../domain/feedback.ts';
 import type { HelpTopicId, TipId } from '../../domain/tips.ts';
 
-export const TOUR_ICONS: Partial<Record<TutorialTargetId, LucideIcon>> = {
-  'home-mission': Target,
-  'home-cards': House,
-  'home-empty': House,
-  'tab-courses': BookOpen,
-  'courses-add': BookOpen,
-  fab: Plus,
-  'add-menu': Plus,
-  'calendar-month': CalendarDays,
-  'tasks-list': ListChecks,
-  'home-avatar': User,
+/** Ekspresi dan benda Kayo di tiap langkah tur; arah matanya diatur kartu turnya. */
+export const TOUR_KAYO: Partial<Record<TutorialTargetId, KayoLook>> = {
+  'home-mission': { mood: 'eager', item: 'home' },
+  'home-cards': { mood: 'eager', item: 'home' },
+  'home-empty': { mood: 'eager', item: 'home' },
+  'tab-courses': { mood: 'calm', item: 'books' },
+  'courses-add': { mood: 'calm', item: 'books' },
+  fab: { mood: 'eager', item: 'plus' },
+  'add-menu': { mood: 'eager', item: 'plus' },
+  'calendar-month': { mood: 'thinking', item: 'calendar' },
+  'tasks-list': { mood: 'happy', item: 'check' },
+  'home-avatar': { mood: 'happy', item: 'photo', tilt: -4 },
 };
 
 export const TIP_ICONS: Record<TipId, LucideIcon> = {

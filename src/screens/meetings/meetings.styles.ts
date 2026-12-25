@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import type { AppTheme } from '../../theme/tokens.ts';
 
 export const createStyles = ({ kawal }: AppTheme) => {
-  const { colors, courseDetail: detail, courses, meeting, text, radius, space, border } = kawal;
+  const { colors, courseDetail: detail, meeting, text, radius, space, border } = kawal;
   const card = { backgroundColor: colors.surface, borderWidth: border.thin, borderColor: colors.line } as const;
   const center = { alignItems: 'center', justifyContent: 'center' } as const;
   const row = { ...card, borderRadius: radius.field, padding: meeting.rowPadding } as const;
@@ -70,7 +70,6 @@ export const createStyles = ({ kawal }: AppTheme) => {
       paddingHorizontal: space.s24,
       borderRadius: radius.lg,
     },
-    emptyTile: { width: courses.emptyTile, height: courses.emptyTile, borderRadius: radius.pill, backgroundColor: colors.primarySoft, ...center },
     emptyTitle: { ...text.sheetTitle, color: colors.text, textAlign: 'center' },
     emptyBody: { ...text.emptyBody, color: colors.textMuted, textAlign: 'center' },
     infoRow: { flexDirection: 'row', gap: space.s8, paddingTop: space.s4 },

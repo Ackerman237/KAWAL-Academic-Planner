@@ -2,13 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useMotion } from '../../../features/device/useMotion.ts';
-import { KAYO_ART, kayoSvg, type KayoLook } from '../../../theme/kayoArt.ts';
+import { KAYO_ART, kayoBox, kayoSvg, type KayoLook } from '../../../theme/kayoArt.ts';
 import { KAWAL_KAYO } from '../../../theme/tokens.ts';
 
-/** Kayo diam; `width` lebar seluruh bidang gambar, badannya setengahnya. */
-export const AppKayo = React.memo(function AppKayo({ width, mood, item, lookX, lookY, tilt }: KayoLook & { width: number }) {
-  const xml = useMemo(() => kayoSvg({ mood, item, lookX, lookY, tilt }), [mood, item, lookX, lookY, tilt]);
-  return <SvgXml xml={xml} width={width} height={(width * KAYO_ART.h) / KAYO_ART.w} />;
+/** Kayo diam; `width` lebar seluruh bidang gambar, badannya setengahnya (kecuali `frame="bust"`). */
+export const AppKayo = React.memo(function AppKayo({ width, mood, item, lookX, lookY, tilt, frame }: KayoLook & { width: number }) {
+  const xml = useMemo(() => kayoSvg({ mood, item, lookX, lookY, tilt, frame }), [mood, item, lookX, lookY, tilt, frame]);
+  const box = kayoBox(frame, item);
+  return <SvgXml xml={xml} width={width} height={(width * box.h) / box.w} />;
 });
 
 interface AppKayoPeekProps extends KayoLook {
@@ -20,6 +21,8 @@ interface AppKayoPeekProps extends KayoLook {
   /** Berubah = Kayo melompat senang. */
   cheer?: string;
   visible?: boolean;
+  /** Berdiri di tepi atas induknya. */
+  onTop?: boolean;
   /** Jeda sebelum muncul pertama kali. */
   delay?: number;
   /** Badannya tepat di tengah induk, bukan bidang gambarnya. */
@@ -42,7 +45,7 @@ const hopShift = (unit: number) =>
  * Memakai `Animated` bawaan karena layar pemakainya punya Modal.
  */
 export function AppKayoPeek({
-  width, cut = KAYO_ART.feet, change = 'duck', cheer, visible = true, delay = 0, centered, style, ...look
+  width, cut = KAYO_ART.feet, change = 'duck', cheer, visible = true, delay = 0, centered, onTop, style, ...look
 }: AppKayoPeekProps) {
   const motion = useMotion();
   const [shown, setShown] = useState<KayoLook>(look);
@@ -116,6 +119,8 @@ export function AppKayoPeek({
       importantForAccessibility="no-hide-descendants"
       style={[
         { width, height, overflow: 'hidden' },
+        // Bukan bottom 100%: persen dihitung tanpa ruang dalam induknya.
+        onTop && { position: 'absolute', top: -height },
         centered && { marginLeft: (KAYO_ART.offCenter * 2 * width) / KAYO_ART.w },
         style,
       ]}
@@ -136,3 +141,15 @@ export function AppKayoPeek({
     </View>
   );
 }
+
+/** Kayo di kartu "belum ada isinya". */
+export function AppKayoEmpty(look: KayoLook) {
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <AppKayo {...look} width={KAWAL_KAYO.emptyWidth} frame="snug" />
+    </View>
+  );
+}
+
+/** Tinggi Kayo dari telapak kaki sampai gantungannya, untuk menaruhnya di atas tepi sebuah kartu. */
+export const kayoStandHeight = (width: number) => (KAYO_ART.feet * width) / KAYO_ART.w;

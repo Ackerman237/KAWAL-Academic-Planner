@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Check, ChevronRight, RefreshCw, Search } from 'lucide-react-native';
 import { Pressable } from '../../../components/ui/KawalPressable.tsx';
 import { AppButton } from '../../../components/ui/kawal/AppButton.tsx';
+import { AppKayoEmpty, AppKayoPeek } from '../../../components/ui/kawal/AppKayo.tsx';
 import { AppSheet } from '../../../components/ui/kawal/AppSheet.tsx';
 import { tutorialRepo } from '../../../data/repositories/tutorialRepo.ts';
 import { HELP_SECTIONS, isTopicRead, matchesQuery, type HelpTopic } from '../../../domain/tips.ts';
@@ -123,18 +124,21 @@ export default function HelpScreen() {
         </Pressable>
         <Text style={styles.title} accessibilityRole="header">{t('help.title')}</Text>
 
-        <View style={styles.search}>
-          <Search size={help.icon} strokeWidth={2} color={colors.textMuted} />
-          <TextInput
-            style={styles.input}
-            value={query}
-            onChangeText={setQuery}
-            placeholder={t('help.search')}
-            placeholderTextColor={colors.textMuted}
-            returnKeyType="search"
-            numberOfLines={1}
-            accessibilityLabel={t('help.search')}
-          />
+        <View style={styles.searchArea}>
+          <AppKayoPeek mood="calm" item="magnifier" lookY={0.3} width={help.kayo} onTop visible={query.trim() === ''} style={styles.kayo} />
+          <View style={styles.search}>
+            <Search size={help.icon} strokeWidth={2} color={colors.textMuted} />
+            <TextInput
+              style={styles.input}
+              value={query}
+              onChangeText={setQuery}
+              placeholder={t('help.search')}
+              placeholderTextColor={colors.textMuted}
+              returnKeyType="search"
+              numberOfLines={1}
+              accessibilityLabel={t('help.search')}
+            />
+          </View>
         </View>
 
         {query.trim() === '' && (
@@ -164,7 +168,12 @@ export default function HelpScreen() {
             <View style={styles.group}>{feedback.map(renderFeedback)}</View>
           </View>
         )}
-        {sections.length + feedback.length === 0 && <Text style={styles.empty}>{t('help.notFound')}</Text>}
+        {sections.length + feedback.length === 0 && (
+          <View style={styles.notFound}>
+            <AppKayoEmpty mood="calm" item="magnifier" />
+            <Text style={styles.empty}>{t('help.notFound')}</Text>
+          </View>
+        )}
 
         <Pressable style={styles.reset} onPress={resetTips} accessibilityRole="button">
           <Text style={styles.resetText}>{t('help.reset')}</Text>

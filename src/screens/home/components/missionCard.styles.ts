@@ -13,6 +13,7 @@ export const createStyles = ({ kawal }: AppTheme) => {
       backgroundColor: colors.surface,
       ...shadows.mission,
     },
+    kayo: { right: mission.kayo.side },
     head: {
       flexDirection: 'row',
       gap: space.s16,

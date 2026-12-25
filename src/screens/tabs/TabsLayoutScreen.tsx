@@ -11,11 +11,10 @@ import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
 import { AppSpotlight } from '../../components/ui/kawal/AppSpotlight.tsx';
 import { useAppTutorial } from '../../hooks/useAppTutorial.ts';
 import { spotlightHole, tourTextKey } from '../../domain/tutorial.ts';
-import { TOUR_ICONS } from '../../features/tutorial/tipIcons.ts';
+import { TOUR_KAYO } from '../../features/tutorial/tipIcons.ts';
 import { useMeasuredTarget } from '../../features/tutorial/useMeasuredTarget.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { House } from 'lucide-react-native';
 import { blendHex } from '../../theme/scheme.ts';
 import { NavBar, type NavBarProps } from './components/NavBar.tsx';
 import { AddButton } from './components/AddButton.tsx';
@@ -276,7 +275,7 @@ export default function TabsLayoutScreen() {
           key={spot ? `${tourId}:${spot.id}` : 'waiting'}
           screen={{ width: screenWidth, height: rootHeight }}
           hole={spot && spotlightHole(spot.id, spot.rect, tourSizes)}
-          icon={(spot && TOUR_ICONS[spot.id]) ?? House}
+          kayo={spot ? TOUR_KAYO[spot.id] : undefined}
           title={spot ? t(`tutorial.steps.${tourTextKey(spot.id, hasCourses)}.title`) : ''}
           body={spot ? t(`tutorial.steps.${tourTextKey(spot.id, hasCourses)}.body`) : ''}
           index={tourIndex}

@@ -12,6 +12,9 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     gap: kawal.home.sectionGap,
   },
 
+  /** Ruang untuk Kayo yang berdiri di atas kartunya. */
+  mission: { marginTop: kawal.mission.kayo.room },
+
   hero: {
     paddingHorizontal: kawal.space.s20,
     paddingBottom: kawal.home.heroBottom,
@@ -100,15 +103,6 @@ export const createStyles = ({ kawal }: AppTheme) => StyleSheet.create({
     borderWidth: kawal.border.thin,
     borderColor: kawal.colors.line,
     backgroundColor: kawal.colors.surface,
-  },
-  emptyIcon: {
-    width: kawal.home.emptyIcon,
-    height: kawal.home.emptyIcon,
-    borderRadius: kawal.radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: kawal.colors.primarySoft,
-    marginBottom: kawal.space.s4,
   },
   emptyTitle: { ...kawal.text.sheetTitle, color: kawal.colors.text, textAlign: 'center' },
   emptyBody: { ...kawal.text.emptyBody, color: kawal.colors.textMuted },

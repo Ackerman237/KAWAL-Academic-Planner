@@ -10,12 +10,13 @@ export const createStyles = ({ kawal }: AppTheme) => {
     back: { ...tile, width: size.touch, height: size.touch, marginLeft: -help.backPull },
     title: { ...text.helpTitle, color: colors.text, marginTop: space.s12 },
 
+    searchArea: { marginTop: help.searchTop },
+    kayo: { right: 0 },
     search: {
       height: help.search,
       flexDirection: 'row',
       alignItems: 'center',
       gap: help.searchGap,
-      marginTop: help.searchTop,
       paddingHorizontal: space.s16,
       borderRadius: radius.pill,
       borderWidth: border.thin,
@@ -64,7 +65,8 @@ export const createStyles = ({ kawal }: AppTheme) => {
     badgeText: { ...text.panelHint, color: hero.bg },
     divider: { height: border.thin, marginLeft: help.dividerInset, backgroundColor: colors.line },
 
-    empty: { ...text.emptyBody, marginTop: space.s24, color: colors.textMuted, textAlign: 'center' },
+    notFound: { alignItems: 'center', gap: space.s16, marginTop: space.s24 },
+    empty: { ...text.emptyBody, color: colors.textMuted, textAlign: 'center' },
     reset: { alignSelf: 'center', marginTop: space.s16, paddingVertical: space.s12, paddingHorizontal: space.s16 },
     resetText: { ...text.buttonSmall, color: colors.textMuted },
 
