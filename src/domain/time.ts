@@ -1,8 +1,4 @@
 import { daysFull, monthsFull } from '../i18n/dateNames.ts';
-/**
- * Utilitas Tanggal Kalender Murni (Pure Calendar Date Utils)
- * Bekerja dalam UTC untuk menghindari pergeseran zona waktu (WIB/WITA/WIT).
- */
 
 const MS_PER_DAY = 86_400_000;
 
@@ -21,18 +17,12 @@ function formatDateUtc(d: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-/**
- * Menghasilkan ISO weekday (1 = Senin, ..., 7 = Minggu).
- */
 export function isoWeekday(dateStr: string): number {
   const d = parseDateUtc(dateStr);
-  const day = d.getUTCDay(); // 0 = Minggu, 1 = Senin, ...
+  const day = d.getUTCDay();
   return day === 0 ? 7 : day;
 }
 
-/**
- * Mengembalikan array tanggal 'YYYY-MM-DD' dari `from` sampai `to` inklusif.
- */
 export function eachDate(from: string, to: string): string[] {
   const out: string[] = [];
   const current = parseDateUtc(from);
@@ -45,9 +35,6 @@ export function eachDate(from: string, to: string): string[] {
   return out;
 }
 
-/**
- * Mengembalikan tanggal hari Senin pada minggu dari tanggal yang diberikan.
- */
 export function mondayOf(dateStr: string): string {
   const d = parseDateUtc(dateStr);
   const weekday = isoWeekday(dateStr);
@@ -55,9 +42,6 @@ export function mondayOf(dateStr: string): string {
   return formatDateUtc(d);
 }
 
-/**
- * Menghasilkan 'YYYY-MM-DD' lokal dari epoch ms.
- */
 export function localDateStr(ms: number): string {
   const d = new Date(ms);
   const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -65,16 +49,10 @@ export function localDateStr(ms: number): string {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
-/**
- * Mengembalikan tanggal 'YYYY-MM-DD' menurut zona waktu perangkat (bukan UTC).
- */
 export function localTodayStr(now: number): string {
   return localDateStr(now);
 }
 
-/**
- * Label tanggal pendek dari 'YYYY-MM-DD' sesuai bahasa aktif: "Jumat, 20 Nov".
- */
 export function formatDateIndoShort(dateStr: string): string {
   const parts = dateStr.split('-');
   const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12);
@@ -82,17 +60,17 @@ export function formatDateIndoShort(dateStr: string): string {
   return `${daysFull()[d.getDay()]}, ${d.getDate()} ${monthShort}`;
 }
 
-/**
- * Label tanggal lengkap dengan tahun dari 'YYYY-MM-DD' sesuai bahasa aktif: "1 Sep 2026".
- */
+/** "Rabu, 7 Januari". */
+export function formatDateIndoDay(dateStr: string): string {
+  const d = parseDateUtc(dateStr);
+  return `${daysFull()[d.getUTCDay()]}, ${d.getUTCDate()} ${monthsFull()[d.getUTCMonth()]}`;
+}
+
 export function formatDateIndoMedium(dateStr: string): string {
   const d = parseDateUtc(dateStr);
   const monthShort = (monthsFull()[d.getUTCMonth()] ?? '').slice(0, 3);
   return `${d.getUTCDate()} ${monthShort} ${d.getUTCFullYear()}`;
 }
-/**
- * Menghitung selisih minggu penuh dari Senin referensi ke tanggal target.
- */
 export function weeksSince(mondayRef: string, targetDate: string): number {
   const ref = parseDateUtc(mondayRef);
   const target = parseDateUtc(targetDate);
@@ -100,15 +78,10 @@ export function weeksSince(mondayRef: string, targetDate: string): number {
   return Math.floor(diffDays / 7);
 }
 
-/**
- * Memformat menit dalam sehari (0 - 1440) menjadi format jam "HH:MM" (misal 600 -> "10:00").
- */
-/** Batasi jam ke 0-23. Input tak valid menjadi 0. */
 export function clampHour(h: number): number {
   return Number.isFinite(h) ? Math.min(23, Math.max(0, Math.trunc(h))) : 0;
 }
 
-/** Batasi menit ke 0-59. Input tak valid menjadi 0. */
 export function clampMinute(m: number): number {
   return Number.isFinite(m) ? Math.min(59, Math.max(0, Math.trunc(m))) : 0;
 }
@@ -120,33 +93,26 @@ export function formatMinutesToTime(min: number): string {
 }
 
 export interface MonthGridCell {
-  date: string; // 'YYYY-MM-DD'
-  dayNumber: number; // 1..31
+  date: string;
+  dayNumber: number;
   isCurrentMonth: boolean;
   isSunday: boolean;
 }
 
-/**
- * Membentuk matriks 35 atau 42 sel kalender bulan (7 kolom: Sen..Min)
- * Termasuk leading days dari bulan sebelumnya dan trailing days dari bulan berikutnya.
- */
 export function buildMonthGridMatrix(dateStr: string): MonthGridCell[] {
   const parts = dateStr.split('-');
   const year = Number(parts[0]);
   const monthIdx = Number(parts[1]) - 1;
 
-  // Tanggal 1 bulan ini
   const firstDayStr = `${year}-${String(monthIdx + 1).padStart(2, '0')}-01`;
-  const firstDayWeekday = isoWeekday(firstDayStr); // 1 = Sen, ..., 7 = Min
+  const firstDayWeekday = isoWeekday(firstDayStr);
 
-  // Tanggal terakhir bulan ini
   const lastDayDate = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
   const lastDayStr = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(lastDayDate).padStart(2, '0')}`;
   const lastDayWeekday = isoWeekday(lastDayStr);
 
   const cells: MonthGridCell[] = [];
 
-  // 1. Hari-hari trailing dari bulan sebelumnya
   const prevCount = (firstDayWeekday - 1 + 7) % 7;
   if (prevCount > 0) {
     const prevMonthLastDate = new Date(Date.UTC(year, monthIdx, 0)).getUTCDate();
@@ -164,7 +130,6 @@ export function buildMonthGridMatrix(dateStr: string): MonthGridCell[] {
     }
   }
 
-  // 2. Hari-hari di bulan berjalan
   for (let d = 1; d <= lastDayDate; d++) {
     const dStr = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     cells.push({
@@ -175,7 +140,6 @@ export function buildMonthGridMatrix(dateStr: string): MonthGridCell[] {
     });
   }
 
-  // 3. Hari-hari leading dari bulan berikutnya
   const nextCount = (7 - (lastDayWeekday % 7)) % 7;
   if (nextCount > 0) {
     const nextYear = monthIdx === 11 ? year + 1 : year;
@@ -194,4 +158,28 @@ export function buildMonthGridMatrix(dateStr: string): MonthGridCell[] {
   return cells;
 }
 
+export function getLocalTimezoneLabel(timeZone?: string): string {
+  const tz = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (tz === 'Asia/Jakarta' || tz === 'Asia/Pontianak') return 'WIB';
+  if (tz === 'Asia/Makassar' || tz === 'Asia/Ujung_Pandang') return 'WITA';
+  if (tz === 'Asia/Jayapura') return 'WIT';
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      timeZoneName: 'short',
+    }).formatToParts(new Date());
+    return parts.find((p) => p.type === 'timeZoneName')?.value ?? '';
+  } catch {
+    return '';
+  }
+}
 
+
+
+
+/** "2 Feb – 20 Jun 2026"; tahun awal ditulis hanya bila beda tahun. */
+export function formatDateRangeMedium(startDate: string, endDate: string): string {
+  const start = formatDateIndoMedium(startDate);
+  const sameYear = startDate.slice(0, 4) === endDate.slice(0, 4);
+  return `${sameYear ? start.slice(0, start.lastIndexOf(' ')) : start} – ${formatDateIndoMedium(endDate)}`;
+}

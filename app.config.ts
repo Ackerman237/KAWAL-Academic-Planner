@@ -5,33 +5,31 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: BRAND.appName,
   slug: BRAND.appSlug,
-  version: '1.0.0',
+  version: '1.3.0',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   scheme: BRAND.urlScheme,
   icon: './assets/icon.png',
   newArchEnabled: true,
   splash: {
-    // Gambar transparan: logo statis tidak ditampilkan, logo muncul lewat animasi splash di aplikasi.
     image: './assets/splash-blank.png',
     resizeMode: 'contain',
-    backgroundColor: '#F5F0E6',
+    backgroundColor: '#264236',
   },
   android: {
     package: BRAND.appId,
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
-      backgroundColor: '#F5F0E6',
+      backgroundColor: '#264236',
+      monochromeImage: './assets/adaptive-icon-mono.png',
     },
     permissions: [
-      // Android 13+ memberi USE_EXACT_ALARM otomatis (app jadwal/pengingat), sehingga alarm tepat waktu.
-      // SCHEDULE_EXACT_ALARM hanya dipakai Android 12 ke bawah (ditandai maxSdkVersion 32 di manifest).
       'SCHEDULE_EXACT_ALARM',
       'USE_EXACT_ALARM',
       'RECEIVE_BOOT_COMPLETED',
       'POST_NOTIFICATIONS',
+      'REQUEST_INSTALL_PACKAGES',
     ],
-    // Tidak dipakai kode (alarm memakai full-screen intent, berkas lewat document picker).
     blockedPermissions: [
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
@@ -46,7 +44,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-sqlite',
+    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#264236' }],
   ],
+  extra: {
+    // Web Client ID bersifat publik (bukan rahasia). Client secret TIDAK dipakai di aplikasi.
+    googleWebClientId: process.env.GOOGLE_WEB_CLIENT_ID ?? '',
+  },
   experiments: {
     typedRoutes: true,
   },

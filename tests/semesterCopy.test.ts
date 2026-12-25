@@ -60,7 +60,6 @@ test('copySemesterPlan: clones courses and maps event courseIds accurately', () 
     now: 5000,
   });
 
-  // Verify Course
   assert.equal(result.courses.length, 1);
   const clonedCourse = result.courses[0];
   assert.equal(clonedCourse.semesterId, 'sem-6');
@@ -68,7 +67,6 @@ test('copySemesterPlan: clones courses and maps event courseIds accurately', () 
   assert.equal(clonedCourse.createdAt, 5000);
   assert.equal(result.courseIdMap['c-old-1'], clonedCourse.id);
 
-  // Verify Events: only WEEKLY event is copied, exam is ignored
   assert.equal(result.events.length, 1);
   const clonedEvent = result.events[0];
   assert.equal(clonedEvent.semesterId, 'sem-6');

@@ -4,25 +4,7 @@ import i18n from '../i18n/index.ts';
 import { CURRENT_SCHEMA_VERSION, MAX_BACKUP_BYTES } from './backup.ts';
 import { randomBytes } from './randomBytes.ts';
 
-/**
- * Format berkas cadangan `.kbk` (semua angka big-endian):
- *
- *  0..3   magic "KBK1"
- *  4      versi format (1)
- *  5      flag: 0 = polos, 1 = terenkripsi
- *  6..7   schemaVersion data (uint16), terbaca TANPA password
- *  --- hanya bila terenkripsi ---
- *  8      id KDF (1 = scrypt)
- *  9      log2(N)
- *  10     r
- *  11     p
- *  12..27 salt (16 byte)
- *  28..51 nonce XChaCha20 (24 byte)
- *  --- payload ---
- *  polos:       JSON envelope UTF-8
- *  terenkripsi: ciphertext + tag Poly1305 (16 byte); seluruh header menjadi AAD
- */
-export const KBK_MAGIC = [0x4b, 0x42, 0x4b, 0x31] as const; // "KBK1"
+export const KBK_MAGIC = [0x4b, 0x42, 0x4b, 0x31] as const;
 export const KBK_FORMAT_VERSION = 1;
 export const KBK_PLAIN_HEADER_BYTES = 8;
 export const KBK_ENCRYPTED_HEADER_BYTES = 52;
@@ -41,9 +23,7 @@ export interface KdfParams {
   p: number;
 }
 
-/** scrypt N=2^13, r=8, p=1 (~8 MB). JS murni di Hermes: N=2^15 diukur >20 detik di perangkat uji. Disimpan di header, jadi bisa disetel tanpa memutus berkas lama. */
 export const DEFAULT_KDF: KdfParams = { log2N: 13, r: 8, p: 1 };
-/** Batas atas parameter dari berkas tak tepercaya, agar berkas rekaan tidak menghabiskan memori. */
 const MAX_LOG2N = 16;
 const MAX_R = 16;
 const MAX_P = 4;
@@ -92,10 +72,6 @@ function writeBaseHeader(header: Uint8Array, flag: number, schemaVersion: number
   header[7] = schemaVersion & 0xff;
 }
 
-/**
- * Membungkus JSON envelope menjadi berkas `.kbk`.
- * Tanpa `password` hasilnya polos; dengan `password` dienkripsi XChaCha20-Poly1305.
- */
 export async function encodeKbk(
   json: string,
   schemaVersion: number,
@@ -136,7 +112,6 @@ export async function encodeKbk(
   return { ok: true, bytes: out };
 }
 
-/** Membaca versi skema dari header tanpa password; null bila bukan berkas .kbk. */
 export function peekKbkHeader(
   bytes: Uint8Array
 ): { encrypted: boolean; schemaVersion: number } | null {
@@ -147,10 +122,6 @@ export function peekKbkHeader(
   return { encrypted: bytes[5] === FLAG_ENCRYPTED, schemaVersion: ((bytes[6] ?? 0) << 8) | (bytes[7] ?? 0) };
 }
 
-/**
- * Membuka berkas `.kbk` menjadi JSON envelope. Urutan penolakan: ukuran, magic, terpotong,
- * versi format/flag, schemaVersion lebih baru (sebelum meminta password), password, autentikasi.
- */
 export async function decodeKbk(bytes: Uint8Array, password?: string): Promise<DecodeKbkResult> {
   if (bytes.length > MAX_BACKUP_BYTES) {
     return fail('tooBig', i18n.t('validation.backupTooBig', { size: (bytes.length / (1024 * 1024)).toFixed(1) }));
@@ -165,7 +136,6 @@ export async function decodeKbk(bytes: Uint8Array, password?: string): Promise<D
     return fail('unsupportedFormat');
   }
 
-  // Tolak versi skema lebih baru sebelum meminta password.
   if (head.schemaVersion > CURRENT_SCHEMA_VERSION) {
     return fail('newerSchema', i18n.t('validation.backupNewer', { version: head.schemaVersion }));
   }
@@ -194,7 +164,6 @@ export async function decodeKbk(bytes: Uint8Array, password?: string): Promise<D
     const plain = cipher.decrypt(bytes.subarray(KBK_ENCRYPTED_HEADER_BYTES));
     return { ok: true, json: new TextDecoder().decode(plain), encrypted: true, schemaVersion: head.schemaVersion };
   } catch {
-    // Password salah, header diubah, dan ciphertext rusak tidak bisa dibedakan secara kripto.
     return fail('wrongPasswordOrCorrupt');
   }
 }

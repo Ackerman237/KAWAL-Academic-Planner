@@ -1,8 +1,9 @@
 import type { Semester } from '../../domain/types.ts';
 import { sortSemestersByDisplayOrder } from '../../domain/semesterOrder.ts';
+import { alignValidFrom } from '../../domain/semesterPeriod.ts';
+import { localTodayStr } from '../../domain/time.ts';
 import { getDb } from '../db/client.ts';
 
-/** Kolom yang ditulis saat menyimpan semester, dengan upsert per-PK. */
 export const SEMESTER_UPSERT_SQL = `
   INSERT INTO semesters (id, name, start_date, end_date, is_active, archived_at, created_at, updated_at)
   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -24,23 +25,27 @@ export const SEMESTER_ACTIVATE_SQL =
 export const SEMESTER_PERIOD_UPDATE_SQL =
   'UPDATE semesters SET start_date = ?, end_date = ?, updated_at = ? WHERE id = ?;';
 
-/**
- * Event kuliah menyalin `valid_until` dari periode semester saat dibuat, jadi
- * batas akhirnya harus ikut digeser saat periode semester diperbarui —
- * kalau tidak, Kalender tetap memakai tanggal lama tanpa terlihat.
- */
+// Jadwal lama yang sudah diganti lewat "Ubah jadwal" (id penggantinya `<akar>@<tanggal>`)
+// tidak boleh ikut digeser, supaya tidak hidup lagi.
+const NOT_REPLACED_SQL = `NOT EXISTS (SELECT 1 FROM events AS newer WHERE newer.deleted_at IS NULL
+  AND instr(newer.id, '@') > 0
+  AND substr(newer.id, 1, instr(newer.id, '@') - 1) =
+    CASE WHEN instr(events.id, '@') > 0 THEN substr(events.id, 1, instr(events.id, '@') - 1) ELSE events.id END
+  AND substr(newer.id, instr(newer.id, '@') + 1) >
+    CASE WHEN instr(events.id, '@') > 0 THEN substr(events.id, instr(events.id, '@') + 1) ELSE '' END)`;
+
 export const SEMESTER_EVENT_PERIOD_SYNC_SQL =
-  'UPDATE events SET valid_until = ?, updated_at = ? WHERE semester_id = ? AND course_id IS NOT NULL;';
+  `UPDATE events SET valid_until = ?, updated_at = ? WHERE semester_id = ? AND course_id IS NOT NULL AND ${NOT_REPLACED_SQL};`;
+
+export const SEMESTER_WEEKLY_EVENTS_SQL =
+  `SELECT id, valid_from, interval_weeks FROM events WHERE semester_id = ? AND course_id IS NOT NULL AND repeat = 'WEEKLY' AND valid_from IS NOT NULL AND ${NOT_REPLACED_SQL};`;
+
+export const EVENT_VALID_FROM_UPDATE_SQL =
+  'UPDATE events SET valid_from = ?, updated_at = ? WHERE id = ?;';
 
 export type SqlParam = string | number | null;
 export type SqlRunner = (sql: string, params: SqlParam[]) => void;
 
-/**
- * Urutan tulis semester baru: selalu masuk sebagai non-aktif lebih dulu, baru
- * diaktifkan. Wajib begitu karena `ux_semesters_one_active` hanya mengizinkan
- * satu baris `is_active = 1`; menulis langsung `is_active = 1` akan memicu
- * konflik indeks dan (pada `INSERT OR REPLACE`) menghapus semester lama.
- */
 export function applySemesterCreate(
   run: SqlRunner,
   semester: Semester,
@@ -65,16 +70,11 @@ export function applySemesterCreate(
   }
 }
 
-/**
- * Mengambil seluruh semester dari SQLite lokal.
- * Fallback [] ketika DB tidak siap (test runner / native belum termuat).
- */
 export function getSemestersFromDb(): Semester[] {
   const db = getDb();
   if (!db) return [];
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const rows = expoDb.getAllSync(
@@ -101,18 +101,11 @@ export function getSemestersFromDb(): Semester[] {
   }
 }
 
-/**
- * Menyimpan semester ke SQLite (upsert per-id), dipakai saat restore backup.
- * Sengaja TIDAK memakai `INSERT OR REPLACE`: REPLACE menghapus baris yang
- * bentrok lebih dulu, sehingga menabrak FK `ON DELETE RESTRICT` dari
- * courses/events/tasks (dan bisa menghapus data tanpa error).
- */
 export function upsertSemesterToDb(semester: Semester): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.runSync(SEMESTER_UPSERT_SQL, [
@@ -131,16 +124,11 @@ export function upsertSemesterToDb(semester: Semester): void {
   }
 }
 
-/**
- * Membuat semester baru dan (opsional) langsung mengaktifkannya dalam satu
- * transaksi, sehingga tidak pernah ada state "tersimpan tapi tidak aktif".
- */
 export function createSemesterInDb(semester: Semester, makeActive: boolean): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.withTransactionSync(() => {
@@ -156,15 +144,11 @@ export function createSemesterInDb(semester: Semester, makeActive: boolean): voi
   }
 }
 
-/**
- * Menjadikan semester tertentu sebagai satu-satunya semester aktif.
- */
 export function setActiveSemesterInDb(semesterId: string): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const now = Date.now();
@@ -178,26 +162,29 @@ export function setActiveSemesterInDb(semesterId: string): void {
   }
 }
 
-/**
- * Memperbarui periode semester dan menyamakan batas akhir event kuliahnya
- * dalam satu transaksi, sehingga Kalender ikut bergeser.
- */
 export function updateSemesterPeriodInDb(
   semesterId: string,
-  startDate: string,
-  endDate: string
+  startDate: string | undefined,
+  endDate: string | undefined
 ): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const now = Date.now();
+    const today = localTodayStr(now);
     expoDb.withTransactionSync(() => {
-      expoDb.runSync(SEMESTER_PERIOD_UPDATE_SQL, [startDate, endDate, now, semesterId]);
-      expoDb.runSync(SEMESTER_EVENT_PERIOD_SYNC_SQL, [endDate, now, semesterId]);
+      expoDb.runSync(SEMESTER_PERIOD_UPDATE_SQL, [startDate ?? null, endDate ?? null, now, semesterId]);
+      expoDb.runSync(SEMESTER_EVENT_PERIOD_SYNC_SQL, [endDate ?? null, now, semesterId]);
+      const rows = expoDb.getAllSync(SEMESTER_WEEKLY_EVENTS_SQL, [semesterId]) as any[];
+      for (const row of rows) {
+        const validFrom = alignValidFrom(row.valid_from, startDate, row.interval_weeks, today);
+        if (validFrom !== row.valid_from) {
+          expoDb.runSync(EVENT_VALID_FROM_UPDATE_SQL, [validFrom, now, row.id]);
+        }
+      }
     });
   } catch (err) {
     console.error('Failed to update semester period in SQLite:', err);
@@ -205,10 +192,6 @@ export function updateSemesterPeriodInDb(
   }
 }
 
-/**
- * Mengambil ID semester aktif dari database SQLite.
- * Fallback ke semester pertama yang aktif, atau semester pertama yang tersedia, atau 'sem-5'.
- */
 export function getActiveSemesterIdFromDb(): string {
   const sems = getSemestersFromDb();
   if (sems.length === 0) return 'sem-5';
@@ -216,15 +199,11 @@ export function getActiveSemesterIdFromDb(): string {
   return active ? active.id : (sems[0]?.id ?? 'sem-5');
 }
 
-/**
- * Mengambil statistik jumlah mata kuliah dan tugas pada suatu semester.
- */
 export function getSemesterStats(semesterId: string): { courseCount: number; taskCount: number } {
   const db = getDb();
   if (!db) return { courseCount: 0, taskCount: 0 };
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     const courseRow = expoDb.getFirstSync(
@@ -245,15 +224,11 @@ export function getSemesterStats(semesterId: string): { courseCount: number; tas
   }
 }
 
-/**
- * Menghapus semester beserta data mata kuliah, jadwal, dan tugas terkait.
- */
 export function deleteSemesterFromDb(semesterId: string): void {
   const db = getDb();
   if (!db) return;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { openDatabaseSync } = require('expo-sqlite');
     const expoDb = openDatabaseSync('app.db');
     expoDb.withTransactionSync(() => {

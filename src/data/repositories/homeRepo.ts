@@ -26,29 +26,14 @@ export interface HomeViewData {
   selectedDateOccurrences: HomeOccurrence[];
   overdueTasks: Task[];
   nearestTasks: HomeTaskItem[];
-  weekDots: Record<string, number>; // 'YYYY-MM-DD' -> jumlah aktivitas (dots)
-  monthDots: Record<string, number>; // 'YYYY-MM-DD' -> jumlah aktivitas sebulan
-  monthDays: string[]; // Tanggal 'YYYY-MM-DD' dalam bulan berjalan
-  monthMatrix: MonthGridCell[]; // Matriks 35/42 sel hari lengkap
+  weekDots: Record<string, number>;
+  monthDots: Record<string, number>;
+  monthDays: string[];
+  monthMatrix: MonthGridCell[];
   monthIndicators: Record<string, DayIndicators>;
-  currentMonthName: string; // misal "September 2026"
+  currentMonthName: string;
 }
 
-/**
- * Bulk Orchestrator untuk Layar Home.
- * Menggabungkan seluruh data yang dibutuhkan layar Home secara paralel di memori
- * tanpa N+1 query loop.
- *
- * @param allCourses Daftar mata kuliah di database
- * @param allEvents Daftar jadwal di database
- * @param allExceptions Daftar pengecualian jadwal di database
- * @param allTasks Daftar tugas di database
- * @param semesterId ID semester aktif
- * @param todayStr Tanggal hari ini ('YYYY-MM-DD')
- * @param selectedDateStr Tanggal yang dipilih pada kalender ('YYYY-MM-DD')
- * @param nowTime Epoch ms saat ini
- * @param currentMinutesInDay Menit dalam hari saat ini (0 - 1439)
- */
 export function buildHomeViewData(params: {
   allCourses: Course[];
   allEvents: Event[];
@@ -72,12 +57,10 @@ export function buildHomeViewData(params: {
     currentMinutesInDay,
   } = params;
 
-  // 1. O(1) Map Pencarian Mata Kuliah & Event Aktif Berdasarkan Semester
   const activeCourses = filterActiveCourses(allCourses, semesterId);
   const courseMap = createCourseMap(activeCourses);
   const activeEvents = allEvents.filter((e) => e.semesterId === semesterId && !e.deletedAt);
 
-  // 2. Ekspansi Jadwal Hari Ini & Tanggal Terpilih
   const todayRawOccurrences = expandOccurrences(activeEvents, allExceptions, todayStr, todayStr);
   const eventMap = new Map<string, Event>();
   for (const e of activeEvents) {
@@ -124,11 +107,9 @@ export function buildHomeViewData(params: {
     };
   });
 
-  // 3. Tugas Terlambat (Banner Coral)
   const activeTasks = filterActiveTasks(allTasks, semesterId);
   const overdueTasks = filterOverdueTasks(allTasks, semesterId, nowTime);
 
-  // 4. Tenggat Terdekat (Diurutkan berdasarkan skor urgensi kontinu)
   const nearestTasks: HomeTaskItem[] = activeTasks
     .map((task) => {
       const course = task.courseId ? courseMap.get(task.courseId) : undefined;
@@ -140,9 +121,8 @@ export function buildHomeViewData(params: {
       };
     })
     .sort((a, b) => b.urgency - a.urgency)
-    .slice(0, 5); // Ambil 5 teratas
+    .slice(0, 5);
 
-  // 5. Ringkasan 7 Hari (Senin s/d Minggu untuk dots indicator)
   const startOfWeek = mondayOf(todayStr);
   const endOfWeekDate = new Date(Date.parse(startOfWeek + 'T00:00:00Z') + 6 * 86_400_000)
     .toISOString()
@@ -162,10 +142,9 @@ export function buildHomeViewData(params: {
     }
   }
 
-  // 6. Ringkasan Bulanan (Kalender Expand)
   const dObj = new Date(`${todayStr}T00:00:00Z`);
   const year = dObj.getUTCFullYear();
-  const monthIdx = dObj.getUTCMonth(); // 0 - 11
+  const monthIdx = dObj.getUTCMonth();
   const firstDayOfMonth = `${year}-${String(monthIdx + 1).padStart(2, '0')}-01`;
   const lastDayDate = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
   const lastDayOfMonth = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(lastDayDate).padStart(2, '0')}`;
@@ -215,7 +194,6 @@ export function buildHomeViewData(params: {
     }
   }
 
-  // Tambahkan titik tugas yang jatuh tempo di bulan ini
   for (const task of activeTasks) {
     const taskDate = new Date(task.dueAt).toISOString().split('T')[0];
     if (taskDate) {
@@ -243,18 +221,15 @@ export function buildHomeViewData(params: {
   };
 }
 
-/** Header beranda: "Senin, 16 November" */
 export function formatHomeDateHeader(now: number): string {
   const d = new Date(now);
   return `${daysFull()[d.getDay()] ?? ''}, ${d.getDate()} ${monthsFull()[d.getMonth()] ?? ''}`;
 }
 
-/** Label kolom hari kartu mingguan: "Sen" .. "Min" */
 export function formatWeekDayLabel(dateStr: string): string {
   return daysShort()[isoWeekday(dateStr) - 1] ?? '';
 }
 
-/** Rentang kartu mingguan: "16 - 22 Nov 2026" */
 export function formatWeekRange(startStr: string, endStr: string): string {
   const s = new Date(`${startStr}T00:00:00Z`);
   const e = new Date(`${endStr}T00:00:00Z`);

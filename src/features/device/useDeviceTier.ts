@@ -2,10 +2,6 @@ import { useState, useCallback, useEffect } from 'react';
 import { deviceTierRepo } from '../../data/repositories/deviceTierRepo.ts';
 import type { DeviceCapabilities, DeviceTierPreference } from '../../domain/deviceTier.ts';
 
-/**
- * Preferensi dan kapabilitas performa. Berlangganan perubahan sehingga semua
- * layar yang sedang terpasang ikut berubah begitu pengguna mengganti mode.
- */
 export function useDeviceTier(): {
   capabilities: DeviceCapabilities;
   preference: DeviceTierPreference;

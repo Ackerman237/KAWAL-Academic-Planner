@@ -1,69 +1,53 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Sun, Moon, Smartphone } from 'lucide-react-native';
-import { THEME } from '../../../theme/tokens.ts';
-import { schemeFor } from '../../../theme/scheme.ts';
-import { SettingsPage } from '../../../components/ui/SettingsPage.tsx';
-import { OptionCard } from '../../../components/ui/OptionCard.tsx';
-import { useKawalAlert } from '../../../components/ui/useKawalAlert.tsx';
-import { canRestartApp, exitApp } from '../../../services/appControl.ts';
-import { getThemePreference, setThemePreference } from '../../../data/repositories/themeRepo.ts';
-import { getThemePreferenceOptions } from '../../../domain/settingsLabels.ts';
+import { AppChip } from '../../../components/ui/kawal/AppChip.tsx';
+import { AppNote } from '../../../components/ui/kawal/AppNote.tsx';
+import { AppTopBar } from '../../../components/ui/kawal/AppTopBar.tsx';
+import { useTheme, useThemedStyles } from '../../../theme/ThemeProvider.tsx';
 import type { ThemePreference } from '../../../domain/theme.ts';
+import { FontPicker } from './components/FontPicker.tsx';
+import { NavPicker } from './components/NavPicker.tsx';
+import { PalettePicker } from './components/PalettePicker.tsx';
+import { ScreenTips } from '../../../features/tutorial/ScreenTips.tsx';
+import { createStyles } from './appearance.styles.ts';
+import { FadeScrollView } from '../../../components/ui/kawal/FadeScrollView.tsx';
 
-const ICONS: Record<ThemePreference, React.ReactNode> = {
-  LIGHT: <Sun size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
-  DARK: <Moon size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
-  SYSTEM: <Smartphone size={20} color={THEME.colors.ink} strokeWidth={2.5} />,
-};
+const MODES: ThemePreference[] = ['LIGHT', 'DARK', 'SYSTEM'];
 
 export default function AppearanceScreen() {
-  const [pref, setPref] = useState<ThemePreference>(() => getThemePreference());
-  const { showAlert, alertElement } = useKawalAlert();
+  const styles = useThemedStyles(createStyles);
+  const { preference, setPreference } = useTheme();
+  const router = useRouter();
   const { t } = useTranslation();
 
-  const handleSelect = (next: ThemePreference) => {
-    if (next === pref) return;
-    setThemePreference(next);
-    setPref(next);
-
-    // Warna dibaca saat app dibuka, jadi beri tahu bila skema berubah.
-    if ((schemeFor(next) === 'dark') !== THEME.isDark) {
-      if (canRestartApp()) {
-        showAlert({
-          title: t('theme.closeTitle'),
-          message: t('theme.closeMessage'),
-          variant: 'info',
-          confirmLabel: t('theme.closeConfirm'),
-          onClose: exitApp,
-        });
-      } else {
-        // Build lama tanpa modul native: menutup layar saja tidak membuang JS lama.
-        showAlert({
-          title: t('theme.reopenTitle'),
-          message: t('theme.reopenMessage'),
-          variant: 'info',
-        });
-      }
-    }
-  };
-
   return (
-    <SettingsPage
-      title={t('settings.appearance')}
-      subtitle={t('settings.appearanceSub')}
-      overlay={alertElement}
-    >
-      {getThemePreferenceOptions().map((opt) => (
-        <OptionCard
-          key={opt.key}
-          title={opt.title}
-          subtitle={opt.subtitle}
-          icon={ICONS[opt.key]}
-          selected={pref === opt.key}
-          onPress={() => handleSelect(opt.key)}
-        />
-      ))}
-    </SettingsPage>
+    <SafeAreaView style={styles.safe}>
+      <FadeScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <AppTopBar title={t('settings.appearance')} onBack={() => router.back()} backLabel={t('settings.back')} />
+        <Text style={styles.label}>{t('theme.modeTitle')}</Text>
+        <View style={styles.modes}>
+          {MODES.map((mode) => (
+            <AppChip
+              key={mode}
+              label={t(`theme.modes.${mode}`)}
+              selected={preference === mode}
+              onPress={() => setPreference(mode)}
+              size="md"
+              fill
+              style={styles.mode}
+              labelStyle={preference === mode ? undefined : styles.modeIdle}
+            />
+          ))}
+        </View>
+        <PalettePicker />
+        <AppNote text={t('look.paletteNote')} />
+        <FontPicker />
+        <NavPicker />
+      </FadeScrollView>
+      <ScreenTips screen="appearance" />
+    </SafeAreaView>
   );
 }

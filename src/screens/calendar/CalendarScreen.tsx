@@ -1,1201 +1,677 @@
-import { isTactileEnabled } from '../../features/device/motion.ts';
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { View, Text, ScrollView, Animated, AppState, DeviceEventEmitter } from 'react-native';
-import { Pressable } from '../../components/ui/KawalPressable.tsx';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import { Animated, View, Text, DeviceEventEmitter } from 'react-native';
+import { useHeaderTop } from '../../components/ui/kawal/useHeaderTop.ts';
 import { useTranslation } from 'react-i18next';
-import { useRouter, useFocusEffect } from 'expo-router';
-import {
-  Calendar as CalendarIcon,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  MoreHorizontal,
-  Bell,
-  Search,
-  User,
-  AlertTriangle,
-  Clock,
-  MapPin,
-  CalendarOff,
-  Utensils,
-  ExternalLink,
-  Timer,
-  Settings,
-  Plus,
-} from 'lucide-react-native';
-import { THEME } from '../../theme/tokens.ts';
+import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react-native';
+import { Pressable } from '../../components/ui/KawalPressable.tsx';
+import { AppChip } from '../../components/ui/kawal/AppChip.tsx';
+import { BADGE_KEYS } from '../../components/ui/kawal/AppBadge.tsx';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
 import { useKawalAlert } from '../../components/ui/useKawalAlert.tsx';
-import { Card } from '../../components/ui/Card.tsx';
-import { Checkbox } from '../../components/ui/Checkbox.tsx';
-import { Badge } from '../../components/ui/Badge.tsx';
-import { Input } from '../../components/ui/Input.tsx';
-import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
-import { KawalSearchOverlay } from '../../components/ui/KawalSearchOverlay.tsx';
-import { localTodayStr, isoWeekday, formatDateIndoShort } from '../../domain/time.ts';
+import { useMinuteClock } from '../../features/device/useMinuteClock.ts';
+import { OPEN_ADD_MENU_EVENT } from '../../features/device/navEvents.ts';
+import { layoutAnimateNext } from '../../features/device/motion.ts';
+import { addDays } from '../../domain/homeSummary.ts';
+import { localTodayStr } from '../../domain/time.ts';
+import { EARLY_END_HOUR, breakFor, buildAgenda, groupConflicts, monthWeeks, nowLineIndex, shiftMonth, splitEarly } from '../../domain/agenda.ts';
+import { displayBreakLabel } from '../../domain/breakLabels.ts';
+import {
+  buildMoveException,
+  examCourseName,
+  findMoveClashes,
+  isOnlineRoom,
+  isPastSession,
+  onlinePlatform,
+  sessionBadges,
+  sessionDate,
+  sessionExceptionId,
+  splitCancelNote,
+  type MoveTarget,
+} from '../../domain/session.ts';
 import type { EventKind, Task } from '../../domain/types.ts';
 import {
   buildCalendarViewData,
+  deleteEventExceptionByEventDateToDb,
+  deleteEventInDb,
   formatMinutesToTime,
   getEventsFromDb,
   getExceptionsFromDb,
+  insertEventExceptionToDb,
   type CalendarOccurrence,
-  type ConflictPair,
 } from '../../data/repositories/calendarRepo.ts';
+import { getCourseMeetings } from '../../data/repositories/meetingsRepo.ts';
+import { slotMeetingId } from '../../domain/meetings.ts';
+import { meetingName } from '../meetings/meetingText.ts';
+import { reconcileAlarmQueue } from '../../data/repositories/alarmQueueRepo.ts';
+import { formatHomeDateHeader } from '../../data/repositories/homeRepo.ts';
 import { getCoursesFromDb, createCourseMap } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import {
-  getTasksFromDb,
-  toggleTaskDoneInDb,
-} from '../../data/repositories/tasksRepo.ts';
-import { NotificationSettingsModal } from '../settings/NotificationSettingsModal.tsx';
-import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
-import { ClassSessionActionModal } from './components/ClassSessionActionModal.tsx';
-import { BreakConfigModal } from './components/BreakConfigModal.tsx';
+import { getTasksFromDb, toggleTaskDoneInDb } from '../../data/repositories/tasksRepo.ts';
 import { getBreakSettings } from '../../data/repositories/breakSettingsRepo.ts';
-import ConflictWarningModal, { type ConflictModalData } from '../modals/ConflictWarningModal.tsx';
-import { calculateCountdown } from '../home/homeUtils.ts';
-import { getLocaleTag } from '../../i18n/index.ts';
-import { daysShort } from '../../i18n/dateNames.ts';
-import { displayBreakLabel } from '../../domain/breakLabels.ts';
-import { styles } from './calendar.styles.ts';
-
-const TIMELINE_START_HOUR = 7;
-const TIMELINE_HOURS = [TIMELINE_START_HOUR, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+import { monthsFull } from '../../i18n/dateNames.ts';
+import { TaskDetailModal, type TaskDetailModalTask } from '../tasks/TaskDetailModal.tsx';
+import { SessionSheet } from './components/SessionSheet.tsx';
+import { MoveSessionScreen } from './components/MoveSessionScreen.tsx';
+import { BreakConfigModal } from './components/BreakConfigModal.tsx';
+import { MonthCard } from './components/MonthCard.tsx';
+import { AgendaRow } from './components/AgendaRow.tsx';
+import { NowLine } from './components/NowLine.tsx';
+import { EmptyAgenda } from './components/EmptyAgenda.tsx';
+import { ConflictGroup } from './components/ConflictGroup.tsx';
+import { ConflictSheet } from './components/ConflictSheet.tsx';
+import { ScheduleDetailSheet } from './components/ScheduleDetailSheet.tsx';
+import { useCalendarGestures } from './useCalendarGestures.ts';
+import { ScreenTips } from '../../features/tutorial/ScreenTips.tsx';
+import { useTutorialTarget } from '../../features/tutorial/tutorialTargets.ts';
+import { useNavBar } from '../../components/ui/useNavBar.ts';
+import { createStyles } from './calendar.styles.ts';
+import { FadeScrollView } from '../../components/ui/kawal/FadeScrollView.tsx';
+import { EdgeFade } from '../../components/ui/kawal/EdgeFade.tsx';
 
 type FilterKey = EventKind | 'ALL' | 'TASK';
 
-const FILTER_ITEMS: { key: FilterKey; labelKey: string }[] = [
+const FILTERS: { key: FilterKey; labelKey: string }[] = [
   { key: 'ALL', labelKey: 'calendar.filterAll' },
   { key: 'LECTURE', labelKey: 'calendar.filterLecture' },
   { key: 'PRACTICUM', labelKey: 'calendar.filterPracticum' },
   { key: 'EXAM', labelKey: 'calendar.filterExam' },
-  { key: 'PERSONAL', labelKey: 'calendar.filterPersonal' },
   { key: 'TASK', labelKey: 'calendar.filterTask' },
+  { key: 'PERSONAL', labelKey: 'calendar.filterPersonal' },
 ];
 
+interface ConflictSelection {
+  startMin: number;
+  endMin: number;
+  occurrences: CalendarOccurrence[];
+}
+
 export default function CalendarScreen() {
+  const styles = useThemedStyles(createStyles);
+  const { colors, calendar, space, fade } = useTheme().theme.kawal;
   const { t } = useTranslation();
-  const { showAlert, alertElement } = useKawalAlert();
+  const headerTop = useHeaderTop();
   const router = useRouter();
-  // Default tanggal: hari ini menurut perangkat
+  const { showAlert, alertElement } = useKawalAlert();
+  const { date: paramDate } = useLocalSearchParams<{ date?: string }>();
+
+  const [now, refreshNow] = useMinuteClock();
+  const today = localTodayStr(now);
+  const nowDate = new Date(now);
+  const nowMinutes = nowDate.getHours() * 60 + nowDate.getMinutes();
+
   const [selectedDate, setSelectedDate] = useState<string>(() => localTodayStr(Date.now()));
-  const [filterKind, setFilterKind] = useState<FilterKey>('ALL');
-  const [refreshKey, setRefreshKey] = useState<number>(0);
-  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
-  const [isCalendarExpanded, setIsCalendarExpanded] = useState<boolean>(false);
-  const [isBreakConfigModalOpen, setIsBreakConfigModalOpen] = useState<boolean>(false);
-  const [breakSettings, setBreakSettingsState] = useState(() => getBreakSettings());
-
-  // Scroll animation untuk header compact & ref scroll-to-top
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const scrollViewRef = useRef<any>(null);
-
-  useEffect(() => {
-    const sub = DeviceEventEmitter.addListener('scrollToTop_calendar', () => {
-      scrollViewRef.current?.scrollTo({ y: 0, animated: true });
-    });
-    return () => sub.remove();
-  }, []);
-
-  // State Modal Notifikasi & Alarm
-  const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
-
-  // State Task Detail Modal
+  const [filter, setFilter] = useState<FilterKey>('ALL');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [breakSettings, setBreakSettings] = useState(() => getBreakSettings());
+  const [isBreakOpen, setIsBreakOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TaskDetailModalTask | null>(null);
+  const [sessionOcc, setSessionOcc] = useState<CalendarOccurrence | null>(null);
+  const [detailOcc, setDetailOcc] = useState<CalendarOccurrence | null>(null);
+  const [moveOcc, setMoveOcc] = useState<CalendarOccurrence | null>(null);
+  const [conflict, setConflict] = useState<ConflictSelection | null>(null);
+  const [conflictOpen, setConflictOpen] = useState(false);
+  const [earlyOpen, setEarlyOpen] = useState(false);
 
-  // State Modal Peringatan Bentrok In-Screen
-  const [conflictModalVisible, setConflictModalVisible] = useState(false);
-  const [conflictModalData, setConflictModalData] = useState<ConflictModalData | null>(null);
-
-  // Accordion Expand kartu agenda non-matkul (acara pribadi & kegiatan non-course)
-  const [expandedOccId, setExpandedOccId] = useState<string | null>(null);
-
-  // Timer real-time waktu sekarang: Minute-Edge Alignment (Hemat Baterai & CPU)
-  const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
+  const refresh = () => setRefreshKey((k) => k + 1);
+  const { clearance: navClearance } = useNavBar();
+  const monthRef = useTutorialTarget<View>('calendar-month');
+  const todayRef = useTutorialTarget<View>('calendar-today');
+  const agendaRef = useTutorialTarget<View>('calendar-agenda');
 
   useEffect(() => {
-    let timeoutId: NodeJS.Timeout | null = null;
-    let intervalId: NodeJS.Timeout | null = null;
+    if (paramDate && /^\d{4}-\d{2}-\d{2}$/.test(paramDate)) setSelectedDate(paramDate);
+  }, [paramDate]);
 
-    const syncMinuteEdge = () => {
-      // 1. Perbarui waktu sekarang
-      setCurrentTime(new Date());
+  useEffect(() => setEarlyOpen(false), [selectedDate]);
 
-      // 2. Bersihkan timer sebelumnya
-      if (timeoutId) clearTimeout(timeoutId);
-      if (intervalId) clearInterval(intervalId);
-
-      // 3. Hitung milidetik menuju detik ke-00 menit berikutnya (+50ms padding rollover OS)
-      const now = Date.now();
-      const msToNextMinute = 60000 - (now % 60000) + 50;
-
-      // 4. Bangun tepat di pergantian menit, lalu pasang interval tiap 60 detik
-      timeoutId = setTimeout(() => {
-        setCurrentTime(new Date());
-        intervalId = setInterval(() => {
-          setCurrentTime(new Date());
-        }, 60000);
-      }, msToNextMinute);
-    };
-
-    syncMinuteEdge();
-
-    // Sinkronkan seketika saat aplikasi kembali aktif dari background / sleep
-    const subscription = AppState.addEventListener('change', (nextAppState) => {
-      if (nextAppState === 'active') {
-        syncMinuteEdge();
-      }
-    });
-
-    return () => {
-      if (timeoutId) clearTimeout(timeoutId);
-      if (intervalId) clearInterval(intervalId);
-      subscription.remove();
-    };
-  }, []);
-
-  const currentHour = currentTime.getHours();
-  const currentMinute = currentTime.getMinutes();
-  const isCurrentDay = selectedDate === localTodayStr(currentTime.getTime());
-  const currentTimeString = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
-  // Grid hanya mencakup 07:00–24:00. Jika sekarang lebih awal, penanda "now"
-  // ditempel di baris pertama agar tetap terlihat (clamp seperti time-grid lain).
-  const isBeforeTimeline = isCurrentDay && currentHour < TIMELINE_START_HOUR;
-
-  // Re-query database saat layar kalender difokuskan & sinkronkan jam seketika
   useFocusEffect(
     useCallback(() => {
-      setCurrentTime(new Date());
-      setBreakSettingsState(getBreakSettings());
-      setRefreshKey((k) => k + 1);
+      refreshNow();
+      setBreakSettings(getBreakSettings());
+      refresh();
     }, [])
   );
 
-  // Ambil semester aktif dari database
-  const activeSemester = useMemo(() => {
-    const sems = getSemestersFromDb();
-    return sems.find((s) => s.isActive) ?? sems[0];
+  const data = useMemo(() => {
+    const semesters = getSemestersFromDb();
+    const semester = semesters.find((s) => s.isActive) ?? semesters[0];
+    return {
+      courses: getCoursesFromDb(semester?.id),
+      events: getEventsFromDb(semester?.id),
+      exceptions: getExceptionsFromDb(),
+      tasks: getTasksFromDb(semester?.id),
+    };
   }, [refreshKey]);
 
-  // Map courses untuk badge mata kuliah pada tugas
-  const courses = useMemo(() => getCoursesFromDb(activeSemester?.id), [refreshKey, activeSemester]);
-  const courseMap = useMemo(() => createCourseMap(courses), [courses]);
+  const view = useMemo(
+    () =>
+      buildCalendarViewData({
+        allEvents: data.events,
+        allExceptions: data.exceptions,
+        allCourses: data.courses,
+        selectedDate,
+      }),
+    [data, selectedDate]
+  );
 
-  // Modal Pengaturan Sesi Kelas / Pembatalan
-  const [selectedSessionOcc, setSelectedSessionOcc] = useState<CalendarOccurrence | null>(null);
-  const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
+  const weeks = useMemo(() => monthWeeks(view.monthMatrix), [view]);
+  const { collapsed, expand, monthProps, scrollProps } = useCalendarGestures(
+    weeks.length,
+    weeks.findIndex((week) => week.some((cell) => cell.date === selectedDate))
+  );
 
-  // Query events & view data
-  const calendarFilterKind: EventKind | 'ALL' = filterKind === 'TASK' ? 'ALL' : filterKind;
-  const allSemesterEvents = useMemo(() => getEventsFromDb(activeSemester?.id), [activeSemester, refreshKey]);
-  const viewData = useMemo(() => {
-    return buildCalendarViewData({
-      allEvents: allSemesterEvents,
-      allExceptions: getExceptionsFromDb(),
-      allCourses: courses,
-      selectedDate,
-      filterKind: calendarFilterKind,
-    });
-  }, [courses, selectedDate, calendarFilterKind, refreshKey, activeSemester, allSemesterEvents]);
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('scrollToTop_calendar', expand);
+    return () => sub.remove();
+  }, [expand]);
 
-  // Query tasks untuk hari yang dipilih
-  const tasks = useMemo(() => getTasksFromDb(activeSemester?.id), [refreshKey, activeSemester]);
-  const tasksByHour = useMemo(() => {
-    const map = new Map<number, TaskDetailModalTask[]>();
-    for (const h of TIMELINE_HOURS) {
-      map.set(h, []);
-    }
-
-    if (filterKind !== 'ALL' && filterKind !== 'TASK') {
-      return map;
-    }
-
-    const dayTasks = tasks.filter((t) => {
-      if (!t.dueAt || t.deletedAt) return false;
-      return localTodayStr(t.dueAt) === selectedDate;
-    });
-
-    for (const t of dayTasks) {
-      const d = new Date(t.dueAt!);
-      const h = d.getHours();
-      const course = t.courseId ? courseMap.get(t.courseId) : undefined;
-      const enriched: TaskDetailModalTask = {
-        ...t,
-        courseName: course?.name,
-        courseColorKey: course?.colorKey,
-      };
-      const list = map.get(h) ?? map.get(23);
-      if (list) {
-        list.push(enriched);
-      } else {
-        map.set(h, [enriched]);
+  // "Pertemuan 5 · 1 tugas" per kartu kelas pada tanggal terpilih.
+  const meetingLines = useMemo(() => {
+    const classes = view.dayOccurrences.filter((o) => o.courseId && !o.isCancelled && (o.kind === 'LECTURE' || o.kind === 'PRACTICUM'));
+    const lines = new Map<string, string>();
+    for (const courseId of new Set(classes.map((o) => o.courseId!))) {
+      const meetings = getCourseMeetings(courseId, now, selectedDate);
+      for (const occ of classes) {
+        const id = slotMeetingId(occ.eventId, sessionDate(occ));
+        const item = occ.courseId === courseId ? meetings?.items.find((m) => m.id === id) : undefined;
+        if (item?.number === undefined) continue;
+        const tasks = meetings?.contents.get(id)?.tasks.length ?? 0;
+        lines.set(occ.id, [meetingName(t, item), tasks > 0 && t('meetings.tasks', { count: tasks })].filter(Boolean).join(' · '));
       }
     }
-    return map;
-  }, [tasks, selectedDate, filterKind, courseMap]);
+    return lines;
+  }, [view, data, selectedDate, t]);
 
-  // Hitung jumlah agenda & tugas per kategori untuk filter chip
-  const filterCounts = useMemo(() => {
-    const dayTasksCount = tasks.filter((t) => {
-      if (!t.dueAt || t.deletedAt) return false;
-      return localTodayStr(t.dueAt) === selectedDate;
-    }).length;
+  const taskDates = useMemo(
+    () => new Set(data.tasks.filter((task) => task.dueAt && !task.deletedAt).map((task) => localTodayStr(task.dueAt))),
+    [data]
+  );
 
-    const lectureCount = viewData.kindCounts?.LECTURE ?? 0;
-    const practicumCount = viewData.kindCounts?.PRACTICUM ?? 0;
-    const examCount = viewData.kindCounts?.EXAM ?? 0;
-    const totalOccs = viewData.kindCounts?.ALL ?? 0;
+  const dayTasks = useMemo(() => {
+    const courseMap = createCourseMap(data.courses);
+    return data.tasks
+      .filter((task) => task.dueAt && !task.deletedAt && localTodayStr(task.dueAt) === selectedDate)
+      .map((task): TaskDetailModalTask => {
+        const course = task.courseId ? courseMap.get(task.courseId) : undefined;
+        return { ...task, courseName: course?.name, courseColorKey: course?.colorKey };
+      });
+  }, [data, selectedDate]);
 
-    return {
-      ALL: totalOccs + dayTasksCount,
-      LECTURE: lectureCount,
-      PRACTICUM: practicumCount,
-      EXAM: examCount,
-      PERSONAL: viewData.kindCounts?.PERSONAL ?? 0,
-      TASK: dayTasksCount,
-    };
-  }, [viewData.kindCounts, tasks, selectedDate]);
+  const counts: Record<FilterKey, number> = {
+    ...view.kindCounts,
+    ALL: view.kindCounts.ALL + dayTasks.length,
+    TASK: dayTasks.length,
+  };
 
-  const handleToggleTask = (task: Task) => {
-    const isNowDone = task.status !== 'DONE';
+  const items = useMemo(() => {
+    const occurrences =
+      filter === 'ALL'
+        ? view.dayOccurrences
+        : view.dayOccurrences.filter((o) => o.kind === filter);
+    const slot = filter === 'ALL' ? breakFor(selectedDate, breakSettings) : null;
+    return groupConflicts(
+      buildAgenda(
+        occurrences,
+        filter === 'ALL' || filter === 'TASK' ? dayTasks : [],
+        slot && { ...slot, label: displayBreakLabel(breakSettings.label) }
+      )
+    );
+  }, [view, dayTasks, filter, selectedDate, breakSettings]);
+
+  const { early, rest } = splitEarly(items);
+  const visibleItems = earlyOpen ? [...early, ...rest] : rest;
+  const earlyCount = early.reduce((sum, item) => sum + (item.type === 'conflict' ? item.occurrences.length : 1), 0);
+
+  // Jadwal yang sedang berlangsung atau berikutnya, hanya pada hari ini.
+  const activeId =
+    selectedDate === today
+      ? view.dayOccurrences.find((o) => !o.isCancelled && o.endMin > nowMinutes)?.id
+      : undefined;
+
+  // Baris yang ditunjuk tips: bentrok kalau ada, kalau tidak jadwal pertama.
+  const conflictIndex = visibleItems.findIndex((item) => item.type === 'conflict');
+  const scheduleIndex = visibleItems.findIndex((item) => item.type === 'event');
+  const tipIndex = conflictIndex >= 0 ? conflictIndex : scheduleIndex;
+
+  const nowIndex = selectedDate === today ? nowLineIndex(visibleItems, nowMinutes) : -1;
+  const isDone = (occ: CalendarOccurrence) => selectedDate === today && !occ.isCancelled && occ.endMin <= nowMinutes;
+
+  const toggleTask = (task: Task) => {
     try {
-      toggleTaskDoneInDb(task.id, isNowDone);
+      toggleTaskDoneInDb(task.id, task.status !== 'DONE');
     } catch (err: any) {
-      showAlert({ title: t('home.updateFailed'), message: err?.message || t('calendar.toggleFailed'), variant: 'danger' });
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t('calendar.toggleFailed') });
       return;
     }
-    setRefreshKey((k) => k + 1);
+    refresh();
   };
 
-  // Handler buka modal bentrok (In-Screen Transparent Modal)
-  const openConflictModal = (conflict: ConflictPair) => {
-    setConflictModalData({
-      courseName: conflict.occA.courseName ?? conflict.occA.title,
-      existingTime: `${formatMinutesToTime(conflict.occA.startMin)}–${formatMinutesToTime(conflict.occA.endMin)}`,
-      existingRoom: conflict.occA.room ?? 'Gedung C 2.04',
-      incomingName: conflict.occB.courseName ?? conflict.occB.title,
-      incomingTime: `${formatMinutesToTime(conflict.occB.startMin)}–${formatMinutesToTime(conflict.occB.endMin)}`,
-      incomingRoom: conflict.occB.room ?? 'Gedung B 1.12',
-      overlapMinutes: conflict.overlapMinutes.toString(),
-      mode: 'info',
-    });
-    setConflictModalVisible(true);
+  // Yang dibatalkan atau dipindah langsung ke lembar sesi (ubah atau kembalikan).
+  const openSchedule = (occ: CalendarOccurrence) => {
+    if (occ.isCancelled || occ.isMoved) setSessionOcc(occ);
+    else setDetailOcc(occ);
   };
 
-  // Handler navigasi minggu
-  const navigateWeek = (offsetDays: number) => {
-    const current = new Date(selectedDate + 'T00:00:00Z');
-    const target = new Date(current.getTime() + offsetDays * 86_400_000);
-    setSelectedDate(target.toISOString().split('T')[0]!);
+  const openSession = (occ: CalendarOccurrence) => {
+    setDetailOcc(null);
+    setConflictOpen(false);
+    setSessionOcc(occ);
   };
 
-  const jumpToToday = () => {
-    setSelectedDate(localTodayStr(Date.now()));
+  // Sesi yang sudah lewat tidak bisa dipindah; lembar sesi menjelaskan alasannya.
+  const openMove = (occ: CalendarOccurrence) => {
+    if (isPastSession(occ.date, today)) return openSession(occ);
+    setDetailOcc(null);
+    setConflictOpen(false);
+    setSessionOcc(null);
+    setMoveOcc(occ);
   };
 
-  // Group occurrences berdasarkan jam mulai
-  const occurrencesByHour = useMemo(() => {
-    const map = new Map<number, CalendarOccurrence[]>();
-    for (const h of TIMELINE_HOURS) {
-      map.set(h, []);
+  const applyChange = (change: () => void, failedKey: string) => {
+    try {
+      change();
+      reconcileAlarmQueue();
+    } catch (err: any) {
+      showAlert({ title: t('home.updateFailed'), message: err?.message || t(failedKey) });
+      return;
+    }
+    setDetailOcc(null);
+    setSessionOcc(null);
+    setMoveOcc(null);
+    refresh();
+  };
+
+  const restoreSession = (occ: CalendarOccurrence) =>
+    applyChange(() => deleteEventExceptionByEventDateToDb(occ.eventId, sessionDate(occ)), 'session.saveFailed');
+
+  const findClash = (occ: CalendarOccurrence, target: MoveTarget) => {
+    const clash = findMoveClashes(data.events, data.exceptions, occ, target)[0];
+    if (!clash) return null;
+    const span = (from: number, to: number) => `${formatMinutesToTime(from)}–${formatMinutesToTime(to)}`;
+    return {
+      courseName: data.events.find((e) => e.id === clash.eventId)?.title,
+      existingTime: span(clash.startMin, clash.endMin),
+      existingRoom: clash.room,
+      incomingTime: span(target.startMin, target.endMin),
+      incomingRoom: target.room?.trim(),
+      overlapMinutes: Math.min(target.endMin, clash.endMin) - Math.max(target.startMin, clash.startMin),
+    };
+  };
+
+  const [year, monthNumber] = selectedDate.split('-');
+  const isOtherMonth = selectedDate.slice(0, 7) !== today.slice(0, 7);
+  const isBlank = data.events.length === 0 && data.tasks.length === 0;
+  const filterLabel = t(FILTERS.find((f) => f.key === filter)!.labelKey);
+  const dateHeader = formatHomeDateHeader(Date.parse(`${selectedDate}T12:00:00`));
+  const EarlyIcon = earlyOpen ? ChevronUp : ChevronDown;
+
+  const renderItem = (item: (typeof items)[number], index: number) => {
+    const last = index === visibleItems.length - 1 && nowIndex !== visibleItems.length;
+    const start = formatMinutesToTime(item.startMin);
+
+    if (item.type === 'break') {
+      return (
+        <AgendaRow
+          key="break"
+          start={start}
+          end={formatMinutesToTime(item.endMin)}
+          title={item.label}
+          tone="muted"
+          last={last}
+          onPress={() => setIsBreakOpen(true)}
+          accessibilityLabel={t('calendar.breakA11y', { label: item.label })}
+        />
+      );
     }
 
-    if (filterKind === 'TASK') {
-      return map;
+    if (item.type === 'task') {
+      const { task } = item;
+      return (
+        <AgendaRow
+          key={`task-${task.id}`}
+          start={start}
+          title={task.title}
+          note={[t('calendar.filterTask'), task.courseName].filter(Boolean).join(' · ')}
+          tone="muted"
+          struck={task.status === 'DONE'}
+          last={last}
+          onPress={() => setSelectedTask(task)}
+          accessibilityLabel={t('home.taskA11y', { title: task.title })}
+        />
+      );
     }
 
-    for (const occ of viewData.dayOccurrences) {
-      const startHour = Math.floor(occ.startMin / 60);
-      const list = map.get(startHour);
-      if (list) {
-        list.push(occ);
-      } else {
-        map.set(startHour, [occ]);
-      }
+    if (item.type === 'conflict') {
+      return (
+        <ConflictGroup
+          key={`conflict-${item.occurrences[0]!.id}`}
+          startMin={item.startMin}
+          endMin={item.endMin}
+          occurrences={item.occurrences}
+          last={last}
+          isDone={isDone}
+          onResolve={() => {
+            setConflict(item);
+            setConflictOpen(true);
+          }}
+          onPressItem={openSchedule}
+        />
+      );
     }
-    return map;
-  }, [viewData.dayOccurrences, filterKind]);
 
-  // Jumlah item yang benar-benar tampil di timeline (agenda + tugas) setelah filter
-  const visibleItemCount = useMemo(() => {
-    let total = 0;
-    occurrencesByHour.forEach((list) => {
-      total += list.length;
-    });
-    tasksByHour.forEach((list) => {
-      total += list.length;
-    });
-    return total;
-  }, [occurrencesByHour, tasksByHour]);
-  const activeFilterKey = FILTER_ITEMS.find((f) => f.key === filterKind)?.labelKey;
-  const activeFilterLabel = activeFilterKey ? t(activeFilterKey) : '';
-
-  // Interpolasi Header Compact saat Scroll
-  const headerPaddingVertical = scrollY.interpolate({
-    inputRange: [0, 35],
-    outputRange: [14, 8],
-    extrapolate: 'clamp',
-  });
-
-  const headerBorderOpacity = scrollY.interpolate({
-    inputRange: [0, 35],
-    outputRange: [0, 1],
-    extrapolate: 'clamp',
-  });
+    const occ = item.occurrence;
+    const cancelNote = splitCancelNote(occ.exceptionNote);
+    const online = isOnlineRoom(occ.room);
+    const badges = sessionBadges(occ).map((tone) => ({ tone, label: t(BADGE_KEYS[tone]) }));
+    const formerlyInfo = [formatMinutesToTime(occ.originalStartMin ?? occ.startMin), occ.originalRoom]
+      .filter(Boolean)
+      .join(' · ');
+    const tone = occ.isCancelled
+      ? 'outlined'
+      : occ.isConflicted
+        ? 'conflict'
+        : occ.id === activeId
+          ? 'active'
+          : online
+            ? 'online'
+            : occ.isMoved
+              ? 'outlined'
+              : 'normal';
+    const cancelExtra = cancelNote.extra ? t('session.noteLine', { note: cancelNote.extra }) : undefined;
+    return (
+      <AgendaRow
+        key={occ.id}
+        start={start}
+        end={formatMinutesToTime(occ.endMin)}
+        title={occ.title}
+        room={online ? onlinePlatform(occ.room) || occ.room : occ.room}
+        meeting={meetingLines.get(occ.id) ?? examCourseName(occ.kind, occ.title, occ.courseName)}
+        online={online}
+        badges={badges}
+        formerly={occ.isMoved ? t('session.formerly', { info: formerlyInfo }) : undefined}
+        reason={occ.isCancelled ? cancelNote.reason || undefined : undefined}
+        note={occ.isCancelled ? cancelExtra : occ.isConflicted ? occ.conflictDetails : undefined}
+        notice={occ.isMoved ? occ.exceptionNote : undefined}
+        tone={tone}
+        struck={occ.isCancelled}
+        done={isDone(occ)}
+        last={last}
+        onPress={() => openSchedule(occ)}
+        accessibilityLabel={[
+          occ.isCancelled
+            ? t('calendar.cancelledA11y', { title: occ.title })
+            : occ.isConflicted
+              ? t('calendar.conflictCardA11y', { title: occ.title })
+              : occ.courseId
+                ? t('calendar.sessionA11y', { title: occ.title })
+                : t('calendar.personalA11y', { title: occ.title }),
+          isDone(occ) && t('calendar.doneTag'),
+        ].filter(Boolean).join(', ')}
+      />
+    );
+  };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      {/* 1. App Header Sticky & Compact on Scroll */}
-      <Animated.View
-        style={[
-          styles.header,
-          {
-            borderBottomColor: headerBorderOpacity.interpolate({
-              inputRange: [0, 35],
-              outputRange: ['transparent', THEME.colors.ink],
-            }),
-          },
-        ]}
-      >
-        <View style={styles.headerLeft}>
-          <View style={styles.headerDot} />
-          <Text style={styles.headerTitle}>{t('calendar.title')}</Text>
-        </View>
-        <View style={styles.headerActions}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.compactIconButton,
-              isSearchOpen && { backgroundColor: THEME.colors.primary },
-              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-            hitSlop={8}
-            onPress={() => setIsSearchOpen((prev) => !prev)}
-            accessibilityRole="button"
-            accessibilityLabel={t('calendar.searchLabel')}
-          >
-            <Search size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [
-              styles.compactIconButton,
-              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-            hitSlop={8}
-            onPress={() => setIsNotifModalOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel={t('home.notifLabel')}
-          >
-            <Bell size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [
-              styles.compactIconButton,
-              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-            ]}
-            hitSlop={8}
-            onPress={() => router.push('/settings')}
-            accessibilityRole="button"
-            accessibilityLabel={t('home.settingsLabel')}
-          >
-            <Settings size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-          </Pressable>
-        </View>
-      </Animated.View>
-
-      {/* Overlay Pencarian Akademik Global Universal */}
-      <KawalSearchOverlay
-        visible={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        semesterId={activeSemester?.id}
-      />
-
-      <Animated.ScrollView
-        ref={scrollViewRef}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        scrollEventThrottle={16}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: false }
-        )}
-      >
-        {/* 2. Month Selector & Header Controls */}
-        <View style={styles.monthControlsRow}>
-          <View style={styles.monthLeft}>
-            <Pressable
-              style={styles.monthBadge}
-              onPress={() => setIsCalendarExpanded((prev) => !prev)}
-              accessibilityRole="button"
-              accessibilityLabel={t('calendar.toggleMonthA11y')}
-            >
-              <CalendarIcon size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-              <Text style={styles.monthText}>{viewData.monthTitle}</Text>
-              <ChevronDown
-                size={14}
-                color={THEME.colors.ink}
-                strokeWidth={2.5}
-                style={{
-                  transform: [{ rotate: isCalendarExpanded ? '180deg' : '0deg' }],
-                }}
-              />
-            </Pressable>
-            <View style={styles.navButtonGroup}>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.navButton,
-                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                ]}
-                onPress={() => navigateWeek(-7)}
-                accessibilityLabel={t('calendar.prevWeek')}
-              >
-                <ChevronLeft size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-              </Pressable>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.navButton,
-                  pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                ]}
-                onPress={() => navigateWeek(7)}
-                accessibilityLabel={t('calendar.nextWeek')}
-              >
-                <ChevronRight size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-              </Pressable>
-            </View>
+    <View style={styles.screen}>
+      <View pointerEvents="box-none" style={[styles.top, { paddingTop: headerTop }]}>
+        <View style={styles.header}>
+          <View style={styles.headerTitle}>
+            <Text style={styles.year}>{year}</Text>
+            <Text style={styles.month} accessibilityRole="header">{monthsFull()[Number(monthNumber) - 1]}</Text>
           </View>
-
-          <View style={styles.monthRight}>
+          <View style={styles.headerActions}>
+          {isOtherMonth && (
             <Pressable
-              style={({ pressed }) => [
-                styles.tuneButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={() => setIsBreakConfigModalOpen(true)}
+              ref={todayRef}
+              collapsable={false}
+              style={styles.todayPill}
+              onPress={() => setSelectedDate(today)}
+              hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={t('calendar.breakSettings', { defaultValue: 'Pengaturan jeda istirahat' })}
-            >
-              <MoreHorizontal size={18} color={THEME.colors.ink} strokeWidth={2.5} />
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.todayButton,
-                pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-              ]}
-              onPress={jumpToToday}
               accessibilityLabel={t('calendar.todayA11y')}
             >
-              <Text style={styles.todayButtonText}>{t('calendar.today')}</Text>
+              <Text style={styles.todayText}>{t('calendar.today')}</Text>
             </Pressable>
-          </View>
-        </View>
-
-        {/* 3. Kalender: Mode Expand Bulanan vs Strip 7-Hari */}
-        {isCalendarExpanded ? (
-          <View style={styles.monthExpandedCard}>
-            <View style={styles.monthWeekdayRow}>
-              {daysShort().map((wd, wdIdx) => (
-                <Text
-                  key={wd}
-                  style={[
-                    styles.monthWeekdayHeader,
-                    wdIdx === 6 && { color: THEME.colors.coral },
-                  ]}
-                >
-                  {wd}
-                </Text>
-              ))}
-            </View>
-            <View style={styles.monthDaysGrid}>
-              {viewData.monthMatrix.map((cell) => {
-                const isSelected = cell.date === selectedDate;
-                const isToday = cell.date === localTodayStr(Date.now());
-                // Minggu bulan ini = merah penuh; bila hari ini: latar putih, tanggal merah.
-                const isSunday = cell.isSunday && cell.isCurrentMonth;
-                const isSundayToday = isSunday && isToday;
-                const ind = viewData.monthIndicators[cell.date];
-
-                return (
-                  <Pressable
-                    key={cell.date}
-                    onPress={() => {
-                      setSelectedDate(cell.date);
-                      setIsCalendarExpanded(false);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('home.dateA11y', { day: cell.dayNumber })}
-                    style={[
-                      styles.monthCell,
-                      isSelected && styles.monthCellSelected,
-                      isToday && !isSelected && styles.monthCellToday,
-                      isSunday && !isSundayToday && styles.monthCellSunday,
-                      isSundayToday && styles.monthCellSundayToday,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.monthCellText,
-                        !cell.isCurrentMonth && styles.monthCellTextInactive,
-                        isSelected && styles.monthCellTextSelected,
-                        isSunday && !isSundayToday && styles.monthCellTextSunday,
-                        isSundayToday && styles.monthCellTextSundayToday,
-                      ]}
-                    >
-                      {cell.dayNumber}
-                    </Text>
-                    {/* Multi-dot category indicator */}
-                    <View style={styles.monthCellDotsRow}>
-                      {ind?.hasLecture && (
-                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.primary }]} />
-                      )}
-                      {ind?.hasPracticum && (
-                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.course.sky }]} />
-                      )}
-                      {ind?.hasExam && (
-                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.coral }]} />
-                      )}
-                      {!ind?.hasLecture && !ind?.hasPracticum && !ind?.hasExam && (ind?.count ?? 0) > 0 && (
-                        <View style={[styles.categoryDot, { backgroundColor: THEME.colors.ink }]} />
-                      )}
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            {/* Context Summary Strip */}
-            <View style={styles.monthSelectedSummary}>
-              <View style={styles.monthSummaryLeft}>
-                <Text style={styles.monthSummaryDate}>{formatDateIndoShort(selectedDate)}</Text>
-                <Text style={styles.monthSummaryCount}>
-                  {viewData.dayOccurrences.length > 0
-                    ? t('calendar.todayCount', { count: viewData.dayOccurrences.length })
-                    : t('calendar.freeAgenda')}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => setIsCalendarExpanded(false)}
-                style={styles.monthCollapseBtn}
-                accessibilityRole="button"
-                accessibilityLabel={t('calendar.closeMonthA11y')}
-              >
-                <Text style={styles.monthCollapseBtnText}>{t('calendar.closeMonth')}</Text>
-              </Pressable>
-            </View>
-          </View>
-        ) : (
-          <View style={styles.dayStripContainer}>
-            <View style={styles.dayStripGrid}>
-              {viewData.weekDays.map((day) => {
-                const isSelected = day.isoDate === selectedDate;
-                const isSunday = isoWeekday(day.isoDate) === 7;
-                // Minggu = kartu merah penuh; bila Minggu adalah hari ini: latar putih, tanggal merah.
-                const isSundayToday = isSunday && day.isoDate === localTodayStr(Date.now());
-
-                const cellStyle = isSundayToday
-                  ? isSelected
-                    ? styles.dayStripCellSundayTodaySelected
-                    : styles.dayStripCellSundayToday
-                  : isSunday
-                    ? isSelected
-                      ? styles.dayStripCellSundaySelected
-                      : styles.dayStripCellSunday
-                    : isSelected
-                      ? styles.dayStripCellSelected
-                      : styles.dayStripCellInactive;
-
-                const nameStyle = isSundayToday
-                  ? styles.dayNameTextSundayToday
-                  : isSunday
-                    ? styles.dayNameTextSunday
-                    : isSelected
-                      ? styles.dayNameTextSelected
-                      : styles.dayNameText;
-
-                const numStyle = isSundayToday
-                  ? styles.dayNumberTextSundayToday
-                  : isSunday
-                    ? styles.dayNumberTextSunday
-                    : isSelected
-                      ? styles.dayNumberTextSelected
-                      : styles.dayNumberText;
-
-                return (
-                  <Pressable
-                    key={day.isoDate}
-                    onPress={() => setSelectedDate(day.isoDate)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isSelected }}
-                    accessibilityLabel={t('calendar.dayA11y', {
-                      name: day.dayName,
-                      num: day.dayNumber,
-                      suffix: day.hasConflict
-                        ? t('calendar.daySuffixConflict')
-                        : day.dotCount > 0
-                          ? t('calendar.daySuffixCount', { count: day.dotCount })
-                          : t('calendar.daySuffixNone'),
-                    })}
-                    style={({ pressed }) => [
-                      styles.dayStripCell,
-                      cellStyle,
-                      pressed && !isSelected && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                    ]}
-                  >
-                    <Text style={nameStyle}>{day.dayName}</Text>
-                    <Text style={numStyle}>{day.dayNumber}</Text>
-
-                    {/* Dot indicators */}
-                    <View style={styles.dotRow}>
-                      {day.dotCount > 0 ? (
-                        Array.from({ length: Math.min(day.dotCount, 2) }).map((_, i) => (
-                          <View
-                            key={i}
-                            style={[
-                              styles.dot,
-                              day.hasConflict && i === 1 && (!isSunday || isSundayToday)
-                                ? styles.dotConflict
-                                : isSunday
-                                  ? isSundayToday
-                                    ? styles.dotSundayToday
-                                    : styles.dotSunday
-                                  : isSelected
-                                    ? styles.dotSelected
-                                    : styles.dotNormal,
-                            ]}
-                          />
-                        ))
-                      ) : (
-                        <View style={[styles.dot, styles.dotEmpty]} />
-                      )}
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        )}
-
-        {/* 4. Segmented Control Filter Tabs (Pas di Layar, Tanpa Scroll Horizontal) */}
-        <View style={styles.tabsContainer} accessibilityRole="tablist">
-          {FILTER_ITEMS.map((item) => {
-            const isActive = filterKind === item.key;
-            const count = filterCounts[item.key] ?? 0;
-            return (
-              <Pressable
-                key={item.key}
-                onPress={() => setFilterKind(item.key)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isActive }}
-                accessibilityLabel={t('calendar.filterA11y', { label: t(item.labelKey), count })}
-                style={({ pressed }) => [
-                  styles.tabButton,
-                  isActive && styles.tabButtonActive,
-                  pressed && !isActive && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.tabText,
-                    isActive && styles.tabTextActive,
-                  ]}
-                  numberOfLines={1}
-                >
-                  {t(item.labelKey)} ({count})
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {/* 5. Agenda Conflict Warning Card (Hanya muncul jika ada bentrok) */}
-        {viewData.conflicts.length > 0 && filterKind !== 'TASK' && (
+          )}
           <Pressable
-            style={({ pressed }) => [
-              styles.alertContainer,
-              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
-            ]}
-            onPress={() => openConflictModal(viewData.conflicts[0]!)}
-            accessibilityLabel={t('calendar.conflictA11y')}
+            style={styles.iconButton}
+            onPress={() => setIsBreakOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('calendar.breakSettings')}
           >
-            <View style={styles.alertCard}>
-              <View style={styles.alertLeft}>
-                <View style={styles.alertIconBox}>
-                  <AlertTriangle size={18} color={THEME.colors.coral} strokeWidth={2.5} />
-                </View>
-                <View style={styles.alertTextGroup}>
-                  <Text style={styles.alertTitle}>
-                    {t('calendar.conflictTitle', { count: viewData.conflicts.length })}
-                  </Text>
-                  <Text style={styles.alertSubtitle}>
-                    {viewData.conflictSummary}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.alertBadge}>
-                <Text style={styles.alertBadgeText}>{t('calendar.conflictBadge')}</Text>
-              </View>
-            </View>
+            <MoreHorizontal size={20} strokeWidth={2.1} color={colors.text} />
           </Pressable>
-        )}
-
-        {/* 6. Hourly Timeline Grid (Selalu Tampil untuk Menampung Aktivitas Pribadi & Kuliah) */}
-        <View style={styles.timelineSection}>
-          {TIMELINE_HOURS.map((hour) => {
-              const hourFormatted = `${hour.toString().padStart(2, '0')}:00`;
-              const occsInHour = occurrencesByHour.get(hour) ?? [];
-              const tasksInHour = tasksByHour.get(hour) ?? [];
-              const isFriday = isoWeekday(selectedDate) === 5;
-              const effectiveBreakStart =
-                isFriday && breakSettings.fridaySpecialEnabled
-                  ? breakSettings.fridayStartMin
-                  : breakSettings.startMin;
-              const effectiveBreakEnd =
-                isFriday && breakSettings.fridaySpecialEnabled
-                  ? breakSettings.fridayEndMin
-                  : breakSettings.endMin;
-              const isBreakHour = hour === Math.floor(effectiveBreakStart / 60);
-
-              // Indikator Garis Merah Real-Time
-              const isThisHour = isBeforeTimeline
-                ? hour === TIMELINE_START_HOUR
-                : isCurrentDay && hour === currentHour;
-              const minuteProgress = isBeforeTimeline
-                ? 0
-                : Math.min(Math.max(currentMinute / 60, 0), 0.96);
-              const nowTopOffset = Math.round(minuteProgress * 65);
-
-              return (
-                <View key={hour} style={styles.timelineRow}>
-                  {/* Kolom Jam */}
-                  <View style={styles.hourLabelCol}>
-                    <Text style={styles.hourText}>{hourFormatted}</Text>
-                  </View>
-
-                  {/* Kolom Garis & Konten */}
-                  <View style={styles.hourContentCol}>
-                    <View style={styles.hourDividerLine} />
-
-                  {/* Indikator Waktu Sekarang Bergerak Sesuai Menit Real-Time */}
-                  {isThisHour && (
-                    <View style={[styles.nowIndicatorRow, { marginTop: nowTopOffset }]}>
-                      <View style={styles.nowDot} />
-                      <View style={styles.nowLine} />
-                      <View style={styles.nowBadge}>
-                        <Text style={styles.nowBadgeText}>{t('calendar.nowBadge', { time: currentTimeString })}</Text>
-                      </View>
-                    </View>
-                  )}
-
-                  {/* Jeda Istirahat / Ishoma Dinamis */}
-                  {isBreakHour && breakSettings.enabled && filterKind !== 'TASK' && (
-                    <Pressable
-                      style={styles.ishomaBanner}
-                      onPress={() => setIsBreakConfigModalOpen(true)}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('calendar.breakA11y', { label: displayBreakLabel(breakSettings.label) })}
-                    >
-                      <Utensils size={14} color={THEME.colors.ink} strokeWidth={2} />
-                      <Text style={styles.ishomaText}>
-                        {displayBreakLabel(breakSettings.label).toUpperCase()} ({formatMinutesToTime(effectiveBreakStart)} - {formatMinutesToTime(effectiveBreakEnd)})
-                      </Text>
-                    </Pressable>
-                  )}
-
-                  {/* Tugas Bertenggat di Jam Ini */}
-                  {tasksInHour.map((task) => {
-                    const isDone = task.status === 'DONE';
-                    const countdown = calculateCountdown(task.dueAt, currentTime.getTime());
-                    const taskDueTime = task.dueAt
-                      ? new Date(task.dueAt).toLocaleTimeString(getLocaleTag(), {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })
-                      : t('home.today');
-
-                    return (
-                      <Pressable
-                        key={`task-${task.id}`}
-                        style={({ pressed }) => [
-                          styles.timelineTaskCard,
-                          isDone && styles.timelineTaskDone,
-                          pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                        ]}
-                        onPress={() => setSelectedTask(task)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('home.taskA11y', { title: task.title })}
-                      >
-                        <View style={styles.timelineTaskTopRow}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', flex: 1 }}>
-                            {task.courseName && (
-                              <Badge
-                                label={task.courseName}
-                                variant={(task.courseColorKey ?? 'periwinkle') as any}
-                                size="sm"
-                              />
-                            )}
-                            <View
-                              style={[
-                                styles.timelineTaskDueTag,
-                                {
-                                  backgroundColor:
-                                    countdown.colorKey === 'coral'
-                                      ? THEME.colors.coral
-                                      : countdown.colorKey === 'yellow'
-                                        ? THEME.colors.primary
-                                        : THEME.colors.surface,
-                                },
-                              ]}
-                            >
-                              <Timer size={11} color={THEME.colors.ink} strokeWidth={2.5} />
-                              <Text style={styles.timelineTaskDueText}>{countdown.text}</Text>
-                            </View>
-                          </View>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                            <Clock size={11} color={THEME.colors.ink} strokeWidth={2} />
-                            <Text style={styles.timelineTaskDueText}>{taskDueTime}</Text>
-                          </View>
-                        </View>
-
-                        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-                          <Checkbox
-                            checked={isDone}
-                            onToggle={() => handleToggleTask(task)}
-                            accessibilityLabel={t('calendar.markDoneA11y', { title: task.title })}
-                          />
-                          <Text
-                            numberOfLines={2}
-                            style={[
-                              styles.timelineTaskTitle,
-                              isDone && styles.timelineTaskTitleDone,
-                            ]}
-                          >
-                            {task.title}
-                          </Text>
-                        </View>
-                      </Pressable>
-                    );
-                  })}
-
-                  {/* Event Cards dalam jam ini */}
-                  {occsInHour.map((occ) => {
-                    return (
-                      <View key={occ.id} style={styles.eventCardWrapper}>
-                        {occ.isCancelled ? (
-                          // Card Dibatalkan (Strikethrough) - Tekan untuk membuka modal pulihkan jadwal
-                          <Pressable
-                            style={({ pressed }) => [
-                              styles.cancelledCard,
-                              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                            ]}
-                            onPress={() => {
-                              setSelectedSessionOcc(occ);
-                              setIsSessionModalOpen(true);
-                            }}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('calendar.cancelledA11y', { title: occ.title })}
-                          >
-                            <View style={styles.cardHeader}>
-                              <View style={styles.cancelledBadge}>
-                                <CalendarOff size={14} color={THEME.colors.ink} strokeWidth={2.5} />
-                                <Text style={styles.cancelledBadgeText}>{t('calendar.cancelledBadge')}</Text>
-                              </View>
-                              <View style={styles.timeTag}>
-                                <Clock size={12} color={THEME.colors.ink} strokeWidth={2} />
-                                <Text style={styles.timeTagTextCancelled}>
-                                  {formatMinutesToTime(occ.startMin)} - {formatMinutesToTime(occ.endMin)}
-                                </Text>
-                              </View>
-                            </View>
-
-                            <Text style={styles.cancelledCardTitle}>
-                              {occ.title}
-                            </Text>
-
-                            {occ.exceptionNote ? (
-                              <Text style={styles.cancelledNote}>
-                                {occ.exceptionNote}
-                              </Text>
-                            ) : null}
-
-                            <View style={styles.cardFooter}>
-                              <View style={styles.footerItem}>
-                                <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
-                                <Text style={styles.footerTextCancelled}>
-                                  {occ.room ?? t('calendar.roomUnset')}
-                                </Text>
-                              </View>
-                              {occ.lecturer && (
-                                <View style={styles.footerItem}>
-                                  <User size={14} color={THEME.colors.ink} strokeWidth={2} />
-                                  <Text style={styles.footerText}>
-                                    {occ.lecturer}
-                                  </Text>
-                                </View>
-                              )}
-                            </View>
-                          </Pressable>
-                        ) : occ.isConflicted ? (
-                          // Card Bentrok (Coral Tinted) - Tekan untuk membuka modal bentrok
-                          <Pressable
-                            style={({ pressed }) => [
-                              styles.conflictedCard,
-                              pressed && isTactileEnabled() && { transform: [{ translateX: 2 }, { translateY: 2 }] },
-                            ]}
-                            onPress={() => {
-                              const pair = viewData.conflicts.find(
-                                (c) => c.occA.id === occ.id || c.occB.id === occ.id
-                              );
-                              if (pair) {
-                                openConflictModal(pair);
-                              }
-                            }}
-                            accessibilityLabel={t('calendar.conflictCardA11y', { title: occ.title })}
-                          >
-                            <View style={styles.cardHeader}>
-                              <View style={styles.conflictBadge}>
-                                <AlertTriangle size={12} color={THEME.colors.surface} strokeWidth={2.5} />
-                                <Text style={styles.conflictBadgeText}>{t('calendar.conflictBadge')}</Text>
-                              </View>
-                              <View style={styles.timeTag}>
-                                <Clock size={12} color={THEME.colors.coral} strokeWidth={2} />
-                                <Text style={styles.timeTagTextConflict}>
-                                  {formatMinutesToTime(occ.startMin)} - {formatMinutesToTime(occ.endMin)}
-                                </Text>
-                              </View>
-                            </View>
-
-                            <View style={styles.conflictOverlapRow}>
-                              <View style={styles.overlapPill}>
-                                <Text style={styles.overlapPillText}>
-                                  {t('calendar.overlap', { count: viewData.conflicts.find((c) => c.occA.id === occ.id || c.occB.id === occ.id)?.overlapMinutes ?? 0 })}
-                                </Text>
-                              </View>
-                            </View>
-
-                            <Text style={styles.conflictedCardTitle}>
-                              {occ.title}
-                            </Text>
-
-                            {occ.conflictDetails ? (
-                              <Text style={styles.conflictDetailsText}>
-                                {occ.conflictDetails}
-                              </Text>
-                            ) : null}
-
-                            <View style={styles.cardFooterConflict}>
-                              <View style={styles.footerItem}>
-                                <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
-                                <Text style={styles.footerText}>
-                                  {occ.room ?? t('calendar.roomUnset')}
-                                </Text>
-                              </View>
-                              {occ.lecturer && (
-                                <View style={styles.footerItem}>
-                                  <User size={14} color={THEME.colors.ink} strokeWidth={2} />
-                                  <Text style={styles.footerText}>
-                                    {occ.lecturer}
-                                  </Text>
-                                </View>
-                              )}
-                            </View>
-                          </Pressable>
-                        ) : (
-                          // Normal Schedule Card / Personal Activity Card
-                          <Pressable
-                            style={({ pressed }) => [
-                              styles.normalCard,
-                              {
-                                backgroundColor: occ.courseId
-                                  ? (THEME.colors.course[
-                                      (occ.courseColorKey as keyof typeof THEME.colors.course) ??
-                                        'periwinkle'
-                                    ] ?? THEME.colors.periwinkle)
-                                  : THEME.colors.surface,
-                              },
-                              pressed && isTactileEnabled() && { transform: [{ translateX: 1 }, { translateY: 1 }] },
-                            ]}
-                            onPress={() => {
-                              if (occ.courseId) {
-                                // Kartu akademik: buka popup pengaturan sesi
-                                setSelectedSessionOcc(occ);
-                                setIsSessionModalOpen(true);
-                              } else {
-                                // Kartu personal (tanpa courseId): accordion expand detail
-                                setExpandedOccId((prev) => (prev === occ.id ? null : occ.id));
-                              }
-                            }}
-                            accessibilityRole="button"
-                            accessibilityLabel={
-                              occ.courseId
-                                ? t('calendar.sessionA11y', { title: occ.title })
-                                : t('calendar.personalA11y', { title: occ.title })
-                            }
-                          >
-                            <View style={styles.cardHeader}>
-                              {occ.courseId ? (
-                                <View style={styles.codeBadge}>
-                                  <Text style={styles.codeBadgeText}>
-                                    {occ.courseCode
-                                      ? `${occ.courseCode} · ${occ.kind === 'PRACTICUM' ? t('calendar.practicumLab') : t('calendar.lecture')}`
-                                      : occ.title}
-                                  </Text>
-                                </View>
-                              ) : (
-                                <View style={styles.personalBadge}>
-                                  <User size={12} color={THEME.colors.ink} strokeWidth={2.5} />
-                                  <Text style={styles.personalBadgeText}>{t('calendar.personalBadge')}</Text>
-                                </View>
-                              )}
-                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                <View style={styles.timeTag}>
-                                  <Clock size={12} color={THEME.colors.ink} strokeWidth={2} />
-                                  <Text style={styles.timeTagText}>
-                                    {formatMinutesToTime(occ.startMin)} - {formatMinutesToTime(occ.endMin)}
-                                  </Text>
-                                </View>
-                                {occ.courseId ? (
-                                  <ChevronRight size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                                ) : (
-                                  <ChevronDown
-                                    size={16}
-                                    color={THEME.colors.ink}
-                                    strokeWidth={2.5}
-                                    style={expandedOccId === occ.id ? { transform: [{ rotate: '180deg' }] } : undefined}
-                                  />
-                                )}
-                              </View>
-                            </View>
-
-                            <Text style={styles.cardTitle}>{occ.title}</Text>
-
-                            <View style={styles.cardFooter}>
-                              <View style={styles.footerItem}>
-                                <MapPin size={14} color={THEME.colors.ink} strokeWidth={2} />
-                                <Text style={styles.footerTextBold}>
-                                  {occ.room ?? t('calendar.roomUnset')}
-                                </Text>
-                              </View>
-                              {occ.lecturer && (
-                                <View style={styles.footerItem}>
-                                  <User size={14} color={THEME.colors.ink} strokeWidth={2} />
-                                  <Text style={styles.footerText}>
-                                    {occ.lecturer}
-                                  </Text>
-                                </View>
-                              )}
-                            </View>
-
-                            {/* Seksi Expand Accordion: Detail lengkap kartu non-matkul */}
-                            {!occ.courseId && expandedOccId === occ.id && (
-                              <View style={styles.occExpandSection}>
-                                {occ.category && (
-                                  <Text style={styles.occCategoryText}>
-                                    {t('calendar.category', {
-                                      name:
-                                        occ.category === 'ORGANIZATION'
-                                          ? t('calendar.catOrg')
-                                          : occ.category === 'SELF_STUDY'
-                                            ? t('calendar.catSelf')
-                                            : occ.category === 'COMMITTEE'
-                                              ? t('calendar.catCommittee')
-                                              : t('calendar.catPersonal'),
-                                    })}
-                                  </Text>
-                                )}
-                                {occ.notes ? (
-                                  <Text style={styles.occExpandText}>{occ.notes}</Text>
-                                ) : (
-                                  <Text style={styles.occExpandText}>
-                                    {t('calendar.noNotes')}
-                                  </Text>
-                                )}
-                              </View>
-                            )}
-                          </Pressable>
-                        )}
-                      </View>
-                    );
-                  })}
-                </View>
-              </View>
-            );
-          })}
+          </View>
         </View>
 
-        {/* Empty state informatif di bagian bawah timeline bila hari ini bersih dari agenda */}
-        {visibleItemCount === 0 && (
-          <View style={styles.emptyContainer}>
-            <Card style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>
-                {filterKind === 'ALL'
-                  ? t('calendar.emptyAllTitle')
-                  : t('calendar.emptyFilterTitle', { label: activeFilterLabel.toLowerCase() })}
-              </Text>
-              <Text style={styles.emptySubtitle}>
-                {filterKind === 'ALL'
-                  ? t('calendar.emptyAllSub')
-                  : t('calendar.emptyFilterSub')}
-              </Text>
-            </Card>
+        <MonthCard
+          {...monthProps}
+          targetRef={monthRef}
+          weeks={weeks}
+          selected={selectedDate}
+          today={today}
+          collapsed={collapsed}
+          hasItems={(date) => (view.monthIndicators[date]?.count ?? 0) > 0 || taskDates.has(date)}
+          onSelect={setSelectedDate}
+          onShift={(offset) =>
+            setSelectedDate((date) => (collapsed ? addDays(date, offset * 7) : shiftMonth(date, offset)))
+          }
+          onExpand={expand}
+        />
+
+        {/* Menjulur di bawah kepala, di atas agenda: muncul begitu agenda lewat di bawah kalender yang menyusut.
+            Area gulirnya sengaja tidak dibungkus, karena itu membuat gulirnya berhenti di sini. */}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.agendaFade,
+            {
+              opacity: monthProps.scrollY.interpolate({
+                inputRange: [monthProps.fold.range, monthProps.fold.range + fade.size],
+                outputRange: [0, 1],
+                extrapolate: 'clamp',
+              }),
+            },
+          ]}
+        >
+          <EdgeFade edge="top" />
+        </Animated.View>
+      </View>
+
+      <Animated.ScrollView
+        {...scrollProps}
+        contentContainerStyle={[styles.content, scrollProps.contentContainerStyle]}
+        showsVerticalScrollIndicator={false}
+        overScrollMode="never"
+      >
+        <View style={styles.agenda}>
+          <View style={styles.agendaHeader}>
+            <Text style={styles.agendaDate}>{dateHeader}</Text>
+            <Text style={styles.agendaCount}>{t('calendar.agendaCount', { count: counts.ALL })}</Text>
           </View>
-        )}
+
+          <FadeScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.chipScroll}
+            contentContainerStyle={styles.chipRow}
+          >
+            {FILTERS.map((item) => {
+              const selected = filter === item.key;
+              const label = t(item.labelKey);
+              return (
+                <AppChip
+                  key={item.key}
+                  label={selected ? `${label} (${counts[item.key]})` : label}
+                  selected={selected}
+                  onPress={() => setFilter(item.key)}
+                  labelStyle={selected ? undefined : styles.chipIdle}
+                />
+              );
+            })}
+          </FadeScrollView>
+
+          {items.length === 0 ? (
+            isBlank ? (
+              <EmptyAgenda
+                title={t('calendar.noScheduleTitle')}
+                body={t('calendar.noScheduleBody')}
+                actionLabel={t('calendar.addSchedule')}
+                actionAdds
+                onAction={() => DeviceEventEmitter.emit(OPEN_ADD_MENU_EVENT)}
+              />
+            ) : filter === 'ALL' ? (
+              <EmptyAgenda title={t('calendar.emptyAllTitle')} body={t('calendar.emptyAllSub')} />
+            ) : (
+              <EmptyAgenda
+                title={t('calendar.emptyFilterTitle', { label: filterLabel.toLowerCase() })}
+                body={t('calendar.emptyFilterSub')}
+                actionLabel={t('calendar.resetFilter')}
+                onAction={() => setFilter('ALL')}
+                kayo={{ mood: 'calm', item: 'magnifier' }}
+              />
+            )
+          ) : (
+            <View style={styles.timeline}>
+              {early.length > 0 && (
+                <Pressable
+                  style={styles.earlyRow}
+                  onPress={() => {
+                    layoutAnimateNext();
+                    setEarlyOpen((open) => !open);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: earlyOpen }}
+                  accessibilityLabel={t(earlyOpen ? 'calendar.earlyHideA11y' : 'calendar.earlyShowA11y', {
+                    range: `00:00–${formatMinutesToTime(EARLY_END_HOUR * 60)}`,
+                  })}
+                >
+                  <Text style={styles.earlyText}>{t('calendar.earlyRow', { count: earlyCount })}</Text>
+                  <EarlyIcon size={18} strokeWidth={2} color={colors.text} />
+                </Pressable>
+              )}
+              {visibleItems.map((item, index) => (
+                <React.Fragment key={index}>
+                  {index === nowIndex && <NowLine time={formatMinutesToTime(nowMinutes)} linked />}
+                  {index === tipIndex ? (
+                    <View ref={agendaRef} collapsable={false}>{renderItem(item, index)}</View>
+                  ) : (
+                    renderItem(item, index)
+                  )}
+                </React.Fragment>
+              ))}
+              {nowIndex === visibleItems.length && <NowLine time={formatMinutesToTime(nowMinutes)} />}
+            </View>
+          )}
+        </View>
       </Animated.ScrollView>
 
-      {/* Modal Pengaturan Alarm & Notifikasi */}
-      <NotificationSettingsModal
-        visible={isNotifModalOpen}
-        onClose={() => setIsNotifModalOpen(false)}
-      />
-
-      {/* Modal Detail Tugas */}
       <TaskDetailModal
         task={selectedTask}
         visible={selectedTask !== null}
         onClose={() => setSelectedTask(null)}
-        onToggleDone={(t) => {
-          handleToggleTask(t);
+        onToggleDone={(task) => {
+          toggleTask(task);
           setSelectedTask(null);
         }}
-        onTaskUpdated={() => setRefreshKey((k) => k + 1)}
+        onTaskUpdated={refresh}
+        onDeleted={refresh}
       />
 
-      {/* Modal Peringatan Bentrok In-Screen (Transparan di atas Kalender) */}
-      <ConflictWarningModal
-        visible={conflictModalVisible}
-        data={conflictModalData}
-        onClose={() => setConflictModalVisible(false)}
+      <ScheduleDetailSheet
+        occurrence={detailOcc}
+        event={data.events.find((e) => e.id === detailOcc?.eventId)}
+        onClose={() => setDetailOcc(null)}
+        onEdit={(occ) => {
+          setDetailOcc(null);
+          router.push({ pathname: '/schedule/[id]', params: { id: occ.eventId } });
+        }}
+        onCancelSession={openSession}
+        onDeleteOne={(occ) =>
+          applyChange(() =>
+            insertEventExceptionToDb({
+              id: `exc-${occ.eventId}-${occ.date}`,
+              eventId: occ.eventId,
+              date: occ.date,
+              type: 'DELETED',
+              createdAt: Date.now(),
+            }), 'calendar.deleteFailed'
+          )
+        }
+        onDeleteAll={(occ) => applyChange(() => deleteEventInDb(occ.eventId), 'calendar.deleteFailed')}
       />
 
-      {/* Modal Pengaturan Sesi Kelas / Pembatalan */}
-      <ClassSessionActionModal
-        visible={isSessionModalOpen}
-        occurrence={selectedSessionOcc}
-        onClose={() => {
-          setIsSessionModalOpen(false);
-          setSelectedSessionOcc(null);
-        }}
-        onRefresh={() => {
-          // Isi modal adalah salinan sesi lama; tutup agar tidak menampilkan status basi.
-          setRefreshKey((k) => k + 1);
-          setIsSessionModalOpen(false);
-          setSelectedSessionOcc(null);
-        }}
-        onNavigateToCourse={(courseId) => {
-          router.push({
-            pathname: '/course/[id]',
-            params: { id: courseId },
-          });
+      <ConflictSheet
+        visible={conflictOpen}
+        dateLabel={dateHeader}
+        startMin={conflict?.startMin ?? 0}
+        endMin={conflict?.endMin ?? 0}
+        occurrences={conflict?.occurrences ?? []}
+        onClose={() => setConflictOpen(false)}
+        onCancelSession={openSession}
+        onMove={openMove}
+      />
+
+      <SessionSheet
+        occurrence={sessionOcc}
+        today={today}
+        onClose={() => setSessionOcc(null)}
+        onMove={openMove}
+        onCancelSession={(occ, note) =>
+          applyChange(
+            () =>
+              insertEventExceptionToDb({
+                id: sessionExceptionId(occ.eventId, sessionDate(occ)),
+                eventId: occ.eventId,
+                date: sessionDate(occ),
+                type: 'CANCELLED',
+                note,
+                createdAt: Date.now(),
+              }),
+            'session.saveFailed'
+          )
+        }
+        onRestore={restoreSession}
+        onViewCourse={(courseId) => {
+          setSessionOcc(null);
+          router.push({ pathname: '/course/[id]', params: { id: courseId } });
         }}
       />
-      {/* Modal Pengaturan Jeda Istirahat / Ishoma */}
+
+      <MoveSessionScreen
+        occurrence={moveOcc}
+        today={today}
+        onClose={() => setMoveOcc(null)}
+        findClash={findClash}
+        onSave={(occ, target) =>
+          applyChange(() => insertEventExceptionToDb(buildMoveException(occ, target, Date.now())), 'session.saveFailed')
+        }
+        onRestore={restoreSession}
+      />
+
       <BreakConfigModal
-        visible={isBreakConfigModalOpen}
-        onClose={() => setIsBreakConfigModalOpen(false)}
+        visible={isBreakOpen}
+        onClose={() => setIsBreakOpen(false)}
         onUpdated={() => {
-          setBreakSettingsState(getBreakSettings());
-          setRefreshKey((k) => k + 1);
+          setBreakSettings(getBreakSettings());
+          refresh();
         }}
+      />
+      <ScreenTips
+        screen="calendar"
+        conditions={{
+          'calendar-fold': !collapsed,
+          'calendar-conflict': conflictIndex >= 0,
+          'calendar-today': isOtherMonth,
+          'calendar-schedule': conflictIndex < 0 && scheduleIndex >= 0,
+        }}
+        paused={
+          isBreakOpen || conflictOpen || selectedTask !== null || sessionOcc !== null || detailOcc !== null || moveOcc !== null
+        }
+        bottomClearance={navClearance}
       />
       {alertElement}
-    </SafeAreaView>
+    </View>
   );
 }

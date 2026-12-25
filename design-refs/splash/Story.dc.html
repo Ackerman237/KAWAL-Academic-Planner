@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Splash E: cerita pertama kali buka</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=Inter:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.cap,.card,.blk,.ruler,.badge{opacity:0}.band{transform:translateY(105%)}.lt,.wd{display:inline-block}
+.sh,.base,.arms,.dot,.ring{transform-box:fill-box}.base,.ring{transform-origin:50% 50%}.dot{transform-origin:50% 100%}.arms{transform-origin:0 49%}
+.an .cap{animation:cap 1.9s .25s both}.an .cap2{animation-duration:1.6s;animation-delay:2.25s}.an .cap3{animation-duration:2.2s;animation-delay:3.95s}
+@keyframes cap{0%{opacity:0;transform:translateY(14px)}15%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+.c1{--mx:-40px;--my:40px;--mr:-9deg}.c2{--mx:10px;--my:20px;--mr:7deg}.c3{--mx:-30px;--my:0px;--mr:-5deg}.c4{--mx:0px;--my:-30px;--mr:10deg}
+.an .card{animation:card 6.2s .2s both}.an .c2{animation-delay:.28s}.an .c3{animation-delay:.36s}.an .c4{animation-delay:.44s}
+@keyframes card{0%{opacity:0;transform:translate(var(--mx),calc(var(--my) - 700px)) rotate(var(--mr));animation-timing-function:cubic-bezier(.55,0,1,.45)}9%{opacity:1;transform:translate(var(--mx),var(--my)) rotate(var(--mr));animation-timing-function:cubic-bezier(0,.55,.45,1)}11.5%{transform:translate(var(--mx),calc(var(--my) - 14px)) rotate(var(--mr))}14%,62%{opacity:1;transform:translate(var(--mx),var(--my)) rotate(var(--mr));animation-timing-function:cubic-bezier(.34,1.5,.5,1)}72%,88%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.6,0,.8,.4)}100%{opacity:0;transform:translateX(-70px) scale(.4)}}
+.an .blk{animation:blkL 6.2s both}.an .blk2{animation-name:blkR}
+@keyframes blkL{0%,35.5%{opacity:0;transform:translateX(-260px);animation-timing-function:cubic-bezier(.55,0,1,.45)}46%{opacity:1;transform:translateX(42px);border-color:#FF705D;animation-timing-function:cubic-bezier(0,.55,.45,1)}49%,62%{opacity:1;transform:translateX(28px);border-color:#FF705D;animation-timing-function:cubic-bezier(.34,1.5,.5,1)}72%,88%{opacity:1;transform:none;border-color:#171717;animation-timing-function:cubic-bezier(.6,0,.8,.4)}100%{opacity:0;transform:translate(-40px,-200px) scale(.4)}}
+@keyframes blkR{0%,35.5%{opacity:0;transform:translateX(260px);animation-timing-function:cubic-bezier(.55,0,1,.45)}46%{opacity:1;transform:translateX(-42px);border-color:#FF705D;animation-timing-function:cubic-bezier(0,.55,.45,1)}49%,62%{opacity:1;transform:translateX(-28px);border-color:#FF705D;animation-timing-function:cubic-bezier(.34,1.5,.5,1)}72%,88%{opacity:1;transform:none;border-color:#171717;animation-timing-function:cubic-bezier(.6,0,.8,.4)}100%{opacity:0;transform:translate(-200px,-200px) scale(.4)}}
+.an .badge{animation:shake 1.6s 2.85s both}@keyframes shake{0%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(1.15) rotate(-6deg)}20%{transform:rotate(5deg)}28%{transform:rotate(-4deg)}36%{transform:rotate(3deg)}44%,70%{opacity:1;transform:none}100%{opacity:0;transform:scale(.6)}}
+.an .ruler{animation:ruler 3.4s 3.6s both}@keyframes ruler{0%{opacity:0;transform:translateY(-500px) scale(.9,1.1);animation-timing-function:cubic-bezier(.55,0,1,.45)}3%{opacity:1}12%{transform:translateY(0) scale(1.08,.9);animation-timing-function:cubic-bezier(0,.55,.45,1)}18%{transform:translateY(-18px)}24%,77%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.7,0,.2,1)}92%{opacity:1;transform:translate(83.5px,-110px) scale(1.15,.5)}100%{opacity:0;transform:translate(83.5px,-110px) scale(1.15,.5)}}
+.an .stem{animation:fade .12s 6.88s both}@keyframes fade{from{opacity:0}}
+.an .arms{animation:swing .7s 6.95s both}@keyframes swing{0%{opacity:0;transform:rotate(-120deg) scale(.5)}55%{opacity:1;transform:rotate(14deg)}78%{transform:rotate(-5deg)}100%{transform:none}}
+.an .base{animation:grow .55s 7s cubic-bezier(.34,1.56,.64,1) both}@keyframes grow{from{transform:scale(0) rotate(-14deg)}}
+.an .sh{animation:stamp .28s 7.45s cubic-bezier(.2,.9,.3,1.25) both}@keyframes stamp{0%{opacity:0;transform:translate(-24px,-24px)}1%{opacity:1}100%{opacity:1;transform:none}}
+.an .dot{animation:ddrop 1s 7.35s both}@keyframes ddrop{0%{opacity:0;transform:translateY(-1500px) scale(.9,1.12);animation-timing-function:cubic-bezier(.55,0,1,.45)}6%{opacity:1}46%{transform:translateY(0) scale(1);animation-timing-function:ease-out}56%{transform:scale(1.28,.72);animation-timing-function:cubic-bezier(0,.55,.45,1)}72%{transform:translateY(-110px) scale(.94,1.07);animation-timing-function:cubic-bezier(.55,0,1,.45)}84%{transform:translateY(0) scale(1.1,.9)}92%{transform:translateY(-18px)}100%{transform:none}}
+.an .ring{animation:ring .9s 7.82s both}@keyframes ring{0%{opacity:0;transform:scale(.8)}15%{opacity:.85;transform:scale(1.1)}100%{opacity:0;transform:scale(3)}}
+.an .lt{animation:ltr .65s cubic-bezier(.34,1.7,.5,1) both}.an .lt:nth-child(1){--r:-16deg;animation-delay:7.8s}.an .lt:nth-child(2){--r:12deg;animation-delay:7.87s}.an .lt:nth-child(3){--r:-10deg;animation-delay:7.94s}.an .lt:nth-child(4){--r:14deg;animation-delay:8.01s}.an .lt:nth-child(5){--r:-12deg;animation-delay:8.08s}@keyframes ltr{from{opacity:0;transform:translateY(46px) rotate(var(--r)) scale(.45)}}
+.an .wd{animation:wd .45s cubic-bezier(.2,.8,.3,1) both}.an .wd:nth-child(1){animation-delay:8.25s}.an .wd:nth-child(2){animation-delay:8.3s}.an .wd:nth-child(3){animation-delay:8.35s}.an .wd:nth-child(4){animation-delay:8.4s}.an .wd:nth-child(5){animation-delay:8.45s}@keyframes wd{from{opacity:0;transform:translateY(10px)}}
+.an .hint{animation:fade .5s .8s both}
+.an .band{animation:band .95s cubic-bezier(.76,0,.24,1) 9.05s both}.an .band+.band{animation-delay:9.14s}@keyframes band{0%{transform:translateY(105%) skewY(8deg)}45%,58%{transform:translateY(0) skewY(0)}100%{transform:translateY(-105%) skewY(-6deg)}}
+.an .ct{animation:hide 1ms 9.48s both}@keyframes hide{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.an *{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 904px; display: flex; flex-direction: column; background: #F5F0E6; font-family: Inter, sans-serif">
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #F5F0E6">
+<sc-if value="{{show}}" hint-placeholder-val="{{ true }}">
+<div class="an" style="position: absolute; inset: 0">
+<div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #444444">Layar onboarding</div>
+<div class="ct" style="position: absolute; inset: 0; background: #F5F0E6">
+
+<h2 class="cap" style="position: absolute; left: 24px; right: 24px; top: 150px; margin: 0; text-align: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #171717">Deadline menumpuk?</h2>
+<h2 class="cap cap2" style="position: absolute; left: 24px; right: 24px; top: 150px; margin: 0; text-align: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #171717">Jadwal bentrok?</h2>
+<h2 class="cap cap3" style="position: absolute; left: 24px; right: 24px; top: 130px; margin: 0; text-align: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #171717">Tenang, biar KAWAL yang jaga.</h2>
+
+<div class="ruler" style="position: absolute; left: 36px; top: 300px; width: 34px; height: 304px; box-sizing: border-box; background: #FFD84D; border: 2px solid #171717; border-radius: 6px; box-shadow: 3px 3px 0 #171717">
+<div style="position: absolute; left: 0; top: 29px; width: 14px; height: 2px; background: #171717"></div>
+<div style="position: absolute; left: 0; top: 109px; width: 14px; height: 2px; background: #171717"></div>
+<div style="position: absolute; left: 0; top: 189px; width: 14px; height: 2px; background: #171717"></div>
+<div style="position: absolute; left: 0; top: 269px; width: 14px; height: 2px; background: #171717"></div>
+</div>
+
+<div class="card c1" style="position: absolute; left: 88px; top: 300px; width: 270px; height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border: 2px solid #171717; border-radius: 10px; box-shadow: 3px 3px 0 #171717">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700; color: #171717">Tugas Makalah</span><span style="font-size: 12px; font-weight: 500; color: #444444">Kumpul daring · kemarin</span></div>
+<span style="padding: 3px 6px; border: 2px solid #171717; border-radius: 6px; background: #FF705D; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #171717">TERLAMBAT</span>
+</div>
+<div class="card c2" style="position: absolute; left: 88px; top: 380px; width: 270px; height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border: 2px solid #171717; border-radius: 10px; box-shadow: 3px 3px 0 #171717">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700; color: #171717">Ujian Tengah</span><span style="font-size: 12px; font-weight: 500; color: #444444">Ruang 2.04 · 08.00</span></div>
+<span style="padding: 3px 6px; border: 2px solid #171717; border-radius: 6px; background: #FFD84D; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #171717">HARI INI</span>
+</div>
+<div class="card c3" style="position: absolute; left: 88px; top: 460px; width: 270px; height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border: 2px solid #171717; border-radius: 10px; box-shadow: 3px 3px 0 #171717">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700; color: #171717">Kuis Mingguan</span><span style="font-size: 12px; font-weight: 500; color: #444444">Daring · besok</span></div>
+<span style="padding: 3px 6px; border: 2px solid #171717; border-radius: 6px; background: #B8C9FF; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #171717">BESOK</span>
+</div>
+<div class="card c4" style="position: absolute; left: 88px; top: 540px; width: 270px; height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border: 2px solid #171717; border-radius: 10px; box-shadow: 3px 3px 0 #171717">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700; color: #171717">Presentasi Kelompok</span><span style="font-size: 12px; font-weight: 500; color: #444444">Siapkan slide · 3 hari lagi</span></div>
+<span style="padding: 3px 6px; border: 2px solid #171717; border-radius: 6px; background: #F5F0E6; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #171717">3 HARI</span>
+</div>
+
+<div class="blk" style="position: absolute; left: 40px; top: 640px; width: 150px; height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px; background: #B8C9FF; border: 2px solid #171717; border-radius: 10px; box-shadow: 3px 3px 0 #171717">
+<span style="font-size: 14px; font-weight: 700; color: #171717">Kelas Pagi</span><span style="font-size: 12px; font-weight: 600; color: #171717">Sen · 08.00</span>
+</div>
+<div class="blk blk2" style="position: absolute; left: 200px; top: 640px; width: 150px; height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px; background: #D8C4F5; border: 2px solid #171717; border-radius: 10px; box-shadow: 3px 3px 0 #171717">
+<span style="font-size: 14px; font-weight: 700; color: #171717">Rapat Organisasi</span><span style="font-size: 12px; font-weight: 600; color: #171717">Sen · 08.00</span>
+</div>
+<div class="badge" style="position: absolute; left: 0; right: 0; top: 604px; margin: 0 auto; width: 92px; height: 28px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #FF705D; border: 2px solid #171717; border-radius: 6px; box-shadow: 2px 2px 0 #171717; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #171717">BENTROK</div>
+
+<div style="position: absolute; left: 79px; top: 226px; width: 232px; height: 232px">
+<svg viewBox="64 64 892 892" width="232" height="232" aria-hidden="true" style="display: block; overflow: visible">
+<rect class="sh" x="98" y="98" width="844" height="844" rx="182" fill="#171717"></rect>
+<rect class="base" x="74" y="74" width="844" height="844" rx="182" fill="#B8C9FF" stroke="#171717" stroke-width="20"></rect>
+<g class="stem">
+<rect x="210" y="220" width="150" height="580" rx="18" fill="#FFD84D" stroke="#171717" stroke-width="22"></rect>
+<g stroke="#171717" stroke-width="16" stroke-linecap="round"><line x1="242" y1="330" x2="306" y2="330"></line><line x1="242" y1="450" x2="306" y2="450"></line><line x1="242" y1="570" x2="306" y2="570"></line><line x1="242" y1="690" x2="306" y2="690"></line></g>
+</g>
+<polygon class="arms" points="360,430 480,220 660,220 520,500 720,800 540,800 360,580" fill="#FFFFFF" stroke="#171717" stroke-width="22" stroke-linejoin="round"></polygon>
+<circle class="ring" cx="750" cy="250" r="46" fill="none" stroke="#FF705D" stroke-width="10" opacity="0"></circle>
+<circle class="dot" cx="750" cy="250" r="46" fill="#FF705D" stroke="#171717" stroke-width="20"></circle>
+</svg>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 470px; height: 72px; display: flex; justify-content: center; align-items: center; gap: 1px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 56px; line-height: 1; color: #171717">
+<span class="lt">K</span><span class="lt">A</span><span class="lt">W</span><span class="lt">A</span><span class="lt">L</span>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 556px; display: flex; justify-content: center; gap: 4px; font-size: 14.5px; font-weight: 600; color: #444444">
+<span class="wd">Kawal</span><span class="wd">studimu,</span><span class="wd">tuntas</span><span class="wd">tepat</span><span class="wd">waktu.</span>
+</div>
+<div class="hint" style="position: absolute; left: 0; right: 0; top: 790px; text-align: center; font-size: 12px; font-weight: 500; color: #444444">Ketuk di mana saja untuk lewati</div>
+</div>
+<div class="band" style="position: absolute; left: -10%; width: 120%; top: 0; height: 100%; background: #FFD84D; border-top: 3px solid #171717; border-bottom: 3px solid #171717"></div>
+<div class="band" style="position: absolute; left: -10%; width: 120%; top: 0; height: 100%; background: #B8C9FF; border-top: 3px solid #171717; border-bottom: 3px solid #171717"></div>
+</div>
+</sc-if>
+</div>
+<div style="height: 60px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-top: 2px solid #171717; background: #FFFFFF">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 700; color: #171717">E · Cerita pertama kali buka</span>
+<span style="font-size: 12px; font-weight: 500; color: #444444">±10 detik · bisa dilewati</span>
+</div>
+<button onClick="{{replay}}" style="height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; background: #B8C9FF; border: 2px solid #171717; border-radius: 8px; box-shadow: 3px 3px 0 #171717; font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; color: #171717; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
+Putar ulang
+</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"loop":{"editor":"boolean","default":true},"$preview":{"width":390,"height":904}}'>
+const LOOP_MS = 11200;
+class Component extends DCLogic {
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.onMq = () => this.arm();
+    this.mq.addEventListener('change', this.onMq);
+    this.arm();
+  }
+  componentDidUpdate(prev) {
+    if (prev.loop !== this.props.loop) this.arm();
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+    clearTimeout(this.again);
+    if (this.mq) this.mq.removeEventListener('change', this.onMq);
+  }
+  arm() {
+    clearInterval(this.timer);
+    if (this.mq.matches || this.props.loop === false) return;
+    this.timer = setInterval(() => this.replay(), LOOP_MS);
+  }
+  replay() {
+    this.setState({ hidden: true });
+    clearTimeout(this.again);
+    this.again = setTimeout(() => this.setState({ hidden: false }), 40);
+  }
+  renderVals() {
+    const hidden = this.state && this.state.hidden;
+    return { show: !hidden, replay: () => this.replay() };
+  }
+}
+</script>
+</body>
+</html>

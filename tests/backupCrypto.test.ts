@@ -9,7 +9,6 @@ import {
 } from '../src/domain/backupCrypto.ts';
 import { CURRENT_SCHEMA_VERSION, MAX_BACKUP_BYTES } from '../src/domain/backup.ts';
 
-// Parameter ringan agar tes cepat; format dan alur identik dengan produksi.
 const FAST_KDF: KdfParams = { log2N: 10, r: 8, p: 1 };
 const JSON_TEXT = JSON.stringify({ halo: 'dünia 📚', n: [1, 2, 3] });
 const PASSWORD = 'kata-sandi-rahasia';
@@ -79,7 +78,7 @@ test('kbk: header diubah (salt, parameter KDF) ditolak karena menjadi AAD / kunc
 
 test('kbk: menurunkan schemaVersion di header tidak lolos autentikasi', async () => {
   const bytes = await sealed();
-  bytes[7] = 0; // schemaVersion 1 -> 0
+  bytes[7] = 0;
   const dec = await decodeKbk(bytes, PASSWORD);
   assert.equal(dec.ok, false);
   if (!dec.ok) assert.equal(dec.error, 'wrongPasswordOrCorrupt');
@@ -120,7 +119,7 @@ test('kbk: versi format atau flag tidak dikenal ditolak', async () => {
 
 test('kbk: parameter KDF berlebihan dari berkas rekaan ditolak sebelum menghitung', async () => {
   const bytes = await sealed();
-  bytes[9] = 30; // log2N = 30 -> 1 GB+
+  bytes[9] = 30;
   const dec = await decodeKbk(bytes, PASSWORD);
   assert.ok(!dec.ok && dec.error === 'unsupportedFormat');
 });
@@ -136,7 +135,7 @@ test('kbk: schemaVersion lebih baru ditolak tanpa meminta password, polos maupun
   const enc = await encodeKbk(JSON_TEXT, newer, PASSWORD, FAST_KDF);
   assert.ok(enc.ok);
   if (enc.ok) {
-    const dec = await decodeKbk(enc.bytes); // tanpa password
+    const dec = await decodeKbk(enc.bytes);
     assert.ok(!dec.ok && dec.error === 'newerSchema');
   }
 });

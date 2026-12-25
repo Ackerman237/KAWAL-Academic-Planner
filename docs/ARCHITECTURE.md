@@ -12,7 +12,7 @@ Diagram alur berikut memperlihatkan pemisahan tanggung jawab (*separation of con
 graph TD
     UI[Presentation Layer: Screens & Components] --> Domain[Domain Logic: AlarmPlan, Backup, Recurrence]
     Domain --> Repo[Repository Layer: Transactions & Queries]
-    Repo --> SQLite[(Local SQLite Database: 7 Tables)]
+    Repo --> SQLite[(Local SQLite Database: 10 Tables)]
     Repo --> MMKV[(Fast Storage MMKV: Theme & Preferences)]
     Repo --> Drive[(Google Drive REST API: Cloud Backup)]
 ```
@@ -31,12 +31,12 @@ C4Context
     System(kawal, "KAWAL Mobile App", "Aplikasi Android native/Expo untuk kalender akademik, manajemen tugas, dan alarm presisi.")
     
     System_Ext(androidOS, "Android OS (AlarmManager & Notifikasi)", "Mengatur eksekusi alarm exact, boot receiver, dan saluran notifikasi sistem.")
-    System_Ext(googleDrive, "Google Drive API (App Data)", "Ruang penyimpanan cloud privat milik pengguna untuk pencadangan terenkripsi (.kbk).")
+    System_Ext(googleDrive, "Google Drive API (App Data)", "Ruang penyimpanan cloud privat milik pengguna untuk pencadangan (.kbk).")
 
     Rel(mahasiswa, kawal, "Mencatat jadwal, memantau tugas, mengekspor backup", "Touch UI")
     Rel(kawal, androidOS, "Menjadwalkan alarm tepat waktu & menayangkan notifikasi", "Android Native Intent / Exact Alarm")
     Rel(androidOS, mahasiswa, "Membunyikan alarm kuliah & deadline tugas", "Audio / Notification Tray")
-    Rel(kawal, googleDrive, "Mengunggah & mengunduh cadangan database terenkripsi", "OAuth 2.0 / REST API v3")
+    Rel(kawal, googleDrive, "Mengunggah & mengunduh cadangan database", "OAuth 2.0 / REST API v3")
 ```
 
 ---
@@ -52,10 +52,10 @@ C4Container
     Person(user, "Mahasiswa", "Interaksi pengguna melalui antarmuka mobile.")
 
     Container_Boundary(kawalApp, "KAWAL Application Runtime") {
-        Container(router, "Presentation Layer (Expo Router & UI)", "React Native 0.76.6, Expo Router v4, Neo-Brutalist Theme", "Menampilkan antarmuka jadwal, bottom sheet tugas, modal bentrok, dan setelan.")
+        Container(router, "Presentation Layer (Expo Router & UI)", "React Native 0.76.6, Expo Router v4, token tema KAWAL", "Menampilkan antarmuka jadwal, bottom sheet tugas, modal bentrok, dan setelan.")
         Container(domain, "Domain Logic Engines", "TypeScript Pure Logic", "Menangani deteksi bentrok jadwal, perhitungan jendela alarm 14 hari, dan serialisasi backup.")
         Container(repos, "Data Repository Layer", "TypeScript Repositories", "Menjembatani domain logic dengan query SQL atomik dan cache state.")
-        ContainerDb(sqlite, "Local SQLite Database", "expo-sqlite, PRAGMA WAL", "Penyimpanan persisten 7 tabel: Semester, Mata Kuliah, Jadwal/Event, Tugas, dan Antrean Alarm.")
+        ContainerDb(sqlite, "Local SQLite Database", "expo-sqlite, PRAGMA WAL", "Penyimpanan persisten 10 tabel: Semester, Mata Kuliah, Jadwal/Event, Pertemuan, Tugas, Pengingat, dan Antrean Alarm.")
         ContainerDb(mmkv, "Fast Key-Value Storage", "react-native-mmkv", "Penyimpanan instan preferensi tema, status onboarding, dan token otentikasi.")
         Container(driveClient, "Cloud Backup Client", "Google Drive REST API Service", "Pengelola otentikasi Google Cloud OAuth 2.0 dan transfer berkas .kbk.")
     }
@@ -66,7 +66,7 @@ C4Container
     Rel(repos, sqlite, "Membaca & menulis data transaksional", "SQL Statements (BEGIN IMMEDIATE)")
     Rel(repos, mmkv, "Membaca & memperbarui preferensi", "C++ Native JSI Calls")
     Rel(repos, driveClient, "Memicu sinkronisasi cadangan", "Async Promisified Service")
-    Rel(driveClient, googleDrive, "Transfer file backup terenkripsi", "HTTPS REST API v3")
+    Rel(driveClient, googleDrive, "Transfer file backup", "HTTPS REST API v3")
 ```
 
 ---

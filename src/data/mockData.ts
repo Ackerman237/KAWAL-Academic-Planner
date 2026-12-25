@@ -92,7 +92,6 @@ export const MOCK_COURSES: Course[] = [
 ];
 
 export const MOCK_EVENTS: Event[] = [
-  // Senin
   {
     id: 'evt-sda-senin',
     semesterId: 'sem-5',
@@ -100,12 +99,12 @@ export const MOCK_EVENTS: Event[] = [
     kind: 'LECTURE',
     title: 'Struktur Data & Algoritma',
     repeat: 'WEEKLY',
-    weekday: 1, // Senin
+    weekday: 1,
     intervalWeeks: 1,
     validFrom: '2026-09-01',
     validUntil: '2027-01-31',
-    startMin: 450, // 07:30
-    endMin: 550, // 09:10
+    startMin: 450,
+    endMin: 550,
     room: 'Gedung C 2.04',
     createdAt: 0,
     updatedAt: 0,
@@ -117,12 +116,12 @@ export const MOCK_EVENTS: Event[] = [
     kind: 'LECTURE',
     title: 'Pemrograman Web',
     repeat: 'WEEKLY',
-    weekday: 1, // Senin
+    weekday: 1,
     intervalWeeks: 1,
     validFrom: '2026-09-01',
     validUntil: '2027-01-31',
-    startMin: 600, // 10:00
-    endMin: 700, // 11:40
+    startMin: 600,
+    endMin: 700,
     room: 'Gedung C 2.01',
     createdAt: 0,
     updatedAt: 0,
@@ -134,17 +133,16 @@ export const MOCK_EVENTS: Event[] = [
     kind: 'PRACTICUM',
     title: 'Praktikum Jaringan Komputer',
     repeat: 'WEEKLY',
-    weekday: 1, // Senin
+    weekday: 1,
     intervalWeeks: 1,
     validFrom: '2026-09-01',
     validUntil: '2027-01-31',
-    startMin: 780, // 13:00
-    endMin: 930, // 15:30
+    startMin: 780,
+    endMin: 930,
     room: 'Lab Jaringan',
     createdAt: 0,
     updatedAt: 0,
   },
-  // Selasa
   {
     id: 'evt-basdat-selasa',
     semesterId: 'sem-5',
@@ -152,17 +150,16 @@ export const MOCK_EVENTS: Event[] = [
     kind: 'LECTURE',
     title: 'Basis Data',
     repeat: 'WEEKLY',
-    weekday: 2, // Selasa
+    weekday: 2,
     intervalWeeks: 1,
     validFrom: '2026-09-01',
     validUntil: '2027-01-31',
-    startMin: 540, // 09:00
-    endMin: 680, // 11:20
+    startMin: 540,
+    endMin: 680,
     room: 'Lab Basis Data',
     createdAt: 0,
     updatedAt: 0,
   },
-  // Rabu (Dibatalkan di exceptions)
   {
     id: 'evt-kalkulus-rabu',
     semesterId: 'sem-5',
@@ -170,17 +167,16 @@ export const MOCK_EVENTS: Event[] = [
     kind: 'LECTURE',
     title: 'Kalkulus II',
     repeat: 'WEEKLY',
-    weekday: 3, // Rabu
+    weekday: 3,
     intervalWeeks: 1,
     validFrom: '2026-09-01',
     validUntil: '2027-01-31',
-    startMin: 480, // 08:00
-    endMin: 580, // 09:40
+    startMin: 480,
+    endMin: 580,
     room: 'Ruang 302',
     createdAt: 0,
     updatedAt: 0,
   },
-  // Kamis (Bentrok: Struktur Data & Logika Komputasi)
   {
     id: 'evt-sda-kamis',
     semesterId: 'sem-5',
@@ -188,12 +184,12 @@ export const MOCK_EVENTS: Event[] = [
     kind: 'LECTURE',
     title: 'Struktur Data & Algoritma',
     repeat: 'WEEKLY',
-    weekday: 4, // Kamis
+    weekday: 4,
     intervalWeeks: 1,
     validFrom: '2026-09-01',
     validUntil: '2027-01-31',
-    startMin: 600, // 10:00
-    endMin: 700, // 11:40
+    startMin: 600,
+    endMin: 700,
     room: 'Gedung C 2.04',
     createdAt: 0,
     updatedAt: 0,
@@ -205,10 +201,10 @@ export const MOCK_EVENTS: Event[] = [
     kind: 'LECTURE',
     title: 'Kelas Tambahan Logika Komputasi',
     repeat: 'NONE',
-    date: '2026-11-19', // Kamis 19 Nov
+    date: '2026-11-19',
     intervalWeeks: 1,
-    startMin: 660, // 11:00
-    endMin: 750, // 12:30
+    startMin: 660,
+    endMin: 750,
     room: 'Ruang Gedung B 1.12',
     createdAt: 0,
     updatedAt: 0,
@@ -220,17 +216,16 @@ export const MOCK_EVENTS: Event[] = [
     kind: 'PRACTICUM',
     title: 'Jaringan Komputer',
     repeat: 'WEEKLY',
-    weekday: 4, // Kamis
+    weekday: 4,
     intervalWeeks: 1,
     validFrom: '2026-09-01',
     validUntil: '2027-01-31',
-    startMin: 780, // 13:00
-    endMin: 880, // 14:40
+    startMin: 780,
+    endMin: 880,
     room: 'Lab Jaringan Lt. 2',
     createdAt: 0,
     updatedAt: 0,
   },
-  // Jumat
   {
     id: 'evt-basdat-jumat',
     semesterId: 'sem-5',
@@ -238,12 +233,12 @@ export const MOCK_EVENTS: Event[] = [
     kind: 'PRACTICUM',
     title: 'Praktikum Basis Data',
     repeat: 'WEEKLY',
-    weekday: 5, // Jumat
+    weekday: 5,
     intervalWeeks: 1,
     validFrom: '2026-09-01',
     validUntil: '2027-01-31',
-    startMin: 480, // 08:00
-    endMin: 630, // 10:30
+    startMin: 480,
+    endMin: 630,
     room: 'Lab Basis Data Lt. 3',
     createdAt: 0,
     updatedAt: 0,
@@ -261,20 +256,18 @@ export const MOCK_EXCEPTIONS: EventException[] = [
   },
 ];
 
-// Asumsi waktu sistem: Senin, 16 November 2026 08:00 WIB (1794877200000 epoch ms)
 export const MOCK_NOW_TIME = 1794877200000;
 
 export const MOCK_TASKS: Task[] = [
-  // 1. Overdue (Terlambat)
   {
     id: 'task-overdue-1',
     semesterId: 'sem-5',
     courseId: 'c-pweb',
     title: 'Laporan Praktikum Pemrograman Web: Modul 3',
     type: 'REPORT',
-    dueAt: 1794796740000, // Minggu 15 Nov, 23:59 (Terlambat 1 hari)
+    dueAt: 1794796740000,
     dueHasTime: true,
-    priority: 2, // Tinggi
+    priority: 2,
     status: 'TODO',
     createdAt: 0,
     updatedAt: 0,
@@ -285,24 +278,23 @@ export const MOCK_TASKS: Task[] = [
     courseId: 'c-jarkom',
     title: 'Resume Paper Jaringan Komputer: Topologi Mesh',
     type: 'ASSIGNMENT',
-    dueAt: 1794685200000, // Sabtu 14 Nov, 17:00 (Terlambat 2 hari)
+    dueAt: 1794685200000,
     dueHasTime: true,
-    priority: 1, // Sedang
+    priority: 1,
     status: 'TODO',
     createdAt: 0,
     updatedAt: 0,
   },
 
-  // 2. Minggu ini
   {
     id: 'task-week-1',
     semesterId: 'sem-5',
     courseId: 'c-pweb',
     title: 'Laporan praktikum modul 4 (REST API & Auth)',
     type: 'REPORT',
-    dueAt: 1794969540000, // Selasa 17 Nov, 23:59
+    dueAt: 1794969540000,
     dueHasTime: true,
-    priority: 2, // Tinggi
+    priority: 2,
     status: 'TODO',
     createdAt: 0,
     updatedAt: 0,
@@ -313,9 +305,9 @@ export const MOCK_TASKS: Task[] = [
     courseId: 'c-kalkulus',
     title: 'Kuis Kalkulus bab 5: Integral Lipat Dua',
     type: 'QUIZ',
-    dueAt: 1795005600000, // Rabu 18 Nov, 10:00
+    dueAt: 1795005600000,
     dueHasTime: true,
-    priority: 2, // Tinggi
+    priority: 2,
     status: 'TODO',
     createdAt: 0,
     updatedAt: 0,
@@ -326,30 +318,28 @@ export const MOCK_TASKS: Task[] = [
     courseId: 'c-basdat',
     title: 'Tugas besar Basis Data: Finalisasi Skema ERD',
     type: 'PROJECT',
-    dueAt: 1795228740000, // Jumat 20 Nov, 23:59
+    dueAt: 1795228740000,
     dueHasTime: true,
-    priority: 1, // Sedang
+    priority: 1,
     status: 'TODO',
     createdAt: 0,
     updatedAt: 0,
   },
 
-  // 3. Nanti
   {
     id: 'task-later-1',
     semesterId: 'sem-5',
     courseId: 'c-sda',
     title: 'Implementasi Struktur Data Graph pada C++',
     type: 'ASSIGNMENT',
-    dueAt: 1795435200000, // Senin 23 Nov, 08:00
+    dueAt: 1795435200000,
     dueHasTime: true,
-    priority: 0, // Rendah
+    priority: 0,
     status: 'TODO',
     createdAt: 0,
     updatedAt: 0,
   },
 
-  // 4. Telah Selesai
   {
     id: 'task-done-1',
     semesterId: 'sem-5',
@@ -372,7 +362,7 @@ export const MOCK_REMINDERS: Reminder[] = [
     targetType: 'TASK',
     taskId: 'task-today-1',
     channel: 'NOTIFICATION',
-    offsetMin: 180, // 3 jam sebelum
+    offsetMin: 180,
     isEnabled: true,
     createdAt: 0,
     updatedAt: 0,
@@ -382,7 +372,7 @@ export const MOCK_REMINDERS: Reminder[] = [
     targetType: 'EVENT',
     eventId: 'evt-sda-kamis',
     channel: 'NOTIFICATION',
-    offsetMin: 30, // 30 menit sebelum
+    offsetMin: 30,
     isEnabled: true,
     createdAt: 0,
     updatedAt: 0,

@@ -10,15 +10,12 @@ export const resources = {
   en: { translation: en },
 } as const;
 
-/** Salinan kamus agar i18next tidak memegang (dan mengubah) objek sumber. */
 function cloneBundle<T>(bundle: T): T {
   return JSON.parse(JSON.stringify(bundle)) as T;
 }
 
 export function initI18n(initialLang: SupportedLanguage = getLanguagePreference()): void {
   if (i18n.isInitialized) {
-    // Fast Refresh / reload modul: kamus baru harus masuk ke instance yang sudah berjalan,
-    // kalau tidak kunci baru tampil mentah (mis. "tabs.home").
     (Object.keys(resources) as Array<keyof typeof resources>).forEach((lng) => {
       i18n.store.data[lng] = { translation: cloneBundle(resources[lng].translation) };
     });
@@ -38,12 +35,8 @@ export function initI18n(initialLang: SupportedLanguage = getLanguagePreference(
   }
 }
 
-// Inisialisasi awal
 initI18n();
 
-/**
- * Mengganti bahasa aplikasi dan menyimpan preferensi.
- */
 export function changeAppLanguage(lang: SupportedLanguage): void {
   setLanguagePreference(lang);
   if (i18n.isInitialized) {
@@ -51,7 +44,6 @@ export function changeAppLanguage(lang: SupportedLanguage): void {
   }
 }
 
-/** Tag lokal untuk Intl/toLocale*String sesuai bahasa aktif. */
 export function getLocaleTag(): string {
   return i18n.language === 'en' ? 'en-US' : 'id-ID';
 }

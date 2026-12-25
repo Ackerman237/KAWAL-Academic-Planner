@@ -1,125 +1,48 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { Tabs, useRouter, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { View, Text, Animated, TouchableWithoutFeedback, Easing, StyleSheet, DeviceEventEmitter, useWindowDimensions } from 'react-native';
-import { Pressable } from '../../components/ui/KawalPressable.tsx';
-import {
-  Home,
-  Calendar as CalendarIcon,
-  CheckSquare,
-  BookOpen,
-  Plus,
-  FlaskConical,
-  ChevronRight,
-  X,
-  User,
-  Lock,
-} from 'lucide-react-native';
+import { View, Animated, StatusBar, TouchableWithoutFeedback, Easing, BackHandler, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { useMotion } from '../../features/device/useMotion.ts';
-import { THEME } from '../../theme/tokens.ts';
-import { KawalConfirmModal } from '../../components/ui/KawalConfirmModal.tsx';
-import { KawalCoachmark } from '../../components/ui/KawalCoachmark.tsx';
+import { ADD_ACTION_EVENT, NAV_COVERED_EVENT, OPEN_ADD_MENU_EVENT } from '../../features/device/navEvents.ts';
+import { useIdleNav } from './useIdleNav.ts';
+import { useTheme, useThemedStyles } from '../../theme/ThemeProvider.tsx';
+import { AppButton } from '../../components/ui/kawal/AppButton.tsx';
+import { AppDialog } from '../../components/ui/kawal/AppDialog.tsx';
+import { AppSpotlight } from '../../components/ui/kawal/AppSpotlight.tsx';
 import { useAppTutorial } from '../../hooks/useAppTutorial.ts';
-import { TUTORIAL_STEPS, getTargetGeometry, isTapStep, type TutorialTargetId } from '../../domain/tutorial.ts';
-import {
-  measureTutorialTarget,
-  registerTutorialTarget,
-  useTutorialTarget,
-  type TargetRect,
-} from '../../features/tutorial/tutorialTargets.ts';
+import { spotlightHole, tourTextKey } from '../../domain/tutorial.ts';
+import { TOUR_KAYO } from '../../features/tutorial/tipIcons.ts';
+import { useMeasuredTarget } from '../../features/tutorial/useMeasuredTarget.ts';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
-import { styles } from './tabs.styles.ts';
+import { blendHex } from '../../theme/scheme.ts';
+import { NavBar, type NavBarProps } from './components/NavBar.tsx';
+import { AddButton } from './components/AddButton.tsx';
+import { AddPanel, type AddAction } from './components/AddPanel.tsx';
+import { createStyles } from './tabs.styles.ts';
 
-/**
- * Tombol Tengah FAB Bulat (+) yang Berputar Bersamaan dengan Animasi Popover Card
- * Menggunakan Native UI Driver (60 FPS) dengan teknik Dual-Layer Coral Opacity Fade.
- */
-function FabCenterButton({
-  menuAnim,
-  onPress,
-}: {
-  menuAnim: Animated.Value;
-  onPress: () => void;
-}) {
-  const { t } = useTranslation();
-  const fabRef = useTutorialTarget<View>('fab');
-  // Rotasi 0deg -> 45deg di Native Driver
-  const spin = menuAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '45deg'],
-  });
+const SCROLL_TOP_TABS = ['index', 'calendar', 'tasks', 'courses'] as const;
+const TAB_TITLE_KEYS = { index: 'home', calendar: 'agenda', tasks: 'tasks', courses: 'courses' } as const;
+const SCROLL_TOP_EVENTS = {
+  index: 'scrollToTop_home',
+  calendar: 'scrollToTop_calendar',
+  tasks: 'scrollToTop_tasks',
+  courses: 'scrollToTop_courses',
+} as const;
 
-  // Efek tekan neo-brutalist: tombol "masuk" ke bayangannya (bayangan runtuh)
-  const [pressed, setPressed] = useState(false);
-  const pressShift = pressed ? THEME.fab.shadowOffset : 0;
+const TAB_PATHS = ['/', '/calendar', '/tasks', '/courses'];
+const NO_TARGETS = [] as const;
 
-  return (
-    <View style={styles.fabContainer}>
-      <View style={styles.fabShadow} />
-      <View
-        ref={fabRef}
-        collapsable={false}
-        style={[
-          styles.fabButton,
-          { transform: [{ translateX: pressShift }, { translateY: pressShift }] },
-        ]}
-      >
-        {/* Layer Coral Beranimasi Opacity di Native Driver */}
-        <Animated.View
-          style={[
-            StyleSheet.absoluteFillObject,
-            styles.fabCoralLayer,
-            { opacity: menuAnim },
-          ]}
-        />
-        <Pressable
-          onPress={onPress}
-          onPressIn={() => setPressed(true)}
-          onPressOut={() => setPressed(false)}
-          style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
-          accessibilityRole="button"
-          accessibilityLabel={t('tabs.addMenuLabel')}
-        >
-          <Animated.View style={{ transform: [{ rotate: spin }] }}>
-            <Plus size={28} color={THEME.colors.ink} strokeWidth={3} />
-          </Animated.View>
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
-/** testID tombol tab -> sasaran tutorial. Dipakai agar posisi tab DIUKUR, bukan diperkirakan. */
-const TAB_BUTTON_TARGETS: Record<string, TutorialTargetId> = {
-  'tutorial-tab-index': 'tab-home',
-  'tutorial-tab-calendar': 'tab-agenda',
-  'tutorial-tab-tasks': 'tab-tasks',
-  'tutorial-tab-courses': 'tab-courses',
-};
-
-function TabBarButton(props: any) {
-  const motion = useMotion();
-  const ref = useRef<View>(null);
-  const targetId = props.testID ? TAB_BUTTON_TARGETS[props.testID] : undefined;
-  React.useEffect(
-    () => (targetId ? registerTutorialTarget(targetId, ref) : undefined),
-    [targetId]
-  );
-  return (
-    <Pressable
-      {...props}
-      ref={ref}
-      collapsable={false}
-      style={({ pressed }) => [
-        props.style,
-        pressed && motion.tactile && { transform: [{ translateY: 2 }] },
-      ]}
-    />
-  );
-}
+const NEED_COURSE_KEYS = {
+  task: 'tabs.needCourseTask',
+  schedule: 'scheduleForm.needCourseMsg',
+  practicum: 'tabs.needCoursePracticum',
+  exam: 'tabs.needCourseExam',
+} as const;
 
 export default function TabsLayoutScreen() {
+  const { theme: THEME } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { t } = useTranslation();
   const pathname = usePathname();
@@ -127,56 +50,45 @@ export default function TabsLayoutScreen() {
 
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [noCourseModalVisible, setNoCourseModalVisible] = useState<boolean>(false);
-  const [noCourseKind, setNoCourseKind] = useState<'task' | 'exam' | 'schedule'>('schedule');
+  const [noCourseKind, setNoCourseKind] = useState<Exclude<AddAction, 'personal'>>('task');
   const isMenuOpenRef = useRef<boolean>(false);
-  const tutorial = useAppTutorial(pathname, isMenuOpen);
-  // Langkah bertipe layar membuka layarnya sendiri, supaya latar sesuai dengan penjelasan
-  const stepScreen = tutorial.step?.screen;
+
+  const hasCourses = useMemo(() => {
+    const activeSem = getSemestersFromDb().find((s) => s.isActive);
+    return getCoursesFromDb(activeSem?.id).length > 0;
+  }, [isMenuOpen, pathname]);
+
+  const tutorial = useAppTutorial(pathname, isMenuOpen, hasCourses);
+  const { view: tour, id: tourId, index: tourIndex } = tutorial;
+  const idleNav = useIdleNav(THEME.kawal.nav.idleMs, pathname);
+  const [navCovered, setNavCovered] = useState(false);
   useEffect(() => {
-    if (stepScreen) router.navigate(stepScreen as never);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tutorial.index]);
+    const sub = DeviceEventEmitter.addListener(NAV_COVERED_EVENT, setNavCovered);
+    return () => sub.remove();
+  }, []);
+  // Hanya gaya melayang; saat tutorial navbar tetap ada.
+  const navHidden = idleNav.idle && THEME.kawal.look.navStyle === 'FLOATING' && !tour;
+  const tourRoute = tour?.route;
+  useEffect(() => {
+    if (tourRoute) router.navigate(tourRoute as never);
+  }, [tourIndex, tourRoute]);
   const [rootHeight, setRootHeight] = useState<number>(0);
   const { width: screenWidth } = useWindowDimensions();
   const rootRef = useRef<View>(null);
-  const menuCardRef = useTutorialTarget<View>('add-menu');
 
-  // Ukur posisi elemen asli yang disorot langkah tutorial (tepat di semua HP, dpi, dan tinggi tab bar).
-  const stepTarget = tutorial.step?.target;
-  const [measured, setMeasured] = useState<{ id: TutorialTargetId; rect: TargetRect | null } | null>(null);
-  React.useEffect(() => {
-    if (!stepTarget) return;
-    let cancelled = false;
-    const run = async () => {
-      const rect = await measureTutorialTarget(stepTarget, rootRef.current);
-      if (cancelled) return;
-      setMeasured({
-        id: stepTarget,
-        rect,
-      });
-    };
-    void run();
-    // Ukur ulang setelah transisi tab/tata letak selesai.
-    const timer = setTimeout(run, 400);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [stepTarget, screenWidth, rootHeight]);
-  const targetReady = !stepTarget || measured?.id === stepTarget;
-  const geometry =
-    stepTarget && measured?.id === stepTarget && measured.rect
-      ? getTargetGeometry(stepTarget, measured.rect)
-      : null;
+  const tourReady = tour !== null && pathname === tour.path && rootHeight > 0 && (!tour.opensMenu || isMenuOpen);
+  const target = useMeasuredTarget(
+    tourReady ? `${tourId}:${tour.targets.join()}:${screenWidth}:${rootHeight}` : null,
+    tour?.targets ?? NO_TARGETS,
+    rootRef
+  );
+  const { tour: tourSizes } = THEME.kawal;
+  const spot = tourReady && target?.found ? target.found : null;
+  const tourMissing = target !== null && target.found === null;
+  useEffect(() => {
+    if (tourMissing && tourIndex !== null) tutorial.goTo(tourIndex + 1);
+  }, [tourMissing, tourIndex]);
 
-  // Periksa apakah semester aktif memiliki mata kuliah terdaftar
-  const hasCourses = useMemo(() => {
-    const activeSem = getSemestersFromDb().find((s) => s.isActive);
-    const courses = getCoursesFromDb(activeSem?.id);
-    return courses.length > 0;
-  }, [isMenuOpen]);
-
-  // SATU Animated.Value TUNGGAL yang menggerakkan tombol dan card secara serempak di NATIVE DRIVER (60 FPS)
   const menuAnim = useRef(new Animated.Value(0)).current;
   const motion = useMotion();
 
@@ -184,22 +96,24 @@ export default function TabsLayoutScreen() {
     isMenuOpenRef.current = true;
     setIsMenuOpen(true);
 
-    // Tegas dan tanpa membal (bukan spring) agar selaras dengan karakter brutalist
     Animated.timing(menuAnim, {
       toValue: 1,
-      duration: motion.ms(THEME.motion.duration.base),
+      duration: motion.ms(THEME.kawal.motion.base),
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
   }, [menuAnim, motion]);
+
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener(OPEN_ADD_MENU_EVENT, openMenu);
+    return () => sub.remove();
+  }, [openMenu]);
 
   const closeMenu = useCallback(
     (immediate = false) => {
       isMenuOpenRef.current = false;
       setIsMenuOpen(false);
 
-      // Saat pindah layar, animasi native bisa terpotong dan menyisakan kartu samar:
-      // hentikan dan nol-kan nilainya langsung.
       if (immediate) {
         menuAnim.stopAnimation();
         menuAnim.setValue(0);
@@ -208,7 +122,7 @@ export default function TabsLayoutScreen() {
 
       Animated.timing(menuAnim, {
         toValue: 0,
-        duration: motion.ms(THEME.motion.duration.fast),
+        duration: motion.ms(THEME.kawal.motion.fast),
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }).start(({ finished }) => {
@@ -218,6 +132,18 @@ export default function TabsLayoutScreen() {
     [menuAnim, motion]
   );
 
+  // Langkah menu tambah: dibuka oleh tur, dan ditutup lagi begitu pindah langkah.
+  const tourOpensMenu = tour?.opensMenu === true && pathname === tour.path;
+  useEffect(() => {
+    if (tourOpensMenu && !isMenuOpenRef.current) openMenu();
+  }, [tourOpensMenu, openMenu]);
+  useEffect(() => {
+    if (tourId !== 'add') return;
+    return () => {
+      if (isMenuOpenRef.current) closeMenu();
+    };
+  }, [tourId, closeMenu]);
+
   const toggleMenu = useCallback(() => {
     if (isMenuOpenRef.current) {
       closeMenu();
@@ -226,13 +152,13 @@ export default function TabsLayoutScreen() {
     }
   }, [openMenu, closeMenu]);
 
-  const handleSelectAction = (action: 'task' | 'schedule' | 'exam' | 'personal') => {
+  const handleSelectAction = (action: AddAction) => {
     closeMenu(true);
     if (action !== 'personal') {
       const activeSem = getSemestersFromDb().find((s) => s.isActive);
       const courses = getCoursesFromDb(activeSem?.id);
       if (courses.length === 0) {
-        setNoCourseKind(action === 'task' || action === 'exam' ? action : 'schedule');
+        setNoCourseKind(action);
         setNoCourseModalVisible(true);
         return;
       }
@@ -240,428 +166,151 @@ export default function TabsLayoutScreen() {
     router.push({ pathname: '/(tabs)/add', params: { type: action } });
   };
 
-  // Interpolasi transformasi Popover Card serempak dengan tombol (Native Driver)
-  const popoverScale = menuAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.94, 1],
-  });
+  const selectAction = useRef(handleSelectAction);
+  selectAction.current = handleSelectAction;
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener(ADD_ACTION_EVENT, (action: AddAction) => selectAction.current(action));
+    return () => sub.remove();
+  }, []);
 
-  const popoverTranslateY = menuAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [14, 0],
-  });
+  // Bilah jam di luar jangkauan tirai, jadi warnanya disamakan dengan bagian atas layar yang meredup.
+  const tourVisible = tour !== null && TAB_PATHS.includes(pathname) && rootHeight > 0;
+  // Dipasang saat menu dibuka, jadi didahulukan dari "tekan sekali lagi untuk keluar" milik Beranda.
+  // Selama tur, tombol kembali diurus sorotan tur.
+  useEffect(() => {
+    if (!isMenuOpen || tourVisible) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      closeMenu();
+      return true;
+    });
+    return () => sub.remove();
+  }, [isMenuOpen, tourVisible, closeMenu]);
+  const barDimmed = (isMenuOpen && pathname === '/') || tourVisible;
+  const barColor = [
+    isMenuOpen && ([THEME.kawal.colors.bg, THEME.kawal.nav.scrimOpacity] as const),
+    tourVisible && ([tourSizes.scrim, tourSizes.scrimOpacity] as const),
+  ].reduce<string>(
+    (color, over) => (over ? blendHex(color, over[0], over[1]) : color),
+    pathname === '/' ? THEME.kawal.hero.bg : THEME.kawal.colors.bg
+  );
+
+  const barStyle = THEME.isDark || tourVisible ? 'light-content' : 'dark-content';
+  // Didorong ulang tiap sasaran siap, supaya menang atas bilah jam milik layar yang baru dibuka.
+  useEffect(() => {
+    if (!barDimmed) return;
+    const entry = StatusBar.pushStackEntry({ backgroundColor: barColor, barStyle, animated: true });
+    return () => StatusBar.popStackEntry(entry);
+  }, [barDimmed, barColor, barStyle, spot?.id]);
+
+  const scrollTopListeners = (name: (typeof SCROLL_TOP_TABS)[number]) =>
+    ({ navigation }: any) => ({
+      tabPress: () => {
+        if (navigation.isFocused()) DeviceEventEmitter.emit(SCROLL_TOP_EVENTS[name]);
+      },
+    });
 
   return (
     <View
       ref={rootRef}
       collapsable={false}
-      style={{ flex: 1 }}
+      style={styles.root}
       onLayout={(e) => setRootHeight(e.nativeEvent.layout.height)}
     >
+      {/* Hanya sentuhan di layar dan navbar yang membangunkannya; tombol tambah dan menunya tidak. */}
+      <View style={styles.content} {...idleNav.handlers}>
       <Tabs
         backBehavior="firstRoute"
+        tabBar={(props: NavBarProps) => <NavBar {...props} hidden={navHidden || navCovered} />}
         screenOptions={{
           headerShown: false,
-          // Transisi pindah tab: fade cepat (sebelumnya potong langsung tanpa animasi)
-          animation: motion.enabled ? 'fade' : 'none',
-          transitionSpec: {
-            animation: 'timing',
-            config: { duration: motion.ms(THEME.motion.duration.fast) },
-          },
-          tabBarShowLabel: true,
-          // Manifest memakai adjustResize, jadi tab bar ikut terdorong keyboard. Sembunyikan saat keyboard terbuka.
-          tabBarHideOnKeyboard: true,
-          tabBarStyle: styles.tabBar,
-          tabBarActiveTintColor: THEME.colors.ink,
-          tabBarInactiveTintColor: THEME.colors.ink,
-          tabBarLabelStyle: styles.tabLabel,
-          tabBarButton: (props: any) => <TabBarButton {...props} />,
+          // Geser-pudar pendek; latar navigasi sewarna tema (app/_layout) jadi tidak berkedip.
+          animation: motion.enabled ? 'shift' : 'none',
+          sceneStyle: { backgroundColor: THEME.kawal.colors.bg },
         }}
       >
-        <Tabs.Screen
-          name="index"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_home');
-              }
-            },
-          })}
-          options={{
-            title: t('tabs.home'),
-            tabBarButtonTestID: 'tutorial-tab-index',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <Home size={20} color={color} strokeWidth={2.5} />
-              </View>
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="calendar"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_calendar');
-              }
-            },
-          })}
-          options={{
-            title: t('tabs.agenda'),
-            tabBarButtonTestID: 'tutorial-tab-calendar',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <CalendarIcon size={20} color={color} strokeWidth={2.5} />
-              </View>
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="add"
-          options={{
-            title: '',
-            tabBarStyle: { display: 'none' },
-            tabBarButton: () => null,
-          }}
-        />
-        <Tabs.Screen
-          name="tasks"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_tasks');
-              }
-            },
-          })}
-          options={{
-            title: t('tabs.tasks'),
-            tabBarButtonTestID: 'tutorial-tab-tasks',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <CheckSquare size={20} color={color} strokeWidth={2.5} />
-              </View>
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="courses"
-          listeners={({ navigation }: any) => ({
-            tabPress: () => {
-              if (navigation.isFocused()) {
-                DeviceEventEmitter.emit('scrollToTop_courses');
-              }
-            },
-          })}
-          options={{
-            title: t('tabs.courses'),
-            tabBarButtonTestID: 'tutorial-tab-courses',
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <View style={[styles.tabItem, focused && styles.tabItemActive]}>
-                <BookOpen size={20} color={color} strokeWidth={2.5} />
-              </View>
-            ),
-          }}
-        />
+        {SCROLL_TOP_TABS.slice(0, 2).map((name) => (
+          <Tabs.Screen
+            key={name}
+            name={name}
+            listeners={scrollTopListeners(name)}
+            options={{ title: t(`tabs.${TAB_TITLE_KEYS[name]}`) }}
+          />
+        ))}
+        <Tabs.Screen name="add" options={{ title: '' }} />
+        {SCROLL_TOP_TABS.slice(2).map((name) => (
+          <Tabs.Screen
+            key={name}
+            name={name}
+            listeners={scrollTopListeners(name)}
+            options={{ title: t(`tabs.${TAB_TITLE_KEYS[name]}`) }}
+          />
+        ))}
       </Tabs>
+      </View>
 
-      {/* Popover Action Menu Mengambang di atas Tombol + */}
-      {!isAddScreen && (
+      {!isAddScreen && !navCovered && (
         <>
-          {/* Dim Backdrop Transparan */}
           <Animated.View
-        pointerEvents={isMenuOpen ? 'auto' : 'none'}
-        style={[
-          styles.popoverOverlay,
-          { opacity: menuAnim },
-        ]}
-      >
-        <TouchableWithoutFeedback onPress={() => closeMenu()}>
-          <View style={StyleSheet.absoluteFillObject} />
-        </TouchableWithoutFeedback>
-      </Animated.View>
-
-      {/* Floating Popover Card dengan Beak Arrow (-----v-----) */}
-      <Animated.View
-        pointerEvents={isMenuOpen ? 'box-none' : 'none'}
-        style={[
-          styles.popoverContainer,
-          {
-            opacity: menuAnim,
-            transform: [
-              { scale: popoverScale },
-              { translateY: popoverTranslateY },
-            ],
-          },
-        ]}
-      >
-            <View ref={menuCardRef} collapsable={false} style={styles.popoverCard}>
-              {/* Header Popover */}
-              <View style={styles.popoverHeader}>
-                <View>
-                  <Text style={styles.popoverTitle}>{t('tabs.addTitle')}</Text>
-                  <Text style={styles.popoverSubtitle}>{t('tabs.addSubtitle')}</Text>
-                </View>
-                <Pressable
-                  onPress={() => closeMenu()}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('tabs.closeAddMenu')}
-                >
-                  <X size={24} color={THEME.colors.ink} strokeWidth={2.5} />
-                </Pressable>
-              </View>
-
-              {/* Action Rows */}
-              <View style={styles.popoverRows}>
-                {!hasCourses ? (
-                  // Skenario Saat Belum Ada Mata Kuliah:
-                  // 1. Aktivitas pribadi dipindah ke paling atas & berstatus aktif/primary
-                  // 2. Tugas, Jadwal, & Ujian di-disable dengan badge 'Butuh Matkul' & info edukatif
-                  <>
-                    {/* 1. Aktivitas Pribadi (Prioritas Utama & Aktif) */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemPrimary]}
-                      onPress={() => handleSelectAction('personal')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.personalLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={styles.popoverIconBox}>
-                          <User size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                        </View>
-                        <View>
-                          <Text style={styles.popoverRowTitle}>{t('tabs.personal')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.personalSub')}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-
-                    {/* 2. Tugas baru (Disabled) */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
-                      onPress={() => handleSelectAction('task')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.taskLockedLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
-                          <CheckSquare size={26} color={THEME.colors.muted} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>{t('tabs.task')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
-                        </View>
-                      </View>
-                      <View style={styles.popoverLockBadge} accessibilityLabel={t('tabs.needCourseBadge')}>
-                        <Lock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                      </View>
-                    </Pressable>
-
-                    {/* 3. Jadwal kuliah (Disabled) */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
-                      onPress={() => handleSelectAction('schedule')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.scheduleLockedLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
-                          <CalendarIcon size={26} color={THEME.colors.muted} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>{t('tabs.schedule')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
-                        </View>
-                      </View>
-                      <View style={styles.popoverLockBadge} accessibilityLabel={t('tabs.needCourseBadge')}>
-                        <Lock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                      </View>
-                    </Pressable>
-
-                    {/* 4. Ujian / Praktikum (Disabled) */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemDisabled]}
-                      onPress={() => handleSelectAction('exam')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.examLockedLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={[styles.popoverIconBox, { opacity: 0.6 }]}>
-                          <FlaskConical size={26} color={THEME.colors.muted} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={[styles.popoverRowTitle, { color: THEME.colors.muted }]}>{t('tabs.exam')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.lockedSub')}</Text>
-                        </View>
-                      </View>
-                      <View style={styles.popoverLockBadge} accessibilityLabel={t('tabs.needCourseBadge')}>
-                        <Lock size={16} color={THEME.colors.ink} strokeWidth={2.5} />
-                      </View>
-                    </Pressable>
-                  </>
-                ) : (
-                  // Skenario Normal: Seluruh opsi tersedia aktif
-                  <>
-                    {/* 1. Tugas Baru */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemPrimary]}
-                      onPress={() => handleSelectAction('task')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.taskLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={styles.popoverIconBox}>
-                          <CheckSquare size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                        </View>
-                        <View>
-                          <Text style={styles.popoverRowTitle}>{t('tabs.task')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.taskSub')}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-
-                    {/* 2. Jadwal Kuliah */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
-                      onPress={() => handleSelectAction('schedule')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.scheduleLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={styles.popoverIconBox}>
-                          <CalendarIcon size={26} color={THEME.colors.ink} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={styles.popoverRowTitle}>{t('tabs.schedule')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.scheduleSub')}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-
-                    {/* 3. Ujian / Praktikum */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
-                      onPress={() => handleSelectAction('exam')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.examLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={styles.popoverIconBox}>
-                          <FlaskConical size={26} color={THEME.colors.ink} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={styles.popoverRowTitle}>{t('tabs.exam')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.examSub')}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-
-                    {/* 4. Aktivitas Pribadi */}
-                    <Pressable
-                      style={[styles.popoverRowItem, styles.popoverRowItemSurface]}
-                      onPress={() => handleSelectAction('personal')}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('tabs.personalLabel')}
-                    >
-                      <View style={styles.popoverRowLeft}>
-                        <View style={styles.popoverIconBox}>
-                          <User size={26} color={THEME.colors.ink} strokeWidth={2} />
-                        </View>
-                        <View>
-                          <Text style={styles.popoverRowTitle}>{t('tabs.personal')}</Text>
-                          <Text style={styles.popoverRowSubtitle}>{t('tabs.personalSub')}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={26} color={THEME.colors.ink} strokeWidth={2.5} />
-                    </Pressable>
-                  </>
-                )}
-              </View>
-
-              {/* Segitiga Panah ke Bawah (-----v-----) yang Menunjuk Tepat ke Tombol + */}
-              <View style={styles.popoverArrow} />
-            </View>
+            pointerEvents={isMenuOpen ? 'auto' : 'none'}
+            style={[styles.scrim, { opacity: menuAnim }]}
+          >
+            <TouchableWithoutFeedback onPress={() => closeMenu()}>
+              <View style={styles.scrimFill} />
+            </TouchableWithoutFeedback>
           </Animated.View>
+
+          <AddPanel anim={menuAnim} open={isMenuOpen} hasCourses={hasCourses} onSelect={handleSelectAction} />
+
+          <AddButton
+            anim={menuAnim}
+            open={isMenuOpen}
+            disabled={tour !== null && !tour.touchable}
+            onPress={toggleMenu}
+          />
         </>
       )}
 
-      {/* Tombol FAB Tunggal: Berada di atas Tab Bar & Mengambang di atas Overlay Redup */}
-      {!isAddScreen && (
-        <View
-          style={styles.fabCenterFloating}
-          pointerEvents={tutorial.step && tutorial.step.target !== 'fab' ? 'none' : 'box-none'}
-        >
-          <FabCenterButton
-            menuAnim={menuAnim}
-            onPress={toggleMenu}
-          />
-        </View>
-      )}
-
-      {/* Tutorial penggunaan pertama kali (sekali saja, setelah onboarding) */}
-      {tutorial.step && tutorial.index !== null && rootHeight > 0 && targetReady && (
-        <KawalCoachmark
-          stepLabel={t('tutorial.step', { current: tutorial.index + 1, total: tutorial.total })}
-          index={tutorial.index}
+      {tourVisible && tourIndex !== null && (
+        <AppSpotlight
+          key={spot ? `${tourId}:${spot.id}` : 'waiting'}
+          screen={{ width: screenWidth, height: rootHeight }}
+          hole={spot && spotlightHole(spot.id, spot.rect, tourSizes)}
+          kayo={spot ? TOUR_KAYO[spot.id] : undefined}
+          title={spot ? t(`tutorial.steps.${tourTextKey(spot.id, hasCourses)}.title`) : ''}
+          body={spot ? t(`tutorial.steps.${tourTextKey(spot.id, hasCourses)}.body`) : ''}
+          index={tourIndex}
           total={tutorial.total}
-          title={t(`tutorial.${tutorial.step.id}.title`)}
-          body={t(
-            tutorial.step.id === 'menu' && !hasCourses
-              ? 'tutorial.menu.bodyLocked'
-              : `tutorial.${tutorial.step.id}.body`
-          )}
-          skipLabel={t('tutorial.skip')}
-          prevLabel={t('tutorial.prev')}
-          canPrev={tutorial.index > 0}
-          onPrev={() => {
-            const i = tutorial.index ?? 0;
-            // Menu tambah ditutup saat mundur; dari Tugas mundur ke langkah tombol + (menu tidak lagi terbuka)
-            if (isMenuOpenRef.current) closeMenu(true);
-            const prevId = TUTORIAL_STEPS[i - 1]?.id;
-            tutorial.goTo(prevId === 'menu' ? i - 2 : i - 1);
-          }}
-          nextLabel={t('tutorial.next')}
-          placement={tutorial.step.placement}
-          target={geometry?.hole}
-          highlight={geometry?.highlight}
-          interactive={isTapStep(tutorial.step)}
-          dimmed={tutorial.step.id !== 'menu'}
-          containerHeight={rootHeight}
-          onNext={() => {
-            // Langkah menu: tutup menu tambah sebelum lanjut ke tab berikutnya.
-            // Langkah tekan tombol +: Lanjut membuka menunya, lalu tutorial maju otomatis
-            if (tutorial.step?.advance.type === 'menuOpen') {
-              openMenu();
-              return;
-            }
-            if (tutorial.step?.id === 'menu') closeMenu();
-            tutorial.next();
-          }}
-          onSkip={() => {
-            if (isMenuOpenRef.current) closeMenu();
-            tutorial.skip();
-          }}
+          stepLabel={t('tutorial.step', { current: tourIndex + 1, total: tutorial.total })}
+          skipLabel={t(tourIndex === 0 ? 'tutorial.skipTour' : 'tutorial.skip')}
+          backLabel={t('tutorial.prev')}
+          nextLabel={t(tourIndex === tutorial.total - 1 ? 'tutorial.finish' : 'tutorial.next')}
+          tapLabel={t('tutorial.tapHint')}
+          tap={tour?.tap}
+          touchable={tour?.touchable}
+          onBack={tourIndex > 0 ? () => tutorial.goTo(tourIndex - 1) : undefined}
+          onNext={() => tutorial.goTo(tourIndex + 1)}
+          // Langkah ketuk tanpa Lanjut: yang dilewati hanya langkah itu, sisa tur tetap jalan.
+          onSkip={tour?.tap ? () => tutorial.goTo(tourIndex + 1) : tutorial.finish}
         />
       )}
 
-      {/* Modal Peringatan: Tambah Agenda Membutuhkan Mata Kuliah */}
-      <KawalConfirmModal
+      <AppDialog
         visible={noCourseModalVisible}
+        onClose={() => setNoCourseModalVisible(false)}
+        closeLabel={t('tabs.later')}
         title={t('tabs.needCourseTitle')}
-        message={t(noCourseKind === 'task' ? 'tabs.needCourseTask' : noCourseKind === 'exam' ? 'tabs.needCourseExam' : 'tabs.needCourseSchedule')}
-        variant="warning"
-        confirmLabel={t('tabs.addCourse')}
-        cancelLabel={t('tabs.later')}
-        onConfirm={() => {
-          setNoCourseModalVisible(false);
-          router.push('/(tabs)/courses');
-        }}
-        onCancel={() => setNoCourseModalVisible(false)}
-      />
+        message={t(NEED_COURSE_KEYS[noCourseKind])}
+      >
+        <AppButton
+          title={t('tabs.addCourse')}
+          size="md"
+          onPress={() => {
+            setNoCourseModalVisible(false);
+            router.push('/course-form');
+          }}
+        />
+        <AppButton title={t('tabs.later')} variant="secondary" size="md" onPress={() => setNoCourseModalVisible(false)} />
+      </AppDialog>
     </View>
   );
 }

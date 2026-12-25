@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { getCoursesFromDb } from '../../data/repositories/coursesRepo.ts';
 import { getSemestersFromDb } from '../../data/repositories/semestersRepo.ts';
 import { TaskFormView } from './components/TaskFormView.tsx';
@@ -9,12 +9,23 @@ import { PersonalActivityFormView } from './components/PersonalActivityFormView.
 
 export default function AddActionSheetScreen() {
   const router = useRouter();
-  const { type } = useLocalSearchParams<{ type?: string }>();
+  const { type, courseId } = useLocalSearchParams<{ type?: string; courseId?: string }>();
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      setRefreshKey((k) => k + 1);
+    }, [])
+  );
+
   const activeSemester = useMemo(() => {
     const sems = getSemestersFromDb();
     return sems.find((s) => s.isActive) ?? sems[0];
-  }, []);
-  const availableCourses = useMemo(() => getCoursesFromDb(activeSemester?.id), [activeSemester]);
+  }, [refreshKey]);
+  const availableCourses = useMemo(
+    () => getCoursesFromDb(activeSemester?.id),
+    [activeSemester, refreshKey]
+  );
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -24,7 +35,6 @@ export default function AddActionSheetScreen() {
     }
   };
 
-  // 1. Jadwal Kuliah Mingguan
   if (type === 'schedule') {
     return (
       <ScheduleFormView
@@ -35,10 +45,11 @@ export default function AddActionSheetScreen() {
     );
   }
 
-  // 2. Ujian / Praktikum
-  if (type === 'exam') {
+  if (type === 'exam' || type === 'practicum') {
     return (
       <ExamFormView
+        key={type}
+        kind={type === 'practicum' ? 'PRACTICUM' : 'EXAM'}
         availableCourses={availableCourses}
         onBack={handleBack}
         onSaved={() => router.replace('/(tabs)/calendar')}
@@ -46,7 +57,6 @@ export default function AddActionSheetScreen() {
     );
   }
 
-  // 3. Aktivitas Pribadi
   if (type === 'personal') {
     return (
       <PersonalActivityFormView
@@ -56,10 +66,11 @@ export default function AddActionSheetScreen() {
     );
   }
 
-  // 4. Tugas Baru (Default)
   return (
     <TaskFormView
+      key={courseId ?? 'new'}
       availableCourses={availableCourses}
+      courseId={courseId}
       onBack={handleBack}
       onSaved={() => router.replace('/(tabs)/tasks')}
     />

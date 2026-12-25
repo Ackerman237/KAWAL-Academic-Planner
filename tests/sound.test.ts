@@ -5,10 +5,10 @@ import { getSoundPackPreference, setSoundPackPreference } from '../src/data/repo
 import { playSound, playSoundFromPack } from '../src/features/sound/soundEngine.ts';
 import { resources } from '../src/i18n/index.ts';
 
-test('sound: default pack is mechanical and ids are validated', () => {
-  assert.equal(DEFAULT_SOUND_PACK, 'mechanical');
-  assert.deepEqual(SOUND_PACK_IDS, ['mechanical', 'arcade', 'soft', 'off']);
-  assert.equal(isSoundPackId('arcade'), true);
+test('sound: default pack is digital and ids are validated', () => {
+  assert.equal(DEFAULT_SOUND_PACK, 'digital');
+  assert.deepEqual(SOUND_PACK_IDS, ['marimba', 'digital', 'kaca', 'main', 'soft', 'bubble', 'off']);
+  assert.equal(isSoundPackId('kaca'), true);
   assert.equal(isSoundPackId('nope'), false);
 });
 
@@ -23,7 +23,7 @@ test('soundRepo: stores and retrieves the chosen pack, falls back to default', (
 test('soundEngine: never throws when the audio module is unavailable', () => {
   assert.doesNotThrow(() => {
     playSound('tap');
-    playSoundFromPack('arcade', 'done');
+    playSoundFromPack('kaca', 'done');
     playSoundFromPack('off', 'warn');
   });
 });
