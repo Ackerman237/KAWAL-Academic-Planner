@@ -2,11 +2,16 @@ import { addDays } from './homeSummary.ts';
 import type { Stage } from './profile.ts';
 import type { Course, Event, Semester, Task } from './types.ts';
 
-/** Urutan di layar pilihan: dari yang paling cepat terbuka. */
+/**
+ * Urutan di layar pilihan, dari yang paling ringan ke pencapaian terbesar: khas jenjang sekolah, hari
+ * berturut-turut, tugas dan ujian, hari terkumpul, selesai satu semester, lalu lulus kuliah.
+ */
 export const FRAME_IDS = [
-  'plain', 'sprout', 'cat', 'owl', 'ember', 'stars',
-  'rabbit', 'dawn', 'pencil', 'diligent', 'summit',
-  'rocket', 'plane', 'headphone', 'gear', 'toga',
+  'plain', 'rocket', 'plane', 'headphone', 'gear',
+  'sprout', 'cat', 'owl',
+  'rabbit', 'dawn', 'pencil', 'diligent',
+  'ember', 'stars',
+  'summit', 'toga',
 ] as const;
 export type FrameId = (typeof FRAME_IDS)[number];
 
@@ -153,12 +158,7 @@ export function earnedFrames(stats: FrameStats, stage: Stage): FrameId[] {
   return FRAME_IDS.filter((id) => forStage(id, stage) && frameProgress(id, stats) >= FRAME_RULES[id].goal);
 }
 
-/**
- * Yang tampil di layar pilihan: bingkai khas jenjang sendiri tepat sesudah Polos. Bingkai jenjang lain
- * disembunyikan karena tidak mungkin diraih, kecuali yang sudah terbuka.
- */
+/** Bingkai jenjang lain disembunyikan karena tidak mungkin diraih, kecuali yang sudah terbuka. */
 export function visibleFrames(stage: Stage, unlocked: readonly FrameId[]): FrameId[] {
-  const own = FRAME_IDS.filter((id) => FRAME_RULES[id].stage === stage);
-  const rest = FRAME_IDS.filter((id) => !own.includes(id) && (FRAME_RULES[id].stage === undefined || unlocked.includes(id)));
-  return [...rest.slice(0, 1), ...own, ...rest.slice(1)];
+  return FRAME_IDS.filter((id) => forStage(id, stage) || unlocked.includes(id));
 }

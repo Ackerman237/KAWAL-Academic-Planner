@@ -46,9 +46,11 @@ test('tugas lebih awal, tugas pagi, dan ujian lewat', () => {
   assert.equal(countPassedExams([exam, { ...exam, date: '2026-12-25' }, { ...exam, kind: 'LECTURE' }, { ...exam, deletedAt: 1 }], '2026-12-25'), 1);
 });
 
-test('bingkai jenjang sendiri di depan, jenjang lain tersembunyi kecuali sudah terbuka', () => {
+test('urutan dari ringan ke besar, bingkai jenjang lain tersembunyi kecuali sudah terbuka', () => {
   const school = visibleFrames('sma', ['plain', 'plane']);
-  assert.deepEqual(school.slice(0, 2), ['plain', 'headphone']);
+  assert.deepEqual(school.slice(0, 4), ['plain', 'plane', 'headphone', 'sprout']);
+  assert.equal(school.at(-1), 'summit');
+  assert.deepEqual(visibleFrames('college', ['plain']).slice(-2), ['summit', 'toga']);
   assert.ok(school.includes('plane') && !school.includes('rocket') && !school.includes('toga'));
   assert.equal(visibleFrames('college', ['plain']).length, 12);
 });

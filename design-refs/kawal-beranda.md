@@ -24,6 +24,7 @@ Baris atas (2026-12-25, keputusan pemilik): sapaan menurut jam dengan nama ("Sel
 Cincin berwarna (kuning, putih, hitam, hijau, atau tanpa) dan 16 bentuk di sekeliling avatar. Dipilih dari kartu profil, tombol Bingkai. Syaratnya di `src/domain/avatarFrame.ts`, gambarnya di `src/theme/frameArt.ts`.
 - Gaya gambar: cincin ikut jadi bagian gambar, ada lapisan di belakang dan di depan foto, tiap warna punya sisi terang dan gelap. Bentuk yang cincinnya sudah jadi gambar tidak memakai pilihan warna cincin.
 - Toga khusus lulus kuliah (pengakuan pengguna lewat kartu Toga), selesai satu semester membuka Puncak. Yang sudah punya toga tidak kehilangan.
+- Urutan di layar pilihan (keputusan pemilik): dari yang ringan ke pencapaian terbesar. Puncak kedua dari bawah, Toga paling bawah.
 - Khas jenjang: Roket (SD), Pesawat kertas (SMP), Headphone (SMA), Roda gigi (SMK), Toga (kuliah). Yang khas jenjang lain disembunyikan kecuali sudah terbuka.
 - Nyala dan Rasi memakai jumlah hari yang tidak harus berurutan, supaya libur tidak menghanguskan hitungan. Fajar dihitung pukul 04.00-08.00 supaya begadang tidak dihargai.
 - Bingkai yang baru terbuka dirayakan dengan dialog di Beranda (`FrameRewardDialog`), bukan toast.
